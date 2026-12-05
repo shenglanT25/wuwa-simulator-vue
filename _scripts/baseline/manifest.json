@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-05T12:40:43.938Z",
+ "generatedAt": "2026-12-05T13:27:20.955Z",
  "engine": {
-  "git": "10e9fea",
+  "git": "74f81a0",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "d79bb47aa888fea92513efdff8b6edf8a484804791f40cc56391d0909d664692",
   "testBaseline": {
@@ -81,12 +81,12 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 382
+  "rotations": 384
  },
  "files": [
   {
    "path": "_scripts/baseline/cards/丹瑾.json",
-   "sha256": "9856ae39d4d58b2e3a3bdde3659e06889a4e9b7d022eca60d0c8bf18fbe7e637"
+   "sha256": "4bc717aa906aa656a42c0a8789fe7527ae89f27806abb909261fc48e17f2c504"
   },
   {
    "path": "_scripts/baseline/cards/丽贝卡.json",
@@ -106,7 +106,7 @@
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "c65f8258df919c90f814fe190ff547a9865d4ec363d3d6167e6e8d2650b6e485"
+   "sha256": "ca4ebced67d32ce17e27a5d1d0b5d288f22b84d0b8eb2c7c9f16439317b6c6ad"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "bfaeee11142fa3fcb301794b04e70f742c4d4d4438d7093f5a398cfdba76fdab"
+   "sha256": "536a392d5bff11ada978f15927ddd52e0c4fe5984d779503a3405f76127e96df"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -370,7 +370,7 @@
   },
   {
    "path": "_scripts/baseline/rotations/丹瑾.evcovLong@c1.json",
-   "sha256": "bd2b6d660a7cf301d7b7c482c1c935391b62c94e3a689cc24701fc0732036e17"
+   "sha256": "4be3c62b41b95fb12c671357e64e55cebbe01d9146bee7a19356a901bc2b3f37"
   },
   {
    "path": "_scripts/baseline/rotations/丹瑾@c0.json",
@@ -543,6 +543,14 @@
   {
    "path": "_scripts/baseline/rotations/千咲.json",
    "sha256": "da8d148d050d6a640a4e75b1e6216c996494397cc5634667a843283dc9f7da93"
+  },
+  {
+   "path": "_scripts/baseline/rotations/千咲.lockFix@c1.json",
+   "sha256": "d6c483a6132a59dccff6beaf008af29e5c8136a783712333fcefcc4d797b49e1"
+  },
+  {
+   "path": "_scripts/baseline/rotations/千咲.lockFixOff@c1.json",
+   "sha256": "698ed7bc8e8cfff7b9f91b717f6b1707cf8e6012f869188f92b0e22e2af93fbc"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.qxLineExpire@c0.json",
@@ -1859,94 +1867,131 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "mode-event-coverage 集成：洛瑟菈 C671（xlRitualNext 数值 + 心 3 张纯账本）+ evcov C672（丹瑾事件账）",
-  "at": "2026-12-05T12:40:44.076Z",
+  "reason": "千咲C1固定伤害改pending fix表（C674）：lockFix/lockFixOff 成对轴补到 3 行（观测行 + 只吃一次行），既有千咲卡数值不变",
+  "at": "2026-12-05T13:27:21.041Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/心@c1.json",
-    "id": "rotation/心@c1",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.hits[15].buffIds",
-      "from": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c1_same/xin_outro_elem/xmzs_p5a/xmzs_p5b",
-      "to": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_outro_elem/xmzs_p5a/xmzs_p5b"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/心@c3.json",
-    "id": "rotation/心@c3",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.hits[15].buffIds",
-      "from": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c1_same/xin_c2_heavy/xin_c3_burst/xin_outro_elem/xmzs_p5a/xmzs_p5b",
-      "to": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c2_heavy/xin_c3_burst/xin_outro_elem/xmzs_p5a/xmzs_p5b"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/心@c6.json",
-    "id": "rotation/心@c6",
-    "changed": 1,
-    "changes": [
-     {
-      "path": "expect.hits[15].buffIds",
-      "from": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c1_same/xin_c2_heavy/xin_c3_burst/xin_c4_elem/xin_c6_def/xin_c6_vuln/xin_outro_elem/xmzs_p5a/xmzs_p5b",
-      "to": "lbk_gy_atk/lbk_hb30/lbk_mod_cdm/lbk_mod_def/smwgzy_p1a_丽贝卡/smwgzy_p1b_丽贝卡/wp:丽贝卡:1/wp:丽贝卡:2/wp:丽贝卡:top:atk/wp:心:0/wp:心:1/wp:心:2/wp:心:top:elem:ALL/xin_c2_heavy/xin_c3_burst/xin_c4_elem/xin_c6_def/xin_c6_vuln/xin_outro_elem/xmzs_p5a/xmzs_p5b"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/洛瑟菈.xlRitualNext@c0.json",
-    "id": "rotation/洛瑟菈@c0.xlRitualNext",
-    "changed": 8,
+    "file": "_scripts/baseline/rotations/千咲.lockFix@c1.json",
+    "id": "rotation/千咲@c1.lockFix",
+    "changed": 3,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 41866,
-      "to": 42847
+      "from": 63822,
+      "to": 66008
      },
      {
       "path": "expect.cumRaw",
-      "from": 41866.053,
-      "to": 42846.831
+      "from": 63821.74,
+      "to": 66008.287
      },
      {
-      "path": "expect.hits[3].dmg",
-      "from": 6654.292,
-      "to": 7245.784
+      "path": "expect.hitCount",
+      "from": 1,
+      "to": 2
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/千咲.lockFixOff@c1.json",
+    "id": "rotation/千咲@c1.lockFixOff",
+    "changed": 3,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 2019,
+      "to": 4205
      },
      {
-      "path": "expect.hits[3].buffIds",
-      "from": "qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c",
-      "to": "ls_gy_res/ls_yy_gndeep/qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c"
+      "path": "expect.cumRaw",
+      "from": 2018.74,
+      "to": 4205.287
      },
      {
-      "path": "expect.hits[4].dmg",
-      "from": 2329.026,
-      "to": 2536.051
-     },
-     {
-      "path": "expect.hits[4].buffIds",
-      "from": "qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c",
-      "to": "ls_gy_res/ls_yy_gndeep/qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1/xlls_p5c"
-     },
-     {
-      "path": "expect.hits[5].dmg",
-      "from": 2050.434,
-      "to": 2232.695
-     },
-     {
-      "path": "expect.hits[5].buffIds",
-      "from": "qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1",
-      "to": "ls_gy_res/ls_yy_gndeep/qingyun_p2/wp:散华:top:er/wp:洛瑟菈:1"
+      "path": "expect.hitCount",
+      "from": 1,
+      "to": 2
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-05T13:27:21.043Z",
+    "mode": "verified",
+    "reason": "千咲C1固定伤害改pending fix表（C674）：lockFix/lockFixOff 成对轴补到 3 行（观测行 + 只吃一次行），既有千咲卡数值不变",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/千咲.lockFix@c1.json",
+      "id": "rotation/千咲@c1.lockFix",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 63822,
+        "to": 66008
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 63821.74,
+        "to": 66008.287
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 1,
+        "to": 2
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/千咲.lockFixOff@c1.json",
+      "id": "rotation/千咲@c1.lockFixOff",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 2019,
+        "to": 4205
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 2018.74,
+        "to": 4205.287
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 1,
+        "to": 2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-12-05T13:26:52.878Z",
+    "mode": "verified",
+    "reason": "千咲C1固定伤害改pending fix表（C674）：新增 lockFix/lockFixOff 成对轴（跨刻结算 / 三态关闭不吃），既有千咲卡数值不变",
+    "oldValues": []
+   },
+   {
+    "at": "2026-12-05T13:23:07.414Z",
+    "mode": "verified",
+    "reason": "千咲C1固定伤害改pending fix表（C674）：丹瑾 evcovLong 事件账的 lockOn 旁路账新增 千咲.c1FixAt，数值随首次真实命中结算",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/丹瑾.evcovLong@c1.json",
+      "id": "rotation/丹瑾@c1.evcovLong",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.events[5].log.rules",
+        "from": 2,
+        "to": 3
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-05T12:40:44.158Z",
     "mode": "verified",
@@ -2475,268 +2520,6 @@
     "mode": "verified",
     "reason": "wave6 集成：lane-ac C665（绯雪 C3 编队/恢复意识 2 秒补层，新增 fxC3JoinBoundary 轴卡）合入后重生成；lane-ab C664 / lane-aa C662 / lane-z C661 已在树",
     "oldValues": []
-   },
-   {
-    "at": "2026-12-05T09:21:52.735Z",
-    "mode": "pending",
-    "reason": "parallel/ab C664：余响获取按「不为队伍中登场角色」真判（在场手写行不再 +1 层），ysGain 对照卡改用轴行前置给 13 层",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c0.json",
-      "id": "rotation/弗洛洛@c0",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 284300,
-        "to": 260078
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 284299.917,
-        "to": 260077.538
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 20776.582,
-        "to": 20580.206
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 22077.032,
-        "to": 21663.604
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 132410.766,
-        "to": 110333.91
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 30425.689,
-        "to": 29578.963
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 24757.842,
-        "to": 24068.848
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c1.json",
-      "id": "rotation/弗洛洛@c1",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 334391,
-        "to": 309491
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 334391.19,
-        "to": 309491.43
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 20776.582,
-        "to": 20580.206
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 22077.032,
-        "to": 21663.604
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 132410.766,
-        "to": 110333.91
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 54766.24,
-        "to": 53242.133
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 24757.842,
-        "to": 24068.848
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c3.json",
-      "id": "rotation/弗洛洛@c3",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 485313,
-        "to": 443368
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 485313.039,
-        "to": 443367.794
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 37397.848,
-        "to": 37044.371
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 39738.657,
-        "to": 38994.487
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 231718.841,
-        "to": 193084.342
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 54766.24,
-        "to": 53242.133
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 24757.842,
-        "to": 24068.848
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c6.json",
-      "id": "rotation/弗洛洛@c6",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 1220176,
-        "to": 1137587
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 1220175.964,
-        "to": 1137586.597
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 90072.836,
-        "to": 89281.335
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 95647.684,
-        "to": 93981.348
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 598205.321,
-        "to": 522421.616
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 105683.943,
-        "to": 102946.017
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 42053.455,
-        "to": 40963.987
-       },
-       {
-        "path": "expect.hits[8].dmg",
-        "from": 52390.017,
-        "to": 51869.586
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/弗洛洛.json",
-      "id": "panel/弗洛洛",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "comps[0].axis[0].t",
-        "from": 0.3,
-        "to": 1.5
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].idx",
-        "from": 4,
-        "to": 1
-       },
-       {
-        "path": "comps[0].axis[1].t",
-        "from": 0.6,
-        "to": null
-       },
-       {
-        "path": "comps[0].axis[2].t",
-        "from": 0.9,
-        "to": null
-       },
-       {
-        "path": "comps[0].axis[3].t",
-        "from": 1.5,
-        "to": null
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-05T09:20:09.273Z",
-    "mode": "pending",
-    "reason": "parallel/ab C664：登场位族收口（scope:onfield 真判 + 余响不为登场 + set 受益面），折枝墨鹤在场/离场两向重算",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/plan_jin_60s_ref.json",
-      "id": "rotation/plan_jin_60s_ref",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 3777087,
-        "to": 3761131
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-05T08:34:27.534Z",
-    "mode": "verified",
-    "reason": "wave5 集成（lane-y）：赞妮【烈阳余烬】自动减层 decay:layer→tick（全局 6 秒减 1 层，Wu 2026-12-05 口径）⇒ plan_zanfei 2,288,638→2,319,469、plan_zanfei_50s_ref 5,275,153→5,495,161（各只有延1 行变动）；plan_jin/60s 参考轴一位未动",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/plan_zanfei.json",
-      "id": "rotation/plan_zanfei",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 2288638,
-        "to": 2319469
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/plan_zanfei_50s_ref.json",
-      "id": "rotation/plan_zanfei_50s_ref",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 5275153,
-        "to": 5495161
-       }
-      ]
-     }
-    ]
    }
   ]
  }

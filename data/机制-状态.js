@@ -2275,6 +2275,14 @@ window.DATA_STATES = {
       // ★ parallel/w（J-122）：C1 固定伤害每战只触发一次；攻击窗则每次真实附加都刷新。
       // ★ parallel/cons3（C670）：原文「同一目标最多 1 次」⇒ 标志也按目标记账，转火不串。
       c1FixDone: { label: "千咲1链固定伤害已触发", flag: true, init: false, targetScoped: true, note: "真实附加虚无绞痕时每战至多一次 61803；不按首次任意命中触发；parallel/cons3 起按目标各一次" },
+      // ★ parallel/qxfix（C674）：**pending fix 表** —— 「已附加虚无绞痕、那一笔 61803 还没结算」记在**目标**名下。
+      //   为什么要有它：原文（1508.json mingzuo[0]）「千咲附加【虚无绞痕】时…对目标造成61803点固定湮灭伤害」，
+      //   而「锁定目标」这条附加方式**没有伤害行**（事件行不产伤）⇒ 固定伤害只能等**同一目标的首次真实命中**
+      //   再落到那一行上（同刻窗做不到：同刻没有命中就永远丢了，见 parallel/cons3 报告 §6-5）。
+      //   · 按目标分箱（`targetScoped`）⇒ 同刻多个**非当前目标**的 lockOn 各记各的，后写不会覆盖前写；
+      //   · `-1` = 没有待结算；`t` = 那一笔是哪一刻欠下的（进事件旁路账 `targetRes`，只作取证、不进任何乘数）；
+      //   · 结算点唯一 = 规则 ⑥a-pending（千咲自己的真实命中、`mainMult > 0`，判据与规则 ④「真的造成伤害的那一击」同源）。
+      c1FixAt: { label: "千咲1链固定伤害待结算时刻", max: 1e9, init: -1, targetScoped: true, note: "pending fix 表：lockOn 附加虚无绞痕时写 t（同时置 c1FixDone）；同目标首次真实命中结算 61803 后写回 -1；按目标分箱，异目标不串" },
       // ★ v403：延1【解弦式第零定律】的【拖曳终焉之弦】窗口 —— 她的「上限 +3」只在窗口内、「攻击命中后」才给
       xianUntil: { label: "拖曳终焉之弦截止时刻", max: 1e9, init: -99, note: "延1 施放 → t+20（原文「附近队伍中所有角色获得拖曳终焉之弦，持续20秒」）" },
       // ★ v497（J-8 批2）：【解弦视界】窗口 —— 固有【终点在此处】后半「击败拥有虚无绞痕的目标 → 获得解弦视界，持续3秒」。
@@ -2399,6 +2407,10 @@ window.DATA_STATES = {
         //   · 攻击窗每次真实附加都刷新；固定伤害用 `c1FixDone` 每目标一次（parallel/cons3 起按 target 记账）。
         //   · `thisHit:true`：附加那一拍本身开窗并吃攻击；固定伤害也落在这一拍。
         //   · 规则 ①/⑥ 的 `target.ledgerOnly` 只写真实附加账，不新建第二份绞痕状态。
+        //   ★ parallel/qxfix（C674）：**命中路径保持「本击结算」不变**（原文就是「附加时造成」，附加者与
+        //     结算者都是千咲、同一行）；lockOn 那条没有伤害行才改走 pending fix 表（⑥a-lock-fix → ⑥a-pending）。
+        //     两条互斥由 `!res.c1FixDone` 保证：若此前 lockOn 已欠一笔（标志已置），本规则的 fix buff 被挡，
+        //     欠账只由 ⑥a-pending 结算一次 ⇒ 不会双算；反之本击自己附加时 pending 表里没有欠账（`c1FixAt` 为 -1）。
         on: "hit", phase: "pre", anyChr: true, chainMin: 1, if: "!auto", when: { effAny: ["虚无绞痕"] },
         buff: [
           { id: "qx_c1_atk", zone: "atk", value: 0.30, dur: 15, thisHit: true, forChr: ["千咲"],
@@ -2410,19 +2422,45 @@ window.DATA_STATES = {
         why: "mingzuo C1【穿行于荒芜长廊】——千咲施加虚无绞痕时，自身攻击提升30%持续15秒，并对目标造成61803点固定湮灭伤害（同一目标1次）",
       },
       {
-        // ⑥a-lock ★ parallel/cons3（C670）：lockOn 的真实附加账也供 C1 消费。
-        //   事件本身不产伤；`qx_c1_fix` 只写一条 **target 绑定 + 同刻窗口** 的固定伤害 buff，
-        //   同刻真实命中且目标相符时由 nowActive 消费，事件独跑时 hits/cum 仍为 0。
+        // ⑥a-lock ★ parallel/cons3（C670）＋ parallel/qxfix（C674）：lockOn 的真实附加账也供 C1 消费。
+        //   两半拆开（qw 拆分理由见下）：**攻击窗**（15 秒）每次真实附加都刷新 —— 与命中路径 ⑥a 同一口径；
+        //   固定伤害那一半改成 **pending fix 表**（`res.c1FixAt`，按目标分箱）—— 见 ⑥a-lock-fix 与 ⑥a-pending。
         on: "lockOn", if: "evSelf", chainMin: 1, when: { effAny: ["虚无绞痕"] },
         buff: [
           { id: "qx_c1_atk", zone: "atk", value: 0.30, dur: 15, forChr: ["千咲"],
             name: "千咲1链·锁定目标施加虚无绞痕时攻击提升30%(15s)" },
-          { id: "qx_c1_fix", zone: "fixDmg", value: 61803, start: "t", end: "t", forChr: ["千咲"],
-            target: "{evTarget}", if: "!res.c1FixDone",
-            name: "千咲1链·锁定目标施加虚无绞痕时61803固定湮灭伤害(每目标1次)" },
         ],
-        set: { c1FixDone: true },
-        why: "mingzuo C1【穿行于荒芜长廊】——千咲施加虚无绞痕时触发；parallel/cons3 将 lockOn 事件写入的真实附加账接入同一组 qx_c1_atk/qx_c1_fix，固定伤害按事件 target 记账且事件不自行产伤",
+        why: "mingzuo C1【穿行于荒芜长廊】——千咲施加虚无绞痕时，自身攻击提升30%持续15秒（lockOn 事件路径；" +
+          "固定伤害那一半见 ⑥a-lock-fix → ⑥a-pending，不再写在同一条里）",
+      },
+      {
+        // ⑥a-lock-fix ★ parallel/qxfix（C674）：lockOn 那一笔固定伤害**记成待结算**（pending fix 表）。
+        //   · 与 ⑥a-lock 拆成两条：攻击窗**每次**刷新，固定伤害是**每目标一次**（`!res.c1FixDone` 门）；
+        //     写在同一条里只能给 `buff[].if` 单条关门，而 `set` 没有逐键门 ⇒ 必须拆。
+        //   · 写 `c1FixAt = t`（欠账时刻）＋ `c1FixDone = true`（每目标一次），两条都按 `evTarget` 分箱
+        //     （`targetScoped`）⇒ **同刻多个非当前目标的 lockOn 各记各的**，后写不会覆盖前写。
+        on: "lockOn", if: "evSelf && !res.c1FixDone", chainMin: 1, when: { effAny: ["虚无绞痕"] },
+        set: { c1FixAt: "t", c1FixDone: true },
+        why: "mingzuo C1【穿行于荒芜长廊】——「千咲施加虚无绞痕时…对目标造成61803点固定湮灭伤害…同一目标最多可受到1次」：" +
+          "lockOn 没有伤害行 ⇒ 记进 pending fix 表（`res.c1FixAt`，按目标分箱），等同一目标的首次真实命中结算",
+      },
+      {
+        // ⑥a-pending ★ parallel/qxfix（C674）：pending fix 表的**唯一结算点** —— 同目标首次真实命中。
+        //   · 只跑千咲自己的事件（`on:"hit"` + `phase:"pre"` 且不带 `anyChr` ⇒ `Mech.pre` 只派给本次施放者）；
+        //   · 「真实命中」= `mainMult > 0`（**与规则 ④「真的造成伤害的那一击」同一判据**：0 倍率的延奏行、
+        //     事件行都不算）；命中即把 61803 落进**这一行**的 `fixDmg`，随后把待结算写回 -1；
+        //   · `start:"t"/end:"t"` + `thisHit:true`：这笔只属本击（`thisHit` 是 `pre` 档唯一的补表口）；
+        //   · `target:"{evTarget}"`：与 ⑥a 同款绑定，`nowActive` 的 target 过滤保证不串目标；
+        //   · **三态关闭**（轴行 `buffStates:{qx_c1_fix:"off"}`）时 buff 不写、`set` 照跑 ⇒ 欠账照样清、
+        //     本击不加伤（沿用 112 号既有边界：关掉的是「这一条 buff」，不是「这一笔账」）。
+        on: "hit", phase: "pre", chainMin: 1, if: "res.c1FixAt >= 0 && mainMult > 0",
+        buff: [
+          { id: "qx_c1_fix", zone: "fixDmg", value: 61803, start: "t", end: "t", thisHit: true, forChr: ["千咲"],
+            target: "{evTarget}", name: "千咲1链·施加虚无绞痕时61803固定湮灭伤害(每目标1次·待结算到首次真实命中)" },
+        ],
+        set: { c1FixAt: -1 },
+        why: "mingzuo C1【穿行于荒芜长廊】——固定湮灭伤害结算：pending fix 表里这一笔欠账落到**同一目标首次真实命中**的那一行，" +
+          "结算后写回 -1（每目标一次）；与 ⑥a 同一份 61803、同一个 buff id，只是不再要求「同刻」",
       },
       {
         // ⑥b ★ P0-1b（v594；112 号 §7.108 P0-1b / P0-1 的「仍挂」第 ① 条）：**六链【虚无绞痕·终焉】两半的
@@ -2514,7 +2552,9 @@ window.DATA_STATES = {
           "本击伤害被视为某异常效应伤害（`sd.effect`）即成立；结算类效应伤害无逐角色归属账，登记 98 号 §33.1。",
       },
     ],
-    note: "C1（攻击+30%/15s + 61803 固定湮灭伤害）→ 规则 ⑥a（真实附加虚无绞痕时触发；qx_c1_atk / qx_c1_fix）；C2（无视 10% 湮灭抗性 + 队伍虚湮之线全属伤+50%）→ ch__2_defIgnore_6 / ch__2_elem_7；" +
+    note: "C1（攻击+30%/15s + 61803 固定湮灭伤害）→ 规则 ⑥a（真实附加虚无绞痕时触发；qx_c1_atk / qx_c1_fix；" +
+      "★ parallel/qxfix/C674：lockOn 路径改走 pending fix 表 `res.c1FixAt`（⑥a-lock-fix 记欠账 → ⑥a-pending 在" +
+      "同目标首次真实命中结算），命中路径仍在本击结算）；C2（无视 10% 湮灭抗性 + 队伍虚湮之线全属伤+50%）→ ch__2_defIgnore_6 / ch__2_elem_7；" +
       "C3（倍率+120%）→ mu_8；C5（即刻·归无伤害加成+100%）→ qx_c5_mult；C6（虚无绞痕·终焉：异常效应伤害+30% / 千咲伤害+40%）" +
       "→ 规则 ⑥b（v594 P0-1b：从静态条目搬来，id 仍 `ch__6_effectdeep_8`/`ch__6_vuln_9`；**只在绞痕窗内生效**，" +
       "窗口两端写 `start:\"t\"` / `end:\"res.jiaoUntil\"`，链门 `chainMin:6`）。" +

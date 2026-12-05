@@ -39898,7 +39898,7 @@ let c548 = false, n548 = "";
   //    判据（每条都能被打红；**一律套件内相对量**，不携带绝对 KPI）：
   //      ① 形状与单一出处：规则 ① = `hit`/`pre` + `when.skills` 恰 `[e01,e11,e12,s11]` + `if` 含 `!auto`
   //         + `set.jiaoUntil = "t + 30"`；`res.jiaoUntil` init −99；⑥b = `chainMin 6` + `if` 含 `t <= res.jiaoUntil`；
-  //         `DATA_STATES.千咲.res` = 三个时间戳 + C1 一次性标志（没有第二份档位状态）；`DATA_APPROX.qianxiao_void` 的
+  //         `DATA_STATES.千咲.res` = 三个时间戳 + C1 一次性标志 + pending fix 表 `c1FixAt`（parallel/qxfix/C674；没有第二份档位状态）；`DATA_APPROX.qianxiao_void` 的
   //         `lack` 逐字含「一定时间内」与「锁定目标」、`skills` 恰 = 那四个 code（登记与实现同源）
   //      ② 合法来源刷新：`e01/e11/e12/s11` 各发一次 ⇒ `jiaoUntil = t+30`；同一技能 19 秒后再发 ⇒ 刷到 t+30
   //      ③ 非法来源不刷新：`a01/a11/z01/z11/s01/e21/e24/r11/r21/r31/变1/延1/谐1/空1` 各发一次 ⇒ 仍是 −99；
@@ -40009,7 +40009,7 @@ let c548 = false, n548 = "";
     // ① 形状与单一出处
     const shapeOk = sp.r1on === "hit" && sp.r1phase === "pre" && sp.r1if.indexOf("!auto") >= 0
       && JSON.stringify(sp.skills) === '["e01","e11","e12","s11"]' && sp.setExpr === "t + 30"
-      && sp.resInit === -99 && JSON.stringify(sp.resKeys) === '["c1FixDone","jiaoUntil","jxUntil","xianUntil"]'
+      && sp.resInit === -99 && JSON.stringify(sp.resKeys) === '["c1FixAt","c1FixDone","jiaoUntil","jxUntil","xianUntil"]'
       && Number(sp.r6chain) === 6 && sp.r6if.indexOf("t <= res.jiaoUntil") >= 0
       && JSON.stringify((sp.r6ids || []).slice().sort()) === '["ch__6_effectdeep_8","ch__6_vuln_9"]'
       && sp.apxLack.indexOf("一定时间内") >= 0 && sp.apxLack.indexOf("已由 parallel/cons3") >= 0
@@ -42459,14 +42459,18 @@ let c548 = false, n548 = "";
       + " → 还原=" + b669.backEnter.sx + "/" + b669.backRevive.sx + "、逐位复位=" + b669.restored;
   } catch (e) { n669 = "ERR " + e.message; }
   add("C669", "绯雪C3真事件源(事件写时/两秒边界/共用一次/默认不变/反向 · parallel/cons2)", c669, n669);
-  //  C670 · parallel/cons3：**千咲 lockOn 非伤害事件消费者**
+//  C670 · parallel/cons3：**千咲 lockOn 非伤害事件消费者**
   // ------------------------------------------------------------
-  //  原文（1508.json skill[2]）四种虚无绞痕来源之一：「锁定目标」；C1（mingzuo[1]）：「千咲施加虚无绞痕时」
+  //  原文（1508.json skill[2]）四种虚无绞痕来源之一：「锁定目标」；C1（mingzuo[0]）：「千咲施加虚无绞痕时」
   //  攻击 +30%/15s + 对目标 61803 固定伤害（同一目标最多 1 次）；C6：「虚无绞痕·终焉拥有虚无绞痕的所有效果」。
-  //  落地：`on:"lockOn"` 写真实附加账 + 按 target 分目标的 30 秒窗；C1 的 lockOn 规则只消费同一事件真实附加账；
-  //  事件行没有 skill、不产命中/伤害，同刻真实命中才消费 qx_c1_fix 与终焉窗。
-  //  六组：① 形状/目标作用域/事件 when 窄门｜② lockOn 刷新 30 秒且事件独跑零伤｜③ C1 触发与每目标一次｜
-  //    ④ 无 lockOn 不触发（普通 a01 不能替代）｜⑤ 同刻顺序 + target 字段/缺省回落/异目标不串｜⑥ 两发反向 + 逐位还原。
+  //  落地：`on:"lockOn"` 写真实附加账 + 按 target 分目标的 30 秒窗；C1 的两半拆成 ⑥a-lock（攻击窗 15s）、
+  //  ⑥a-lock-fix（把 61803 记进 pending fix 表 `res.c1FixAt`）与 ⑥a-pending（同目标首次真实命中结算）。
+  //  事件行没有 skill、不产命中/伤害；同刻真有命中时 pending 当刻即被消费（= 旧口径下的那一格行为）。
+  //  六组：① 形状/目标作用域/事件 when 窄门｜② lockOn 刷新 30 秒且事件独跑零伤｜③ C1 两半与每目标一次｜
+  //    ④ 无 lockOn 不触发（普通 a01 不能替代）｜⑤ 同刻顺序 + target 字段/缺省回落/异目标不串｜⑥ 反向 + 逐位还原。
+  //  ★ parallel/qxfix（C674）改口：lockOn 的固定伤害不再写「同刻窗」buff（那要求同刻真有命中，否则一次性标志
+  //     已消耗、61803 凭空消失），改成 pending fix 表（跨刻、按目标分箱）；本项 ①③⑤⑥ 五处读数随之改到 `c1FixAt`。
+  //     **判据不放宽**：仍逐条查「哪一刻、哪个目标、吃没吃、吃几次」。
   let c670 = false, n670 = "";
   try {
     const { openEngine } = await import("./baseline/core.mjs");
@@ -42475,12 +42479,20 @@ let c548 = false, n548 = "";
     const shape670 = probe670(`
       var Q = DATA_STATES['千咲'], rs = Q.rules || [];
       var lock = rs.filter(function(r){ return r.on === 'lockOn' && r.target && r.target.ledgerOnly; })[0] || {};
-      var c1 = rs.filter(function(r){ return r.on === 'lockOn' && (r.buff || []).some(function(b){ return b.id === 'qx_c1_fix'; }); })[0] || {};
+      var atk  = rs.filter(function(r){ return r.on === 'lockOn' && (r.buff || []).some(function(b){ return b.id === 'qx_c1_atk'; }); })[0] || {};
+      var fix  = rs.filter(function(r){ return r.on === 'lockOn' && r.set && r.set.c1FixAt != null; })[0] || {};
+      var cons = rs.filter(function(r){ return r.on === 'hit' && r.set && r.set.c1FixAt === -1; })[0] || {};
+      var cb = (cons.buff || []).filter(function(b){ return b.id === 'qx_c1_fix'; })[0] || {};
       return JSON.stringify({
         lockOn: lock.on || '', lockIf: String(lock.if || ''), lockSet: String(lock.set && lock.set.jiaoUntil || ''),
         ledger: lock.target ? { name:lock.target.name, add:lock.target.add, ledgerOnly:lock.target.ledgerOnly === true, by:lock.target.by } : null,
-        c1When: c1.when || null, c1Buffs: (c1.buff || []).map(function(b){ return { id:b.id, value:b.value, start:b.start, end:b.end, target:b.target || null }; }),
+        atkWhen: atk.when || null, atkBuffs: (atk.buff || []).map(function(b){ return b.id; }),
+        fixWhen: fix.when || null, fixIf: String(fix.if || ''), fixSet: fix.set || null,
+        consPhase: String(cons.phase || ''), consIf: String(cons.if || ''),
+        consBuff: { id: cb.id, value: cb.value, start: String(cb.start), end: String(cb.end), target: cb.target || null, thisHit: cb.thisHit === true, forChr: cb.forChr || null },
+        consSet: cons.set || null,
         jiaoScoped: !!(Q.res.jiaoUntil && Q.res.jiaoUntil.targetScoped), fixScoped: !!(Q.res.c1FixDone && Q.res.c1FixDone.targetScoped),
+        atScoped: !!(Q.res.c1FixAt && Q.res.c1FixAt.targetScoped), atInit: (Q.res.c1FixAt || {}).init,
         eventWhen: String(Mech.eventStep).indexOf('_eventWhen(rule, evt)') >= 0,
         attachClear: String(Mech.eventStep).indexOf('attachClear()') >= 0,
         targetCanon: String(Mech.eventStep).indexOf('canonTargetKey(rawTarget)') >= 0,
@@ -42490,7 +42502,7 @@ let c548 = false, n548 = "";
       ensureChar('千咲');
       var Q = DATA_STATES['千咲'], rs = Q.rules || [];
       var lock = rs.filter(function(r){ return r.on === 'lockOn' && r.target && r.target.ledgerOnly; })[0];
-      var c1 = rs.filter(function(r){ return r.on === 'lockOn' && (r.buff || []).some(function(b){ return b.id === 'qx_c1_fix'; }); })[0];
+      var atk  = rs.filter(function(r){ return r.on === 'lockOn' && (r.buff || []).some(function(b){ return b.id === 'qx_c1_atk'; }); })[0];
       var key = Mon.key(), mid = Mon.cur().monId;
       function ev(t, target){ return {t:t, chr:'千咲', event:'lockOn', target:target}; }
       function hit(t, sid){ return {t:t, chr:'千咲', skill:sid, mult:null, times:1, res:0, note:''}; }
@@ -42499,7 +42511,7 @@ let c548 = false, n548 = "";
         Object.assign(c, {set:'none', slots:[], weapon:1, weaponName:'', chain:(chain == null ? 1 : chain)});
         Mon.setMode(0); Mon.resetRun(); window.__EV_LOG = [];
         var r = runSimulation(rows, null), m = r.mech['千咲'] || {}, h = (r.hits || [])[0] || {};
-        return { cum:r.cum, hits:r.hits.length, jiao:m.jiaoUntil, jx:m.jxUntil, fix:m.c1FixDone,
+        return { cum:r.cum, hits:r.hits.length, jiao:m.jiaoUntil, jx:m.jxUntil, fix:m.c1FixDone, at:m.c1FixAt,
           buffs:(r.buffs || []).filter(function(b){ return b.id.indexOf('qx_c1_') === 0; }).map(function(b){ return [b.id,b.value,b.start,b.end,b.target || null]; }),
           hitIds:(h.buffIds || []).slice(), fixDmg:Number(h.detail && h.detail.fixDmg) || 0,
           log:(window.__EV_LOG || []).slice() };
@@ -42509,7 +42521,7 @@ let c548 = false, n548 = "";
         same1:sim([ev(1),hit(1,'a01')],1), same2:sim([hit(1,'a01'),ev(1)],1),
         same6:sim([ev(1),hit(1,'a01')],6), other:sim([ev(1,'B'),hit(1,'a01')],6),
         explicit:sim([ev(1,key)],1), byId:sim([ev(1,mid)],1) };
-      // 多目标转火：A 的绞痕/fix 不串给 B；B 自己 lockOn 后仍能拿一次 fix 与终焉。
+      // 多目标转火：A 的绞痕/pending 不串给 B；B 自己 lockOn 后仍能结算一次 fix 与终焉。
       (function(){
         var A = Object.assign({}, Mon.cur(), {name:'A', monId:'A', hp:1});
         var B = Object.assign({}, Mon.cur(), {name:'B', monId:'B', hp:1});
@@ -42544,51 +42556,61 @@ let c548 = false, n548 = "";
         try { out.eventBuff = sim([ev(1,'B')],1); }
         finally { Q.rules.length=oldLen; }
       })();
-      var bakSet = lock.set.jiaoUntil, bakWhen = c1.when;
-      var fixBuf = (c1.buff || []).filter(function(b){ return b.id === 'qx_c1_fix'; })[0];
-      var bakTarget = fixBuf && fixBuf.target;
+      var bakSet = lock.set.jiaoUntil, bakWhen = atk.when;
+      var bakScoped = Q.res.c1FixAt.targetScoped;
       try {
         lock.set.jiaoUntil = 't + 1'; out.revWindow = sim([ev(1)],1); lock.set.jiaoUntil = bakSet;
-        c1.when = {effAny:['C670不存在的效应']}; out.revC1 = sim([ev(1)],1); c1.when = bakWhen;
-        if (fixBuf) { delete fixBuf.target; out.revTarget = sim([ev(1,'B'),hit(1,'a01')],6); fixBuf.target = bakTarget; }
+        atk.when = {effAny:['C670不存在的效应']}; out.revAtk = sim([ev(1)],1); atk.when = bakWhen;
+        Q.res.c1FixAt.targetScoped = false; out.revScope = sim([ev(1,'B'),hit(1,'a01')],6);
+        Q.res.c1FixAt.targetScoped = bakScoped;
         var bakAdd = lock.target.add;
         try { Mech.attachPush('虚无绞痕','千咲'); lock.target.add = 0; out.residual = sim([ev(1)],1); }
         finally { lock.target.add = bakAdd; Mech.attachClear(); }
         out.back = sim([ev(1)],1);
-      } finally { lock.set.jiaoUntil = bakSet; c1.when = bakWhen; if (fixBuf) fixBuf.target = bakTarget; }
-      out.restored = lock.set.jiaoUntil === 't + 30' && JSON.stringify(c1.when) === JSON.stringify({effAny:['虚无绞痕']});
+      } finally { lock.set.jiaoUntil = bakSet; atk.when = bakWhen; Q.res.c1FixAt.targetScoped = bakScoped; }
+      out.restored = lock.set.jiaoUntil === 't + 30' && JSON.stringify(atk.when) === JSON.stringify({effAny:['虚无绞痕']})
+        && Q.res.c1FixAt.targetScoped === true;
       return JSON.stringify(out);`);
     const pf670 = await import("./phase-fields.mjs");
     const b = behavior670, s = shape670;
     const same = (a, b2) => JSON.stringify(a) === JSON.stringify(b2);
     const has = (a, id) => (a || []).indexOf(id) >= 0;
     const logRes = (a, i, k) => a.log[i] && a.log[i].targetRes ? a.log[i].targetRes[k] : null;
+    const nFix = (a) => (a.buffs || []).filter((x) => x[0] === "qx_c1_fix").length;
     const shapeOk = s.lockOn === "lockOn" && s.lockIf === "evSelf" && s.lockSet === "t + 30"
       && s.ledger && s.ledger.name === "虚无绞痕" && s.ledger.add === 1 && s.ledger.ledgerOnly === true && s.ledger.by === "千咲"
-      && JSON.stringify(s.c1When) === JSON.stringify({effAny:["虚无绞痕"]})
-      && s.c1Buffs.map((x) => x.id).join(",") === "qx_c1_atk,qx_c1_fix"
-      && s.jiaoScoped === true && s.fixScoped === true && s.eventWhen === true && s.attachClear === true
-      && s.targetCanon === true && s.sync === true && pf670.PHASE_READS["lockOn/pre"].includes("when");
+      && JSON.stringify(s.atkWhen) === JSON.stringify({effAny:["虚无绞痕"]})
+      && s.atkBuffs.join(",") === "qx_c1_atk"
+      && JSON.stringify(s.fixWhen) === JSON.stringify({effAny:["虚无绞痕"]})
+      && s.fixIf === "evSelf && !res.c1FixDone" && s.fixSet && s.fixSet.c1FixAt === "t" && s.fixSet.c1FixDone === true
+      && s.consPhase === "pre" && s.consIf === "res.c1FixAt >= 0 && mainMult > 0"
+      && s.consBuff.id === "qx_c1_fix" && s.consBuff.value === 61803 && s.consBuff.start === "t" && s.consBuff.end === "t"
+      && s.consBuff.target === "{evTarget}" && s.consBuff.thisHit === true
+      && s.consSet && s.consSet.c1FixAt === -1
+      && s.jiaoScoped === true && s.fixScoped === true && s.atScoped === true && s.atInit === -1
+      && s.eventWhen === true && s.attachClear === true && s.targetCanon === true && s.sync === true
+      && pf670.PHASE_READS["lockOn/pre"].includes("when");
     const refreshOk = b.one.hits === 0 && b.one.cum === 0 && b.one.jiao === 31
       && b.two.hits === 0 && b.two.cum === 0 && b.two.jiao === 50
       && logRes(b.one,0,"千咲.jiaoUntil") === 31 && logRes(b.two,1,"千咲.jiaoUntil") === 50;
-    const c1Ok = b.one.fix === true && b.one.buffs.length === 2
+    // ③ C1 两半：攻击窗每次刷新（[1,16] → [20,35]）；固定伤害那一半只是**记欠账**（`c1FixAt`），
+    //    且第二次 lockOn 不再改写它（每目标一次 ⇒ 仍是 1，不是 20）。
+    const c1Ok = b.one.fix === true && b.one.at === 1 && b.one.buffs.length === 1 && nFix(b.one) === 0
       && b.one.buffs.some((x) => x[0] === "qx_c1_atk" && x[1] === 0.30 && x[2] === 1 && x[3] === 16)
-      && b.one.buffs.some((x) => x[0] === "qx_c1_fix" && x[1] === 61803 && x[2] === 1 && x[3] === 1 && x[4] === b.key)
+      && logRes(b.one,0,"千咲.c1FixAt") === 1
       && b.two.buffs.some((x) => x[0] === "qx_c1_atk" && x[2] === 20 && x[3] === 35)
-      && b.two.buffs.filter((x) => x[0] === "qx_c1_fix").length === 1
-      && b.two.buffs.some((x) => x[0] === "qx_c1_fix" && x[2] === 1 && x[3] === 1);
-    const noLockOk = b.ordinary.jiao === -99 && b.ordinary.fix === false && b.ordinary.buffs.length === 0
-      && b.ordinary.log.length === 0 && b.ordinary.hitIds.length === 0;
+      && nFix(b.two) === 0 && b.two.at === 1;
+    const noLockOk = b.ordinary.jiao === -99 && b.ordinary.fix === false && b.ordinary.at === -1
+      && b.ordinary.buffs.length === 0 && b.ordinary.log.length === 0 && b.ordinary.hitIds.length === 0;
     const orderOk = b.same1.hits === 1 && b.same2.hits === 1
       && has(b.same1.hitIds,"qx_c1_atk") && has(b.same1.hitIds,"qx_c1_fix") && b.same1.fixDmg === 61803
       && same(b.same1.hitIds,b.same2.hitIds) && b.same1.fixDmg === b.same2.fixDmg
-      && has(b.same6.hitIds,"ch__6_effectdeep_8") && has(b.same6.hitIds,"ch__6_vuln_9");
+      && b.same6.hitIds && has(b.same6.hitIds,"ch__6_effectdeep_8") && has(b.same6.hitIds,"ch__6_vuln_9");
     const targetOk = b.one.log[0].target === b.key && b.one.log[0].attached[0].target === b.key
       && b.explicit.log[0].target === b.key && b.byId.log[0].target === b.key
       && b.other.log[0].target === "B" && logRes(b.other,0,"千咲.jiaoUntil") === 31
+      && logRes(b.other,0,"千咲.c1FixAt") === 1 && b.other.at === -1
       && b.other.jiao === -99 && b.other.fix === false
-      && b.other.buffs.some((x) => x[0] === "qx_c1_fix" && x[4] === "B")
       && !has(b.other.hitIds,"qx_c1_fix") && !has(b.other.hitIds,"ch__6_effectdeep_8") && !has(b.other.hitIds,"ch__6_vuln_9")
       && b.queue.hits.length === 3 && b.queue.hits[0].fix === 61803 && has(b.queue.hits[0].ids,"ch__6_vuln_9")
       && b.queue.hits[1].fix === 0 && !has(b.queue.hits[1].ids,"qx_c1_fix") && !has(b.queue.hits[1].ids,"ch__6_vuln_9")
@@ -42597,26 +42619,30 @@ let c548 = false, n548 = "";
       && b.eventBuff.jx === 777
       && b.dupKeys[0] === b.dupKeys[1] && b.dupKeys[1] !== b.dupKeys[2]
       && b.queue.log[0].target === b.queue.keys[0] && b.queue.log[1].target === b.queue.keys[1];
-    const reverseOk = b.revWindow.jiao === 2 && b.revC1.jiao === 31 && b.revC1.fix === false && b.revC1.buffs.length === 0
-      && has(b.revTarget.hitIds,"qx_c1_fix")
-      && b.residual.jiao === 31 && b.residual.fix === false && b.residual.buffs.length === 0
+    const reverseOk = b.revWindow.jiao === 2
+      && b.revAtk.buffs.length === 0 && b.revAtk.at === 1 && b.revAtk.fix === true
+      && has(b.revScope.hitIds,"qx_c1_fix")
+      && b.residual.jiao === 31 && b.residual.fix === false && b.residual.at === -1 && b.residual.buffs.length === 0
       && same(b.back,b.one) && b.restored === true;
     c670 = shapeOk && refreshOk && c1Ok && noLockOk && orderOk && targetOk && reverseOk;
     n670 = "①形状 lockOn=" + s.lockOn + "/" + s.lockIf + "/" + s.lockSet + "、ledger=" + JSON.stringify(s.ledger)
-      + "、C1 when=" + JSON.stringify(s.c1When) + "、目标作用域=" + s.jiaoScoped + "/" + s.fixScoped
+      + "、atk 窗=" + JSON.stringify(s.atkWhen) + "→" + s.atkBuffs.join(",") + "、pending 门=" + s.fixIf
+      + "、结算点=" + s.consPhase + "/" + s.consIf + "→set " + JSON.stringify(s.consSet)
+      + "、目标作用域=" + s.jiaoScoped + "/" + s.fixScoped + "/" + s.atScoped + "(init " + s.atInit + ")"
       + "｜②刷新 31→" + b.two.jiao + "、事件独跑 hits/cum=" + b.one.hits + "/" + b.one.cum
-      + "｜③C1 窗=" + JSON.stringify(b.one.buffs) + "、二次只刷 atk=" + JSON.stringify(b.two.buffs)
-      + "｜④无 lockOn：a01 jiao=" + b.ordinary.jiao + "、C1=" + b.ordinary.fix + "、buffs=" + b.ordinary.buffs.length
-      + "｜⑤同刻 行序1/2 fix=" + b.same1.fixDmg + "/" + b.same2.fixDmg + "、终焉=" + JSON.stringify(b.same6.hitIds.filter(function(x){return x.indexOf('ch__6_')===0;}))
+      + "｜③C1 窗=" + JSON.stringify(b.one.buffs) + "、待结算=" + b.one.at + "/" + b.two.at + "、二次只刷 atk=" + JSON.stringify(b.two.buffs)
+      + "｜④无 lockOn：a01 jiao=" + b.ordinary.jiao + "、C1=" + b.ordinary.fix + "/" + b.ordinary.at + "、buffs=" + b.ordinary.buffs.length
+      + "｜⑤同刻 行序1/2 fix=" + b.same1.fixDmg + "/" + b.same2.fixDmg + "、终焉=" + JSON.stringify((b.same6.hitIds||[]).filter(function(x){return x.indexOf('ch__6_')===0;}))
       + "；target 缺省/实名/id=" + [b.one.log[0].target,b.explicit.log[0].target,b.byId.log[0].target].join("/")
-      + "、异目标 B 当前窗=" + b.other.jiao + "、B 窗=" + logRes(b.other,0,"千咲.jiaoUntil") + "、A 不吃 fix=" + !has(b.other.hitIds,"qx_c1_fix")
+      + "、异目标 B 当前窗=" + b.other.jiao + "、B 窗=" + logRes(b.other,0,"千咲.jiaoUntil") + "、B 待结算=" + logRes(b.other,0,"千咲.c1FixAt")
+      + "、A 待结算=" + b.other.at + "、A 不吃 fix=" + !has(b.other.hitIds,"qx_c1_fix")
       + "、转火 A→B fix=" + b.queue.hits.map(function(h){return h.fix;}).join("/") + "、B 终焉=" + has(b.queue.hits[2].ids,"ch__6_vuln_9")
       + "、旧目标 buffOn 泄漏=" + b.queue.buffLeak + "、事件 B 自读=" + b.eventBuff.jx
       + "、同名目标键=" + b.dupKeys.join("/")
       + "、队列键/日志=" + JSON.stringify([b.queue.keys,(b.queue.log||[]).map(function(x){return x.target;})])
-      + "｜⑥反向 30→1s jiao=" + b.revWindow.jiao + "、摘 C1 when buffs=" + b.revC1.buffs.length
-      + "、摘 fix target 后异目标吃 fix=" + has(b.revTarget.hitIds,"qx_c1_fix")
-      + "、残留附加账 C1=" + b.residual.fix + "、还原逐位=" + same(b.back,b.one);
+      + "｜⑥反向 30→1s jiao=" + b.revWindow.jiao + "、摘 atk.when 后 buffs/待结算=" + b.revAtk.buffs.length + "/" + b.revAtk.at + "(标志 " + b.revAtk.fix + ")"
+      + "、摘分目标记账后异目标吃 fix=" + has(b.revScope.hitIds,"qx_c1_fix")
+      + "、残留附加账 C1=" + b.residual.fix + "/" + b.residual.at + "、还原逐位=" + same(b.back,b.one);
   } catch (e) { n670 = "ERR " + e.message; }
   add("C670", "千咲lockOn非伤害事件(30秒刷新/C1/无lockOn/同刻顺序/target分目标/反向)", c670, n670);
 
@@ -42993,6 +43019,133 @@ let c548 = false, n548 = "";
         : `｜④旧轴 ${fixture.axes.length} 段签名漂移 ${drift.length}（${drift.slice(0, 3).map((d) => d.chr + "@" + d.chain).join(",") || "无"}），重录 ${rebaselined.length} 段[${rebaselined.map((r) => r.chr + "@" + r.chain + "(" + r.fpFrom + "→" + r.fpTo + ")").join("/")}] cum/rows 逐位相同=${rebOk}，事件段=1`);
   } catch (e) { n672 = "ERR " + e.message; }
   add("C672", "事件长轴与指纹覆盖(形状/归因/去事件反向/旧轴0漂移 · parallel/evcov)", c672, n672);
+  //  C674 · parallel/qxfix：**千咲 C1 固定伤害的 pending fix 表**（跨刻 / 异目标 / 同刻多目标 / 三态关闭 / 反向）
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1508.json` mingzuo[0] 逐字）：「千咲附加【虚无绞痕】时，触发下述效果：
+  //    ·自身攻击提升30%，持续15秒。·对目标造成61803点固定湮灭伤害…同一目标最多可受到1次该伤害。」
+  //  为什么改（cons3 报告 §6-5 的三条边界）：lockOn（锁定目标）是**非伤害**事件，原来的 `qx_c1_fix` 是「同刻窗」，
+  //    ① 同刻没有真实命中时一次性标志已消耗 ⇒ 61803 凭空消失（不跨刻待结算）；
+  //    ② 同刻多个非当前目标的 lockOn 共用同一个 buff id ⇒ 后写覆盖（不支持该形状）。
+  //  口径：pending fix 表 `res.c1FixAt`（`targetScoped`，按目标分箱）—— lockOn 记欠账（同时置 `c1FixDone`），
+  //    同一目标的**首次真实命中**（`mainMult > 0`，判据与规则 ④「真的造成伤害的那一击」同源）把它落到那一行的
+  //    `fixDmg`，并把表写回 -1。事件行本身始终零命中零伤。
+  //  五组：①形状/单一结算点｜②跨刻（含「只吃一次」）｜③同刻多非当前目标（各记各的 + 各自结算）｜
+  //    ④三态关闭（关掉 buff ⇒ 不加伤、但欠账照清）｜⑤三发反向（摘结算／摘分箱／摘每目标门）+ 逐位还原。
+  let c674 = false, n674 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng674 = await openEngine();
+    const probe674 = (body) => { eng674.restore(); return JSON.parse(eng674.run(`(function(){ ${body} })()`)); };
+    const behavior674 = probe674(`
+      ensureChar('千咲');
+      var Q = DATA_STATES['千咲'], rs = Q.rules || [];
+      var lockFix = rs.filter(function(r){ return r.on === 'lockOn' && r.set && r.set.c1FixAt != null; })[0];
+      var cons = rs.filter(function(r){ return r.on === 'hit' && r.set && r.set.c1FixAt === -1; })[0];
+      var hitPath = rs.filter(function(r){ return r.on === 'hit' && r.anyChr && (r.buff || []).some(function(b){ return b.id === 'qx_c1_fix' && b.if; }); })[0];
+      var hpFix = hitPath ? (hitPath.buff || []).filter(function(b){ return b.id === 'qx_c1_fix'; })[0] : null;
+      function ev(t, target){ return {t:t, chr:'千咲', event:'lockOn', target:target}; }
+      function hit(t, sid, bs){ var r = {t:t, chr:'千咲', skill:(sid || 'a01'), mult:null, times:1, res:0, note:''}; if (bs) r.buffStates = bs; return r; }
+      function cfg(chain){ var c = ECHO_CONFIG['千咲'] = ECHO_CONFIG['千咲'] || {};
+        Object.assign(c, {set:'none', slots:[], weapon:1, weaponName:'', chain:(chain == null ? 1 : chain)}); }
+      function sim(rows, chain){
+        cfg(chain); Mon.setMode(0); Mon.resetRun(); window.__EV_LOG = [];
+        var r = runSimulation(rows, null), m = r.mech['千咲'] || {};
+        return { cum:r.cum, hits:r.hits.length, jiao:m.jiaoUntil, fix:m.c1FixDone, at:m.c1FixAt,
+          rows:(r.hits || []).map(function(h){ return { t:h.t, fix:Number(h.detail && h.detail.fixDmg) || 0, ids:(h.buffIds || []).slice() }; }),
+          log:(window.__EV_LOG || []).slice() };
+      }
+      // 多目标：每只从默认怪派生（目标键 __targetKey 由 Mon.setQueue 现场打戳）；hp 决定「几下打死它」。
+      function qsim(specs, rows, chain){
+        Mon.clearQueue();
+        var base = Mon.cur();
+        var list = specs.map(function(s){ return Object.assign({}, base, s); });
+        Mon.setQueue(list); cfg(chain); Mon.setMode(0); Mon.resetRun(); window.__EV_LOG = [];
+        var r = runSimulation(rows, null), m = r.mech['千咲'] || {};
+        var out = { cum:r.cum, at:m.c1FixAt, fix:m.c1FixDone,
+          rows:(r.hits || []).map(function(h){ return { t:h.t, fix:Number(h.detail && h.detail.fixDmg) || 0, ids:(h.buffIds || []).slice() }; }),
+          log:(window.__EV_LOG || []).slice(), keys:[Mon.key(), Mon.canonKey('B'), Mon.canonKey('C')] };
+        Mon.clearQueue(); Mon.resetRun();
+        return out;
+      }
+      var out = {
+        fixRuleIf: String(lockFix.if || ''), fixRuleSet: lockFix.set || null,
+        consIf: String(cons.if || ''), consSet: cons.set || null,
+        consBuff: (cons.buff || []).filter(function(b){ return b.id === 'qx_c1_fix'; }).map(function(b){ return [b.value, b.start, b.end, b.target || null, b.thisHit === true]; })[0],
+        hitPathIf: hpFix ? String(hpFix.if || '') : null,
+        atInit: (Q.res.c1FixAt || {}).init, atScoped: !!(Q.res.c1FixAt && Q.res.c1FixAt.targetScoped),
+      };
+      out.cross = sim([ev(1), hit(3), hit(4)], 1);
+      // 归因臂：同一条轴、只把 qx_c1_fix 的**值**清零（攻击窗/窗口/命中数全同）⇒ Δcum 必须恰 = 61803。
+      var consBuf = (cons.buff || []).filter(function(b){ return b.id === 'qx_c1_fix'; })[0];
+      var bakVal = consBuf.value;
+      consBuf.value = 0; out.crossNoFix = sim([ev(1), hit(3), hit(4)], 1); consBuf.value = bakVal;
+      out.multiLog = sim([ev(1,'B'), ev(1,'C'), ev(2,'C'), hit(1), hit(2)], 1);
+      out.q2 = qsim([{name:'A',monId:'A',hp:100},{name:'B',monId:'B',hp:1e9}], [ev(1,'A'), ev(1,'B'), hit(1), hit(2)], 1);
+      out.tri = sim([ev(1), hit(3,'a01',{qx_c1_fix:'off'}), hit(4)], 1);
+      out.triBase = sim([ev(1), hit(3), hit(4)], 1);
+      out.once = sim([ev(1), hit(3,'e11'), hit(5,'e11')], 1);
+      // ⑤ 反向三发（每发只改一格，跑完逐格写回）
+      var bakConsSet = cons.set, bakScoped = Q.res.c1FixAt.targetScoped, bakIf = hpFix ? hpFix.if : null;
+      try {
+        delete cons.set; out.revNoClear = sim([ev(1), hit(3), hit(4)], 1); cons.set = bakConsSet;
+        Q.res.c1FixAt.targetScoped = false; out.revNoScope = sim([ev(1,'B'), hit(1), hit(2)], 1);
+        Q.res.c1FixAt.targetScoped = bakScoped;
+        if (hpFix) { hpFix.if = '1'; out.revNoOnce = sim([ev(1), hit(3,'e11'), hit(5,'e11')], 1); hpFix.if = bakIf; }
+        out.back = sim([ev(1), hit(3), hit(4)], 1);
+      } finally { cons.set = bakConsSet; Q.res.c1FixAt.targetScoped = bakScoped; if (hpFix) hpFix.if = bakIf; }
+      out.restored = JSON.stringify(cons.set) === JSON.stringify(bakConsSet)
+        && Q.res.c1FixAt.targetScoped === true && (hpFix ? hpFix.if === bakIf : true)
+        && JSON.stringify(out.back) === JSON.stringify(out.cross);
+      return JSON.stringify(out);`);
+    const pf674 = await import("./phase-fields.mjs");
+    const b = behavior674;
+    const has = (a, id) => (a || []).indexOf(id) >= 0;
+    const logRes = (a, i, k) => a.log[i] && a.log[i].targetRes ? a.log[i].targetRes[k] : null;
+    const fixes = (a) => (a.rows || []).map((r) => r.fix);
+    const shapeOk = b.atInit === -1 && b.atScoped === true
+      && b.fixRuleIf === "evSelf && !res.c1FixDone" && b.fixRuleSet && b.fixRuleSet.c1FixAt === "t" && b.fixRuleSet.c1FixDone === true
+      && b.consIf === "res.c1FixAt >= 0 && mainMult > 0" && b.consSet && b.consSet.c1FixAt === -1
+      && JSON.stringify(b.consBuff) === JSON.stringify([61803, "t", "t", "{evTarget}", true])
+      && b.hitPathIf === "!res.c1FixDone"
+      && ["if", "buff", "set"].every((f) => pf674.PHASE_READS["hit/pre"].includes(f));
+    // ② 跨刻：lockOn@1、首次真实命中在 t=3 ⇒ 61803 落在 t=3 那一行；t=4 不再吃（每目标一次）；
+    //    与「同轴只把 fix 值清零」的差**恰等于 61803**（归因到这一格，不留暗行）。
+    const crossOk = fixes(b.cross).join(",") === "61803,0" && b.cross.rows[0].t === 3 && b.cross.at === -1
+      && Math.abs((b.cross.cum - b.crossNoFix.cum) - 61803) < 1e-6 && b.cross.hits === b.crossNoFix.hits;
+    // ③ 同刻多个非当前目标：B / C 各记各的（两次日志里各自读到 1）；同目标再 lockOn 不改写（仍 1，不是 2）；
+    //    当前目标 A 不被污染；队列里 A→B 转火后 B 自己的那一笔照样结算（两行各 61803）。
+    const multiOk = b.multiLog.log.length === 3
+      && b.multiLog.log[0].target === "B" && logRes(b.multiLog,0,"千咲.c1FixAt") === 1
+      && b.multiLog.log[1].target === "C" && logRes(b.multiLog,1,"千咲.c1FixAt") === 1
+      && logRes(b.multiLog,2,"千咲.c1FixAt") === 1 && b.multiLog.at === -1
+      && fixes(b.multiLog).join(",") === "0,0"
+      && b.q2.rows.length === 2 && fixes(b.q2).join(",") === "61803,61803"
+      && logRes(b.q2,1,"千咲.c1FixAt") === 1;
+    // ④ 三态关闭：结算那一行把 `qx_c1_fix` 关掉 ⇒ 不加伤（Δ = 61803），但欠账照样清（`at` 回 -1、t=4 不再吃）。
+    const triOk = fixes(b.tri).join(",") === "0,0" && b.tri.at === -1 && !has(b.tri.rows[0].ids, "qx_c1_fix")
+      && fixes(b.triBase).join(",") === "61803,0"
+      && Math.abs((b.triBase.cum - b.tri.cum) - 61803) < 1e-6;
+    // 命中路径不变：本击自己附加（e11）时 61803 落在**本击**，同一目标第二次附加不再吃。
+    const onceOk = fixes(b.once).join(",") === "61803,0" && b.once.at === -1;
+    // ⑤ 反向三发各只红一格：摘结算 ⇒ 每次命中重复吃；摘分箱 ⇒ 异目标串；摘每目标门 ⇒ 第二次附加又吃一次。
+    const reverseOk = fixes(b.revNoClear).join(",") === "61803,61803"
+      && has(b.revNoScope.rows[0].ids, "qx_c1_fix") && b.revNoScope.rows[0].fix === 61803
+      && fixes(b.revNoOnce).filter((x) => x > 0).length === 2
+      && b.restored === true;
+    c674 = shapeOk && crossOk && multiOk && triOk && onceOk && reverseOk;
+    n674 = "①形状 pending=" + b.atScoped + "/init " + b.atInit + "、lockOn 门=" + b.fixRuleIf + "、结算门=" + b.consIf
+      + "、结算 buff=" + JSON.stringify(b.consBuff) + "、命中路径门=" + b.hitPathIf
+      + "｜②跨刻 fix 逐行=" + fixes(b.cross).join("/") + "（t=3 那一行）、Δcum=" + (b.cross.cum - b.crossNoFix.cum).toFixed(6)
+      + "、结算后 at=" + b.cross.at
+      + "｜③同刻多目标 日志=" + (b.multiLog.log || []).map(function (l, i) { return l.target + ":" + logRes(b.multiLog, i, "千咲.c1FixAt"); }).join("/")
+      + "、当前 at=" + b.multiLog.at + "、当前命中=" + fixes(b.multiLog).join("/")
+      + "、队列 A→B fix=" + fixes(b.q2).join("/")
+      + "｜④三态 关掉行=" + fixes(b.tri).join("/") + "、常态=" + fixes(b.triBase).join("/") + "、Δ=" + (b.triBase.cum - b.tri.cum).toFixed(6) + "、at=" + b.tri.at
+      + "｜命中路径 本击/二次=" + fixes(b.once).join("/")
+      + "｜⑤反向 摘结算=" + fixes(b.revNoClear).join("/") + "、摘分箱异目标吃=" + has(b.revNoScope.rows[0].ids, "qx_c1_fix")
+      + "、摘每目标门=" + fixes(b.revNoOnce).filter(function (x) { return x > 0; }).length + " 次、还原逐位=" + b.restored;
+  } catch (e) { n674 = "ERR " + e.message; }
+  add("C674", "千咲C1 pending fix表(跨刻/异目标/同刻多目标/三态关闭/反向 · parallel/qxfix)", c674, n674);
   //  C675 · parallel/evwrite：五类事件 write/addEnergy 真实通路
   // ------------------------------------------------------------
   //  ① modeSwitch 回能记在事件主体头上、事件独跑零伤，同刻仍先事件后命中；

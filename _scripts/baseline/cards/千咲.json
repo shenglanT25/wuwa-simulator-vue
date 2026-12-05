@@ -5,9 +5,9 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-05T12:40:35.543Z",
+ "generatedAt": "2026-12-05T13:27:20.844Z",
  "engine": {
-  "git": "10e9fea",
+  "git": "74f81a0",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "d79bb47aa888fea92513efdff8b6edf8a484804791f40cc56391d0909d664692",
   "testBaseline": {
@@ -17,7 +17,7 @@
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
  },
- "why": "抓「虚湮效应（每层 2% 无视防御）真的进防御区」+「2 链队友向全属性 +50% 的吃/不吃」+「电锯模式技能链」+ ★ v588：「【虚湮之线】15 秒窗 / 18% 无视防御真的进防御区 / 到期就没了」（成对轴 qxLineWin ↔ qxLineExpire）+ ★ v594：「6 链【虚无绞痕·终焉】两半只在绞痕窗内生效 / 窗外一条都不给」（成对卡 c6win ↔ c6expire）",
+ "why": "抓「虚湮效应（每层 2% 无视防御）真的进防御区」+「2 链队友向全属性 +50% 的吃/不吃」+「电锯模式技能链」+ ★ v588：「【虚湮之线】15 秒窗 / 18% 无视防御真的进防御区 / 到期就没了」（成对轴 qxLineWin ↔ qxLineExpire）+ ★ v594：「6 链【虚无绞痕·终焉】两半只在绞痕窗内生效 / 窗外一条都不给」（成对卡 c6win ↔ c6expire）+ ★ parallel/qxfix（C674）：C1 固定伤害的 pending fix 表 —— 锁定目标欠下的 61803 落在**同目标首次真实命中**，三态关闭时不吃但欠账照清（成对轴 lockFix ↔ lockFixOff）",
  "panel": {
   "spec": {
    "key": "千咲",
