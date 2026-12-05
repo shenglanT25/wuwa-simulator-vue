@@ -5,9 +5,9 @@
  "canonKey": "穗穗",
  "elem": "冷凝",
  "role": "辅助",
- "generatedAt": "2026-12-05T18:14:46.241Z",
+ "generatedAt": "2026-12-05T19:13:57.482Z",
  "engine": {
-  "git": "8353b66",
+  "git": "2083193",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "3530eeed61193fe895a07725160e82c483c8b77cf25482c009874c693ef5fa07",
   "testBaseline": {
@@ -1326,6 +1326,11 @@
    },
    "axis": [
     {
+     "t": 0,
+     "chr": "穗穗",
+     "skill": "r1"
+    },
+    {
      "t": 1,
      "chr": "穗穗",
      "skill": "e01"
@@ -1358,7 +1363,7 @@
     "targetHits": 1,
     "targetParts": [
      {
-      "idx": 3,
+      "idx": 4,
       "mult": 177.69,
       "dmg": 13549.271,
       "auto": 0
@@ -1764,6 +1769,11 @@
    },
    "axis": [
     {
+     "t": 0,
+     "chr": "穗穗",
+     "skill": "r1"
+    },
+    {
      "t": 1,
      "chr": "穗穗",
      "skill": "e01"
@@ -1796,7 +1806,7 @@
     "targetHits": 1,
     "targetParts": [
      {
-      "idx": 3,
+      "idx": 4,
       "mult": 177.69,
       "dmg": 11699.235,
       "auto": 0

@@ -347,7 +347,7 @@ export async function runAll() {
     return JSON.stringify({chars:chars, skills:n});
   })()`);
   const s2 = JSON.parse(stats);
-  add("C2", "60 角色 / 1350 技能", s2.chars === 60 && s2.skills === 1350, `角色=${s2.chars} 技能=${s2.skills}`);   // J-117：坎特蕾拉 a23c +1   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348
+  add("C2", "60 角色 / 1351 技能", s2.chars === 60 && s2.skills === 1351, `角色=${s2.chars} 技能=${s2.skills}`);   // parallel/sf（C687）：穗穗 +`r1`【康衢之谣】（零伤，展开山河水境）= 1351   // J-117：坎特蕾拉 a23c +1   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348
 
   // C3 分支覆盖
   const nob = run(`(function(){
@@ -4613,7 +4613,9 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       ensureChar('穗穗');
       var cfg=ECHO_CONFIG['穗穗']=ECHO_CONFIG['穗穗']||{}; var old=cfg.chain;
-      var axis=[{t:1,chr:'穗穗',skill:'a14',mult:null,times:1,res:0,note:''}];
+      var axis=[{t:0,chr:'穗穗',skill:'r1',mult:null,times:1,res:0,note:''},{t:1,chr:'穗穗',skill:'a14',mult:null,times:1,res:0,note:''}];
+      // ★ parallel/sf（C687）：轴首补零伤 r1 展开山河水境 —— C2 的场地门读 field.山河水境.open。
+      //   不补 r1 这一条会退化成「无场地」= 0 链也不给、2 链也不给（判据未放宽，只补前置）。
       function go(ch){ cfg.chain=ch; var r=runSimulation(axis,null);
         var b=(r.buffs||[]).filter(function(x){return x.id==='ss_c2_cdm';})[0]||null;
         return {has:!!b, forChr:b?b.forChr.join('/'):'', v:b?b.value:null, team:!!(b&&b.team)}; }
@@ -5546,7 +5548,7 @@ export async function runAll() {
       return JSON.stringify({withCast:withCast,byName:byName,byBranch:byBranch,outroN:outroN,
         illegal:illegal,nameBad:nameBad,branchBad:branchBad,outroBad:outroBad,pickBad:pickBad,pendingBad:pendingBad});
     })()`));
-    c215 = o.withCast === 450 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0   // v386 B10：440→448；★ v537 心「转相」+1=449
+    c215 = o.withCast === 451 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0   // v386 B10：440→448；★ v537 心「转相」+1=449
       && o.branchBad.length === 0 && o.outroBad.length === 0 && o.pickBad.length === 0 && o.pendingBad.length === 0;
     n215 = "有 castTypes " + o.withCast + " 条（名字前缀判 " + o.byName + " / 分支默认判 " + o.byBranch
       + "）｜延奏分支 " + o.outroN + " 条全为「延奏」｜非法取值 " + o.illegal.length
@@ -5615,9 +5617,9 @@ export async function runAll() {
     // ★ v592（J-119）：折枝 +`a12`（C5 额外墨鹤；type=普攻、castTypes=[共鸣解放]）⇒ 普攻 619→**620**、总数 1348→1349。
     // ★ J-117：坎特蕾拉 +`a23c`（蛰幻协同；type=普攻、无独立施放动作故 castTypes 留空）⇒ 普攻 620→**621**、总数 1349→1350。
     //   其余八类一位未动（这一项守的正是「新增技能不许顺手改别的 type」）。
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 621, '共鸣技能': 209, '共鸣解放': 126, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });
+    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 621, '共鸣技能': 209, '共鸣解放': 127, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });   // ★ parallel/sf（C687）：+穗穗 r1（type=共鸣解放）⇒ 126→127
     // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
-    c216 = o.n === 1350 && distOk && o.withCast === 450 && o.typesBad.length === 0
+    c216 = o.n === 1351 && distOk && o.withCast === 451 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
@@ -5749,12 +5751,12 @@ export async function runAll() {
       });
       return JSON.stringify({withCast:withCast,actBad:actBad,dualBad:dualBad,pendBad:pendBad,loopBad:loopBad,dupVal:dupVal,loopEmpty:loopEmpty});
     })()`));
-    c219 = o.withCast === 450 && o.actBad.length === 0   // v386 B10：440→448；★ v537 +1=449 && o.dualBad.length === 0 && o.pendBad.length === 0
+    c219 = o.withCast === 451 && o.actBad.length === 0   // v386 B10：440→448；★ v537 +1=449 && o.dualBad.length === 0 && o.pendBad.length === 0
       && o.loopBad.length === 0 && o.dupVal.length === 0 && o.loopEmpty === 0;
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
       + "｜结构/去重问题 " + o.loopBad.length + "｜重复取值 " + o.dupVal.length
-      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1350";
+      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1351";
   } catch (e) { n219 = String(e.message); }
   add("C219", "施放类型批3·四类落地", c219, n219);
 
@@ -6006,7 +6008,7 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1350 && o.withCast === 450   // v386 B10：1343→1347、440→448；★ v537 心「转相」+1；★ J-117 坎特蕾拉 a23c +1（castTypes 留空） && o.bad.length === 0 && o.frozenBad.length === 0;
+    c224 = o.n === 1351 && o.withCast === 451   // v386 B10：1343→1347、440→448；★ v537 心「转相」+1；★ J-117 坎特蕾拉 a23c +1（castTypes 留空） && o.bad.length === 0 && o.frozenBad.length === 0;
     n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
@@ -12175,9 +12177,11 @@ export async function runAll() {
       o.base = effectMaxStacks('光噪效应', false, null);
       o.plusSui = effectMaxStacks('光噪效应', false, {'光噪效应':3});
       o.plusBoth = effectMaxStacks('光噪效应', false, {'光噪效应':3, '*':3});
-      var rows=[mk(0.5,'穗穗','a01')];
+      var rows=[mk(0.4,'穗穗','r1'), mk(0.5,'穗穗','a01')];
       for (var i=0;i<12;i++) rows.push(mk(1+i*0.2,'菲比','z11'));
-      var rA=runSimulation(rows), rB=runSimulation(rows.slice(1));
+      // ★ parallel/sf（C687）：吃臂轴首补零伤 r1 展开山河水境（上限 +3 的场地门）；
+      //   对照臂 rows.slice(2) 同时去掉 r1 与穗穗那一行 ⇒ 仍是「穗穗不在队」，判据未放宽。
+      var rA=runSimulation(rows), rB=runSimulation(rows.slice(2));
       o.withSui={st:(rA.targetState['光噪效应']||{}).stacks||0,
                  caps:(rA.buffs||[]).filter(function(b){return b.zone==='effCap';}).map(function(b){return [b.id,b.effect,b.value,b.start,b.end];})};
       o.noSui={st:(rB.targetState['光噪效应']||{}).stacks||0,
@@ -12379,7 +12383,8 @@ export async function runAll() {
       function go(ch){
         s.chain = ch; d.chain = 0;
         // 达妮娅 a14 附加【聚爆效应】→ 触发者 = 达妮娅（队友，不是穗穗自己）；a1 看她吃到的伤害
-        var r = runSimulation([mk(1,'达妮娅','a14'), mk(2,'达妮娅','a01'), mk(3,'穗穗','a01')], null);
+        // ★ parallel/sf（C687）：轴首补零伤 r1 展开山河水境（C2 的场地门）
+        var r = runSimulation([mk(0.5,'穗穗','r1'), mk(1,'达妮娅','a14'), mk(2,'达妮娅','a01'), mk(3,'穗穗','a01')], null);
         var b = (r.buffs||[]).filter(function(x){ return x.id === 'ss_c2_cdm'; })[0] || null;
         var hd = (r.hits||[]).filter(function(h){ return h.sid === 'a01' && h.chr === '达妮娅'; })[0] || {};
         return { has: !!b, forChr: b ? b.forChr.join('/') : '', v: b ? b.value : null,
@@ -30012,7 +30017,7 @@ let c548 = false, n548 = "";
       function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
       function go(chr, sid, obs){
         setCh();
-        var r = runSimulation([mk(1,chr,sid), mk(2,chr,obs||'a01'), mk(3,'穗穗','a01')], null);
+        var r = runSimulation([mk(0.5,'穗穗','r1'), mk(1,chr,sid), mk(2,chr,obs||'a01'), mk(3,'穗穗','a01')], null);
         var b = (r.buffs||[]).filter(function(x){ return x.id === 'ss_c2_cdm'; })[0] || null;
         var h = (r.hits||[]).filter(function(x){ return x.chr === chr && x.sid === (obs||'a01'); })[0] || {};
         return { has: !!b, forChr: b ? b.forChr.join('/') : '', v: b ? b.value : null, dmg: h.dmg || 0 };
@@ -30172,6 +30177,7 @@ let c548 = false, n548 = "";
       function go(skills, chain){
         (ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗']||{}).chain = chain||0;
         var ax = skills.map(function(s,i){ return mk(1+i,'穗穗',s); });
+        ax.unshift(mk(0.5,'穗穗','r1'));   // ★ parallel/sf（C687）：零伤 r1 展开山河水境（⑤ 的 C2 走场地门）
         ax.push(mk(skills.length+2,'达妮娅','a01'));
         var r = runSimulation(ax, null);
         var eff = (r.effDetail||[]).filter(function(e){ return e.name === '霜渐效应'; });
@@ -32483,7 +32489,9 @@ let c548 = false, n548 = "";
         // ⑤ 错误归属：达妮娅先手（补层那一拍由她触发）、而她自己**不附加聚爆** ⇒
         //   两个「触发者归属」类规则（穗穗 C2 / 达妮娅 C2）只该点亮爱弥斯
         //   （穗穗在队且 2 链：她的 C2 是任何角色附加效应后给**触发者**爆伤 +50%/30s）
-        o.attr = go(null, [mk(1,'达妮娅','a01',0.0001), mk(9,'爱弥斯','a01',0.0001), mk(9.5,'穗穗','a01',0.0001)], '聚爆', '聚爆');
+        //   ★ parallel/sf（C687）：轴首补零伤 r1 展开山河水境 —— C2 与上限两条规则的门读 field.山河水境.open；
+        //     不补 r1 这一格会读到「山河水境不存在」（ssFor 空），那是另一条口径，不属本条要守的归属判据。
+        o.attr = go(null, [mk(0.5,'穗穗','r1'), mk(1,'达妮娅','a01',0.0001), mk(9,'爱弥斯','a01',0.0001), mk(9.5,'穗穗','a01',0.0001)], '聚爆', '聚爆');
         // ⑦ 震谐模态：同轴不补
         o.zx = go(null, [mk(1,'达妮娅','a01',0.0001), mk(9,'爱弥斯','a01',0.0001)], '震谐', '聚爆');
         // ⑧ 反向自证：摘掉 floor
@@ -38376,8 +38384,11 @@ let c548 = false, n548 = "";
       out.shArm = [200,250,260].map(function(er){
         cfg('穗穗',{er:er-out.ssBase2});
         var open = mk(1,'穗穗','延1'); open.flag = 1;
-        var a = arm('穗穗',[open,mk(2,'守岸人','a01')]);
-        return {er:panelEROf('穗穗')*100,vals:a.buffs.filter(function(b){return b.id==='ss_shanhe_er_dmg';}).map(function(b){return b.value;}),teamHit:a.hits[1].ids.indexOf('ss_shanhe_er_dmg')>=0};
+        // ★ parallel/sf（C687）：轴首补零伤 r1 展开山河水境（ss_shanhe_er_dmg 挂进 DATA_FIELDS.gate，
+        //   场地没开时条目 gated）。观测行改用「最后一条命中」取，不再写死 hits[1] —— 判据一字未改。
+        var a = arm('穗穗',[mk(0.5,'穗穗','r1'), open, mk(2,'守岸人','a01')]);
+        var last = a.hits[a.hits.length - 1];
+        return {er:panelEROf('穗穗')*100,vals:a.buffs.filter(function(b){return b.id==='ss_shanhe_er_dmg';}).map(function(b){return b.value;}),teamHit:last.ids.indexOf('ss_shanhe_er_dmg')>=0};
       });
       out.ylArm = [200,230,260].map(function(er){
         cfg('穗穗',{er:er-out.ssBase2});
@@ -38387,7 +38398,8 @@ let c548 = false, n548 = "";
       });
       cfg('穗穗',{er:undefined});
       var offOpen=mk(1,'穗穗','延1'); var offHit=mk(2,'守岸人','a01');
-      out.ssOff = arm('穗穗',[offOpen,offHit]).hits[1].ids.indexOf('ss_shanhe_er_dmg')>=0;
+      var offArm = arm('穗穗',[mk(0.5,'穗穗','r1'), offOpen, offHit]);
+      out.ssOff = offArm.hits[offArm.hits.length - 1].ids.indexOf('ss_shanhe_er_dmg')>=0;
       // 秧秧·玄翎：流响行级输入 0/1/0；仅中间击 ER+20，使 wjltzy 恰好达到250%，下一击不得残留。
       cfg('秧秧·玄翎',{set:'wjltzy',chain:0,weapon:1,weaponName:'教学迅刀',slots:[],er:undefined});
       var baseYY = panelEROf('秧秧·玄翎')*100;
@@ -43109,7 +43121,10 @@ let c548 = false, n548 = "";
     // ★ parallel/ls2（C673）：重录段 3 → **5**——洛瑟菈 @3/@6 两条轴进 2 链追忆状态机后账本少一条
     //   `ls_c2_gndeep`（纯账本：累计与行数逐位相同，见 fixture 里两条 `why`）。判据形状一字未改：
     //   每条仍要求 `fpFrom ≠ fpTo` 且当前值**恰等于**重录值，其余 232 段严格相等。
-    const rebOk = fpSkip672 ? true : (rebaselined.length === 5 && rebaselined.every((r) => {
+    // ★ parallel/sf（C687）：重录段 5 → **9**——穗穗 4 条链轴首补**零伤 `r1`**【康衢之谣】展开山河水境
+    //   ⇒ 每段多 1 条 `dmg=0` 命中行（累计与 buffIds 逐行逐位相同，见 fixture 里四条 `why` 的 `rowsFrom:18`）。
+    //   判据形状一字未改：仍要求 `fpFrom ≠ fpTo`、当前 `fp/cum/rows` **恰等于**重录值、其余 225 段严格相等。
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 9 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -43809,7 +43824,8 @@ let c548 = false, n548 = "";
         return !p || p.fpOff !== a.fp || (p.cumOff ?? null) !== (a.cum ?? null) || p.rows !== a.rows;
       });
       const rebaselined678 = Array.isArray(fixture678.rebaselined) ? fixture678.rebaselined : [];
-      const rebOk678 = rebaselined678.length === 5 && rebaselined678.every((r) => {
+      // ★ parallel/sf（C687）：重录段 5 → **9**（穗穗 4 条链各多 1 条零伤 r1 行；口径同 C672 ④）。
+      const rebOk678 = rebaselined678.length === 9 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
           && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -45272,6 +45288,208 @@ let c548 = false, n548 = "";
       + "｜改坏counts抓到=" + tamperOk686 + "｜文案锚=" + textOk686;
   } catch (e) { n686 = "ERR " + (e && e.stack); }
   add("C686", "baseline汇总计数量纲(注入=units+exempt/输出轴=rotations-plan/文案锚/反向)", c686, n686);
+
+// ============================================================
+  //  ★ parallel/sf（C687）：穗穗【山河水境】30 秒场地接真
+  //    原文（`_scripts\_appfeng-cache\1110.json` skill[3] 共鸣解放·康衢之谣，逐字）：
+  //      「施放时，在场上展开【山河水境】，持续30秒。山河水境存在期间，穗穗施放延奏技能·渌水盈盈时，
+  //        会进入【仙游碧落】状态。」＋「山河水境内附近队伍中所有角色获得以下效果：·为目标附加【光噪效应】、
+  //        【聚爆效应】、【霜渐效应】、【风蚀效应】，或造成对应异常效应伤害后，使目标对应的【异常效应】层数上限
+  //        增加3层，持续15秒，该效果无法叠加。·为目标附加【电磁效应】…后，使目标【电磁效应】和【电磁爆发】的
+  //        层数上限增加3层…」
+  //    C2（mingzuo[1]）：「山河水境持续期间，队伍中的角色为目标附加【…】后，使**触发该效果的角色**暴击伤害
+  //        提升50%，持续30秒。」
+  //    改前（v403~v597）：「穗穗在队即视为山河水境存在」的**近似**（她的技能库没有【康衢之谣】的伤害条目）。
+  //    本批：① 补**零伤 `r1`**（`mult 0 / hits [0]`）② 新增 `DATA_FIELDS['山河水境']`（30 秒、`open = r1`）
+  //          ③ C2 与「上限 +3」两条规则补 `if:"field.山河水境.open"` ④ `ss_shanhe_er_dmg` 进 `gate`。
+  //    七组：①形状/源码锚｜②开关（两臂只差 `r1`）｜③30 秒**含等**（t=30.0 生效 / 30.0001 不生效）
+  //          ④刷新（`r1@20` 把窗口改写成 [20,50]）｜⑤C2（归属/窗口/链门）｜⑥上限（只有窗内 +3，层数 12 vs 10）
+  //          ⑦旧轴 0 漂移（四张官方轴的 KPI 仍是改前那四个数）＋ 反向四发（逐项还原）。
+  //    ★ 判据不抄实测：③ 的边界与 ④ 的 `until` 都由 `DATA_FIELDS` 的 `dur:30` / `open` 语义推出；
+  //      ⑥ 的 12 vs 10 由 `effectMaxStacks` 的基础 10 + `effCap` 3 推出（不是把跑出来的数写进断言）。
+  // ============================================================
+  let c687 = false, n687 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('穗穗');
+      var OUT = {};
+      var SK = (DATA_SKILLS_DB['穗穗']||[]).filter(function(s){ return s.code === 'r1'; })[0] || null;
+      var BR = (DATA_SKILL_BRANCH['穗穗']||{})['r1'] || null;
+      var FD = (window.DATA_FIELDS||[]).filter(function(x){ return x.id === '山河水境'; })[0] || null;
+      var ST = (window.DATA_STATES||{})['穗穗'] || {};
+      var RS = ST.rules || [];
+      function gateIfOf(id){
+        for (var i=0;i<RS.length;i++){ var bs = RS[i].buff||[];
+          for (var j=0;j<bs.length;j++) if (bs[j].id === id) return String(RS[i].if||''); }
+        return null;
+      }
+      OUT.shape = {
+        sk: SK ? { mult: SK.mult, hits: SK.hits, cast: SK.castTypes, type: SK.type, name: SK.name } : null,
+        br: BR,
+        fd: FD ? { owner: FD.owner, dur: FD.dur, openSkill: (FD.open&&FD.open.when||{}).skill, openWho: (FD.open&&FD.open.who)||null,
+                   stage: (FD.open&&FD.open.stage)||null, expire: (FD.expire&&FD.expire.reason)||null,
+                   gate: FD.gate ? Object.keys(FD.gate).map(function(k){ return k + ':' + FD.gate[k]; }) : null,
+                   hasClose: !!FD.close } : null,
+        c2If: gateIfOf('ss_c2_cdm'),
+        capIf: gateIfOf('sui_effcap_dyn'),
+        gateIf: gateIfOf('ss_shanhe_er_dmg'),
+        nRules: RS.length,
+      };
+      var cfg = ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗'] || {};
+      var bak = { chain: cfg.chain };
+      function mk(t,sid){ return {t:t,chr:'穗穗',skill:sid,mult:null,times:1,res:0,note:''}; }
+      function sim(rows, chain){
+        cfg.chain = chain;
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var bs = r.buffs || [];
+        function pick(id){ return bs.filter(function(b){ return b.id === id; })[0] || null; }
+        var c2 = pick('ss_c2_cdm'), cap = pick('sui_effcap_dyn'), sh = pick('ss_shanhe_er_dmg');
+        return {
+          cum: r.hits.reduce(function(s,h){ return s + (h.dmg||0); },0),
+          hits: (r.hits||[]).length,
+          c2: c2 ? { forChr: (c2.forChr||[]).join('/'), v: c2.value, win: +(c2.end - c2.start).toFixed(6) } : null,
+          cap: cap ? { eff: cap.effect, v: cap.value, win: +(cap.end - cap.start).toFixed(6) } : null,
+          shCount: bs.filter(function(b){ return b.id === 'ss_shanhe_er_dmg'; }).length,
+          shGated: (function(){ var x = bs.filter(function(b){ return b.id === 'ss_shanhe_er_dmg'; })[0]; return x ? !!x.gated : null; })(),
+          shHit: ((r.hits||[]).slice(-1)[0] || {}).buffIds ? ((r.hits||[]).slice(-1)[0].buffIds || []).indexOf('ss_shanhe_er_dmg') >= 0 : false,
+          field: (r.fields||{})['山河水境'] || null,
+          stk: ((r.targetState||{})['霜渐效应']||{}).stacks || 0,
+          c2On: (r.hits||[]).map(function(h){ return (h.buffIds||[]).indexOf('ss_c2_cdm') >= 0 ? 1 : 0; }).join(''),
+        };
+      }
+      var ON  = [mk(0.0,'r1'), mk(1.0,'a14'), mk(2.0,'a11')];
+      var OFF = [mk(1.0,'a14'), mk(2.0,'a11')];
+      var out = {};
+      out.on  = sim(ON, 3);
+      out.off = sim(OFF, 3);
+      out.c1  = sim(ON, 1);
+      out.exp30 = sim([mk(0.0,'r1'), mk(30.0,'a14'), mk(30.5,'a11')], 3);
+      out.expOut = sim([mk(0.0,'r1'), mk(30.0001,'a14'), mk(30.5,'a11')], 3);
+      out.refOn  = sim([mk(0.0,'r1'), mk(20.0,'r1'), mk(45.0,'a14'), mk(45.5,'a11')], 3);
+      out.refOff = sim([mk(0.0,'r1'), mk(45.0,'a14'), mk(45.5,'a11')], 3);
+      function many(n){ var a=[]; for (var i=0;i<n;i++) a.push(mk(1 + i*0.2, 'a14')); return a; }
+      // ★ 11 次附加：窗内上限 10+3=13 ⇒ 11 层原样留着；窗外上限 10 ⇒ 第 10 层就把这一批清掉，末态只剩 1 层
+      //   （判据由 effectMaxStacks 的基础 10 与 effCap 3 推出，不是把跑出来的数抄进来）。
+      out.capIn  = sim([mk(0.0,'r1')].concat(many(11)), 3).stk;
+      out.capOut = sim(many(11), 3).stk;
+      // 反向 A：open 的技能名写错（r1 → a01）⇒ 轴首 r1 不再展开
+      var bakSkill = FD.open.when.skill;
+      FD.open.when.skill = 'a01';
+      out.revOpen = sim(ON, 3);
+      FD.open.when.skill = bakSkill;
+      // 反向 B：摘掉两条规则的场地门（退回「在队」近似）⇒ 没有 r1 的轴也生产 C2/上限
+      var bakIf = RS.map(function(r){ return r.if; });
+      RS.forEach(function(r){ if (String(r.if||'') === 'field.山河水境.open') delete r.if; });
+      out.revGate = sim(OFF, 3);
+      RS.forEach(function(r,i){ if (bakIf[i] !== undefined) r.if = bakIf[i]; else delete r.if; });
+      // 反向 C：dur 30 → 10 ⇒ 同一个 t=20 的附加不再生效
+      var bakDur = FD.dur;
+      FD.dur = 10;
+      out.revDur = sim([mk(0.0,'r1'), mk(20.0,'a14'), mk(20.5,'a11')], 3);
+      FD.dur = bakDur;
+      // 反向 D：摘 gate ⇒ 山河水境没开也能点亮 ss_shanhe_er_dmg（gate 真的在守）
+      var bakGate = FD.gate;
+      delete FD.gate;
+      //   观测量 = **队友命中的 buffIds**（静态条目挂着但 gated 时不进命中；看 r.buffs 只能看到「挂着」）
+      ensureChar('守岸人');
+      var flagRow = { t: 1.0, chr: '穗穗', skill: '延1', mult: null, times: 1, res: 0, note: '', flag: 1 };
+      var obsRow = { t: 2.0, chr: '守岸人', skill: 'a01', mult: null, times: 1, res: 0, note: '' };
+      out.revGateD = sim([flagRow, obsRow], 0);
+      FD.gate = bakGate;
+      out.gateBase = sim([flagRow, obsRow], 0);
+      // 还原后再跑一遍：必须逐位回到 on
+      out.back = sim(ON, 3);
+      cfg.chain = bak.chain;
+      out.shape = OUT.shape;          // 形状组由上面单独收集（同一份返回值里带出去）
+      return JSON.stringify(out);
+    })()`));
+    // ⑦ 旧轴 0 漂移：四张官方轴的首行必须是零伤 `r1`，且 KPI 仍是**改前那四个数**
+    //   （89564 / 89564 / 92045 / 210746 —— 本批之前 `baseline-gen` 的读数，改动后一位未动）。
+    const PRE687 = { "@c0": 89564, "@c1": 89564, "@c3": 92045, "@c6": 210746 };
+    const cards687 = {};
+    for (const k of Object.keys(PRE687)) {
+      const p = path.join(WS, "_scripts", "baseline", "rotations", "穗穗" + k + ".json");
+      const j = JSON.parse(await fs.readFile(p, "utf8"));
+      cards687[k] = {
+        first: (j.rows[0] || {}).skill, firstT: (j.rows[0] || {}).t,
+        firstDmg: ((j.expect.hits || [])[0] || {}).dmg,
+        cum: j.expect.cum, hitCount: j.expect.hitCount, rows: j.rows.length,
+      };
+    }
+    const cardsOk687 = Object.keys(PRE687).every((k) => {
+      const c = cards687[k];
+      return c.first === "r1" && c.firstT === 0 && c.firstDmg === 0
+        && Math.round(c.cum) === PRE687[k] && c.hitCount === c.rows;
+    });
+    // 源码锚（文件级）：零伤 r1 的形状 / DATA_FIELDS 条目 / 两条规则的场地门各 2 处
+    const srcSk687 = await fs.readFile(path.join(WS, "data", "角色-技能.js"), "utf8");
+    const srcSt687 = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
+    const ifCount687 = (srcSt687.match(/if: "field\.山河水境\.open"/g) || []).length;
+    const srcOk687 = srcSk687.includes('"code":"r1","castTypes":["共鸣解放"],"name":"康衢之谣"')
+      && srcSt687.includes('id: "山河水境",')
+      && srcSt687.includes("gate: { ss_shanhe_er_dmg: 1 }")
+      && ifCount687 === 2;
+    const sh = o.shape;
+    const shapeOk687 = !!sh.sk && sh.sk.mult === 0 && sh.sk.hits.length === 1 && sh.sk.hits[0] === 0
+      && JSON.stringify(sh.sk.cast) === '["共鸣解放"]' && sh.sk.type === "共鸣解放"
+      && sh.br === "共鸣解放"
+      && !!sh.fd && sh.fd.owner === "穗穗" && sh.fd.dur === 30 && sh.fd.openSkill === "r1"
+      && sh.fd.openWho === "owner" && sh.fd.stage === 1 && sh.fd.expire === "窗口到期" && !sh.fd.hasClose
+      && JSON.stringify(sh.fd.gate) === '["ss_shanhe_er_dmg:1"]'
+      && sh.c2If === "field.山河水境.open" && sh.capIf === "field.山河水境.open"
+      // `ss_shanhe_er_dmg` 是**静态条目**（`增益-BUFFS.js`），不在 DATA_STATES.rules 里 ⇒ 它的门只能是 `DATA_FIELDS.gate`
+      && sh.gateIf === null
+      && sh.nRules === 3;
+    // ② 开关：两臂只差一条零伤 r1 ⇒ 数字与两条 buff 都要变
+    const onOffOk687 = o.on.cum > o.off.cum + 1e-9
+      && !!o.on.c2 && !!o.on.cap && !o.off.c2 && !o.off.cap
+      && o.on.field && o.on.field.opens === 1 && o.on.field.until === 30
+      && o.off.field && o.off.field.opens === 0 && o.off.field.stage === 0
+      && o.on.c2On.indexOf("1") >= 0 && o.off.c2On.indexOf("1") < 0
+      && o.on.hits === o.off.hits + 1;
+    // ③ 30 秒含等：t=30.0 仍生效、t=30.0001 不生效
+    const expOk687 = !!o.exp30.c2 && !!o.exp30.cap
+      && !o.expOut.c2 && !o.expOut.cap
+      && Math.abs(o.exp30.cum - o.expOut.cum) > 1e-9;
+    // ④ 刷新：r1@20 把窗口改写成 [20,50] ⇒ t=45 仍生效；不刷新则同一时刻不生效
+    const refOk687 = !!o.refOn.c2 && !!o.refOn.cap && !o.refOff.c2 && !o.refOff.cap
+      && o.refOn.field.opens === 2 && o.refOn.field.start === 20 && o.refOn.field.until === 50
+      && o.refOff.field.opens === 1 && o.refOff.field.until === 30;
+    // ⑤ C2：归属 = 触发者（穗穗自己附加 ⇒ forChr 穗穗）、30 秒窗、2 链起（1 链只有上限没有 C2）
+    const c2Ok687 = !!o.on.c2 && o.on.c2.forChr === "穗穗" && Math.abs(o.on.c2.v - 0.5) < 1e-12
+      && Math.abs(o.on.c2.win - 30) < 1e-9 && !!o.on.cap && !o.c1.c2 && !!o.c1.cap;
+    // ⑥ 上限：只有窗内 +3（层数 12 vs 基础 10），且 buff 的窗口是 15 秒
+    const capOk687 = Math.abs(o.capIn - 11) < 1e-12 && Math.abs(o.capOut - 1) < 1e-12
+      && !!o.on.cap && o.on.cap.eff === "霜渐效应" && Math.abs(o.on.cap.v - 3) < 1e-12
+      && Math.abs(o.on.cap.win - 15) < 1e-9;
+    // ⑦ 反向 + 还原
+    const revOk687 = Math.abs(o.revOpen.cum - o.off.cum) < 1e-9 && !o.revOpen.cap && !o.revOpen.c2
+      && !!o.revGate.c2 && !!o.revGate.cap
+      && !o.revDur.c2 && !o.revDur.cap
+      && o.revGateD.shHit === true && o.gateBase.shHit === false && o.gateBase.shCount === 1 && o.gateBase.shGated === true
+      && Math.abs(o.back.cum - o.on.cum) < 1e-9 && !!o.back.c2 && !!o.back.cap;
+    c687 = shapeOk687 && onOffOk687 && expOk687 && refOk687 && c2Ok687 && capOk687 && revOk687 && cardsOk687 && srcOk687;
+    n687 = "分组[形状/开关/30s含等/刷新/C2/上限/旧轴0漂移/反向]="
+      + [shapeOk687, onOffOk687, expOk687, refOk687, c2Ok687, capOk687, cardsOk687, revOk687].join("/")
+      + "｜①零伤 r1 " + JSON.stringify(o.shape.sk) + "、分支 " + o.shape.br
+      + "、场地 " + JSON.stringify(o.shape.fd)
+      + "、两条门 " + o.shape.c2If + " / " + o.shape.capIf + "、gate 门 " + o.shape.gateIf + "、规则 " + o.shape.nRules + " 条"
+      + "｜②开 " + o.on.cum.toFixed(6) + " / 关 " + o.off.cum.toFixed(6) + "（差 " + (o.on.cum - o.off.cum).toFixed(6)
+      + "）、On 带 " + JSON.stringify([!!o.on.c2, !!o.on.cap]) + " Off 带 " + JSON.stringify([!!o.off.c2, !!o.off.cap]) + "、命中 " + o.on.hits + "/" + o.off.hits
+      + "｜③t=30.0 " + o.exp30.cum.toFixed(6) + "（C2/上限 " + JSON.stringify([!!o.exp30.c2, !!o.exp30.cap]) + "）/ t=30.0001 "
+      + o.expOut.cum.toFixed(6) + "（" + JSON.stringify([!!o.expOut.c2, !!o.expOut.cap]) + "）"
+      + "｜④刷新 窗 " + JSON.stringify([o.refOn.field.start, o.refOn.field.until, o.refOn.field.opens]) + " cum " + o.refOn.cum.toFixed(6)
+      + " / 不刷新 窗 " + JSON.stringify([o.refOff.field.start, o.refOff.field.until, o.refOff.field.opens]) + " cum " + o.refOff.cum.toFixed(6)
+      + "｜⑤C2 归属 " + (o.on.c2 ? o.on.c2.forChr : "—") + " / v " + (o.on.c2 ? o.on.c2.v : "—") + " / 窗 " + (o.on.c2 ? o.on.c2.win : "—")
+      + "；1 链只有上限=" + !!o.c1.cap + "/无 C2=" + !o.c1.c2
+      + "｜⑥霜渐层数（11 次附加）窗内 " + o.capIn + " vs 窗外 " + o.capOut + "（基础 10 满即清 ⇒ 剩 1）、上限 buff " + JSON.stringify(o.on.cap)
+      + "｜⑦旧轴 " + JSON.stringify(cards687) + " 对照改前 " + JSON.stringify(PRE687)
+      + "｜反向 open 改 a01 → cum " + o.revOpen.cum.toFixed(6) + "、摘规则门 → 无场地也有 " + JSON.stringify([!!o.revGate.c2, !!o.revGate.cap])
+      + "、dur=10 → " + JSON.stringify([!!o.revDur.c2, !!o.revDur.cap]) + "、摘 gate → 队友命中带条目=" + o.revGateD.shHit + "（挂 gate 时命中带=" + o.gateBase.shHit + "、条目仍挂着但 gated=" + o.gateBase.shGated + "）、还原逐位=" + (Math.abs(o.back.cum - o.on.cum) < 1e-9)
+      + "｜源码锚 r1 形状/DATA_FIELDS/gate/两条门(2)=" + srcOk687;
+  } catch (e) { n687 = "ERR " + (e && e.stack); }
+  add("C687", "穗穗山河水境30s场地(零伤r1/DATA_FIELDS/场地门/含等/刷新/C2/上限/旧轴0漂移/反向)", c687, n687);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

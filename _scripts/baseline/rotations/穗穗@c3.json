@@ -316,6 +316,11 @@
  ],
  "rows": [
   {
+   "t": 0,
+   "chr": "穗穗",
+   "skill": "r1"
+  },
+  {
    "t": 0.5,
    "chr": "穗穗",
    "skill": "a01"
@@ -412,8 +417,17 @@
   "cumRaw": 92045.06,
   "hits": [
    {
-    "sid": "a01",
+    "sid": "r1",
     "idx": 1,
+    "dmg": 0,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
+   },
+   {
+    "sid": "a01",
+    "idx": 2,
     "dmg": 726.596,
     "buffIds": [
      "wp:穗穗:top:hpPct",
@@ -422,7 +436,7 @@
    },
    {
     "sid": "a02",
-    "idx": 2,
+    "idx": 3,
     "dmg": 1403.718,
     "buffIds": [
      "wp:穗穗:top:hpPct",
@@ -431,7 +445,7 @@
    },
    {
     "sid": "a03",
-    "idx": 3,
+    "idx": 4,
     "dmg": 1603.229,
     "buffIds": [
      "wp:穗穗:top:hpPct",
@@ -440,7 +454,7 @@
    },
    {
     "sid": "a04",
-    "idx": 4,
+    "idx": 5,
     "dmg": 1830.356,
     "buffIds": [
      "wp:穗穗:top:hpPct",
@@ -449,15 +463,6 @@
    },
    {
     "sid": "e01",
-    "idx": 5,
-    "dmg": 1763.367,
-    "buffIds": [
-     "wp:穗穗:top:hpPct",
-     "ylhc_p2"
-    ]
-   },
-   {
-    "sid": "e21",
     "idx": 6,
     "dmg": 1763.367,
     "buffIds": [
@@ -466,8 +471,17 @@
     ]
    },
    {
-    "sid": "a11",
+    "sid": "e21",
     "idx": 7,
+    "dmg": 1763.367,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 8,
     "dmg": 900.68,
     "buffIds": [
      "wp:穗穗:top:hpPct",
@@ -476,7 +490,7 @@
    },
    {
     "sid": "a12",
-    "idx": 8,
+    "idx": 9,
     "dmg": 1830.241,
     "buffIds": [
      "wp:穗穗:top:hpPct",
@@ -485,7 +499,7 @@
    },
    {
     "sid": "a13",
-    "idx": 9,
+    "idx": 10,
     "dmg": 1899.851,
     "buffIds": [
      "wp:穗穗:top:hpPct",
@@ -494,7 +508,7 @@
    },
    {
     "sid": "a14",
-    "idx": 10,
+    "idx": 11,
     "dmg": 1830.01,
     "buffIds": [
      "wp:穗穗:top:hpPct",
@@ -503,7 +517,7 @@
    },
    {
     "sid": "z1",
-    "idx": 11,
+    "idx": 12,
     "dmg": 5290.647,
     "buffIds": [
      "ss_c2_cdm",
@@ -515,7 +529,7 @@
    },
    {
     "sid": "a14",
-    "idx": 12,
+    "idx": 13,
     "dmg": 12734.269,
     "buffIds": [
      "bbfs_p5a",
@@ -529,7 +543,7 @@
    },
    {
     "sid": "e11",
-    "idx": 13,
+    "idx": 14,
     "dmg": 44117.764,
     "buffIds": [
      "ss_pass_crit_dyn",
@@ -542,7 +556,7 @@
    },
    {
     "sid": "e31",
-    "idx": 14,
+    "idx": 15,
     "dmg": 1663.376,
     "buffIds": [
      "ss_c2_cdm",
@@ -554,7 +568,7 @@
    },
    {
     "sid": "e41",
-    "idx": 15,
+    "idx": 16,
     "dmg": 1705.681,
     "buffIds": [
      "ss_c2_cdm",
@@ -566,7 +580,7 @@
    },
    {
     "sid": "变1",
-    "idx": 16,
+    "idx": 17,
     "dmg": 10981.908,
     "buffIds": [
      "ss_c2_cdm",
@@ -578,7 +592,7 @@
    },
    {
     "sid": "延1",
-    "idx": 17,
+    "idx": 18,
     "dmg": 0,
     "buffIds": [
      "ss_c2_cdm",
@@ -591,7 +605,7 @@
    },
    {
     "sid": "谐1",
-    "idx": 18,
+    "idx": 19,
     "dmg": 0,
     "buffIds": [
      "bbfs_p5a",
@@ -608,7 +622,7 @@
     ]
    }
   ],
-  "hitCount": 18,
+  "hitCount": 19,
   "effTotal": 2152.214
  },
  "verified": "pending",

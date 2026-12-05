@@ -163,6 +163,11 @@
  "rows": [
   {
    "chr": "穗穗",
+   "t": 0,
+   "skill": "r1"
+  },
+  {
+   "chr": "穗穗",
    "t": 0.5,
    "skill": "a01"
   },
@@ -177,14 +182,23 @@
    "skill": "变1"
   }
  ],
- "why": "【近水纳天光】25 秒 ICD · **生效**半：e11(t=1.5) 吃满 crit+0.80/冷凝+2.40，变1(t=2.5) 在冷却内 ⇒ 必须回到「未接该机制」的值（对照 nstgReset）。链 0/6 成对：6 链另有 C6 爆伤 +500%，两半一起放大。",
+ "why": "【近水纳天光】25 秒 ICD · **生效**半：e11(t=1.5) 吃满 crit+0.80/冷凝+2.40，变1(t=2.5) 在冷却内 ⇒ 必须回到「未接该机制」的值（对照 nstgReset）。链 0/6 成对：6 链另有 C6 爆伤 +500%，两半一起放大。（parallel/sf：轴首 `r1` 展开山河水境 30 秒 —— 本轴全在窗内，`sui_effcap_dyn` 照旧生产。）",
  "expect": {
   "cum": 54439,
   "cumRaw": 54438.852,
   "hits": [
    {
-    "sid": "a01",
+    "sid": "r1",
     "idx": 1,
+    "dmg": 0,
+    "buffIds": [
+     "wp:穗穗:top:hpPct",
+     "ylhc_p2"
+    ]
+   },
+   {
+    "sid": "a01",
+    "idx": 2,
     "dmg": 726.596,
     "buffIds": [
      "wp:穗穗:top:hpPct",
@@ -193,7 +207,7 @@
    },
    {
     "sid": "e11",
-    "idx": 2,
+    "idx": 3,
     "dmg": 44117.764,
     "buffIds": [
      "ss_pass_crit_dyn",
@@ -204,7 +218,7 @@
    },
    {
     "sid": "变1",
-    "idx": 3,
+    "idx": 4,
     "dmg": 9594.492,
     "buffIds": [
      "sui_effcap_dyn",
@@ -214,7 +228,7 @@
     ]
    }
   ],
-  "hitCount": 3,
+  "hitCount": 4,
   "effTotal": 1113.092
  },
  "verified": "pending",
