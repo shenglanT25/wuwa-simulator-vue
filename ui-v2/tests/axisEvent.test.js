@@ -147,6 +147,11 @@ test('共用事件编辑器可选择五类事件、角色、时间、模态、�
     { t: 2.5, chr: 'ams', event: 'modeSwitch', mode: '聚爆', target: '目标B', hpAfter: 0, note: '编辑器备注' },
     'event-7',
   ]])
+  dialog.value.close()
+  await nextTick()
+  const nativeDialog = find(node => node.tag === 'dialog' && node.props['data-event-dialog'] !== undefined)
+  assert.equal(nativeDialog.open, false)
+  assert.equal(find(node => node.tag === 'form'), undefined)
 })
 
 test('轴卡导入与方案导出恢复保留事件字段，默认模态显示并写回配装', async t => {

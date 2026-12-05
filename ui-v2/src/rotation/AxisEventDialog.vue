@@ -34,6 +34,9 @@ function changeCharacter(value) {
 }
 
 function close() {
+  dialog.value.close()
+}
+function reset() {
   draft.value = null
   editingKey.value = null
 }
@@ -47,14 +50,14 @@ function commit() {
   dialog.value.close()
 }
 
-defineExpose({ open })
+defineExpose({ open, close })
 </script>
 
 <template>
-  <dialog ref="dialog" class="axis-event-dialog" aria-label="轴级事件编辑器" data-event-dialog @close="close" @click.self="dialog.close()">
+  <dialog ref="dialog" class="axis-event-dialog" aria-label="轴级事件编辑器" data-event-dialog @close="reset" @click.self="dialog.close()">
     <header class="drawer-header">
       <h2>{{ editingKey == null ? '添加事件' : '编辑事件' }}</h2>
-      <button type="button" autofocus @click="dialog.close()">关闭</button>
+      <button type="button" autofocus @click="close">关闭</button>
     </header>
     <form v-if="draft" @submit.prevent="commit">
       <div class="event-fields">
@@ -90,7 +93,7 @@ defineExpose({ open })
       <p class="event-hint">{{ eventLabel(draft) }}行只记录事件，不产生伤害或命中。</p>
       <footer>
         <button type="submit">{{ editingKey == null ? '添加事件' : '应用事件' }}</button>
-        <button type="button" @click="dialog.close()">取消</button>
+        <button type="button" @click="close">取消</button>
         <p v-if="message" role="alert">{{ message }}</p>
       </footer>
     </form>
