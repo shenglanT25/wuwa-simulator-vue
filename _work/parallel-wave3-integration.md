@@ -157,6 +157,7 @@ node _scripts\verify-all.mjs --tag wave3-final2 --vs-archive _backup\wave3\post\
 | domtest | **9/9 支** / 失败 0 / exit 0 |
 
 **合计：9 项 9 通过 / 0 失败 / 0 跳过 · 41.7s**（明细 `_work\verify\wave3-final2\*`；首轮 `wave3-final` 同读数 40.9s，那次是对「逐层产物」，终态重生成后复跑 `wave3-final2`）。
+**交付 HEAD 复跑**：`--tag wave3-head` 在 `ee9576d`（docs 之后）再跑一次 ⇒ **9 通过 / 0 失败 / 0 跳过 · 40.9s**，明细 `_work\verify\wave3-head\*`（docs 提交不读闸，读数与前两轮逐项一致）。
 
 ---
 
