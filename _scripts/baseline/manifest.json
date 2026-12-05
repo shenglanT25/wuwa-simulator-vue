@@ -1,6 +1,6 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-05T05:58:26.649Z",
+ "generatedAt": "2026-12-05T05:47:21.275Z",
  "engine": {
   "git": "3004b0b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
@@ -81,7 +81,7 @@
   "comps": 179,
   "units": 288,
   "exempt": 1,
-  "rotations": 365
+  "rotations": 367
  },
  "files": [
   {
@@ -106,7 +106,7 @@
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "0ae0ee98345ec8952e5d6ab0a1fa41a1668363b1f03697cff6858bb0f2ecb952"
+   "sha256": "e085d34f52b470ebf88f039044beae53d494779ef735bde02a100b2b6d4e2c4f"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
@@ -294,7 +294,7 @@
   },
   {
    "path": "_scripts/baseline/cards/达妮娅.json",
-   "sha256": "0bbc8c3626fec6201a9b643d130bb81b1ec17169341af2fc2345c71d6b793954"
+   "sha256": "79a8a10cb32851ec234b3b7e34f4c64a0d50fdbb9e943938bc67157938c059bc"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "0499207adaffa4a9e6a1a361e88122c79f64ab9255b5962ae2bc994c0429e4e5"
+   "sha256": "82d4f21afcbe83b1a40339e516a97071d2dfc78b140799a37a6b677b3ca4efa4"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -530,23 +530,23 @@
   },
   {
    "path": "_scripts/baseline/rotations/千咲.json",
-   "sha256": "fc472e44e708528e9a11331adc77447bc41dcfca774d076862c105890985aec1"
+   "sha256": "8b630f14ca4abdc6be70caaa61c62e567bb3031e420c2be08d130ae3fcb1123c"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.qxLineExpire@c0.json",
-   "sha256": "169e525c9ca8d52adc9d0308b67cfc8c7c34a3f8efc63a87f83f2db871081ad3"
+   "sha256": "541eb51e0e62fe06e9988c8c34eddb8aee7626bb78c0232c0b345549786990ef"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.qxLineWin@c0.json",
-   "sha256": "12032610b2651b367d9114f2ad1308e48ed5480e6c55ff18035f17fa7e6e4256"
+   "sha256": "69a8ec2ffc352f0922a3eb4b4ee9b1c97a915e431e2326a2692b7036a679b73f"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.qxNoWin@c0.json",
-   "sha256": "90d900957853c07b517e8a299e2edf6694bd6d2b2c531138a7dcd54a10f318c9"
+   "sha256": "e4bbe1967a7ca4ea8799edff8b1a853a192f4aa52a439775a76b1c55ad7fa6f1"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.qxWin@c0.json",
-   "sha256": "20b6e5ec8126980e0566c555e86bcc2d7060dd7f4ad429584b9ab5f0be9dc9ce"
+   "sha256": "352171b2ef4c26e3dd0a0e09dd4d13d7e1ca3fca6c5de433af71e4384f41c351"
   },
   {
    "path": "_scripts/baseline/rotations/卜灵.json",
@@ -1617,6 +1617,14 @@
    "sha256": "ed5c74d8d1bfd5a28c300afaa7847a154ea3ba836234714265d2a23362f32384"
   },
   {
+   "path": "_scripts/baseline/rotations/达妮娅.bbfsNextOrd@c0.json",
+   "sha256": "c7e4e11b27e84b6b88ef4e1b826ccd472dce9b9f46e2417c8150cc5d4e84cb24"
+  },
+  {
+   "path": "_scripts/baseline/rotations/达妮娅.bbfsNextVariation@c0.json",
+   "sha256": "fc13005c10615f37a3a48b7c8d8727e9cc07c7389bb94dfd447331782e1d4cc1"
+  },
+  {
    "path": "_scripts/baseline/rotations/达妮娅.c1enter@c0.json",
    "sha256": "f4505dc999798c56e52670962971bb73e676e790d9571ed25db4d32863658687"
   },
@@ -1791,601 +1799,1187 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "J-122(v595) 千咲绞痕按原文收窄：规则① 从「千咲任意命中」改为 when.skills[e01,e11,e12,s11]（共鸣技能/收弦）；普攻/重击/解放/变奏/延奏/处决不再挂绞痕，故 case/千咲 四张单技能卡与 rotation/千咲@c0.qxWin|qxNoWin 的自身伤害/账本变；qxLine 两条成对轴的附加行 a01->e11（普攻不再附加虚湮）",
-  "at": "2026-12-05T05:58:26.772Z",
+  "reason": "J-123 bbfs_p5b requireSkill 变奏门槛与普通/变奏成对基准卡",
+  "at": "2026-12-05T05:47:21.392Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/千咲.json",
-    "id": "rotation/千咲",
-    "changed": 4,
+    "file": "_scripts/baseline/rotations/达妮娅@c0.json",
+    "id": "rotation/达妮娅@c0",
+    "changed": 31,
     "changes": [
      {
-      "path": "expect.cum",
-      "from": 109380,
-      "to": 108866
+      "path": "panels[1].spec.subTier",
+      "from": 7,
+      "to": null
      },
      {
-      "path": "expect.cumRaw",
-      "from": 109380.477,
-      "to": 108865.557
+      "path": "panels[1].spec.slots[0].star",
+      "from": 1,
+      "to": null
      },
      {
-      "path": "expect.hits[0].dmg",
-      "from": 6124.205,
-      "to": 5609.284
+      "path": "panels[1].spec.slots[0].subs[0].t",
+      "from": 3,
+      "to": null
      },
      {
-      "path": "expect.hits[0].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "panels[1].spec.slots[0].subs[1].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[2].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[3].t",
+      "from": 2,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[4].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].star",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[0].t",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[1].t",
+      "from": 8,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[2].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[3].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[4].t",
+      "from": 6,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].star",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[0].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[1].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[2].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[3].t",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[4].t",
+      "from": 4,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].star",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[0].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[1].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[2].t",
+      "from": 8,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[3].t",
+      "from": 3,
+      "to": null
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/千咲.qxWin@c0.json",
-    "id": "rotation/千咲@c0.qxWin",
+    "file": "_scripts/baseline/rotations/达妮娅@c1.json",
+    "id": "rotation/达妮娅@c1",
+    "changed": 31,
+    "changes": [
+     {
+      "path": "panels[1].spec.subTier",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].star",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[0].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[1].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[2].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[3].t",
+      "from": 2,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[4].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].star",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[0].t",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[1].t",
+      "from": 8,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[2].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[3].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[4].t",
+      "from": 6,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].star",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[0].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[1].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[2].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[3].t",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[4].t",
+      "from": 4,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].star",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[0].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[1].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[2].t",
+      "from": 8,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[3].t",
+      "from": 3,
+      "to": null
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/达妮娅@c3.json",
+    "id": "rotation/达妮娅@c3",
+    "changed": 31,
+    "changes": [
+     {
+      "path": "panels[1].spec.subTier",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].star",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[0].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[1].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[2].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[3].t",
+      "from": 2,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[4].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].star",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[0].t",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[1].t",
+      "from": 8,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[2].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[3].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[4].t",
+      "from": 6,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].star",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[0].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[1].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[2].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[3].t",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[4].t",
+      "from": 4,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].star",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[0].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[1].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[2].t",
+      "from": 8,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[3].t",
+      "from": 3,
+      "to": null
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/达妮娅@c6.json",
+    "id": "rotation/达妮娅@c6",
+    "changed": 31,
+    "changes": [
+     {
+      "path": "panels[1].spec.subTier",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].star",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[0].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[1].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[2].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[3].t",
+      "from": 2,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[0].subs[4].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].star",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[0].t",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[1].t",
+      "from": 8,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[2].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[3].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[1].subs[4].t",
+      "from": 6,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].star",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[0].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[1].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[2].t",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[3].t",
+      "from": 7,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[2].subs[4].t",
+      "from": 4,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].star",
+      "from": 3,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[0].t",
+      "from": 5,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[1].t",
+      "from": 1,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[2].t",
+      "from": 8,
+      "to": null
+     },
+     {
+      "path": "panels[1].spec.slots[3].subs[3].t",
+      "from": 3,
+      "to": null
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/达妮娅.bbfsNextOrd@c0.json",
+    "id": "rotation/达妮娅@c0.bbfsNextOrd",
     "changed": 6,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 90846,
-      "to": 67161
+      "from": 6068,
+      "to": 9400
      },
      {
       "path": "expect.cumRaw",
-      "from": 90846.433,
-      "to": 67161.231
+      "from": 6068.152,
+      "to": 9399.921
      },
      {
-      "path": "expect.hits[0].dmg",
-      "from": 1946.138,
-      "to": 1782.507
+      "path": "expect.hits[2].dmg",
+      "from": 1068.327,
+      "to": 2734.212
      },
      {
-      "path": "expect.hits[0].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[2].buffIds",
+      "from": "da_yy_pb",
+      "to": "da_yy_pb/wp:炽霞:top:er"
      },
      {
-      "path": "expect.hits[1].dmg",
-      "from": 79613.828,
-      "to": 56092.256
+      "path": "expect.hits[3].dmg",
+      "from": 1068.327,
+      "to": 2734.212
      },
      {
-      "path": "expect.hits[1].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[3].buffIds",
+      "from": "da_yy_pb",
+      "to": "da_yy_pb/wp:炽霞:top:er"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/千咲.qxNoWin@c0.json",
-    "id": "rotation/千咲@c0.qxNoWin",
+    "file": "_scripts/baseline/rotations/达妮娅.bbfsNextVariation@c0.json",
+    "id": "rotation/达妮娅@c0.bbfsNextVariation",
     "changed": 6,
     "changes": [
      {
       "path": "expect.cum",
-      "from": 12349,
-      "to": 12022
+      "from": 8723,
+      "to": 16195
      },
      {
       "path": "expect.cumRaw",
-      "from": 12349.223,
-      "to": 12021.963
+      "from": 8723.25,
+      "to": 16195.218
      },
      {
-      "path": "expect.hits[0].dmg",
-      "from": 1946.138,
-      "to": 1782.507
+      "path": "expect.hits[2].dmg",
+      "from": 3585.755,
+      "to": 9177.163
      },
      {
-      "path": "expect.hits[0].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[2].buffIds",
+      "from": "bbfs_p5b/da_yy_pb",
+      "to": "bbfs_p5b/da_yy_pb/wp:炽霞:top:er"
      },
      {
-      "path": "expect.hits[1].dmg",
-      "from": 1946.138,
-      "to": 1782.507
+      "path": "expect.hits[3].dmg",
+      "from": 1205.998,
+      "to": 3086.559
      },
      {
-      "path": "expect.hits[1].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/千咲.qxLineWin@c0.json",
-    "id": "rotation/千咲@c0.qxLineWin",
-    "changed": 5,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 90938,
-      "to": 97249
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 90938.178,
-      "to": 97249.359
-     },
-     {
-      "path": "expect.hits[0].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 2145.767,
-      "to": 8456.948
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_line_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/千咲.qxLineExpire@c0.json",
-    "id": "rotation/千咲@c0.qxLineExpire",
-    "changed": 5,
-    "changes": [
-     {
-      "path": "expect.cum",
-      "from": 82591,
-      "to": 88902
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 82591.169,
-      "to": 88902.35
-     },
-     {
-      "path": "expect.hits[0].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 2145.767,
-      "to": 8456.948
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_line_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/cards/千咲.json",
-    "id": "panel/千咲",
-    "changed": 84,
-    "changes": [
-     {
-      "path": "cases[0].rows[0].dmg",
-      "from": 79613.828,
-      "to": 56092.256
-     },
-     {
-      "path": "cases[0].rows[0].parts[0].dmg",
-      "from": 79613.828,
-      "to": 56092.256
-     },
-     {
-      "path": "cases[0].rows[0].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     },
-     {
-      "path": "cases[0].rows[1].dmg",
-      "from": 141416.828,
-      "to": 117895.256
-     },
-     {
-      "path": "cases[0].rows[1].parts[0].dmg",
-      "from": 141416.828,
-      "to": 117895.256
-     },
-     {
-      "path": "cases[0].rows[1].buffIds",
-      "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     },
-     {
-      "path": "cases[0].rows[2].dmg",
-      "from": 165189.553,
-      "to": 134603.833
-     },
-     {
-      "path": "cases[0].rows[2].parts[0].dmg",
-      "from": 165189.553,
-      "to": 134603.833
-     },
-     {
-      "path": "cases[0].rows[2].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     },
-     {
-      "path": "cases[0].rows[3].dmg",
-      "from": 165189.553,
-      "to": 134603.833
-     },
-     {
-      "path": "cases[0].rows[3].parts[0].dmg",
-      "from": 165189.553,
-      "to": 134603.833
-     },
-     {
-      "path": "cases[0].rows[3].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     },
-     {
-      "path": "cases[0].rows[4].dmg",
-      "from": 165189.553,
-      "to": 134603.833
-     },
-     {
-      "path": "cases[0].rows[4].parts[0].dmg",
-      "from": 165189.553,
-      "to": 134603.833
-     },
-     {
-      "path": "cases[0].rows[4].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     },
-     {
-      "path": "cases[0].rows[5].dmg",
-      "from": 204056.679,
-      "to": 161972.568
-     },
-     {
-      "path": "cases[0].rows[5].parts[0].dmg",
-      "from": 204056.679,
-      "to": 161972.568
-     },
-     {
-      "path": "cases[0].rows[5].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     },
-     {
-      "path": "cases[0].rows[6].dmg",
-      "from": 260958.15,
-      "to": 161972.568
-     },
-     {
-      "path": "cases[0].rows[6].parts[0].dmg",
-      "from": 260958.15,
-      "to": 161972.568
-     },
-     {
-      "path": "cases[0].rows[6].buffIds",
-      "from": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_vuln_9/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-     },
-     {
-      "path": "cases[1].rows[0].dmg",
-      "from": 19506.274,
-      "to": 13743.227
-     },
-     {
-      "path": "cases[1].rows[0].parts[0].dmg",
-      "from": 19506.274,
-      "to": 13743.227
-     },
-     {
-      "path": "cases[1].rows[0].buffIds",
-      "from": "auto_shield_now/mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-      "to": "auto_shield_now/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+      "path": "expect.hits[3].buffIds",
+      "from": "bbfs_p5b/da_yy_pb",
+      "to": "bbfs_p5b/da_yy_pb/wp:炽霞:top:er"
      }
     ]
    }
   ],
   "history": [
    {
-    "at": "2026-12-05T05:58:26.774Z",
+    "at": "2026-12-05T05:47:21.395Z",
     "mode": "pending",
-    "reason": "J-122(v595) 千咲绞痕按原文收窄：规则① 从「千咲任意命中」改为 when.skills[e01,e11,e12,s11]（共鸣技能/收弦）；普攻/重击/解放/变奏/延奏/处决不再挂绞痕，故 case/千咲 四张单技能卡与 rotation/千咲@c0.qxWin|qxNoWin 的自身伤害/账本变；qxLine 两条成对轴的附加行 a01->e11（普攻不再附加虚湮）",
+    "reason": "J-123 bbfs_p5b requireSkill 变奏门槛与普通/变奏成对基准卡",
     "oldValues": [
      {
-      "file": "_scripts/baseline/rotations/千咲.json",
-      "id": "rotation/千咲",
-      "changed": 4,
+      "file": "_scripts/baseline/rotations/达妮娅@c0.json",
+      "id": "rotation/达妮娅@c0",
+      "changed": 31,
       "changes": [
        {
-        "path": "expect.cum",
-        "from": 109380,
-        "to": 108866
+        "path": "panels[1].spec.subTier",
+        "from": 7,
+        "to": null
        },
        {
-        "path": "expect.cumRaw",
-        "from": 109380.477,
-        "to": 108865.557
+        "path": "panels[1].spec.slots[0].star",
+        "from": 1,
+        "to": null
        },
        {
-        "path": "expect.hits[0].dmg",
-        "from": 6124.205,
-        "to": 5609.284
+        "path": "panels[1].spec.slots[0].subs[0].t",
+        "from": 3,
+        "to": null
        },
        {
-        "path": "expect.hits[0].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "qx_pass_elem/wp:千咲:0/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+        "path": "panels[1].spec.slots[0].subs[1].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[2].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[3].t",
+        "from": 2,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[4].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].star",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[0].t",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[1].t",
+        "from": 8,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[2].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[3].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[4].t",
+        "from": 6,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].star",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[0].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[1].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[2].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[3].t",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[4].t",
+        "from": 4,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].star",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[0].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[1].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[2].t",
+        "from": 8,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[3].t",
+        "from": 3,
+        "to": null
        }
       ]
      },
      {
-      "file": "_scripts/baseline/rotations/千咲.qxWin@c0.json",
-      "id": "rotation/千咲@c0.qxWin",
+      "file": "_scripts/baseline/rotations/达妮娅@c1.json",
+      "id": "rotation/达妮娅@c1",
+      "changed": 31,
+      "changes": [
+       {
+        "path": "panels[1].spec.subTier",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].star",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[0].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[1].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[2].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[3].t",
+        "from": 2,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[4].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].star",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[0].t",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[1].t",
+        "from": 8,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[2].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[3].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[4].t",
+        "from": 6,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].star",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[0].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[1].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[2].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[3].t",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[4].t",
+        "from": 4,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].star",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[0].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[1].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[2].t",
+        "from": 8,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[3].t",
+        "from": 3,
+        "to": null
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/达妮娅@c3.json",
+      "id": "rotation/达妮娅@c3",
+      "changed": 31,
+      "changes": [
+       {
+        "path": "panels[1].spec.subTier",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].star",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[0].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[1].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[2].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[3].t",
+        "from": 2,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[4].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].star",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[0].t",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[1].t",
+        "from": 8,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[2].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[3].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[4].t",
+        "from": 6,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].star",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[0].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[1].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[2].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[3].t",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[4].t",
+        "from": 4,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].star",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[0].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[1].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[2].t",
+        "from": 8,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[3].t",
+        "from": 3,
+        "to": null
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/达妮娅@c6.json",
+      "id": "rotation/达妮娅@c6",
+      "changed": 31,
+      "changes": [
+       {
+        "path": "panels[1].spec.subTier",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].star",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[0].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[1].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[2].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[3].t",
+        "from": 2,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[0].subs[4].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].star",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[0].t",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[1].t",
+        "from": 8,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[2].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[3].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[1].subs[4].t",
+        "from": 6,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].star",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[0].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[1].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[2].t",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[3].t",
+        "from": 7,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[2].subs[4].t",
+        "from": 4,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].star",
+        "from": 3,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[0].t",
+        "from": 5,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[1].t",
+        "from": 1,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[2].t",
+        "from": 8,
+        "to": null
+       },
+       {
+        "path": "panels[1].spec.slots[3].subs[3].t",
+        "from": 3,
+        "to": null
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/达妮娅.bbfsNextOrd@c0.json",
+      "id": "rotation/达妮娅@c0.bbfsNextOrd",
       "changed": 6,
       "changes": [
        {
         "path": "expect.cum",
-        "from": 90846,
-        "to": 67161
+        "from": 6068,
+        "to": 9400
        },
        {
         "path": "expect.cumRaw",
-        "from": 90846.433,
-        "to": 67161.231
+        "from": 6068.152,
+        "to": 9399.921
        },
        {
-        "path": "expect.hits[0].dmg",
-        "from": 1946.138,
-        "to": 1782.507
+        "path": "expect.hits[2].dmg",
+        "from": 1068.327,
+        "to": 2734.212
        },
        {
-        "path": "expect.hits[0].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+        "path": "expect.hits[2].buffIds",
+        "from": "da_yy_pb",
+        "to": "da_yy_pb/wp:炽霞:top:er"
        },
        {
-        "path": "expect.hits[1].dmg",
-        "from": 79613.828,
-        "to": 56092.256
+        "path": "expect.hits[3].dmg",
+        "from": 1068.327,
+        "to": 2734.212
        },
        {
-        "path": "expect.hits[1].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+        "path": "expect.hits[3].buffIds",
+        "from": "da_yy_pb",
+        "to": "da_yy_pb/wp:炽霞:top:er"
        }
       ]
      },
      {
-      "file": "_scripts/baseline/rotations/千咲.qxNoWin@c0.json",
-      "id": "rotation/千咲@c0.qxNoWin",
+      "file": "_scripts/baseline/rotations/达妮娅.bbfsNextVariation@c0.json",
+      "id": "rotation/达妮娅@c0.bbfsNextVariation",
       "changed": 6,
       "changes": [
        {
         "path": "expect.cum",
-        "from": 12349,
-        "to": 12022
+        "from": 8723,
+        "to": 16195
        },
        {
         "path": "expect.cumRaw",
-        "from": 12349.223,
-        "to": 12021.963
+        "from": 8723.25,
+        "to": 16195.218
        },
        {
-        "path": "expect.hits[0].dmg",
-        "from": 1946.138,
-        "to": 1782.507
+        "path": "expect.hits[2].dmg",
+        "from": 3585.755,
+        "to": 9177.163
        },
        {
-        "path": "expect.hits[0].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+        "path": "expect.hits[2].buffIds",
+        "from": "bbfs_p5b/da_yy_pb",
+        "to": "bbfs_p5b/da_yy_pb/wp:炽霞:top:er"
        },
        {
-        "path": "expect.hits[1].dmg",
-        "from": 1946.138,
-        "to": 1782.507
+        "path": "expect.hits[3].dmg",
+        "from": 1205.998,
+        "to": 3086.559
        },
        {
-        "path": "expect.hits[1].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/千咲.qxLineWin@c0.json",
-      "id": "rotation/千咲@c0.qxLineWin",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 90938,
-        "to": 97249
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 90938.178,
-        "to": 97249.359
-       },
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 2145.767,
-        "to": 8456.948
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_line_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/千咲.qxLineExpire@c0.json",
-      "id": "rotation/千咲@c0.qxLineExpire",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 82591,
-        "to": 88902
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 82591.169,
-        "to": 88902.35
-       },
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 2145.767,
-        "to": 8456.948
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_line_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/千咲.json",
-      "id": "panel/千咲",
-      "changed": 84,
-      "changes": [
-       {
-        "path": "cases[0].rows[0].dmg",
-        "from": 79613.828,
-        "to": 56092.256
-       },
-       {
-        "path": "cases[0].rows[0].parts[0].dmg",
-        "from": 79613.828,
-        "to": 56092.256
-       },
-       {
-        "path": "cases[0].rows[0].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "cases[0].rows[1].dmg",
-        "from": 141416.828,
-        "to": 117895.256
-       },
-       {
-        "path": "cases[0].rows[1].parts[0].dmg",
-        "from": 141416.828,
-        "to": 117895.256
-       },
-       {
-        "path": "cases[0].rows[1].buffIds",
-        "from": "mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "cases[0].rows[2].dmg",
-        "from": 165189.553,
-        "to": 134603.833
-       },
-       {
-        "path": "cases[0].rows[2].parts[0].dmg",
-        "from": 165189.553,
-        "to": 134603.833
-       },
-       {
-        "path": "cases[0].rows[2].buffIds",
-        "from": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "cases[0].rows[3].dmg",
-        "from": 165189.553,
-        "to": 134603.833
-       },
-       {
-        "path": "cases[0].rows[3].parts[0].dmg",
-        "from": 165189.553,
-        "to": 134603.833
-       },
-       {
-        "path": "cases[0].rows[3].buffIds",
-        "from": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "cases[0].rows[4].dmg",
-        "from": 165189.553,
-        "to": 134603.833
-       },
-       {
-        "path": "cases[0].rows[4].parts[0].dmg",
-        "from": 165189.553,
-        "to": 134603.833
-       },
-       {
-        "path": "cases[0].rows[4].buffIds",
-        "from": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "cases[0].rows[5].dmg",
-        "from": 204056.679,
-        "to": 161972.568
-       },
-       {
-        "path": "cases[0].rows[5].parts[0].dmg",
-        "from": 204056.679,
-        "to": 161972.568
-       },
-       {
-        "path": "cases[0].rows[5].buffIds",
-        "from": "ch__2_defIgnore_6/ch__2_elem_7/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "cases[0].rows[6].dmg",
-        "from": 260958.15,
-        "to": 161972.568
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].dmg",
-        "from": 260958.15,
-        "to": 161972.568
-       },
-       {
-        "path": "cases[0].rows[6].buffIds",
-        "from": "ch__2_defIgnore_6/ch__2_elem_7/ch__6_effectdeep_8/ch__6_vuln_9/mlhy_p3a_千咲/mlhy_p3b_千咲/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "ch__2_defIgnore_6/ch__2_elem_7/qx_c1_fix/qx_c5_mult/qx_pass_elem/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
-       },
-       {
-        "path": "cases[1].rows[0].dmg",
-        "from": 19506.274,
-        "to": 13743.227
-       },
-       {
-        "path": "cases[1].rows[0].parts[0].dmg",
-        "from": 19506.274,
-        "to": 13743.227
-       },
-       {
-        "path": "cases[1].rows[0].buffIds",
-        "from": "auto_shield_now/mlhy_p3a_千咲/mlhy_p3b_千咲/wp:千咲:top:atk/wp:千咲:top:elem:ALL",
-        "to": "auto_shield_now/wp:千咲:top:atk/wp:千咲:top:elem:ALL"
+        "path": "expect.hits[3].buffIds",
+        "from": "bbfs_p5b/da_yy_pb",
+        "to": "bbfs_p5b/da_yy_pb/wp:炽霞:top:er"
        }
       ]
      }
     ]
+   },
+   {
+    "at": "2026-12-05T05:43:46.789Z",
+    "mode": "pending",
+    "reason": "J-123 bbfs_p5b requireSkill 变奏门槛与普通/变奏成对基准卡",
+    "oldValues": []
    },
    {
     "at": "2026-12-04T21:22:31.772Z",
@@ -11395,187 +11989,6 @@
           "to": 8493.074
          }
         ]
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-04T18:14:33.808Z",
-    "mode": "pending",
-    "reason": "v592 J-115/J-118/J-119：雷痕派生门成对轴+鉴珍吃/不吃成对轴（新增）；折枝C5改真派发（同链命中数+9、逐击倍率 95.6435→65.21/91.294）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/折枝@c6.json",
-      "id": "rotation/折枝@c6",
-      "changed": 58,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 393750,
-        "to": 391629
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 393750.093,
-        "to": 391628.556
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 6548.599,
-        "to": 4464.853
-       },
-       {
-        "path": "expect.hits[3].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh",
-        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk"
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 6925.182,
-        "to": 4721.608
-       },
-       {
-        "path": "expect.hits[5].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk/zhe_c5_mh",
-        "to": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/zhe_c4_atk"
-       },
-       {
-        "path": "expect.hits[8].dmg",
-        "from": 8475.955,
-        "to": 5778.929
-       },
-       {
-        "path": "expect.hits[8].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh",
-        "to": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk"
-       },
-       {
-        "path": "expect.hits[9].dmg",
-        "from": 5252.989,
-        "to": 8109.742
-       },
-       {
-        "path": "expect.hits[9].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk",
-        "to": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk"
-       },
-       {
-        "path": "expect.hits[10].dmg",
-        "from": 8496.114,
-        "to": 5255.743
-       },
-       {
-        "path": "expect.hits[10].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh",
-        "to": "gtgzzq_p2/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk"
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 8500.569,
-        "to": 5795.71
-       },
-       {
-        "path": "expect.hits[11].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh",
-        "to": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk"
-       },
-       {
-        "path": "expect.hits[12].dmg",
-        "from": 15141.768,
-        "to": 5796.382
-       },
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c6_atk",
-        "to": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk"
-       },
-       {
-        "path": "expect.hits[13].dmg",
-        "from": 9025.941,
-        "to": 15143.419
-       },
-       {
-        "path": "expect.hits[13].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk",
-        "to": "gtgzzq_p2/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c6_atk"
-       },
-       {
-        "path": "expect.hits[14].dmg",
-        "from": 19936.055,
-        "to": 6156.948
-       },
-       {
-        "path": "expect.hits[14].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c6_atk",
-        "to": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c6_atk"
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 23923.266,
-        "to": 8620.667
-       },
-       {
-        "path": "expect.hits[15].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c6_atk",
-        "to": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c6_atk"
-       },
-       {
-        "path": "expect.hits[16].dmg",
-        "from": 10001.92,
-        "to": 19938.709
-       },
-       {
-        "path": "expect.hits[16].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5a/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c5_mh/zhe_c6_atk/zhe_huihao_atk",
-        "to": "gtgzzq_p2/gtgzzq_p5b/st_zhe_pass2/wp:zhe:top:atk/wp_dyn_on_折枝/zhe_c3_atk/zhe_c4_atk/zhe_c6_atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/折枝.json",
-      "id": "panel/折枝",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "cases[3].rows[5].dmg",
-        "from": 6065.18,
-        "to": 4135.256
-       },
-       {
-        "path": "cases[3].rows[5].parts[0].mult",
-        "from": 95.644,
-        "to": 65.21
-       },
-       {
-        "path": "cases[3].rows[5].parts[0].dmg",
-        "from": 6065.18,
-        "to": 4135.256
-       },
-       {
-        "path": "cases[3].rows[5].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh",
-        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
-       },
-       {
-        "path": "cases[3].rows[6].dmg",
-        "from": 6065.18,
-        "to": 4135.256
-       },
-       {
-        "path": "cases[3].rows[6].parts[0].mult",
-        "from": 95.644,
-        "to": 65.21
-       },
-       {
-        "path": "cases[3].rows[6].parts[0].dmg",
-        "from": 6065.18,
-        "to": 4135.256
-       },
-       {
-        "path": "cases[3].rows[6].buffIds",
-        "from": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk/zhe_c5_mh",
-        "to": "gtgzzq_p2/gtgzzq_p5a/st_zhe_pass2/wp:zhe:top:atk"
        }
       ]
      }

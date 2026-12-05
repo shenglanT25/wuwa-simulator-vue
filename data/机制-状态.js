@@ -5047,17 +5047,17 @@ window.DATA_STATES = {
       //    ★ 改前：静态条目 `bbfs_p5b`（`chr:"*"` + `skill:"延1"` + `scope:"onfield"`）——
       //      ① **没有「持续期间内」前置**（`bbfs_p5a` 窗口不在时也照样点亮 = 凭空）；
       //      ② 受益者是 **onfield**（施放者自己），而原文是「**下一个变奏技能登场的角色**」⇒ 应走 `forNext`。
-      //    ★ 现在：`when.skills:["延1"]` + `if:"wears('bbfs') && hasBuff('bbfs_p5a')"` + `buff[].forNext:true`。
-      //      `hasBuff` 读的是**生效 buff 表**（`_buffHas(hooks)`），即 p5a 的 15 秒窗真的盖住这次延奏；
-      //      `forNext` 由 `ctx.nextChr` 解析（与静态条目的 forNext 同源，D69/v410）。
+      //    ★ 现在：`when.skills:["延1"]` + `if:"wears('bbfs') && res.bbfsUntil > 0 && t <= res.bbfsUntil"`
+      //      + `buff[].forNext:true` + `requireSkill:"变*"`（J-123：收件人必须是往后第一条不同角色的变奏登场；
+      //      窗口从该变奏行起算，普通上场不得提前受益）。
       {
         on: "hit", phase: "after",
         when: { skills: ["延1"] },
         if: "wears('bbfs') && res.bbfsUntil > 0 && t <= res.bbfsUntil",
-        buff: [{ id: "bbfs_p5b", zone: "elem", elemType: "热熔", value: 0.25, dur: 15, forNext: true, who: "套装",
-          name: "斑驳粉饰之沫5件套·延奏后下一位登场热熔+25%" }],
+        buff: [{ id: "bbfs_p5b", zone: "elem", elemType: "热熔", value: 0.25, dur: 15, forNext: true, requireSkill: "变*", who: "套装",
+          name: "斑驳粉饰之沫5件套·延奏后下一个变奏登场热熔+25%" }],
         why: "bbfs.p5 后一半 ——「**持续期间内**施放延奏技能后，下一个变奏技能登场的角色热熔伤害提升25%，持续15秒」；"
-          + "`hasBuff('bbfs_p5a')` = 那条 15 秒窗真的在（否则不许凭空给），`forNext` = 受益人写死「下一位登场」",
+          + "`res.bbfsUntil` = 那条 15 秒窗真的在（否则不许凭空给），`forNext + requireSkill:'变*'` = 只给往后第一条不同角色的变奏登场",
       },
 ],
     note: "★ 本表搬「资源机 + 2 条 MODS + r02 倍率 + 熵变 buff + 延1 模态延奏（⑮~⑲）+ C2/C6 引爆（v412）"

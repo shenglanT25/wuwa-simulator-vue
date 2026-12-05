@@ -31811,11 +31811,11 @@ let c548 = false, n548 = "";
   //      ① **没有「持续期间内」前置**（p5a 窗口不在也照样点亮 = 凭空）；
   //      ② 受益者写的是 onfield（施放者自己），原文是「**下一个变奏技能登场的角色**」。
   //    ★ 现在：`when.skills:["延1"]` + `if:"wears('bbfs') && res.bbfsUntil > 0 && t <= res.bbfsUntil"`
-  //      + `buff[].forNext:true`（受益人 = `ctx.nextChr`，与静态 forNext 同源）。
+  //      + `buff[].forNext:true` + `requireSkill:"变*"`（J-123；窗口从匹配的变奏登场起算）。
   //    ★ 为什么不用 `hasBuff('bbfs_p5a')`：那张表**过期条目仍在里面**（本批实测：t=20 的延1 仍被判在窗内），
   //      所以真正的边界读 `res.bbfsUntil`（p5a 每次真附加写 `t+15`）。
   //    断言（每条都能被反向打红）：
-  //      ① 窗内（t=1 真附加 → 延1@5）⇒ `bbfs_p5b` = 0.25、窗 `[5,20]`、**受益人 = 下一位（爱弥斯）**
+  //      ① 窗内（t=1 真附加 → 延1@5 → 炽霞变1@6）⇒ `bbfs_p5b` = 0.25、窗 `[6,21]`、受益人 = 炽霞
   //      ② 无窗（直接延1，从没附加过）⇒ **无** p5b（不许凭空点亮）
   //      ③ 窗过期（附加@1 → 延1@20，超 15s）⇒ **无** p5b
   //      ④ 不穿 bbfs ⇒ 无 p5b
@@ -31825,7 +31825,7 @@ let c548 = false, n548 = "";
   let c583 = false, n583 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      ['达妮娅','爱弥斯'].forEach(ensureChar);
+      ['达妮娅','爱弥斯','炽霞'].forEach(ensureChar);
       function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
       var cD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
       var bak = { s: cD.set, m: cD.mode };
@@ -31833,22 +31833,24 @@ let c548 = false, n548 = "";
         cD.set = setD; cD.mode = '聚爆';
         var r = runSimulation(rows, null);
         var b = (r.buffs||[]).filter(function(x){ return x.id === 'bbfs_p5b'; })[0];
-        var h = (r.hits||[]).filter(function(x){ return x.sid === 'a01' || x.code === 'a01'; })[0] || {};
+        var h = (r.hits||[]).filter(function(x){ return x.chr === '炽霞' && (x.sid === 'a1' || x.code === 'a1'); }).pop() || {};
         return { p5b: b ? [b.value, b.start, b.end, (b.forChr||[]).join('+')] : null,
                  a01: (h.detail && h.detail.dmgMult) || null };
       }
       var out = {};
       try {
-        out.win     = go([mk(1,'达妮娅','a03'), mk(5,'达妮娅','延1'), mk(6,'爱弥斯','a01')], 'bbfs');
-        out.noWin   = go([mk(5,'达妮娅','延1'), mk(6,'爱弥斯','a01')], 'bbfs');
-        out.expired = go([mk(1,'达妮娅','a03'), mk(20,'达妮娅','延1'), mk(21,'爱弥斯','a01')], 'bbfs');
-        out.noSet   = go([mk(1,'达妮娅','a03'), mk(5,'达妮娅','延1'), mk(6,'爱弥斯','a01')], 'yongzhu');
+        out.win     = go([mk(1,'达妮娅','a03'), mk(5,'达妮娅','延1'), mk(6,'炽霞','变1'), mk(7,'炽霞','a1')], 'bbfs');
+        out.noWin   = go([mk(5,'达妮娅','延1'), mk(6,'炽霞','a1')], 'bbfs');
+        out.expired = go([mk(1,'达妮娅','a03'), mk(20,'达妮娅','延1'), mk(21,'炽霞','变1'), mk(22,'炽霞','a1')], 'bbfs');
+        out.noSet   = go([mk(1,'达妮娅','a03'), mk(5,'达妮娅','延1'), mk(6,'炽霞','变1'), mk(7,'炽霞','a1')], 'yongzhu');
       } finally {
         if (bak.s == null) delete cD.set; else cD.set = bak.s;
         if (bak.m == null) delete cD.mode; else cD.mode = bak.m;
       }
       var rs = ((window.DATA_STATES['达妮娅']||{}).rules)||[];
       out.spec = { stat: (BUFFS||[]).filter(function(b){ return b.id === 'bbfs_p5b'; }).length,
+        req: rs.filter(function(r){ return (r.buff||[]).some(function(b){ return b.forNext && b.id === 'bbfs_p5b'; }); })
+          .map(function(r){ return r.buff.filter(function(b){return b.id==='bbfs_p5b';})[0].requireSkill || null; })[0] || null,
         rules: rs.filter(function(r){ return r.when && r.when.skills && String(r.when.skills).indexOf('延1') >= 0
           && (r.buff||[]).some(function(b){ return b.forNext && b.id === 'bbfs_p5b'; }); }).length };
       return JSON.stringify(out);
@@ -31856,17 +31858,17 @@ let c548 = false, n548 = "";
     const k = o;
     const near = (a, b, t) => a != null && Math.abs(a - b) <= (t || 1e-9);
     const w = (x, s, e) => !!x && near(x[1], s) && near(x[2], e);
-    c583 = near(k.win.p5b && k.win.p5b[0], 0.25) && w(k.win.p5b, 5, 20)
-      && k.win.p5b && k.win.p5b[3] === '爱弥斯'
+    c583 = near(k.win.p5b && k.win.p5b[0], 0.25) && w(k.win.p5b, 6, 21)
+      && k.win.p5b && k.win.p5b[3] === '炽霞'
       && k.noWin.p5b === null && k.expired.p5b === null && k.noSet.p5b === null
       && k.win.a01 != null && k.noWin.a01 != null && k.win.a01 > k.noWin.a01
-      && k.spec.stat === 0 && k.spec.rules === 1;
+      && k.spec.stat === 0 && k.spec.rules === 1 && k.spec.req === '变*';
     n583 = "①窗内 ⇒ p5b " + (k.win.p5b ? k.win.p5b[0] + " 窗 " + k.win.p5b[1] + "~" + k.win.p5b[2] + " 受益人 " + k.win.p5b[3] : "无")
       + "｜②无窗 ⇒ " + (k.noWin.p5b ? "有 ✗" : "无 ✓")
       + "｜③过期（附加@1→延1@20）⇒ " + (k.expired.p5b ? "有 ✗" : "无 ✓")
       + "｜④不穿 ⇒ " + (k.noSet.p5b ? "有 ✗" : "无 ✓")
       + "｜⑤下一位 a01 dmgMult " + k.win.a01 + "（有窗）vs " + k.noWin.a01 + "（无窗）"
-      + "｜⑥静态 " + k.spec.stat + " 条（须 0）、规则 " + k.spec.rules + " 条（须 1）";
+      + "｜⑥静态 " + k.spec.stat + " 条（须 0）、规则 " + k.spec.rules + " 条（须 1）、requireSkill=" + k.spec.req;
   } catch (e) { n583 = "ERR " + e.message; }
   add("C583", "bbfs_p5b延奏后下一位·持续期间内前置(J-105/v531)", c583, n583);
 
@@ -39756,6 +39758,77 @@ let c548 = false, n548 = "";
       + "、E 摘 forChr ⇒ 有 _9 " + (!!rv.E && (rv.E.ids||[]).indexOf("ch__6_vuln_9") >= 0) + "，还原 cum " + rv.back + " == 正臂 " + o649.c6in.cum;
   } catch (e) { n649 = "ERR " + e.message; }
   add("C649", "千咲绞痕收窄到原文来源+两态(J-122/v595:共鸣技能/收弦刷新,其余不刷新;终焉窗+链门)", c649, n649);
+
+  //  C650 · J-123：bbfs_p5b 的收件人必须是「下一个变奏技能登场」
+  //    原文（data\声骸-套装.js:19）：「持续期间内施放延奏技能后，下一个变奏技能登场的角色
+  //    热熔伤害提升25%，持续15秒。」lane-j 已提供 forNext.requireSkill，本批只启用既有能力。
+  //    ① 形状：动态 bbfs_p5b = forNext + requireSkill:"变*"；
+  //    ② 普通下一位不得益，且与同技能 solo 逐位相同；
+  //    ③ 变奏登场受益，窗口从变奏行起算，变奏本击与后续热熔命中都带 id；
+  //    ④ 同角色先普通上场、后变奏：普通那击不得提前吃，变奏才开窗；
+  //    ⑤ 反向：摘 requireSkill 后普通上场立刻白吃，还原后逐位回来。
+  // ============================================================
+  let c650 = false, n650 = "";
+  try {
+    const specs650 = [card470("达妮娅").panel.spec, card470("炽霞").panel.spec].map((s, i) =>
+      Object.assign({}, s, { key: s.key, chain: 0, set: i === 0 ? "bbfs" : "rslg", mode: i === 0 ? "聚爆" : undefined }));
+    const R650 = (t, chr, skill) => ({ t: t, chr: chr, skill: skill });
+    const ax650 = (rows) => withSpecs470(specs650, () => JSON.parse(run(`(function(rows){
+      var r=runSimulation(rows);
+      return JSON.stringify({cum:r.cum,
+        buffs:(r.buffs||[]).filter(function(b){return b.id==='bbfs_p5b';}).map(function(b){return [b.value,b.start,b.end,b.forChr];}),
+        hits:(r.hits||[]).map(function(h){return {t:h.t,chr:h.chr,sid:h.sid,dmg:h.dmg,dm:(h.detail||{}).dmgMult,ids:h.buffIds||[]};})});
+    })(${JSON.stringify(rows.map(full470))})`)));
+    const hit650 = (r, chr, sid) => (r.hits || []).filter((h) => h.chr === chr && h.sid === sid).pop() || {};
+    const has650 = (h) => has470(h, "bbfs_p5b");
+    const shape650 = JSON.parse(run(`(function(){
+      var rs=((window.DATA_STATES||{})['达妮娅']||{}).rules||[];
+      var b=[]; rs.forEach(function(r){ (r.buff||[]).forEach(function(x){if(x.id==='bbfs_p5b')b.push(x);}); });
+      return JSON.stringify({staticGated:(window.DATA_BUFFS||[]).filter(function(x){return x.forNext&&x.requireSkill;}).map(function(x){return [x.id,x.requireSkill];}),
+        dyn:b.map(function(x){return {id:x.id,forNext:x.forNext===true,req:x.requireSkill||null};})});
+    })()`));
+    const base = [R650(1, "达妮娅", "a03"), R650(5, "达妮娅", "延1")];
+    const soloOrd = ax650([R650(6, "炽霞", "a1"), R650(7, "炽霞", "a1")]);
+    const soloVar = ax650([R650(6, "炽霞", "变1"), R650(7, "炽霞", "a1")]);
+    const ordinary = ax650([...base, R650(6, "炽霞", "a1"), R650(7, "炽霞", "a1")]);
+    const variation = ax650([...base, R650(6, "炽霞", "变1"), R650(7, "炽霞", "a1")]);
+    const delayed = ax650([...base, R650(6, "炽霞", "a1"), R650(6.5, "炽霞", "变1"), R650(7, "炽霞", "a1")]);
+    const noNext = ax650(base);
+    const o6 = hit650(ordinary, "炽霞", "a1"), so6 = hit650(soloOrd, "炽霞", "a1");
+    const v6 = hit650(variation, "炽霞", "变1"), v7 = hit650(variation, "炽霞", "a1");
+    const sv7 = hit650(soloVar, "炽霞", "a1");
+    const d6 = (delayed.hits || []).find((h) => h.chr === "炽霞" && h.sid === "a1" && h.t === 6) || {};
+    const dv = hit650(delayed, "炽霞", "变1");
+    const targetDmgs = (r) => (r.hits || []).filter((h) => h.chr === "炽霞").map((h) => h.dmg);
+    const shapeOk = shape650.dyn.length === 1 && shape650.dyn[0].forNext && shape650.dyn[0].req === "变*"
+      && JSON.stringify(shape650.staticGated) === JSON.stringify([["ygyczy_p5_next_{chr}", "变*"]]);
+    const ordinaryOk = ordinary.buffs.length === 0 && ordinary.hits.filter((h) => h.chr === "炽霞").every((h) => !has650(h))
+      && JSON.stringify(targetDmgs(ordinary)) === JSON.stringify(targetDmgs(soloOrd)) && o6.dmg === so6.dmg;
+    const variationOk = variation.buffs.length === 1 && variation.buffs[0][0] === 0.25
+      && variation.buffs[0][1] === 6 && variation.buffs[0][2] === 21
+      && JSON.stringify(variation.buffs[0][3]) === JSON.stringify(["炽霞"])
+      && has650(v6) && has650(v7) && v7.dmg > sv7.dmg + 1e-9;
+    const delayedOk = !has650(d6) && d6.dmg === so6.dmg && has650(dv) && noNext.buffs.length === 0;
+    const idx650 = ruleIdx470("达妮娅", "(r.buff||[]).some(function(b){return b.id==='bbfs_p5b';})");
+    let bug = null, back = null;
+    try {
+      if (idx650 < 0 || !ruleStash470("达妮娅", idx650)) throw new Error("bbfs_p5b 规则定位/暂存失败");
+      run(`(function(){var r=window.DATA_STATES['达妮娅'].rules[${idx650}];r.buff[0].requireSkill=null;return 1;})()`);
+      try { bug = ax650([...base, R650(6, "炽霞", "a1"), R650(7, "炽霞", "a1")]); }
+      finally { ruleReset470("达妮娅", idx650); }
+      back = ax650([...base, R650(6, "炽霞", "a1"), R650(7, "炽霞", "a1")]);
+    } finally { if (idx650 >= 0) ruleReset470("达妮娅", idx650); }
+    const revOk = bug && bug.buffs.length === 1 && has650(hit650(bug, "炽霞", "a1"))
+      && back.buffs.length === 0 && back.cum === ordinary.cum && hit650(back, "炽霞", "a1").dmg === o6.dmg;
+    c650 = shapeOk && ordinaryOk && variationOk && delayedOk && revOk;
+    n650 = "①动态门槛 " + JSON.stringify(shape650.dyn) + "、静态门槛 " + JSON.stringify(shape650.staticGated)
+      + "｜②普通下一位 a1=" + o6.dmg.toFixed(6) + " vs solo=" + so6.dmg.toFixed(6) + "、累计逐位=" + ordinaryOk
+      + "｜③变1=" + v6.dmg.toFixed(6) + "、后续a1=" + v7.dmg.toFixed(6) + " vs 无窗=" + sv7.dmg.toFixed(6)
+      + "、窗=" + JSON.stringify(variation.buffs) + "、ids=" + has650(v6) + "/" + has650(v7)
+      + "｜④先普通后变奏 普通id=" + has650(d6) + "/伤害逐位=" + (d6.dmg === so6.dmg) + "、变奏id=" + has650(dv)
+      + "｜REV 摘门槛后普通id=" + has650(hit650(bug || {}, "炽霞", "a1")) + "、还原累计逐位=" + (back && back.cum === ordinary.cum);
+  } catch (e) { n650 = "ERR " + e.message; }
+  add("C650", "bbfs_p5b下一个变奏登场门槛(J-123:普通不得益/变奏受益/延迟变奏/反向)", c650, n650);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
