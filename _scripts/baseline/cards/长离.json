@@ -5,11 +5,11 @@
  "canonKey": "长离",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-05T08:09:04.897Z",
+ "generatedAt": "2026-12-05T08:11:36.408Z",
  "engine": {
-  "git": "1c7d23b",
+  "git": "22b2efa",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "89911d89f8d8bf662cff3316d7540e974aa0ef49e35fcf8793c7ee1580bec17f",
+  "htmlSha": "1005199e43b20de1f228df8b9c36073bf89464c85af730c82897b6f856e7898b",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2288638
