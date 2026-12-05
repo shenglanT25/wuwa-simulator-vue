@@ -4643,6 +4643,12 @@
             + "auto=env.auto,stype=env.stype,cast=env.cast||[],code=env.code||'',mainMult=env.mainMult||0,"
             // v378 B6：spend = 轴行「消耗」列（null = 没填）；effName/effStacks = 附加即结算的效应名与层数
             + "spend=env.spend,effName=env.effName||'',effStacks=env.effStacks||0,"
+            // ★ parallel/ssc2（C692）：`effSrc` = 这一笔**效应伤害的记账来源**（`Mech.effectDamage` 的账本字段）。
+            //   目前只有两个取值：`"dotStep"`（周期 DOT 跳伤，`TL.dotStep` 产出）/ `"pushEff"`（其余全部：
+            //   附加即结算 / 主动结算 / 引爆 / 震谐响应 …；霜冻→霜渐的别名笔带 `:alias` 后缀）。
+            //   为什么数据侧要看得见它：DOT 是**挂在目标身上的环境量**，引擎没有「这个 DOT 是谁附加的」账
+            //   （98 号 §33.1 登记「按谁算都会错」）⇒ 需要按归属用它的规则必须能把这一支排除掉（穗穗 C2）。
+            + "effSrc=env.effSrc||'',"
             // ★ v405 迁移批 2a-2：`evChr` = **本次事件是谁施放的**（轴行 chr 原样，可能是拼音键）。
             //   与「声明者自己」刻意分开：`forChr` / 名字模板里可以写 `{evChr}`，用来表达
             //   「把这条 buff 给**触发者**」——事件驱动语义，不认角色名。
@@ -8218,15 +8224,19 @@
       function _noteEffDamage(effect, dmg, by, src) {
         const nm = String(effect || "");
         const d = Number(dmg) || 0;
+        const sc = String(src || "");
         if (!nm || !(d > 0)) return;
         for (let i = 0; i < _EV_EFF.dmg.length; i++) {
           const rec = _EV_EFF.dmg[i];
-          if (rec.effect !== nm) continue;
+          // ★ parallel/ssc2（C692）：归并键加 **src** —— 同一事件里「DOT 跳伤」与「附加即结算 / 引爆」
+          //   可能同效应名各来一笔，两者的**归属性质不同**（前者无归属账、后者有）⇒ 不能并成一条
+          //   （并了就只剩先到那笔的 src，`effSrc` 判据会随调用顺序变）。其余字段一字未改。
+          if (rec.effect !== nm || rec.src !== sc) continue;
           rec.dmg += d;
           if (by && rec.by !== String(by)) rec.by = rec.by ? (rec.by + "/" + String(by)) : String(by);
           return;
         }
-        _EV_EFF.dmg.push({ effect: nm, dmg: d, by: String(by || ""), src: String(src || "") });
+        _EV_EFF.dmg.push({ effect: nm, dmg: d, by: String(by || ""), src: sc });
       }
       function _noteEffConsume(effect, stacks, by, src) {
         const nm = String(effect || "");
@@ -8261,7 +8271,7 @@
               if (!rule.anyChr && st.cn !== chrCN(ev2 && ev2.chr)) continue;
               if (rule.chainMin && st.chain < rule.chainMin) continue;
               const env = _env(st.res, targetState, t || 0, {
-                chain: st.chain, effName: eff, effDmg: rec.dmg, effStacks: 0,
+                chain: st.chain, effName: eff, effDmg: rec.dmg, effStacks: 0, effSrc: String(rec.src || ""),
                 evChr: String((ev2 && ev2.chr) || ""), hasBuff: _buffHas(hooks),
                 onfield: (hooks && hooks.onfieldChr) || "",
                 offIds: (ev2 && ev2._offBuffIds && ev2._offBuffIds.length) ? ev2._offBuffIds.slice() : [],
@@ -10929,9 +10939,14 @@
                为什么必须有第 3/4 参：`Mon.absorb` 要「这一下打在哪一刻、算谁的」——
                时刻进旁路账与 `defeat` 事件、角色进「队伍中的角色击败…」类判据。
                默认态（`hp = Infinity`）`Mon.absorb` 直接 return ⇒ 本函数行为与批 1 逐字相同。 */
-      function pushEff(dmg, details, t, chr) {
+      function pushEff(dmg, details, t, chr, src) {
         effTotal += dmg;
         if (window.Mon && Mon.absorb) Mon.absorb(dmg, t, "eff", chr);
+        // ★ parallel/ssc2（C692）：第 5 参 `src` = **这一笔效应伤害的记账来源**（缺省 `"pushEff"`）。
+        //   今天只有 `TL.dotStep` 那一个调用点传 `"dotStep"`（周期 DOT 跳伤）；其余九处一字未改
+        //   ⇒ 既有账本形态不变、C690 的「造成对应异常效应伤害后」口径也不变（它不看 src）。
+        //   为什么要分出来：DOT 是挂在**目标**身上的环境量，引擎没有「这一跳是谁附加的」账
+        //   （98 号 §33.1）⇒ 要按「触发者」归属的规则（穗穗 C2 的爆伤）必须能只认**有归属**的那一半。
         if (details) {
           for (const _pe of details) {
             effDetail.push(_pe);
@@ -10939,10 +10954,10 @@
             //   只认 `dmg > 0` 的**异常效应**明细 —— 零伤明细（电磁爆发溢出 / 霆心域 logEff）不记；
             //   普通直伤走 `TL.record`、**根本不进本函数** ⇒ 结构性不可能被误算（C690 的「非效应负向」组守着）。
             if (_pe && _pe.dmg > 0 && window.Mech && Mech.noteEffDamage && Mech.isAnomEffect && Mech.isAnomEffect(_pe.name)) {
-              Mech.noteEffDamage(_pe.name, _pe.dmg, chr, "pushEff");
+              Mech.noteEffDamage(_pe.name, _pe.dmg, chr, src || "pushEff");
               // 原文（1108.json 共鸣回路【万世霜天】逐字）「【霜冻效应】伤害**可同时视为**【霜渐效应】伤害」
               //   ⇒ 再记一笔霜渐（与 `effectMaxStacks` / `effBoostOf` 两处既有同源口径一致；反向不成立）。
-              if (String(_pe.name) === "霜冻效应") Mech.noteEffDamage("霜渐效应", _pe.dmg, chr, "pushEff:alias");
+              if (String(_pe.name) === "霜冻效应") Mech.noteEffDamage("霜渐效应", _pe.dmg, chr, (src || "pushEff") + ":alias");
             }
           }
         }
@@ -12020,7 +12035,7 @@
           ? Mech.settleMods(_mech, ev, sd, (ev.t || 0), targetState, { buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0 })
           : null;
         const _dot = TL.dotStep(ev, targetState, nowActive, _effMods ? { mods: _effMods } : null);   // P3c
-        if (_dot.dmg) pushEff(_dot.dmg, _dot.details, (ev.t || 0), ev.chr);
+        if (_dot.dmg) pushEff(_dot.dmg, _dot.details, (ev.t || 0), ev.chr, "dotStep");
         const _effCap = effCapOf(nowActive);            // 效应层数上限提升（zone:"effCap"）
         // 爱弥斯【同步率】/【共鸣率】推进（二段蓄力 +100 / 光翼共奏与终结消耗 / r31 清零）
         //   ★ v402 迁移批 2-5：整段旧内联已物理删除 —— 现由 data\机制-状态.js 的
