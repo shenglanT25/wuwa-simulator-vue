@@ -45,7 +45,8 @@ window.DATA_EFFECT_MECH = {
   //     ② 结算时机 = **每次附加**，但层数固定取「目标当前上限层数」（不是当前层数）；
   //     ③ 可同时视为【霜渐效应】（连伤害也视为霜渐伤害）→ 倍率共用霜渐那条公式，不另起一套。
   //   ★ 基础最大层数：原文只写「按照目标当前【霜冻效应】上限层数结算」，**没给基础层数** →
-  //     按与霜渐同源取 10（项目值，登记在 74 号 §1），可调常量见 SHUANGFROST.baseCap。
+  //     按与霜渐同源取 10（项目值，登记在 74 号 §1）；唯一基础读点在 `effectMaxStacks()`，
+  //     由 `eff_base_layer` 在 10/1 间切换，不再另设 `shuangfrost.baseCap`。
   "霜冻效应": { kind: "debuff", elem: "冷凝", maxStacks: 10, dur: 15, base: 1.0, upExtra: 3 },
   // ★ v395：结算间隔按用户 2026-11-18 修订表改成 **5 秒**（v394 及以前是 3 秒 = 40 号报告 §2 的旧口径）。
   //   同一张表里的公式与间隔现在**同源**（用户的权威表），65 号 §5-Q2 的冲突登记随之结案。
@@ -70,7 +71,7 @@ window.DATA_OFFSET_MECH = {
 //  elecBurst         【电磁爆发】三参数：谁溢出到谁、基础上限 10、千咲延1 +3、每层 +10%（公式 (1+0.1m)）
 //  xiangjianBody     【霜渐效应】本体伤害总开关（v395 按用户裁定默认开）
 //  shuangfrost       【霜冻效应】= 绯雪【万世霜天】把「附加霜渐」改写成「附加霜冻」的参数：
-//                      name/alias（视为霜渐，倍率共用）、baseCap（原文未给基础层数 → 项目值 10）、
+//                      name/alias（视为霜渐，倍率共用）；基础层数唯一读点 = `effectMaxStacks()`，
 //                      extraMult 1.02（固有【细雪】2 层【雪锈】额外一段 102% 异常倍率）、
 //                      extraMultC3 4.88（3 链「异常倍率提升 488%」按加算 → 102%+488% = 590%，74 号 §1 登记）
 // ============================================================
@@ -83,5 +84,5 @@ window.DATA_EFFECT_PARAMS = {
     gainPerStack: 0.1,
   },
   xiangjianBody: { on: true, elem: "冷凝" },
-  shuangfrost: { on: true, name: "霜冻效应", alias: "霜渐效应", baseCap: 10, extraMult: 1.02, extraMultC3: 4.88 },
+  shuangfrost: { on: true, name: "霜冻效应", alias: "霜渐效应", extraMult: 1.02, extraMultC3: 4.88 },
 };

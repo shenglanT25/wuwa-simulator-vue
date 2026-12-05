@@ -344,7 +344,9 @@ window.DATA_BUFFS = [
     //   · `own` = 只有**受益者本人**的共鸣解放伤害才延长（原文主语是持有【落雪】的角色）。
     ext: { kind:"dmg", cast:"共鸣解放", plus:4, max:6, icd:0.5, noSelf:true, own:true },
     zone:"crit", value:0.25, name:"雪落无声之愿5件套·【落雪】共鸣解放暴击+25%(6s)", who:"套装" },
-  { id:"xlls_p5c", chr:"*", fromSet:"xlls", wear:true, resGate:{ res:"落雪", min:1 }, skill:"延1", dur:15, zone:"elem", elemType:"冷凝", value:0.25, name:"雪落无声之愿5件套·【落雪】延奏后下一位登场冷凝+25%", who:"套装", scope:"onfield" },
+  { id:"xlls_p5c", chr:"*", fromSet:"xlls", wear:true, resGate:{ res:"落雪", min:1 }, skill:"延1",
+    dur:15, zone:"elem", elemType:"冷凝", value:0.25, forNext:true, requireSkill:"变*",
+    name:"雪落无声之愿5件套·【落雪】延奏后下一个变奏登场冷凝+25%", who:"套装" },
   // 命理崩毁之弦（虚湮，3件套）
   // v477：原文（3 件套）「为敌人添加【虚湮效应】时，攻击提升20%、共鸣解放伤害提升30%，持续5秒」——承前主语 = 穿戴者
   //   ⇒ 逐穿戴者 + 白名单（虚湮只有 秧秧·玄翎 能施加）。千咲（卡网 2 张卡）施加不了虚湮 ⇒ 修后**结构性 0**（`rotation/千咲` 漂移 = 撤销白吃）。

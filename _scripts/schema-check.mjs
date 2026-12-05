@@ -2035,12 +2035,16 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
   if (!(Number(EB.baseCap) >= 1)) hard("S5", "DATA_EFFECT_PARAMS.elecBurst.baseCap 必须是 ≥1 的整数");
   if (typeof (EPAR.xiangjianBody || {}).on !== "boolean") hard("S5", "DATA_EFFECT_PARAMS.xiangjianBody.on 必须是布尔（霜渐本体总开关）");
   const SF = EPAR.shuangfrost || {};
-  for (const k of ["on", "name", "alias", "baseCap", "extraMult", "extraMultC3"]) {
+  // ★ v596（U-01 批）：`baseCap` 从「必须项」改成「禁止项」—— 它是**无读者的死字段**
+  //   （真正生效的是 `DATA_EFFECT_MECH["霜冻效应"].maxStacks`，唯一基础读点 = 引擎
+  //   `effectMaxStacks()` → `effectBaseStacks()`，由近似开关 `eff_base_layer` 在 10/1 间切换）。
+  //   留着两个 10 会让后续调参只改到无效的那一个 ⇒ 现在数据里出现 `shuangfrost.baseCap` 直接判硬错。
+  for (const k of ["on", "name", "alias", "extraMult", "extraMultC3"]) {
     if (SF[k] === undefined) hard("S5", `DATA_EFFECT_PARAMS.shuangfrost 缺 ${k}（霜冻改写参数）`);
   }
   if (SF.on != null && typeof SF.on !== "boolean") hard("S5", "DATA_EFFECT_PARAMS.shuangfrost.on 必须是布尔");
   if (SF.alias && !MECH[SF.alias]) hard("S5", `DATA_EFFECT_PARAMS.shuangfrost.alias="${SF.alias}" 不在 DATA_EFFECT_MECH 里（倍率共用会取空）`);
-  if (SF.baseCap != null && !(Number(SF.baseCap) >= 1)) hard("S5", "DATA_EFFECT_PARAMS.shuangfrost.baseCap 必须是 ≥1 的整数");
+  if (SF.baseCap !== undefined) hard("S5", "DATA_EFFECT_PARAMS.shuangfrost.baseCap 已删除（U-01）——基础层数唯一读点是 effectMaxStacks()+eff_base_layer 开关，不许再造第二个常量");
   if (SF.name && MECH[SF.name] && SF.alias && MECH[SF.name].clearsOnMax) hard("S5", `DATA_EFFECT_MECH["${SF.name}"] 不该 clearsOnMax（原文：冰冻期间可继续附加）`);
 
   // ④ 效应倍率表（函数表）：6 种 + 别名都要有 f，why 不许空；别名必须指向表内的效应

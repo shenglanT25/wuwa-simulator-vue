@@ -773,7 +773,10 @@ export async function runAll() {
     //           ⇒ 32 条变 **34 条**；两条都是原文逐字写「下一个…登场角色」的套装修辞，不是把近似条数放宽。
     // v576：+`jyld_p5b_{chr}`（镜影流电之瞬 p5 后半「施放延奏技能时为下一个登场角色提供导电伤害加成」）
     //       ⇒ 34 条变 **35 条**；同样是原文逐字写「下一个登场角色」的套装修辞。
-    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 36;
+    // v596（U-01 批）：+`xlls_p5c`（雪落无声之愿 p5 后半「使**下一个变奏技能登场**的角色冷凝伤害提升25%」）
+    //       ⇒ 35 条变 **36 条**，36 条变 **37 条**（含 `forNext` 的动态条目按实例计）；同样是原文逐字，
+    //       不是把条数放宽 —— 本条守的是「下一位吃到 / 自己不吃」这两半，条数只钉规模不被悄悄改小。
+    c30 = Math.abs(o.shouRatio - 1.15) < 0.005 && Math.abs(o.linRatio - 1) < 0.0005 && o.buffN === 37;
     n30 = "下一位 ×" + o.shouRatio.toFixed(3) + " ｜ 自己 ×" + o.linRatio.toFixed(3) + " ｜ forNext 条目 " + o.buffN;
   } catch (e) { n30 = String(e.message); }
   add("C30", "延奏·下一位登场角色", c30, n30);
@@ -18214,7 +18217,10 @@ export async function runAll() {
       // ★ v471：+2 条已接线的近似项（`liujin_p5b_dur` / `fylmzy_p3c_time`，98 号 §25）⇒ 30→**32**、wired 12→**14**；
       //   本条真正守的三件事（两条移出项不在榜／洛瑟菈 stack 形状／`approx()` 无残留）一字未放宽。
       // ★ v585（112 号 J-112）：+1 条已接线（`gtgzzq_p5b_onfield`，98 号 §31）⇒ 32→**33**、wired 14→**15**。
-      && o.n === 33 && o.wired === 15
+      // ★ v596（U-01 批）：`eff_base_layer` 由「登记项」改成**真接线**（`effectMaxStacks()` 的唯一基础读点）
+      //   ⇒ wired 15→**16**、总条数 33 不变。本条真正守的三件事（两条移出项不在榜／洛瑟菈 stack 形状／
+      //   `approx()` 无残留）一字未放宽；wired 计数跟着「真的接进计算」走，接线位在 C659 ①/④ 另有硬判据。
+      && o.n === 33 && o.wired === 16
       // ★ v480（112 号 J-36）：洛瑟菈的 `stack` 多了 `落雪`（xlls 状态机）⇒ 判据从「恰好等于 juan,jiao」
       //   改成「juan/jiao 必须在位且形态不变」（本条真正守的是 `luosela_film` 移出时那两个 stack 没被丢掉，
       //   不是「stack 里只能有两个键」—— 后者会把以后任何新状态机判红，属 D10 的「名字写 A、体里判 B」）。
@@ -18532,7 +18538,12 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     //      两条 KPI（2291162 / 1091341）照旧一位没动 —— 结构差不是数字差。
     // ★ J-117：坎特蕾拉技能库 +`a23c`，且 a23 轴行新增「协同单段」手填输入 ⇒ 两条轴表各多一个 option、
     //   含 a23 的行再多一个输入块；KPI 仍 2291162 / 1091341，按本次实测重录结构指纹。
-    const PRE_R7 = { plan_zanfei: { len: 585681, fnv: "151b3799" }, plan_jin: { len: 404819, fnv: "9949fe84" } };
+    // ★ v596（U-01 批）：`DATA_APPROX.eff_base_layer` 的 `delta` 文案从「0（登记项：改它要动…属待拍板）」
+    //   改成「开关两向：光噪/霜冻基础上限 10↔1；其他效应不受影响」——**每个轴行的 Approx 行内提示都渲染这段字**
+    //   （`Approx.rowHtml`），故整表短 20 字符/行：plan_zanfei 67 行 ×20 = −1,340、plan_jin 48 行 ×20 = −960。
+    //   逐字 diff 已核（`.jxai/tmp/u01/head.*.html` vs `now.*.html`：唯一差异就是这一段文案 + 复选框属性）。
+    //   **纯文案，两条 KPI 一位未动**（2,288,638 / 1,091,341）；行模板/选项/数字一律没动。
+    const PRE_R7 = { plan_zanfei: { len: 584341, fnv: "c4829a65" }, plan_jin: { len: 403859, fnv: "9f0ff094" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -25623,15 +25634,33 @@ ${INJ}
     const noP5b515 = (h) => !has470(h, "xlls_p5b_洛瑟菈");
     const g3 = rep515("洛瑟菈.xlSnow@c0.json");
     const g5 = rep515("洛瑟菈.xlRitual@c0.json");
+    // ★ v596（U-01 批）：`xlls_p5c` 补了 `forNext:true + requireSkill:"变*"` ⇒ 收件人**必须是下一位变奏登场的角色**。
+    //   `xlRitual` 是单角色轴（只有洛瑟菈）⇒ p5c 在这条轴上**结构性 0**（没有收件人），所以「第二半」的**正半**
+    //   改由下面这条**双角色臂**守（洛瑟菈 穿 xlls ＋ 散华（冷凝）当收件人，走正式面板）；`xlRitual` 仍守
+    //   「两半互斥」那一半（p5b 不许在落雪被延奏清掉后再开）+「单角色轴 p5c 恒 0」这条新事实。
+    const xlArm515 = (rows, specs) => withSpecs470(specs, () => axis470(rows.map(full470)));
+    const S515C = [{ ...card470("洛瑟菈").panel.spec, set: "xlls", chain: 0 }, { ...card470("散华").panel.spec, chain: 0 }];
+    const pk515 = (r, chr, sid, t) => (r.hits || []).filter((h) => h.chr === chr && h.sid === sid && (t == null || h.t === t)).pop() || {};
+    const p5cVar515 = xlArm515([row470(0.5, "洛瑟菈", "延1"), row470(1.0, "洛瑟菈", "e21"), row470(1.6, "洛瑟菈", "延1"),
+      row470(2.5, "散华", "变1"), row470(3.5, "散华", "a1")], S515C);
+    const p5cOrd515 = xlArm515([row470(0.5, "洛瑟菈", "延1"), row470(1.0, "洛瑟菈", "e21"), row470(1.6, "洛瑟菈", "延1"),
+      row470(2.5, "散华", "a1"), row470(3.5, "散华", "变1")], S515C);
+    const p5cNoLx515 = xlArm515([row470(0.5, "洛瑟菈", "延1"), row470(1.5, "散华", "变1")], S515C);
+    // 正半：落雪在 → 延奏开窗 → **下一位变奏登场**的散华吃到（变1 与后续 a1）；
+    // 反半 ①：同一轴把散华的第一行换成普通上场 a1 ⇒ 那一击**不得**得益，窗从后面的变1 起算；
+    // 反半 ②：没有落雪时施放延奏 ⇒ 一手都不给（错受益面由 C659 ③ 另有硬判据）。
+    const p5cArmOK515 = has470(pk515(p5cVar515, "散华", "变1"), XLC5) && has470(pk515(p5cVar515, "散华", "a1"), XLC5)
+      && !has470(pk515(p5cOrd515, "散华", "a1", 2.5), XLC5) && has470(pk515(p5cOrd515, "散华", "变1", 3.5), XLC5)
+      && !has470(pk515(p5cNoLx515, "散华", "变1"), XLC5);
     const numOK515 = noP5b515(H2(g3, 0)) && has470(H2(g3, 2), "xlls_p5b_洛瑟菈")
       && has470(H2(g3, 3), "xlls_p5b_洛瑟菈") && has470(H2(g3, 4), "xlls_p5b_洛瑟菈") && noP5b515(H2(g3, 5))
       // 增伤量恰好 +0.25 暴击（critExp = 1 + rate×(cdm−1)，同一面板 ⇒ 差值只由这 0.25 决定）
       && Math.abs((H2(g3, 2).critExp - H2(g3, 0).critExp) - (H2(g3, 3).critExp - H2(g3, 0).critExp)) < 1e-12
       && Math.abs(H2(g3, 5).critExp - H2(g3, 0).critExp) < 1e-12
       && H2(g3, 2).critExp > H2(g3, 0).critExp
-      // ⑤ 第二半 + 互斥
-      && !has470(H2(g5, 0), XLC5) && has470(H2(g5, 2), XLC5)
-      && has470(H2(g5, 3), XLC5) && !has470(H2(g5, 3), "xlls_p5b_洛瑟菈") && !has470(H2(g5, 4), XLC5);
+      // ⑤ 两半互斥（落雪被延奏清掉 ⇒ 后续共鸣解放开不了 p5b）+ 单角色轴 p5c 结构性 0
+      && !has470(H2(g5, 3), "xlls_p5b_洛瑟菈")
+      && [0, 1, 2, 3, 4].every((i) => !has470(H2(g5, i), XLC5));
     // ③ 反向 A：摘掉 `resGate` ⇒ 第 1 行（无落雪）就白吃
     bufStash470(XL5); bufPatch470(XL5, { resGate: null });
     const gateOff515 = rep515("洛瑟菈.xlSnow@c0.json");
@@ -25653,11 +25682,13 @@ ${INJ}
     const icdBack515 = rep515("洛瑟菈.xlSnow@c0.json");
     const revIcd515 = hadIf515 && has470(H2(icdOff515, 5), "xlls_p5b_洛瑟菈") && noP5b515(H2(g3, 5))
       && Math.abs(icdBack515.cum - g3.cum) < 1e-9;
-    // ⑤ 反向 C：摘掉 p5c 的 resGate ⇒ 无落雪时延奏也白给
+    // ⑤ 反向 C：摘掉 p5c 的 resGate ⇒ 无落雪时延奏也白给（双角色臂：收件人真的拿到/拿不到）
     bufStash470(XLC5); bufPatch470(XLC5, { resGate: null });
-    const cOff515 = rep515("洛瑟菈.xlRitual@c0.json");
+    const cOff515 = xlArm515([row470(0.5, "洛瑟菈", "延1"), row470(1.5, "散华", "变1")], S515C);
     bufReset470(XLC5);
-    const revP5c515 = has470(H2(cOff515, 0), XLC5) && !has470(H2(g5, 0), XLC5);
+    const cBack515 = xlArm515([row470(0.5, "洛瑟菈", "延1"), row470(1.5, "散华", "变1")], S515C);
+    const revP5c515 = has470(pk515(cOff515, "散华", "变1"), XLC5) && !has470(pk515(cBack515, "散华", "变1"), XLC5)
+      && !has470(pk515(p5cNoLx515, "散华", "变1"), XLC5);
     // ---- ⑥ 卡侧 ----
     const cardSnow515 = rot470("洛瑟菈.xlSnow@c0.json"), cardSnowOff515 = rot470("洛瑟菈.xlSnowOff@c0.json");
     const exIds = (c, i) => ((c.expect.hits[i] || {}).buffIds || []);
@@ -25684,7 +25715,7 @@ ${INJ}
     })()`)));
     const costOK515 = cost515.ownDecl === false && cost515.hasRes === true && cost515.live === 0
       && cost515.icd === -99 && JSON.stringify(cost515.gen) === JSON.stringify(["xlls_p5"]);
-    c515 = shape515 && triOK515 && numOK515 && revGate515 && revIcd515 && revP5c515 && cardOK515 && costOK515;
+    c515 = shape515 && triOK515 && numOK515 && p5cArmOK515 && revGate515 && revIcd515 && revP5c515 && cardOK515 && costOK515;
     n515 = `①形状：源码唯一出处=${srcOk515}（resGateFail/stateWhoOf/isActive 调用/stackLive/_liveN/resOf 接线 7 处全在）、`
       + `p5b=${JSON.stringify(sh515.p5b && { id: sh515.p5b.id, wear: sh515.p5b.wear, resGate: sh515.p5b.resGate, skill: sh515.p5b.skill, dur: sh515.p5b.dur })}=${p5bOK515}、`
       + `p5c=${JSON.stringify(sh515.p5c && { wear: sh515.p5c.wear, resGate: sh515.p5c.resGate, skill: sh515.p5c.skill })}=${p5cOK515}、`
@@ -25695,11 +25726,14 @@ ${INJ}
       + `（第 1 行无落雪、第 3~5 行吃、第 6 行过期）、整轴 ${g3.cum.toFixed(3)}`
       + `｜③反向：摘 resGate ⇒ 第 1 行 ${exIds({ expect: { hits: [{ buffIds: H2(gateOff515, 0).ids }] } }, 0).length ? "吃到" : ""}${has470(H2(gateOff515, 0), "xlls_p5b_洛瑟菈") ? "xlls_p5b_洛瑟菈" : "无"}（整轴 ${gateOff515.cum.toFixed(3)} vs ${g3.cum.toFixed(3)}，还原 ${gateBack515.cum.toFixed(3)}）`
       + `｜④25秒ICD：摘获得规则的 if ⇒ 第 6 行 ${has470(H2(icdOff515, 5), "xlls_p5b_洛瑟菈") ? "重新吃到" : "仍不吃"}（整轴 ${icdOff515.cum.toFixed(3)}，还原 ${icdBack515.cum.toFixed(3)}）`
-      + `｜⑤第二半+互斥：xlRitual 逐行 p5c ${[0, 1, 2, 3, 4].map((i) => (has470(H2(g5, i), XLC5) ? "1" : "0")).join("")}、摘 p5c 的 resGate ⇒ 第 1 行 ${has470(H2(cOff515, 0), XLC5) ? "白给" : "不给"}`
+      + `｜⑤第二半+互斥：xlRitual 逐行 p5c ${[0, 1, 2, 3, 4].map((i) => (has470(H2(g5, i), XLC5) ? "1" : "0")).join("")}（单角色轴结构性 0）、`
+      + `双角色臂 变奏收件人=${has470(pk515(p5cVar515, "散华", "变1"), XLC5)}/后续命中=${has470(pk515(p5cVar515, "散华", "a1"), XLC5)}、`
+      + `普通上场=${has470(pk515(p5cOrd515, "散华", "a1", 2.5), XLC5)}（须 false）/随后的变奏=${has470(pk515(p5cOrd515, "散华", "变1", 3.5), XLC5)}、`
+      + `无落雪=${has470(pk515(p5cNoLx515, "散华", "变1"), XLC5)}（须 false）；摘 resGate ⇒ 无落雪臂 ${has470(pk515(cOff515, "散华", "变1"), XLC5) ? "白给" : "不给"}、还原 ${!has470(pk515(cBack515, "散华", "变1"), XLC5)}`
       + `｜⑥卡侧：xlSnow 卡 ${cardSnow515.expect.cum}（现读 ${g3.cum.toFixed(3)}）、与官方同轴卡 ${cardSnowOff515.expect.cum} 不同=${Math.abs(cardSnowOff515.expect.cum - cardSnow515.expect.cum) > 1}`
       + `｜⑦代价（D288，v482 已收口）：珂莱塔自己的 stack 无落雪=${cost515.ownDecl === false}、穿 xlls 时通用块实例化 ${JSON.stringify(cost515.gen)}`
       + ` ⇒ res.落雪=${cost515.live}（不是 null）、luoxueIcd=${cost515.icd}（v480 时这里是「读不到 ⇒ 两半结构性 0」）`
-      + `｜判定 flag：形状=${shape515} 三态=${triOK515} 数字=${numOK515} 反向门=${revGate515} 反向ICD=${revIcd515} 反向p5c=${revP5c515} 卡侧=${cardOK515} 代价=${costOK515}`;
+      + `｜判定 flag：形状=${shape515} 三态=${triOK515} 数字=${numOK515} 第二半=${p5cArmOK515} 反向门=${revGate515} 反向ICD=${revIcd515} 反向p5c=${revP5c515} 卡侧=${cardOK515} 代价=${costOK515}`;
   } catch (e) { n515 = String(e.message); }
   add("C515", "状态门:静态条目按角色状态门控+xlls落雪(v480)", c515, n515);
 
@@ -28652,12 +28686,15 @@ ${INJ}
     //   ★ v551（J-109）：再 +1 = **8 调用**（C2「敌人被击败时按上限引爆」那条效应账）。
     //   新增的调用照样**走同一个收口**（`effTotal +=` / `effDetail.push` 仍各只有 1 处），所以不变式更强了。
     //   ★ v562（J-110 C2×C6）：再 +1 = **9 调用**（C2 那笔 +3 的附加命中满层时，也要追加一条 C6 结算明细）。
-    const g1 = cntAdd === 1 && cntPush === 1 && cntFn === 10 && oldForms.length === 0;
+    //   ★ v596（U-01 批）：再 +1 = **10 调用**（命中内 `target` 步的真实附加也要走赞妮光噪转换 ⇒
+    //     `hooks.effectConvert` 里的 `pushEff(cv.dmg, cv.details, …)`）。新增的调用照样**走同一个收口**
+    //     （`effTotal +=` / `effDetail.push` 仍各只有 1 处）⇒ 不变式更强，不是放宽。
+    const g1 = cntAdd === 1 && cntPush === 1 && cntFn === 11 && oldForms.length === 0;
     const g2 = o.eff > 0 && o.n > 0 && Math.abs(o.sum - o.eff) <= Math.max(1e-6, o.eff * 1e-12);
     const g3 = o.zEff === 0 && o.zN === 0;
     c545 = g1 && g2 && g3;
     n545 = "①源码：effTotal+= " + cntAdd + " 处 / effDetail.push " + cntPush + " 处 / pushEff( " + cntFn
-      + " 处（1 定义+9 调用）/ 旧写法残留 [" + oldForms.join(",") + "]"
+      + " 处（1 定义+10 调用）/ 旧写法残留 [" + oldForms.join(",") + "]"
       + " ｜②效应账 " + o.eff.toFixed(6) + " = Σ明细 " + o.sum.toFixed(6) + "（" + o.n + " 条）"
       + " ｜③空账 " + o.zEff + " / " + o.zN;
   } catch (e) { n545 = "ERR " + e.message; }
@@ -39320,7 +39357,11 @@ let c548 = false, n548 = "";
     const zn = pk645(notNext, "忌炎", "z01");
     const hl = pk645(legacy, "守岸人", "a1");
     const shapeOk645 = shape645.b && shape645.b.forNext && shape645.b.req === "变*"
-      && shape645.gated.length === 1 && shape645.gated[0].id === ID645;
+      // ★ v596（U-01 批）：`xlls_p5c` 补 `forNext:true + requireSkill:"变*"`（原文「使**下一个变奏技能登场**的
+      //   角色冷凝伤害提升25%」）⇒ 带门槛的 forNext 条目从 1 条变 **2 条**。**这条断言持有整份名单**
+      //   （C650 只钉它自己那条动态条目），顺序 = `DATA_BUFFS` 声明序（xlls 在 ygyczy 之前）。
+      && JSON.stringify(shape645.gated) === JSON.stringify([
+        { id: "xlls_p5c", req: "变*" }, { id: ID645, req: "变*" }]);
     const ordinaryOk645 = !has645(pk645(ord, "丹瑾", "a01")) && !has645(zo)
       && Math.abs(zo.dmg - z0.dmg) < 1e-12 && noNext.hits.every((h) => !has645(h))
       && !has645(pk645(delayedR, "丹瑾", "a01")) && has645(pk645(delayedR, "丹瑾", "变1"));
@@ -39970,7 +40011,9 @@ let c548 = false, n548 = "";
     const dv = hit650(delayed, "炽霞", "变1");
     const targetDmgs = (r) => (r.hits || []).filter((h) => h.chr === "炽霞").map((h) => h.dmg);
     const shapeOk = shape650.dyn.length === 1 && shape650.dyn[0].forNext && shape650.dyn[0].req === "变*"
-      && JSON.stringify(shape650.staticGated) === JSON.stringify([["ygyczy_p5_next_{chr}", "变*"]]);
+      // ★ v596（U-01 批）：静态门槛名单多一条 `xlls_p5c`（U-01 同批补的），本条只核「这份名单就是这两条」
+      //   —— 名单的**语义归属**在 C645（它对每条逐字段核），这里跟着改口不是放宽。
+      && JSON.stringify(shape650.staticGated) === JSON.stringify([["xlls_p5c", "变*"], ["ygyczy_p5_next_{chr}", "变*"]]);
     const ordinaryOk = ordinary.buffs.length === 0 && ordinary.hits.filter((h) => h.chr === "炽霞").every((h) => !has650(h))
       && JSON.stringify(targetDmgs(ordinary)) === JSON.stringify(targetDmgs(soloOrd)) && o6.dmg === so6.dmg;
     const variationOk = variation.buffs.length === 1 && variation.buffs[0][0] === 0.25
@@ -40946,6 +40989,225 @@ let c548 = false, n548 = "";
       + "｜C1 REV 窗=" + JSON.stringify(CR.buffs) + "、还原逐位=" + same(CB,C);
   } catch (e) { n658 = "ERR " + e.message; }
   add("C658", "追加段真实附加晚判+千咲C1真附加(J-121/J-122:不递归/不双开/队友/本击下一击/反向)", c658, n658);
+  //  C659 · U-01 批（v596）：菲比 C1 动态补层 + 真实附加账 ＋ 赞妮转化 ＋
+  //          `xlls_p5c` 变奏收件人 ＋ `eff_base_layer` 开关两向
+  // --------------------------------------------------------------------------
+  //  原文与缺口（`_work\parallel-lane-x.md` §2/§6/§7.3）：
+  //    ① 菲比 C1（1506.json mingzuo[0]）「告解状态下…附加【光噪效应】层数提升至**目标可附加层数的上限**」
+  //       —— 改前写死 `add:"10 - target.光噪效应", max:10`：上限被千咲/穗穗抬到 13 时仍只补到 10；
+  //       且**不写 `effect:true`** ⇒ 走「直接写层数」分支，不进 `appliedEffects`、不进逐事件真实附加账
+  //       （赞妮「附加即结算并转烈阳余烬」结构性看不见）。
+  //       改后 `add:99 + effect:true`：由 `stackAdd` 按 `effectMaxStacks()` 的**动态上限**夹取
+  //       （99 只是「远大于任何当前上限」的补层请求），并进入真实附加账。
+  //    ② `xlls_p5c`（`声骸-套装.js` p5）「角色施放延奏技能时…使**下一个变奏技能登场**的角色冷凝伤害提升25%」
+  //       —— 补 `forNext:true + requireSkill:"变*"`：收件人锁死「下一位**变奏**登场者」，
+  //       普通上场不再提前吃窗（改前 `scope:"onfield"` 只排除后台，收件人是穿戴者自己）。
+  //    ③ `eff_base_layer`（98 号）原本 `wired:false`、全库无读者（开关不控数），`shuangfrost.baseCap` 同值死字段
+  //       —— 改后唯一基础读点 = `effectBaseStacks()`（只作用于光噪/霜冻），死字段删除。
+  //  五组判据（反向一律「现场改坏 → 必须变 → 还原逐位」）：
+  //    ① 形状：C1 `target` = `{add:99, effect:true, dur:30}`（**没有 max**）｜`shuangfrost` 无 `baseCap`
+  //       ｜`eff_base_layer.wired===true`｜源码里 `effectMaxStacks`/`effectCapBreakdown` 都经 `effectBaseStacks`，
+  //       且 `shuangfrost.baseCap` 在引擎与数据里 0 命中
+  //    ② 动态上限：同一张菲比（链 1）轴，无千咲 ⇒ 10 层；千咲延奏+真命中开 `effCap +3` ⇒ **13 层**；
+  //       摘 `effect:true` ⇒ 回到「写死 10」那一档（层数上限与真实附加账是同一处判据）
+  //    ③ 赞妮转化：队里有赞妮时，C1 那一拍**立刻结算并转烈阳余烬**（`effDetail` 有 `convert:true` 明细、
+  //       `zf.conv/embers/yan` 按层数涨、目标光噪清零）；摘 `effect:true` ⇒ 只剩 e11 那一层被结算
+  //    ④ 开关两向：`eff_base_layer` 开 ⇒ 光噪/霜冻 10；关 ⇒ **1**（有 `effCap +3` 时 1+3=4）；风蚀等其它效应
+  //       两向都 3（开关不外溢）；默认开、还原后逐位回来
+  //    ⑤ xlls 收件人：下一位变奏登场者吃（变奏本击 + 窗内后续命中）、普通上场那一击不吃且窗从变奏起算、
+  //       单角色轴结构性 0；摘 `forNext` ⇒ 窗退回「给穿戴者自己」；摘 `requireSkill` ⇒ 普通上场白吃
+  // ============================================================
+  let c659 = false, n659 = "";
+  try {
+    // ---- ① 形状 ----
+    const shape659 = JSON.parse(run(`(function(){
+      var rs = ((window.DATA_STATES||{})['菲比']||{}).rules||[];
+      var tgt = [];
+      rs.forEach(function(r){ if (r.target && r.target.name === '光噪效应') tgt.push(r.target); });
+      var ap = ((window.DATA_APPROX||{}).items||[]).filter(function(it){ return it.id === 'eff_base_layer'; })[0] || null;
+      return JSON.stringify({
+        tgt: tgt,
+        ap: ap && { id: ap.id, wired: ap.wired === true, def: ap.def },
+        sf: (window.DATA_EFFECT_PARAMS||{}).shuangfrost || null,
+        xl: (function(){ var b=(window.DATA_BUFFS||[]).filter(function(x){return x.id==='xlls_p5c';})[0]||null;
+          return b && { id:b.id, forNext:b.forNext===true, req:b.requireSkill||null, dur:b.dur, skill:b.skill,
+            zone:b.zone, elemType:b.elemType, value:b.value, resGate:b.resGate||null }; })()
+      });
+    })()`));
+    const html659 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const src659 = html659.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^[ \t]*\/\/.*$/gm, "");
+    const data659 = (await Promise.all(["机制-状态.js", "枚举-效应.js", "增益-BUFFS.js"]
+      .map((f) => fs.readFile(path.join(WS, "data", f), "utf8")))).join("\n");
+    const data659s = data659.replace(/^[ \t]*\/\/.*$/gm, "");
+    const sfDecl659 = (data659s.match(/shuangfrost:\s*\{[^}]*\}/) || [""])[0];
+    const srcOK659 = /function effectBaseStacks\(name, m\)/.test(src659)
+      && /let v = effectBaseStacks\(name, m\) \+/.test(src659)
+      && /base: effectBaseStacks\(name, m\)/.test(src659)
+      && /approxOn\("eff_base_layer"\)/.test(src659)
+      // `baseCap` 全库还有一处，是 `elecBurst.baseCap`（【电磁爆发】基础上限，另一回事）——
+      // 本条只判 `shuangfrost` 那条字面量里不再有它（不误伤电磁爆发）
+      && !!sfDecl659 && sfDecl659.indexOf("baseCap") < 0 && sfDecl659.indexOf("extraMult") >= 0
+      && data659s.indexOf("shuangfrost.baseCap") < 0;
+    const tgtOK659 = shape659.tgt.length === 1
+      && JSON.stringify(shape659.tgt[0]) === JSON.stringify({ name: "光噪效应", add: 99, effect: true, dur: 30 });
+    const apOK659 = !!shape659.ap && shape659.ap.wired === true && shape659.ap.def === true;
+    const sfOK659 = !!shape659.sf && !("baseCap" in shape659.sf) && shape659.sf.on === true
+      && Math.abs(shape659.sf.extraMult - 1.02) < 1e-12 && Math.abs(shape659.sf.extraMultC3 - 4.88) < 1e-12;
+    const xlShapeOK659 = !!shape659.xl && shape659.xl.forNext && shape659.xl.req === "变*"
+      && shape659.xl.skill === "延1" && shape659.xl.dur === 15 && shape659.xl.zone === "elem"
+      && shape659.xl.elemType === "冷凝" && Math.abs(shape659.xl.value - 0.25) < 1e-12
+      && JSON.stringify(shape659.xl.resGate) === JSON.stringify({ res: "落雪", min: 1 });
+
+    // ---- 共用：一次跑轴 + 读「目标态 / 效应账 / 焰光 / 逐击 buff 账」 ----
+    const sim659 = (rows, specs) => withSpecs470(specs, () => JSON.parse(run(`(function(rows){
+      var r = runSimulation(rows);
+      return JSON.stringify({ cum: r.cum, eff: r.effTotal || 0,
+        det: (r.effDetail||[]).map(function(d){ return { t:d.t, name:d.name, stacks:d.stacks, dmg:d.dmg, convert:!!d.convert }; }),
+        zf: r.zf || null, tgt: r.targetState || {},
+        buffs: (r.buffs||[]).filter(function(b){ return b.id === 'xlls_p5c'; })
+          .map(function(b){ return { v:b.value, s:b.start, e:b.end, who:b.forChr }; }),
+        hits: (r.hits||[]).map(function(h){ return { t:h.t, chr:h.chr, sid:h.sid, dmg:h.dmg,
+          ids:h.buffIds||[], snap:h.stateSnap||null }; }) });
+    })(${JSON.stringify(rows.map(full470))})`)));
+    const pk659 = (r, chr, sid, t) => (r.hits || []).filter((h) => h.chr === chr && h.sid === sid && (t == null || h.t === t)).pop() || {};
+    const snapAt659 = (name) => (h) => (h && h.snap && h.snap[name]) || 0;
+    const row659 = (t, chr, sk) => row470(t, chr, sk);
+    const has659 = (h, id) => has470(h, id);
+    // `forChr` 在不同档返回数组或字符串（C650 见过数组、本批静态条目拿到字符串）⇒ 统一归一化再比
+    const who659 = (w) => (Array.isArray(w) ? w.join(",") : String(w == null ? "" : w));
+
+    // ---- ② 动态上限（菲比链 1 + 千咲 effCap +3）----
+    const SPEC_F = { ...card470("菲比").panel.spec, chain: 1 };
+    const SPEC_Q = { ...card470("千咲").panel.spec, chain: 0 };
+    const cap10 = sim659([row659(0.5, "菲比", "a01"), row659(1.5, "菲比", "e11"), row659(3, "菲比", "r1")], [SPEC_F]);
+    const cap13 = sim659([row659(0.2, "千咲", "延1"), row659(0.6, "千咲", "a01"), row659(1.0, "菲比", "a01"),
+      row659(2.0, "菲比", "e11"), row659(3, "菲比", "r1")], [SPEC_F, SPEC_Q]);
+    const lv659 = (r, name) => +(snapAt659(name)(pk659(r, "菲比", "r1")));
+    const capOK659 = lv659(cap10, "光噪效应") === 10 && lv659(cap13, "光噪效应") === 13
+      && (cap13.tgt["光噪效应"] || {}).stacks === 13 && (cap10.tgt["光噪效应"] || {}).stacks === 10
+      // 13 层的**原因是**那 +3：开窗那一击必须在账本里点名 `qx_yj_effcap`
+      && has659(pk659(cap13, "菲比", "e11"), "qx_yj_effcap")
+      && !has659(pk659(cap10, "菲比", "e11"), "qx_yj_effcap");
+    // 摘 `effect:true` ⇒ 退回「直接写层数 + 写死 10」那一档（上限被夹死的旧口径）
+    //   ★ 定位**不依赖 `effect` 字段**（否则「摘掉 effect:true」这个反向臂自己会先找不到规则 → 抛错≠判红）
+    const c1Idx659 = Number(run(`(function(){ var rs=((window.DATA_STATES||{})['菲比']||{}).rules||[];
+      for (var i=0;i<rs.length;i++){ var r=rs[i]; if (r.target && r.target.name==='光噪效应' && r.target.add != null) return i; } return -1; })()`));
+    ruleStash470("菲比", c1Idx659);
+    let capOld = null;
+    try {
+      run(`(function(){ var t = window.DATA_STATES['菲比'].rules[${c1Idx659}].target;
+      t.add = '10 - target.光噪效应'; t.max = 10; delete t.effect; return 1; })()`);
+      capOld = sim659([row659(0.2, "千咲", "延1"), row659(0.6, "千咲", "a01"), row659(1.0, "菲比", "a01"),
+        row659(2.0, "菲比", "e11"), row659(3, "菲比", "r1")], [SPEC_F, SPEC_Q]);
+    } finally { ruleReset470("菲比", c1Idx659); }
+    const capBack = sim659([row659(0.2, "千咲", "延1"), row659(0.6, "千咲", "a01"), row659(1.0, "菲比", "a01"),
+      row659(2.0, "菲比", "e11"), row659(3, "菲比", "r1")], [SPEC_F, SPEC_Q]);
+    const capTeeth659 = c1Idx659 >= 0 && lv659(capOld, "光噪效应") === 10 && lv659(capBack, "光噪效应") === 13;
+
+    // ---- ③ 赞妮转化（C1 真实附加 → 立刻结算 + 转烈阳余烬）----
+    const SPEC_Z = { ...card470("赞妮").panel.spec, chain: 0 };
+    const zAxis659 = [row659(0.1, "赞妮", "a1"), row659(0.5, "菲比", "a01"), row659(1.5, "菲比", "e11"), row659(3, "菲比", "r1")];
+    const zNew = sim659(zAxis659, [SPEC_F, SPEC_Z]);
+    const conv659 = (zNew.det || []).filter((d) => d.convert);
+    const zOK659 = conv659.length === 2 && !!conv659[1]
+      && conv659[1].t === 3 && conv659[1].stacks === 10 && conv659[1].dmg > conv659[0].dmg * 3
+      && (zNew.zf || {}).conv === 11 && (zNew.zf || {}).embers === 11 && (zNew.zf || {}).yan === 55
+      && ((zNew.tgt["光噪效应"] || {}).stacks || 0) === 0 && zNew.eff > 6000;
+    ruleStash470("菲比", c1Idx659);
+    let zOld = null;
+    try {
+      run(`(function(){ var t = window.DATA_STATES['菲比'].rules[${c1Idx659}].target;
+      t.add = '10 - target.光噪效应'; t.max = 10; delete t.effect; return 1; })()`);
+      zOld = sim659(zAxis659, [SPEC_F, SPEC_Z]);
+    } finally { ruleReset470("菲比", c1Idx659); }
+    const zBack = sim659(zAxis659, [SPEC_F, SPEC_Z]);
+    const zTeeth659 = (zOld.det || []).filter((d) => d.convert).length === 1 && (zOld.zf || {}).conv === 1
+      && ((zOld.tgt["光噪效应"] || {}).stacks || 0) === 10
+      && Math.abs(zNew.eff - zBack.eff) < 1e-9 && Math.abs(zNew.cum - zBack.cum) < 1e-9;
+
+    // ---- ④ 开关两向（光噪/霜冻 10↔1；其它效应不外溢；默认开）----
+    const apDefault659 = run(`window.Approx.on('eff_base_layer')`);
+    const capApi = (on) => JSON.parse(run(`(function(){
+      return JSON.stringify({ gz: effectMaxStacks('光噪效应', false, null), sd: effectMaxStacks('霜冻效应', false, null),
+        fs: effectMaxStacks('风蚀效应', false, null),
+        br: (effectCapBreakdown('光噪效应', false, []) || {}).base });
+    })()`));
+    const capOn659 = capApi(true);
+    run(`(function(){ window.Approx.set('eff_base_layer', false); return 1; })()`);
+    const capOffApi659 = capApi(false);
+    const offArm659 = sim659([row659(0.5, "菲比", "a01"), row659(1.5, "菲比", "e11"), row659(3, "菲比", "r1")], [SPEC_F]);
+    const offArm13_659 = sim659([row659(0.2, "千咲", "延1"), row659(0.6, "千咲", "a01"), row659(1.0, "菲比", "a01"),
+      row659(2.0, "菲比", "e11"), row659(3, "菲比", "r1")], [SPEC_F, SPEC_Q]);
+    run(`(function(){ delete window.FEATURES.approx['eff_base_layer']; delete window.FEATURES.approxVals['eff_base_layer']; return 1; })()`);
+    const apRestored659 = run(`window.Approx.on('eff_base_layer')`);
+    const swOK659 = apDefault659 === true && apRestored659 === true
+      && capOn659.gz === 10 && capOn659.sd === 10 && capOn659.br === 10
+      && capOffApi659.gz === 1 && capOffApi659.sd === 1 && capOffApi659.br === 1
+      && capOn659.fs === 3 && capOffApi659.fs === 3            // 其它效应不受影响（不外溢）
+      && lv659(offArm659, "光噪效应") === 1
+      && lv659(offArm13_659, "光噪效应") === 4;                 // 基础 1 + 千咲 +3
+
+    // ---- ⑤ xlls 收件人 ----
+    const SPEC_L = { ...card470("洛瑟菈").panel.spec, set: "xlls", chain: 0 };
+    const SPEC_S = { ...card470("散华").panel.spec, chain: 0 };
+    const xVar = sim659([row659(0.5, "洛瑟菈", "延1"), row659(1.0, "洛瑟菈", "e21"), row659(1.6, "洛瑟菈", "延1"),
+      row659(2.5, "散华", "变1"), row659(3.5, "散华", "a1")], [SPEC_L, SPEC_S]);
+    const xOrd = sim659([row659(0.5, "洛瑟菈", "延1"), row659(1.0, "洛瑟菈", "e21"), row659(1.6, "洛瑟菈", "延1"),
+      row659(2.5, "散华", "a1"), row659(3.5, "散华", "变1")], [SPEC_L, SPEC_S]);
+    const xNoLx = sim659([row659(0.5, "洛瑟菈", "延1"), row659(1.5, "散华", "变1")], [SPEC_L, SPEC_S]);
+    const xlOK659 = has659(pk659(xVar, "散华", "变1"), "xlls_p5c") && has659(pk659(xVar, "散华", "a1"), "xlls_p5c")
+      && !has659(pk659(xOrd, "散华", "a1", 2.5), "xlls_p5c") && has659(pk659(xOrd, "散华", "变1", 3.5), "xlls_p5c")
+      && !has659(pk659(xNoLx, "散华", "变1"), "xlls_p5c")
+      && !has659(pk659(xVar, "洛瑟菈", "延1", 1.6), "xlls_p5c")
+      // 窗 = 从**变奏那一行**起算 15 秒，收件人只有散华（不是穿戴者）
+      && xVar.buffs.length === 1 && Math.abs(xVar.buffs[0].v - 0.25) < 1e-12
+      && xVar.buffs[0].s === 2.5 && xVar.buffs[0].e === 17.5
+      && who659(xVar.buffs[0].who) === "散华";
+    // 反向 A：摘 `forNext` ⇒ 窗退回「给穿戴者自己」（改前的错受益面）
+    bufStash470("xlls_p5c"); bufPatch470("xlls_p5c", { forNext: null, requireSkill: null });
+    let xOld = null;
+    try {
+      xOld = sim659([row659(0.5, "洛瑟菈", "延1"), row659(1.0, "洛瑟菈", "e21"), row659(1.6, "洛瑟菈", "延1"),
+        row659(2.5, "散华", "变1"), row659(3.5, "散华", "a1")], [SPEC_L, SPEC_S]);
+    } finally { bufReset470("xlls_p5c"); }
+    const xBack = sim659([row659(0.5, "洛瑟菈", "延1"), row659(1.0, "洛瑟菈", "e21"), row659(1.6, "洛瑟菈", "延1"),
+      row659(2.5, "散华", "变1"), row659(3.5, "散华", "a1")], [SPEC_L, SPEC_S]);
+    const xRev1 = has659(pk659(xOld, "洛瑟菈", "延1", 1.6), "xlls_p5c") && !has659(pk659(xOld, "散华", "变1"), "xlls_p5c")
+      && has659(pk659(xBack, "散华", "变1"), "xlls_p5c") && xBack.cum === xVar.cum;
+    // 反向 B：只摘 `requireSkill`（保留 forNext）⇒ 普通上场那一位立刻白吃
+    bufStash470("xlls_p5c"); bufPatch470("xlls_p5c", { requireSkill: null });
+    let xNoReq = null;
+    try {
+      xNoReq = sim659([row659(0.5, "洛瑟菈", "延1"), row659(1.0, "洛瑟菈", "e21"), row659(1.6, "洛瑟菈", "延1"),
+        row659(2.5, "散华", "a1"), row659(3.5, "散华", "变1")], [SPEC_L, SPEC_S]);
+    } finally { bufReset470("xlls_p5c"); }
+    const xRev2 = has659(pk659(xNoReq, "散华", "a1", 2.5), "xlls_p5c") && !has659(pk659(xOrd, "散华", "a1", 2.5), "xlls_p5c");
+
+    c659 = tgtOK659 && apOK659 && sfOK659 && srcOK659 && xlShapeOK659
+      && capOK659 && capTeeth659 && zOK659 && zTeeth659 && swOK659 && xlOK659 && xRev1 && xRev2;
+    n659 = "①形状 C1target=" + JSON.stringify(shape659.tgt[0]) + "、shuangfrost=" + JSON.stringify(shape659.sf)
+      + "、eff_base_layer wired=" + (shape659.ap && shape659.ap.wired) + "、源码唯一读点=" + srcOK659
+      + "、xlls=" + JSON.stringify(shape659.xl)
+      + "｜②上限 无千咲 " + lv659(cap10, "光噪效应") + " 层 / 千咲窗内 " + lv659(cap13, "光噪效应") + " 层"
+      + "（摘 effect:true → " + lv659(capOld, "光噪效应") + " 层、还原 " + lv659(capBack, "光噪效应") + " 层）"
+      + "｜③赞妮转化 conv=" + (zNew.zf || {}).conv + "/embers " + (zNew.zf || {}).embers + "/yan " + (zNew.zf || {}).yan
+      + "、效应账 " + zNew.eff.toFixed(3) + "（" + conv659.length + " 条 convert，含 C1 的 " + (conv659[1] || {}).stacks + " 层）"
+      + "、目标光噪 " + ((zNew.tgt["光噪效应"] || {}).stacks || 0) + "（摘 effect:true → conv " + (zOld.zf || {}).conv
+      + "、光噪 " + ((zOld.tgt["光噪效应"] || {}).stacks || 0) + "、效应账 " + zOld.eff.toFixed(3) + "）"
+      + "｜④开关 默认 " + apDefault659 + "：开 光噪/霜冻/风蚀=" + [capOn659.gz, capOn659.sd, capOn659.fs].join("/")
+      + "、关 " + [capOffApi659.gz, capOffApi659.sd, capOffApi659.fs].join("/")
+      + "、breakdown.base " + capOn659.br + "→" + capOffApi659.br
+      + "、伤害档 无千咲 " + lv659(offArm659, "光噪效应") + " 层 / 有千咲 " + lv659(offArm13_659, "光噪效应") + " 层、还原 " + apRestored659
+      + "｜⑤收件人 变奏 " + has659(pk659(xVar, "散华", "变1"), "xlls_p5c") + "、普通 " + has659(pk659(xOrd, "散华", "a1", 2.5), "xlls_p5c")
+      + "（须 false）、随后变奏 " + has659(pk659(xOrd, "散华", "变1", 3.5), "xlls_p5c") + "、无落雪 " + has659(pk659(xNoLx, "散华", "变1"), "xlls_p5c")
+      + "、窗=" + JSON.stringify(xVar.buffs)
+      + "｜REV 摘 forNext → 穿戴者 " + has659(pk659(xOld, "洛瑟菈", "延1", 1.6), "xlls_p5c") + "/收件人 " + has659(pk659(xOld, "散华", "变1"), "xlls_p5c")
+      + "、还原逐位 " + (xBack.cum === xVar.cum) + "；摘 requireSkill → 普通上场 " + has659(pk659(xNoReq, "散华", "a1", 2.5), "xlls_p5c")
+      + "｜判定 flag：形状=" + [tgtOK659, apOK659, sfOK659, srcOK659, xlShapeOK659].every(Boolean)
+      + " 上限=" + capOK659 + " 上限牙=" + capTeeth659 + " 赞妮=" + zOK659 + " 转化牙=" + zTeeth659
+      + " 开关=" + swOK659 + " 收件人=" + xlOK659 + " REV=" + xRev1 + "/" + xRev2;
+  } catch (e) { n659 = "ERR " + e.message; }
+  add("C659", "U-01 C1动态补层/赞妮转化/xlls变奏收件人/基础层数开关(v596)", c659, n659);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

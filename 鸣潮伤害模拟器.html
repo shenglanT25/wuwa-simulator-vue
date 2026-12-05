@@ -6142,7 +6142,8 @@
           let r = null;
           if (typeof stackAdd === "function") {
             r = stackAdd(targetState, name, add, t || 0,
-              teff ? !!teff.hasQX : false, teff ? teff.cap : null);
+              teff ? !!teff.hasQX : false, teff ? teff.cap : null,
+              spec.dur == null ? null : Number(_num(spec.dur, env)));
           } else {
             targetState[name] = { stacks: cur + add, until: (t || 0) + 15 };
           }
@@ -6171,6 +6172,9 @@
               });
             }
           }
+          // U-01：target 步也是「真实附加」——赞妮在队时同样必须立刻结算光噪并转烈阳余烬。
+          //   转换器与 applyEffects 共用 TL.convertEffectNow；账本由本事件 hooks 统一入 effect 账。
+          if (hooks && hooks.effectConvert) hooks.effectConvert(name);
           return;
         }
         const max = spec.max == null ? Infinity : (Number(_num(spec.max, env)) || 0);
@@ -9069,6 +9073,24 @@
       }
       return ts.__atIcd;
     }
+    // U-01：把赞妮「光噪附加即结算并转烈阳余烬」收成单一转换器。
+    //   applyEffects 与命中内 target 步共用，避免同一句机制在两处各写一遍、读数分叉。
+    //   返回 null = 没有转换器 / 不是光噪 / 当前 0 层；否则 {dmg, details}。
+    TL.convertEffectNow = function (eff, ev, targetState, nowActive, mechMap) {
+      if (eff !== "光噪效应" || !mechMap || !window.Mech || !Mech.convertOf) return null;
+      const conv = Mech.convertOf(mechMap, eff);
+      if (!conv || !targetState[eff] || targetState[eff].stacks <= 0) return null;
+      const st = targetState[eff].stacks;
+      const lv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
+      const boost = effBoostOf(nowActive, eff, ev.chr);
+      const dmg = effectHitDamage(eff, st, lv, null, null, boost, 0);
+      const details = [{ t: ev.t || 0, name: eff, stacks: st, ticks: 1, dmg: dmg, boost: boost, convert: true }];
+      Mech.effectAdd(mechMap, ev.t || 0, eff, st, targetState, null);
+      targetState[eff].stacks = 0;
+      targetState[eff].until = ev.t || 0;
+      targetState[eff].nextTick = null;
+      return { dmg: dmg, details: details };
+    };
     TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, mechMap, teamHasFX, hooksExt) {
       var dmgSum = 0, details = [], burstTotal = 0;
       var list = [];
@@ -9276,22 +9298,10 @@
         //   ★ v378 B6：卡口从「zf 非空」改成「本效应有没有声明式转换器」——
         //     旧内联（zf 非空）与 data\机制-状态.js 的 `effectConvert` 二选一，不会双算。
         //     伤害与清层仍在这里算（效应系统口径），转化出来的资源账由 Mech.effectAdd 跑 on:"effectAdd" 规则。
-        var _convSpec = null;
-        if (eff === "光噪效应") {
-          // ★ v397 迁移批 1：旧内联（zf 非空）那条分支已删，只剩声明式转换器
-          if (mechMap && window.Mech && Mech.convertOf) _convSpec = Mech.convertOf(mechMap, eff);
-        }
-        if (_convSpec && targetState[eff] && targetState[eff].stacks > 0) {
-          var st = targetState[eff].stacks;
-          var lvC = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
-          var boostC = effBoostOf(nowActive, eff, ev.chr);
-          var dC = effectHitDamage(eff, st, lvC, null, null, boostC, 0);
-          dmgSum += dC;
-          details.push({ t: ev.t || 0, name: eff, stacks: st, ticks: 1, dmg: dC, boost: boostC, convert: true });
-          Mech.effectAdd(mechMap, ev.t || 0, eff, st, targetState, null);
-          targetState[eff].stacks = 0;
-          targetState[eff].until = ev.t || 0;
-          targetState[eff].nextTick = null;      // 清零后重新挂上时再起跳字计时，避免残留 tick
+        var _convNow = TL.convertEffectNow ? TL.convertEffectNow(eff, ev, targetState, nowActive, mechMap) : null;
+        if (_convNow) {
+          dmgSum += _convNow.dmg;
+          for (var _cd = 0; _cd < _convNow.details.length; _cd++) details.push(_convNow.details[_cd]);
           continue;                              // 已结算，不再走「满层引爆」
         }
         if (rr && rr.full) {
@@ -10636,6 +10646,13 @@
             //   不传的后果：附加不记账（`onEffect:"<效应>"` 的门槛看不到）、层数上限按缺省夹（千咲/穗穗的 +3 丢）。
             //   纯增量：既有 `pre` 规则里没有一条用 `target.effect:true`（改前实测 0 条），所以行为不变。
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
+            // U-01：命中内 target 步的真实附加也要走赞妮光噪转换；与 applyEffects 共用同一转换器。
+            effectConvert: function (name) {
+              if (!window.TL || !TL.convertEffectNow) return null;
+              const cv = TL.convertEffectNow(name, ev, targetState, nowActive, _mech);
+              if (cv) pushEff(cv.dmg, cv.details, ev.t || 0, ev.chr);
+              return cv;
+            },
             // ★ v413 迁移批 3e（26 号 §4.23 D83）：跨系统写 `write:{concerto:N}` 的两件通路 ——
             //   evChr = 本次事件的**施放者键**（协奏能量记在谁头上）；addEnergy = 写 `energyState`。
             //   旧内联是 `energyState.set(ev.chr, (energyState.get(ev.chr)||0) + 30)`（C3 · 达妮娅 r31）。
@@ -14648,9 +14665,18 @@
     // ============================================================
     //   teamHasQianxiao：v403 起默认 false（千咲改走声明）；置 true = 旧近似（只在反证测试里用）
     //   extraMap：{效应名: 额外层数, "*": 全体效应层数}（来自 zone:"effCap" 的 buff，已按 key 求和）
+    //  U-01：光噪/霜冻的基础层数是可切换项目值（官方无明文）。
+    //  唯一读口 = 本函数；开关关时按 1，开时读 DATA_EFFECT_MECH 的 maxStacks（10）。
+    //  其他效应仍走各自 maxStacks，避免把近似开关扩大成全局行为。
+    function effectBaseStacks(name, m) {
+      if (name === "光噪效应" || name === "霜冻效应") {
+        return approxOn("eff_base_layer") ? (m.maxStacks || 1) : 1;
+      }
+      return m.maxStacks || 99;
+    }
     function effectMaxStacks(name, teamHasQianxiao, extraMap) {
       const m = EFFECT_MECH[name]; if (!m) return 99;
-      let v = (m.maxStacks || 99) + (teamHasQianxiao && m.upExtra ? m.upExtra : 0);
+      let v = effectBaseStacks(name, m) + (teamHasQianxiao && m.upExtra ? m.upExtra : 0);
       if (extraMap) {
         if (extraMap[name]) v += extraMap[name];
         if (extraMap["*"]) v += extraMap["*"];       // v403：全体效应来源（千咲延1）
@@ -14664,7 +14690,7 @@
     //   { base, qianxiao, items:[{id,value}], effCap, total }
     function effectCapBreakdown(name, teamHasQianxiao, activeBuffs) {
       const m = EFFECT_MECH[name] || {};
-      const out = { name: name, base: m.maxStacks || 99, qianxiao: 0, items: [], effCap: 0, total: 0 };
+      const out = { name: name, base: effectBaseStacks(name, m), qianxiao: 0, items: [], effCap: 0, total: 0 };
       if (teamHasQianxiao && m.upExtra) { out.qianxiao = m.upExtra; out.items.push({ id: "千咲(在队近似常驻)", value: m.upExtra }); }
       for (const b of (activeBuffs || [])) {
         if (b.zone === "effCap" && (b.effect === name || b.effect === "*")) {
@@ -14698,7 +14724,7 @@
     //    targetState = { "光噪效应": { stacks:3, until:12.5 }, ... }
     // ============================================================
     // 叠加（命中时调用）。返回 {full:bool} —— full=true 表示叠满触发了引爆/清零
-    function stackAdd(state, name, n, now, hasQianxiao, extraMap) {
+    function stackAdd(state, name, n, now, hasQianxiao, extraMap, dur) {
       if (!name) return {};
       const m = EFFECT_MECH[name] || {};
       const cur = state[name] || { stacks: 0, until: now };
@@ -14706,7 +14732,7 @@
       const wasZero = !cur.stacks;
       const wasFull = cur.stacks >= cap;                 // ★ v371：附加**前**是否已满层（【电磁爆发】只认这种情形）
       cur.stacks = Math.min(cap, cur.stacks + (n || 1));
-      cur.until = now + (m.dur || 15);           // 持续时间重置（结算计时不重置）
+      cur.until = now + (dur || m.dur || 15);           // 持续时间重置（结算计时不重置）；target 步可显式传 dur
       if (wasZero && m.interval) cur.nextTick = now + m.interval;   // 首次挂上：n 秒后开始结算
       state[name] = cur;
       let full = false;
