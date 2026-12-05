@@ -204,13 +204,23 @@ node _scripts\verify-all.mjs --tag ssc2-final --vs-archive _backup\ssc2\post\fp-
 
 跑后 `git status` 只多 `_scripts/baseline/report/manual-checklist.md`（基准生成时间与引擎戳记随重生成刷新）—— 已单独提交 `8a9ed31`，此后该文件逐字节稳定（受测件 0 变动）。
 
-**交付 HEAD 复跑**：（回填）
+**交付 HEAD 复跑**：文档回写全部提交后 HEAD **`5075e8b`**，同一命令 `--tag ssc2-final-head` ⇒ **9 通过 / 0 失败 / 0 跳过 · 60.8s**，逐项读数与 `ssc2-final` **逐字相同**（指纹 4233/差 0｜vs-archive 差 0｜baseline 1235·闸0 ✓·闸2 19/19｜test-engine 688｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9）；跑后 `git status` 只剩两个既有未跟踪项（`_export/`、`ui-v2.zip`）⇒ **受测件 0 变动**，不另复跑。明细 `_work\verify\ssc2-final-head\*.log`。
 
 ---
 
 ## 9. 受限令牌档（`workspace-write` 子会话）
 
-（回填）
+| 项 | 内容 |
+|---|---|
+| 权威子会话 | **`81eb8f14492b216a03`**（`workspace-write`，工作区 = 项目根） |
+| HEAD / 工作区 | **`5075e8b` 跑前 = 跑后**；`git status --short` 跑前=跑后只有两个既有未跟踪项（`_export/`、`ui-v2.zip`），`--untracked-files=no` 的 tracked 变更集为空 |
+| 四闸（串行，全 exit 0） | `test-engine` **688 / FAIL 0**（末行 `全部通过 (688 项)`，33s）｜`baseline-run` **1235/1235 · 漂移 0/0 · exempt 1**（闸0 `60 角色卡 / 409 轴卡（输出轴 405 / 预设方案 4）/ 296 / 181 / 288 / exempt 1`、文件面 **469**；闸1b `plan_jin 1091341` 与 `plan_zanfei 2319469` **三处逐字相等**；`结论：✓ 全绿`，6,369 ms）｜`schema-check` **`S3：H 0 ｜ W 72`、`S4：H 0 ｜ W 1`、`结论：结构契约通过`**（S0/S0b/S1/S2/S5 均 `H 0 ｜ W 0`）｜指纹 **`合计：命中 4233 行（阈值 \|Δ\| < 1e-9）｜差异 0 行`、`结论：逐位等价`** |
+| 受测件哈希 | **627 件 / 18,124,624 B**，逐件 `sha256` + `size`：**changed 0 / missing 0 / added 0**（`hash-before.json` ↔ `hash-after.json`） |
+| EPERM 跳过 | **3 条，无第四条**：`C454` 的 **CLI 子判据**（`spawnSync` 被拒 `EPERM`；同项三条拒绝路径的**函数级**判据 `humanMark`/`assertRef` 仍硬判）｜`C672` **④ 旧轴**子判据（`spawnSync EPERM`，牙齿探针 = true）｜`C678` **④ 指纹**子判据（同上）。**跳过 ≠ 通过** —— 同一判据在完全访问档（§4/§6/§8）已真跑 |
+| 副作用 | 闸2 按设计重写 `_scripts\baseline\report\latest.json`（`.gitignore:60` 忽略、git 从未跟踪、已排除在受测件之外）—— 受测件哈希 **0 变动**可佐证 |
+| 日志 | `.jxai\tmp\ssc2-sandbox\{g1-test-engine,g2-baseline-run,g3-schema-check,g4-migrate-fingerprint}.log`、`before.txt`/`after.txt`、`hash-before/after.json`、`hash-src.mjs`/`hash-diff.mjs`、`EVIDENCE-C692-restricted.md` |
+
+⇒ **受限档四闸通过**（含「跳过 ≠ 通过」的三条单列），受测件零变动。
 
 ---
 
