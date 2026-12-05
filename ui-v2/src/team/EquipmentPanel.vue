@@ -8,7 +8,7 @@ const stats = computed(() => {
   const p = props.panel
   return [
     ['攻击', number.format(p.atk)], ['基础攻击', number.format(p.whiteAtk)],
-    ['生命上限', number.format(p.life)], ['防御', number.format(p.def)],
+    ['生命上限', number.format(p.life)], ['固定防御', number.format(p.fixedDef ?? 0)], ['防御', number.format(p.def)],
     ['暴击率', `${formatEchoValue(p.crit)}${p.crit > p.effectiveCrit ? `（结算 ${formatEchoValue(p.effectiveCrit)}）` : ''}`],
     ['暴击伤害', formatEchoValue(p.cdm)], [`${p.elem}伤害加成`, formatEchoValue(p.elemBonus)],
     ['共鸣效率', formatEchoValue(p.er)], ['谐度破坏增幅', number.format(p.hb)],

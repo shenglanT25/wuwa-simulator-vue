@@ -2264,6 +2264,7 @@
       if (k === "攻击%") return T.atk;
       if (k === "生命%") return T.hp;
       if (k === "防御%") return T.def;
+      if (k === "防御固定") return T.defFlat;
       if (k === "共鸣效率") return T.er;
       if (k === "生命固定") return T.hpFlat;
       if (k === "攻击固定") {
@@ -2273,11 +2274,11 @@
       if (k && k.endsWith("增伤")) return T.skill;
       return 0;
     }
-    // 该词条有多少档（固定攻击 4 档，其余 8 档）
-    function subTierCount(k) { return (k === "攻击固定") ? SUB_ATK_FLAT.length : SUB_TIERS.length; }
+    // 该词条有多少档（固定攻击/固定防御 4 档，其余 8 档）
+    function subTierCount(k) { return (k === "攻击固定" || k === "防御固定") ? SUB_ATK_FLAT.length : SUB_TIERS.length; }
     // 某词条的档位显示文案
     function subTierLabel(k, n) {
-      if (k === "攻击固定" || k === "生命固定") return "+" + subValue(k, n);
+      if (k === "攻击固定" || k === "生命固定" || k === "防御固定") return "+" + subValue(k, n);
       const T = SUB_TIERS[n - 1];
       return T.n + " " + ((subValue(k, n) || 0) * 100).toFixed(1) + "%";
     }
@@ -2636,7 +2637,7 @@
        ------------------------------------------------------------
        输入 elem/type 只为「属性增伤 / 技能类型增伤」选对词条。
        返回：
-         { atkPct, lifePct, flatLife, defPct, elem, skill, crit, cdm, fixAtk, erPct, healPct }
+         { atkPct, lifePct, flatLife, defPct, fixDef, elem, skill, crit, cdm, fixAtk, erPct, healPct }
        来源按顺序叠加：
          1. 5 个声骸槽主词条（mainStatOf）—— 含 v586 补齐的 防御% / 共鸣效率 / 治疗加成 三档
          2. 每槽第二主条（STAR_SECOND_MAIN：4★150攻/3★100攻/1★2280生命）
@@ -2652,7 +2653,7 @@
        ============================================================ */
     function echoBonus(chr, elem, type) {
       const cfg = echoCfg(chr);   // v369：canonKey 归一（同一角色拼音键/中文键读到同一份面板）
-      const r = { atkPct: 0, lifePct: 0, flatLife: 0, defPct: 0, elem: 0, skill: 0, crit: 0, cdm: 0, fixAtk: 0, erPct: 0, healPct: 0 };
+      const r = { atkPct: 0, lifePct: 0, flatLife: 0, defPct: 0, fixDef: 0, elem: 0, skill: 0, crit: 0, cdm: 0, fixAtk: 0, erPct: 0, healPct: 0 };
       const slots = cfgSlots(cfg);
       // 主词条：按槽星级决定进入哪个乘区；同时累加该槽「第二主条」的固定攻/生命
       let slotFixAtk = 0, slotFlatLife = 0;
@@ -2682,6 +2683,7 @@
           else if (k === "生命%") r.lifePct += v;
           else if (k === "生命固定") r.flatLife += v;
           else if (k === "防御%") r.defPct += v;
+          else if (k === "防御固定") r.fixDef += v;
           else if (k === "共鸣效率") r.erPct += v;      // 只影响循环手感，不进伤害乘区
           else if (k === "暴击率") r.crit += v;
           else if (k === "暴击伤害") r.cdm += v;
@@ -7862,7 +7864,7 @@
           life: (((_pSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct)),
           lifeBase: ((_pSelf.life || 0) + (ec.flatLife || 0)),
           atk: (whiteAtk * (1 + atkPct) + (ec.fixAtk || 0) + fixAtkBuff),
-          def: ((_pSelf.def || 0) * (1 + (ec.defPct || 0) + defPct)),
+          def: (((_pSelf.def || 0) + (ec.fixDef || 0)) * (1 + (ec.defPct || 0) + defPct)),
           crit: ((_pSelf.crit || 0) + crit),
           cdm: ((_pSelf.cdm || 0) + cdm),
           er: (typeof panelEROf === "function") ? Number(panelEROf(chr)) || 0 : 0,
@@ -7957,7 +7959,7 @@
       // 基础攻击区（声骸固定攻击加入）
       // scale：倍率基准是生命上限/防御时，用角色面板对应值替代「攻击白值」（此时不加武器白值）
       //   生命基准 = (角色90级基础生命 + 声骸第二主条固定生命) × (1 + 声骸生命%)
-      //   防御基准 = 角色90级基础防御 × (1 + 声骸防御%)
+      //   防御基准 = (角色90级基础防御 + 声骸固定防御) × (1 + 声骸防御% + 生效防御%)
       const cSelf = CHARS[chr] || {};
       // 景燃（v363 B1）·生命上限换算：原文两处「每 1000 点生命上限」的固定收益（1312→1212.json 共鸣回路/固有）
       //   · 共鸣回路【阳变阴合】：每 1000 生命上限 +36 攻击（上限 1800）
@@ -7972,7 +7974,7 @@
       //   ★ 等价证据：景燃指纹 4 链 × 18 行 = 72 行 0 差异（86 号 §3）。
       const _scale = (opts && opts.scale) || sd.scale;
       const baseVal = _scale === "life" ? (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct))
-        : _scale === "def" ? ((cSelf.def || 0) * (1 + (ec.defPct || 0) + defPct))
+        : _scale === "def" ? (((cSelf.def || 0) + (ec.fixDef || 0)) * (1 + (ec.defPct || 0) + defPct))
           : whiteAtk;
       // ★ 生命/防御倍率的技能：基准就是生命/防御本身
       //   攻击% 与固定攻击都不参与（官方文本「造成生命上限 X% 的伤害」= 只吃生命）
@@ -7991,7 +7993,7 @@
       //     生命取与 `scale:"life"` 技能完全同一条算式 → 与「治疗不进伤害」不冲突，也不影响任何乘区。
       if (healLiveOf(sd, chr)) {
         const _lifeH = (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct));
-        const _defH = (cSelf.def || 0) * (1 + (ec.defPct || 0) + defPct);
+        const _defH = ((cSelf.def || 0) + (ec.fixDef || 0)) * (1 + (ec.defPct || 0) + defPct);
         // 治疗倍率的链加成（白芷 C4「频隙回响治疗倍率提升20%」）—— 数据侧声明：healChain:[{chain:4,mul:1.2}]
         // ★ v586（Wu 2026-12-04 21:46 裁定）：4C 主词条「治疗加成」**只做配装/面板展示，不乘治疗量** ——
         //   原话「做展示即可，治疗量没有会影响伤害的，只是治疗触发了会影响一些 buff 的是否触发」。
@@ -15014,12 +15016,13 @@
         const chips = (s.subs || []).map((sk, i) => {
           const kk = subKeyOf(sk);
           const isFlatAtk = (kk === "攻击固定");
-          // 攻击固定只有 4 档；老配置（字符串）默认按第 2 档 = 50
+          const isFlat = (kk === "攻击固定" || kk === "生命固定" || kk === "防御固定");
+          // 固定攻击只有 4 档，老配置（字符串）默认按第 2 档；固定防御继承统一档位（默认⑦=40）
           const tt = isFlatAtk
             ? ((typeof sk === "object" && sk && sk.t) ? sk.t : 2)
             : subTierOf(echoCur, sk);
           const val = subValue(kk, tt);
-          const valTxt = (kk === "攻击固定" || kk === "生命固定") ? val : (val * 100).toFixed(1) + "%";
+          const valTxt = isFlat ? val : (val * 100).toFixed(1) + "%";
           const nTier = subTierCount(kk);
           const tierSel = `<select style="margin:0 2px;font-size:10px;padding:0 2px;background:#111827;border:1px solid #2a3344;color:var(--gold);border-radius:4px"
              onchange="setSubTier(${si},${i},this.value)">` +
@@ -15056,14 +15059,14 @@
       const first4cOpts = firstList.map(x => `<option value="${x.name}" ${firstCur && x.name === firstCur.name ? "selected" : ""}>[${ECHO_3C_DB.some(y => y.name === x.name) ? "3C" : "4C"}] ${x.name} · ${x.desc || "—"}</option>`).join("");
       const tierOpts = SUB_TIERS.map((T, i) => {
         const n = i + 1;
-        return `<option value="${n}" ${(cfg.subTier || SUB_DEFAULT_TIER) === n ? "selected" : ""}>${T.n}档 · 暴${(T.crit * 100).toFixed(1)}% / 爆${(T.cdm * 100).toFixed(1)}% / 攻${(T.atk * 100).toFixed(1)}% / 技能${(T.skill * 100).toFixed(1)}%</option>`;
+        return `<option value="${n}" ${(cfg.subTier || SUB_DEFAULT_TIER) === n ? "selected" : ""}>${T.n}档 · 暴${(T.crit * 100).toFixed(1)}% / 爆${(T.cdm * 100).toFixed(1)}% / 攻${(T.atk * 100).toFixed(1)}% / 防${T.defFlat} / 技能${(T.skill * 100).toFixed(1)}%</option>`;
       }).join("");
       // 面板加成摘要（v360：武器谐振顶层属性已从 echoBonus 移出，这里单独并入显示，免得摘要少算）
       const curElem = (CHARS[echoCur] && CHARS[echoCur].elem) || "衍射";
       const ec = echoBonus(echoCur, curElem, "重击");
       const _wr = (wp && wp.reso && (wp.reso[cfg.weapon || 1] || wp.reso[1])) || {};
       const _wrElem = (_wr.elem && ((_wr.elem[curElem] || 0) + (_wr.elem.ALL || 0))) || 0;
-      const sum = `常驻加成：攻击%+${((ec.atkPct + (_wr.atk || 0)) * 100).toFixed(1)} · ${curElem}增伤+${((ec.elem + _wrElem) * 100).toFixed(1)} · 暴击+${((ec.crit + (_wr.crit || 0)) * 100).toFixed(1)} · 爆伤+${((ec.cdm + (_wr.cdm || 0)) * 100).toFixed(1)} · 固定攻击+${ec.fixAtk} · 生命%+${(((ec.lifePct || 0) + (_wr.hp || 0)) * 100).toFixed(1)} · 固定生命+${(ec.flatLife || 0)} · 防御%+${((ec.defPct || 0) * 100).toFixed(1)} · 声骸共鸣效率+${((ec.erPct || 0) * 100).toFixed(1)} · 治疗加成+${((ec.healPct || 0) * 100).toFixed(1)}${cfg.subTier ? " · 副词条档位" + (SUB_TIERS[cfg.subTier - 1] || {}).n : ""}`;
+      const sum = `常驻加成：攻击%+${((ec.atkPct + (_wr.atk || 0)) * 100).toFixed(1)} · ${curElem}增伤+${((ec.elem + _wrElem) * 100).toFixed(1)} · 暴击+${((ec.crit + (_wr.crit || 0)) * 100).toFixed(1)} · 爆伤+${((ec.cdm + (_wr.cdm || 0)) * 100).toFixed(1)} · 固定攻击+${ec.fixAtk} · 生命%+${(((ec.lifePct || 0) + (_wr.hp || 0)) * 100).toFixed(1)} · 固定生命+${(ec.flatLife || 0)} · 防御%+${((ec.defPct || 0) * 100).toFixed(1)} · 固定防御+${(ec.fixDef || 0)} · 声骸共鸣效率+${((ec.erPct || 0) * 100).toFixed(1)} · 治疗加成+${((ec.healPct || 0) * 100).toFixed(1)}${cfg.subTier ? " · 副词条档位" + (SUB_TIERS[cfg.subTier - 1] || {}).n : ""}`;
       // 角色本体基础数值（白值 = 角色基础 + 武器白值）
       const base = CHARS[echoCur] || {};
       const wpw = (wpOf(echoCur) && wpOf(echoCur).white) || 0;
@@ -15076,6 +15079,8 @@
       <div class="cp-item"><span class="cp-k">=基础攻击</span><span class="cp-v gold">${totalWhite}</span></div>
       <div class="cp-item"><span class="cp-k">基础暴击</span><span class="cp-v">${(base.crit * 100).toFixed(1)}%</span></div>
       <div class="cp-item"><span class="cp-k">基础爆伤</span><span class="cp-v">${(base.cdm * 100).toFixed(0)}%</span></div>
+      <div class="cp-item"><span class="cp-k">固定防御</span><span class="cp-v">${ec.fixDef || 0}</span></div>
+      <div class="cp-item"><span class="cp-k">防御面板</span><span class="cp-v">${((base.def || 0) + (ec.fixDef || 0)) * (1 + (ec.defPct || 0) + (_wr.def || 0))}</span></div>
       <div class="cp-item"><span class="cp-k">属性</span><span class="cp-v">${base.elem || "衍射"}</span></div>
       <div class="cp-item"><span class="cp-k">武器</span><span class="cp-v">${wpStat.name || "-"} (${wpStat.tag || ""})</span></div>
       <div class="cp-item"><span class="cp-k">定位</span><span class="cp-v">${base.role || ""}</span></div>
@@ -15274,8 +15279,8 @@
       const fmtSub = kk => {
         const o = subSum[kk]; if (!o) return "";
         const per = o.v / o.n;
-        const k2 = (kk === "攻击固定" || kk === "生命固定") ? (kk + " " + per.toFixed(0)) : (kk + " " + (per * 100).toFixed(1) + "%");
-        const mixedTxt = o.mixed ? ("（逐条总和 " + ((kk === "攻击固定" || kk === "生命固定") ? o.v.toFixed(0) : (o.v * 100).toFixed(1) + "%") + "）") : "";
+        const k2 = (kk === "攻击固定" || kk === "生命固定" || kk === "防御固定") ? (kk + " " + per.toFixed(0)) : (kk + " " + (per * 100).toFixed(1) + "%");
+        const mixedTxt = o.mixed ? ("（逐条总和 " + ((kk === "攻击固定" || kk === "生命固定" || kk === "防御固定") ? o.v.toFixed(0) : (o.v * 100).toFixed(1) + "%") + "）") : "";
         return `${k2}×${o.n}${mixedTxt}`;
       };
       const anyMixed = Object.keys(subSum).some(kk => subSum[kk].mixed);
@@ -15284,9 +15289,9 @@
       if (subSum["攻击固定"]) { sub.fix = (sub.fix || 0) + subSum["攻击固定"].v; sub.d.push(fmtSub("攻击固定")); }
       if (subSum["暴击率"]) { sub.crit = subSum["暴击率"].v; sub.d.push(fmtSub("暴击率")); }
       if (subSum["暴击伤害"]) { sub.cdm = subSum["暴击伤害"].v; sub.d.push(fmtSub("暴击伤害")); }
-      // 生命%/生命固定/防御%/共鸣效率：不影响攻击乘区，只列出来
-      // （生命% 只对 scale=life 的技能生效；防御% 只对 scale=def 生效；共鸣效率不进伤害）
-      for (const kk of ["生命%", "生命固定", "防御%", "共鸣效率"]) if (subSum[kk]) sub.d.push(fmtSub(kk));
+      // 生命%/生命固定/防御%/防御固定/共鸣效率：不影响攻击乘区，只列出来
+      // （生命% 只对 scale=life 的技能生效；防御% 与防御固定只对 scale=def 生效；共鸣效率不进伤害）
+      for (const kk of ["生命%", "生命固定", "防御%", "防御固定", "共鸣效率"]) if (subSum[kk]) sub.d.push(fmtSub(kk));
       for (const t of ["普攻", "重击", "共鸣技能", "共鸣解放"]) if (subSum[t + "增伤"]) {
         sub.add[t] = (sub.add[t] || 0) + subSum[t + "增伤"].v;
         sub.d.push(fmtSub(t + "增伤"));

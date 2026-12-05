@@ -100,7 +100,7 @@ const ALLOW = {
 // ---------------------------------------------------------------- 载入
 // ★ v421 迁移批 4-7：+`方案-配装.js`（配装源表）、+`效应-倍率.js`（倍率函数表）
 // ★ v424 批 5-2（D1）：+`声骸-推荐.js`（官方推荐配装只读展示表）
-const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "枚举-效应.js", "枚举-乘区.js", "效应-倍率.js", "机制-状态.js", "机制-修正.js", "方案-预设.js", "方案-配装.js", "声骸-推荐.js", "怪物-数据.js", "_manifest.js"];
+const DATA_FILES = ["角色-面板.js", "角色-技能.js", "增益-BUFFS.js", "武器-数据.js", "声骸-套装.js", "枚举-效应.js", "枚举-乘区.js", "枚举-声骸.js", "效应-倍率.js", "机制-状态.js", "机制-修正.js", "方案-预设.js", "方案-配装.js", "声骸-推荐.js", "怪物-数据.js", "_manifest.js"];
 const ctx = { window: {}, console };
 vm.createContext(ctx);
 const loaded = [], missing = [];
@@ -221,6 +221,23 @@ const ZONES = ZONES_ALL;
   } catch (e) {
     warn("S0", `无法读取引擎源码做静态核对：${e.message}`);
   }
+}
+
+// ---------------------------------------------------------------- S0b 声骸词条契约（Q-01）
+// 固定防御公开 Roll 只有 40/50/60/70 四档；SUB_TIERS 保留 8 行形状，但引擎只开放前 4 档。
+{
+  const subs = Array.isArray(W.DATA_ECHO_SUB) ? W.DATA_ECHO_SUB : [];
+  const tiers = Array.isArray(W.DATA_SUB_TIERS) ? W.DATA_SUB_TIERS : [];
+  const keys = subs.map(x => x && x.k).filter(Boolean);
+  if (keys.length !== 13 || new Set(keys).size !== 13) hard("S0b", `DATA_ECHO_SUB 必须为 13 类且无重复，实际 ${keys.length} 类 / ${new Set(keys).size} 个唯一键`);
+  if (!keys.includes("防御固定")) hard("S0b", "DATA_ECHO_SUB 缺「防御固定」—— 该词条将无法录入");
+  if (tiers.length !== 8) hard("S0b", `DATA_SUB_TIERS 必须保留 8 档，实际 ${tiers.length} 档`);
+  tiers.forEach((t, i) => {
+    if (!isNum(t.defFlat) || t.defFlat < 0) hard("S0b", `DATA_SUB_TIERS[${i}].defFlat 必须是有限非负数；缺字段与显式 0 必须分开判定，不能用真值兜底`);
+  });
+  const rolls = tiers.slice(0, 4).map(t => t.defFlat);
+  if (JSON.stringify(rolls) !== JSON.stringify([70,60,50,40])) hard("S0b", `固定防御前四档必须为 70/60/50/40，实际 ${JSON.stringify(rolls)}`);
+  if (tiers.slice(4).some(t => t.defFlat !== 40)) hard("S0b", "固定防御后四档应重复最低档 40（引擎不开放这四档）");
 }
 
 // ---------------------------------------------------------------- S1 结构
@@ -2243,7 +2260,7 @@ if (AS_MD) {
   P("");
   P(`| 组 | 硬错误 H | 警告 W |`);
   P(`|---|---:|---:|`);
-  for (const g of ["S0", "S1", "S2", "S3", "S4", "S5"]) {
+  for (const g of ["S0", "S0b", "S1", "S2", "S3", "S4", "S5"]) {
     P(`| ${g} | ${H.filter(x => x.startsWith(`[H/${g}]`)).length} | ${Wn.filter(x => x.startsWith(`[W/${g}]`)).length} |`);
   }
   if (H.length) { P(""); P("**硬错误**："); for (const x of H) P(`- ${x}`); }
@@ -2253,7 +2270,7 @@ if (AS_MD) {
   P(`BUFFS ${BUFFS.length} ｜ 角色 ${CHARS.size} ｜ DATA_STATES ${Object.keys(STATES).length} ｜ DATA_MODS ${MODS.length}`);
   P(`乘区词表（data\\枚举-乘区.js，单一来源）：add ${ZONES_ADD.length} ｜ buff ${ZONES_BUFF.length} ｜ 旁路 ${ZONES_SIDE.length} ｜ 静态 BUFFS 可用 ${ZONES_ALL.length}`
     + ` ｜ DATA_STATES 可用 ${new Set(ZONES_ADD.concat(ZONES_BUFF).concat(ZONES_SIDE)).size}`);
-  for (const g of ["S0", "S1", "S2", "S3", "S4", "S5"]) {
+  for (const g of ["S0", "S0b", "S1", "S2", "S3", "S4", "S5"]) {
     const h = H.filter(x => x.startsWith(`[H/${g}]`)).length;
     const w = Wn.filter(x => x.startsWith(`[W/${g}]`)).length;
     P(`  ${g}：H ${h} ｜ W ${w}`);

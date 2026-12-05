@@ -39970,6 +39970,111 @@ let c548 = false, n548 = "";
   } catch (e) { n653 = "ERR " + e.message; }
   add("C653", "Q-12折枝变1不得给全队攻且保留C6白鹤(负向断言)", c653, n653);
 
+  // ============================================================
+  //  C652 · Q-01：声骸随机副词条「防御固定」
+  //    公开 Roll = 40/50/60/70 四档；DATA_ECHO_SUB 补到 13 类，SUB_TIERS.defFlat 保留 8 行形状。
+  //    四组：① 词条池/档位/0 与缺字段区分｜② 原版面板、来源表与 DEF 缩放伤害｜
+  //    ③ Vue 配装/面板接线与莫宁 0/70 成对卡｜④ 生产件反向自证（70→0→还原逐位回来）。
+  // ============================================================
+  let c652 = false, n652 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng = await openEngine();
+    const shape = JSON.parse(eng.run(`(function(){
+      var tiers = window.DATA_SUB_TIERS;
+      var missing = Object.assign({}, tiers[3]); delete missing.defFlat;
+      var zero = Object.assign({}, tiers[3], {defFlat:0});
+      var cfg = ECHO_CONFIG['莫宁'] = ECHO_CONFIG['莫宁'] || {};
+      var saved = JSON.stringify(cfg), savedTier = tiers[3];
+      cfg.slots = []; cfg.set = 'none'; cfg.weaponName = ''; cfg.weapon = 1; cfg.fixedAtk = false; cfg.echo4c = false;
+      var eb = echoBonus('莫宁','热熔','共鸣解放');
+      tiers[3] = missing; var missingValue = subValue('防御固定',4);
+      tiers[3] = zero; var zeroValue = subValue('防御固定',4);
+      tiers[3] = savedTier;
+      var out = { keys:(window.DATA_ECHO_SUB||[]).map(function(x){return x.k;}), tiers:tiers.length,
+        rolls:[1,2,3,4].map(function(n){return subValue('防御固定',n);}), count:subTierCount('防御固定'),
+        inherited:subValue('防御固定'), missing:missingValue, zero:zeroValue,
+        hasFixDef:Object.prototype.hasOwnProperty.call(eb,'fixDef'), fixDef:eb.fixDef };
+      ECHO_CONFIG['莫宁'] = JSON.parse(saved);
+      return JSON.stringify(out);
+    })()`));
+    const moSlots = (withFlat) => [4,3,3,1,1].map((star, i) => ({
+      star, main: "防御%", subs: withFlat && i === 0 ? [{k:"防御固定",t:1}] : []
+    }));
+    const spec = (withFlat) => ({ key:"莫宁", set:"none", weaponName:"教学音感仪", weapon:1, chain:0,
+      subTier:7, fixedAtk:false, echo4c:false, slots:moSlots(withFlat) });
+    const measure = (withFlat) => {
+      eng.installPanels([spec(withFlat)]);
+      return JSON.parse(eng.run(`(function(){
+        var eb = echoBonus('莫宁','热熔','共鸣解放');
+        var r = runSimulation([{t:1,chr:'莫宁',skill:'r11',mult:null,times:1,res:0,note:''}],null);
+        var h = (r.hits||[]).filter(function(x){return x.sid==='r11';})[0];
+        var src = buildCfgSrc('莫宁','热熔') || [];
+        return JSON.stringify({fixDef:eb.fixDef,defPct:eb.defPct,baseDef:CHARS['莫宁'].def||0,
+          dmg:h?h.dmg:0,defF:h&&h.detail?h.detail.defF:0,
+          src:src.map(function(x){return x.d||[];}).join('|')});
+      })()`));
+    };
+    const m0 = measure(false), m70 = measure(true);
+    // 反向自证只改生产件里的档位值；恢复后同一张面板必须逐位回到 m70。
+    eng.installPanels([spec(true)]);
+    const rev = JSON.parse(eng.run(`(function(){
+      var t = window.DATA_SUB_TIERS[0], bak = t.defFlat;
+      var out = {};
+      t.defFlat = 0;
+      var r0 = runSimulation([{t:1,chr:'莫宁',skill:'r11',mult:null,times:1,res:0,note:''}],null);
+      out.zero = {fixDef:echoBonus('莫宁','热熔','共鸣解放').fixDef,
+        dmg:((r0.hits||[]).filter(function(x){return x.sid==='r11';})[0]||{}).dmg};
+      t.defFlat = bak;
+      var rb = runSimulation([{t:1,chr:'莫宁',skill:'r11',mult:null,times:1,res:0,note:''}],null);
+      out.back = {fixDef:echoBonus('莫宁','热熔','共鸣解放').fixDef,
+        dmg:((rb.hits||[]).filter(function(x){return x.sid==='r11';})[0]||{}).dmg};
+      return JSON.stringify(out);
+    })()`));
+    const card0 = JSON.parse(await fs.readFile(path.join(WS, "_scripts/baseline/rotations/莫宁.defFlat0@c0.json"), "utf8"));
+    const card70 = JSON.parse(await fs.readFile(path.join(WS, "_scripts/baseline/rotations/莫宁.defFlat70@c0.json"), "utf8"));
+    const vueSrc = await fs.readFile(path.join(WS, "ui-v2/build/echoLoadoutSource.js"), "utf8");
+    const panelSrc = await fs.readFile(path.join(WS, "ui-v2/src/team/EquipmentPanel.vue"), "utf8");
+    const htmlSrc = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const schemaSrc = await fs.readFile(path.join(WS, "_scripts/schema-check.mjs"), "utf8");
+    const expectedRatio = (m0.baseDef + 70) / m0.baseDef;
+    const cardHit0 = card0.expect.hits.find(h => h.sid === "r11");
+    const cardHit70 = card70.expect.hits.find(h => h.sid === "r11");
+    const shapeOk = shape.keys.length === 13 && new Set(shape.keys).size === 13 && shape.keys.includes("防御固定")
+      && shape.tiers === 8 && JSON.stringify(shape.rolls) === JSON.stringify([70,60,50,40]) && shape.count === 4
+      && shape.inherited === 40 && shape.missing === undefined && shape.zero === 0
+      && shape.hasFixDef === true && shape.fixDef === 0;
+    const damageOk = m0.fixDef === 0 && m70.fixDef === 70 && m70.dmg > m0.dmg
+      && Math.abs(m70.dmg / m0.dmg - expectedRatio) < 1e-9 && m70.src.includes("防御固定 70")
+      && m0.defF === m70.defF;
+    const cardOk = card0.id === "rotation/莫宁@c0.defFlat0" && card70.id === "rotation/莫宁@c0.defFlat70"
+      && card0.rows.length === 3 && card70.rows.length === 3 && card0.rows[1].skill === "r11" && card70.rows[1].skill === "r11"
+      && card0.panels[0].spec.slots.flatMap(s => s.subs).length === 0
+      && card70.panels[0].spec.slots.flatMap(s => s.subs).length === 1
+      && cardHit70.dmg > cardHit0.dmg
+      && Math.abs(cardHit70.dmg / cardHit0.dmg - expectedRatio) < 1e-6;
+    const vueOk = vueSrc.includes("k === '攻击固定' || k === '生命固定' || k === '防御固定'")
+      && vueSrc.includes("fixedDef: echo.fixDef || 0")
+      && vueSrc.includes("def: (base.def + (echo.fixDef || 0))")
+      && panelSrc.includes("['固定防御', number.format(p.fixedDef ?? 0)]");
+    const htmlOk = htmlSrc.includes("固定防御+${(ec.fixDef || 0)}")
+      && htmlSrc.includes("<span class=\"cp-k\">固定防御</span>")
+      && htmlSrc.includes("<span class=\"cp-k\">防御面板</span>");
+    const schemaOk = schemaSrc.includes("DATA_ECHO_SUB 必须为 13 类且无重复")
+      && schemaSrc.includes("固定防御前四档必须为 70/60/50/40");
+    const revOk = rev.zero.fixDef === 0 && rev.zero.dmg === m0.dmg
+      && rev.back.fixDef === 70 && rev.back.dmg === m70.dmg;
+    c652 = shapeOk && damageOk && cardOk && vueOk && htmlOk && schemaOk && revOk;
+    n652 = "①池 " + shape.keys.length + " 类、档位 " + JSON.stringify(shape.rolls) + "/" + shape.count
+      + "、继承=" + shape.inherited + "、缺字段=" + shape.missing + "、显式0=" + shape.zero + "、空池fixDef=" + shape.fixDef
+      + "｜②r11 " + m0.dmg.toFixed(6) + "→" + m70.dmg.toFixed(6) + "、比 " + (m70.dmg/m0.dmg).toFixed(9)
+      + " vs 自算 " + expectedRatio.toFixed(9) + "、来源表含固定防御=" + m70.src.includes("防御固定 70")
+      + "｜③成对卡 " + card0.expect.cumRaw + "→" + card70.expect.cumRaw + "、Vue=" + vueOk + "、原版面板=" + htmlOk + "、schema=" + schemaOk
+      + "｜REV 70→0 " + rev.zero.dmg.toFixed(6) + "(=0臂 " + (rev.zero.dmg === m0.dmg) + ")、还原 " + rev.back.dmg.toFixed(6)
+      + "(=70臂 " + (rev.back.dmg === m70.dmg) + ")";
+  } catch (e) { n652 = "ERR " + e.message; }
+  add("C652", "声骸防御固定13类词条/面板伤害/莫宁DEF缩放/0与缺字段(C652/Q-01)", c652, n652);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

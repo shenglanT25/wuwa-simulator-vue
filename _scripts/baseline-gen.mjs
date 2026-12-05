@@ -133,6 +133,16 @@ const SEED_CASES = {
   "达妮娅|a04": { res: 5 },
 };
 
+// Q-01：莫宁固定防御成对卡共用同一块中性面板，唯一差别是第 1 槽是否有 70 固定防御。
+const moDefFlatEcho = withFlat => ({
+  subTier: 7,
+  fixedAtk: true,
+  slots: [4, 3, 3, 1, 1].map((star, i) => ({
+    star, main: "防御%",
+    subs: withFlat && i === 0 ? [{ k: "防御固定", t: 1 }] : []
+  }))
+});
+
 const ROLES = [
   {
     chr: "清宵",
@@ -5984,6 +5994,18 @@ const DERIVE_LOCKS = {
       + "靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；"
       + "注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）",
     rotationExtra: [{
+      tag: "defFlat0",
+      chains: [0],
+      echo: moDefFlatEcho(false),
+      rows: [{ t: 0.5, skill: "a01" }, { t: 1, skill: "r11" }, { t: 1.5, skill: "a01" }],
+      why: "Q-01 固定防御 0 对照：莫宁 r11 为 DEF 缩放技能；同中性面板不配置「防御固定」，fixDef 必须为 0。"
+    }, {
+      tag: "defFlat70",
+      chains: [0],
+      echo: moDefFlatEcho(true),
+      rows: [{ t: 0.5, skill: "a01" }, { t: 1, skill: "r11" }, { t: 1.5, skill: "a01" }],
+      why: "Q-01 固定防御有值臂：与 defFlat0 仅差第 1 槽「防御固定」第 1 档 +70；r11 伤害必须按防御面板比值提升。"
+    }, {
       tag: "rev",
       chains: [0],
       rows: [{ t: 0.5, skill: "变1" }, { t: 1.5, skill: "a11" }, { t: 2.5, skill: "z21", pre: 100 }],
@@ -6676,6 +6698,8 @@ for (const role of ALL_ROLES) {
           ...pv.spec,
           ...(exSetOv ? { set: exSetOv } : {}),
           ...(ex.mode ? { mode: ex.mode } : {}),
+          // Q-01：附加轴可覆盖声骸面板（用于固定防御 0/有值成对卡）；其余字段继承官方 spec。
+          ...(ex.echo || {}),
           // ★ v463（M3c）：`ex.er` = 这张附加轴的面板**手填共鸣效率**（单位 %）——
           //   用来造 ER 型门槛的「过门槛 / 不过门槛」成对轴（无惧浪涛之勇「共鸣效率达到250%后 全属性伤害+30%」）。
           //   其余字段与官方 spec 完全一致 ⇒ 两张卡的唯一差别就是 ER 这一维。

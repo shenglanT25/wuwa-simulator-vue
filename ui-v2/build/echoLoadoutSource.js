@@ -8,7 +8,7 @@ export const echoLoadoutSource = String.raw`
         subs: ECHO_SUB.map(({ k }) => ({ key: k,
           tiers: Array.from({ length: subTierCount(k) }, (_, i) => ({ value: i + 1, label: subTierLabel(k, i + 1) })),
           inherited: SUB_TIERS.map((_, i) => subValue(k, i + 1)),
-          flat: k === '攻击固定' || k === '生命固定'
+          flat: k === '攻击固定' || k === '生命固定' || k === '防御固定'
         }))
       };
     }
@@ -32,7 +32,8 @@ export const echoLoadoutSource = String.raw`
       return {
         atk: whiteAtk * (1 + (bonus('atk') + echo.atkPct + brk.atk)) + echo.fixAtk,
         whiteAtk, life: (base.life + echo.flatLife) * (1 + echo.lifePct + (bonus('hpPct') + brk.life)),
-        def: base.def * (1 + echo.defPct + (bonus('defPct') + brk.def)),
+        fixedDef: echo.fixDef || 0,
+        def: (base.def + (echo.fixDef || 0)) * (1 + echo.defPct + (bonus('defPct') + brk.def)),
         crit, effectiveCrit: Math.min(1, crit), cdm: base.cdm + (bonus('cdm') + echo.cdm + brk.cdm),
         elem, elemBonus: bonus('elem', matchingElem) + echo.elem + (elem === brk.elemType ? brk.elem : 0),
         skill, er: panelEROf(key, top), hb: Number(config.harmBoost ?? 10),
