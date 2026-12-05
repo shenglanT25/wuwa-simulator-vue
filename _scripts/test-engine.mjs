@@ -43332,7 +43332,7 @@ let c548 = false, n548 = "";
   //    ② 蒙太奇声骸半边 = 新静态条目 `ls_yy_skdeep`（`forNext` + `skilldeep`/`声骸` + `onlyMode` + `modeWin`
   //       + `offOnLeave:"afterEnter"`）。
   //    ③ a11/a41 的**伤害类型**随模态：`DATA_MODS` 的 `when:{skills:["a11","a41"], mode:"声骸"}` → `set.types:["声骸"]`
-  //       （`_modMatch` 本批补的 `when.mode` 门，唯一出处 `_modeOf(st)`）。
+  //       （`_modMatch` 本批补的 `when.mode` 门，唯一出处 `_modeOf(st)`）。C676 后续只把 `a21` 加进同一 `when.skills`。
   //    ④ 引擎两处通用增强：`_modMatch` 的 `when.mode`、`TL.offOnLeaveStep` 的 `"afterEnter"` 档。
   //  六组：① 形状/源码锚｜② 追忆状态机（进入/退出/保留边界/再 a41 不续/再 a21 无期限）｜③ 切模态（追忆中/保留中/同模态）
   //       ④ 蒙太奇声骸半边（14 秒边界/收件人/切人/切模态）｜⑤ 动态伤害类型（声骸 ↔ 霜渐）｜⑥ 反向四发 + 逐位还原。
@@ -43487,7 +43487,7 @@ let c548 = false, n548 = "";
       && shape673.yySk && shape673.yySk.zone === "skilldeep" && shape673.yySk.type === "声骸"
       && near(shape673.yySk.value, 0.50) && shape673.yySk.dur === 14 && shape673.yySk.forNext === true
       && shape673.yySk.onlyMode === "声骸" && shape673.yySk.modeWin === true && shape673.yySk.offOnLeave === "afterEnter"
-      && shape673.mods.length === 1 && same(shape673.mods[0].when, { skills: ["a11", "a41"], mode: "声骸" })
+      && shape673.mods.length === 1 && same(shape673.mods[0].when, { skills: ["a11", "a21", "a41"], mode: "声骸" })
       && same(shape673.mods[0].set, { types: ["声骸"] })
       && srcOk673;
     //  ② 追忆状态机
@@ -43548,6 +43548,105 @@ let c548 = false, n548 = "";
       + "、还原=" + b673.back.restored + "（切回 " + JSON.stringify(b673.back.ids) + "、类型 " + JSON.stringify(b673.back.t41) + "、授权者先手 " + JSON.stringify(b673.back.preIds) + "）";
   } catch (e) { n673 = "ERR " + e.message; }
   add("C673", "洛瑟菈追忆状态机/蒙太奇声骸半边/a11-a41动态伤害类型(parallel-ls2)", c673, n673);
+
+  //  C676 · parallel/a21：洛瑟菈【历历在目】本体 a21 的动态伤害类型
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1109.json` skill[3]）：
+  //    「造成冷凝伤害并进入【追忆状态】：
+  //       ·处于共鸣模态·霜渐时，此次伤害为**普攻伤害**。
+  //       ·处于共鸣模态·声骸时，此次伤害为**声骸技能伤害**。」
+  //  落地 = 只把 `a21` 加进 C673 现有 `DATA_MODS.when.skills`；`castTypes` 不动（a21 仍是 [共鸣解放]）。
+  //  四组：① 形状/源码事实｜② 声骸 ↔ 霜渐两模态｜③ 与旧规则对拍，只有 a21 变｜④ 摘 a21 反向 + 逐位还原。
+  let c676 = false, n676 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng676 = await openEngine();
+    const probe676 = (body) => { eng676.restore(); return JSON.parse(eng676.run(`(function(){ ${body} })()`)); };
+    const shape676 = probe676(`
+      ensureChar('洛瑟菈');
+      var mods = (window.DATA_MODS || []).filter(function(m){ return m.chr === '洛瑟菈'; });
+      function sd(id){ return skillDef('洛瑟菈', id) || {}; }
+      return JSON.stringify({
+        mods: mods.map(function(m){ return {when:m.when, set:m.set}; }),
+        casts: ['a11','a21','a41'].map(function(id){ var s=sd(id); return {id:id, castTypes:s.castTypes || null, baseType:s.type || null}; })
+      });`);
+    const b676 = probe676(`
+      ensureChar('洛瑟菈');
+      var mod = (window.DATA_MODS || []).filter(function(m){ return m.chr === '洛瑟菈'; })[0];
+      if (!mod) throw new Error('missing 洛瑟菈 DATA_MODS');
+      var saved = JSON.parse(JSON.stringify(mod.when));
+      function cfg(mode){
+        ECHO_CONFIG['洛瑟菈'] = Object.assign({}, ECHO_CONFIG['洛瑟菈'] || {}, {
+          chain:3, set:'none', slots:[], weapon:1, weaponName:'', mode:mode
+        });
+      }
+      function mk(t, sid){ return {t:t, chr:'洛瑟菈', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function sim(rows){
+        window.__EV_LOG = [];
+        var r = runSimulation(rows, null);
+        return {cum:r.cum, hits:(r.hits || []).map(function(h){
+          return {t:h.t, sid:h.sid, dmg:h.dmg, types:(h.detail || {}).types || [], buffIds:h.buffIds || []};
+        })};
+      }
+      var rows = [mk(0.6,'e21'), mk(1,'a21'), mk(2,'a11'), mk(3,'a21'), mk(4,'a41')];
+      function pair(mode){
+        cfg(mode);
+        var now = sim(rows);
+        mod.when = {skills:['a11','a41'], mode:'声骸'};
+        var old = sim(rows);
+        mod.when = saved;
+        var back = sim(rows);
+        return {now:now, old:old, back:back};
+      }
+      var o = {sh:pair('声骸'), sj:pair('霜渐')};
+      cfg('声骸'); o.firstSh = sim([mk(0.5,'a21')]);
+      cfg('霜渐'); o.firstSj = sim([mk(0.5,'a21')]);
+      o.restored = JSON.stringify(mod.when) === JSON.stringify(saved);
+      return JSON.stringify(o);
+    `);
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const hit = (arm, sid, t) => (arm.hits || []).find((h) => h.sid === sid && Math.abs(h.t - t) < 1e-9) || null;
+    const shapeOk676 = shape676.mods.length === 1
+      && same(shape676.mods[0].when, { skills: ["a11", "a21", "a41"], mode: "声骸" })
+      && same(shape676.mods[0].set, { types: ["声骸"] })
+      && same(shape676.casts, [
+        { id: "a11", castTypes: ["普攻", "声骸"], baseType: "普攻" },
+        { id: "a21", castTypes: ["共鸣解放"], baseType: "普攻" },
+        { id: "a41", castTypes: ["共鸣解放"], baseType: "普攻" }
+      ]);
+    const sh1 = hit(b676.sh.now, "a21", 1), sh3 = hit(b676.sh.now, "a21", 3);
+    const sj1 = hit(b676.sj.now, "a21", 1), sj3 = hit(b676.sj.now, "a21", 3);
+    const firstSh = hit(b676.firstSh, "a21", 0.5), firstSj = hit(b676.firstSj, "a21", 0.5);
+    const typesOk676 = !!sh1 && !!sh3 && !!sj1 && !!sj3 && !!firstSh && !!firstSj
+      && same(sh1.types, ["声骸"]) && same(sh3.types, ["声骸"])
+      && same(sj1.types, ["普攻"]) && same(sj3.types, ["普攻"])
+      && same(firstSh.types, ["声骸"]) && same(firstSj.types, ["普攻"]);
+    const nonA21 = ["e21", "a11", "a41"];
+    const onlyA21Ok676 = nonA21.every((sid) => {
+      const t = sid === "e21" ? 0.6 : sid === "a11" ? 2 : 4;
+      return same(hit(b676.sh.now, sid, t), hit(b676.sh.old, sid, t))
+        && same(hit(b676.sj.now, sid, t), hit(b676.sj.old, sid, t));
+    }) && same(hit(b676.sj.now, "a21", 1), hit(b676.sj.old, "a21", 1))
+      && same(hit(b676.sj.now, "a21", 3), hit(b676.sj.old, "a21", 3))
+      && !same(hit(b676.sh.now, "a21", 1), hit(b676.sh.old, "a21", 1))
+      && !same(hit(b676.sh.now, "a21", 3), hit(b676.sh.old, "a21", 3))
+      && hit(b676.sh.now, "a21", 1).dmg > hit(b676.sh.old, "a21", 1).dmg
+      && hit(b676.sh.now, "a21", 3).dmg > hit(b676.sh.old, "a21", 3).dmg;
+    const reverseOk676 = b676.restored === true
+      && same(b676.sh.back, b676.sh.now) && same(b676.sj.back, b676.sj.now);
+    c676 = shapeOk676 && typesOk676 && onlyA21Ok676 && reverseOk676;
+    n676 = "分组[形状/两模态/只影响a21/反向]=" + JSON.stringify([shapeOk676, typesOk676, onlyA21Ok676, reverseOk676])
+      + "｜①MODS=" + JSON.stringify(shape676.mods) + "、castTypes=" + JSON.stringify(shape676.casts)
+      + "｜②声骸 a21@1/@3 types=" + JSON.stringify([sh1 && sh1.types, sh3 && sh3.types])
+      + " 霜渐=" + JSON.stringify([sj1 && sj1.types, sj3 && sj3.types])
+      + "、首行 a21 声骸/霜渐=" + JSON.stringify([firstSh && firstSh.types, firstSj && firstSj.types])
+      + "｜③声骸 a21 伤害 新/旧=" + JSON.stringify([
+        [sh1 && sh1.dmg, hit(b676.sh.old, "a21", 1).dmg],
+        [sh3 && sh3.dmg, hit(b676.sh.old, "a21", 3).dmg]
+      ]) + "；e21/a11/a41 与霜渐 a21 逐位相同=" + onlyA21Ok676
+      + "｜④摘 a21 后还原=" + b676.restored + "、两模态逐位复绿=" + reverseOk676;
+  } catch (e) { n676 = "ERR " + e.stack; }
+  add("C676", "洛瑟菈a21动态伤害类型(声骸/霜渐/只影响a21/反向 · parallel-a21)", c676, n676);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

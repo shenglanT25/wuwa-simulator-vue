@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-05T13:53:48.458Z ｜ 引擎 63c4b77
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-05T14:40:34.468Z ｜ 引擎 2dfd1e3
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
 > `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
@@ -1306,8 +1306,8 @@
 - `rotation/洛瑟菈@c3.lsTypeSj`（输出轴 5 步 / 链 3）：整轴 174489，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c3.msKeep`（输出轴 5 步 / 链 3）：整轴 262929，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c3.msSame`（输出轴 6 步 / 链 3）：整轴 262929，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/洛瑟菈@c3.msSklCut`（输出轴 7 步 / 链 3）：整轴 75367，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/洛瑟菈@c3.msSklKeep`（输出轴 5 步 / 链 3）：整轴 119506，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/洛瑟菈@c3.msSklCut`（输出轴 7 步 / 链 3）：整轴 76336，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/洛瑟菈@c3.msSklKeep`（输出轴 5 步 / 链 3）：整轴 120475，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c3.msSwitch`（输出轴 7 步 / 链 3）：整轴 253838，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlExtChain`（输出轴 6 步 / 链 0）：整轴 34770，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/洛瑟菈@c0.xlExtChainOff`（输出轴 6 步 / 链 0）：整轴 205486，pending —— 核「这条轴是不是这个角色的正常打法」
