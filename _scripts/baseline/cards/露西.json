@@ -5,11 +5,11 @@
  "canonKey": "露西",
  "elem": "衍射",
  "role": "主C/副C（",
- "generatedAt": "2026-12-05T11:46:05.915Z",
+ "generatedAt": "2026-12-05T12:40:41.367Z",
  "engine": {
-  "git": "85c10cb",
+  "git": "10e9fea",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "c5d65659586ac161cbafcaaec941ee70db62a7950839668f4b136bab50af864f",
+  "htmlSha": "d79bb47aa888fea92513efdff8b6edf8a484804791f40cc56391d0909d664692",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469

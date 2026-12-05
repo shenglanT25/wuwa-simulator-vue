@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-05T12:21:33.146Z ｜ 引擎 4dbaa7e
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-05T12:40:43.938Z ｜ 引擎 10e9fea
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
 > `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
@@ -1141,6 +1141,7 @@
 - `rotation/丹瑾@c0.djGzOn`（输出轴 3 步 / 链 0）：整轴 34684，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c0.djHvIn`（输出轴 3 步 / 链 0）：整轴 44731，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c0.djHvOut`（输出轴 3 步 / 链 0）：整轴 40872，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/丹瑾@c1.evcovLong`（输出轴 104 步 / 链 1）：整轴 1041303，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c0`（输出轴 8 步 / 链 0）：整轴 74974，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c1`（输出轴 8 步 / 链 1）：整轴 80872，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c3`（输出轴 8 步 / 链 3）：整轴 83665，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1517,4 +1518,4 @@
 - `rotation/plan_zanfei`（预设方案镜像 2319469）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_zanfei_50s_ref`（参考轴 5495161）：**本卡实测即权威**（不是 C5 双基线）—— 核「这条长轴是不是 Wu 校准的那一版」
 
-**合计待人工核 1207 条**
+**合计待人工核 1208 条**
