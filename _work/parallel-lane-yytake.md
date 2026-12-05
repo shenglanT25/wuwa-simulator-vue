@@ -58,6 +58,8 @@ if (spec.take != null) {
 3. **超量安全**：`N > 现有层数` ⇒ 只取到 0（`taken` 取小保证），永不出现负数、不跨效应串台；
 4. **不是附加**：不 push `_evAttach`（`when.effAny` 不该被它点亮）、不写 `env.cleared`（那是「清空全部」的语义）、不刷 `until`（消耗不延长持续时间）。
 
+> **③「不得把到期清零 / 满层自动清零 / 移除当消耗」怎么保证的**：本批**没有动**这三条路径 —— 引擎 diff 只有 `_applyTargetStep` 的 take 分支（+43 行，`stateTick` / `stackAdd` 的 `clearsOnMax` / `_doBurst.remove` / `burstPass.clear` / `convertEffectNow` **一字未改**），`noteEffConsume` 的调用点仍是 C690 的原六处 + 本批这一处。判据由 **C691 ③(a)(b)** 继续守着（到期清零 / 满层不清 ⇒ 一条 `ss_shanhe_voidpen_*` 都不出现，本轮复跑仍绿），C693 ③ 再从「0 层」这一侧补一刀。
+
 ### 2.1 档位契约（为什么必须写在 `afterEffects` 而不是 `beforeHit`/`after`）
 
 `effectConsume` 的唯一派发点在 `Mech.afterEffects` **之后**、主伤害之前（C690 定的）。写在 `beforeHit` / `after` 里**层数照样会减**，但那笔账落在派发点之后 ⇒ 被下一事件的 `effEventClear` 清掉 ⇒ **消费者静默收不到**。这是「写了没人读」的那一族，所以进了契约层（`schema-check.mjs` **1865–1906**，四条硬错误）：
