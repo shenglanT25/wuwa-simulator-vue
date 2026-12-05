@@ -38,9 +38,13 @@ export function observeBlaze({ replace, before, after }) {
     }`)
   before('const _ap = ev.skipEffects ? { dmg: 0, details: [] }', `
     if (_blaze) _blaze.beforeEffects = _blazeState.res.yan;`)
-  replace('nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet });',
-    'nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet, blaze: _blaze });')
+  replace('nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet, onfieldChr: _hitOpts.onfieldChr });',
+    'nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet, onfieldChr: _hitOpts.onfieldChr, blaze: _blaze });')
   const convert = 'Mech.effectAdd(mechMap, ev.t || 0, eff, st, targetState, null);'
+  replace('TL.convertEffectNow = function (eff, ev, targetState, nowActive, mechMap) {',
+    'TL.convertEffectNow = function (eff, ev, targetState, nowActive, mechMap, hooksExt) {')
+  replace('TL.convertEffectNow(eff, ev, targetState, nowActive, mechMap)',
+    'TL.convertEffectNow(eff, ev, targetState, nowActive, mechMap, hooksExt)')
   before(convert, `
     const _blaze = hooksExt?.blaze;
     const _blazePool = _blaze ? mechMap.get('赞妮').res : null;
