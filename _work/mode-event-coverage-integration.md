@@ -129,6 +129,8 @@ b0b4da5  fix(mode-evcov): C672 旧轴子判据按 C454 口径处理受限档 spa
 
 明细：`_work\verify\evcov-final\*.log` + `summary.json`；终端日志 `.jxai\tmp\mei\verify-all-evcov-final.txt`。
 
+**交付 HEAD 复跑**：docs 提交后 HEAD `180a898`，`verify-all --tag evcov-final-head --vs-archive <新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 71.9s**，逐项读数与上表**逐字相同**（指纹 4156/差 0｜vs-archive 差 0｜baseline 1208/1208·闸0 ✓·闸2 19/19｜test-engine 668｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9）；明细 `_work\verify\evcov-final-head\*.log`。
+
 ---
 
 ## 6. 受限令牌档（串行四闸 + 受测件哈希）
