@@ -192,6 +192,8 @@ node _scripts\verify-all.mjs --tag wave4-final --vs-archive _backup\wave4\post\f
 - **11 件受测文件 sha256 跑前 = 跑后（0 项不一致）**：`鸣潮伤害模拟器.html` `F41D093C…`（1,207,270 B）｜`data\机制-状态.js` `C5C98C48…`（753,674）｜`data\增益-BUFFS.js` `4A608433…`（306,689）｜`data\枚举-效应.js` `27175414…`（7,469）｜`data\角色-技能.js` `BAEC294E…`（1,004,560）｜`_scripts\test-engine.mjs` `6DFA24BE…`（3,194,170）｜`_scripts\schema-check.mjs` `F63E2642…`（168,901）｜`_scripts\baseline-gen.mjs` `29E7FB59…`（511,557）｜`_scripts\baseline-run.mjs` `F2E376E2…`（30,433）｜`_scripts\baseline\manifest.json` `D59B497A…`（417,108）｜`_scripts\baseline\cards\漂泊者-导电.json` `E5BD6F93…`（54,837）。
 - **`git status` 跑前/跑后**：都只有 `?? _export/`、`?? ui-v2.zip`；`baseline-run` 重写的 `_scripts\baseline\report\manual-checklist.md` 与提交版**逐字节相同**（`git diff --numstat` 为空）⇒ 无生成物脏写、无 EPERM。
 - **两档项数一致**：完全访问档 **656 / 1199 / H=0 W73 / 4025·差0** ↔ 受限档 **656 / 1199 / H=0 W73 / 4025·差0·硬失败0**。
+- **两处口径备注（照子会话原文，避免对不上）**：① `baseline-run` 头行写 `注入 289 ｜ 输出轴 369` 与闸0 的 `注入 288 / exempt 1 ｜ 轴卡 373` **不冲突**——源码 L239 把 exempt 卡也 `record("unit", …)`（288 + 1 = 289），`369 + 预设 4 = 373`；② 四条日志由 PowerShell `>` 重定向写出，落盘为 **UTF-16LE**（读取时已解码）。
+- **回执时点回核**：子会话在 HEAD 移到 `d4c0e01` 之后又复算一次 11 件哈希（**仍全部等于 PRE**），并核 `git diff --name-only a5a78d9..HEAD` 与这 11 件**无交集**；16:28:50 那次 `git status` 看到的 `M _work/…md`、`M 机制交流/112-….md` 是本会话并行写稿，随后 16:29:34 已由本会话提交为 `d4c0e01`，与回归无关。
 
 ---
 
