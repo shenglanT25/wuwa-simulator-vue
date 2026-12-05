@@ -38449,7 +38449,11 @@ let c548 = false, n548 = "";
   //    ② 门开：锁暝 r01 → 延1 → 心 连续造成伤害 ⇒ **雷痕 6 道**（= auto.times 上限）、全部 `auto`/sid r02、
   //       全部落在延1 之后 8 秒窗内；而**锁暝自己**那一发 r01 不带（雷痕只由「队伍中在场角色造成伤害」触发）
   //    ③ 门关：同轴删掉 r01（没有同奏）⇒ 0 道
-  //    ④ 切人消耗：r01 与延1 之间插一行**别的角色** ⇒ 0 道（`gate.noSwitch`；同奏切人即被消耗，`DATA_DUET`）
+  //    ④ 切人消耗：r01 与延1 之间插一行**别的角色** ⇒ 手写延1 不派发（`gate.noSwitch`；
+  //       同奏切人即被消耗，`DATA_DUET`）。★ v597（J-115b）改口：那一拍「切人」本身会让引擎**代施**
+  //       锁暝延1（切换前确实持有同奏）⇒ 雷痕由**代施实例**派发 6 道；判据落在「手写实例没派发」上：
+  //       把那一行换成**同刻占位行**（`锁暝 a01`）后 r02 集合必须逐位相同（占位行与延1 同为 t=3 的
+  //       非 auto 轴行 ⇒ 代施实例的触发源不变，唯一差异就是「延1 该不该派发」）。
   //    ⑤ 协同维度：雷痕穿 `gtgzzq` 时逐道 `dmgMult` 差 == **+0.80**（p5a = 协同攻击伤害+80%，加算）且带 `gtgzzq_p5a`；
   //       不穿时一条都没有 —— 判据是 `sd.coop`（v582/v589 口径，不拿 auto 泛化）
   //    ⑥ 反向：现场摘掉 `r02.coop` ⇒ 雷痕照派发（派生与标注是两件事）但 `gtgzzq_p5a` 不再出现、dm 回到不穿的值；
@@ -38475,7 +38479,9 @@ let c548 = false, n548 = "";
       var AX_ON = [[1,'锁暝','r01'],[2,'锁暝','延1'],[3,'心','r01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']];
       var AX_OFF = [[2,'锁暝','延1'],[3,'心','r01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']];
       var AX_SW  = [[1,'锁暝','r01'],[2,'心','r01'],[3,'锁暝','延1'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']];
-      out.on = arm(AX_ON); out.off = arm(AX_OFF); out.sw = arm(AX_SW);
+      // ★ v597（J-115b）：④ 的对照臂 —— 同刻占位行（把「延1」换成同样在 t=3 的「a01」）
+      var AX_SW_CTL = [[1,'锁暝','r01'],[2,'心','r01'],[3,'锁暝','a01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']];
+      out.on = arm(AX_ON); out.off = arm(AX_OFF); out.sw = arm(AX_SW); out.swCtl = arm(AX_SW_CTL);
       setc('锁暝', { set:'gtgzzq' });
       out.gtg = arm(AX_ON);
       ECHO_CONFIG['锁暝'] = bkS?JSON.parse(bkS):{};
@@ -38518,8 +38524,10 @@ let c548 = false, n548 = "";
     const onOk = on.length === 6 && on.every((h) => h.auto === true && h.t > 2 && h.t <= 10);
     // ③ 门关：0 道
     const offOk = off.length === 0;
-    // ④ 切人：0 道
-    const swOk = sw.length === 0;
+    // ④ 切人消耗（v597 改口）：手写延1 不派发 —— 与「同刻占位行」逐位相同；代施实例按真实同奏派发
+    const swCtl = r02rows(o633.swCtl);
+    const swOk = sw.length === 6 && sw.length === swCtl.length
+      && JSON.stringify(sw.map((h) => [h.t, h.dmg])) === JSON.stringify(swCtl.map((h) => [h.t, h.dmg]));
     // ⑤ 协同维度：逐道 dm 差 +0.80、带 p5a
     const gtgOk = gtg.length === 6 && on.length === 6
       && gtg.every((h, i) => Math.abs((h.dm - on[i].dm) - 0.80) < 1e-9 && h.p5a === true && on[i].p5a === false);
@@ -38533,7 +38541,8 @@ let c548 = false, n548 = "";
     n639 = "①形状 coop " + sh.dbCoop + "/" + sh.skCoop + "、mult " + sh.dbMult
       + "、auto " + JSON.stringify(sh.auto)
       + "｜②门开 " + on.length + " 道 t " + on.map((h) => h.t).join(",") + "（全 auto " + on.every((h) => h.auto) + "）"
-      + "｜③无同奏 " + off.length + " 道｜④切人后 " + sw.length + " 道"
+      + "｜③无同奏 " + off.length + " 道｜④切人后 手写延1 与同刻占位行逐位相同 "
+      + (JSON.stringify(sw.map((h) => [h.t, h.dmg])) === JSON.stringify(swCtl.map((h) => [h.t, h.dmg]))) + "（代施实例 " + sw.length + " 道）"
       + "｜⑤穿gtgzzq 逐道 Δdm " + JSON.stringify(gtg.map((h, i) => +(h.dm - on[i].dm).toFixed(9))) + "（须全 0.8）、p5a " + gtg.every((h) => h.p5a)
       + "｜⑥反向 摘 coop → " + revCoop.length + " 道、p5a " + revCoop.every((h) => !h.p5a) + "、dm 回本底 " + revCoop.every((h, i) => Math.abs(h.dm - on[i].dm) < 1e-9)
       + "；摘 auto → " + revAuto.length + " 道；还原 " + back.length + " 道逐位相同 " + (JSON.stringify(back.map((h) => h.dmg)) === JSON.stringify(on.map((h) => h.dmg)));
@@ -41505,7 +41514,137 @@ let c548 = false, n548 = "";
   } catch (e) { n661 = "ERR " + e.message; }
   add("C661", "方案切换声骸隔离/旧档兼容(lane-z)", c661, n661);
 
-  const failed = checks.filter(c => !c.pass);
+  //  C662 · v597（112 号 J-115b）：**引擎代施的延1** 也要走 auto 排程（锁暝【凄雨瘴雷】→ 雷痕 r02）
+  // --------------------------------------------------------------------------
+  //  病灶（v596 及以前）：`expandAuto` 跑在模拟之前、只看得见手写轴行；而「拥有同奏时切人，持有者施放
+  //    自身延奏」是 `duetOnSwitch()` 在模拟**运行中**才生成的（`sw.extra`）—— 它从来没进过 `expandAuto`
+  //     ⇒ 锁暝「有同奏 → 切人代施延1 → 雷痕最多 6 道」这条路上结构性 **0 道**。
+  //  修法（v597）：抽 `planAutoSummons` 当**唯一**排程；`sw.extra` 分支用**真实** `sw.hadDuet`
+  //     （= `duetHolder` 在切换前的值）当门槛，按 t 把派生事件插回同一遍遍历的队列
+  //     （`spliceRuntimeEvents`）。手动延1 仍走静态 `expandAuto` + `sd.auto.gate`，两臂共用同一张时刻表。
+  //  判据九组（全部相对量，不写死绝对伤害）：
+  //    ① 代施正臂：锁暝 r01@1 → 心 变1@2（切人，同奏被消耗 ⇒ 代施延1@2）→ 心 连续 4 击
+  //       ⇒ **6 道** r02（= `auto.times` 上限），全 `auto`、时刻恰为 4..9（逐秒 1 道、全在延1 后 8 秒窗内）
+  //    ② 手动正臂：同形状轴 + 手写 `锁暝 延1@2`（**与切人同一拍**，`duetOnSwitch` 的 0.3 秒去重生效）
+  //       ⇒ 仍是 **6 道**（不是 12），且**时刻与每道伤害与 ① 逐位相同** —— 两条路共用同一份排程的直接证据
+  //    ③ 无同奏：删 r01（手写延1 仍在）⇒ **0 道**（静态 gate；没有同奏也就没有代施）
+  //    ④ 同奏被第三人消耗：r01@1 → 心 变1@2（同奏在这一拍被消耗；代施实例按**真实**同奏正常派发）
+  //       → 手写 `锁暝 延1@3`（落在代施窗内）：把这一行换成**同刻占位行**（`锁暝 a01@3`）后 r02 集合
+  //       逐位相同 ⇒ 手写实例**没有再派发一遍**（占位行与延1 同为 t=3 的非 auto 轴行 ⇒ 代施实例的
+  //       触发源时刻不变，唯一差异就是「延1 该不该派发」，所以这条判据只归因到那一格）
+  //    ⑤ 窗口/同奏双失效：r01@1 → 心 变1@2 → 手写 `锁暝 延1@11`（> 代施窗 8 秒、也 > 同奏 5 秒门）
+  //       ⇒ **0 道**；「代施之后没有任何后续伤害」（轴在切人处结束）与「后续伤害落在窗外」（t=20）也各 0 道
+  //    ⑥ 上限 vs 触发源：8 个连续触发源 ⇒ 仍 **6 道**、时刻仍 4..9（`auto.times` 截断，不是按触发源数派发）
+  //    ⑦ 反向自证三发（全部逐位还原）：
+  //       A 摘 `SKILLS.锁暝.延1.auto` ⇒ 0 道（代施臂真的靠数据声明的 auto 派发）
+  //       B `DUET.holdDur = 0`（同奏获得即过期）⇒ 0 道（门槛读的是**真实同奏状态**，不是轴面 r01）
+  //       C `延1.auto.times = 3` ⇒ **3 道**（上限来自数据；也排除「按触发源个数派发」的假绿）
+  //       还原后与 ① 逐位相同；再验一次「改坏→还原→再跑」的收尾臂（`afterRestore`）
+  //    ⑧ 协同维度沿用 C639 的判据（不重复守名单）：代施臂穿 `gtgzzq` 时，逐道 `dmgMult` 差恒 **+0.80**
+  //       且带 `gtgzzq_p5a`、不穿时一条都没有 —— 证明代施出来的雷痕也走同一个 `sd.coop` 消费点
+  //    ⑨ 形状：数据两路（`DATA_SKILLS_DB` 的 `延1.auto` 仍在：gate/summon/times 三项）
+  // ==========================================================================
+  let c662 = false, n662 = "";
+  try {
+    const o662 = JSON.parse(run(`(function(){
+      Mon.setMode(0); Mon.resetRun();
+      function setc(c, o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      function mk(rs){ return rs.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }); }
+      function arm(rs){
+        Mon.resetRun();
+        var r = runSimulation(mk(rs));
+        return (r.hits||[]).map(function(h){ var d=h.detail||{}; return { t:h.t, sid:h.sid, chr:chrCN(h.chr), auto:!!h.auto,
+          dmg:+h.dmg.toFixed(9), dm:+(d.dmgMult||0).toFixed(9), mult:+(h.mult||0).toFixed(6),
+          p5a:(h.buffIds||[]).indexOf('gtgzzq_p5a')>=0 }; });
+      }
+      ['锁暝','心','散华'].forEach(ensureChar);
+      var BK = { '锁暝': JSON.stringify(ECHO_CONFIG['锁暝']||null), '心': JSON.stringify(ECHO_CONFIG['心']||null), '散华': JSON.stringify(ECHO_CONFIG['散华']||null) };
+      setc('锁暝',{set:'none',chain:0}); setc('心',{set:'none',chain:0}); setc('散华',{set:'none',chain:0});
+      var ARM = JSON.stringify({S:ECHO_CONFIG['锁暝'],X:ECHO_CONFIG['心'],H:ECHO_CONFIG['散华']});
+      var o = {};
+      var A = [[1,'锁暝','r01'],[2,'心','变1'],[3,'心','a01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']];
+      o.engine = arm(A);
+      o.engine8 = arm([[1,'锁暝','r01'],[2,'心','变1'],[3,'心','a01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01'],[7,'心','a01'],[8,'心','a01'],[9,'心','a01'],[10,'心','a01']]);
+      o.noAfter = arm([[1,'锁暝','r01'],[2,'心','变1']]);
+      o.late = arm([[1,'锁暝','r01'],[2,'心','变1'],[20,'心','a01']]);
+      o.manual = arm([[1,'锁暝','r01'],[2,'锁暝','延1'],[2,'心','变1'],[3,'心','a01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']]);
+      o.noduets = arm([[2,'锁暝','延1'],[3,'心','a01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']]);
+      o.third = arm([[1,'锁暝','r01'],[2,'心','变1'],[3,'锁暝','延1'],[4,'心','a01']]);
+      o.thirdCtl = arm([[1,'锁暝','r01'],[2,'心','变1'],[3,'锁暝','a01'],[4,'心','a01']]);
+      o.outWin = arm([[1,'锁暝','r01'],[2,'心','变1'],[11,'锁暝','延1'],[12,'心','a01']]);
+      // 反向 A：摘 SKILLS 层的 延1.auto
+      var y1 = (SKILLS['锁暝']||[]).filter(function(x){return x.id==='延1';})[0];
+      var bakAuto = y1 && y1.auto; if (y1) delete y1.auto;
+      o.revAuto = arm(A);
+      if (y1 && bakAuto !== undefined) y1.auto = bakAuto;
+      // 反向 B：同奏获得即过期（holdDur=0）⇒ 切换前已不持有 ⇒ 门槛失败
+      var bakDur = DUET.holdDur; DUET.holdDur = 0;
+      o.revDur = arm(A);
+      DUET.holdDur = bakDur;
+      // 反向 C：上限改成 3
+      var bakTimes = y1.auto.times; y1.auto.times = 3;
+      o.revTimes = arm(A);
+      y1.auto.times = bakTimes;
+      o.back = arm(A);
+      // 协同维度（代施臂穿 gtgzzq）
+      setc('锁暝',{set:'gtgzzq'});
+      o.gtg = arm(A);
+      var ARMC = JSON.parse(ARM);
+      ECHO_CONFIG['锁暝'] = ARMC.S; ECHO_CONFIG['心'] = ARMC.X; ECHO_CONFIG['散华'] = ARMC.H;
+      o.afterRestore = arm(A);
+      // 形状：数据两路
+      var dbYan = null; (window.DATA_SKILLS_DB['锁暝']||[]).forEach(function(s){ if(s.code==='延1') dbYan = s; });
+      var skYan = (SKILLS['锁暝']||[]).filter(function(x){ return x.id==='延1'; })[0] || {};
+      o.shape = { dbGate: !!(dbYan && dbYan.auto && dbYan.auto.gate), dbSummon: (dbYan && dbYan.auto) ? dbYan.auto.summon : null,
+                  dbTimes: (dbYan && dbYan.auto) ? dbYan.auto.times : null, skAuto: !!skYan.auto };
+      for (var kk in BK) { if (BK[kk]) ECHO_CONFIG[kk] = JSON.parse(BK[kk]); }
+      return JSON.stringify(o);
+    })()`));
+    const R02x = (arr) => arr.filter((h) => h.sid === 'r02');
+    const eng = R02x(o662.engine), man = R02x(o662.manual), e8 = R02x(o662.engine8);
+    const third = R02x(o662.third), thirdC = R02x(o662.thirdCtl);
+    const J662 = (a) => JSON.stringify(a);
+    // ① 代施正臂
+    const engOk662 = eng.length === 6 && J662(eng.map((h) => h.t)) === J662([4, 5, 6, 7, 8, 9])
+      && eng.every((h) => h.auto === true && h.chr === '锁暝' && Math.abs(h.mult - 59.65) < 1e-9 && h.t > 2 && h.t <= 10);
+    // ② 手动正臂：道数 6 + 时刻/伤害与代施逐位相同（同拍去重 ⇒ 不双派）
+    const manOk662 = man.length === 6 && J662(man.map((h) => [h.t, h.dmg])) === J662(eng.map((h) => [h.t, h.dmg]));
+    // ③ 无同奏 + ⑤ 窗口/无后续伤害
+    const negOk662 = R02x(o662.noduets).length === 0 && R02x(o662.noAfter).length === 0
+      && R02x(o662.late).length === 0 && R02x(o662.outWin).length === 0;
+    // ④ 同奏被第三人消耗：手写延1 与同刻占位行的 r02 集合逐位相同（且代施实例确实派发了）
+    const thirdOk662 = third.length > 0 && third.length <= 6
+      && J662(third.map((h) => [h.t, h.dmg])) === J662(thirdC.map((h) => [h.t, h.dmg]));
+    // ⑥ 上限：8 触发源仍 6 道、时刻仍 4..9
+    const capOk662 = e8.length === 6 && J662(e8.map((h) => h.t)) === J662([4, 5, 6, 7, 8, 9]);
+    // ⑦ 反向三发 + 还原
+    const rvT = R02x(o662.revTimes);
+    const revOk662 = R02x(o662.revAuto).length === 0 && R02x(o662.revDur).length === 0
+      && rvT.length === 3 && J662(rvT.map((h) => h.t)) === J662([4, 5, 6])
+      && J662(R02x(o662.back).map((h) => [h.t, h.dmg])) === J662(eng.map((h) => [h.t, h.dmg]))
+      && J662(R02x(o662.afterRestore).map((h) => [h.t, h.dmg])) === J662(eng.map((h) => [h.t, h.dmg]));
+    // ⑧ 协同维度（代施臂）
+    const gtg = R02x(o662.gtg);
+    const coopOk662 = gtg.length === 6
+      && gtg.every((h, i) => Math.abs((h.dm - eng[i].dm) - 0.80) < 1e-9 && h.p5a === true && eng[i].p5a === false);
+    // ⑨ 形状
+    const sh662 = o662.shape || {};
+    const shapeOk662 = sh662.dbGate === true && sh662.dbSummon === 'r02' && sh662.dbTimes === 6 && sh662.skAuto === true;
+    c662 = engOk662 && manOk662 && negOk662 && thirdOk662 && capOk662 && revOk662 && coopOk662 && shapeOk662;
+    n662 = "①代施 " + eng.length + " 道 t " + J662(eng.map((h) => h.t)) + "（全 auto " + eng.every((h) => h.auto) + "）"
+      + "｜②手动 " + man.length + " 道 时刻/伤害与代施逐位相同 " + (J662(man.map((h) => [h.t, h.dmg])) === J662(eng.map((h) => [h.t, h.dmg])))
+      + "｜③无同奏 " + R02x(o662.noduets).length + " 道"
+      + "｜④第三人消耗 手写延1 与同刻占位行逐位相同 " + (J662(third.map((h) => [h.t, h.dmg])) === J662(thirdC.map((h) => [h.t, h.dmg]))) + "（代施实例 " + third.length + " 道）"
+      + "｜⑤无后续伤害 " + R02x(o662.noAfter).length + " / 窗外 t=20 " + R02x(o662.late).length + " / 延1@11 " + R02x(o662.outWin).length
+      + "｜⑥8 触发源仍 " + e8.length + " 道 t " + J662(e8.map((h) => h.t))
+      + "｜⑦反向 摘auto " + R02x(o662.revAuto).length + " / holdDur=0 " + R02x(o662.revDur).length + " / times=3 → " + rvT.length + " 道 t " + J662(rvT.map((h) => h.t))
+      + "；还原逐位 " + (J662(R02x(o662.back).map((h) => [h.t, h.dmg])) === J662(eng.map((h) => [h.t, h.dmg])))
+      + "、再跑一次仍逐位 " + (J662(R02x(o662.afterRestore).map((h) => [h.t, h.dmg])) === J662(eng.map((h) => [h.t, h.dmg])))
+      + "｜⑧穿gtgzzq 逐道 Δdm " + J662(gtg.map((h, i) => +(h.dm - eng[i].dm).toFixed(9))) + "、p5a " + gtg.every((h) => h.p5a)
+      + "｜⑨形状 gate " + sh662.dbGate + " / summon " + sh662.dbSummon + " / times " + sh662.dbTimes + " / SKILLS 一致 " + sh662.skAuto;
+  } catch (e) { n662 = "ERR " + e.message; }
+  add("C662", "锁暝代施延1雷痕(J-115b:真同奏门+共用排程)", c662, n662);
+const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
 

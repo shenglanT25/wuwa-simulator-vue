@@ -8283,6 +8283,125 @@
     //   · 释放该技能后开启窗口 win 秒（默认 30）
     //   · 窗口内每有一次【有效伤害】触发，此后 burst 秒内每秒最多召唤 1 只
     //   · 总数上限 times；协同自身伤害不触发（避免无限连锁）
+    // ── auto 召唤排程的唯一实现（★ v597 · 112 号 J-115b）─────────────────────────────────
+    // 为什么抽出来：`auto` 派生的召唤（墨鹤 / 水母 / 雷痕）原来只写在 `expandAuto` 里 ——
+    //   它跑在模拟之前、只看得见**手写轴行**。而「切人代施的延奏」是 `duetOnSwitch` 在模拟**运行中**
+    //   才生成的（`sw.extra`），那条路从来没进过 `expandAuto` ⇒ 锁暝代施延1 的雷痕结构性 0 道。
+    //   两处必须给出**同一张时刻表**，所以排程只留这一份；调用者只负责「门槛」：
+    //     · `expandAuto`（手动延1）—— 轴级等价判据 `sd.auto.gate`（r01 后 5 秒内、期间没切人）；
+    //     · `runSimulation` 的 `sw.extra`（代施延1）—— **真实** `sw.hadDuet`（切换前是否持有同奏）。
+    //   门槛不再往静态轴里补猜（「同奏被队友响应」那条路静态看不见，见 `_work\parallel-lane-d.md`）。
+    // 输入：
+    //   chr / skillId —— 召唤源（谁施放、哪条技能；`skillId` 原样进 `srcSkill`，与手写轴行同形）
+    //   t0            —— 窗口起点（= 召唤源被施放/代施的时刻）
+    //   triggerTs     —— 候选触发时刻（**别的伤害事件**；本函数自己按 `t0 < t <= t0+win` 截窗，
+    //                    调用者不必预筛；`auto` 派生不能当触发源 —— 原文「雷痕造成的伤害不会触发该效果」）
+    // 输出：[{t, chr, skill, auto:true, srcSkill, note}]，按 t 升序；同刻时基础召唤先于 `auto.extra`。
+    // 数值口径与原 `expandAuto` 内联**逐位相同**（每分钟间隔 iv、触发后 burst 秒内按 iv 步进、
+    //   全局最小间隔 iv、总数上限 times + timesAdd 链加成、`auto.extra` 每 every 只追加 1 只）。
+    function planAutoSummons(chr, skillId, t0, triggerTs, notePrefix) {
+      const sd = skillDef(chr, skillId);
+      if (!sd || !sd.auto || !sd.auto.times) return [];
+      const _t00 = Number(t0) || 0;
+      const iv = sd.auto.interval || 1;     // 召唤间隔（秒/只）
+      const win = sd.auto.win || 30;        // 总窗口
+      const burst = sd.auto.burst || 3;     // 每次触发后可持续召唤的秒数
+      // 召唤数上限：原文字段 auto.times + 共鸣链加成（`timesAdd`，B8 折枝 / 坎特蕾拉）
+      const _autoChain = ((ECHO_CONFIG[chr] || {}).chain || 0);
+      let times = sd.auto.times;
+      for (const _ta of (sd.auto.timesAdd || [])) {
+        if (_autoChain >= (Number(_ta.chain) || 0)) times += Number(_ta.add) || 0;
+      }
+      // 触发源：窗口内、非 auto 的伤害事件（同刻不算 —— 与旧口径 `t > ev.t` 一致）
+      const triggers = (triggerTs || []).filter(function (tt) { return tt > _t00 + 1e-9 && tt <= _t00 + win + 1e-9; });
+      // 候选时间点：每个触发源之后 burst 秒内、按 iv 步进
+      const cand = [];
+      for (const tr of triggers) {
+        for (let m = 1; m <= Math.floor(burst / iv + 1e-6); m++) {
+          const t = +(tr + m * iv).toFixed(3);
+          if (t > _t00 + win) continue;
+          cand.push(t);
+        }
+      }
+      // P8x 修正：全局最小间隔 iv（原来是「每个触发源各排 3 个」，导致 21 只挤在 6 秒内）
+      cand.sort((a, b) => a - b);
+      const list = [];
+      let _lastT = -1;
+      for (const t2 of cand) {
+        if (_lastT >= 0 && (t2 - _lastT) < iv - 1e-6) continue;
+        list.push(t2);
+        _lastT = t2;
+        if (list.length >= times) break;
+      }
+      const tgtSid = sd.auto.summon
+        ? ((SKILLS[chr] || []).find(y => y.code === sd.auto.summon) || {}).id
+        : skillId;
+      const out = [];
+      list.sort((a, b) => a - b);
+      list.forEach((t, idx) => {
+        out.push({
+          t, chr: chr, skill: (tgtSid || skillId), auto: true, srcSkill: skillId,
+          note: (notePrefix || "") + " · 协同第" + (idx + 1) + "次"
+        });
+      });
+      /* ★ v592（112 号 J-119）：`auto.extra` —— **按已召唤数量追加的额外召唤**（数据声明、不认角色名）。
+         `[{ chain:5, every:3, skill:"a12", why:"…" }]` = 本条 `auto` 每召唤 `every` 只，就额外召唤 1 只
+         `skill`（数量 = floor(实际召唤数 / every)，链门 `chain` 起生效）。
+         为什么不能写成 `rule.append`：原文（`_appfeng-cache\1105.json` mingzuo C5）是
+         「共鸣解放虚实境趣**持续期间，每召唤3只墨鹤**，会额外召唤1只墨鹤进行协同攻击，能造成等同于墨鹤140%的伤害…
+         该伤害不会触发召唤墨鹤的效果」—— 次数跟着**召唤数**走（21 只 ⇒ 7 只），不是一个技能事件一次。
+         `list` 已按时间排好、长度 = 实际召唤数（含 `timesAdd` 的链加成、并被 `times` 上限截断）；
+         额外那只落在**第 every 只被召唤的同一时刻**（同一秒），排序用稳定排序 ⇒ 同 `t` 时排在基础召唤之后。
+         `skill` 指向的伤害条自己带倍率（a12 = 墨鹤 Lv10 65.21% × 140% = 91.294），本处不乘系数。 */
+      if (Array.isArray(sd.auto.extra)) {
+        for (const _ex of sd.auto.extra) {
+          if (!_ex || !_ex.skill) continue;
+          if (_autoChain < (Number(_ex.chain) || 0)) continue;
+          const _exEvery = Math.max(1, Math.round(Number(_ex.every) || 3));
+          const _exN = Math.floor(list.length / _exEvery);
+          if (_exN <= 0) continue;
+          const _exSid = ((SKILLS[chr] || []).find(y => y.code === _ex.skill) || {}).id;
+          if (!_exSid) continue;
+          for (let _k = 1; _k <= _exN; _k++) {
+            out.push({
+              t: list[_k * _exEvery - 1], chr: chr, skill: _exSid, auto: true, srcSkill: skillId,
+              note: (notePrefix || "") + " · 额外" + String(_ex.name || "召唤") + "第" + _k + "只"
+            });
+          }
+        }
+      }
+      out.sort((a, b) => a.t - b.t);
+      return out;
+    }
+
+    // 把运行时生成的派生事件并入**同一遍**遍历的队列（★ v597 · J-115b）。
+    //   `runSimulation` 的主循环是 `for (const ev of fullAxis)` —— 数组迭代器每一步重读下标，
+    //   所以「插到当前事件之后、按 t 升序」的节点会被按序访问到，不必把遍历改成分段队列（改法越小越安全：
+    //   既有 4000+ 张卡 / 59 位角色的时序一位不动）。
+    //   `nextMap`（`nextChrMap`）同步补登记：自动行跳过、取其后第一条**其它角色**的手写行 ——
+    //   与 `expandAuto` 时代的 `nextChrMap` 同口径（否则插入事件的 `next` 会变成 null，
+    //   「下一位登场角色」类判据在代施臂上会与手写臂分家）。
+    function spliceRuntimeEvents(axisArr, curEv, evs, nextMap) {
+      let at = axisArr.indexOf(curEv) + 1;
+      for (const ne of evs) {
+        const _t = Number(ne.t) || 0;
+        while (at < axisArr.length && (Number(axisArr[at].t) || 0) < _t - 1e-9) at++;
+        // 同刻次序：派生事件排在**手写行之前**、同刻的派生事件之间保持「先来的在前」——
+        //   与静态展开的顺序一致（`expandAuto` 在源技能那一行处就把派生事件 push 进 out，
+        //   稳定排序后同一时刻里派生事件自然落在其后手写行之前）。两臂次序不同会让同刻的
+        //   buff 可见性分家，数字虽常常相同，但那是「碰巧」，不是「同口径」。
+        while (at < axisArr.length && Math.abs((Number(axisArr[at].t) || 0) - _t) <= 1e-9 && axisArr[at].auto) at++;
+        axisArr.splice(at, 0, ne);
+        if (nextMap) {
+          for (let k = at + 1; k < axisArr.length; k++) {
+            const row = axisArr[k];
+            if (!row.auto && !chrSame(row.chr, ne.chr)) { nextMap.set(ne, row.chr); break; }
+          }
+        }
+        at++;
+      }
+    }
+
     function expandAuto(axis) {
       const out = [];
       const base = axis.slice().sort((a, b) => a.t - b.t);
@@ -8411,76 +8530,15 @@
           }
           if (!_agOk) continue;
         }
-        const iv = sd.auto.interval || 1;     // 召唤间隔（秒/只）
-        const win = sd.auto.win || 30;       // 总窗口
-        const burst = sd.auto.burst || 3;        // 每次触发后可持续召唤的秒数
-        // 召唤数上限：原文字段 auto.times + 共鸣链加成
-        //   ★ v383 B8：链加层**不再认角色名**，改由数据里的 `auto.timesAdd` 声明（B8 折枝墨鹤 auto 声明化）：
-        //     `data\角色-技能.js` 的 r1.auto.timesAdd = [{chain:2, add:6}]（折枝 2 链 21→27）、
-        //     a41.auto.timesAdd = [{chain:5, add:5}]（坎特蕾拉 5 链 21→26，v379 实现改由数据驱动）。
-        //     原来这里两行 `chrCN(ev.chr)==="折枝"/"坎特蕾拉"` 的内联分支已删（27 号「引擎内联角色分支」少 2 处）。
-        const _autoChain = ((ECHO_CONFIG[ev.chr] || {}).chain || 0);
-        let times = sd.auto.times;
-        for (const _ta of (sd.auto.timesAdd || [])) {
-          if (_autoChain >= (Number(_ta.chain) || 0)) times += Number(_ta.add) || 0;
+        // ★ v597（J-115b）：时刻表一律交给共用排程 —— 本处只负责「门槛已过」（上面的 `_agOk`，
+        //   手动延1 的轴级等价判据）。触发源 = **手写轴行**（非 auto、t 严格在延1 之后）；
+        //   窗口 / 总数 / `auto.extra` 的截断都在 `planAutoSummons` 里，与代施臂同一份代码。
+        const _trigAll = [];
+        for (const _be of base) {
+          if (_be === ev || _be.auto) continue;
+          _trigAll.push(Number(_be.t) || 0);
         }
-        // 触发源：窗口内、非本协同的伤害事件
-        const triggers = base.filter(e => e !== ev && !e.auto && e.t > ev.t && e.t <= ev.t + win);
-        // 候选时间点：每个触发源之后 burst 秒内、按 iv 步进
-        const cand = [];
-        for (const tr of triggers) {
-          for (let m = 1; m <= Math.floor(burst / iv + 1e-6); m++) {
-            const t = +(tr.t + m * iv).toFixed(3);
-            if (t > ev.t + win) continue;
-            cand.push(t);
-          }
-        }
-        // P8x 修正：全局最小间隔 iv（原来是「每个触发源各排 3 个」，导致 21 只挤在 6 秒内）
-        cand.sort((a, b) => a - b);
-        const list = [];
-        let _lastT = -1;
-        for (const t2 of cand) {
-          if (_lastT >= 0 && (t2 - _lastT) < iv - 1e-6) continue;
-          list.push(t2);
-          _lastT = t2;
-          if (list.length >= times) break;
-        }
-        const tgtSid = sd.auto.summon
-          ? ((SKILLS[ev.chr] || []).find(y => y.code === sd.auto.summon) || {}).id
-          : ev.skill;
-        list.sort((a, b) => a - b);
-        list.forEach((t, idx) => {
-          out.push({
-            t, chr: ev.chr, skill: (tgtSid || ev.skill), auto: true, srcSkill: ev.skill,
-            note: (ev.note || "") + " · 协同第" + (idx + 1) + "次"
-          });
-        });
-        /* ★ v592（112 号 J-119）：`auto.extra` —— **按已召唤数量追加的额外召唤**（数据声明、不认角色名）。
-           `[{ chain:5, every:3, skill:"a12", why:"…" }]` = 本条 `auto` 每召唤 `every` 只，就额外召唤 1 只
-           `skill`（数量 = floor(实际召唤数 / every)，链门 `chain` 起生效）。
-           为什么不能写成 `rule.append`：原文（`_appfeng-cache\1105.json` mingzuo C5）是
-           「共鸣解放虚实境趣**持续期间，每召唤3只墨鹤**，会额外召唤1只墨鹤进行协同攻击，能造成等同于墨鹤140%的伤害…
-           该伤害不会触发召唤墨鹤的效果」—— 次数跟着**召唤数**走（21 只 ⇒ 7 只），不是一个技能事件一次。
-           `list` 已按时间排好、长度 = 实际召唤数（含 `timesAdd` 的链加成、并被 `times` 上限截断）；
-           额外那只落在**第 every 只被召唤的同一时刻**（同一秒），排序用稳定排序 ⇒ 同 `t` 时排在基础召唤之后。
-           `skill` 指向的伤害条自己带倍率（a12 = 墨鹤 Lv10 65.21% × 140% = 91.294），本处不乘系数。 */
-        if (Array.isArray(sd.auto.extra)) {
-          for (const _ex of sd.auto.extra) {
-            if (!_ex || !_ex.skill) continue;
-            if (_autoChain < (Number(_ex.chain) || 0)) continue;
-            const _exEvery = Math.max(1, Math.round(Number(_ex.every) || 3));
-            const _exN = Math.floor(list.length / _exEvery);
-            if (_exN <= 0) continue;
-            const _exSid = ((SKILLS[ev.chr] || []).find(y => y.code === _ex.skill) || {}).id;
-            if (!_exSid) continue;
-            for (let _k = 1; _k <= _exN; _k++) {
-              out.push({
-                t: list[_k * _exEvery - 1], chr: ev.chr, skill: _exSid, auto: true, srcSkill: ev.skill,
-                note: (ev.note || "") + " · 额外" + String(_ex.name || "召唤") + "第" + _k + "只"
-              });
-            }
-          }
-        }
+        for (const _aev of planAutoSummons(ev.chr, ev.skill, Number(ev.t) || 0, _trigAll, ev.note || "")) out.push(_aev);
       }
       out.sort((a, b) => a.t - b.t);
       return out;
@@ -9587,9 +9645,12 @@
     }
     // 解析一个变奏事件：返回 { extra:{chr,skill}|null, responded:bool }
     function duetOnSwitch(duet, prevChr, nextChr, t, axis, stacksCap) {
-      const out = { extra: null, responded: false, consumed: false };
+      const out = { extra: null, responded: false, consumed: false, hadDuet: false };
       if (!prevChr || !nextChr || chrSame(prevChr, nextChr)) return out;
       const _hadDuet = duetHolder(duet, prevChr, t);   // 切换前「登场角色是否拥有同奏」
+      // ★ v597（112 号 J-115b）：把「切换前是否真的持有同奏」原样交给调用方 —— 代施延1 的
+      //   `auto` 派生（锁暝雷痕）要用它当门槛，不再拿静态轴猜「r01 后 5 秒内且没切过人」。
+      out.hadDuet = _hadDuet;
       if (_hadDuet) {
         duet.consumed = true; duet.hold.delete(prevChr);
         // ★ v387：离场方施放自身延奏技能 —— 找「延奏技能」只认类型标记/代码前缀，**不再用 mult>0 过滤**
@@ -11797,6 +11858,23 @@
                 TL.record(ledger, _ev2, _sd2, _r2, _na2, targetState);
                 ledger.hits[ledger.hits.length - 1].duetOutro = true;
                 duet.extraDmg += _r2.dmgVal;
+              }
+              // ★ v597（112 号 J-115b）：**代施延1 的 `auto` 派生**（锁暝【凄雨瘴雷】→ 雷痕 `r02`）。
+              //   静态 `expandAuto` 只看得见手写轴行，看不到 `duetOnSwitch` 在这一拍才生成的延1
+              //   ⇒ 这条路上雷痕结构性 0 道。这里用**真实** `sw.hadDuet`（切换前持有同奏）当门槛，
+              //   正对原文「施放延奏技能时，**若锁暝拥有同奏**，队伍中在场角色造成伤害时，会召唤雷痕」；
+              //   时刻表与手动臂共用 `planAutoSummons`（同一份代码 ⇒ 两条臂的召唤时刻逐位相同），
+              //   再按 t 插回**同一遍**遍历的队列（`spliceRuntimeEvents`，见其注释）。
+              //   触发源 = 后续**手写轴行**；`auto` 派生不触发自己（原文「雷痕造成的伤害不会触发该效果」）。
+              if (sw.hadDuet && _sd2 && _sd2.auto && _sd2.auto.times) {
+                const _trigTs = [];
+                for (const _fe of fullAxis) {
+                  if (!_fe || _fe.auto) continue;
+                  _trigTs.push(Number(_fe.t) || 0);
+                }
+                const _autoEvs = planAutoSummons(sw.extra.chr, sw.extra.skill, _tEv, _trigTs,
+                  chrCN(sw.extra.chr) + "·代施延1");
+                if (_autoEvs.length) spliceRuntimeEvents(fullAxis, ev, _autoEvs, nextChrMap);
               }
             }
             if (sw.responded) {
