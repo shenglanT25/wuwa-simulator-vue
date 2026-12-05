@@ -43,7 +43,9 @@ const STEPS_NO_TARGET = ["take", "gain", "set", "clear", "seqPush", "seqClear"];
 // ★ lane-ev1（EV-1）：轴级非伤害事件五档的字段表（五档**一模一样** —— 同一个派发器、同一套原语）
 // ★ parallel/cons3（C670）：事件档补 `when`，但只认 `effAny` / `attachedReal` 的**真实附加账**；
 //   技能声明、普通命中上下文仍不读（schema-check S5c-2 同款拒绝）。
-const EVENT_READS = ["when", "chainMin", "anyChr", "excludeSelf", "if", "gate", "icd", "buff", ...STEPS];
+// ★ parallel/evwrite（C675）：事件档补 `write`，只开放 harmGauge/harmGaugeAdd/concerto/targetClear；
+//   调用同一个 `_writeDo`，真实 hooks 由 `_fireEvent` 提供；技能/命中上下文字段仍拒绝。
+const EVENT_READS = ["when", "chainMin", "anyChr", "excludeSelf", "if", "gate", "icd", "buff", "write", ...STEPS];
 export const PHASE_READS = {
   // `Mech.pre` html:4671（循环 4690 / icd 分支 4710）—— v460 补上 icd
   "hit/pre": ["when", "chainMin", "if", "gate", "anyChr", "block", "blockWhy", "field", "buff", "write", "icd", ...STEPS],
@@ -103,8 +105,8 @@ export const PHASE_READS = {
   //   `function eventStep`，唯一调用点 = `runSimulation` 主循环的 `_fireEvent`：每刻**最先**派发，
   //   同刻早于该刻任何命中；同刻多条按轴序）。
   //   本档循环体读：`when`（parallel/cons3 起只认真实附加账 `effAny`/`attachedReal`）、`chainMin`、`anyChr`、
-  //   `excludeSelf`、`if`、`gate`、`icd`（账本键 `"ev"+下标`）、`buff`、以及 `_steps` 的全部资源原语。
-  //   ⚠ **不读**技能声明类 `when` 子键 / `add` / `use` / `write` / `field` / `block` / `settle*` / `append` /
+  //   `excludeSelf`、`if`、`gate`、`icd`（账本键 `"ev"+下标`）、`buff`、`write`（C675 四键）、以及 `_steps` 的全部资源原语。
+  //   ⚠ **不读**技能声明类 `when` 子键 / `add` / `use` / `field` / `block` / `settle*` / `append` /
   //     `emit` / `log` / `logEff` / `dmgMult` / `tick` / `say` —— 这些都要「本次命中」或「技能」上下文。
   "damaged/pre": EVENT_READS,
   "revive/pre": EVENT_READS,

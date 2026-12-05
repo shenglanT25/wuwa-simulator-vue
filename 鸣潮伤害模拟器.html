@@ -6684,7 +6684,11 @@
         // lockOn 必须按目标记账；单目标缺省 target = 当前目标。其它事件保留 EV1 的原样字符串语义。
         const targetKey = kind === "lockOn" ? canonTargetKey(rawTarget) : rawTarget;
         const attachLog = [];
-        const eh = Object.assign({}, hooks || {}, { attachLog: attachLog, applied: new Set() });
+        // ★ parallel/evwrite（C675）：write 复用 `_writeDo`；能量记在**事件主体**头上，
+        //   不是 anyChr 规则声明者头上（与命中档 `evChr = 本拍施放者` 同一口径）。
+        const eh = Object.assign({}, hooks || {}, {
+          attachLog: attachLog, applied: new Set(), evChr: subjCN,
+        });
         // 旁路账（取证用：进了哪几条规则、清了哪些层/窗；不进任何数字、不进指纹）
         const log = { kind: kind, t: tt, chr: subj, target: targetKey, rules: 0, cleared: [], windows: [], mode: toMode };
         // ① 切模态（modeSwitch）的引擎侧副作用 —— 时间线已按**全轴**建好（`modeTLInit`）⇒
@@ -6775,8 +6779,10 @@
             if (rule.chainMin && st.chain < rule.chainMin) continue;
             if (!_eventWhen(rule, evt)) continue;
             const _tgtSpecs = [rule.target].concat(Array.isArray(rule.targets) ? rule.targets : []);
-            if (targetKey && targetKey !== currentTargetKey()
-                && _tgtSpecs.some(function (sp) { return sp && sp.ledgerOnly !== true; })) {
+            // targetState / write.targetClear 只代表当前目标：异目标事件不许写，fail-closed。
+            const _writesTarget = !!(rule.write && rule.write.targetClear != null);
+            if (targetKey && String(targetKey) !== String(currentTargetKey())
+                && (_writesTarget || _tgtSpecs.some(function (sp) { return sp && sp.ledgerOnly !== true; }))) {
               // targetState 只代表当前目标：异目标事件不许写普通目标状态，fail-closed。
               if (!log.targetMiss) log.targetMiss = [];
               log.targetMiss.push(st.cn + ":" + i);
@@ -6802,17 +6808,21 @@
             }
             _writeBuffs(rule, env, eh, tt, st);
             _steps(st, rule, env, tt, targetState, eh);
+            // ★ parallel/evwrite（C675）：偏谐槽值先记到本事件旁路账，由 `_fireEvent` 写回共享 hg；
+            //   targetClear 与协奏能量仍由 `_writeDo` 直接写真实通路（与 afterEffects/pre 同源）。
+            if (rule.write) {
+              if (!log.writeKeys) log.writeKeys = [];
+              log.writeKeys.push(Object.keys(rule.write).join(","));
+              if (!log.harm) log.harm = [];
+              if (!log.harmAdd) log.harmAdd = [];
+              _writeDo(rule, env, eh, { harm: log.harm, harmAdd: log.harmAdd, targetState: targetState });
+            }
             if (!log.targetRes) log.targetRes = {};
             for (const rid in st.resDef) {
               if (st.resDef[rid] && st.resDef[rid].targetScoped) {
                 log.targetRes[st.cn + "." + rid] = _targetResValue(st, rid, targetKey || currentTargetKey());
               }
             }
-            // ⚠ 这里**不调** `_writeDo`：`write` 的四个键都要「本次命中」的上下文（偏谐值槽 / 目标状态 /
-            //    协奏能量回流），事件档一个都拿不到 —— 写上去只会落进 `__WRITE_MISS`。所以本批次**不支持**
-            //    事件规则写 `write`，`phase-fields.mjs` 的五档字段表里也没有它（写上去 = schema-check 判红）。
-            //    将来要支持（如「切模态回复协奏能量」）：在 `_fireEvent` 的 hooks 里补 `addEnergy` + `evChr`，
-            //    再把 `write` 加进那五档，同一批做。
             log.rules++;
           }
         }
@@ -7490,10 +7500,12 @@
       }
       // 跨系统写（`rule.write`）—— v413 迁移批 3e：从「只能写在 afterEffects 里」扩成**三个档都能写**，
       //   并把「写哪个系统」做成一张小表（不认角色名）。
-      //     harmGauge  偏谐值槽：值 = "max" | 数字/表达式。**只有 afterEffects 档能写**（它把值回流给调用方
-      //                写 `hg.v`，别的档拿不到偏谐槽对象 → 记进 `__WRITE_MISS`，不让它静默失效）
+      //     harmGauge  偏谐值槽：值 = "max" | 数字/表达式。afterEffects 与五类轴级事件可写；
+      //                事件档先把值记进事件账，由 `_fireEvent` 夹限后写回共享 hg（不造命中）。
+      //     harmGaugeAdd 偏谐值槽累加：afterEffects 与五类轴级事件可写，同样夹 0..max。
       //     concerto   协奏能量：给**本次事件的施放者**加 N 点（`hooks.addEnergy(ev.chr, N)`）。
-      //                pre / preAny / afterEffects 都可用 —— 协奏能量是跨角色系统的累计量、与命中结算无关。
+      //                pre / preAny / afterEffects / 五类轴级事件都可用；事件主体记在 hooks.evChr。
+      //     targetClear 清空当前目标状态：afterEffects 与五类轴级事件可写；事件显式异目标 fail-closed。
       //                第一个用户 = 达妮娅 C3「施放共鸣解放·帷幕终景·幻灭之形时，额外回复30点协奏能量」
       //   未知键 → `window.__WRITE_MISS`（运行时护栏；schema-check S5 同款白名单，写错 = 硬错误）
       function _writeDo(rule, env, hooks, sink) {
@@ -10944,8 +10956,15 @@
         modeTLCursor(_et);                     // 模态按**事件时刻**读（`modeOfChr` / `_modeOf` / `onlyMode`）
         if (_mech.size && window.Mech && Mech.stackStep) Mech.stackStep(_mech, _et, buffMap);
         if (_mech.size && window.Mech && Mech.eventStep) {
-          Mech.eventStep(_mech, _erow, _et, targetState,
-            { duet: duet, buffMap: buffMap, offIds: (_erow && _erow._offBuffIds) || null });
+          const _evLog = Mech.eventStep(_mech, _erow, _et, targetState,
+            { duet: duet, buffMap: buffMap, offIds: (_erow && _erow._offBuffIds) || null,
+              addEnergy: function (c, v) { energyState.set(c, (energyState.get(c) || 0) + v); } });
+          // ★ parallel/evwrite（C675）：事件不造命中，但可写真实共享偏谐槽；夹限与 afterEffects 同源。
+          if (_evLog) {
+            for (const _hv of (_evLog.harm || [])) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, Number(_hv)));
+            for (const _ha of (_evLog.harmAdd || [])) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, hg.v + Number(_ha)));
+            if (hg.v > hg.peak) hg.peak = hg.v;
+          }
         } else if (!_mech.size) {
           // 队伍里一条声明都没有（全进战行/空轴）⇒ 没有可派的规则，只留痕（诊断面板读得到「这次事件没人接」）
           _evLast.push({ kind: String(_erow && _erow.event || ""), t: _et, chr: String(_erow && _erow.chr || ""), rules: 0, noTeam: true });

@@ -42993,6 +42993,99 @@ let c548 = false, n548 = "";
         : `｜④旧轴 ${fixture.axes.length} 段签名漂移 ${drift.length}（${drift.slice(0, 3).map((d) => d.chr + "@" + d.chain).join(",") || "无"}），重录 ${rebaselined.length} 段[${rebaselined.map((r) => r.chr + "@" + r.chain + "(" + r.fpFrom + "→" + r.fpTo + ")").join("/")}] cum/rows 逐位相同=${rebOk}，事件段=1`);
   } catch (e) { n672 = "ERR " + e.message; }
   add("C672", "事件长轴与指纹覆盖(形状/归因/去事件反向/旧轴0漂移 · parallel/evcov)", c672, n672);
+  //  C675 · parallel/evwrite：五类事件 write/addEnergy 真实通路
+  // ------------------------------------------------------------
+  //  ① modeSwitch 回能记在事件主体头上、事件独跑零伤，同刻仍先事件后命中；
+  //  ② lockOn 可清当前目标状态；③ damaged 可写偏谐槽（覆盖/累加/夹限）与能量；
+  //  ④ 显式异目标连 write.targetClear 一起 fail-closed；⑤ 摘 write 反向 + 静态矩阵合法/非法字段。
+  let c675 = false, n675 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const pf675 = await import("./phase-fields.mjs");
+    const eng675 = await openEngine();
+    const probe675 = (body) => { eng675.restore(); return JSON.parse(eng675.run(`(function(){ ${body} })()`)); };
+    const behavior675 = probe675(`
+      ensureChar('洛瑟菈'); ensureChar('丹瑾'); ensureChar('千咲');
+      var Q = DATA_STATES['丹瑾'], R = DATA_STATES['洛瑟菈'], K = DATA_STATES['千咲'];
+      var key = Mon.key();
+      function cfg(cn, chain){ var c = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {}; Object.assign(c,{set:'none',slots:[],weapon:1,weaponName:'',chain:chain}); }
+      function row(t,cn,sid){ return {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:''}; }
+      function ev(t,kind,cn,target){ var r={t:t,chr:cn,event:kind}; if(kind==='modeSwitch') r.mode=target; else r.target=target; return r; }
+      function sim(rows, seed){
+        Mon.setMode(0); Mon.resetRun(); window.__EV_LOG=[]; window.__WRITE_MISS=[];
+        var r = runSimulation(rows, seed || null);
+        return {cum:r.cum,hits:r.hits.length,eff:r.effTotal,hg:r.hg,energy:r.energy || {},target:r.targetState || {},
+          mech:r.mech,log:window.__EV_LOG || [],miss:window.__WRITE_MISS || []};
+      }
+      var out = {};
+      // ① 切模态回能：事件独跑零命中零伤，能量只记事件主体。
+      var r0 = R.rules.length, q0 = Q.rules.length, k0 = K.rules.length;
+      R.rules.push({on:'modeSwitch',if:'evSelf && evRealSwitch',write:{concerto:30},why:'C675-mode-energy'});
+      cfg('洛瑟菈',0); echoCfg('洛瑟菈').mode = '霜渐';
+      out.modeOnly = sim([ev(1,'modeSwitch','洛瑟菈','声骸')]);
+      out.modeSame = sim([ev(1,'modeSwitch','洛瑟菈','声骸'),row(1,'洛瑟菈','a11')]);
+      out.modeOrder = sim([row(1,'洛瑟菈','a11'),ev(1,'modeSwitch','洛瑟菈','声骸')]);
+      // ② lockOn 清当前目标：先用生产命中附加两层层，再由事件清除（事件本身仍零伤）。
+      K.rules.push({on:'hit',phase:'pre',target:{name:'电磁爆发',add:2,effect:true},why:'C675-target-seed'});
+      cfg('千咲',0);
+      K.rules.push({on:'lockOn',write:{targetClear:'电磁爆发'},set:{qxC675:1},why:'C675-target-clear'});
+      out.target = sim([row(1,'千咲','z01'),ev(2,'lockOn','千咲')]);
+      // ③ damaged 写资源：覆盖 40 + 累加 10；90 起写 => 夹到上限 50，回能只给受击者。
+      Q.rules.push({on:'damaged',if:'evSelf',write:{harmGauge:40,harmGaugeAdd:10,concerto:7},why:'C675-damaged-write'});
+      K.rules.push({on:'damaged',write:{targetClear:'电磁爆发'},set:{qxC675:1},why:'C675-other-guard'});
+      cfg('丹瑾',0);
+      out.damaged = sim([ev(1,'damaged','丹瑾')],{hgV:90});
+      out.damagedTwice = sim([ev(1,'damaged','丹瑾'),ev(2,'damaged','丹瑾')],{hgV:90});
+      // ④ 异目标：targetClear 与普通 target 步一样不许写当前目标表；同刻真实命中不改变这条拒绝。
+      out.other = sim([row(1,'千咲','z01'),ev(2,'damaged','千咲','B'),row(2,'千咲','z01')]);
+      out.current = sim([row(1,'千咲','z01'),ev(2,'damaged','千咲',key)]);
+      // ⑤ 摘掉全部 write 后应回到无写基线；恢复后与首次逐位相同。
+      var wr = Q.rules.filter(function(r){ return r.why === 'C675-damaged-write'; })[0];
+      var saved = wr.write;
+      try { delete wr.write; out.revOff = sim([ev(1,'damaged','丹瑾')],{hgV:90}); }
+      finally { wr.write = saved; }
+      out.back = sim([ev(1,'damaged','丹瑾')],{hgV:90});
+      out.restored = JSON.stringify(wr.write) === JSON.stringify(saved);
+      R.rules.length=r0; Q.rules.length=q0; K.rules.length=k0;
+      Mon.resetRun();
+      return JSON.stringify(out);
+    `);
+    const shape675 = probe675(`return JSON.stringify({eventFn:String(Mech.eventStep)});`);
+    const html675 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const b = behavior675, s = shape675;
+    const eq = (a,c) => JSON.stringify(a) === JSON.stringify(c);
+    const modeOk = b.modeOnly.hits === 0 && b.modeOnly.cum === 0 && Object.values(b.modeOnly.energy).join(",") === "30"
+      && Object.keys(b.modeOnly.energy).length === 1 && b.modeOnly.log[0].rules === 1 && b.modeOnly.miss.length === 0
+      && b.modeSame.hits === b.modeOrder.hits && eq(b.modeSame.log,b.modeOrder.log)
+      && Object.values(b.modeSame.energy).join(",") === "30" && Object.values(b.modeOrder.energy).join(",") === "30";
+    const targetLog = b.target.log.find((x) => x.kind === 'lockOn' && x.t === 2) || {};
+    const otherLog = b.other.log.find((x) => x.kind === 'damaged' && x.t === 2) || {};
+    const currentLog = b.current.log.find((x) => x.kind === 'damaged' && x.t === 2) || {};
+    const targetOk = b.target.target['电磁爆发'].stacks === 0 && b.target.mech['千咲'].qxC675 === 1
+      && targetLog.rules >= 1 && targetLog.targetMiss === undefined;
+    const damagedOk = b.damaged.hits === 0 && b.damaged.cum === 0 && b.damaged.hg.v === 50 && b.damaged.hg.peak === 50
+      && b.damaged.energy['丹瑾'] === 7 && b.damaged.log[0].harm[0] === 40 && b.damaged.log[0].harmAdd[0] === 10
+      && b.damagedTwice.hg.v === 50 && b.damagedTwice.energy['丹瑾'] === 14 && b.damagedTwice.miss.length === 0;
+    const otherOk = b.other.target['电磁爆发'].stacks > 0 && b.other.mech['千咲'].qxC675 === undefined
+      && (otherLog.targetMiss || []).length === 1 && b.current.target['电磁爆发'].stacks === 0
+      && b.current.mech['千咲'].qxC675 === 1 && currentLog.rules === 1;
+    const revOk = b.revOff.hg.v === 90 && b.revOff.energy['丹瑾'] === undefined && b.revOff.hits === 0
+      && eq(b.back,b.damaged) && b.restored === true
+      && ['damaged','revive','fieldEnter','modeSwitch','lockOn'].every((k) => pf675.PHASE_READS[k + '/pre'].includes('write'))
+      && pf675.badFieldsOf({on:'damaged',write:{concerto:1}},null).bad.length === 0
+      && pf675.badFieldsOf({on:'damaged',phase:'pre',add:{x:1}},null).bad.includes('add')
+      && pf675.badFieldsOf({on:'damaged',field:{harm:1}},null).bad.includes('field')
+      && s.eventFn.includes('_writeDo(rule, env, eh,') && s.eventFn.includes('evChr: subjCN')
+      && html675.includes('_evLog.harmAdd') && html675.includes('hg.v > hg.peak');
+    c675 = modeOk && targetOk && damagedOk && otherOk && revOk;
+    n675 = "分组[切模态回能/lockOn写目标/damaged写资源/异目标/反向]=" + JSON.stringify([modeOk,targetOk,damagedOk,otherOk,revOk])
+      + "｜①切模态事件独跑 hits/cum=" + [b.modeOnly.hits,b.modeOnly.cum] + "、energy=" + JSON.stringify(b.modeOnly.energy) + "，同刻两轴序日志相同=" + eq(b.modeSame.log,b.modeOrder.log)
+      + "｜②lockOn 后电磁层=" + b.target.target['电磁爆发'].stacks + "、marker=" + b.target.mech['千咲'].qxC675
+      + "｜③damaged hg/peak/energy=" + [b.damaged.hg.v,b.damaged.hg.peak,b.damaged.energy['丹瑾']] + "、两次=" + [b.damagedTwice.hg.v,b.damagedTwice.energy['丹瑾']]
+      + "｜④异目标层/marker/targetMiss=" + [b.other.target['电磁爆发'].stacks,b.other.mech['千咲'].qxC675,otherLog.targetMiss] + "；当前目标层/marker=" + [b.current.target['电磁爆发'].stacks,b.current.mech['千咲'].qxC675]
+      + "｜⑤摘 write hg/energy=" + [b.revOff.hg.v,b.revOff.energy['丹瑾']] + "、还原=" + b.restored + "、矩阵 add/field 拒绝=" + revOk;
+  } catch (e) { n675 = "ERR " + e.stack; }
+  add("C675", "事件write/addEnergy(切模态回能/lockOn目标/damaged资源/异目标/反向)", c675, n675);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

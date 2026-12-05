@@ -836,6 +836,18 @@ try {
       const rule = rules[i] || {};
       const on = String(rule.on == null ? "" : rule.on);
       if (EV_KINDS.indexOf(on) >= 0) usedEvKinds.push(label + ".rules[" + i + "]:on=" + on);
+      // ★ parallel/evwrite（C675）：事件 write 不是「矩阵里开放就算接通」——真实 hooks 必须同批存在。
+      if (EV_KINDS.indexOf(on) >= 0 && rule.write) {
+        for (const k of Object.keys(rule.write)) {
+          if (!["harmGauge", "harmGaugeAdd", "concerto", "targetClear"].includes(k)) {
+            hard("S5", `${label}.rules[${i}] on:"${on}" 的 write.${k} 在事件档没有上下文（只支持偏谐槽/协奏能量/当前目标状态）`);
+          }
+        }
+        if (!/evChr:\s*subjCN/.test(engSrc3) || !/addEnergy:\s*function\s*\(c,\s*v\)/.test(engSrc3)
+            || !/_evLog\.harmAdd/.test(engSrc3) || !/_writeDo\(rule,\s*env,\s*eh,/.test(engSrc3)) {
+          hard("S5", `${label}.rules[${i}] 事件规则用了 write，但引擎缺事件主体能量 hooks / 偏谐槽回流 / _writeDo 接线`);
+        }
+      }
       // ★ parallel/cons3（C670）：lockOn 的目标状态写入只许真实附加账；`targetState` 是当前目标单表，
       //   非 ledgerOnly 的 target/targets 会在显式异目标事件里静默写错怪。
       if (on === "lockOn") {
@@ -1226,11 +1238,18 @@ for (const chr of Object.keys(STATES)) {
     //        `remove` / `notify` 必须是布尔，`multAdd` 必须是数字表达式，
     //        `takeTrail` 必须是非空字符串（v543：先整条移除目标侧计数器，层数进 `trailTaken`）；
     //        `keepTrail` 必须是表达式字符串（v556：这一次**只读层数、不移除** = 「不消耗轨迹」）；
-    //     ③ `write` 的键必须在白名单里（`harmGauge` 偏谐值槽 / `concerto` 协奏能量），
-    //        `harmGauge` 的值只能是 "max" 或数字表达式、且**只能写在 `phase:"afterEffects"`**
-    //        （别的档没有偏谐值槽通路 → 运行时进 `__WRITE_MISS`）；`concerto` 只能是数字表达式，
-    //        可写在 pre / preAny / afterEffects（v413 迁移批 3e：协奏能量是跨角色累计量、与命中结算无关）。
-    const WRITE_ALLOWED = { harmGauge: ["afterEffects"], harmGaugeAdd: ["afterEffects"], concerto: ["pre", "preAny", "afterEffects"], targetClear: ["afterEffects"] };
+    //     ③ `write` 的键必须在白名单里（`harmGauge`/`harmGaugeAdd` 偏谐值槽 / `concerto` 协奏能量 /
+    //        `targetClear` 当前目标状态）；偏谐槽与目标状态写在 afterEffects 或五类轴级事件档，
+    //        `concerto` 另支持 pre / preAny（C675：事件档由 `_fireEvent` 提供真实 hooks）。
+    // ★ parallel/evwrite（C675）：五类事件复用 `_writeDo`，开放同一组写目标；命中上下文字段仍由矩阵拒绝。
+    const _eventWrite = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn"].includes(rule.on)
+      && (rule.phase == null || rule.phase === "pre");
+    const WRITE_ALLOWED = {
+      harmGauge: _eventWrite ? ["afterEffects", "event"] : ["afterEffects"],
+      harmGaugeAdd: _eventWrite ? ["afterEffects", "event"] : ["afterEffects"],
+      concerto: _eventWrite ? ["pre", "preAny", "afterEffects", "event"] : ["pre", "preAny", "afterEffects"],
+      targetClear: _eventWrite ? ["afterEffects", "event"] : ["afterEffects"],
+    };
     if (rule.burst || rule.write) {
       const _isExprLike = (v) => isNum(Number(v)) || (typeof v === "string" && v.trim() !== "");
       // `burst` 只在 afterEffects 有意义（引爆是效应结算的产物）；`write` 按目标分档（见上表）
@@ -1240,10 +1259,11 @@ for (const chr of Object.keys(STATES)) {
       if (rule.write) {
         for (const k of Object.keys(rule.write)) {
           if (!WRITE_ALLOWED[k]) {
-            hard("S5", `${tag} write 有未知目标 "${k}"（跨系统写只有 harmGauge = 偏谐值槽 / concerto = 协奏能量；新增通路要先在引擎里实现）`);
+            hard("S5", `${tag} write 有未知目标 "${k}"（跨系统写只有 harmGauge/harmGaugeAdd = 偏谐值槽 / concerto = 协奏能量 / targetClear = 当前目标状态；新增通路要先在引擎里实现）`);
             continue;
           }
-          if (!WRITE_ALLOWED[k].includes(rule.phase)) {
+          const _phaseOk = _eventWrite ? "event" : rule.phase;
+          if (!WRITE_ALLOWED[k].includes(_phaseOk)) {
             hard("S5", `${tag} write.${k} 只能写在 phase:"${WRITE_ALLOWED[k].join(`" / "`)}"（别的档没有这条通路 → 运行时进 __WRITE_MISS）`);
           }
           if (k === "harmGauge") {
@@ -1404,7 +1424,7 @@ for (const chr in STATES) {
     }
     // ④ write.targetClear
     if (rule.write && rule.write.targetClear != null) {
-      if (phase !== "afterEffects") hard("S5", `${tag} write.targetClear 只能写在 phase:"afterEffects"（别的档拿不到目标状态）`);
+      if (phase !== "afterEffects" && !(["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn"].includes(rule.on) && phase === "pre")) hard("S5", `${tag} write.targetClear 只能写在 phase:"afterEffects" 或五类轴级事件档（别的档拿不到目标状态）`);
       const nm = rule.write.targetClear;
       if (typeof nm !== "string" || !nm.trim()) hard("S5", `${tag} write.targetClear 必须是非空的目标状态名`);
       else if (nm.indexOf("{") < 0 && TARGET_STATES.indexOf(nm) < 0) {
