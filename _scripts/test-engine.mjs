@@ -43648,6 +43648,168 @@ let c548 = false, n548 = "";
   } catch (e) { n676 = "ERR " + e.stack; }
   add("C676", "洛瑟菈a21动态伤害类型(声骸/霜渐/只影响a21/反向 · parallel-a21)", c676, n676);
 
+  //  C678 · parallel/evcov2：事件目标键修正 + 洛瑟菈 modeSwitch 长轴指纹覆盖
+  // ------------------------------------------------------------
+  //  四件事必须同时成立：① `evcovLong` 的 `target:"怪"` 不再写进死键，默认怪名/别名都归到当前 monId；
+  //  ② 60.4 秒洛瑟菈长轴含两个方向的 modeSwitch，切走当拍清层/删窗、切回不复活；
+  //  ③ 去掉事件后数字必须变，Σ逐行命中差 = Δ累计；还原后逐位回来；
+  //  ④ migrate-fingerprint 同时看见事件行与窗口旁路账，旧 234 段默认轴仍 0 漂移。
+  let c678 = false, n678 = "";
+  try {
+    const fs678 = (await import("node:fs")).default;
+    const { spawnSync } = await import("node:child_process");
+    const { openEngine } = await import("./baseline/core.mjs");
+    const { buildArchive, compareWithArchive } = await import("./fingerprint/archive.mjs");
+    const ec = await import("./event-coverage.mjs");
+    const targetCard = JSON.parse(fs678.readFileSync(WS + "_scripts\\baseline\\rotations\\丹瑾.evcovLong@c1.json", "utf8"));
+    const modeCard = JSON.parse(fs678.readFileSync(WS + "_scripts\\baseline\\rotations\\洛瑟菈.lsModeLong@c3.json", "utf8"));
+    const html678 = fs678.readFileSync(WS + "鸣潮伤害模拟器.html", "utf8");
+    const srcOk678 = html678.includes('if (s === "怪" || s === "默认怪") return currentTargetKey();');
+    const eng678 = await openEngine();
+    const full678 = (r) => r.event ? { ...r } : { ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" };
+    const same678 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const near678 = (a, b, tol = 1e-9) => Math.abs(Number(a) - Number(b)) <= tol;
+
+    // ---- ① 目标键：默认怪名 / 通用别名 / monId 四口归一；未知目标仍 fail-closed ----
+    const keys678 = JSON.parse(eng678.run(`(function(){ return JSON.stringify({
+      cur: currentTargetKey(), name: (curMon()||{}).name, id: (curMon()||{}).monId,
+      alias: canonTargetKey('怪'), defaultAlias: canonTargetKey('默认怪'),
+      nameKey: canonTargetKey((curMon()||{}).name), idKey: canonTargetKey((curMon()||{}).monId)
+    }); })()`));
+    eng678.installPanels(targetCard.panels.map((p) => p.spec));
+    eng678.setChain(targetCard.key, targetCard.chain);
+    for (const [mate, chain] of Object.entries(targetCard.mateChains || {})) eng678.setChain(mate, chain);
+    const runTarget678 = (rows) => eng678.runAxis(rows.map(full678), { axisIn: targetCard.axisIn });
+    const targetFull678 = runTarget678(targetCard.rows);
+    const targetCanon678 = runTarget678(targetCard.rows.map((r) => r.event === "lockOn" ? { ...r, target: keys678.cur } : r));
+    const targetMissing678 = runTarget678(targetCard.rows.map((r) => r.event === "lockOn" ? { ...r, target: "__C678_MISSING__" } : r));
+    const lock678 = targetFull678.events.filter((e) => e.row.event === "lockOn");
+    const qHits678 = targetFull678.hits.filter((h) => h.chr === "千咲");
+    const missingQHits678 = targetMissing678.hits.filter((h) => h.chr === "千咲");
+    const targetHitDelta678 = targetFull678.hits.reduce((s, h, i) => s + h.dmg - targetMissing678.hits[i].dmg, 0);
+    const targetSumOk678 = near678(targetHitDelta678, targetFull678.cum - targetMissing678.cum, 1e-6);
+    const targetOk678 = srcOk678
+      && keys678.cur === keys678.id && keys678.alias === keys678.cur && keys678.defaultAlias === keys678.cur
+      && keys678.nameKey === keys678.cur && keys678.idKey === keys678.cur
+      && lock678.length === 2 && lock678.every((e) => e.log.target === keys678.cur)
+      && lock678.every((e) => (e.log.attached || []).every((a) => a.target === keys678.cur))
+      && lock678[0].log.targetRes["千咲.c1FixAt"] === 20 && lock678[1].log.targetRes["千咲.c1FixAt"] === -1
+      && qHits678[0].buffIds.includes("qx_c1_fix") && !qHits678[1].buffIds.includes("qx_c1_fix")
+      && same678(targetCanon678.hits, targetFull678.hits) && near678(targetCanon678.cum, targetFull678.cum)
+      && targetSumOk678 && targetMissing678.cum < targetFull678.cum && missingQHits678.every((h) => !h.buffIds.includes("qx_c1_fix"))
+      && targetMissing678.events.filter((e) => e.row.event === "lockOn").every((e) => e.log.target === "__C678_MISSING__");
+
+    // ---- ②③ modeSwitch 长轴：形状 / 窗口清理 / 逐类去事件归因 / 还原 ----
+    eng678.installPanels(modeCard.panels.map((p) => p.spec));
+    eng678.setChain(modeCard.key, modeCard.chain);
+    const runMode678 = (rows) => eng678.runAxis(rows.map(full678));
+    const modeFull678 = runMode678(modeCard.rows);
+    const modeNone678 = runMode678(modeCard.rows.filter((r) => !r.event));
+    const modeNoEcho678 = runMode678(modeCard.rows.filter((r) => !(r.event === "modeSwitch" && r.mode === "声骸")));
+    const modeNoFrost678 = runMode678(modeCard.rows.filter((r) => !(r.event === "modeSwitch" && r.mode === "霜渐")));
+    const modeEventRows678 = modeCard.rows.filter((r) => r.event === "modeSwitch");
+    const modeEvents678 = modeFull678.events.filter((e) => e.row.event === "modeSwitch");
+    const toEcho678 = modeEvents678.filter((e) => e.row.mode === "声骸");
+    const toFrost678 = modeEvents678.filter((e) => e.row.mode === "霜渐");
+    const modeShapeOk678 = modeCard.rows.length === 85 && modeCard.rows.at(-1).t >= 60
+      && modeEventRows678.length === 12 && toEcho678.length === 6 && toFrost678.length === 6
+      && modeEventRows678.every((r) => Object.keys(r).every((k) => ["t", "chr", "event", "mode", "target", "hpAfter", "note"].includes(k)))
+      && modeCard.expect.eventCount === 12 && modeCard.expect.events.length === 12;
+    const afterEcho678 = modeFull678.hits.find((h) => h.chr === "洛瑟菈" && h.sid === "e21" && near678(h.t, 3));
+    const afterFrost678 = modeFull678.hits.find((h) => h.chr === "洛瑟菈" && h.sid === "a41" && near678(h.t, 6));
+    const modeWindowOk678 = modeEvents678.every((e) => e.log.rules >= 1)
+      && toEcho678.every((e) => e.log.fromMode === "霜渐" && (e.log.cleared || []).some((x) => String(x).startsWith("juan:"))
+        && (e.log.windows || []).includes("ls_yy_gndeep") && (e.log.windows || []).includes("ls_gy_res"))
+      && toFrost678.every((e) => e.log.fromMode === "声骸" && (e.log.cleared || []).some((x) => String(x).startsWith("jiao:"))
+        && (e.log.windows || []).includes("ls_gy_skl"))
+      && !!afterEcho678 && !afterEcho678.buffIds.includes("ls_yy_gndeep") && !afterEcho678.buffIds.includes("ls_gy_res")
+      && !afterEcho678.buffIds.includes("ls_c2_gndeep") && !afterEcho678.buffIds.includes("ls_c2_skl")
+      && !!afterFrost678 && !afterFrost678.buffIds.includes("ls_gy_skl") && !afterFrost678.buffIds.includes("ls_c2_skl")
+      && !afterFrost678.buffIds.includes("ls_c2_gndeep");
+    const modeArms678 = { none: modeNone678, noEcho: modeNoEcho678, noFrost: modeNoFrost678 };
+    const modeZeroHitOk678 = Object.values(modeArms678).every((r) => r.hits.length === modeFull678.hits.length)
+      && modeFull678.hits.every((h) => !String(h.sid).startsWith("EVENT"));
+    const sumDelta678 = (a, b) => a.hits.reduce((s, h, i) => s + h.dmg - b.hits[i].dmg, 0);
+    const modeSumOk678 = Object.values(modeArms678).every((r) => near678(sumDelta678(modeFull678, r), modeFull678.cum - r.cum, 1e-6));
+    const modeAttrOk678 = modeZeroHitOk678 && modeSumOk678
+      && Math.abs(modeFull678.cum - modeNone678.cum) > 1 && Math.abs(modeFull678.effTotal - modeNone678.effTotal) > 1
+      && near678(modeNoEcho678.cum, modeNone678.cum) && near678(modeNoEcho678.effTotal, modeNone678.effTotal)
+      && Math.abs(modeFull678.cum - modeNoFrost678.cum) > 1;
+    const modeBack678 = runMode678(modeCard.rows);
+    const modeReverseOk678 = near678(modeBack678.cum, modeFull678.cum) && near678(modeBack678.effTotal, modeFull678.effTotal)
+      && same678(modeBack678.hits, modeFull678.hits) && same678(modeBack678.events, modeFull678.events);
+
+    // ---- ④ 指纹：事件行进 FNV、窗口旁路账可判差、旧默认轴 0 漂移 ----
+    const unspawnable678 = (r) => r.error
+      ? "spawnSync 被拒：" + (r.error.code || r.error.name || "?") + " " + String(r.error.message || "").replace(/\s+/g, " ").slice(0, 52)
+      : (r.status === null ? "进程没跑起来（status=null ／ signal=" + r.signal + "）" : "");
+    const probeTeeth678 = unspawnable678(spawnSync(process.execPath + ".__no_such_exe678__", ["-v"], { timeout: 20000, cwd: WS })) !== "";
+    const fpSkip678 = unspawnable678(spawnSync(process.execPath, ["-e", "0"], { timeout: 30000, cwd: WS }));
+    let fpShapeOk678 = false, archiveOk678 = false, oldAxesOk678 = false, eventAxesOk678 = false;
+    let fpRows678 = 0, fpEvents678 = 0, fpDrift678 = -1;
+    if (!fpSkip678) {
+      const fpRun = spawnSync(process.execPath, [WS + "_scripts\\migrate-fingerprint.mjs", "--json"], {
+        cwd: WS, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 180000,
+      });
+      if (fpRun.error || fpRun.status !== 0) {
+        throw new Error("migrate-fingerprint --json 失败：" + (fpRun.error ? fpRun.error.message : "exit=" + fpRun.status + " " + String(fpRun.stderr || "").slice(0, 200)));
+      }
+      const current678 = JSON.parse(fpRun.stdout);
+      const ls678 = current678.find((r) => r.chr === "洛瑟菈");
+      const modeSeg678 = ls678 && ls678.per.find((p) => p.axis === ec.MODE_SWITCH_COVERAGE_AXIS_ID);
+      const eventLines678 = modeSeg678 ? modeSeg678.lines.filter((l) => String(l).startsWith("EVENT|")) : [];
+      fpRows678 = modeSeg678 ? modeSeg678.rows : 0;
+      fpEvents678 = modeSeg678 ? modeSeg678.events.length : 0;
+      fpShapeOk678 = !!modeSeg678 && fpRows678 === 73 && fpEvents678 === 12 && modeSeg678.lines.length === 85 && eventLines678.length === 12;
+      const arch678 = buildArchive(current678, { tag: "C678" });
+      const arcEq678 = compareWithArchive(current678, arch678);
+      const arcTamper678 = JSON.parse(JSON.stringify(current678));
+      const tamperSeg678 = arcTamper678.find((r) => r.chr === "洛瑟菈").per.find((p) => p.axis === ec.MODE_SWITCH_COVERAGE_AXIS_ID);
+      tamperSeg678.events[0].log.windows.push("__C678_WINDOW_TAMPER__");
+      const arcWindow678 = compareWithArchive(arcTamper678, arch678);
+      archiveOk678 = arcEq678.ok && arcWindow678.hard.some((h) => h.code === "EVENT_DIFF");
+      const fixture678 = JSON.parse(fs678.readFileSync(WS + "_scripts\\fingerprint\\evcov-pre.json", "utf8"));
+      const curMap678 = new Map();
+      for (const r of current678) for (const p of r.per) if (!p.axis) curMap678.set([r.chr, p.mode, p.chain].join("|"), p);
+      const drift678 = fixture678.axes.filter((a) => {
+        const p = curMap678.get([a.chr, a.mode, a.chain].join("|"));
+        return !p || p.fpOff !== a.fp || (p.cumOff ?? null) !== (a.cum ?? null) || p.rows !== a.rows;
+      });
+      const rebaselined678 = Array.isArray(fixture678.rebaselined) ? fixture678.rebaselined : [];
+      const rebOk678 = rebaselined678.length === 5 && rebaselined678.every((r) => {
+        const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
+        return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
+          && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
+      });
+      fpDrift678 = drift678.length;
+      oldAxesOk678 = fixture678.axes.length === 234 && curMap678.size === 234 && drift678.length === 0 && rebOk678;
+      const eventAxes678 = [];
+      for (const r of current678) for (const p of r.per) if (p.axis) eventAxes678.push(r.chr + ":" + p.axis + "@" + p.chain);
+      eventAxesOk678 = eventAxes678.length === 2
+        && eventAxes678.includes("丹瑾:" + ec.EVENT_COVERAGE_AXIS_ID + "@1")
+        && eventAxes678.includes("洛瑟菈:" + ec.MODE_SWITCH_COVERAGE_AXIS_ID + "@3");
+    }
+    const fpOk678 = fpSkip678 ? probeTeeth678 : (fpShapeOk678 && archiveOk678 && oldAxesOk678 && eventAxesOk678);
+    eng678.restore();
+    c678 = targetOk678 && modeShapeOk678 && modeWindowOk678 && modeAttrOk678 && modeReverseOk678 && fpOk678;
+    n678 = "①目标键 当前/别名/默认怪/真名/id=" + JSON.stringify(keys678)
+      + "，lockOn log.target=" + lock678.map((e) => e.log.target).join("/")
+      + "、pending=" + lock678.map((e) => e.log.targetRes["千咲.c1FixAt"]).join("/")
+      + "、首击 fix id=" + qHits678[0].buffIds.includes("qx_c1_fix")
+      + "、别名⇄monId 命中逐位相同=" + same678(targetCanon678.hits, targetFull678.hits)
+      + "、未知目标降伤=" + (targetFull678.cum - targetMissing678.cum).toFixed(6) + "/Σ逐行=" + targetSumOk678
+      + "｜②长轴 " + modeCard.rows.length + " 行/事件 " + modeEvents678.length + " 条[声骸 " + toEcho678.length + "/霜渐 " + toFrost678.length + "]"
+      + "、清层/删窗=" + modeWindowOk678 + "、零新增命中=" + modeZeroHitOk678
+      + "｜③去全部 Δcum=" + (modeFull678.cum - modeNone678.cum).toFixed(6) + "/Δeff=" + (modeFull678.effTotal - modeNone678.effTotal).toFixed(6)
+      + "、去切声骸 Δcum=" + (modeFull678.cum - modeNoEcho678.cum).toFixed(6)
+      + "、去切霜渐 Δcum=" + (modeFull678.cum - modeNoFrost678.cum).toFixed(6)
+      + "、Σ逐行=Δ累计=" + modeSumOk678 + "、还原=" + modeReverseOk678
+      + (fpSkip678
+        ? `｜④指纹 子判据=跳过（环境起不到子进程：${fpSkip678}；牙齿探针=${probeTeeth678}）—— 跳过 ≠ 通过，完全访问档已补真跑`
+        : `｜④指纹 洛瑟菈段 ${fpRows678} hit/${fpEvents678} 事件、事件行入 FNV=${fpShapeOk678}、窗口改坏=${archiveOk678}、旧轴漂移=${fpDrift678}、事件段=${eventAxesOk678}`);
+  } catch (e) { n678 = "ERR " + e.stack; }
+  add("C678", "事件目标键/modeSwitch长轴归因/去事件反向/旧轴0漂移(parallel-evcov2)", c678, n678);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

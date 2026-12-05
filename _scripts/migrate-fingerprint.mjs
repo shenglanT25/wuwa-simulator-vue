@@ -39,7 +39,8 @@ import { fileURLToPath } from "node:url";
 import { buildArchive, compareWithArchive, summarize, FP_ARCHIVE_SCHEMA } from "./fingerprint/archive.mjs";
 import {
   EVENT_COVERAGE_AXIS_ID, EVENT_COVERAGE_AXIS_IN, EVENT_COVERAGE_MATE_CHAINS,
-  buildEventCoverageRows, normalizeEventRecords,
+  MODE_SWITCH_COVERAGE_AXIS_ID, buildEventCoverageRows, buildModeSwitchCoverageRows,
+  normalizeEventRecords,
 } from "./event-coverage.mjs";
 
 const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -1020,7 +1021,15 @@ const OFFICIAL = {
   "桃祈": { chains: [0, 1, 3, 6] },
   "椿": { chains: [0, 1, 3, 6] },
   "洛可可": { chains: [0, 1, 3, 6] },
-  "洛瑟菈": { chains: [0, 1, 3, 6] },
+  "洛瑟菈": {
+    chains: [0, 1, 3, 6],
+    // ★ parallel/evcov2（C678）：官方 0/1/3/6 链轴保持原样，另加一条 3 链 modeSwitch 长轴。
+    eventSegments: [{
+      id: MODE_SWITCH_COVERAGE_AXIS_ID,
+      chains: [3],
+      rows: () => buildModeSwitchCoverageRows(),
+    }],
+  },
   "渊武": { chains: [0, 1, 3, 6] },
   "灯灯": { chains: [0, 1, 3, 6] },
   "秋水": { chains: [0, 1, 3, 6] },
@@ -1080,6 +1089,7 @@ for (const cn of Object.keys(OFFICIAL)) {
     chains: spec.chains.slice(),
     official: true,
     rows: (chain) => officialRows(cn, chain),
+    ...(spec.eventSegments ? { eventSegments: spec.eventSegments } : {}),
   };
 }
 

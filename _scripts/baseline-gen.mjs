@@ -35,7 +35,7 @@ import { machineVerified, regenMark, eachSubCard } from "./baseline/verified.mjs
 import { parseTestEngineBaseline } from "./baseline/ledger.mjs";
 import {
   EVENT_COVERAGE_AXIS_ID, EVENT_COVERAGE_AXIS_IN, EVENT_COVERAGE_MATE_CHAINS,
-  buildEventCoverageRows,
+  MODE_SWITCH_COVERAGE_AXIS_ID, buildEventCoverageRows, buildModeSwitchCoverageRows,
 } from "./event-coverage.mjs";
 
 /** ① 的权威值（C5 常量）—— baseline-run 的【闸1b · 三方交叉】里有一条判据专门守着「写方必须是现读」 */
@@ -6130,6 +6130,18 @@ const DERIVE_LOCKS = {
         why: "**a11/a21/a41 动态伤害类型 · 霜渐这一档**：同一条轴上换成霜渐模态 ⇒ 三击的伤害类型仍是数据里的「普攻」" +
           "（`DATA_MODS` 的 `mode:\"声骸\"` 门不成立），声骸三件一条都不吃；同时 2 链/慢镜头/蒙太奇的三条**霜渐**半边换成在。" +
           "两卡对照 = 「类型随模态变」这件事在数字上有落点。"
+      },
+      // ==========================================================================
+      // ★ parallel/evcov2（C678）：60.4 秒 modeSwitch 真实长轴 —— 与 migrate-fingerprint 共用行表。
+      //   每轮霜渐开窗 → 切声骸清窗/清层 → 声骸重新开窗 → 切回霜渐；六轮覆盖两个方向与切回不复活。
+      //   事件行零命中；事件旁路账的 cleared/windows 与后续命中 buffIds/伤害必须一起改变。
+      // ==========================================================================
+      {
+        tag: MODE_SWITCH_COVERAGE_AXIS_ID, chains: [3],
+        rows: buildModeSwitchCoverageRows(),
+        why: "**60.4 秒洛瑟菈 modeSwitch 覆盖长轴**：六轮「霜渐开蒙太奇/慢镜头/2 链窗 → 切声骸 → 声骸重新开窗 → 切回霜渐」。"
+          + "每条 modeSwitch 都是真实事件行、零命中；切走当拍清胶卷/变焦与旧模态窗，切回不复活。"
+          + "本卡与 migrate-fingerprint 的 `lsModeLong` 段共用同一份行表，事件行和窗口清理旁路账都进指纹。"
       },
       // ==========================================================================
       // ★ v482（112 号 J-37）：p5b 的「**延长 4 秒 × 至多 6 次 × 0.5 秒 ICD**」补建模 —— 四张成对轴。

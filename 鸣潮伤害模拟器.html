@@ -3729,6 +3729,10 @@
     function canonTargetKey(v) {
       const s = String(v == null ? "" : v);
       if (!s) return currentTargetKey();
+      // ★ parallel/evcov2（C678）：轴级事件常写「怪 / 默认怪」这类通用别名；
+      //   它们不是怪物表里的名字，不能 fail-closed 成一把永不命中的原始字符串键。
+      //   默认怪的真名（天演溯心）与 monId 仍走下面的精确匹配；通用别名统一归到当前目标。
+      if (s === "怪" || s === "默认怪") return currentTargetKey();
       const list = (Array.isArray(MON_QUEUE) && MON_QUEUE.length) ? MON_QUEUE : [TARGET_CFG];
       const hits = list.filter(function (m) {
         return !!m && (s === String(m.__targetKey || "") || s === String(m.name || "") || s === String(m.monId || ""));

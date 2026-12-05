@@ -3,6 +3,7 @@
 // 为什么单独一份：migrate-fingerprint 与 baseline-gen 必须跑**同一条真实长轴**，
 // 不能各抄一份行表；事件行也不能在生成/比较时被补成技能行。
 export const EVENT_COVERAGE_AXIS_ID = "evcovLong";
+export const MODE_SWITCH_COVERAGE_AXIS_ID = "lsModeLong";
 
 /** 60.4 秒三角色事件长轴：丹瑾官方轴技能序列反复执行，绯雪 revive 与千咲 lockOn 走真消费者。 */
 export function buildEventCoverageRows() {
@@ -30,6 +31,41 @@ export function buildEventCoverageRows() {
     { t: 50.0, chr: "千咲", event: "lockOn", target: "怪", note: "锁定目标-2" },
     { t: 50.0, chr: "千咲", skill: "a01" },
   );
+  return rows
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) => (Number(a.row.t) - Number(b.row.t)) || (a.index - b.index))
+    .map((x) => x.row);
+}
+
+/**
+ * 60.4 秒洛瑟菈 modeSwitch 长轴：每轮先在霜渐模态开蒙太奇/慢镜头/2 链窗，
+ * 再切到声骸开慢镜头声骸半边与变焦，最后切回霜渐；下一轮重复，覆盖两个方向与切回不复活。
+ * 事件行本身零命中，窗口清理与后续命中变化由事件旁路账和指纹行共同证明。
+ */
+export function buildModeSwitchCoverageRows() {
+  const rows = [];
+  for (let cycle = 0; cycle < 6; cycle++) {
+    const t = cycle * 10;
+    const toEcho = "声骸";
+    const toFrost = "霜渐";
+    rows.push(
+      { t: t + 0.2, chr: "洛瑟菈", skill: "延1" },
+      { t: t + 0.6, chr: "洛瑟菈", skill: "e21" },
+      { t: t + 1.0, chr: "洛瑟菈", skill: "a21" },
+      { t: t + 1.4, chr: "洛瑟菈", skill: "a41" },
+      { t: t + 2.0, chr: "洛瑟菈", skill: "a11" },
+      { t: t + 2.4, chr: "洛瑟菈", event: "modeSwitch", mode: toEcho, note: `切${toEcho}-${cycle + 1}` },
+      { t: t + 3.0, chr: "洛瑟菈", skill: "e21" },
+      { t: t + 3.4, chr: "洛瑟菈", skill: "a21" },
+      { t: t + 3.8, chr: "洛瑟菈", skill: "a41" },
+      { t: t + 4.2, chr: "洛瑟菈", skill: "a11" },
+      { t: t + 5.0, chr: "洛瑟菈", event: "modeSwitch", mode: toFrost, note: `切${toFrost}-${cycle + 1}` },
+      { t: t + 6.0, chr: "洛瑟菈", skill: "a41" },
+      { t: t + 7.0, chr: "洛瑟菈", skill: "e21" },
+      { t: t + 8.0, chr: "洛瑟菈", skill: "延1" },
+    );
+  }
+  rows.push({ t: 60.4, chr: "洛瑟菈", skill: "a41" });
   return rows
     .map((row, index) => ({ row, index }))
     .sort((a, b) => (Number(a.row.t) - Number(b.row.t)) || (a.index - b.index))
