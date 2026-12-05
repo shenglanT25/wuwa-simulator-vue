@@ -33,6 +33,13 @@ const SENT_SKILL = new Set(["任意", "", "*", "q"]);
 const ELEM_VALUES = ["热熔", "气动", "导电", "冷凝", "衍射", "湮灭", "物理", "ALL", "全属性"];
 // 会把 elemType 当属性过滤用的乘区（引擎 Engine.Damage.hit 里只有这三处读 b.elemType）
 const ELEM_FILTER_ZONES = ["elem", "elemdeep", "res"];
+// ★ parallel/ssvoid（C691）：`def`（**无视防御**）也**按属性过滤** —— 引擎唯一读点
+//   `Engine.Damage.hit` 的 `case "def": if (b.elemType && b.elemType !== "ALL" && b.elemType !== "全属性"
+//   && b.elemType !== sd.elem) break; defIgn += zoneValOf(b);`（与 elem/elemdeep/res 同一句）。
+//   为什么**不**并进 `ELEM_FILTER_ZONES`：那一张同时被「没写 elemType ⇒ 等同全属性 ⇒ 警告」那条用，
+//   而现有 14 条静态 `zone:"def"` 全是**不分属性**的（如千咲虚湮之线 18%、赞妮焰光裁定）——并进去会凭空多出
+//   14 条假警告。这里只给「带 elemType 却报『引擎不读』」那条警告加白（判据本身一字不放宽）。
+const ELEM_FILTER_ZONES_EXTRA = ["def"];
 // ★ v409 迁移批 3a（26 号 §4.19 D64）：队伍向原语 `team.*` 的成员表（与引擎 `Mech` 的 `_mkTeamView` 逐字对应）。
 //   声明里写别的成员名 = 运行时 TypeError（整条模拟静默失效）→ 这里按硬错误拦。
 const TEAM_API = ["all", "count", "except", "countOf", "elem", "has"];
@@ -1196,8 +1203,8 @@ for (const b of BUFFS) {
     if (!b.elemType) warn("S3", `${b.id} zone=${b.zone} 没写 elemType → 等同全属性（确认原文真的不分属性就写 "ALL"）`);
     else if (!ELEM_VALUES.includes(b.elemType)) hard("S3", `${b.id} elemType="${b.elemType}" 不是 7 属性/ALL 之一（这条永远不生效）`);
   }
-  if (b.elemType && !ELEM_FILTER_ZONES.includes(b.zone) && b.zone !== "effectdeep") {
-    warn("S3", `${b.id} 带 elemType 但 zone=${b.zone}（引擎只在 elem/res/elemdeep 读它）`);
+  if (b.elemType && !ELEM_FILTER_ZONES.includes(b.zone) && !ELEM_FILTER_ZONES_EXTRA.includes(b.zone) && b.zone !== "effectdeep") {
+    warn("S3", `${b.id} 带 elemType 但 zone=${b.zone}（引擎只在 elem/res/elemdeep/def 读它）`);
   }
   // ★ v587（112 号 §7.108 P0-1；术语约定 §10-22 的收口）：zone 是 effect / effectdeep 时 **必须写 `effect`**，
   //   且必须是效应名或 `"*"`（v587 起 `"*"` = 全部异常效应，与 `effCap` 的 v403 通配同义）。

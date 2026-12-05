@@ -17352,7 +17352,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssYanlan: AxisIn.val('ssYanlan'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17394,12 +17394,14 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssYanlan,hpInit,hpCap"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,hpInit,hpCap"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
       // ★ parallel/ssrest（C690）：`ssEffDmg` 默认 **1**（按原文接入「造成异常效应伤害后 → 上限+3」）、
       //   `ssYanlan` 默认 **-1**（【烟岚】授予时刻缺 code/时长 ⇒ 不建模）—— 两者都是「默认值 = 现状」口径。
       && o.defs.ssEffDmg === 1 && o.defs.ssYanlan === -1
+      // ★ parallel/ssvoid（C691）：`ssVoidPen` 默认 **1**（按原文接入「消耗虚湮 → 湮灭穿透」）。
+      && o.defs.ssVoidPen === 1
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -38400,7 +38402,9 @@ let c548 = false, n548 = "";
       //   见 DATA_STATES.穗穗.rules）—— 静态条目连同它的条件列术语一起删除（同 id 两条会互相覆盖 + 记撞名）。
       //   这里改从声明侧取同一份 buff 定义（erConv / erConvOwner 逐字相同），公式判据一字未放宽。
       var _ssDefC = window.DATA_STATES['穗穗'] || {};
-      var _ylRuleC = (_ssDefC.rules || []).filter(function(r){ return r.on === 'effectConsume'; })[0] || {};
+      // ★ parallel/ssvoid（C691）：穗穗现在有**两条** effectConsume 规则（烟岚 + 虚湮穿透）⇒ 按 buff id 认，
+      //   顺序无关（判据不放宽：烟岚那条的 buff 必须是 ss_yanlan_er_atk）。
+      var _ylRuleC = (_ssDefC.rules || []).filter(function(r){ return r.on === 'effectConsume' && (r.buff||[]).some(function(b){ return b.id === 'ss_yanlan_er_atk'; }); })[0] || {};
       out.yl = (_ylRuleC.buff && _ylRuleC.buff[0]) || {};
       out.shcv = [200,200.01,250,260,260.01].map(function(er){return erConvValue(er,out.sh.erConv)*100;});
       out.ylcv = [200,200.12,230,260,260.12].map(function(er){return erConvValue(er,out.yl.erConv)*100;});
@@ -45482,7 +45486,8 @@ let c548 = false, n548 = "";
       //   【烟岚】「消耗效应层数后 → 攻击提升」两条（都落在 `DATA_STATES.穗穗.rules`）。
       //   本组只看「原有三条还在不在它原来的位置上」（`c2If` / `capIf` / `gateIf` 三个锚一字未动），
       //   条数跟着声明走 —— 判据不放宽，只是把新的声明计入形状。
-      && sh.nRules === 5;
+      // ★ parallel/ssvoid（C691）：**5 → 6** —— 再加「消耗虚湮层数 → 湮灭穿透」一条（同样落在 `DATA_STATES.穗穗.rules`）。
+      && sh.nRules === 6;
     // ② 开关：两臂只差一条零伤 r1 ⇒ 数字与两条 buff 都要变
     const onOffOk687 = o.on.cum > o.off.cum + 1e-9
       && !!o.on.c2 && !!o.on.cap && !o.off.c2 && !o.off.cap
@@ -45993,7 +45998,7 @@ let c548 = false, n548 = "";
       var YL = [mk(0,'穗穗','r1'), mk(0.2,'赞妮','a01'), mk(1,'菲比','z11'), mk(2,'守岸人','a01')];
       o.ylOn  = arm(YL, { ssYanlan: 0 });
       o.ylOff = arm(YL, { ssYanlan: -1 });
-      var _ecR = (window.DATA_STATES['穗穗'].rules||[]).filter(function(r){ return r.on === 'effectConsume'; })[0];
+      var _ecR = (window.DATA_STATES['穗穗'].rules||[]).filter(function(r){ return r.on === 'effectConsume' && (r.buff||[]).some(function(b){ return b.id === 'ss_yanlan_er_atk'; }); })[0];
       var _bakFor = _ecR.buff[0].forChr;
       _ecR.buff[0].forChr = ['守岸人'];
       o.ylForObs = arm(YL, { ssYanlan: 0 });
@@ -46014,10 +46019,16 @@ let c548 = false, n548 = "";
       // 形状
       var rs = def.rules || [];
       var ed = rs.filter(function(r){ return r.on === 'effectDamage'; })[0] || {};
-      var ec = rs.filter(function(r){ return r.on === 'effectConsume'; })[0] || {};
+      // ★ parallel/ssvoid（C691）：穗穗的 effectConsume 现在有**两条**（烟岚 ＋ 虚湮穿透）⇒
+      //   本条改成**按 buff id 认**（顺序无关），判据不放宽：ss_yanlan_er_atk 在 effectConsume 上必须恰好 1 条。
+      var _isYl = function(r){ return r.on === 'effectConsume' && (r.buff||[]).some(function(b){ return b.id === 'ss_yanlan_er_atk'; }); };
+      var _isVp = function(r){ return r.on === 'effectConsume' && (r.buff||[]).some(function(b){ return b.id === 'ss_shanhe_voidpen_def'; }); };
+      var ec = rs.filter(_isYl)[0] || {};
       o.shape = {
         edCount: rs.filter(function(r){ return r.on === 'effectDamage'; }).length,
-        ecCount: rs.filter(function(r){ return r.on === 'effectConsume'; }).length,
+        ecCount: rs.filter(_isYl).length,
+        ecTotal: rs.filter(function(r){ return r.on === 'effectConsume'; }).length,
+        vpCount: rs.filter(_isVp).length,
         edIf: ed.if,
         edBuff: (ed.buff||[]).map(function(b){ return [b.id, b.zone, b.effect, b.value, b.dur, !!b.team]; }),
         ecIf: ec.if,
@@ -46096,6 +46107,257 @@ let c548 = false, n548 = "";
       + "｜⑥反向 摘规则 窗 end " + (b690.revNoRule.cap || {}).end + " / 烟岚 " + J690(b690.revNoRuleYl.yl) + "；断记账口 窗 end " + (b690.revNoNote.cap || {}).end + "；还原逐位 " + (J690(b690.back) === J690(b690.windOn));
   } catch (e) { n690 = "ERR " + (e && e.stack); }
   add("C690", "穗穗效应伤害触发+烟岚消耗(造成异常效应伤害后上限+3/消耗效应层数后攻击提升/非效应负向/场地门/反向)", c690, n690);
+
+  // ============================================================
+  //  C691（parallel/ssvoid · 2026-12-06）穗穗【山河水境】**第三个圆点**：
+  //    「·消耗目标【虚湮效应】层数后，使自身造成的湮灭伤害无视目标6%防御，且无视目标12%湮灭抗性，
+  //      持续30秒，该效果无法叠加。」
+  // ------------------------------------------------------------
+  //  六组（判据都在生产件上：数据侧那条规则 + 引擎 `def`/`res` 落区）：
+  //    ① 形状/源码锚：`effectConsume` 全量 2 条且穿透那条恰 1 条；`when.effect` 只认虚湮；
+  //       两条 buff 的 (id/zone/elemType/value/dur/forChr/thisHit) 逐字；开关 `ssVoidPen` = select def 1；
+  //       引擎 `case "def"` / `case "res"` **两句都按 `sd.elem` 过滤**；`schema-check` 的
+  //       `ELEM_FILTER_ZONES_EXTRA = ["def"]` 与引擎同源（否则这条会被错报成「引擎不读 elemType」）。
+  //    ② 真实消耗（**用生产原语造**）：fixture 在千咲 `e01` 的 `afterEffects` 档写 `write:{targetClear:"虚湮效应"}`
+  //       （= 引擎六个记账点里的 `targetClear`，与心「消耗目标全部的电磁爆发层数」同一条路）⇒ 规则命中、
+  //       两条 buff 开窗（[2,32]）、千咲的湮灭命中升高；**不写 fixture（只附加虚湮）⇒ 一条 buff 都没有**。
+  //    ③ 非消耗负向：(a) **到期清零**（`stateTick`）：层数确曾 2 层（defF 抬高）→ 清零后无 buff；
+  //       (b) **满层自动清零**（虚湮无 `clearsOnMax`/无引爆）⇒ 加到上限 3 层也不清、也不消耗；
+  //       (c) **别的效应**被消耗（`targetClear:"光噪效应"`）不触发 —— 用**烟岚规则当探测器**证明那笔消耗记录真的存在。
+  //    ④ 防御/抗性落区：`resF` 差恰 +0.12；由 `defF` 反解出的 `defIgn` 差恰 +0.06；
+  //       单次伤害比值 == 两个区的比值**之积**（算术推导，不抄实测）；穗穗自己的**冷凝**命中两臂**逐位相同**
+  //       （`elemType:"湮灭"` 过滤 —— 引擎 `case "def"`/`case "res"` 同一句）。
+  //    ⑤ 30 秒**含等** / **刷新**：consume@2 ⇒ 窗 `[2,32]`，命中 t=32.0 仍带、t=32.5 不带；
+  //       consume@2 与 @20 ⇒ 窗被改写成 `[20,50]`，t=45 / t=50.0 带、t=50.5 不带；
+  //       两次消耗只留 **1 条 def + 1 条 res**（同 id 刷新 = 「无法叠加」），值不累加。
+  //    ⑥ 归属 / 反向：`forChr` = **消耗者**（同刻另一名湮灭角色不吃；把 `forChr` 改成穗穗 ⇒ 千咲退回对照臂）；
+  //       摘规则 ⇒ 逐位回到对照臂；**摘场地门** ⇒ 不开山河水境也生效（且不开门时无 buff）；`ssVoidPen=0` ⇒ 等同对照臂；还原后逐位相同。
+  //  ⚠ 边界（登记）：生产数据里**今天没有虚湮消费者**（虚湮 = `kind:"debuff"`，无 DOT/引爆/`clearsOnMax`/转化，
+  //    全库 0 条 `targetClear:"虚湮效应"`）⇒ 本条在既有卡网上两臂恒等（条件不达，D396），牙齿就是本条。
+  // ============================================================
+  let c691 = false, n691 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng691 = await openEngine();
+    const HTML691 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const SCH691 = await fs.readFile(WS + "_scripts/schema-check.mjs", "utf8");
+    const b691 = JSON.parse(eng691.run(`(function(){
+      ['穗穗','千咲','秧秧·玄翎','菲比'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function setc(c,o2){ var e=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      ['穗穗','千咲','秧秧·玄翎','菲比'].forEach(function(c){ setc(c,{set:'none',chain:0,slots:[],weaponName:''}); });
+      function mk(t,c,s){ return {t:t,chr:c,skill:s,mult:null,times:1,res:0,note:''}; }
+      var QX = window.DATA_STATES['千咲'];
+      var FIX = { on:'hit', phase:'afterEffects', when:{ skill:'e01' }, write:{ targetClear:'虚湮效应' },
+                  why:'C691 夹具：用生产原语 write.targetClear 造一次真实「消耗虚湮」' };
+      QX.rules.push(FIX);
+      var defX = window.DATA_STATES['穗穗'];
+      // 第二个夹具：挂在**穗穗自己**的 e11（冷凝）上 ⇒ 消耗者 = 穗穗（冷凝），
+      //   用来证明「同一名受益者、非湮灭伤害不吃」= elemType:"湮灭" 真的在过滤（不是 forChr 在挡）。
+      var FIX2 = { on:'hit', phase:'afterEffects', when:{ skill:'e11' }, write:{ targetClear:'虚湮效应' },
+                   why:'C691 夹具：冷凝（穗穗）作消耗者，验证 elemType 过滤' };
+      defX.rules.push(FIX2);
+      var isVp = function(r){ return r.on==='effectConsume' && (r.buff||[]).some(function(b){ return b.id==='ss_shanhe_voidpen_def'; }); };
+      var vpRule = (defX.rules||[]).filter(isVp)[0];
+      var TDT = targetDefenseTerm();
+      function arm(rows, ai){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        if (window.AxisIn) { AxisIn.reset(); Object.keys(ai||{}).forEach(function(k){ AxisIn.set(k, ai[k]); }); }
+        var r = runSimulation(rows);
+        var hits = r.hits || [];
+        var pick = function(id){ return (r.buffs||[]).filter(function(x){ return x.id === id; })[0] || null; };
+        var mapRow = function(h){ var d = h.detail || {};
+          return { t:+(h.t||0).toFixed(4), chr:h.chr, sid:h.sid, elem:h.elem, dmg:+(h.dmg||0),
+                   defF:d.defF, resF:d.resF,
+                   vp:((h.buffIds||[]).filter(function(x){ return String(x).indexOf('voidpen')>=0; })).length }; };
+        var bd = pick('ss_shanhe_voidpen_def'), br = pick('ss_shanhe_voidpen_res'), by = pick('ss_yanlan_er_atk');
+        return { cum: hits.reduce(function(s,h){ return s+(h.dmg||0); },0), rows: hits.map(mapRow),
+          def: bd ? { id:bd.id, zone:bd.zone, el:bd.elemType, v:bd.value, start:bd.start, end:bd.end, forChr:(bd.forChr||[]).join('/') } : null,
+          res: br ? { id:br.id, zone:br.zone, el:br.elemType, v:br.value, start:br.start, end:br.end, forChr:(br.forChr||[]).join('/') } : null,
+          yl: by ? { id:by.id, v:by.value, win:+(by.end-by.start).toFixed(6), forChr:(by.forChr||[]).join('/') } : null,
+          nDef: (r.buffs||[]).filter(function(x){ return x.id==='ss_shanhe_voidpen_def'; }).length,
+          nRes: (r.buffs||[]).filter(function(x){ return x.id==='ss_shanhe_voidpen_res'; }).length };
+      }
+      var o = { tdt: TDT };
+      // 主臂：r1 开场地 → z21 上 2 层虚湮 → 千咲 e01（fixture 消耗；thisHit）→ 千咲 a01@3 / 穗穗 a11@4（冷凝）
+      var AX = [ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','e01'),
+                 mk(3,'千咲','a01'), mk(4,'穗穗','a11'), mk(4.5,'秧秧·玄翎','e01') ];
+      o.on  = arm(AX, { ssVoidPen: 1 });
+      o.off = arm(AX, { ssVoidPen: 0 });
+      // 只附加、不消耗（fixture 的 skill 是 e01，本臂不排 e01）
+      o.noConsume = arm([ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','a01'), mk(3,'千咲','a01') ], { ssVoidPen: 1 });
+      // ③(a) 到期清零：虚湮 dur 25（until 26），观测命中在 t=27
+      o.expire = arm([ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(27,'秧秧·玄翎','e01') ], { ssVoidPen: 1 });
+      // ③(b) 满层：2+2+2 被夹到上限 3（无 clearsOnMax ⇒ 不清、不消耗）
+      o.full = arm([ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'秧秧·玄翎','z21'), mk(3,'秧秧·玄翎','z21') ], { ssVoidPen: 1 });
+      // ③(c) 别的效应被消耗：菲比 z11 上光噪 → 千咲 e01 清光噪（烟岚当探测器，ssYanlan=0）
+      FIX.write = { targetClear:'光噪效应' };
+      o.other = arm([ mk(0,'穗穗','r1'), mk(1,'菲比','z11'), mk(2,'千咲','e01'), mk(3,'千咲','a01') ], { ssVoidPen: 1, ssYanlan: 0 });
+      FIX.write = { targetClear:'虚湮效应' };
+      // ⑤ 30 秒含等：consume@2 ⇒ 窗 [2,32]；t=32.0 在、t=32.5 不在
+      var AXi = [ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','e01'), mk(5,'千咲','a01'),
+                  mk(6,'穗穗','a11'), mk(32,'千咲','a01'), mk(32.5,'千咲','a01') ];
+      o.win  = arm(AXi, { ssVoidPen: 1 });
+      o.winOff = arm(AXi, { ssVoidPen: 0 });
+      // ⑤ 刷新：consume@2 与 @20（t=10 重新上 2 层）⇒ 窗 [20,50]
+      var AXr = [ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','e01'), mk(10,'秧秧·玄翎','z21'),
+                  mk(20,'千咲','e01'), mk(45,'千咲','a01'), mk(50,'千咲','a01'), mk(50.5,'千咲','a01') ];
+      o.refresh = arm(AXr, { ssVoidPen: 1 });
+      o.refreshOff = arm(AXr, { ssVoidPen: 0 });
+      // ④ 落区：千咲（湮灭）吃 6% 防御 + 12% 抗性；穗穗（冷凝）**同一名受益者**却不吃 ⇒ 证明是 elemType 在挡
+      var COLD = [ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'穗穗','e11'), mk(3,'穗穗','a11'), mk(3.5,'穗穗','a11') ];
+      o.coldOn  = arm(COLD, { ssVoidPen: 1 });
+      o.coldOff = arm(COLD, { ssVoidPen: 0 });
+      var bakEl = vpRule.buff.map(function(b){ return b.elemType; });
+      vpRule.buff.forEach(function(b){ b.elemType = "ALL"; });
+      o.coldAll = arm(COLD, { ssVoidPen: 1 });
+      vpRule.buff.forEach(function(b,i){ b.elemType = bakEl[i]; });
+      // ⑥ 归属：同刻另一名湮灭角色（秧秧·玄翎 e01）不该吃
+      var AXo = [ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','e01'),
+                  mk(3,'秧秧·玄翎','e01'), mk(3,'千咲','a01') ];
+      o.own = arm(AXo, { ssVoidPen: 1 });
+      o.ownOff = arm(AXo, { ssVoidPen: 0 });
+      var bakFor = vpRule.buff.map(function(b){ return b.forChr.slice(); });
+      vpRule.buff.forEach(function(b){ b.forChr = ['穗穗']; });
+      o.forSui = arm(AXo, { ssVoidPen: 1 });
+      vpRule.buff.forEach(function(b,i){ b.forChr = bakFor[i]; });
+      // ⑦ 反向：摘规则 / 摘场地门
+      var bakRules = defX.rules.slice();
+      defX.rules = defX.rules.filter(function(r){ return r !== vpRule; });
+      o.revNoRule = arm(AX, { ssVoidPen: 1 });
+      defX.rules = bakRules;
+      var NOF = [ mk(0.5,'穗穗','a11'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','e01'), mk(2.5,'千咲','a01') ];
+      o.noField = arm(NOF, { ssVoidPen: 1 });
+      var bakIf = vpRule.if;
+      vpRule.if = "axisVal('ssVoidPen') > 0";
+      o.revNoGate = arm(NOF, { ssVoidPen: 1 });
+      vpRule.if = bakIf;
+      o.back = arm(AX, { ssVoidPen: 1 });
+      // 形状
+      var rs = defX.rules || [];
+      o.shape = {
+        ecTotal: rs.filter(function(r){ return r.on==='effectConsume'; }).length,
+        vpCount: rs.filter(isVp).length,
+        vpIf: vpRule.if, vpWhen: vpRule.when, vpAnyChr: !!vpRule.anyChr,
+        vpBuffs: (vpRule.buff||[]).map(function(b){ return [b.id, b.zone, b.elemType, b.value, b.dur, (b.forChr||[]).join('/'), !!b.thisHit]; }),
+        axis: ((window.DATA_AXIS_FIELDS||{})._axis||{}).fields.filter(function(f){ return f.key==='ssVoidPen'; })
+          .map(function(f){ return [f.key, f.type, f.def, (f.opts||[]).length]; }),
+        fieldGate: ((window.DATA_FIELDS||[]).filter(function(f){ return f.id==='山河水境'; })[0]||{}).gate || null
+      };
+      QX.rules.pop();
+      defX.rules = defX.rules.filter(function(r){ return r !== FIX2; });
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); if (window.AxisIn) AxisIn.reset();
+      return JSON.stringify(o);
+    })()`));
+    const J691 = (x) => JSON.stringify(x);
+    const near691 = (a, b, tol) => Math.abs(Number(a) - Number(b)) <= (tol == null ? 1e-9 : tol);
+    const CT691 = 800 + 8 * 90;                        // 与引擎 `_charTerm` 同式
+    const ignOf = (defF) => 1 - (CT691 / defF - CT691) / b691.tdt;   // defF 反解 defIgn
+    const sh = b691.shape;
+    const vpB = sh.vpBuffs || [];
+    // ---- ① 形状 / 源码锚 ----
+    const shapeOk691 = sh.ecTotal === 2 && sh.vpCount === 1
+      && sh.vpIf === "field.山河水境.open && axisVal('ssVoidPen') > 0"
+      && J691(sh.vpWhen) === J691({ effect: ["虚湮效应"] }) && sh.vpAnyChr === true
+      && vpB.length === 2
+      && J691(vpB[0]) === J691(["ss_shanhe_voidpen_def", "def", "湮灭", 0.06, 30, "{consumeBy}", true])
+      && J691(vpB[1]) === J691(["ss_shanhe_voidpen_res", "res", "湮灭", -0.12, 30, "{consumeBy}", true])
+      && J691(sh.axis) === J691([["ssVoidPen", "select", 1, 2]]);
+    const srcOk691 = /case "def":[^\n]*defIgn \+= zoneValOf\(b\)/.test(HTML691)
+      && /case "def": if \(b\.elemType/.test(HTML691)
+      && /case "res": if \(b\.elemType/.test(HTML691)
+      && /case "res":[^\n]*res \+= zoneValOf\(b\)/.test(HTML691)
+      && /ELEM_FILTER_ZONES_EXTRA = \["def"\]/.test(SCH691);
+    // ---- ② 真实消耗 ----
+    const onR2 = b691.on.rows[2], offR2 = b691.off.rows[2];     // 千咲 e01（消耗那一拍，thisHit）
+    const onR3 = b691.on.rows[3], offR3 = b691.off.rows[3];     // 千咲 a01（后续命中）
+    const realOk691 = !!b691.on.def && !!b691.on.res
+      && b691.on.def.zone === "def" && b691.on.def.el === "湮灭" && near691(b691.on.def.v, 0.06)
+      && b691.on.res.zone === "res" && b691.on.res.el === "湮灭" && near691(b691.on.res.v, -0.12)
+      && near691(b691.on.def.start, 2) && near691(b691.on.def.end, 32)
+      && near691(b691.on.res.start, 2) && near691(b691.on.res.end, 32)
+      && b691.on.def.forChr === "千咲" && b691.on.res.forChr === "千咲"
+      && onR2.vp === 2 && onR2.dmg > offR2.dmg                     // thisHit：消耗那一拍自己就吃
+      && onR3.dmg > offR3.dmg                                      // 后续命中继续吃
+      && b691.off.def === null && b691.off.res === null             // 开关关掉 ⇒ 一条都没有
+      && b691.noConsume.def === null && b691.noConsume.res === null;  // 只附加、不消耗 ⇒ 一条都没有
+    // ---- ③ 非消耗负向 ----
+    const exRows = b691.expire.rows;
+    const expireOk691 = b691.expire.def === null && b691.expire.res === null
+      && exRows.length === 3
+      && exRows[1].defF > exRows[0].defF + 1e-9                    // t=1 附加 2 层 ⇒ 防御区确实变过
+      && near691(exRows[2].defF, exRows[0].defF);                   // t=27 到期清零 ⇒ 回基线
+    const fuRows = b691.full.rows;
+    const fullOk691 = b691.full.def === null && b691.full.res === null
+      && fuRows.length === 4
+      && fuRows[2].defF > fuRows[1].defF + 1e-9                     // 2 层 → 夹到 3 层
+      && near691(fuRows[3].defF, fuRows[2].defF);                   // 满层不清零（无 clearsOnMax）
+    const otherOk691 = b691.other.def === null && b691.other.res === null
+      && !!b691.other.yl && b691.other.yl.forChr === "千咲";         // 探测器：那笔「光噪消耗」确实发生了
+    // ---- ④ 落区（千咲 湮灭 臂）＋ elemType 过滤（穗穗 冷凝 当**同一名受益者**的对照）----
+    const zR = b691.win.rows[3], zO = b691.winOff.rows[3];
+    const cOn = b691.coldOn, cOff = b691.coldOff, cAll = b691.coldAll;
+    const zoneOk691 = near691(ignOf(zR.defF) - ignOf(zO.defF), 0.06, 1e-9)
+      && near691(zR.resF - zO.resF, 0.12, 1e-12)
+      && near691(zR.dmg / zO.dmg, (zR.defF / zO.defF) * (zR.resF / zO.resF), 1e-12)
+      // 冷凝臂：buff 真的挂在穗穗身上（归属不是问题），但**湮灭以外的伤害一位不动**
+      && !!cOn.def && cOn.def.forChr === "穗穗"
+      && near691(cOn.rows[3].dmg, cOff.rows[3].dmg)
+      && near691(cOn.rows[3].defF, cOff.rows[3].defF)
+      && near691(cOn.rows[3].resF, cOff.rows[3].resF)
+      // 把 elemType 改成 ALL ⇒ 同一臂必须吃到 ⇒ 证明挡它的是 elemType，不是归属
+      && cAll.rows[3].dmg > cOff.rows[3].dmg + 1e-9
+      && near691(ignOf(cAll.rows[3].defF) - ignOf(cOff.rows[3].defF), 0.06, 1e-9)
+      && near691(cAll.rows[3].resF - cOff.rows[3].resF, 0.12, 1e-12);
+    // ---- ⑤ 30 秒含等 / 刷新 ----
+    const wR = b691.win.rows;
+    const winOk691 = !!b691.win.def && near691(b691.win.def.start, 2) && near691(b691.win.def.end, 32)
+      && wR[5].vp === 2 && wR[5].dmg > b691.winOff.rows[5].dmg       // t=32.0 仍在窗内（含等）
+      && wR[6].vp === 0 && near691(wR[6].dmg, b691.winOff.rows[6].dmg);  // t=32.5 已出窗
+    const rR = b691.refresh.rows;
+    const refreshOk691 = !!b691.refresh.def && near691(b691.refresh.def.start, 20) && near691(b691.refresh.def.end, 50)
+      && b691.refresh.nDef === 1 && b691.refresh.nRes === 1          // 无法叠加：同 id 只留一条
+      && near691(b691.refresh.def.v, 0.06) && near691(b691.refresh.res.v, -0.12)   // 值不累加
+      && rR[5].vp === 2 && rR[5].dmg > b691.refreshOff.rows[5].dmg   // t=45 靠刷新仍在窗内
+      && rR[6].vp === 2 && rR[6].dmg > b691.refreshOff.rows[6].dmg   // t=50.0 含等
+      && rR[7].vp === 0 && near691(rR[7].dmg, b691.refreshOff.rows[7].dmg);
+    // ---- ⑥ 归属 ----
+    const oR = b691.own.rows;
+    const ownOk691 = !!b691.own.def && b691.own.def.forChr === "千咲"
+      && near691(oR[3].dmg, b691.ownOff.rows[3].dmg)                 // 非消耗者（秧秧·玄翎，湮灭）不吃
+      && oR[3].vp === 0
+      && !!b691.forSui.def && b691.forSui.def.forChr === "穗穗"
+      && near691(b691.forSui.rows[4].dmg, b691.ownOff.rows[4].dmg);   // 改成穗穗 ⇒ 千咲退回对照臂
+    // ---- ⑦ 反向 ----
+    const revOk691 = b691.revNoRule.def === null
+      && J691(b691.revNoRule.rows.map(function(r){ return r.dmg; })) === J691(b691.off.rows.map(function(r){ return r.dmg; }))
+      && b691.noField.def === null && b691.noField.res === null
+      && !!b691.revNoGate.def && b691.revNoGate.def.forChr === "千咲"
+      && b691.revNoGate.rows[2].dmg > b691.noField.rows[2].dmg
+      && b691.revNoGate.rows[3].dmg > b691.noField.rows[3].dmg
+      && J691(b691.back) === J691(b691.on);
+    c691 = shapeOk691 && srcOk691 && realOk691 && expireOk691 && fullOk691 && otherOk691
+      && zoneOk691 && winOk691 && refreshOk691 && ownOk691 && revOk691;
+    n691 = "分组[形状/源码锚/真实消耗/到期清零/满层不清/别的效应/落区/含等/刷新/归属/反向]="
+      + J691([shapeOk691, srcOk691, realOk691, expireOk691, fullOk691, otherOk691, zoneOk691, winOk691, refreshOk691, ownOk691, revOk691])
+      + "｜①effectConsume " + sh.ecTotal + " 条（穿透 " + sh.vpCount + " 条）、buff " + J691(vpB) + "、开关 " + J691(sh.axis)
+      + "｜②消耗@2 ⇒ 窗 " + J691([(b691.on.def || {}).start, (b691.on.def || {}).end]) + "，千咲 e01 " + offR2.dmg.toFixed(4) + " → " + onR2.dmg.toFixed(4)
+      + "、a01 " + offR3.dmg.toFixed(4) + " → " + onR3.dmg.toFixed(4) + "；只附加不消耗 ⇒ " + J691([b691.noConsume.def, b691.noConsume.res])
+      + "｜③到期 t=27 defF " + exRows[2].defF.toFixed(9) + "（t=0 基线 " + exRows[0].defF.toFixed(9) + "、t=1 两层 " + exRows[1].defF.toFixed(9) + "）"
+      + "；满层 " + fuRows[3].defF.toFixed(9) + " vs 3 层 " + fuRows[2].defF.toFixed(9)
+      + "；光噪消耗臂 烟岚 " + J691(b691.other.yl) + " / 穿透 " + J691([b691.other.def, b691.other.res])
+      + "｜④defIgn 差 " + (ignOf(zR.defF) - ignOf(zO.defF)).toFixed(9) + "、resF 差 " + (zR.resF - zO.resF).toFixed(9)
+      + "、伤害比 " + (zR.dmg / zO.dmg).toFixed(9)
+      + "；冷凝受益者（穗穗）" + cOn.rows[3].dmg.toFixed(6) + " / 对照 " + cOff.rows[3].dmg.toFixed(6)
+      + "、elemType→ALL " + cAll.rows[3].dmg.toFixed(6)
+      + "｜⑤t=32.0 带 " + wR[5].vp + "（" + wR[5].dmg.toFixed(4) + " vs " + b691.winOff.rows[5].dmg.toFixed(4) + "）、t=32.5 带 " + wR[6].vp
+      + "；刷新窗 " + J691([(b691.refresh.def || {}).start, (b691.refresh.def || {}).end]) + "、同 id " + b691.refresh.nDef + "/" + b691.refresh.nRes
+      + "、t=45 " + (rR[5].dmg - b691.refreshOff.rows[5].dmg).toFixed(4) + " / t=50.0 " + (rR[6].dmg - b691.refreshOff.rows[6].dmg).toFixed(4)
+      + "｜⑥归属 " + (b691.own.def || {}).forChr + "、同刻秧秧·玄翎 " + oR[3].dmg.toFixed(6) + " / " + b691.ownOff.rows[3].dmg.toFixed(6)
+      + "；forChr→穗穗 ⇒ 千咲 " + b691.forSui.rows[4].dmg.toFixed(6) + " / 对照 " + b691.ownOff.rows[4].dmg.toFixed(6)
+      + "｜⑦摘规则 " + J691([b691.revNoRule.def, b691.revNoRule.res]) + "、摘场地门 " + J691([!!b691.revNoGate.def, b691.revNoGate.def && b691.revNoGate.def.forChr])
+      + "、还原逐位 " + (J691(b691.back) === J691(b691.on));
+  } catch (e) { n691 = "ERR " + (e && e.stack); }
+  add("C691", "穗穗消耗虚湮→湮灭穿透(真实消耗/到期·满层不算/6%防御·12%抗性落区/30s含等·刷新/归属/反向)", c691, n691);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
