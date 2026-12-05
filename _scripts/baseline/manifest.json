@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-05T19:55:18.705Z",
+ "generatedAt": "2026-12-05T21:57:47.872Z",
  "engine": {
-  "git": "902e6ed",
+  "git": "9f38563",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "9b0244bdb11236d6dd8f4b7b50739f5f7645f1c34e41c90d6fcdc325dbca2fa1",
+  "htmlSha": "e211838de8fde503efaabed5ca4edce69998696e3d697625fac9a5bd77c97d42",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 405
+  "rotations": 409
  },
  "files": [
   {
@@ -262,7 +262,7 @@
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "1f92f58d5d72fc16bb0ecdafa2ed076817ea71f22e6b2fa404e1b2d04b750bb3"
+   "sha256": "06cd519c7b6c1196a2aeee55097e31e3e0268d5f8aaa8f4355f491f0cfbfe444"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "8dcb03fb9fb73fcc272ebb810a5456d69b02035952058480daeb37365738e1d2"
+   "sha256": "d983563bd78ac280cd74094db5882ae2e048f3fda80f6ae120b9980625174c90"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1501,6 +1501,14 @@
    "sha256": "2bddb5db1f505e29f87bbf5445c754c723528be606abc15196143d71b24707c8"
   },
   {
+   "path": "_scripts/baseline/rotations/穗穗.ssEffDmgOff@c3.json",
+   "sha256": "7d906927315b1e8197aea584fea35e54a6e1792202bc40d4a76d91e34974feb1"
+  },
+  {
+   "path": "_scripts/baseline/rotations/穗穗.ssEffDmgOn@c3.json",
+   "sha256": "dac5cc679e88bdfe6e67c4f0df5989499eeac9434131ee4eaaac71ebc402e71c"
+  },
+  {
    "path": "_scripts/baseline/rotations/穗穗.ssFieldExpire@c3.json",
    "sha256": "1b16edf18a6594c816b9e0d056f7b4fcb6ee8a9ebea73af4d78a278555fe0a01"
   },
@@ -1515,6 +1523,14 @@
   {
    "path": "_scripts/baseline/rotations/穗穗.ssFieldRefresh@c3.json",
    "sha256": "711054a19f969735312f7f3239ba0919ddd83d51dcf8134264a1a69f0e498863"
+  },
+  {
+   "path": "_scripts/baseline/rotations/穗穗.ssYanlanOff@c3.json",
+   "sha256": "f64f151eceb9e706aeb5e0875e62f6279451cb49bb4554ae85c4949a06cda896"
+  },
+  {
+   "path": "_scripts/baseline/rotations/穗穗.ssYanlanOn@c3.json",
+   "sha256": "3038ef976f68545a7420616a44a00acb1e764ad4e9a1efa87c9b487fe90ce026"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗@c0.json",
@@ -1951,10 +1967,16 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "sfheart 集成（C687 穗穗山河水境 30s + C688 心敕令自动消费）：合并两 lane 后全量重生成",
-  "at": "2026-12-05T19:55:18.816Z",
+  "reason": "",
+  "at": "2026-12-05T21:57:47.990Z",
   "oldValues": [],
   "history": [
+   {
+    "at": "2026-12-05T21:57:47.993Z",
+    "mode": "verified",
+    "reason": "",
+    "oldValues": []
+   },
    {
     "at": "2026-12-05T19:55:18.881Z",
     "mode": "verified",
@@ -3030,60 +3052,6 @@
     "mode": "verified",
     "reason": "evlast 集成终态全量重生成：C676 a21 动态类型 + C678 事件目标键/modeSwitch 长轴 + C677 HP 状态",
     "oldValues": []
-   },
-   {
-    "at": "2026-12-05T14:52:54.027Z",
-    "mode": "verified",
-    "reason": "C678: 事件目标键归一 + 洛瑟菈 modeSwitch 长轴入指纹；C676: a21 动态伤害类型（声骸/普攻）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/洛瑟菈.lsModeLong@c3.json",
-      "id": "rotation/洛瑟菈@c3.lsModeLong",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 3226529,
-        "to": 3232345
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 3226529.422,
-        "to": 3232344.799
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 8606.757,
-        "to": 9575.987
-       },
-       {
-        "path": "expect.hits[18].dmg",
-        "from": 8606.757,
-        "to": 9575.987
-       },
-       {
-        "path": "expect.hits[30].dmg",
-        "from": 8606.757,
-        "to": 9575.987
-       },
-       {
-        "path": "expect.hits[42].dmg",
-        "from": 8606.757,
-        "to": 9575.987
-       },
-       {
-        "path": "expect.hits[54].dmg",
-        "from": 8606.757,
-        "to": 9575.987
-       },
-       {
-        "path": "expect.hits[66].dmg",
-        "from": 8606.757,
-        "to": 9575.987
-       }
-      ]
-     }
-    ]
    }
   ]
  }

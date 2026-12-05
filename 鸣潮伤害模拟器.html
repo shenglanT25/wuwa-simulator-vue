@@ -4737,6 +4737,14 @@
             + "onfield=env.onfield||'',onfieldIs=env.onfieldIs||function(){return false;},"
             // ★ parallel/u（C656）：按实际 `forChr` 受益人复核状态，避免「全队共用一条 id」被误读成持有人。
             + "buffOnFor=env.buffOnFor||function(){return false;},"
+            // ★ parallel/ssrest（C690）：**「造成异常效应伤害后」/「消耗效应层数后」两档**的表达式变量 ——
+            //   `effName`（既有）＝本次这一路是**哪一种**异常效应；`effDmg`＝本次这一路真的打出了多少效应伤害；
+            //   `consumeEffect` / `consumeStacks` / `consumeBy` ＝ 被消耗的是哪种状态、消耗了几层、**谁消耗的**。
+            //   ⚠ 只在对应档有真值，别的档一律缺省（""/0）⇒ 既有声明一位不变。
+            //   `consumeBy` 的用途：原文「**持有【烟岚】的角色**消耗目标…后，攻击提升」—— 收益必须落在
+            //   消耗者本人（`forChr:["{consumeBy}"]`），不能拿 `evChr` 顶替（赞妮转化光噪时消耗者是赞妮、不是本拍施放者）。
+            + "consumeEffect=env.consumeEffect||'',consumeStacks=env.consumeStacks||0,consumeBy=env.consumeBy||'',"
+            + "effDmg=env.effDmg||0,"
             + "wears=env.wears||function(){return false;};"
             + "return (" + expr + ");");
           _fns.set(expr, f);
@@ -5140,6 +5148,19 @@
         const c = ECHO_CONFIG[chr] || {};
         return (c.harmBoost !== undefined && c.harmBoost !== null) ? Number(c.harmBoost) : 10;
       }
+      // ★ parallel/ssrest（C690）：声明侧 `buff[].erConv` 的**第一遍换算**（与 `TL.triggerBuffs` 那条静态路径同源）。
+      //   命中遍 `zoneValOf()` 仍是**唯一读数口**（它按受益者现算，与这里同一份 `erConvValue`）；
+      //   这里补这一遍只是让 `buffMap` / 账本 / 诊断面板里的 `value` 与真实读数一致 —— 否则面板永远显示 0，
+      //   而 `baseline-run` 的「buffs 终态」也读不到真值（C636 的 value 判据就落在这上面）。
+      //   只对**声明了 `erConvOwner`** 的条目做：自身型通配套装条目在触发时刻没有唯一主体（v466 的坑），
+      //   那一类仍由命中遍按受益者算（`selfSetOnly`）。
+      function _erConvFirstPass(bf, o, hooks) {
+        if (!bf || !bf.erConv || !bf.erConvOwner || !o || typeof panelEROf !== "function" || typeof erConvValue !== "function") return;
+        try {
+          const erPct = panelEROf(String(bf.erConvOwner), Array.from((hooks && hooks.buffMap && hooks.buffMap.values) ? hooks.buffMap.values() : [])) * 100;
+          if (isFinite(erPct)) o.value = erConvValue(erPct, bf.erConv);
+        } catch (e) { /* 早期探针里没有面板函数 → 保持数据里的占位值，命中遍仍会现算 */ }
+      }
       // 写「生效 buff 表」（= 旧内联的 buffMap.set）。pre / post 共用。
       //   bf.from = 拷贝静态 BUFFS 里的定义（只改 start/end），与旧代码 moFieldBuffs 逐字段相同
       function _writeBuffs(rule, env, hooks, t, st) {
@@ -5194,12 +5215,14 @@
               const o = _mkBuff(bf, envR, _bt, st, [r], _tpl(bf.id, envR));
               if (_isOff(o.id)) continue;   // v500（J-64）：展开后的实名（静态侧同一支）
               if (_staticIds().has(o.id)) _noteIdCollide(st, o.id);
+              _erConvFirstPass(bf, o, hooks);
               hooks.buffMap.set(o.id, o);
               if (bf.thisHit && hooks.thisHit && _bt <= t + 1e-9) hooks.thisHit.push(o.id);
             }
           } else {
             const o = _mkBuff(bf, env, _bt, st, _recips, null);
             if (_isOff(o.id)) continue;   // v500（J-64）：无模板的实名
+            _erConvFirstPass(bf, o, hooks);
             hooks.buffMap.set(o.id, o);
             if (bf.thisHit && hooks.thisHit && _bt <= t + 1e-9) hooks.thisHit.push(o.id);
           }
@@ -5284,6 +5307,17 @@
         if (bf.probWin) o.probWin = Object.assign({}, bf.probWin);
         if (bf.approxGate) o.approxGate = String(bf.approxGate);
         if (bf.onlyCoop) o.onlyCoop = true;
+        // ★ parallel/ssrest（C690）：`buff[].erConv` / `erConvOwner` 透传 —— 「按面板共鸣效率换算」的效果
+        //   现在也能写在**声明侧**的 `buff[].` 上（此前只有静态 BUFFS 的 `TL.triggerBuffs` 那条路会换算）。
+        //   为什么这条透传是必须的（白名单式拷贝漏字段 = 数据写了引擎读不到，v585 同一条注记）：
+        //   烟岚的攻击提升原文是「每超过0.12%的共鸣效率计算为0.1%的攻击提升，上限50%」，没有 `erConv`
+        //   就只能把 ER 写死成常量 ⇒ 换配装/换武器立刻算错。
+        //   换算落点：命中遍 `zoneValOf()` **现算**（`bb.erConv && (bb.erConvOwner || selfSetOnly(bb))`），
+        //   所以这里的 `value` 保持数据里的 0 也能算对；只有诊断面板/账本会显示 0（已登记边界）。
+        if (bf.erConv) {
+          o.erConv = Object.assign({}, bf.erConv);
+          if (bf.erConvOwner) o.erConvOwner = String(bf.erConvOwner);
+        }
         if (recips) o.forChr = recips.slice();
         return o;
       }
@@ -5788,6 +5822,9 @@
             // ③ 移除层数：整条清空（与 `stateTick` 的超时清零同一形态：条目留着、层数归零）
             if (spec.clear !== false) {
               targetState[eff] = { stacks: 0, until: (t || 0) };
+              // ★ parallel/ssrest（C690）：「>5 层被动引爆」这一句原文写的是「**引爆**并**移除**层数」
+              //   ⇒ 与主动引爆同族，记一次「消耗」（归属 = 声明者 `cnx`）。
+              if (cur > 0 && window.Mech && Mech.noteEffConsume) Mech.noteEffConsume(eff, cur, cnx, "burstOver");
             }
           }
         }
@@ -7736,6 +7773,10 @@
         if (spec.remove) {
           const left = Math.max(0, cur - layers);
           targetState[eff] = { stacks: left, until: (targetState[eff] && targetState[eff].until) || (t + 15) };
+          // ★ parallel/ssrest（C690）：「引爆后**移除层数**」也是一次「消耗」（层数被拿走、换来了这一发引爆）——
+          //   与「到期清零 / 满层自动清零」分开：那两句原文用「移除」，这一句原文写的是「引爆**并移除层数**」。
+          const _taken = Math.max(0, cur - left);
+          if (_taken > 0 && window.Mech && Mech.noteEffConsume) Mech.noteEffConsume(eff, _taken, st.cn, "burstRemove");
         }
         return {
           dmg: dmg,
@@ -7810,6 +7851,11 @@
             if (had > 0) {
               ts[nm] = { stacks: 0, until: (env && env.t) || 0 };
               env.cleared = had;
+              // ★ parallel/ssrest（C690）：声明侧显式清空目标状态 = 「**消耗**」的一条真实来源
+              //   （第一个用户 = 心「消耗目标全部的【电磁爆发】层数」，见上方注释）。
+              if (window.Mech && Mech.noteEffConsume) {
+                Mech.noteEffConsume(nm, had, String((env && env.selfCN) || (env && env.self) || ""), "targetClear");
+              }
             }
           } else {
             _miss("write:" + wk);
@@ -8135,6 +8181,158 @@
         return { dmg: dmgSum, details: details };
       }
       // ============================================================
+      //  ★ parallel/ssrest（C690）：两个**新事件源** —— 「造成异常效应伤害后」与「消耗效应层数后」
+      // ------------------------------------------------------------
+      //  原文（`_scripts\_appfeng-cache\1110.json` 共鸣解放【康衢之谣】· 山河水境内三段，逐字）：
+      //    ① 「为目标附加【光噪效应】、【聚爆效应】、【霜渐效应】、【风蚀效应】，**或造成对应异常效应伤害后**，
+      //        使目标对应的【异常效应】层数上限增加3层，持续15秒，该效果无法叠加。」
+      //    ② 「为目标附加【电磁效应】，**或造成对应异常效应伤害后**，使目标【电磁效应】和【电磁爆发】的层数
+      //        上限增加3层，持续15秒…」
+      //    ③ 「**消耗**目标【虚湮效应】层数后，使自身造成的湮灭伤害无视目标6%防御，且无视目标12%湮灭抗性，
+      //        持续30秒…」
+      //  原文（同文件 延奏【渌水盈盈】≥600 芳菲信那一段 ·【烟岚】）：
+      //    「持有【烟岚】的角色**消耗目标【异常效应】或【电磁爆发】层数后**，攻击提升：穗穗自身共鸣效率
+      //      大于200%时，每超过0.12%的共鸣效率计算为0.1%的攻击提升，上限50%，持续6秒…」
+      //  为什么必须新开两档（别的档结构性写不出来）：
+      //    · `effectNotice` 是「**附加**之后」：DOT 的每一跳 / 附加即结算的那一段 / 引爆 / 主动结算 /
+      //      `dmgMult` 追加段**都不经过附加账** ⇒ 拿附加冒充「造成效应伤害」= 猜（98 号 §9.10 原话）。
+      //    · 消耗发生在**效应系统内部**（转化 / 引爆移除 / 爆发耗尽 / 声明式清空），`hit/pre|after` 读不到。
+      //  两本账的判据（都只认**真实**，判据写在这里、别处不许再分叉）：
+      //    · 伤害：`pushEff()` 的明细里 `dmg > 0` 且 `name` 是异常效应（`DATA_EFFECT_MECH` 的键或 `霜冻效应`）。
+      //      普通直伤走 `TL.record`、**根本不进 pushEff** ⇒ 结构性不可能被误算（C690 的负向组守着）。
+      //      零伤明细（`电磁爆发` 溢出、`霆心域` logEff）也排除（`dmg > 0`）。
+      //      「霜冻效应」按原文「【霜冻效应】伤害可同时视为【霜渐效应】伤害」**再记一笔霜渐**（与
+      //      `effectMaxStacks` / `effBoostOf` 两处既有同源口径一致；反向不成立）。
+      //    · 消耗：引擎里**显式把层数拿走**的四条路 ——
+      //      `convertEffectNow`（赞妮「立刻结算全部层数并转化为相同层数的【烈阳余烬】」）／
+      //      `burstConsume`（【电磁爆发】「触发后移除」、心「消耗目标全部的电磁爆发层数」）／
+      //      `_doBurst` 的 `remove` 与 `burstPass` 的 `clear`（「引爆后移除层数」）／
+      //      `write.targetClear`（声明侧显式清空）。
+      //      **不认**：到期清零（`stateTick`）、满层自动清零（`clearsOnMax` 冰冻 / `stackAdd` 的 full）——
+      //      那两句官方用的是「移除层数」，不是「消耗」（判据边界，见 `_work\parallel-lane-ssrest.md` §4）。
+      //  时序：收集器在 `runSimulation` 的事件开头清空（与 `Mech.attachClear` 同处），
+      //    派发点只有**一个** = `Mech.afterEffects` 之后、主伤害之前（本事件的全部效应结算都已落账，
+      //    而命中还没算 ⇒ 「消耗后攻击提升」对本拍命中生效，与原文「…后」一致）。
+      // ============================================================
+      let _EV_EFF = { dmg: [], consume: [] };   // 本事件的两本账（`effEventClear` 每事件清空）
+      function _noteEffDamage(effect, dmg, by, src) {
+        const nm = String(effect || "");
+        const d = Number(dmg) || 0;
+        if (!nm || !(d > 0)) return;
+        for (let i = 0; i < _EV_EFF.dmg.length; i++) {
+          const rec = _EV_EFF.dmg[i];
+          if (rec.effect !== nm) continue;
+          rec.dmg += d;
+          if (by && rec.by !== String(by)) rec.by = rec.by ? (rec.by + "/" + String(by)) : String(by);
+          return;
+        }
+        _EV_EFF.dmg.push({ effect: nm, dmg: d, by: String(by || ""), src: String(src || "") });
+      }
+      function _noteEffConsume(effect, stacks, by, src) {
+        const nm = String(effect || "");
+        const n = Number(stacks) || 0;
+        if (!nm || !(n > 0)) return;
+        _EV_EFF.consume.push({ effect: nm, stacks: n, by: String(by || ""), src: String(src || "") });
+      }
+      // 判据：这个 `name` 是不是「异常效应」（`DATA_EFFECT_MECH` 的键 ∪ `霜冻效应`）
+      function _isAnomEffect(name) {
+        const nm = String(name || "");
+        if (!nm) return false;
+        if (nm === "霜冻效应") return true;
+        return Object.prototype.hasOwnProperty.call(EFFECT_MECH || {}, nm);
+      }
+      // 「造成对应异常效应伤害后」派发器（逐条 rec 各跑一遍；`effName` = 这一路的效应名）
+      function effectDamage(map, ev2, list, t, targetState, nowActive, hooks) {
+        const out = { dmg: 0, details: [] };
+        if (!map || !map.size || !list || !list.length) return out;
+        for (let ri = 0; ri < list.length; ri++) {
+          const rec = list[ri] || {};
+          const eff = String(rec.effect || "");
+          if (!eff) continue;
+          for (const st of map.values()) {
+            const rules = st.def.rules || [];
+            for (let i = 0; i < rules.length; i++) {
+              const rule = rules[i];
+              if (rule.on !== "effectDamage") continue;
+              if (rule.when && rule.when.effect) {
+                const want = Array.isArray(rule.when.effect) ? rule.when.effect : [rule.when.effect];
+                if (!want.some(function (x) { return String(x) === eff; })) continue;
+              }
+              if (!rule.anyChr && st.cn !== chrCN(ev2 && ev2.chr)) continue;
+              if (rule.chainMin && st.chain < rule.chainMin) continue;
+              const env = _env(st.res, targetState, t || 0, {
+                chain: st.chain, effName: eff, effDmg: rec.dmg, effStacks: 0,
+                evChr: String((ev2 && ev2.chr) || ""), hasBuff: _buffHas(hooks),
+                onfield: (hooks && hooks.onfieldChr) || "",
+                offIds: (ev2 && ev2._offBuffIds && ev2._offBuffIds.length) ? ev2._offBuffIds.slice() : [],
+              }, st);
+              if (rule.if && !_num(rule.if, env)) continue;
+              if (rule.gate) {
+                const g = rule.gate, v = Number(st.res[g.res]) || 0;
+                if (g.min != null && !(v >= g.min)) continue;
+                if (g.max != null && !(v <= g.max)) continue;
+                if (g.eq != null && v !== g.eq) continue;
+              }
+              if (rule.icd) {
+                const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+                const last = (st.last["ed" + i] == null) ? -1e9 : st.last["ed" + i];
+                if (((t || 0) - last) < _icd) continue;
+                st.last["ed" + i] = (t || 0);
+              }
+              _writeBuffs(rule, env, hooks, t || 0, st);
+              _steps(st, rule, env, t || 0, targetState, hooks || null);
+            }
+          }
+        }
+        return out;
+      }
+      // 「消耗效应层数后」派发器（逐条消耗记录各跑一遍；`consumeBy` = 谁消耗的）
+      function effectConsume(map, ev2, list, t, targetState, nowActive, hooks) {
+        const out = { dmg: 0, details: [] };
+        if (!map || !map.size || !list || !list.length) return out;
+        for (let ri = 0; ri < list.length; ri++) {
+          const rec = list[ri] || {};
+          const eff = String(rec.effect || "");
+          if (!eff) continue;
+          const by = String(rec.by || "");
+          for (const st of map.values()) {
+            const rules = st.def.rules || [];
+            for (let i = 0; i < rules.length; i++) {
+              const rule = rules[i];
+              if (rule.on !== "effectConsume") continue;
+              if (rule.when && rule.when.effect) {
+                const want = Array.isArray(rule.when.effect) ? rule.when.effect : [rule.when.effect];
+                if (!want.some(function (x) { return String(x) === eff; })) continue;
+              }
+              if (!rule.anyChr && st.cn !== chrCN(ev2 && ev2.chr)) continue;
+              if (rule.chainMin && st.chain < rule.chainMin) continue;
+              const env = _env(st.res, targetState, t || 0, {
+                chain: st.chain, consumeEffect: eff, consumeStacks: rec.stacks || 0, consumeBy: by,
+                evChr: String((ev2 && ev2.chr) || ""), hasBuff: _buffHas(hooks),
+                onfield: (hooks && hooks.onfieldChr) || "",
+                offIds: (ev2 && ev2._offBuffIds && ev2._offBuffIds.length) ? ev2._offBuffIds.slice() : [],
+              }, st);
+              if (rule.if && !_num(rule.if, env)) continue;
+              if (rule.gate) {
+                const g = rule.gate, v = Number(st.res[g.res]) || 0;
+                if (g.min != null && !(v >= g.min)) continue;
+                if (g.max != null && !(v <= g.max)) continue;
+                if (g.eq != null && v !== g.eq) continue;
+              }
+              if (rule.icd) {
+                const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+                const last = (st.last["ec" + i] == null) ? -1e9 : st.last["ec" + i];
+                if (((t || 0) - last) < _icd) continue;
+                st.last["ec" + i] = (t || 0);
+              }
+              _writeBuffs(rule, env, hooks, t || 0, st);
+              _steps(st, rule, env, t || 0, targetState, hooks || null);
+            }
+          }
+        }
+        return out;
+      }
+      // ============================================================
       //  ★ v422 批 5-1（26 号 §4.31 D117）：**`on:"enter"` 进战作用点** —— 「进入战斗状态时…」的通用入口
       // ------------------------------------------------------------
       //  第一个用户：心 C1·电磁「心进入战斗状态时，若霆心域层数不足 50 层，则增加至 50 层，每 12 秒可触发一次」。
@@ -8188,7 +8386,12 @@
       function convertOf(map, effName) {
         for (const st of map.values()) {
           const list = st.def.effectConvert || [];
-          for (let i = 0; i < list.length; i++) if (list[i].effect === effName) return list[i];
+          for (let i = 0; i < list.length; i++) {
+            // ★ parallel/ssrest（C690）：返回值多带一个 `by`（= **声明者**，即「谁把层数转化掉的」）——
+            //   「消耗效应层数后」的归属要它（赞妮转化光噪时，消耗者是赞妮、不是本拍施放的队友）。
+            //   只加运行时字段，数据 `effectConvert` 的形状与 `effectAdd` 的读取一字未动。
+            if (list[i].effect === effName) return Object.assign({ by: st.cn }, list[i]);
+          }
         }
         return null;
       }
@@ -8277,6 +8480,15 @@
         },
         modeAt: modeAt, modeBefore: modeBefore,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
+        // ★ parallel/ssrest（C690）：**「造成异常效应伤害后」/「消耗效应层数后」两个新事件源** ——
+        //   派发器（`runSimulation` 在 `Mech.afterEffects` 之后调用，唯一派发点）＋ 两本账的写入口
+        //   （`pushEff` / `dotStep` / `_doBurst` / `burstPass` / `_writeDo` / `convertEffectNow` 各记一笔）。
+        //   `effEventClear` 与 `attachClear` 同处（每事件开头）；`effEvent` 给「本事件发生了什么」的只读取证。
+        effectDamage: effectDamage, effectConsume: effectConsume,
+        noteEffDamage: _noteEffDamage, noteEffConsume: _noteEffConsume,
+        isAnomEffect: _isAnomEffect,
+        effEventClear: function () { _EV_EFF = { dmg: [], consume: [] }; },
+        effEvent: function () { return { dmg: _EV_EFF.dmg.slice(), consume: _EV_EFF.consume.slice() }; },
         attachClear: attachClear,   // ★ v505（J-72）：本事件「实际附加」记账的清零口（runSimulation 每个事件开头调）
         syncTargetScoped: syncTargetScoped,   // ★ parallel/cons3（C670）：把目标作用域资源同步成当前目标镜像
         // ★ v543（J-109）：本事件「实际附加」账的**当前长度**——给 `Mech.trail` 的分档游标用
@@ -9741,7 +9953,13 @@
           if (i === 0 && _bN > 0) { _dt.burstStacks = _bN; _dt.burstMult = _bMult; }
           details.push(_dt);
         }
-        if (_bN > 0) burstConsume(targetState, n, ev.t || 0);
+        if (_bN > 0) {
+          burstConsume(targetState, n, ev.t || 0);
+          // ★ parallel/ssrest（C690）：「**消耗【电磁爆发】层数**」的一条真实来源 ——
+          //   官方原文「【电磁爆发】可提升下一次【电磁效应】触发的伤害，**触发后移除**【电磁爆发】」
+          //   ＋心共鸣回路「**消耗**目标全部的【电磁爆发】层数」⇒ 两条都是「消耗」而不是「到期」。
+          if (window.Mech && Mech.noteEffConsume) Mech.noteEffConsume("电磁爆发", _bN, (ev && ev.chr) || "", "dotTick");
+        }
       }
       return { dmg: dmgSum, details: details };
     };
@@ -9888,6 +10106,10 @@
       targetState[eff].stacks = 0;
       targetState[eff].until = ev.t || 0;
       targetState[eff].nextTick = null;
+      // ★ parallel/ssrest（C690）：「**消耗**效应层数」的一条真实来源 —— 原文（赞妮共鸣回路）
+      //   「立刻结算全部层数伤害并**转化为**相同层数的【烈阳余烬】」：层数被搬走、换成了别的东西
+      //   ⇒ 与「到期清零」「满层自动清零」区分开（那两句官方用「移除」）。归属 = 声明者（`conv.by`）。
+      if (window.Mech && Mech.noteEffConsume) Mech.noteEffConsume(eff, st, (conv && conv.by) || (ev && ev.chr) || "", "convert");
       return { dmg: dmg, details: details };
     };
     TL.applyEffects = function (sd, ev, targetState, appliedEffects, teamHasQX, effCap, nowActive, mechMap, teamHasFX, hooksExt) {
@@ -10710,7 +10932,20 @@
       function pushEff(dmg, details, t, chr) {
         effTotal += dmg;
         if (window.Mon && Mon.absorb) Mon.absorb(dmg, t, "eff", chr);
-        if (details) { for (const _pe of details) effDetail.push(_pe); }
+        if (details) {
+          for (const _pe of details) {
+            effDetail.push(_pe);
+            // ★ parallel/ssrest（C690）：「造成对应异常效应伤害后」的**唯一记账口**（判据见 `Mech.effectDamage` 上方）。
+            //   只认 `dmg > 0` 的**异常效应**明细 —— 零伤明细（电磁爆发溢出 / 霆心域 logEff）不记；
+            //   普通直伤走 `TL.record`、**根本不进本函数** ⇒ 结构性不可能被误算（C690 的「非效应负向」组守着）。
+            if (_pe && _pe.dmg > 0 && window.Mech && Mech.noteEffDamage && Mech.isAnomEffect && Mech.isAnomEffect(_pe.name)) {
+              Mech.noteEffDamage(_pe.name, _pe.dmg, chr, "pushEff");
+              // 原文（1108.json 共鸣回路【万世霜天】逐字）「【霜冻效应】伤害**可同时视为**【霜渐效应】伤害」
+              //   ⇒ 再记一笔霜渐（与 `effectMaxStacks` / `effBoostOf` 两处既有同源口径一致；反向不成立）。
+              if (String(_pe.name) === "霜冻效应") Mech.noteEffDamage("霜渐效应", _pe.dmg, chr, "pushEff:alias");
+            }
+          }
+        }
       }
       // 赞妮【焰光】追踪（不在队就不产生任何影响）
       //   ★ v378 B6 声明化 / ★ v397 迁移批 1：zf 旧状态对象已物理删除 ——
@@ -11555,6 +11790,12 @@
         }
       }
       for (const ev of fullAxis) {
+        // ★ parallel/ssrest（C690）：本事件「造成了哪些异常效应伤害 / 消耗了哪些效应层数」两本账清零。
+        //   位置 = **事件循环体第一行**（不是 `attachClear` 那里 —— 那一段在 `TL.dotStep` 之后，
+        //   放在那儿会把本事件 DOT 刚记下的账清掉，实测 `effEvent()` 恒空 ⇒ 上限窗永远不刷新）。
+        //   清零点必须早于本事件的**任何**效应动作：`stateTick` / `TL.dotStep` / `Mech.settle` /
+        //   `TL.applyEffects` / `Mech.afterEffects` 都会写这两本账。
+        if (_mech.size && window.Mech && Mech.effEventClear) Mech.effEventClear();
         // ★ parallel/heart（C688）：【敕令】的两件运行时动作 ——
         //   ① 45 秒到期（每个事件都结一次：清层 + 作废已排程）；
         //   ② 到点消费 tick：**先验票**，票废就整行丢掉（`continue` ⇒ 不产生命中/账本行 ⇒ 无 0 伤幽灵行）。
@@ -12188,6 +12429,36 @@
         //   与上一段的覆盖写分开（C2「100%」仍走覆盖，两者在 clamp 后等价，且互斥不同拍）。
         if (_aeOut && _aeOut.harmAdd && _aeOut.harmAdd.length) {
           for (const _ha of _aeOut.harmAdd) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, hg.v + Number(_ha)));
+          }
+        }
+        // ★ parallel/ssrest（C690）：**「造成对应异常效应伤害后」/「消耗效应层数后」两个事件源的唯一派发点**
+        //   位置 = `Mech.afterEffects` 之后（本事件的全部效应结算 —— `TL.dotStep` / `Mech.settle` /
+        //   `TL.applyEffects` / `Mech.afterEffects` / `Mech.burstOver` / `TL.convertEffectNow` —— 都已落账，
+        //   而主伤害 `Engine.Damage.hit` 还没算）。
+        //   为什么必须在这里（两个理由，缺一不可）：
+        //    ① 「消耗后攻击提升 6 秒」要对**本拍命中**生效（原文「…层数**后**，攻击提升」，与 `effectNotice`
+        //       同一种时序语义）⇒ 不能放到事件末尾；`thisHit:true` 由 `_pushThisHitNow()` 补进本击生效表。
+        //    ② 上限 +3 只影响**后续**的附加（`stackAdd`）⇒ 放这里也不会让本拍的附加多吃一口（幂等）。
+        //   两本账由 `Mech.effEventClear()` 在事件开头清零；写入口只有 `Mech.noteEffDamage` / `noteEffConsume`
+        //   （见 `Mech.effectDamage` 上方那段判据注释）。
+        if (_mech.size && window.Mech && Mech.effEvent && (Mech.effectDamage || Mech.effectConsume)) {
+          const _ee = Mech.effEvent();
+          if ((_ee.dmg && _ee.dmg.length) || (_ee.consume && _ee.consume.length)) {
+            const _eeHooks = {
+              buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
+              next: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); },
+              teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
+              onfieldChr: _hitOpts.onfieldChr,
+              offIds: (ev && ev._offBuffIds && ev._offBuffIds.length) ? ev._offBuffIds.slice() : [],
+            };
+            if (_ee.dmg && _ee.dmg.length && Mech.effectDamage) {
+              Mech.effectDamage(_mech, ev, _ee.dmg, (ev.t || 0), targetState, nowActive, _eeHooks);
+              if (_mechThisHit.length) _pushThisHitNow();
+            }
+            if (_ee.consume && _ee.consume.length && Mech.effectConsume) {
+              Mech.effectConsume(_mech, ev, _ee.consume, (ev.t || 0), targetState, nowActive, _eeHooks);
+              if (_mechThisHit.length) _pushThisHitNow();
+            }
           }
         }
         // ★ v566（J-73 案例 A）：**晚判 pass 的调用点** —— 本事件的真实附加（环境补层 / `target` 步 /

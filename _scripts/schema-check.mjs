@@ -764,6 +764,66 @@ try {
 } catch (e) {
   warn("S5", `「事件种类 × 派发点」核对无法执行：${e.message}`);
 }
+// ---------------------------------------------------------------- S5c-1b 效应侧两档事件源（parallel/ssrest · C690）
+//   两个新档 `on:"effectDamage"`（造成对应异常效应伤害后）/ `on:"effectConsume"`（消耗效应层数后）——
+//   派发器 `Mech.effectDamage` / `Mech.effectConsume`，唯一调用点 = `runSimulation` 里
+//   `Mech.afterEffects` 之后（`Mech.effectDamage(` / `Mech.effectConsume(` 的调用点）。
+//   本段判据（与 S5c 同形，两个方向都守）：
+//     ① 数据里用了这两种 `on` ⇒ 引擎必须**五件齐全**：函数定义 / 导出 / 调用点 / 账本写入口 / 清零口。
+//        少任何一件 = 「声明有、没人派发」或「派发了但账永远是上一拍的」⇒ 规则永不触发/静默错。
+//     ② `when.effect` 只能是**异常效应名**（`DATA_EFFECT_MECH` 的键 ∪ `霜冻效应`）**或** `电磁爆发`
+//        （【电磁爆发】是二级状态，原文「消耗目标【异常效应】或【电磁爆发】层数」点名了它）——
+//        拼错（「霜冻」/「光噪」）不会报错，只会永远不匹配 ⇒ 死规则。
+//     ③ 引擎有派发器、数据 0 条使用 ⇒ 告警（允许「引擎先具备、数据后接」，同 S5c 口径）。
+try {
+  const engSrc4 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+  const EFF_KINDS = ["effectDamage", "effectConsume"];
+  const effWiring = {
+    fn: /function\s+effectDamage\s*\(/.test(engSrc4) && /function\s+effectConsume\s*\(/.test(engSrc4),
+    exp: /effectDamage\s*:\s*effectDamage/.test(engSrc4) && /effectConsume\s*:\s*effectConsume/.test(engSrc4),
+    call: /Mech\.effectDamage\s*\(/.test(engSrc4) && /Mech\.effectConsume\s*\(/.test(engSrc4),
+    note: /noteEffDamage\s*:\s*_noteEffDamage/.test(engSrc4) && /noteEffConsume\s*:\s*_noteEffConsume/.test(engSrc4),
+    clear: /effEventClear\s*:\s*function/.test(engSrc4),
+  };
+  // 合法效应名 = `DATA_EFFECT_MECH` 的全部键（光噪/风蚀/聚爆/虚湮/霜渐/霜冻/电磁）∪ `电磁爆发`
+  //   ⚠ 不能用 `EFM_NAMES`（那是「机制表里不在 DATA_EFFECTS 里的」= 只有霜冻效应），见 S0 上方注释。
+  const EFF_OK_NAMES = new Set([...Object.keys(W.DATA_EFFECT_MECH || {}), "电磁爆发"]);
+  const usedEffKinds = [];
+  const scanEff = (label, rules) => {
+    for (let i = 0; i < (rules || []).length; i++) {
+      const rule = rules[i] || {};
+      const on = String(rule.on == null ? "" : rule.on);
+      if (EFF_KINDS.indexOf(on) < 0) continue;
+      usedEffKinds.push(label + ".rules[" + i + "]:on=" + on);
+      const want = rule.when && rule.when.effect;
+      if (want == null) continue;
+      const list = Array.isArray(want) ? want : [want];
+      for (const nm of list) {
+        if (!EFF_OK_NAMES.has(String(nm))) {
+          hard("S5", `${label}.rules[${i}] on:"${on}" 的 when.effect="${nm}" 不是异常效应名`
+            + `（可用：${[...EFF_OK_NAMES].join(" / ")}）—— 拼错/写别的效应名 = 这条规则永远不匹配（死规则）`);
+        }
+      }
+    }
+  };
+  for (const chr of Object.keys(STATES)) scanEff("DATA_STATES." + chr, STATES[chr].rules);
+  for (const g of (W.DATA_STATES_GENERIC || [])) scanEff('DATA_STATES_GENERIC["' + g.id + '"]', g.rules);
+  if (usedEffKinds.length && !(effWiring.fn && effWiring.exp && effWiring.call && effWiring.note && effWiring.clear)) {
+    hard("S5", `${usedEffKinds.length} 条规则用了 on:"effectDamage"/"effectConsume"（${usedEffKinds.slice(0, 3).join("、")}…），`
+      + `但引擎接线不全：定义=${effWiring.fn} / 导出=${effWiring.exp} / 调用点=${effWiring.call} / 账本写入口=${effWiring.note} / 清零口=${effWiring.clear}`
+      + `—— 这类规则会被所有档位跳过，或读到上一拍的账（静默算错）`);
+  }
+  if (!usedEffKinds.length) {
+    for (const k of EFF_KINDS) {
+      if (new RegExp('on\\s*!==\\s*"' + k + '"').test(engSrc4)) {
+        warn("S5", `引擎里有 "${k}" 派发档，但 DATA_STATES / 通用块里一条规则都没用（确认不是拼错 on 值）`);
+        break;
+      }
+    }
+  }
+} catch (e) {
+  warn("S5", `「效应侧两档事件源」核对无法执行：${e.message}`);
+}
 // ---------------------------------------------------------------- S5c-2 轴级非伤害事件契约（lane-ev1 · EV-1）
 //   契约（EV2 同一份行形状）：轴行 `{t, chr, event, mode?, target?, hpAfter?, note?}` —— **没有 skill**：
 //     不产生命中、不显示伤害、不吃「资源自动消耗」、不进伤害账本，只派发 `on:"<事件类型>"` 规则；

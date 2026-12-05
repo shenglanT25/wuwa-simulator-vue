@@ -123,6 +123,18 @@ export const PHASE_READS = {
   // ★ parallel/down（C682）：第七个轴行事件档 `down`（角色失去意识）—— 同一个 `Mech.eventStep` 派发器、
   //   同一套原语（`if`/`gate`/`icd`/`buff`/`write`/`_steps` 全可用）。引擎只为它多认一个类型名，不新增分支。
   "down/pre": EVENT_READS,
+  // ★ parallel/ssrest（C690）：**两个新事件源**（「造成异常效应伤害后」/「消耗效应层数后」）——
+  //   派发器 `Mech.effectDamage` / `Mech.effectConsume`，唯一调用点 = `runSimulation` 的 `Mech.afterEffects`
+  //   之后（本事件全部效应结算已落账、主伤害未算）。
+  //   本两档循环体读：`when`（**只读 `when.effect`** —— 效应名过滤，其余 when 维度无上下文）、`chainMin`、
+  //   `anyChr`、`if`、`gate`、`icd`（账本键 `ed`/`ec` + 下标）、`buff`、以及 `_steps` 的全部资源原语。
+  //   ⚠ **不读** `write` / `heal` / `add` / `use` / `field` / `block` / `settle*` / `append` / `emit` /
+  //     `log` / `logEff` / `dmgMult` / `tick` / `say`（本两档没有「本次命中」上下文）⇒ 写在上面就是静默丢弃，
+  //     由 schema-check 判红。`target`/`targets` 也不开放（目标状态表只代表当前目标，本两档没有显式目标载荷）。
+  "effectDamage/pre": ["when", "chainMin", "anyChr", "if", "gate", "icd", "buff",
+    "take", "gain", "set", "clear", "seqPush", "seqClear"],
+  "effectConsume/pre": ["when", "chainMin", "anyChr", "if", "gate", "icd", "buff",
+    "take", "gain", "set", "clear", "seqPush", "seqClear"],
 };
 
 // 档位无关：`settleMods()`（html:4796）不看 on/phase，只要 `_match` 过就收集
@@ -131,7 +143,10 @@ export const PHASE_FREE = ["settleMod"];
 // 只读**子键**：`effectsAny` / `effectNotice` / `effectAdd` 只读 `when.effect`（其余 when 维度不看）；
 //   parallel/cons3 起五档事件只读 `when.effAny` / `when.attachedReal` 真实附加账（schema-check 拒绝其它子键）。
 export const WHEN_SUBKEY_ONLY = ["effects/preAny", "effectNotice/pre", "effectAdd/pre",
-  "damaged/pre", "revive/pre", "fieldEnter/pre", "modeSwitch/pre", "lockOn/pre", "switchTarget/pre", "down/pre"];
+  "damaged/pre", "revive/pre", "fieldEnter/pre", "modeSwitch/pre", "lockOn/pre", "switchTarget/pre", "down/pre",
+  // ★ parallel/ssrest（C690）：两档新事件源只认 `when.effect`（本拍的效应名过滤），
+  //   技能/命中上下文子键（skill/skills/stype/cast/effAny/applied…）在这两档**没有上下文**。
+  "effectDamage/pre", "effectConsume/pre"];
 
 // 该档本来就遍历「所有已声明角色」⇒ `anyChr` 写不写都跑（语义上是「全队恒成立」，不是忽略）
 export const ALL_STATES_BUCKETS = ["harm/pre", "enter/pre", "effectAdd/pre"];

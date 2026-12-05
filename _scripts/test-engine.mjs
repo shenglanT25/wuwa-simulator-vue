@@ -17352,7 +17352,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssYanlan: AxisIn.val('ssYanlan'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17394,9 +17394,12 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,hpInit,hpCap"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssYanlan,hpInit,hpCap"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
+      // ★ parallel/ssrest（C690）：`ssEffDmg` 默认 **1**（按原文接入「造成异常效应伤害后 → 上限+3」）、
+      //   `ssYanlan` 默认 **-1**（【烟岚】授予时刻缺 code/时长 ⇒ 不建模）—— 两者都是「默认值 = 现状」口径。
+      && o.defs.ssEffDmg === 1 && o.defs.ssYanlan === -1
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -18649,7 +18652,15 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     // ★ 集成（wave5，2026-12-05）：上两段口径同时成立 —— 数值按 lane-y 的实测重录，
     //   再叠加 U-01 文案的 −1,340/−960 字符位移 ⇒ plan_zanfei 584,341+17 = 584,358（待实测确认）、
     //   plan_jin 403,859 一位没动（该队没有赞妮）。
-    const PRE_R7 = { plan_zanfei: { len: 584358, fnv: "5e117967" }, plan_jin: { len: 403859, fnv: "9f0ff094" } };
+    // ★ parallel/ssrest（C690）：【烟岚】的攻击提升从**静态 BUFFS** 搬到声明侧（`on:"effectConsume"`）
+    //   —— 静态条目 `ss_yanlan_er_atk` 连同它的 `cond` 一起删除 ⇒ `condKeysOf()` 不再列出「烟岚攻击提升」
+    //   这个术语 ⇒ 每个轴行的「条件」单元格 `title` 里少一段「术语名（hint）」⇒ 整表稳定变短：
+    //     plan_zanfei 584,358 → **561,320**（−23,038 / 67 行 = −343.85/行）
+    //     plan_jin    403,859 → **387,357**（−16,502 / 48 行 = −343.79/行）
+    //   两条 KPI **一位未动**（2,319,469 / 1,091,341）⇒ 纯结构差。按 D342（byte 锚改结构要重录 + 配结构断言）
+    //   重录锚，并在判据里**同批**加一条归因断言：`condKeysOf('穗穗')` 必须**不含**「烟岚攻击提升」
+    //   （否则「少掉的那 343 字符」就没有出处，等于把一句没解释的位移写成期望值）。
+    const PRE_R7 = { plan_zanfei: { len: 561320, fnv: "70440e46" }, plan_jin: { len: 387357, fnv: "558d1c04" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -18661,9 +18672,13 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     }
     // ★ v458：改成现读 BASELINE（原来手抄 2481431/1091342 = 第四处账本副本，改一次基线就要扫一遍）
     const kpiOk = cmp[0].kpi === BASELINE.plan_zanfei && cmp[1].kpi === BASELINE.plan_jin;
-    c442 = cmp.every(c => c.len === c.pre.len && c.fnv === c.pre.fnv) && kpiOk;
+    // ★ parallel/ssrest（C690）：结构差的**归因断言**（与上面的重录锚成对）—— 条件术语清单里不再有
+    //   「烟岚攻击提升」（静态条目删除 ⇒ 无消费者），这正是每行少 ~343 字符的唯一来源。
+    const condNoYanlan = !JSON.parse(run(`JSON.stringify((window.condKeysOf ? condKeysOf('穗穗') : []))`)).includes("烟岚攻击提升");
+    c442 = cmp.every(c => c.len === c.pre.len && c.fnv === c.pre.fnv) && kpiOk && condNoYanlan;
     n442 = cmp.map(c => c.plan + " 归一化 " + c.len + "/" + c.fnv + " == 改前 " + c.pre.len + "/" + c.pre.fnv).join("｜")
-      + "｜两条预设基线 " + cmp[0].kpi + " / " + cmp[1].kpi + (kpiOk ? " ✓" : " ✗");
+      + "｜两条预设基线 " + cmp[0].kpi + " / " + cmp[1].kpi + (kpiOk ? " ✓" : " ✗")
+      + "｜归因：条件术语已无「烟岚攻击提升」（C690 删静态条目）" + (condNoYanlan ? " ✓" : " ✗");
     add("C442", "轴表渲染产物与改前逐字节等价(R7)", c442, n442);
   }
 
@@ -38380,7 +38395,13 @@ let c548 = false, n548 = "";
       });
       cfg('布兰特',{er:undefined});
       // 穗穗两条 ER 换算：数值公式精确；触发条件未建模，必须条件行勾选且仅窗内生效。
-      out.sh = def('ss_shanhe_er_dmg'); out.yl = def('ss_yanlan_er_atk');
+      out.sh = def('ss_shanhe_er_dmg');
+      // ★ parallel/ssrest（C690）：【烟岚】的攻击提升**已从静态 BUFFS 搬到声明侧**（on:"effectConsume"，
+      //   见 DATA_STATES.穗穗.rules）—— 静态条目连同它的条件列术语一起删除（同 id 两条会互相覆盖 + 记撞名）。
+      //   这里改从声明侧取同一份 buff 定义（erConv / erConvOwner 逐字相同），公式判据一字未放宽。
+      var _ssDefC = window.DATA_STATES['穗穗'] || {};
+      var _ylRuleC = (_ssDefC.rules || []).filter(function(r){ return r.on === 'effectConsume'; })[0] || {};
+      out.yl = (_ylRuleC.buff && _ylRuleC.buff[0]) || {};
       out.shcv = [200,200.01,250,260,260.01].map(function(er){return erConvValue(er,out.sh.erConv)*100;});
       out.ylcv = [200,200.12,230,260,260.12].map(function(er){return erConvValue(er,out.yl.erConv)*100;});
       cfg('穗穗',{set:'none',chain:0,weapon:1,weaponName:'教学迅刀',slots:[],er:undefined});
@@ -38394,11 +38415,21 @@ let c548 = false, n548 = "";
         var last = a.hits[a.hits.length - 1];
         return {er:panelEROf('穗穗')*100,vals:a.buffs.filter(function(b){return b.id==='ss_shanhe_er_dmg';}).map(function(b){return b.value;}),teamHit:last.ids.indexOf('ss_shanhe_er_dmg')>=0};
       });
+      // ★ parallel/ssrest（C690）：窗行为改成**真实的「消耗效应层数」事件** —— 菲比 z11 附加光噪 ⇒
+      //   赞妮共鸣回路「立刻结算全部层数伤害并转化为相同层数的【烈阳余烬】」= 一次真实消耗
+      //   （consumeBy = 转化器声明者赞妮）⇒ 烟岚窗（ssYanlan=0 起 14 秒）内给**消耗者**攻击提升 6 秒。
+      //   观测量 = 赞妮 a01（下一拍命中）。旧口径（轴行「条件」列填 1 手填）随静态条目一起退场；
+      //   本段判据仍是「三档 ER → value 三档」与「窗内命中带这条 buff」，**一字未放宽**。
+      ['赞妮','菲比'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      cfg('赞妮',{set:'none',chain:0,weapon:1,weaponName:'教学迅刀',slots:[]});
+      cfg('菲比',{set:'none',chain:0,weapon:1,weaponName:'教学迅刀',slots:[]});
       out.ylArm = [200,230,260].map(function(er){
         cfg('穗穗',{er:er-out.ssBase2});
-        var hit = mk(1,'守岸人','a01'); hit.cond = { "烟岚攻击提升": 1 };
-        var a = arm('守岸人',[hit]);
-        return {er:panelEROf('穗穗')*100,vals:a.buffs.filter(function(b){return b.id==='ss_yanlan_er_atk';}).map(function(b){return b.value;}),hit:a.hits[0].ids.indexOf('ss_yanlan_er_atk')>=0};
+        if (window.AxisIn) AxisIn.set('ssYanlan', 0);
+        var a = arm('赞妮',[mk(0.5,'穗穗','r1'), mk(1,'菲比','z11'), mk(2,'赞妮','a01')]);
+        if (window.AxisIn) AxisIn.set('ssYanlan', -1);
+        var _lastC = a.hits[a.hits.length - 1];
+        return {er:panelEROf('穗穗')*100,vals:a.buffs.filter(function(b){return b.id==='ss_yanlan_er_atk';}).map(function(b){return b.value;}),hit:!!_lastC && _lastC.ids.indexOf('ss_yanlan_er_atk')>=0};
       });
       cfg('穗穗',{er:undefined});
       var offOpen=mk(1,'穗穗','延1'); var offHit=mk(2,'守岸人','a01');
@@ -45447,7 +45478,11 @@ let c548 = false, n548 = "";
       && sh.c2If === "field.山河水境.open" && sh.capIf === "field.山河水境.open"
       // `ss_shanhe_er_dmg` 是**静态条目**（`增益-BUFFS.js`），不在 DATA_STATES.rules 里 ⇒ 它的门只能是 `DATA_FIELDS.gate`
       && sh.gateIf === null
-      && sh.nRules === 3;
+      // ★ parallel/ssrest（C690）：穗穗 rules **3 → 5** —— 新增「造成对应异常效应伤害后 → 上限+3」与
+      //   【烟岚】「消耗效应层数后 → 攻击提升」两条（都落在 `DATA_STATES.穗穗.rules`）。
+      //   本组只看「原有三条还在不在它原来的位置上」（`c2If` / `capIf` / `gateIf` 三个锚一字未动），
+      //   条数跟着声明走 —— 判据不放宽，只是把新的声明计入形状。
+      && sh.nRules === 5;
     // ② 开关：两臂只差一条零伤 r1 ⇒ 数字与两条 buff 都要变
     const onOffOk687 = o.on.cum > o.off.cum + 1e-9
       && !!o.on.c2 && !!o.on.cap && !o.off.c2 && !o.off.cap
@@ -45879,6 +45914,188 @@ let c548 = false, n548 = "";
       + "｜⑧反向 emit→a01：t=2 的 r02 只剩 " + revEmitR02 + " 道（手写那道）、t=2 之后变 a01 的 tick " + revEmitA01 + " 道；影子表 dup " + b689.revDup + "；还原后逐位 " + (JSON.stringify(b689.after.hits) === JSON.stringify(b689.hand.hits));
   } catch (e) { n689 = "ERR " + (e && e.stack); }
   add("C689", "飞阙倍率口径(11.37=表第10行=Lv10/20.74=第20行/手写=自动/连乘/旧值反向)", c689, n689);
+
+  // ============================================================
+  //  C690 · parallel/ssrest：**两个新事件源**（「造成对应异常效应伤害后」/「消耗效应层数后」）
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1110.json` skill[3] 共鸣解放【康衢之谣】· 山河水境内三段，逐字）：
+  //    「为目标附加【光噪效应】、【聚爆效应】、【霜渐效应】、【风蚀效应】，**或造成对应异常效应伤害后**，
+  //      使目标对应的【异常效应】层数上限增加3层，持续15秒，该效果无法叠加。」
+  //    「…【电磁效应】…，**或造成对应异常效应伤害后**，使目标【电磁效应】和【电磁爆发】的层数上限增加3层…」
+  //  原文（同文件 延奏【渌水盈盈】≥600 芳菲信段 ·【烟岚】）：
+  //    「持有【烟岚】的角色**消耗目标【异常效应】或【电磁爆发】层数后**，攻击提升：穗穗自身共鸣效率大于200%时，
+  //      每超过0.12%的共鸣效率计算为0.1%的攻击提升，上限50%，持续6秒…」
+  //  判据（六组；全部相对量/结构量，不抄今天的实测值当期望）：
+  //    ① 形状/源码锚：穗穗 rules 里 `effectDamage` 1 条 / `effectConsume` 1 条；前者 buff 与 `effectNotice`
+  //       那条**同 id**（`sui_effcap_dyn`，value 3 / dur 15 / effect "{effName}"）＝「或」＋「无法叠加」；
+  //       后者 `ss_yanlan_er_atk`（zone atk / dur 6 / forChr "{consumeBy}" / thisHit / erConv base200 per0.12
+  //       gain0.1 cap50 / owner 穗穗）；静态 BUFFS 里**已无** `ss_yanlan_er_atk`（搬到声明侧）；
+  //       轴级输入 `ssEffDmg`（select，def 1）/ `ssYanlan`（number，def -1）；引擎四件接线（两个派发器 / 导出 /
+  //       唯一调用点 / 两本账的写入口与清零口）+ `_erConvFirstPass`（声明侧 erConv 第一遍换算）
+  //    ② 效应伤害触发（真实 DOT 路径）：夏空 e1 附加【风蚀效应】1 层 ⇒ 每 3 秒 tick 造成**真实效应伤害**
+  //       ⇒ `ssEffDmg=1` 时每次 tick 把 `sui_effcap_dyn` 刷新到 t+15（末窗 end = 14+15 = **29**）、
+  //       t=20 的观测行仍带着它；`ssEffDmg=0` 时只有「附加」那一次（end = 1+15 = **16**）、观测行不带
+  //    ③ 烟岚消耗（真实消耗路径）：菲比 z11 附加【光噪效应】⇒ 赞妮共鸣回路「立刻结算全部层数并转化为
+  //       【烈阳余烬】」= 一次真实消耗（`consumeBy` = 声明者赞妮）⇒ 6 秒攻击提升落在**消耗者**身上：
+  //       `value` = erConv(230%) = **0.25**、`win` = 6、`forChr` = 赞妮、观测行（守岸人）**不带**这条 id；
+  //       把 `forChr` 临时改成观测者 ⇒ 观测行**带**（证明归属过滤与 `zoneValOf` 现算都真的接上了）；
+  //       `ssYanlan=-1` ⇒ 整条 buff 不存在
+  //    ④ 非效应负向：纯直伤轴（穗穗 a01/a02，无 `applyEffect`、无 DOT）⇒ `effTotal === 0` 且**没有**
+  //       `sui_effcap_dyn`（普通直伤走 `TL.record`、不进 `pushEff` ⇒ 结构性不可能被误算）
+  //    ⑤ 场地门：同一根 DOT 轴**不展开山河水境**（无 `r1`）⇒ 效应伤害照旧（`effTotal > 0`）但上限 buff **一条都没有**
+  //    ⑥ 反向自证（内存改数据，逐项还原）：摘两条规则 ⇒ 不开窗 / 无烟岚；把 `Mech.noteEffDamage` 摘成空函数
+  //       ⇒ 不再刷新（末窗回到 16）；还原后与基线臂逐位相同
+  // ⚠ 已知边界（登记）：消耗者赞妮在测试沙箱里**技能未加载**（`ensureChar` 的拼音/中文键问题，与本批无关）
+  //   ⇒ ③ 的「数字差」不可观测，改用 `forChr` + `value` + 观测行归属三个判据代替（数值公式本身由 C636 守）；
+  //   另：同一事件里多种异常效应同时造成伤害时 `sui_effcap_dyn` 只保留最后一个 `effect`（见数据注释）。
+  // ============================================================
+  let c690 = false, n690 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng690 = await openEngine();
+    const HTML690 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const P690 = (body) => { eng690.restore(); return JSON.parse(eng690.run(`(function(){ ${body} })()`)); };
+    const b690 = P690(`
+      ['穗穗','夏空','赞妮','菲比','守岸人'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function setc(c,o2){ var e=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      function mk(t,c,s){ return {t:t,chr:c,skill:s,mult:null,times:1,res:0,note:''}; }
+      function arm(rows, ai){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        if (window.AxisIn) { AxisIn.reset(); if (ai) Object.keys(ai).forEach(function(k){ AxisIn.set(k, ai[k]); }); }
+        var r = runSimulation(rows);
+        var hits = r.hits || [];
+        var last = hits.slice(-1)[0] || {};
+        var pick = function(id){ return (r.buffs||[]).filter(function(x){ return x.id === id; })[0] || null; };
+        var cap = pick('sui_effcap_dyn'), yl = pick('ss_yanlan_er_atk');
+        return {
+          cum: hits.reduce(function(s,h){ return s + (h.dmg||0); },0),
+          n: hits.length,
+          eff: r.effTotal,
+          lastIds: (last.buffIds||[]).slice(),
+          lastHasCap: ((last.buffIds)||[]).indexOf('sui_effcap_dyn') >= 0,
+          lastHasYl: ((last.buffIds)||[]).indexOf('ss_yanlan_er_atk') >= 0,
+          cap: cap ? { eff: cap.effect, v: cap.value, win: +(cap.end - cap.start).toFixed(6), start: cap.start, end: cap.end } : null,
+          yl: yl ? { v: +yl.value.toFixed(9), win: +(yl.end - yl.start).toFixed(6), forChr: (yl.forChr||[]).join('/') } : null
+        };
+      }
+      var o = {};
+      setc('穗穗',{set:'none',chain:3,slots:[],er:130});
+      setc('夏空',{set:'none',chain:0,slots:[]});
+      setc('赞妮',{set:'none',chain:0,slots:[]});
+      setc('菲比',{set:'none',chain:0,slots:[]});
+      setc('守岸人',{set:'none',chain:0,slots:[]});
+      var WIND = [mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(5,'守岸人','a01'), mk(11,'守岸人','a01'), mk(14,'守岸人','a01'), mk(20,'守岸人','a01')];
+      var o2 = {};
+      o.windOn  = arm(WIND, { ssEffDmg: 1 });
+      o.windOff = arm(WIND, { ssEffDmg: 0 });
+      o.windNoField = arm([mk(1,'夏空','e1'), mk(5,'守岸人','a01'), mk(11,'守岸人','a01'), mk(14,'守岸人','a01'), mk(20,'守岸人','a01')], { ssEffDmg: 1 });
+      o.plain = arm([mk(0,'穗穗','r1'), mk(1,'穗穗','a01'), mk(2,'穗穗','a02')], { ssEffDmg: 1 });
+      var YL = [mk(0,'穗穗','r1'), mk(0.2,'赞妮','a01'), mk(1,'菲比','z11'), mk(2,'守岸人','a01')];
+      o.ylOn  = arm(YL, { ssYanlan: 0 });
+      o.ylOff = arm(YL, { ssYanlan: -1 });
+      var _ecR = (window.DATA_STATES['穗穗'].rules||[]).filter(function(r){ return r.on === 'effectConsume'; })[0];
+      var _bakFor = _ecR.buff[0].forChr;
+      _ecR.buff[0].forChr = ['守岸人'];
+      o.ylForObs = arm(YL, { ssYanlan: 0 });
+      _ecR.buff[0].forChr = _bakFor;
+      // 反向：摘规则
+      var def = window.DATA_STATES['穗穗'];
+      var bak = def.rules.slice();
+      def.rules = def.rules.filter(function(r){ return r.on !== 'effectDamage' && r.on !== 'effectConsume'; });
+      o.revNoRule = arm(WIND, { ssEffDmg: 1 });
+      o.revNoRuleYl = arm(YL, { ssYanlan: 0 });
+      def.rules = bak;
+      // 反向：断开记账口（pushEff 里那句 noteEffDamage）
+      var bakNote = window.Mech.noteEffDamage;
+      window.Mech.noteEffDamage = function(){};
+      o.revNoNote = arm(WIND, { ssEffDmg: 1 });
+      window.Mech.noteEffDamage = bakNote;
+      o.back = arm(WIND, { ssEffDmg: 1 });
+      // 形状
+      var rs = def.rules || [];
+      var ed = rs.filter(function(r){ return r.on === 'effectDamage'; })[0] || {};
+      var ec = rs.filter(function(r){ return r.on === 'effectConsume'; })[0] || {};
+      o.shape = {
+        edCount: rs.filter(function(r){ return r.on === 'effectDamage'; }).length,
+        ecCount: rs.filter(function(r){ return r.on === 'effectConsume'; }).length,
+        edIf: ed.if,
+        edBuff: (ed.buff||[]).map(function(b){ return [b.id, b.zone, b.effect, b.value, b.dur, !!b.team]; }),
+        ecIf: ec.if,
+        ecBuff: (ec.buff||[]).map(function(b){ return { id:b.id, zone:b.zone, v:b.value, dur:b.dur, forChr:b.forChr, thisHit:!!b.thisHit, erConv:b.erConv, owner:b.erConvOwner }; }),
+        staticYanlan: (window.DATA_BUFFS||[]).filter(function(b){ return b.id === 'ss_yanlan_er_atk'; }).length,
+        axis: ((window.DATA_AXIS_FIELDS||{})._axis||{}).fields.filter(function(f){ return ['ssEffDmg','ssYanlan'].indexOf(f.key) >= 0; }).map(function(f){ return [f.key, f.type, f.def]; }),
+        noticeSameId: (rs.filter(function(r){ return r.on === 'effectNotice'; })[0].buff||[]).map(function(b){ return b.id; })
+      };
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); if (window.AxisIn) AxisIn.reset();
+      return JSON.stringify(o);
+    `);
+    const J690 = (x) => JSON.stringify(x);
+    const near690 = (a, b, tol) => Math.abs(Number(a) - Number(b)) <= (tol == null ? 1e-9 : tol);
+    // ---- ① 形状 / 源码锚 ----
+    const sh690 = b690.shape;
+    const ecB = (sh690.ecBuff || [])[0] || {};
+    const shapeOk690 = sh690.edCount === 1 && sh690.ecCount === 1
+      && sh690.edIf === "field.山河水境.open && axisVal('ssEffDmg') > 0"
+      && J690(sh690.edBuff[0]) === J690(["sui_effcap_dyn", "effCap", "{effName}", 3, 15, true])
+      && sh690.noticeSameId.indexOf("sui_effcap_dyn") >= 0
+      && ecB.id === "ss_yanlan_er_atk" && ecB.zone === "atk" && ecB.v === 0 && ecB.dur === 6
+      && J690(ecB.forChr) === J690(["{consumeBy}"]) && ecB.thisHit === true && ecB.owner === "穗穗"
+      && J690(ecB.erConv) === J690({ base: 200, per: 0.12, gain: 0.1, cap: 50 })
+      && sh690.staticYanlan === 0
+      && J690(sh690.axis) === J690([["ssEffDmg", "select", 1], ["ssYanlan", "number", -1]]);
+    // 引擎四件 + 记账口 + erConv 第一遍换算（文件级锚）
+    const noteCalls = (HTML690.match(/Mech\.noteEffConsume\(/g) || []).length;
+    const dmgNoteCalls = (HTML690.match(/Mech\.noteEffDamage\(/g) || []).length;
+    const srcOk690 = /function\s+effectDamage\s*\(map, ev2, list, t, targetState, nowActive, hooks\)/.test(HTML690)
+      && /function\s+effectConsume\s*\(map, ev2, list, t, targetState, nowActive, hooks\)/.test(HTML690)
+      && /effectDamage\s*:\s*effectDamage/.test(HTML690) && /effectConsume\s*:\s*effectConsume/.test(HTML690)
+      && /Mech\.effectDamage\s*\(/.test(HTML690) && /Mech\.effectConsume\s*\(/.test(HTML690)
+      && /noteEffDamage\s*:\s*_noteEffDamage/.test(HTML690) && /noteEffConsume\s*:\s*_noteEffConsume/.test(HTML690)
+      && /effEventClear\s*:\s*function/.test(HTML690)
+      && noteCalls >= 4 && dmgNoteCalls >= 1
+      && /function\s+_erConvFirstPass\s*\(/.test(HTML690)
+      && /if \(_mech\.size && window\.Mech && Mech\.effEventClear\) Mech\.effEventClear\(\);/.test(HTML690);
+    // ---- ② 效应伤害触发（真实 DOT）----
+    const windOk = b690.windOn.cap !== null && b690.windOn.cap.eff === "风蚀效应"
+      && b690.windOn.cap.win === 15
+      && near690(b690.windOn.cap.end, 14 + 15)          // 最后一次 tick（t=14）把它刷到 t+15
+      && b690.windOn.lastHasCap === true
+      && b690.windOff.cap !== null && near690(b690.windOff.cap.end, 1 + 15)   // 只有「附加」那一次
+      && b690.windOff.lastHasCap === false
+      && b690.windOn.eff > 0 && near690(b690.windOn.eff, b690.windOff.eff)   // 两臂的效应伤害本身一样（差只在上限窗）
+      && b690.windOn.cum !== undefined && near690(b690.windOn.cum, b690.windOff.cum);   // 上限不参与直伤 ⇒ 直伤逐位相同
+    // ---- ③ 烟岚消耗（真实消耗事件）----
+    const ylOk = !!b690.ylOn.yl && near690(b690.ylOn.yl.v, 0.25, 1e-6) && b690.ylOn.yl.win === 6
+      && b690.ylOn.yl.forChr === "赞妮"
+      && b690.ylOn.lastHasYl === false                  // 观测行（守岸人）不是受益者
+      && !!b690.ylForObs.yl && b690.ylForObs.yl.forChr === "守岸人" && b690.ylForObs.lastHasYl === true
+      && b690.ylOff.yl === null;
+    // ---- ④ 非效应负向 ----
+    const plainOk = b690.plain.eff === 0 && b690.plain.cap === null && b690.plain.lastHasCap === false;
+    // ---- ⑤ 场地门 ----
+    const gateOk = b690.windNoField.cap === null && b690.windNoField.eff > 0;
+    // ---- ⑥ 反向 ----
+    const revOk690 = b690.revNoRule.lastHasCap === false && b690.revNoRule.cap !== null
+      && near690(b690.revNoRule.cap.end, 1 + 15)        // 只剩「附加」那一次
+      && b690.revNoRuleYl.yl === null
+      && near690(b690.revNoNote.cap.end, 1 + 15)        // 断了记账口 ⇒ 不再刷新
+      && b690.revNoNote.lastHasCap === false
+      && J690(b690.back) === J690(b690.windOn);         // 还原后逐位相同
+    c690 = shapeOk690 && srcOk690 && windOk && ylOk && plainOk && gateOk && revOk690;
+    n690 = "分组[形状/源码锚/效应伤害触发/烟岚消耗/非效应负向/场地门/反向]="
+      + J690([shapeOk690, srcOk690, windOk, ylOk, plainOk, gateOk, revOk690])
+      + "｜①穗穗 rules 里 effectDamage " + sh690.edCount + " 条 / effectConsume " + sh690.ecCount + " 条；上限 buff "
+      + J690(sh690.edBuff[0]) + "（与 effectNotice 同 id " + (sh690.noticeSameId.indexOf("sui_effcap_dyn") >= 0) + "）、烟岚 "
+      + J690(ecB) + "；静态条目残留 " + sh690.staticYanlan + " 条；轴级输入 " + J690(sh690.axis)
+      + "；引擎锚 记账口 " + dmgNoteCalls + "/" + noteCalls + " 处"
+      + "｜②风蚀 DOT：开 ssEffDmg ⇒ 窗 end " + (b690.windOn.cap || {}).end + "（t=14 tick 刷到 t+15）、观测行带 " + b690.windOn.lastHasCap
+      + " vs 关 ⇒ end " + (b690.windOff.cap || {}).end + "、带 " + b690.windOff.lastHasCap + "；两臂效应伤害 " + b690.windOn.eff.toFixed(6) + " / " + b690.windOff.eff.toFixed(6) + "、直伤 " + b690.windOn.cum.toFixed(6) + " / " + b690.windOff.cum.toFixed(6)
+      + "｜③烟岚（赞妮转化光噪 = 真实消耗）：开 ⇒ " + J690(b690.ylOn.yl) + "、观测行带 " + b690.ylOn.lastHasYl + "；forChr→守岸人 ⇒ " + J690(b690.ylForObs.yl) + "、观测行带 " + b690.ylForObs.lastHasYl + "；关 ⇒ " + J690(b690.ylOff.yl)
+      + "｜④纯直伤轴 eff " + b690.plain.eff + "、上限 buff " + J690(b690.plain.cap)
+      + "｜⑤无场地臂 DOT 伤害 " + b690.windNoField.eff.toFixed(6) + "、上限 buff " + J690(b690.windNoField.cap)
+      + "｜⑥反向 摘规则 窗 end " + (b690.revNoRule.cap || {}).end + " / 烟岚 " + J690(b690.revNoRuleYl.yl) + "；断记账口 窗 end " + (b690.revNoNote.cap || {}).end + "；还原逐位 " + (J690(b690.back) === J690(b690.windOn));
+  } catch (e) { n690 = "ERR " + (e && e.stack); }
+  add("C690", "穗穗效应伤害触发+烟岚消耗(造成异常效应伤害后上限+3/消耗效应层数后攻击提升/非效应负向/场地门/反向)", c690, n690);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
