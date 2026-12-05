@@ -1219,8 +1219,8 @@ export async function runAll() {
         var e12b = Engine.Damage.hit('zan','e12',[b2],1000,null,1,0);
         var e11a = Engine.Damage.hit('zan','e11',[],1000,null,1,0);
         var e11b = Engine.Damage.hit('zan','e11',[b2],1000,null,1,0);
-        cfg.chain = 5; applyPlan('plan_zanfei'); recalc(); var cum5 = Math.round(LAST_RES.cum);
-        cfg.chain = 6; recalc(); var cum6 = Math.round(LAST_RES.cum);
+        applyPlan('plan_zanfei'); cfg = ECHO_CONFIG['zan']; cfg.chain=5; recalc(); var cum5 = Math.round(LAST_RES.cum);
+        cfg.chain=6; recalc(); var cum6 = Math.round(LAST_RES.cum);
         out = {
           z5:z5.mult, z6:z6.mult, y5:z5.zf.yan, y6:z6.zf.yan,
           r3:r3.mult, r0:r0.mult,
@@ -3142,9 +3142,9 @@ export async function runAll() {
   let c123 = false, n123 = "";
   try {
     const o = JSON.parse(run(`(function(){
+      applyPlan('plan_zanfei');
       var cfg=ECHO_CONFIG['zan']=ECHO_CONFIG['zan']||{};
       var old=cfg.chain;
-      applyPlan('plan_zanfei');
       cfg.chain=5; recalc(); var c5=LAST_RES.cum;
       cfg.chain=6; recalc(); var c6=LAST_RES.cum;
       cfg.chain=old; return JSON.stringify({c5:c5,c6:c6});
@@ -41392,6 +41392,118 @@ let c548 = false, n548 = "";
       + "｜⑦反向 layer " + bd660.revLayer + " / none " + bd660.revNone + " / 还原 " + bd660.revBack;
   } catch (e) { n660 = "ERR " + e.message; }
   add("C660", "余烬全局6秒减1层(tick/lane-y)", c660, n660);
+
+  // ==========================================================================
+  //  C661 · lane-z：applyPlan 的声骸配置隔离
+  // --------------------------------------------------------------------------
+  //  病灶：applyPlanEcho() 在 p.echo 为空时直接 return ⇒ 先切带 echo 的参考方案、再切无 echo 的预设，
+  //        上一方案的套装/槽位/链数留在 ECHO_CONFIG；实测 plan_jin_60s_ref → plan_jin 得到 1,452,671。
+  //  契约：
+  //    ① 每次应用方案先把当前队三人复位到**启动时冻结的仓库默认**，再应用 echo；
+  //    ② echo 含 slots = 完整快照整份覆盖；只有少数字段 = 合并到默认；旧 c1a/subsEcho 先迁移；
+  //    ③ 只覆盖当前队成员，旧方案里多余角色快照不污染队外配置；
+  //    ④ 无 echo 方案保持 echo:null，不把默认配装写回方案；冻结默认本身逐位不变；
+  //    ⑤ Vue factory 仍经 applyPlan(input.presetId)，catalog/teamAxis 的 hidden 过滤不变。
+  //  反向自证：现场把 applyPlanEcho 换回旧实现 ⇒ plan_jin 必须再次得到 1,452,671；还原后回 1,091,341。
+  // ==========================================================================
+  let c661 = false, n661 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng661 = await openEngine();
+    const J661 = (x) => JSON.stringify(x);
+    const defaultsJson661 = eng661.run(`JSON.stringify(ECHO_CONFIG_DEFAULT)`);
+    const defaults661 = JSON.parse(defaultsJson661);
+    const noEcho661 = (eng661.api.PLANS || []).find((p) => p && p.id === "plan_jin");
+    const dataNoEcho661 = eng661.run(`JSON.stringify((window.DATA_PLANS || []).find(function(p){ return p && p.id === 'plan_jin'; }).echo)`);
+
+    // ① 切换顺序 + 重复切换：两个方向都跑，重复应用必须逐位稳定。
+    const order661 = JSON.parse(eng661.run(`(function(ids){
+      var out = [];
+      ids.forEach(function(id){
+        applyPlan(id); recalc();
+        var p = PLANS.filter(function(x){ return x && x.id === id; })[0];
+        var keys = [p.team.main, p.team.sub1, p.team.sub2].filter(Boolean), cfg = {};
+        keys.forEach(function(k){ cfg[k] = JSON.parse(JSON.stringify(ECHO_CONFIG[k] || {})); });
+        out.push({ id:id, kpi:Math.round(LAST_RES.cum), cfg:cfg });
+      });
+      return JSON.stringify(out);
+    })(${J661(["plan_jin_60s_ref","plan_jin","plan_jin","plan_jin_60s_ref","plan_jin_60s_ref","plan_jin","plan_zanfei_50s_ref","plan_zanfei","plan_zanfei"])})`));
+    const kpis661 = order661.map((x) => x.kpi);
+    const orderOk661 = J661(kpis661) === J661([3777087,1091341,1091341,3777087,3777087,1091341,5495161,2319469,2319469])
+      && J661(order661[1].cfg) === J661(order661[2].cfg)
+      && J661(order661[3].cfg) === J661(order661[4].cfg)
+      && J661(order661[7].cfg) === J661(order661[8].cfg);
+
+    // ② 无 echo 精确回默认；部分角色 echo 的其余队员也回默认。
+    const reset661 = JSON.parse(eng661.run(`(function(){
+      applyPlanEcho(PLANS.filter(function(p){ return p && p.id === 'plan_jin'; })[0]);
+      var jin = { jin:ECHO_CONFIG.jin, shou:ECHO_CONFIG.shou, zhe:ECHO_CONFIG.zhe };
+      applyPlanEcho(PLANS.filter(function(p){ return p && p.id === 'plan_zanfei_50s_ref'; })[0]);
+      return JSON.stringify({ jin:jin, zf:{ zan:ECHO_CONFIG.zan, fei:ECHO_CONFIG.fei, rover:ECHO_CONFIG['漂泊者-衍射'] } });
+    })()`));
+    const resetOk661 = J661(reset661.jin) === J661({ jin:defaults661.jin, shou:defaults661.shou, zhe:defaults661.zhe })
+      && J661(reset661.zf.zan) === J661(defaults661.zan)
+      && J661(reset661.zf.fei) === J661(defaults661.fei)
+      && reset661.zf.rover.chain === 6 && reset661.zf.rover.set === "yongzhu";
+
+    // ③ 旧存档完整快照（c1a/subsEcho）迁移；少数字段快照合并；中文别名键命中当前队。
+    const compat661 = JSON.parse(eng661.run(`(function(){
+      var team = { main:'jin', sub1:'shou', sub2:'zhe' }, out = {};
+      applyPlanEcho({ team:team, echo:{ jin:{
+        set:'fuxing', c1a:'攻击%', c1b:'攻击%', c3a:'衍射增伤', c3b:'衍射增伤', c4:'暴击伤害',
+        subsEcho:{ c1:['暴击率'], c2:['暴击伤害'], c3a:['攻击%'], c3b:['共鸣技能增伤'], c4:['暴击率'] },
+        fixedAtk:true, weapon:2, echo4c:true, chain:3
+      } } });
+      out.legacy = JSON.parse(JSON.stringify(ECHO_CONFIG.jin));
+      applyPlanEcho({ team:team, echo:{ '今汐':{ chain:6 } } });
+      out.partial = JSON.parse(JSON.stringify(ECHO_CONFIG.jin));
+      applyPlanEcho({ team:team, echo:{ jin:{ set:'none' } } });
+      out.partialSet = JSON.parse(JSON.stringify(ECHO_CONFIG.jin));
+      return JSON.stringify(out);
+    })()`));
+    const compatOk661 = compat661.legacy.slots.length === 5 && compat661.legacy.c1a === undefined
+      && compat661.legacy.subsEcho === undefined && compat661.legacy.chain === 3 && compat661.legacy.weapon === 2
+      && compat661.partial.chain === 6 && compat661.partial.set === defaults661.jin.set
+      && compat661.partial.subTier === defaults661.jin.subTier
+      && J661(compat661.partial.slots) === J661(defaults661.jin.slots)
+      && compat661.partialSet.set === "none" && J661(compat661.partialSet.slots) === J661(defaults661.jin.slots);
+
+    // ④ 默认配装不回写：方案仍为 null、冻结默认逐位不变。
+    const noWriteOk661 = noEcho661 && noEcho661.echo === null && dataNoEcho661 === "null"
+      && eng661.run(`JSON.stringify(ECHO_CONFIG_DEFAULT)`) === defaultsJson661;
+
+    // ⑤ 反向自证：恢复旧实现必须复现 1,452,671，还原后回 1,091,341。
+    const rev661 = JSON.parse(eng661.run(`(function(){
+      var bak = applyPlanEcho;
+      applyPlanEcho = function(p){
+        if (!p || !p.echo) return;
+        for (var k in p.echo) if (ECHO_CONFIG[k]) ECHO_CONFIG[k] = migrateEchoCfg(JSON.parse(JSON.stringify(p.echo[k])));
+      };
+      try {
+        applyPlan('plan_jin_60s_ref'); recalc(); var ref = Math.round(LAST_RES.cum);
+        applyPlan('plan_jin'); recalc();
+        return JSON.stringify({ ref:ref, plain:Math.round(LAST_RES.cum) });
+      } finally { applyPlanEcho = bak; }
+    })()`));
+    const back661 = eng661.planKpi("plan_jin");
+    const revOk661 = rev661.ref === 3777087 && rev661.plain === 1452671 && back661.kpi === 1091341;
+
+    // ⑥ Vue 调用路径与隐藏过滤（行为回归另跑 ui-v2 定向测试）。
+    const strip661 = (s) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
+    const vueSrc661 = strip661(await fs.readFile(WS + "ui-v2\\build\\factorySource.js", "utf8"));
+    const vueOk661 = /applyPlan\(input\.presetId\)/.test(vueSrc661)
+      && /presets:\s*PLANS\.filter\([^)]*!plan\.hidden/.test(vueSrc661)
+      && /PLANS\.find\(p\s*=>\s*!p\.hidden/.test(vueSrc661);
+
+    c661 = orderOk661 && resetOk661 && compatOk661 && noWriteOk661 && revOk661 && vueOk661;
+    n661 = "①切换 " + J661(kpis661) + "、重复逐位 " + (orderOk661)
+      + "｜②无echo回默认 " + (resetOk661) + "（jin/shou/zhe + zan/fei）"
+      + "｜③旧档迁移 " + (compatOk661) + "（slots " + compat661.legacy.slots.length + "、partial chain " + compat661.partial.chain + "）"
+      + "｜④默认不回写 " + (noWriteOk661)
+      + "｜⑤反向旧实现 " + rev661.ref + "→" + rev661.plain + "、还原 " + back661.kpi
+      + "｜⑥Vue applyPlan/catalog/teamAxis " + (vueOk661);
+  } catch (e) { n661 = "ERR " + e.message; }
+  add("C661", "方案切换声骸隔离/旧档兼容(lane-z)", c661, n661);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -28,6 +28,8 @@
 //     ① 界面「配队方案」下拉与 `ui-v2` 的 `catalog().presets` 都过滤 `hidden` ⇒ 用户可见方案列表**一位不变**；
 //     ② 引擎 `applyPlan(id)` / `_scripts\baseline-gen.mjs` 的 `PLANS` / `baseline-run` 的 plan 卡**照常可调用**；
 //     ③ 它们**不是** C5 双基线 —— 卡上的 `authoritative` / `verifyNote` 由生成器逐条给，不写「必须与 C5 一致」。
+//     ④ `echo` 应用语义（lane-z / C661）：`null` 或缺省 = 当前队三人回到仓库启动默认；对象 = 先复位当前队，
+//        再覆盖快照。角色值含 `slots` 或旧 `c1a/subsEcho` 字段视为完整快照；只有少数字段时合并到默认。
 //   面板/配装按存档 `input.loadout` 冻成 `echo` 快照（赞菲光只有「漂泊者-衍射 chain 6」一处覆盖，其余取当时的
 //   引擎默认配置；今折守三人整槽按存档）⇒ 参考轴只跟**机制**漂，不跟默认配装漂。
 //   存档里的 `critMode: "expect"` / `axisInputs`（4/1/-1/0/100/0）/ `target`（异相·炉芯机骸 · 怒涛级 · 4C · 无血条）

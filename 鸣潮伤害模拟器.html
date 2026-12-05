@@ -2476,6 +2476,10 @@
     for (const _wk in (window.DATA_DEFAULT_WEAPON_LEVEL || {})) {
       if (ECHO_CONFIG[_wk]) ECHO_CONFIG[_wk].weapon = window.DATA_DEFAULT_WEAPON_LEVEL[_wk];
     }
+    // ★ lane-z（C661）：冻结**仓库启动默认配装**。ECHO_CONFIG 是指向 DATA_ECHO_CONFIG 的 Proxy，
+    //   应用方案快照会改写运行时对象；若直接拿它当“默认”，无 echo 的方案永远回不到干净状态。
+    //   这里在一切方案/UI 操作之前深拷贝一份，只读；自动生成的空壳角色仍由 buildDefaultEchoConfig 现造。
+    const ECHO_CONFIG_DEFAULT = JSON.parse(JSON.stringify(ECHO_CONFIG_SRC));
     // 角色的默认专武（只存名字，数据从 WEAPON_DB 取；"谁拿哪把"在 data\角色-面板.js 的 DATA_DEFAULT_WEAPON）
     const WEAPONS = (function () {
       const DEF_WN = window.DATA_DEFAULT_WEAPON || {};
@@ -12152,9 +12156,38 @@
       for (const k of [team.main, team.sub1, team.sub2]) if (k) o[k] = JSON.parse(JSON.stringify(ECHO_CONFIG[k] || {}));
       return o;
     }
+    function defaultPlanEcho(name) {
+      const key = canonKey(name);
+      if (Object.prototype.hasOwnProperty.call(ECHO_CONFIG_DEFAULT, key)) {
+        return migrateEchoCfg(JSON.parse(JSON.stringify(ECHO_CONFIG_DEFAULT[key])));
+      }
+      ensureChar(name);
+      const c = CHARS[name] || {};
+      return buildDefaultEchoConfig(c.elem, c.wtype);
+    }
     function applyPlanEcho(p) {
-      if (!p || !p.echo) return;
-      for (const k in p.echo) if (ECHO_CONFIG[k]) ECHO_CONFIG[k] = migrateEchoCfg(JSON.parse(JSON.stringify(p.echo[k])));
+      const team = (p && p.team) || {};
+      const keys = [team.main, team.sub1, team.sub2].filter(Boolean);
+      // 无 echo、或 echo 只覆盖部分队员：都先回仓库默认，避免上一方案的套装/槽位/链数残留。
+      for (const k of keys) {
+        ensureChar(k);
+        ECHO_CONFIG[k] = defaultPlanEcho(k);
+      }
+      if (!p || !p.echo || typeof p.echo !== "object" || Array.isArray(p.echo)) return;
+      for (const k in p.echo) {
+        const target = keys.find(x => chrSame(x, k));
+        if (!target) continue;                     // 旧方案里多余的角色快照不得污染当前队外配置
+        const raw = JSON.parse(JSON.stringify(p.echo[k]));
+        const legacy = ["c1a","c1b","c3a","c3b","c4","subsEcho","subMode"]
+          .some((field) => Object.prototype.hasOwnProperty.call(raw, field));
+        const full = Array.isArray(raw.slots) || legacy;
+        const patch = full ? migrateEchoCfg(raw) : raw;
+        if (!patch || typeof patch !== "object" || Array.isArray(patch)) continue;
+        // 完整/旧格式快照整份覆盖；只有少数字段时合并到默认，缺字段保持可用。
+        ECHO_CONFIG[target] = full
+          ? patch
+          : Object.assign(defaultPlanEcho(target), patch);
+      }
     }
     /** ★ 参考轴批（2026-12-05）：把数据侧的 **hidden 参考方案**补回一组方案里。
      *  为什么需要：隐藏参考方案只活在 `data\方案-预设.js` 的 `DATA_PLANS`（`hidden:true`），而
