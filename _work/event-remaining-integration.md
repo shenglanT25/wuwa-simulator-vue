@@ -150,7 +150,7 @@ node _scripts\verify-all.mjs --tag evremain-final --vs-archive .\_backup\evremai
 | phase-fields | 踩点 0 条 / PASS |
 | domtest | 9/9 支 / 失败 0 |
 
-明细：`_work\verify\evremain-final\*.log` + `summary.json`。**交付 HEAD 复跑**（docs 提交后 HEAD `268cba9`）`--tag evremain-final-head` ⇒ **9 通过 / 0 失败 / 0 跳过 · 74.6s**，逐项读数与上表逐字相同；明细 `_work\verify\evremain-final-head\*`。**`test-engine@sandbox` 的跳过 ≠ 通过** —— 由 §7 的受限令牌档补齐。
+明细：`_work\verify\evremain-final\*.log` + `summary.json`。**交付 HEAD 复跑**（docs 提交后 HEAD `268cba9`）`--tag evremain-final-head` ⇒ **9 通过 / 0 失败 / 0 跳过 · 74.6s**，逐项读数与上表逐字相同；明细 `_work\verify\evremain-final-head\*`。**受限令牌档回填后的末位 docs `ac56b4c` 再复跑** `--tag evremain-final-head2` ⇒ **9/0/0 · 68.5s**（该提交只含文档回填与报告，受测件 0 变动）；明细 `_work\verify\evremain-final-head2\*`。**`test-engine@sandbox` 的跳过 ≠ 通过** —— 由 §7 的受限令牌档补齐。
 
 ---
 
