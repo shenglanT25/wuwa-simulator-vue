@@ -21,6 +21,7 @@
 // 约定：每个 cmpXxx 返回 `{ diffs: [人话差异], detail: 附加文案 }`；`diffs` 空 = 该卡通过。
 //       差异文案里**带着被比的字段名**，闸2 靠它判「这处改坏是被哪条支路抓到的」。
 import { eq3, summarize } from "./core.mjs";
+import { eventRecordDiff } from "../event-coverage.mjs";
 
 export const sameChr = (a, b) => a === b || String(a) === String(b);
 export const num = (a, b, tol = 1e-4) => Math.abs(a - b) <= Math.abs(b) * tol + 1e-12;
@@ -206,10 +207,21 @@ export function cmpRotation(eng, r) {
     eng.installPanels(panels.map((p) => p.spec));
   }
   eng.setChain(r.key, r.chain);
-  const monOpts = Array.isArray(r.monsters) && r.monsters.length
-    ? { monsters: r.monsters, monMode: r.monMode || 0 } : null;
-  const res = eng.runAxis(r.rows.map(fullRow), monOpts);
-  if (monOpts) {
+  for (const [mate, chain] of Object.entries(r.mateChains || {})) eng.setChain(mate, chain);
+  const runOpts = {
+    ...(Array.isArray(r.monsters) && r.monsters.length ? { monsters: r.monsters, monMode: r.monMode || 0 } : {}),
+    ...(r.axisIn ? { axisIn: r.axisIn } : {}),
+  };
+  const res = eng.runAxis(r.rows.map(fullRow), runOpts);
+  // parallel/evcov：事件行七字段 + 引擎消费旁路账逐字段比；命中/累计/效应伤害仍由下面原闸守数字变化。
+  if (r.expect.events != null || res.events.length) {
+    if (r.expect.eventCount != null && r.expect.eventCount !== res.events.length) {
+      diffs.push(`事件条数 ${r.expect.eventCount} → ${res.events.length}`);
+    }
+    const evDiff = eventRecordDiff(r.expect.events, res.events, "事件账");
+    if (evDiff) diffs.push(evDiff);
+  }
+  if (Array.isArray(r.monsters) && r.monsters.length) {
     const want = r.expect.mon;
     if (!want || typeof want !== "object") diffs.push(`多怪证明缺失（卡上没有 expect.mon → 转火/击杀只进伤害、不进硬闸）`);
     else if (JSON.stringify(want) !== JSON.stringify(res.mon)) {

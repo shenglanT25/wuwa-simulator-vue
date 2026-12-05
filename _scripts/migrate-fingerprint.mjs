@@ -26,6 +26,7 @@
 //
 // 指纹行格式（| 分隔，dmg/mult 保留 12 位小数）：
 //   t|chr|sid|dmg|mult|types|castTypes|buffIds
+//   EVENT|<序号>|<事件行七字段 + 引擎消费旁路账 JSON>（parallel/evcov 起；无事件轴不新增行）
 // 角色汇总还给一个 8 位 FNV-1a 指纹，方便在 机制交流/26-声明化迁移台账.md 里留「迁移前后指纹」。
 // ---------------------------------------------------------------------------
 import { boot } from "./回归探针.mjs";
@@ -36,6 +37,10 @@ import { fileURLToPath } from "node:url";
 // ★ v457（26 号 §4.60 D212）：存档逐行比对（`--vs-archive`）＋ 内容级登记（`--intent-diff`）
 //   判定内核放独立模块，test-engine 的 C479 直接对**生产件**造反例（113 号 §1/§2）。
 import { buildArchive, compareWithArchive, summarize, FP_ARCHIVE_SCHEMA } from "./fingerprint/archive.mjs";
+import {
+  EVENT_COVERAGE_AXIS_ID, EVENT_COVERAGE_AXIS_IN, EVENT_COVERAGE_MATE_CHAINS,
+  buildEventCoverageRows, normalizeEventRecords,
+} from "./event-coverage.mjs";
 
 const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TOL = 1e-9;   // 逐位判定阈值（26 号台账 §1 协议）
@@ -737,6 +742,16 @@ const AXES = {
       [8.6, "丹瑾", "r1"], [9.4, "丹瑾", "r2"],
       [10.2, "丹瑾", "变1"], [11.0, "丹瑾", "延1"], [12.0, "丹瑾", "谐1"],
     ],
+    // ★ parallel/evcov（C672）：额外事件段，既有 0/2/4/6 链轴一行不动。
+    //   与 baseline-gen 共用同一份 60.4 秒长轴；三类事件分别由丹瑾/绯雪/千咲真消费者接。
+    eventSegments: [{
+      id: EVENT_COVERAGE_AXIS_ID,
+      chains: [1],
+      ensure: ["绯雪", "千咲"],
+      mates: EVENT_COVERAGE_MATE_CHAINS,
+      axisIn: EVENT_COVERAGE_AXIS_IN,
+      rows: () => buildEventCoverageRows(),
+    }],
   },
 
   // ==========================================================================
@@ -1106,22 +1121,29 @@ const r12 = (v) => (typeof v === "number" ? v.toFixed(12) : String(v));
 const j = (a) => (Array.isArray(a) ? a.join("/") : String(a == null ? "" : a));
 
 // ---------------------------------------------------------------- 跑一遍
+// 轴行统一成对象；旧数组轴保持原字段与默认值，事件对象轴不补技能字段。
+function rawRowsOf(def, chain) {
+  const raw = def.rows ? def.rows(chain) : def.build().map(([t, skill]) => [t, def.key, skill]);
+  return raw.map((r) => {
+    if (!Array.isArray(r)) return r && r.event ? { ...r } : { mult: null, times: 1, res: 0, note: "", ...r };
+    const [t, chr, skill, res, extra] = r;
+    return Object.assign(
+      { t: Number(t), chr, skill, mult: null, times: 1, res: Number(res) || 0, note: "" }, extra || {});
+  });
+}
+function segmentsOf(def) {
+  return [{ ...def, id: null }].concat((def.eventSegments || []).map((s) => ({ ...def, ...s, id: s.id })));
+}
+
 // 返回 { lines: [指纹行], rows: [{t,chr,sid,dmg,mult,types,castTypes,buffIds,buffs}], cum, err }
 //   ★ v396 批 0：新增第 6 参 `mode` = 共鸣模态（写进 ECHO_CONFIG[key].mode）。
 //     为什么需要：心 的【霆心域】/延奏导电加深只在「电磁」模态下成立、达妮娅的「集谐·偏移」那半条
 //     只在「集谐」模态下成立，默认模态（CHAR_MODES[0] = 心→同奏 / 达妮娅→聚爆）走不到那些分支。
 //     不传 = 与旧行为完全一致（沿用默认模态），老轴一行不变。
-function runOnce(run, cn, key, chain, legacy, mode) {
-  const def = AXES[cn];
-  const rawRows = def.rows
-    ? def.rows(chain)                              // 多角色轴：[[t, chrKey, skill, res?], ...]（chain 可供轴内条件用）
-    : def.build().map(([t, skill]) => [t, key, skill]);
-  const mates = MATE_CHAINS[cn] || {};
-  const axisJson = JSON.stringify(
-    // v378：第 5 元素可选 = 额外轴行字段（spend 消耗列 / pre 前置 / flag 满足 / buffStates …）
-    rawRows.map(([t, chr, skill, res, extra]) => Object.assign(
-      { t: Number(t), chr, skill, mult: null, times: 1, res: Number(res) || 0, note: "" }, extra || {}))
-  );
+function runOnce(run, cn, key, chain, legacy, mode, def) {
+  const rawRows = rawRowsOf(def, chain);
+  const mates = def.mates || MATE_CHAINS[cn] || {};
+  const axisJson = JSON.stringify(rawRows);
   const out = run(`(function(){
     ensureChar(${JSON.stringify(key)});
     ${(def.ensure || []).map(function (n) { return "ensureChar(" + JSON.stringify(n) + ");"; }).join(" ")}
@@ -1141,7 +1163,10 @@ function runOnce(run, cn, key, chain, legacy, mode) {
       if (k in ECHO_CONFIG) ECHO_CONFIG[k].chain = _mates[k];   // 只改已注册的（不新建配置对象）
     });
     FEATURES.legacyRoleBranches[${JSON.stringify(cn)}] = ${legacy ? "true" : "false"};
+    ${def.axisIn ? `if (window.AxisIn && window.AxisIn.reset) { AxisIn.reset(); Object.keys(${JSON.stringify(def.axisIn)}).forEach(function(k){ AxisIn.set(k, ${JSON.stringify(def.axisIn)}[k]); }); }` : ""}
+    window.__EV_LOG = [];
     var r = runSimulation(${axisJson}, null);
+    ${def.axisIn ? `if (window.AxisIn && window.AxisIn.reset) AxisIn.reset();` : ""}
     return JSON.stringify({
       hits: r.hits.map(function(h){
         return {
@@ -1153,6 +1178,7 @@ function runOnce(run, cn, key, chain, legacy, mode) {
         };
       }),
       cum: r.cum,
+      events: (window.__EV_LOG || []).slice(),
       chains: _before,
       decl: (function(){ var o = {}; o[${JSON.stringify(key)}] = cfg.chain;
         Object.keys(_mates).forEach(function(k){ o[k] = (k in ECHO_CONFIG) ? ECHO_CONFIG[k].chain : null; }); return o; })(),
@@ -1162,8 +1188,12 @@ function runOnce(run, cn, key, chain, legacy, mode) {
   })()`);
   const o = JSON.parse(out);
   o.rows = o.hits;
+  o.events = normalizeEventRecords(rawRows, o.events);
   o.lines = o.hits.map((h) => [r12(h.t), h.chr, h.sid, r12(h.dmg), r12(h.mult), j(h.types), j(h.castTypes), j(h.buffIds)].join("|")
     + "|" + j(h.buffs));
+  // 事件本身零命中，但必须进 FNV：只改 note/target/hpAfter 或消费旁路账时指纹也要变。
+  o.eventLines = o.events.map((e, i) => "EVENT|" + i + "|" + JSON.stringify(e));
+  o.lines = o.lines.concat(o.eventLines);
   return o;
 }
 
@@ -1173,9 +1203,9 @@ function runOnce(run, cn, key, chain, legacy, mode) {
 // 同一角色的两种键（拼音 `da` / 中文 `达妮娅`）不靠字符串比较，**直接比 ECHO_CONFIG 的对象身份**
 //   （Proxy 内置 canonKey 归一，D156 判据同源），避免再写一份归一表。
 function validateMates(run, cn, def, chain) {
-  const rawRows = def.rows ? def.rows(chain) : def.build().map(([t, skill]) => [t, def.key, skill]);
-  const parts = rawRows.map((r) => r[1]).concat(def.ensure || []);
-  const mates = MATE_CHAINS[cn] || {};
+  const rawRows = rawRowsOf(def, chain);
+  const parts = rawRows.map((r) => r.chr).concat(def.ensure || []);
+  const mates = def.mates || MATE_CHAINS[cn] || {};
   // ★ 只用 `canonKey`（引擎里的归一化唯一入口）比对，**不调用 `ensureChar`** ——
   //   校验必须是无副作用的（v479 第一版在这里注册了全部参演角色，把「陪跑行」的技能提前装好，
   //   结果 锁暝 轴里 心 的 a01 从 0 变成 2,457.84、景燃 轴里 布兰特 从 0 变成 31,021.45，
@@ -1272,9 +1302,11 @@ let totalRows = 0, totalDiff = 0;
     const def = AXES[cn];
     if (!def) continue;
     const seen = new Set();
-    for (const chain of def.chains) {
-      for (const e of validateMates(run, cn, def, chain)) {
-        if (!seen.has(e)) { seen.add(e); bad.push(cn + "：" + e); }
+    for (const seg of segmentsOf(def)) {
+      for (const chain of seg.chains) {
+        for (const e of validateMates(run, cn, seg, chain)) {
+          if (!seen.has(e)) { seen.add(e); bad.push(cn + (seg.id ? "/" + seg.id : "") + "：" + e); }
+        }
       }
     }
   }
@@ -1290,18 +1322,19 @@ for (const cn of targets) {
   const def = AXES[cn];
   if (!def) { console.error("没有内置轴：" + cn + "（可选：" + Object.keys(AXES).join(" / ") + "）"); process.exit(2); }
   const per = [];
-  // ★ v396 批 0：`modes` = 同一套轴按多个共鸣模态各跑一遍（不传 = 沿用默认模态，老轴行数不变）
-  const modes = (def.modes && def.modes.length) ? def.modes : [null];
-  const gone = LEGACY_GONE.indexOf(cn) >= 0;      // v397：旧内联已删 → 只跑声明侧
-  const declOnly = DECL_ONLY.indexOf(cn) >= 0;    // v495：有声明、但从来没有旧内联实现 → 只跑声明侧
-  const oneSide = gone || declOnly;
-  const oneSideWhy = gone
-    ? "旧内联已删（v397 批 1 / v398 批 2-1）→ 只跑声明侧"
-    : "无旧内联实现（声明是唯一实现，v495 J-65）→ 只跑声明侧";
-  for (const mode of modes) for (const chain of def.chains) {
-    let a = null, b = null;
-    if (ONLY_LEGACY !== "on") b = runOnce(run, cn, def.key, chain, false, mode);
-    if (!oneSide && ONLY_LEGACY !== "off") a = runOnce(run, cn, def.key, chain, true, mode);
+  for (const seg of segmentsOf(def)) {
+    // ★ v396 批 0：`modes` = 同一套轴按多个共鸣模态各跑一遍（不传 = 沿用默认模态，老轴行数不变）
+    const modes = (seg.modes && seg.modes.length) ? seg.modes : [null];
+    const gone = LEGACY_GONE.indexOf(cn) >= 0;      // v397：旧内联已删 → 只跑声明侧
+    const declOnly = DECL_ONLY.indexOf(cn) >= 0;    // v495：有声明、但从来没有旧内联实现 → 只跑声明侧
+    const oneSide = gone || declOnly;
+    const oneSideWhy = gone
+      ? "旧内联已删（v397 批 1 / v398 批 2-1）→ 只跑声明侧"
+      : "无旧内联实现（声明是唯一实现，v495 J-65）→ 只跑声明侧";
+    for (const mode of modes) for (const chain of seg.chains) {
+      let a = null, b = null;
+      if (ONLY_LEGACY !== "on") b = runOnce(run, cn, seg.key, chain, false, mode, seg);
+      if (!oneSide && ONLY_LEGACY !== "off") a = runOnce(run, cn, seg.key, chain, true, mode, seg);
     if (DUMP_CHAINS) {
       const src = b || a;
       const map = (src && src.chains) || {};
@@ -1312,27 +1345,29 @@ for (const cn of targets) {
     }
     if (oneSide && ONLY_LEGACY === "on") {
       console.warn("  ⚠ " + cn + " 只有声明侧实现（" + oneSideWhy + "），--legacy on 跑不出旧路径");
-      per.push({ mode, chain, rows: 0, oneSide: true, oneSideWhy, fpOn: "-", lines: [] });
+      per.push({ axis: seg.id, mode, chain, rows: 0, oneSide: true, oneSideWhy, fpOn: "-", lines: [], events: [] });
       continue;
     }
     if (oneSide) {
       totalRows += b.rows.length;
       // v457：dataRows = 判定用的原始行（`rows` 这个键历史上是**行数**，别混用）
-      per.push({ mode, chain, rows: b.rows.length, oneSide: true, oneSideWhy, fpOff: fnv1a(b.lines.join("\n")), cumOff: b.cum, lines: b.lines, dataRows: b.rows });
+      per.push({ axis: seg.id, mode, chain, rows: b.rows.length, oneSide: true, oneSideWhy, fpOff: fnv1a(b.lines.join("\n")), cumOff: b.cum, lines: b.lines, dataRows: b.rows, events: b.events });
       continue;
     }
-    if (ONLY_LEGACY === "on") { per.push({ mode, chain, rows: a.rows.length, fpOn: fnv1a(a.lines.join("\n")), rowsOn: a.rows, dataRows: a.rows, lines: a.lines }); continue; }
-    if (ONLY_LEGACY === "off") { per.push({ mode, chain, rows: b.rows.length, fpOff: fnv1a(b.lines.join("\n")), rowsOff: b.rows, dataRows: b.rows, lines: b.lines }); continue; }
+    if (ONLY_LEGACY === "on") { per.push({ axis: seg.id, mode, chain, rows: a.rows.length, fpOn: fnv1a(a.lines.join("\n")), rowsOn: a.rows, dataRows: a.rows, lines: a.lines, events: a.events }); continue; }
+    if (ONLY_LEGACY === "off") { per.push({ axis: seg.id, mode, chain, rows: b.rows.length, fpOff: fnv1a(b.lines.join("\n")), rowsOff: b.rows, dataRows: b.rows, lines: b.lines, events: b.events }); continue; }
     const diffs = diffRows(a, b);
     // ★ v403：登记过的「有意差异」（只多/少一条生效 buff、伤害逐位不变）不判失败，但照旧逐行打印
     const intent = diffs.length && intentOk(cn, diffs, a, b) ? INTENT[cn] : null;
     totalRows += Math.min(a.rows.length, b.rows.length);
     if (!intent) totalDiff += diffs.length;
     per.push({
-      mode, chain, rows: a.rows.length, diff: intent ? 0 : diffs.length, diffs, intent,
+      axis: seg.id, mode, chain, rows: a.rows.length, diff: intent ? 0 : diffs.length, diffs, intent,
       fpOn: fnv1a(a.lines.join("\n")), fpOff: fnv1a(b.lines.join("\n")),
       cumOn: a.cum, cumOff: b.cum, rowsOn: a.rows, rowsOff: b.rows, lines: a.lines, dataRows: a.rows,
+      events: b.events,
     });
+    }
   }
   report.push({ chr: cn, per });
 }
@@ -1386,7 +1421,7 @@ if (VS_ARCHIVE) {
   console.log("");
   console.log(`【存档比对 · --vs-archive】存档 ${abs}`);
   console.log(`  存档标记：schema ${arch ? arch.schema : "?"} ｜ tag ${arch && arch.tag ? arch.tag : "-"} ｜ git ${arch && arch.git ? arch.git : "?"} ｜ at ${arch && arch.at ? arch.at : "?"}`);
-  console.log(`  判据：逐行按（角色, 模态, 链号, 行序）对齐比 ${"t/chr/sid/dmg/mult/types/castTypes/buffIds/buffs"} ＋ 每轴累计严格相等；`
+  console.log(`  判据：逐行按（角色, 轴, 模态, 链号, 行序）对齐比 ${"t/chr/sid/dmg/mult/types/castTypes/buffIds/buffs"} ＋ 事件七字段/消费旁路账 ＋ 每轴累计严格相等；`
     + (intent ? `登记 ${INTENT_FILE}（scope.axes ${(intent.scope && intent.scope.axes || []).join("/")}）` : "无登记 → 任何差异都判红"));
   console.log(`  结果：${summarize(archiveResult)}`);
   for (const l of archiveResult.lines) console.log(l);
@@ -1405,7 +1440,8 @@ if (AS_JSON) {
     console.log("");
     console.log("=== migrate-fingerprint · " + r.chr + " ===");
     for (const p of r.per) {
-      const tag = (p.mode ? "模态 " + p.mode + " · " : "") + "链 " + p.chain;
+      const tag = (p.axis ? "轴 " + p.axis + " · " : "") + (p.mode ? "模态 " + p.mode + " · " : "") + "链 " + p.chain
+        + (p.events && p.events.length ? " · 事件 " + p.events.length : "");
       if (p.oneSide) {
         console.log("  " + tag + "：hit " + p.rows + " 行 ｜ " + p.oneSideWhy + " ｜ 指纹 " + p.fpOff);
         if (SHOW_ROWS) for (const l of p.lines) console.log("    " + l);

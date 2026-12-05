@@ -10,7 +10,7 @@
 //
 // 两个开关（口径按 v447 §6，不另发明）：
 //   `--vs-archive <存档>`：跑当前 `--rows`，按（角色, 模态, 链号, 行序）对齐，**逐行逐字段**比
-//                          （t / chr / sid / dmg / mult / types / castTypes / buffIds / buffs + 每轴累计 `===`）。
+//                          （t / chr / sid / dmg / mult / types / castTypes / buffIds / buffs + 事件七字段/消费旁路账 + 每轴累计 `===`）。
 //                          任何差异**逐条原文照打**；未登记 → 退出码 1。
 //   `--intent-diff <登记.json>`：**内容级登记**。判据逐行：
 //                          ① 非差异字段全部逐字相等（含伤害/倍率/类型/时刻/技能号）
@@ -20,12 +20,14 @@
 //
 // 本模块只做判定、不读盘不打印（打印在 CLI 里），所以 test-engine 的 C479 能直接对**生产件**造
 // 4 个反例（v447 §3② 那一组）+ 1 个正例，而不必起子进程（113 号 §1／§2）。
+import { eventRecordDiff } from "../event-coverage.mjs";
+
 export const FP_ARCHIVE_SCHEMA = "ww-fp-archive/1";
 export const NUMERIC_FIELDS = ["t", "chr", "sid", "dmg", "mult", "types", "castTypes"];
 export const LEDGER_FIELDS = ["buffIds", "buffs"];
 export const ALL_FIELDS = NUMERIC_FIELDS.concat(LEDGER_FIELDS);
 
-export const axisKey = (mode, chain) => (mode == null ? "-" : String(mode)) + "#" + chain;
+export const axisKey = (mode, chain, axis = null) => (axis == null ? "" : String(axis) + "/") + (mode == null ? "-" : String(mode)) + "#" + chain;
 
 const asArr = (v) => (Array.isArray(v) ? v : []);
 const symDiff = (a, b) => {
@@ -61,11 +63,13 @@ export function buildArchive(report, meta = {}) {
     axes: report.map((r) => ({
       chr: r.chr,
       per: r.per.map((p) => ({
+        axis: p.axis == null ? null : p.axis,
         mode: p.mode == null ? null : p.mode,
         chain: p.chain,
         oneSide: !!p.oneSide,
         fp: p.fpOff || p.fpOn || null,
         cum: p.cumOff != null ? p.cumOff : (p.cumOn != null ? p.cumOn : null),
+        events: Array.isArray(p.events) ? p.events : [],
         rows: (p.dataRows || p.rowsOff || p.rowsOn || []).map((h) => ({
           t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, mult: h.mult,
           types: h.types, castTypes: h.castTypes,
@@ -87,7 +91,7 @@ export function buildArchive(report, meta = {}) {
 export function compareWithArchive(currentReport, archive, intent = null, opt = {}) {
   const hard = [];
   const registered = [];
-  const stats = { axes: 0, rows: 0, diffRows: 0, regRows: 0, roles: 0 };
+  const stats = { axes: 0, rows: 0, events: 0, diffRows: 0, regRows: 0, roles: 0 };
 
   if (!archive || archive.schema !== FP_ARCHIVE_SCHEMA) {
     hard.push({ code: "ARCHIVE_SCHEMA", msg: `存档格式不符（要 ${FP_ARCHIVE_SCHEMA}，实际 ${archive && archive.schema}）—— 用 --archive-out 重新存档` });
@@ -138,15 +142,19 @@ export function compareWithArchive(currentReport, archive, intent = null, opt = 
       continue;
     }
     stats.roles++;
-    const arcAxes = new Map((arc.per || []).map((p) => [axisKey(p.mode, p.chain), p]));
-    const curAxes = new Map((cur.per || []).map((p) => [axisKey(p.mode, p.chain), p]));
+    const arcAxes = new Map((arc.per || []).map((p) => [axisKey(p.mode, p.chain, p.axis), p]));
+    const curAxes = new Map((cur.per || []).map((p) => [axisKey(p.mode, p.chain, p.axis), p]));
     for (const [k, ap] of arcAxes) {
       const cp = curAxes.get(k);
       const tag = (ap.mode ? "模态 " + ap.mode + " · " : "") + "链 " + ap.chain;
       if (!cp) { hard.push({ code: "AXIS_MISSING", msg: `「${cn}」${tag}：存档里有这一段，当前没有` }); continue; }
       stats.axes++;
       const aRows = arcRowsOf(ap), cRows = curRowsOf(cp);
+      const aEvents = asArr(ap.events), cEvents = asArr(cp.events);
       stats.rows += Math.min(aRows.length, cRows.length);
+      stats.events += Math.min(aEvents.length, cEvents.length);
+      const evDiff = eventRecordDiff(aEvents, cEvents, `「${cn}」${tag} 事件账`);
+      if (evDiff) hard.push({ code: "EVENT_DIFF", msg: evDiff });
       if (aRows.length !== cRows.length) {
         hard.push({
           code: "ROWCOUNT",
@@ -205,7 +213,7 @@ export function compareWithArchive(currentReport, archive, intent = null, opt = 
       }
     }
     for (const [k, cp] of curAxes) {
-      if (!arcAxes.has(k)) hard.push({ code: "AXIS_NEW", msg: `「${cn}」模态 ${cp.mode || "-"} · 链 ${cp.chain}：当前有这一段，存档里没有（轴集合变了）` });
+      if (!arcAxes.has(k)) hard.push({ code: "AXIS_NEW", msg: `「${cn}」轴 ${cp.axis || "默认"} · 模态 ${cp.mode || "-"} · 链 ${cp.chain}：当前有这一段，存档里没有（轴集合变了）` });
     }
   }
 
@@ -222,6 +230,6 @@ export function compareWithArchive(currentReport, archive, intent = null, opt = 
 /** 给 CLI 用的一句话摘要 */
 export function summarize(result) {
   const s = result.stats;
-  return `${s.roles} 角色 / ${s.axes} 段轴 / ${s.rows} 行逐行比对 ｜ 差异行 ${s.diffRows}（登记 ${s.regRows} / 未登记 ${s.diffRows - s.regRows}）`
+  return `${s.roles} 角色 / ${s.axes} 段轴 / ${s.rows} 行逐行比对 ｜ 事件 ${s.events} 条 ｜ 差异行 ${s.diffRows}（登记 ${s.regRows} / 未登记 ${s.diffRows - s.regRows}）`
     + ` ｜ 硬失败 ${result.hard.length}`;
 }

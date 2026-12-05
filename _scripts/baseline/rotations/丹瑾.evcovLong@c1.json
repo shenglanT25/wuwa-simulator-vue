@@ -1,0 +1,2471 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/丹瑾@c1.evcovLong",
+ "chr": "丹瑾",
+ "key": "丹瑾",
+ "chain": 1,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "丹瑾",
+   "spec": {
+    "key": "丹瑾",
+    "set": "chenri",
+    "setName": "沉日劫明",
+    "setAlt": [],
+    "weaponName": "千古洑流",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★湮灭增伤",
+     "3★湮灭增伤",
+     "4★暴击率"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "chr": "绯雪",
+   "spec": {
+    "key": "绯雪",
+    "set": "xlls",
+    "setName": "雪落无声之愿",
+    "setAlt": [],
+    "weaponName": "灼霜",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★冷凝增伤",
+     "3★冷凝增伤",
+     "4★暴击率"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "chr": "千咲",
+   "spec": {
+    "key": "千咲",
+    "set": "mlhy",
+    "setName": "命理崩毁之弦",
+    "setAlt": [
+     "幽夜隐匿之帷",
+     "沉日劫明"
+    ],
+    "weaponName": "昙切",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★湮灭增伤",
+     "3★湮灭增伤",
+     "4★暴击伤害"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "绯雪",
+   "t": 0.1,
+   "event": "revive",
+   "target": "怪",
+   "hpAfter": 100,
+   "note": "恢复意识"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 0.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 0.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 1.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 1.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 2,
+   "skill": "e21"
+  },
+  {
+   "chr": "绯雪",
+   "t": 2.3,
+   "skill": "a03"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 2.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 3.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "绯雪",
+   "t": 3.3,
+   "skill": "a03"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 4.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 5.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 5.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 6.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 6.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-2"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 7,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 7.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 8.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 9.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 10.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 10.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 11.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 11.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-3"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 12,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 12.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 13.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 14.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 15.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 15.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 16.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 16.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-4"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 17,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 17.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 18.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 19.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "千咲",
+   "t": 20,
+   "event": "lockOn",
+   "target": "怪",
+   "note": "锁定目标-1"
+  },
+  {
+   "chr": "千咲",
+   "t": 20,
+   "skill": "a01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 20.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 20.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 21.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 21.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-5"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 22,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 22.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 23.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 24.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 25.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 25.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 26.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 26.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-6"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 27,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 27.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 28.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 29.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 30.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 30.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 31.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 31.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-7"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 32,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 32.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 33.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 34.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 35.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 35.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 36.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 36.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-8"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 37,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 37.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 38.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 39.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 40.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 40.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 41.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 41.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-9"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 42,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 42.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 43.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 44.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 45.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 45.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 46.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 46.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-10"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 47,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 47.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 48.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 49.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "千咲",
+   "t": 50,
+   "event": "lockOn",
+   "target": "怪",
+   "note": "锁定目标-2"
+  },
+  {
+   "chr": "千咲",
+   "t": 50,
+   "skill": "a01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 50.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 50.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 51.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 51.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 52,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 52.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 53.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 54.2,
+   "skill": "变1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 55.4,
+   "skill": "a1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 55.9,
+   "skill": "e01"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 56.4,
+   "skill": "e11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 56.45,
+   "event": "damaged",
+   "target": "怪",
+   "hpAfter": 5000,
+   "note": "受击-12"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 57,
+   "skill": "e21"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 57.6,
+   "skill": "z11"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 58.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 59.2,
+   "skill": "延1"
+  },
+  {
+   "chr": "丹瑾",
+   "t": 60.4,
+   "skill": "z11"
+  }
+ ],
+ "mateChains": {
+  "绯雪": 3,
+  "千咲": 1
+ },
+ "axisIn": {
+  "fxJoinAt": -1,
+  "fxReviveAt": -1
+ },
+ "why": "**60.4 秒事件覆盖长轴**：丹瑾官方技能序列重复 12 轮，每轮 e11 后插 damaged；绯雪 revive 后 2.1 秒命中；千咲两次 lockOn 与同刻 e11。三类事件都走真消费者，事件行零命中，后续伤害/累计与去事件反向臂逐行归因。",
+ "expect": {
+  "cum": 1041303,
+  "cumRaw": 1041302.912,
+  "hits": [
+   {
+    "sid": "a1",
+    "idx": 1,
+    "dmg": 2634.331,
+    "buffIds": [
+     "chenri_p5_丹瑾",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 2,
+    "dmg": 3894.292,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 3,
+    "dmg": 6698.432,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 4,
+    "dmg": 5830.194,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a03",
+    "idx": 5,
+    "dmg": 5961.299,
+    "buffIds": [
+     "bx_sf_deep",
+     "wp:绯雪:top:atk"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 6,
+    "dmg": 29553.816,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 7,
+    "dmg": 20474.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a03",
+    "idx": 8,
+    "dmg": 8049.72,
+    "buffIds": [
+     "bx_sf_deep",
+     "wp:绯雪:0",
+     "wp:绯雪:2",
+     "wp:绯雪:top:atk",
+     "xlls_p5a_绯雪"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 9,
+    "dmg": 10556.715,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er",
+     "wp:绯雪:2"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 10,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er",
+     "wp:绯雪:2"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 11,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er",
+     "wp:绯雪:2"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 12,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er",
+     "wp:绯雪:2"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 13,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er",
+     "wp:绯雪:2"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 14,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er",
+     "wp:绯雪:2"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 15,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er",
+     "wp:绯雪:2"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 16,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er",
+     "wp:绯雪:2"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 17,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 18,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 19,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 20,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 21,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 22,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 23,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 24,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 25,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 26,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 27,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 28,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 29,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 30,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a01",
+    "idx": 31,
+    "dmg": 1998.085,
+    "buffIds": [
+     "qx_c1_atk",
+     "wp:千咲:top:atk",
+     "wp:千咲:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 32,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 33,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 34,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 35,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 36,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 37,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 38,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 39,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 40,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 41,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 42,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 43,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 44,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 45,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 46,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 47,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 48,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 49,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 50,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 51,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 52,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 53,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 54,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 55,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 56,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 57,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 58,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 59,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 60,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 61,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 62,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 63,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 64,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 65,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 66,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 67,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 68,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 69,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 70,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 71,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 72,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 73,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a01",
+    "idx": 74,
+    "dmg": 1998.085,
+    "buffIds": [
+     "qx_c1_atk",
+     "wp:千咲:top:atk",
+     "wp:千咲:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 75,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 76,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 77,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 78,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 79,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 80,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 81,
+    "dmg": 10747.091,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 82,
+    "dmg": 3094.842,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 83,
+    "dmg": 4272.734,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 84,
+    "dmg": 7209.259,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 85,
+    "dmg": 6163.655,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 86,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 87,
+    "dmg": 21226.1,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 88,
+    "dmg": 0,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 89,
+    "dmg": 31212.537,
+    "buffIds": [
+     "ch__1_atk_79",
+     "chenri_p5_丹瑾",
+     "dj_pass_hv",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   }
+  ],
+  "hitCount": 89,
+  "effTotal": 35895.817,
+  "eventCount": 15,
+  "events": [
+   {
+    "row": {
+     "t": 0.1,
+     "chr": "绯雪",
+     "event": "revive",
+     "target": "怪",
+     "hpAfter": 100,
+     "note": "恢复意识"
+    },
+    "log": {
+     "kind": "revive",
+     "t": 0.1,
+     "chr": "绯雪",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 1.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-1"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 1.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 6.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-2"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 6.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 11.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-3"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 11.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 16.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-4"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 16.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 20,
+     "chr": "千咲",
+     "event": "lockOn",
+     "target": "怪",
+     "note": "锁定目标-1"
+    },
+    "log": {
+     "kind": "lockOn",
+     "t": 20,
+     "chr": "千咲",
+     "target": "怪",
+     "rules": 2,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {
+      "千咲.jiaoUntil": 50,
+      "千咲.c1FixDone": true
+     },
+     "attached": [
+      {
+       "t": 20,
+       "target": "怪",
+       "name": "虚无绞痕",
+       "add": 1,
+       "by": "千咲"
+      }
+     ]
+    }
+   },
+   {
+    "row": {
+     "t": 21.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-5"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 21.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 26.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-6"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 26.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 31.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-7"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 31.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 36.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-8"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 36.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 41.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-9"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 41.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 46.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-10"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 46.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 50,
+     "chr": "千咲",
+     "event": "lockOn",
+     "target": "怪",
+     "note": "锁定目标-2"
+    },
+    "log": {
+     "kind": "lockOn",
+     "t": 50,
+     "chr": "千咲",
+     "target": "怪",
+     "rules": 2,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {
+      "千咲.jiaoUntil": 80,
+      "千咲.c1FixDone": true
+     },
+     "attached": [
+      {
+       "t": 50,
+       "target": "怪",
+       "name": "虚无绞痕",
+       "add": 1,
+       "by": "千咲"
+      }
+     ]
+    }
+   },
+   {
+    "row": {
+     "t": 51.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-11"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 51.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 56.45,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击-12"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 56.45,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   }
+  ]
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
+}

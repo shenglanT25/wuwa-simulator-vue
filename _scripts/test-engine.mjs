@@ -42865,6 +42865,105 @@ let c548 = false, n548 = "";
       + "、还原=" + b671.back.restored + "、resGate 读不到账=" + JSON.stringify(b671.back.missC2);
   } catch (e) { n671 = "ERR " + e.message; }
   add("C671", "洛瑟菈切模态窗口生命周期(开窗门/三臂/2链存续/团队归属/同模态/反向)", c671, n671);
+  //  C672 · parallel/evcov：事件长轴 + 指纹/比较器事件覆盖
+  // ------------------------------------------------------------
+  //  四件事必须同时成立：① 真长轴含 damaged/revive/lockOn 且事件行不被补成技能行；
+  //  ② 三类事件各自有数字落点（damaged/lockOn → 直伤，revive → 效应伤害）；
+  //  ③ 比较器与指纹存档都判事件字段，也判事件造成的命中/累计/效应数字变化；
+  //  ④ 4dbaa7e 的 234 段旧轴签名一位不动，新事件段单独增加。
+  let c672 = false, n672 = "";
+  try {
+    const fs672 = (await import("node:fs")).default;
+    const { execFileSync } = await import("node:child_process");
+    const { openEngine } = await import("./baseline/core.mjs");
+    const { cmpRotation } = await import("./baseline/comparators.mjs");
+    const { buildArchive, compareWithArchive } = await import("./fingerprint/archive.mjs");
+    const ec = await import("./event-coverage.mjs");
+    const card = JSON.parse(fs672.readFileSync(WS + "_scripts\\baseline\\rotations\\丹瑾.evcovLong@c1.json", "utf8"));
+    const rows = ec.buildEventCoverageRows();
+    const rowSig = (r) => ({ t: r.t, chr: r.chr, ...(r.skill ? { skill: r.skill } : {}), ...(r.event ? { event: r.event } : {}) });
+    const eventRows = card.rows.filter((r) => r.event);
+    const kinds = [...new Set(eventRows.map((r) => r.event))].sort();
+    const shapeOk = card.rows.length === rows.length && card.rows.at(-1).t >= 60
+      && JSON.stringify(card.rows.map(rowSig)) === JSON.stringify(rows.map(rowSig))
+      && JSON.stringify(kinds) === JSON.stringify(["damaged", "lockOn", "revive"])
+      && eventRows.every((r) => Object.keys(r).every((k) => ["t", "chr", "event", "mode", "target", "hpAfter", "note"].includes(k)))
+      && eventRows.filter((r) => r.event === "damaged" || r.event === "revive").every((r) => typeof r.hpAfter === "number")
+      && eventRows.filter((r) => r.event === "lockOn").every((r) => typeof r.target === "string" && r.target.length > 0)
+      && card.expect.eventCount === eventRows.length && card.expect.events.length === eventRows.length;
+
+    const eng = await openEngine();
+    eng.installPanels(card.panels.map((p) => p.spec));
+    eng.setChain(card.key, card.chain);
+    for (const [mate, chain] of Object.entries(card.mateChains || {})) eng.setChain(mate, chain);
+    const full = (r) => r.event ? { ...r } : { ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" };
+    const run = (rs) => eng.runAxis(rs.map(full), { axisIn: card.axisIn });
+    const ev = run(card.rows);
+    const noEvents = run(card.rows.filter((r) => !r.event));
+    const arms = {};
+    for (const kind of kinds) {
+      const r = run(card.rows.filter((x) => x.event !== kind));
+      arms[kind] = { dCum: ev.cum - r.cum, dEff: ev.effTotal - r.effTotal };
+    }
+    const logRules = (kind) => ev.events.filter((e) => e.row.event === kind).map((e) => e.log && e.log.rules);
+    const zeroHitOk = ev.hits.length === noEvents.hits.length && ev.hits.every((h) => !h.sid.startsWith("EVENT"));
+    const attrOk = arms.damaged.dCum > 1 && arms.revive.dEff > 1 && arms.lockOn.dCum > 1
+      && logRules("damaged").every((n) => n > 0) && logRules("revive").every((n) => n > 0)
+      && logRules("lockOn").every((n) => n > 0)
+      && ev.events.filter((e) => e.row.event === "lockOn").every((e) => (e.log.attached || []).some((a) => a.name === "虚无绞痕"));
+    const hitDelta = ev.hits.reduce((s, h, i) => s + h.dmg - noEvents.hits[i].dmg, 0);
+    const sumOk = Math.abs(hitDelta - (ev.cum - noEvents.cum)) < 1e-6;
+
+    const cmpOk = cmpRotation(eng, card).diffs.length === 0;
+    const eventTamper = JSON.parse(JSON.stringify(card));
+    eventTamper.expect.events[0].row.note += "|改坏";
+    const cmpEventDiff = cmpRotation(eng, eventTamper).diffs;
+    const numTamper = JSON.parse(JSON.stringify(card));
+    numTamper.expect.hits[0].dmg += 1;
+    const cmpNumDiff = cmpRotation(eng, numTamper).diffs;
+    const comparatorOk = cmpOk && cmpEventDiff.some((d) => d.includes("事件账")) && cmpNumDiff.some((d) => d.includes("第 1 行"));
+
+    const dataRows = ev.hits.map((h) => ({
+      t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, mult: h.mult,
+      types: [h.type], castTypes: [], buffIds: h.buffIds, buffs: [],
+    }));
+    const rep = [{ chr: "丹瑾", per: [{ axis: ec.EVENT_COVERAGE_AXIS_ID, mode: null, chain: 1, oneSide: true, dataRows, cumOff: ev.cum, events: ev.events }] }];
+    const arch = buildArchive(rep, { tag: "C672" });
+    const arcEq = compareWithArchive(rep, arch);
+    const arcEventTamper = JSON.parse(JSON.stringify(rep));
+    arcEventTamper[0].per[0].events[0].row.target += "|改坏";
+    const arcEvent = compareWithArchive(arcEventTamper, arch);
+    const arcNumTamper = JSON.parse(JSON.stringify(rep));
+    arcNumTamper[0].per[0].dataRows[0].dmg += 1;
+    const arcNum = compareWithArchive(arcNumTamper, arch);
+    const archiveOk = arcEq.ok && arcEvent.hard.some((h) => h.code === "EVENT_DIFF")
+      && arcNum.hard.some((h) => h.code === "ROW_DIFF");
+
+    // 旧轴零漂移：fixture 来自 4dbaa7e 的真实 migrate-fingerprint 存档，只留 fp/cum/行数。
+    const fixture = JSON.parse(fs672.readFileSync(WS + "_scripts\\fingerprint\\evcov-pre.json", "utf8"));
+    const fpJson = execFileSync(process.execPath, [WS + "_scripts\\migrate-fingerprint.mjs", "--json"], {
+      cwd: WS, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
+    });
+    const current = JSON.parse(fpJson);
+    const curMap = new Map();
+    for (const r of current) for (const p of r.per) {
+      if (p.axis) continue;
+      curMap.set([r.chr, p.mode, p.chain].join("|"), p);
+    }
+    const drift = fixture.axes.filter((a) => {
+      const p = curMap.get([a.chr, a.mode, a.chain].join("|"));
+      return !p || p.fpOff !== a.fp || (p.cumOff ?? null) !== (a.cum ?? null) || p.rows !== a.rows;
+    });
+    const oldAxesOk = fixture.axes.length === 234 && curMap.size === 234 && drift.length === 0
+      && current.reduce((n, r) => n + r.per.filter((p) => p.axis === ec.EVENT_COVERAGE_AXIS_ID).length, 0) === 1;
+
+    c672 = shapeOk && zeroHitOk && attrOk && sumOk && comparatorOk && archiveOk && oldAxesOk;
+    n672 = `①长轴 ${card.rows.length} 行/末 ${card.rows.at(-1).t}s/事件 ${eventRows.length} 条[${kinds.join("/")}]，事件行零命中=${zeroHitOk}`
+      + `｜②去类归因 damaged Δcum=${arms.damaged.dCum.toFixed(6)}、revive Δeff=${arms.revive.dEff.toFixed(6)}、lockOn Δcum=${arms.lockOn.dCum.toFixed(6)}，Σ逐行=Δ累计=${sumOk}`
+      + `｜③比较器 正例=${cmpOk}/事件改坏=${cmpEventDiff.length}/数字改坏=${cmpNumDiff.length}；存档 正例=${arcEq.ok}/事件=${arcEvent.hard.map((h) => h.code).join(",")}/数字=${arcNum.hard.map((h) => h.code).join(",")}`
+      + `｜④旧轴 ${fixture.axes.length} 段签名漂移 ${drift.length}（${drift.slice(0, 3).map((d) => d.chr + "@" + d.chain).join(",") || "无"}），事件段=1`;
+  } catch (e) { n672 = "ERR " + e.message; }
+  add("C672", "事件长轴与指纹覆盖(形状/归因/去事件反向/旧轴0漂移 · parallel/evcov)", c672, n672);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

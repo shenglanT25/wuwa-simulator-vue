@@ -33,6 +33,10 @@ import {
 // ★ v443 F3：manifest.engine.testBaseline 改为从 test-engine.mjs 的 C5 常量**现读现写**，不再手抄
 import { machineVerified, regenMark, eachSubCard } from "./baseline/verified.mjs";
 import { parseTestEngineBaseline } from "./baseline/ledger.mjs";
+import {
+  EVENT_COVERAGE_AXIS_ID, EVENT_COVERAGE_AXIS_IN, EVENT_COVERAGE_MATE_CHAINS,
+  buildEventCoverageRows,
+} from "./event-coverage.mjs";
 
 /** ① 的权威值（C5 常量）—— baseline-run 的【闸1b · 三方交叉】里有一条判据专门守着「写方必须是现读」 */
 const TEST_ENGINE_BASELINE = parseTestEngineBaseline(
@@ -3506,6 +3510,19 @@ const ROLES = [
           { t: 0.74, chr: "丹瑾", event: "damaged", target: "怪", hpAfter: 5000, note: "受击3" },
           { t: 0.8, skill: "z11" }
         ]
+      },
+      // ============================================================
+      // ★ parallel/evcov（C672）：60.4 秒真实事件长轴 —— 与 migrate-fingerprint 共用同一份行表。
+      //   damaged / revive / lockOn 分别落在丹瑾 C1、绯雪 C3、千咲 C1 真消费者上；
+      //   事件行不产命中，后续命中与整轴累计必须能看见它们造成的数字变化。
+      // ============================================================
+      {
+        chains: [1], tag: EVENT_COVERAGE_AXIS_ID,
+        extraPanels: ["绯雪", "千咲"],
+        mateChains: EVENT_COVERAGE_MATE_CHAINS,
+        axisIn: EVENT_COVERAGE_AXIS_IN,
+        why: "**60.4 秒事件覆盖长轴**：丹瑾官方技能序列重复 12 轮，每轮 e11 后插 damaged；绯雪 revive 后 2.1 秒命中；千咲两次 lockOn 与同刻 e11。三类事件都走真消费者，事件行零命中，后续伤害/累计与去事件反向臂逐行归因。",
+        rows: buildEventCoverageRows()
       }],
     }
   },
@@ -6932,9 +6949,12 @@ for (const role of ALL_ROLES) {
     for (const c of exChains) {
       if (ex.echoPath) eng.useEchoConfig(key); else eng.installPanels(exAll);
       eng.setChain(key, c);
+      for (const [mate, mateChain] of Object.entries(ex.mateChains || {})) eng.setChain(mate, mateChain);
       const monOpts = Array.isArray(ex.monsters) && ex.monsters.length
         ? { monsters: ex.monsters, monMode: ex.monMode || 0 } : null;
-      const rot = eng.runAxis(exRows.map(fullRow), monOpts);
+      const runOpts = { ...(monOpts || {}), ...(ex.axisIn ? { axisIn: ex.axisIn } : {}) };
+      const rot = eng.runAxis(exRows.map(fullRow), runOpts);
+      const hasEvents = exRows.some((r) => r && r.event);
       const card = {
         schema: "ww-baseline/1",
         id: `rotation/${cn}@c${c}${exTag}`,
@@ -6944,6 +6964,8 @@ for (const role of ALL_ROLES) {
           : [{ chr: cn, spec: exSpecBase }].concat(exPanels.map((s) => ({ chr: s.key, spec: s }))),
         rows: exRows,
         ...(monOpts ? { monsters: ex.monsters, monMode: ex.monMode || 0 } : {}),
+        ...(ex.mateChains ? { mateChains: ex.mateChains } : {}),
+        ...(ex.axisIn ? { axisIn: ex.axisIn } : {}),
         why: ex.why || (ex.echoPath
           ? `配装通路覆盖轴（链 ${c}）—— 面板取**引擎自己的配装通路**（配装源表手写行 / SET_BY_ELEM 自动配置：${echoCfg.set}），不是官方推荐 spec`
           : `附加输出轴（链 ${c}）—— 专门守「只在链 ${c} 才出现的机制窗口」`),
@@ -6953,6 +6975,7 @@ for (const role of ALL_ROLES) {
           hits: rot.hits.map((h) => ({ sid: h.sid, idx: h.idx, dmg: +h.dmg.toFixed(3), buffIds: [...new Set(h.buffIds || [])].sort() })),
           hitCount: rot.hits.length,
           effTotal: +(rot.effTotal || 0).toFixed(3),
+          ...(hasEvents ? { eventCount: rot.events.length, events: rot.events } : {}),
           ...(monOpts ? { mon: rot.mon } : {})
         },
         verified: "pending",

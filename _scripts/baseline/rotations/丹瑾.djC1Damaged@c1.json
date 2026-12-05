@@ -297,7 +297,76 @@
    }
   ],
   "hitCount": 7,
-  "effTotal": 0
+  "effTotal": 0,
+  "eventCount": 3,
+  "events": [
+   {
+    "row": {
+     "t": 0.7,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击1"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 0.7,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 0.72,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击2"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 0.72,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 0.74,
+     "chr": "丹瑾",
+     "event": "damaged",
+     "target": "怪",
+     "hpAfter": 5000,
+     "note": "受击3"
+    },
+    "log": {
+     "kind": "damaged",
+     "t": 0.74,
+     "chr": "丹瑾",
+     "target": "怪",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   }
+  ]
  },
  "verified": "pending",
  "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"

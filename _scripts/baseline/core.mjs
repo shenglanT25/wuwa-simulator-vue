@@ -18,6 +18,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { boot } from "../回归探针.mjs";
+import { normalizeEventRecords } from "../event-coverage.mjs";
 
 export const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const BASE_DIR = path.join(WS, "_scripts", "baseline");
@@ -187,15 +188,22 @@ export async function openEngine() {
   /** 任意轴：返回全部命中（含 cum）与按角色聚合。
    *  opts.monsters 非空时装填有限血多怪队列；每次调用都复位队列，避免卡间串味。 */
   function runAxis(rows, opts = {}) {
-    return JSON.parse(run(`(function(rows, opts){
+    const result = JSON.parse(run(`(function(rows, opts){
       Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
       if (opts && Array.isArray(opts.monsters) && opts.monsters.length) {
         Mon.setQueue(opts.monsters); Mon.setMode(opts.monMode || 0); Mon.resetRun();
       }
+      var axisInApplied = !!(opts && opts.axisIn);
+      if (axisInApplied && window.AxisIn && window.AxisIn.reset) {
+        AxisIn.reset();
+        Object.keys(opts.axisIn).forEach(function(k){ AxisIn.set(k, opts.axisIn[k]); });
+      }
+      window.__EV_LOG = [];
       var r = runSimulation(rows);
       var out = {
         hits: r.hits.map(function(h){ return {t:h.t, chr:h.chr, sid:h.sid, idx:h.idx, dmg:h.dmg, mult:h.mult, type:h.type, auto:!!h.auto, buffIds:h.buffIds}; }),
-        cum: r.cum, effTotal: r.effTotal
+        cum: r.cum, effTotal: r.effTotal,
+        events: (window.__EV_LOG || []).slice()
       };
       if (opts && Array.isArray(opts.monsters) && opts.monsters.length) {
         var m = r.mon || {};
@@ -207,9 +215,12 @@ export async function openEngine() {
           queue: (m.queue || []).map(function(q){ return [q.hpMax, q.dead]; })
         };
       }
+      if (axisInApplied && window.AxisIn && window.AxisIn.reset) AxisIn.reset();
       Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
       return JSON.stringify(out);
     })(${L(rows)}, ${L(opts || {})})`));
+    result.events = normalizeEventRecords(rows, result.events);
+    return result;
   }
 
   /** 预设方案 KPI（与 test-engine C5 同口径：applyPlan + recalc + Math.round(cum)） */
