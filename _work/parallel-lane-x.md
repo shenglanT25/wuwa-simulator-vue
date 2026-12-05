@@ -340,3 +340,9 @@ target: { name: "光噪效应", add: 99, effect: true, dur: 30 }
 - **J-115b**（引擎代施延1 绕开静态 auto 展开）、**13 条老通配补 `wear`**、J-87/J-89：按 §8 的优先级表**未动**（不在本批派单范围）。
 - 未跑 `verify-all`／两档 `test-engine`／`domtest`；未构建 `ui-v2/dist`；未碰主仓库。
 - 光噪/霜冻**层数本身**不进卡网（无伤害差）⇒ 由 C659 ②/④ 断言守（D205 ⑥ 走「覆盖面缺口」登记，不假装卡网能看见）。
+
+### 10.7 提交
+
+- **实现提交 `6e411cc`**（分支 `parallel/x`，20 个文件；分支**无 upstream、未推送**，与其余 lane 同形：集成会话从本克隆路径 `git fetch`）。
+- 提交后复跑：`test-engine` **651/651**、`baseline-run` **1195/1195 · 漂移 0/0**、`schema-check` **H=0**、指纹 `--vs-archive u01-post` **差异 0 / 硬失败 0** —— 与 §10.2 同读数（同一棵已提交树）。
+- `manifest.relock` 的清理照实记：本批生成器跑了 3 次（先 `--chars=洛瑟菈`、再 `--chars=洛瑟菈,菲比`、最后带 `--reason` 重跑），每次都会往 `history` 追加一条 ⇒ 手工删掉两条**无 reason 的重复项**，把 `history` 复原成 `[本批] + 原 9 条`（wave3 的 91 文件、wave2 的 17 文件等留痕一条不少）；`relock.oldValues` 按生成器口径仍是**本次运行**的 2 张卡（旧批次记录在 `history` 里，与 wave3 同形）。
