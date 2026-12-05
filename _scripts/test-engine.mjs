@@ -41464,14 +41464,14 @@ let c548 = false, n548 = "";
   // ===================================================================  //  C661 · lane-z：applyPlan 的声骸配置隔离
   // --------------------------------------------------------------------------
   //  病灶：applyPlanEcho() 在 p.echo 为空时直接 return ⇒ 先切带 echo 的参考方案、再切无 echo 的预设，
-  //        上一方案的套装/槽位/链数留在 ECHO_CONFIG；实测 plan_jin_60s_ref → plan_jin 得到 1,452,671。
+  //        上一方案的套装/槽位/链数留在 ECHO_CONFIG；实测 plan_jin_60s_ref → plan_jin 得到 1,452,671（wave6 lane-ab 后参考轴 KPI 3,777,087→3,761,131 ⇒ 泄漏臂 1,446,342）。
   //  契约：
   //    ① 每次应用方案先把当前队三人复位到**启动时冻结的仓库默认**，再应用 echo；
   //    ② echo 含 slots = 完整快照整份覆盖；只有少数字段 = 合并到默认；旧 c1a/subsEcho 先迁移；
   //    ③ 只覆盖当前队成员，旧方案里多余角色快照不污染队外配置；
   //    ④ 无 echo 方案保持 echo:null，不把默认配装写回方案；冻结默认本身逐位不变；
   //    ⑤ Vue factory 仍经 applyPlan(input.presetId)，catalog/teamAxis 的 hidden 过滤不变。
-  //  反向自证：现场把 applyPlanEcho 换回旧实现 ⇒ plan_jin 必须再次得到 1,452,671；还原后回 1,091,341。
+  //  反向自证：现场把 applyPlanEcho 换回旧实现 ⇒ plan_jin 必须再次得到泄漏值（wave6 起 1,446,342）；还原后回 1,091,341。
   // ==========================================================================
   let c661 = false, n661 = "";
   try {
@@ -41496,7 +41496,7 @@ let c548 = false, n548 = "";
       return JSON.stringify(out);
     })(${J661(["plan_jin_60s_ref","plan_jin","plan_jin","plan_jin_60s_ref","plan_jin_60s_ref","plan_jin","plan_zanfei_50s_ref","plan_zanfei","plan_zanfei"])})`));
     const kpis661 = order661.map((x) => x.kpi);
-    const orderOk661 = J661(kpis661) === J661([3777087,1091341,1091341,3777087,3777087,1091341,5495161,2319469,2319469])
+    const orderOk661 = J661(kpis661) === J661([3761131,1091341,1091341,3761131,3761131,1091341,5495161,2319469,2319469])
       && J661(order661[1].cfg) === J661(order661[2].cfg)
       && J661(order661[3].cfg) === J661(order661[4].cfg)
       && J661(order661[7].cfg) === J661(order661[8].cfg);
@@ -41553,7 +41553,7 @@ let c548 = false, n548 = "";
       } finally { applyPlanEcho = bak; }
     })()`));
     const back661 = eng661.planKpi("plan_jin");
-    const revOk661 = rev661.ref === 3777087 && rev661.plain === 1452671 && back661.kpi === 1091341;
+    const revOk661 = rev661.ref === 3761131 && rev661.plain === 1446342 && back661.kpi === 1091341;
 
     // ⑥ Vue 调用路径与隐藏过滤（行为回归另跑 ui-v2 定向测试）。
     const strip661 = (s) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
