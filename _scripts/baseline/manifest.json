@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-05T16:07:33.990Z",
+ "generatedAt": "2026-12-05T16:50:19.992Z",
  "engine": {
-  "git": "2995d31",
+  "git": "6c6ab05",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "61c24ab481a1f31c85d5ace9b73cb1b44394762ac713183545bc30905aabb371",
+  "htmlSha": "ec0952ff9aa96a8ef5f974cc68f385217cd8ac033fa61819d32c29f1ef414d13",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 393
+  "rotations": 394
  },
  "files": [
   {
@@ -198,7 +198,7 @@
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "ca44053dbe82e84e5c8d73d9ee27157d2cda0453214e10674e31cbf4d49679c8"
+   "sha256": "5daa01da5c3ab2ec566c8f9c5f14d72fa1e208aedc9e20bb5fb3f4ee2480c9a2"
   },
   {
    "path": "_scripts/baseline/cards/渊武.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "ef8dab51a8bfdd027bc870bb5c55bf0f5a3a6f5f12713506a8214d56c3a11c38"
+   "sha256": "a6ee266656a913bed959b49f677747fd6b662a5fbcd7c2879f2196b270948c5c"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1111,6 +1111,10 @@
   {
    "path": "_scripts/baseline/rotations/洛瑟菈@c6.json",
    "sha256": "4062138d3d3b6020c73441142513a7df2f95427efcb09574625cedfc15e89f9b"
+  },
+  {
+   "path": "_scripts/baseline/rotations/清宵.j131Boundary@c0.json",
+   "sha256": "9af5a8048d1043e4f47494473e9388b8130b40f11b69a5006702c3c8c754d0e3"
   },
   {
    "path": "_scripts/baseline/rotations/清宵.json",
@@ -1903,10 +1907,16 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "evclose 事件体系收尾集成：C681 switchTarget / C682 down / C679 穗穗治疗事件 / C680 模态筛选 逐层合入后全量重生成（无机制数值变动，仅引擎戳记）",
-  "at": "2026-12-05T16:07:34.100Z",
+  "reason": "J-131 进战作用点与轴级事件按时刻排队：清宵新增边界轴 j131Boundary（down→revive→才开打），引擎 +24−1，旧轴数值 0 漂移、仅戳记",
+  "at": "2026-12-05T16:50:20.106Z",
   "oldValues": [],
   "history": [
+   {
+    "at": "2026-12-05T16:50:20.107Z",
+    "mode": "verified",
+    "reason": "J-131 进战作用点与轴级事件按时刻排队：清宵新增边界轴 j131Boundary（down→revive→才开打），引擎 +24−1，旧轴数值 0 漂移、仅戳记",
+    "oldValues": []
+   },
    {
     "at": "2026-12-05T16:07:34.168Z",
     "mode": "verified",
@@ -2653,12 +2663,6 @@
       ]
      }
     ]
-   },
-   {
-    "at": "2026-12-05T11:46:08.128Z",
-    "mode": "verified",
-    "reason": "cons 三路集成（C668 丹瑾damaged / C669 绯雪fieldEnter-revive / C670 千咲lockOn目标隔离）：新增受击成对轴，既有卡数值 0 漂移、仅戳记刷新",
-    "oldValues": []
    }
   ]
  }

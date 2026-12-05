@@ -44388,6 +44388,122 @@ let c548 = false, n548 = "";
   } catch (e) { n682 = "ERR " + e.stack; }
   add("C682", "失去意识事件down(当拍清层/之后不获得/复活恢复/旧轴0漂移/同刻轴序/反向)", c682, n682);
   // ============================================================
+  //  C683 · parallel/j131：**「进战作用点」与轴级事件按时刻排队**（J-131 的边界修复）
+  // ------------------------------------------------------------
+  //  病灶（C682 §8.3 登记的边界）：事件派发整批在 `Mech.enter` **之前** —— 轴首写「down → revive」时
+  //    两条事件先跑完（`res.downed` 已归 0），`Mech.enter(0)` 随后执行 ⇒ 清宵 `on:"enter"` 的
+  //    `if:"res.downed < 1"` 成立、白多给 1 层【凝识】（语义应为 0：t=0 得的那层在 0.5 秒被倒地清掉了）。
+  //  修法（引擎 +24 −1；不认角色名、`Mech.enter` 的执行位置一字未动）：主循环把事件派发切成两段 ——
+  //    「时刻 ≤ 本行进战点」的那批仍在本行开头派（同刻事件仍在前，C682 的口径不变）；
+  //    「时刻晚于本行进战点、但仍早于本行」的那批**挪到 `Mech.enter` 之后**。
+  //    没有待派进战点 / 事件都更早的行 ⇒ `_nextEnterT = Infinity`、一次都不 break ⇒ 与改前逐位相同。
+  //  判据（六组）：
+  //    ① 形状/源码锚（生产件里确有两段派发 + `_nextEnterT`；`combat.at/enters` 视图不变）
+  //    ② down→enter：进战那层先给、倒地当拍清掉 ⇒ 凝识 0 / downed 1 / 窗口 30 / 锁定 3
+  //    ③ **down→revive→才命中（关键臂）**：凝识 0（改前 1）、首击标记 0（改前 1）、锁定 3（改前 4）、
+  //       累计比对照臂少 165.947811706012（同一轴只差 `a11` 的 deep 0.28→0.21）；命中数不变 ⇒ 事件零伤
+  //    ④ enter→down→revive（倒地晚于开打）：进战那层先被首击吃掉 ⇒ 锁定 4 / 标记 1；倒地后不复发
+  //    ⑤ 旧轴 0 漂移 + 零伤：无事件轴读数与 C682 ⑤ 逐位相同、`qingDown=1` 旧口径逐位不变、纯事件轴零伤
+  //    ⑥ 多个进战点（`seed.combatAt=[3]`）：第二个进战点也按时刻排队（夹在中间的 down→revive 臂凝识 0，
+  //       改前 1）；无事件臂 `enters=2 / at=[0,3]` 证明排队没吃掉进战点
+  //  反向自证：**文件级**（把两段还原成一次性派发）⇒ 唯一 C683 ③⑥ 红、C682 全绿；按字节还原后复绿。
+  //    内存级反向做不到（机制在 `runSimulation` 循环体里、没有开关）—— 见 `_work\parallel-lane-j131.md` §4。
+  let c683 = false, n683 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng683 = await openEngine();
+    const probe683 = (body) => { eng683.restore(); return JSON.parse(eng683.run(`(function(){ ${body} })()`)); };
+    const behavior683 = probe683(`
+      ensureChar('清宵'); ensureChar('丹瑾');
+      function cfg(cn, chain){ var c = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {}; Object.assign(c,{set:'none',slots:[],weapon:1,weaponName:'',chain:chain}); }
+      function row(t,cn,sid){ return {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:''}; }
+      function ev(t,kind,cn){ return {t:t,chr:cn,event:kind}; }
+      function sim(rows, seed){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        window.__EV_LOG=[]; window.__EV_MISS=[];
+        cfg('清宵',0); cfg('丹瑾',0);
+        var r = runSimulation(rows, seed || null);
+        var mech = r.mech['清宵'] || {};
+        var ts = r.targetState || {};
+        return { cum:r.cum, hits:r.hits.length, eff:r.effTotal,
+          dmg: r.hits.map(function(h){ return h.dmg; }),
+          n: mech.ningshi, d: mech.downed, u: mech.ningshiUntil,
+          lock: ((ts['心识锁定']||{}).stacks)||0, once: ((ts['凝识·首击']||{}).stacks)||0,
+          enters: (r.combat||{}).enters, at: (r.combat||{}).at,
+          log: (window.__EV_LOG||[]).map(function(x){ return x.kind+'@'+x.t+':'+x.rules; }) };
+      }
+      function arm(rows, seed, qd){ AxisIn.reset(); if (qd != null) AxisIn.set('qingDown', qd); return sim(rows, seed); }
+      var o = {};
+      // 对照臂（同一条轴、无事件；第二击用 a11 —— 它的 deep 真读 target.心识锁定）
+      o.plain = arm([row(2,'清宵','z01'), row(3,'清宵','a11')]);
+      // ② down→enter（倒地早于开打）
+      o.downFirst = arm([ev(1,'down','清宵'), row(2,'清宵','z01')]);
+      // ③ down→revive→才命中（关键臂）
+      o.downRevive = arm([ev(0.5,'down','清宵'), ev(1.2,'revive','清宵'), row(2,'清宵','z01'), row(3,'清宵','a11')]);
+      // ④ enter→down→revive（倒地晚于开打）
+      o.enterDownRevive = arm([row(1,'清宵','z01'), ev(2,'down','清宵'), ev(3,'revive','清宵'), row(4,'清宵','a11')]);
+      // ⑤ 旧轴 / 旧口径 / 纯事件
+      o.legacy = arm([row(1,'清宵','z01'), row(3,'清宵','a11'), row(5,'清宵','a11')]);
+      o.legacyDown = arm([row(1,'清宵','z01'), row(3,'清宵','a11'), row(5,'清宵','a11')], null, 1);
+      o.eventOnly = arm([ev(0.5,'down','清宵'), ev(1.2,'revive','清宵')]);
+      // ⑥ 多个进战点（第二个进战点夹在轴中间）
+      o.seededPlain = arm([row(2,'清宵','z01'), row(4,'清宵','a11')], { combatAt:[3] });
+      o.seededMid = arm([ev(1,'revive','清宵'), ev(3.2,'down','清宵'), ev(3.4,'revive','清宵'), row(2,'清宵','z01'), row(4,'清宵','a11')], { combatAt:[3] });
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); AxisIn.reset();
+      return JSON.stringify(o);
+    `);
+    const html683 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const b = behavior683, near = (x, y) => Math.abs(Number(x) - Number(y)) < 1e-9;
+    const eqJSON = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    // ① 形状/源码锚：两段派发 + 进战点时刻变量（摘掉任一处 ⇒ 本组的 /…/ 就命中不到 = 判红）
+    const shapeOk = /const _nextEnterT = \(_combatIdx < _combatAt\.length/.test(html683)
+      && /if \(_evT0 > _nextEnterT\) break;/.test(html683)
+      && (html683.match(/_fireEvent\(_evRows\[_evIdx\+\+\]\)/g) || []).length === 3
+      && (html683.match(/modeTLCursor\(ev\.t \|\| 0\)/g) || []).length === 2
+      && eqJSON(b.plain.at, [0]) && b.plain.enters === 1;
+    // ② down→enter
+    const downFirstOk = b.downFirst.n === 0 && b.downFirst.d === 1 && b.downFirst.u === 30
+      && b.downFirst.lock === 3 && b.downFirst.once === 0 && b.downFirst.hits === 1
+      && eqJSON(b.downFirst.log, ["down@1:1"]);
+    // ③ down→revive→才命中（关键臂）
+    const downReviveOk = b.downRevive.n === 0 && b.downRevive.d === 0 && b.downRevive.lock === 3 && b.downRevive.once === 0
+      && b.downRevive.hits === b.plain.hits
+      // 差值的证据链自己算：凝识多 1 层 ⇒ 心识锁定多 1 层（3→4）⇒ a11 的 deep 从 0.21 到 0.28
+      //   （deep = 0.02×锁定 + 0.05×min(7,锁定)）⇒「同一击」的比值恰是 1.28/1.21，累计差 = 该击差
+      && near(b.plain.dmg[1] / b.downRevive.dmg[1], 1.28 / 1.21)
+      && near(b.plain.cum - b.downRevive.cum, b.plain.dmg[1] - b.downRevive.dmg[1])
+      && eqJSON(b.downRevive.log, ["down@0.5:1", "revive@1.2:1"]);
+    // ④ enter→down→revive
+    const enterFirstOk = b.enterDownRevive.n === 0 && b.enterDownRevive.d === 0
+      && b.enterDownRevive.lock === 4 && b.enterDownRevive.once === 1
+      && near(b.enterDownRevive.cum, b.plain.cum) && b.enterDownRevive.hits === b.plain.hits;
+    // ⑤ 旧轴 0 漂移 + 零伤
+    const legacyOk = b.legacy.n === 1 && b.legacy.lock === 4 && b.legacy.once === 1 && b.legacy.d === 0
+      && b.legacy.hits === 3 && near(b.legacy.u, 30)
+      && b.legacyDown.n === 0 && b.legacyDown.lock === 3 && b.legacyDown.once === 0 && b.legacyDown.d === 1
+      && b.eventOnly.hits === 0 && b.eventOnly.cum === 0 && b.eventOnly.eff === 0;
+    // ⑥ 多个进战点
+    const seededOk = b.seededPlain.enters === 2 && eqJSON(b.seededPlain.at, [0, 3])
+      && b.seededPlain.n === 1 && near(b.seededPlain.u, 33) && near(b.seededPlain.cum, b.plain.cum)
+      && b.seededMid.n === 0 && b.seededMid.d === 0 && b.seededMid.lock === 4 && b.seededMid.once === 1
+      && b.seededMid.enters === 2 && eqJSON(b.seededMid.at, [0, 3]);
+    c683 = shapeOk && downFirstOk && downReviveOk && enterFirstOk && legacyOk && seededOk;
+    n683 = "分组[形状/ down→enter / down→revive→命中 / enter→down→revive / 旧轴0漂移 / 多进战点]="
+      + JSON.stringify([shapeOk, downFirstOk, downReviveOk, enterFirstOk, legacyOk, seededOk])
+      + "｜①两段派发=3 处、`_nextEnterT` 在、`combat.at/enters`=" + JSON.stringify([b.plain.at, b.plain.enters])
+      + "｜②down@1→首击 凝识/downed/窗口/锁定/标记=" + [b.downFirst.n, b.downFirst.d, b.downFirst.u, b.downFirst.lock, b.downFirst.once]
+      + "｜③对照 " + [b.plain.n, b.plain.lock, b.plain.once, b.plain.cum] + " vs down→revive→命中 "
+      + [b.downRevive.n, b.downRevive.lock, b.downRevive.once, b.downRevive.cum]
+      + "（差 " + (b.plain.cum - b.downRevive.cum) + " = a11 那一击 " + b.plain.dmg[1] + "−" + b.downRevive.dmg[1]
+      + "，比值 " + (b.plain.dmg[1] / b.downRevive.dmg[1]) + " 须 = 1.28/1.21 = " + (1.28 / 1.21) + "）"
+      + "｜④enter→down→revive 锁定/标记/累计=" + [b.enterDownRevive.lock, b.enterDownRevive.once, b.enterDownRevive.cum]
+      + "｜⑤旧轴 " + [b.legacy.n, b.legacy.lock, b.legacy.once, b.legacy.d] + "、qingDown=1 " + [b.legacyDown.n, b.legacyDown.lock, b.legacyDown.once]
+      + "、纯事件 hits/cum/eff=" + [b.eventOnly.hits, b.eventOnly.cum, b.eventOnly.eff]
+      + "｜⑥seed.combatAt=[3] 无事件 " + JSON.stringify([b.seededPlain.enters, b.seededPlain.at, b.seededPlain.n, b.seededPlain.u])
+      + "、夹中间 down→revive " + JSON.stringify([b.seededMid.n, b.seededMid.d, b.seededMid.lock, b.seededMid.enters]);
+  } catch (e) { n683 = "ERR " + e.stack; }
+  add("C683", "进战点与轴级事件按时刻排队(down→revive→才开打不多给凝识/旧轴0漂移/多进战点/反向)", c683, n683);
+  // ============================================================
   //  C679 · parallel/suisui：穗穗【润物】/【春生】—— 轴级 `fieldEnter` 事件消费者 ＋ 数据侧「治疗」事件源
   // ------------------------------------------------------------
   //  原文（`_scripts\_appfeng-cache\1110.json`，三处逐字）：

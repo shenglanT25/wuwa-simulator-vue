@@ -11363,7 +11363,19 @@
       }
       for (const ev of fullAxis) {
         // ★ lane-ev1：本刻的轴级非伤害事件 —— **先派发**（同刻按轴序；早于本刻任何命中）
-        while (_evIdx < _evRows.length && (Number(_evRows[_evIdx].t) || 0) <= (ev.t || 0) + 1e-9) {
+        // ★ J-131（parallel/j131）：**进战作用点与事件按「时刻」排队** —— 本行要派发的进战点
+        //   （`_nextEnterT`）若**早于**某条待派事件，那条事件必须等进战点先跑：
+        //   否则「先倒地 → 复活 → 才开打」时 `Mech.enter` 会在复活之后才执行 ⇒ 清宵的
+        //   `on:"enter"`（开战 1 层【凝识】）看到 `res.downed = 0`，白多给 1 层。
+        //   · 同刻（事件 t == 进战 t）仍按 lane-ev1/C682 的口径「事件先、进战点后」；
+        //   · 本行没有待派进战点（`_combatAt` 用完 / 进战点晚于本行）⇒ `_nextEnterT = Infinity`
+        //     ⇒ 一次都不 break，与改前逐位相同（旧轴 = 无事件轴结构性 0 漂移的来源）。
+        const _nextEnterT = (_combatIdx < _combatAt.length && _combatAt[_combatIdx] <= (ev.t || 0) + 1e-9)
+          ? _combatAt[_combatIdx] : Infinity;
+        while (_evIdx < _evRows.length) {
+          const _evT0 = Number(_evRows[_evIdx].t) || 0;
+          if (_evT0 > (ev.t || 0) + 1e-9) break;   // 不属于本行（留给后面的行）
+          if (_evT0 > _nextEnterT) break;          // 晚于本行进战点 ⇒ 留给进战点之后那一段（J-131）
           _fireEvent(_evRows[_evIdx++]);
         }
         // 本行的模态游标：= 本行时刻（事件已派发完 ⇒ 读到的是事件之后的状态）
@@ -11426,6 +11438,17 @@
             Mech.enter(_mech, _enterT, targetState, { duet: duet, buffMap: buffMap, offIds: ev._offBuffIds });   // v501（J-70）
             enterCount++;
           }
+        }
+        // ★ J-131（parallel/j131）：补派「时刻**晚于**本行进战点、但仍早于本行」的事件 ——
+        //   进战点已经按它自己的时刻跑过，这一段才轮到那些事件。没有这种事件的行（绝大多数）
+        //   一次都不进循环 ⇒ 与改前逐位相同。
+        //   `modeTLCursor` 要拨回本行时刻：`_fireEvent` 会把模态游标设到事件自己的时刻，
+        //   而本行自己的命中/触发的模态口径必须仍是「本行时刻」（与上面那行同一个理由）。
+        if (_evIdx < _evRows.length && (Number(_evRows[_evIdx].t) || 0) <= (ev.t || 0) + 1e-9) {
+          while (_evIdx < _evRows.length && (Number(_evRows[_evIdx].t) || 0) <= (ev.t || 0) + 1e-9) {
+            _fireEvent(_evRows[_evIdx++]);
+          }
+          modeTLCursor(ev.t || 0);
         }
         // 时间推进：衰减 / 超时清零（DOT 结算在 nowActive 之后）
         const _dt = Math.max(0, (ev.t || 0) - prevT);
