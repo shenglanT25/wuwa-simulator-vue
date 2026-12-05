@@ -5,11 +5,11 @@
  "canonKey": "釉瑚",
  "elem": "冷凝",
  "role": "副C/治疗辅",
- "generatedAt": "2026-12-05T08:07:02.266Z",
+ "generatedAt": "2026-12-05T08:09:04.359Z",
  "engine": {
-  "git": "6f43bcb",
+  "git": "1c7d23b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "f13e2ee848f3b08b24104db073bff7011085d8531b479bd89631d79a02185d81",
+  "htmlSha": "89911d89f8d8bf662cff3316d7540e974aa0ef49e35fcf8793c7ee1580bec17f",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2288638
