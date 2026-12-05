@@ -17,14 +17,14 @@
 | 项 | 结果 |
 |---|---|
 | 合入顺序 | `12` 层**逐层 cherry-pick**（cons1 → cons2 → cons3），每层先跑四闸再合下一层 |
-| 提交 | `b0cc5d5`(cons1) → `921a71a`(cons2) → `85c10cb`(cons3) → `82e93ae`(全量重生成) → 末位 docs |
+| 提交 | `b0cc5d5`(cons1) → `921a71a`(cons2) → `85c10cb`(cons3) → `82e93ae`(全量重生成) → `84ad36e`(checklist 戳记) → `754c31c`(docs 回执) → `85b4bdc`(交付 HEAD 复跑回执) |
 | 逐层四闸 | L1 **664**｜L2 **665**｜L3 **666**；每层 `baseline-run` **1202/1202 · 漂移 0/0 · exempt 1 · 闸0 ✓ · 闸2 19/19**；`schema-check` **H=0 / W73**；`phase-fields` **踩点 0** |
 | 冲突 | **8 处**，逐处按语义解（无一处「选边」）：test-engine 尾块 ×2（C668→C669→C670 拼接）、`_memory/*` ×4、112 号撞号 ×2、AGENTS 段 ×1；`data\机制-状态.js` 三路**自动合并**、html 单路改动无冲突 |
 | 全量重生成 | `baseline-gen --relock=verified` ⇒ 60 / 296 / 181 / 288 / **376 轴**；**60 卡去戳记 0 内容差异**、**376 张轴卡字节未变**；`relock.oldValues` **0 条** |
 | 四条 KPI | `plan_jin` **1,091,341**｜`plan_zanfei` **2,319,469**｜50s **5,495,161**｜60s **3,761,131** —— **一位未动** |
 | 指纹归因 | vs `_backup\ev-final\post\fp-archive-ev-final.json` ⇒ **60 角色 / 234 段轴 / 4067 行 · 差异 0 · 硬失败 0**（条件不达，见 §5.2）；新档 `_backup\cons-final\post\fp-archive-cons-final.json`（tag `cons-final`，4067 行） |
 | 九闸（完全访问） | `verify-all --tag cons-final --vs-archive <新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 60.4s** |
-| 受限令牌档 | 子会话见 §7（四闸 + 12 件受测件哈希，跳过 ≠ 通过） |
+| 受限令牌档 | 子会话 **`b638b4bea06d4b7475`**（`workspace-write`，工作区 = 项目根，HEAD `82e93ae` 跑前=跑后）四闸 **exit 0**（666 / 1202·漂移 0-0 / H=0 W73 / 4067·差 0），**12 件受测件 sha256+字节 0 项不一致**；唯一跳过 = C454 CLI 子判据 `EPERM`（跳过 ≠ 通过，完全访问档已补） |
 | 编号 | C668 / C669 / C670 **一字未改**；112 号 §7.134（cons1）/ §7.135（cons2，顺延）/ §7.136（cons3，顺延）/ 集成 §7.137；98 号 §46（cons1）/ 集成 §47；**无新增 J 号**，`DATA_APPROX` 仍 **28 / wired 13** |
 | 未做 | 未构建 `ui-v2/dist`；未夹带 `_export/`、`ui-v2.zip`；未推送（仓库无远程） |
 
@@ -194,6 +194,8 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="cons 三路集成（C
 
 明细：`_work\verify\cons-final\*.log`。
 
+**交付 HEAD `754c31c` 复跑**：`--tag cons-final-head --vs-archive <新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 60.9s**（逐项读数与上表逐字相同：指纹 4067/差 0｜vs-archive 差 0｜baseline 1202/1202·闸0 ✓·闸2 19/19｜test-engine 666｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9），明细 `_work\verify\cons-final-head\*.log`。
+
 ---
 
 ## 7. 受限令牌档（串行四闸 + 受测件哈希）
@@ -263,6 +265,7 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="cons 三路集成（C
 | `921a71a`（cons2） | `data\机制-状态.js`／`_scripts\test-engine.mjs`／`机制交流\{98,112}`／`_memory\{MEMORY,WORKLOG}.md`／`_work\parallel-lane-cons2.md`（7 文件 / +293 −12） |
 | `85c10cb`（cons3） | `鸣潮伤害模拟器.html`／`data\机制-状态.js`／`_scripts\{test-engine,schema-check,phase-fields}.mjs`／`机制交流\{98,112}`／`_memory\{MEMORY,WORKLOG}.md`／`AGENTS.md`／`_work\parallel-lane-cons3.md` + cons2 报告注记（12 文件 / +652 −80） |
 | `82e93ae`（重生成） | `_scripts\baseline\cards\*.json`（60）／`_scripts\baseline\manifest.json`（61 文件 / +253 −418） |
-| 末位 docs | `_work\event-consumers-integration.md`／`机制交流\112-*.md` §7.137／`机制交流\98-*.md` §47／`AGENTS.md`／`_memory\{MEMORY,WORKLOG}.md` |
+| `84ad36e`（生成件） | `_scripts\baseline\report\manual-checklist.md`（仅头信息：生成时间 / 引擎 `85c10cb`） |
+| 末位 docs | `_work\event-consumers-integration.md`／`机制交流\112-*.md` §7.137／`机制交流\98-*.md` §47／`AGENTS.md`／`_memory\{MEMORY,WORKLOG}.md`（`754c31c` + 交付 HEAD 复跑回执 `85b4bdc`） |
 
 **未夹带**：`_export/`、`ui-v2.zip`（两者跑前跑后均为 `??` 未跟踪）；`_backup/` 按 `.gitignore` 不入库（指纹存档只留盘）。
