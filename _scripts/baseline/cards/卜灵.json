@@ -5,9 +5,9 @@
  "canonKey": "卜灵",
  "elem": "导电",
  "role": "治疗辅助（共",
- "generatedAt": "2026-12-05T06:20:48.467Z",
+ "generatedAt": "2026-12-05T06:27:13.809Z",
  "engine": {
-  "git": "744d83b",
+  "git": "50bdf1f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "a75a3b24c4a354f1735511ff12c2383139be454e1d679531b5e3543a7215c44a",
   "testBaseline": {
