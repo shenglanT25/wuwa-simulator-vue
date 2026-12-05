@@ -8523,6 +8523,7 @@
       for (var i = 0; i < allBuffs.length; i++) {
         var b = allBuffs[i];
         // ★ J-117：混合技能逐协同段补触发时，只跑 onCoopHit，避免把本施放的非协同 buff 重复开窗。
+        //   ★ J-121（parallel/m）：**段级协同追加段**走同一条（`_coopSegActive` → 本函数的 `_segmentCoopOnly` 分支）。
         if (ev._segmentCoopOnly && !b.onCoopHit) continue;
         // ★ v585：协同命中只驱动 `onCoopHit` 条目（其余条目在 auto 事件里一条都不许开窗）；
         //   反过来，`onCoopHit` 条目**只认协同命中**（普通施放不开窗 —— 原文的触发源就是「协同攻击命中」）。
@@ -10197,6 +10198,8 @@
       //   与 `prevChr`（同奏切人用，含自动行）分开：那一位要的是「上一次换人」，这一位要的是「上一次有人行动」。
       let _onfieldNow = null;
       // ★ v585（112 号 J-112）：协同命中的暴击率账本（`{t, p}`，按**事件顺序**追加）—— `probWin` 的原料。
+      //   ★ J-121（parallel/m）：**段级协同追加段**也在这里入账（append 逐段、本段命中之后），
+      //     与主命中那一笔同一个口径（`CRIT_MODE="crit"` ⇒ p≡1）。
       const _coopHist = [];
       // ★ v489（112 号 J-2）：本事件「收盾者」清单（`null` = 本事件没有护盾事件）——
       //   两处护盾写入点（自身 `shieldOnHit` / 技能盾 `DATA_SHIELD_GRANT`）各标一次，派发在
@@ -11031,6 +11034,37 @@
         //   ★ v417：判据改成唯一表 `DATA_SHIELD_GRANT`（`shieldSpecOf`），技能级 `shield` 字段已删除。
         const _sgNow = shieldSpecOf(ev.chr, ev.skill);
         if (_sgNow) nowActive.push({ id:"auto_shield_now", zone:"utility", state:"shield", value:0, name:"本技能护盾" });
+        // ★ J-121：**协同段的「事件级触发」唯一出处** —— 两个消费者共用同一份 ctx 与同一句判据（D156）：
+        //   ① 混合技能逐协同段（J-117，坎特蕾拉 变11 前 3 段）；② 段级协同追加段（J-116/J-121，卡卡罗 C6 猎杀影）。
+        //   为什么共用：两者都是「同一施放里的若干段协同命中要各算一拍」，判据分家就会各自漂移。
+        let _coopCtx = null;
+        const _coopCtxOf = function () {
+          if (_coopCtx) return _coopCtx;
+          _coopCtx = { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects,
+            nextChr: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); },
+            cfg: function (c) { return ECHO_CONFIG[c] || {}; },
+            resOf: function (c, rid, t) { return (window.Mech && Mech.stackLive) ? Mech.stackLive(_mech, c, rid, t) : null; } };
+          return _coopCtx;
+        };
+        // ★ J-121：段级协同补触发 —— `coopOverride:true` 把「这一段是协同」告诉 `TL.triggerBuffs`
+        //   （与 `Engine.Damage.hit` 的 `_coopHit`、`TL.record` 的账本 `coop` 同一优先级）；
+        //   `_segmentCoopOnly:true` 只放行 `onCoopHit` 条目 ⇒ 不重复开/延长本施放的非协同 buff。
+        //   返回值 = 本段要用的生效列表：`base`（快照）+ **这次新开的 onCoopHit 窗** —— 同一施放里的后一段
+        //   要吃前一段开的窗（`probWin` 的 P 由 `_coopHist` 现算，触发那一击自己 P=0 ⇒ 不吃自己新开的窗）。
+        const _coopSegActive = function (base, t, evt) {
+          if (evt.skipBuffs) return base;
+          TL.triggerBuffs(Object.assign({}, evt, { coopOverride: true, _segmentCoopOnly: true }), _allBuffs, buffMap, _coopCtxOf());
+          const out = base.slice();
+          const seen = {};
+          for (const _x of out) seen[_x.id] = 1;
+          for (const _x of buffMap.values()) {
+            if (!_x.onCoopHit || seen[_x.id]) continue;
+            if (t < _x.start || t > _x.end || _x.gated) continue;
+            if (evt._offBuffIds && evt._offBuffIds.indexOf(_x.id) >= 0) continue;
+            out.push(_x); seen[_x.id] = 1;
+          }
+          return out;
+        };
         // ★ J-117：同一技能内混合协同段与本体段（变11：3×16.9 协同 + 118.3 本体）。
         //   原技能代码、总 mult=169、hitSegs=4 均不变；只在结算处按 hitMults 拆成 4 次独立命中，
         //   以便前 3 段逐次触发 onCoopHit，且第 1 段不吃自己刚开的 p5b 概率窗。
@@ -11039,9 +11073,7 @@
         if (_splitSegs) {
           const _coopSet = new Set(sd.coopSegments.map(Number));
           const _scale = (ev.mult != null && sd.mult > 0) ? (Number(ev.mult) / sd.mult) : 1;
-          const _segCtx = { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects,
-            nextChr: nextChrMap.get(ev) || null, cfg: function (c) { return ECHO_CONFIG[c] || {}; },
-            resOf: function (c, rid, t) { return (window.Mech && Mech.stackLive) ? Mech.stackLive(_mech, c, rid, t) : null; } };
+          const _segCtx = _coopCtxOf();
           for (let _si = 0; _si < sd.hitMults.length; _si++) {
             const _isCoop = _coopSet.has(_si);
             if (_isCoop && _execOK && _moOK) {
@@ -11208,8 +11240,21 @@
                       _ap2.isBase ? { overrideIsBase: true } : null,
                       _ap2.coop ? { coop: true } : null)   // ★ v594（J-116）：段级协同，不污染共享的 _hitOpts
                   : _hitOpts;
-                const _rA = Engine.Damage.hit(_apKey, _ap2.skill, _ap2.buffs, _apWhite, _ap2.mult, _apT, 0, _apOpts);
-                TL.record(ledger, { t: _tEv, chr: _apKey, skill: _ap2.skill, times: _apT, mechAppend: true, coop: !!_ap2.coop }, _sdA, _rA, _ap2.buffs, targetState);
+                // ★ J-121：**段级协同补「事件级触发」** —— 追加段原先没有自己的事件，`TL.triggerBuffs` 只在
+                //   本施放的主命中之前跑过一次（那时还不知道这几段是协同）⇒ `onCoopHit`（gtgzzq_p5b 攻击窗）
+                //   永远开不了、`_coopHist`（`probWin` 的原料）也收不到这几段。
+                //   现在：逐段（`split:true` 的每一段 = 一次独立命中）先补触发、再结算本段。
+                //   `chr/skill` 用**本段的身份**（`_apKey` 认 `by:"owner"` 的声明者），与 `Engine.Damage.hit` 同源。
+                const _apActive = _ap2.coop
+                  ? _coopSegActive(_ap2.buffs, _tEv, Object.assign({}, ev, { chr: _apKey, skill: _ap2.skill }))
+                  : _ap2.buffs;
+                const _rA = Engine.Damage.hit(_apKey, _ap2.skill, _apActive, _apWhite, _ap2.mult, _apT, 0, _apOpts);
+                TL.record(ledger, { t: _tEv, chr: _apKey, skill: _ap2.skill, times: _apT, mechAppend: true, coop: !!_ap2.coop }, _sdA, _rA, _apActive, targetState);
+                // ★ J-121：协同段的**暴击账**（`probWin` 原料）—— 位置 = 本段命中**之后**，本段自己不参与
+                //   自己的 P（Wu 2026-12-04：本击不吃自己新开的窗）；同一施放的后一段会吃到前一段这一笔。
+                if (_ap2.coop) {
+                  _coopHist.push({ t: Number(_tEv) || 0, p: (CRIT_MODE === "crit") ? 1 : (Number(_rA && _rA.critRate) || 0), chr: chrCN(_apKey) });
+                }
                 const _lhA = ledger.hits[ledger.hits.length - 1];
                 _lhA.mechAppend = true;
                 if (_ap2.tag) _lhA.chainHit = { tag: _ap2.tag, i: _apI + 1, mult: (_rA && _rA.mult) };

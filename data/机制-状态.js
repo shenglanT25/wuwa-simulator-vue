@@ -3501,12 +3501,16 @@ window.DATA_STATES = {
       // ★ v594（112 号 J-116）：原文还有第四件事「**召唤2个猎杀影进行协同攻击**」——它只针对猎杀影那两段，
       //   死告本体不是协同 ⇒ 用**段级** `append.coop:true` 声明（技能条 z21 上**不**标 coop，
       //   否则本体也吃协同加成：`gtgzzq_p5a` 的 onlyCoop +80% 会一起放大 977.69% 那一击）。
-      //   段级 coop 的两个消费者：① `Engine.Damage.hit(opts.coop)` → onlyCoop 生效面；
-      //   ② `TL.record` 的账本 `hits[].coop` → 今汐【韶华共济】的协同桶（+2）。
-      //   ⚠ 边界（本批不做，登记报告）：追加段**不驱动事件级触发**——`TL.triggerBuffs`/`TL.lateTrig`
-      //     跑在本事件命中之前、且首行 `if (ev.auto) return`，追加段没有自己的事件 ⇒
-      //     `onCoopHit`（gtgzzq_p5b 攻击窗）与 `probWin` 的协同暴击账都不会由猎杀影开窗。
-      + " ★ v594（J-116）：猎杀影两段按原文带**段级协同**（`append.coop`），死告本体不标 coop。",
+      //   段级 coop 的四个消费者：① `Engine.Damage.hit(opts.coop)` → onlyCoop 生效面；
+      //   ② `TL.record` 的账本 `hits[].coop` → 今汐【韶华共济】的协同桶（+2）；
+      //   ③ `TL.triggerBuffs`（`coopOverride` + `_segmentCoopOnly`）→ `onCoopHit`（gtgzzq_p5b 攻击窗）；
+      //   ④ `_coopHist` 入账 → `probWin` 的协同暴击原料（P = 1−Π(1−p_i)）。
+      //   ★ **J-121（parallel/m）**：③④ 是本批补的「事件级触发」—— 改前只有 ①②，
+      //     追加段没有自己的事件 ⇒ 穿 gtgzzq 时两段猎杀影开不了 p5b 的攻击窗、也不进协同暴击账。
+      //     位置：append 消费点逐段（`split:true` 的每一段 = 一次独立命中）先补触发、再结算、最后入账；
+      //     触发那一击自己 P=0 ⇒ **本击不吃自己新开的窗**，同一施放的后一段吃前一段开的窗。
+      + " ★ v594（J-116）：猎杀影两段按原文带**段级协同**（`append.coop`），死告本体不标 coop。"
+      + " ★ J-121（parallel/m）：段级协同**补事件级触发**（p5b 攻击窗 + probWin 原料），口径见 test-engine C648。",
   },
   "凌阳": {
     appfengId: 1104,

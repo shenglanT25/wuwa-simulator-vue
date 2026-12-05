@@ -38877,6 +38877,9 @@ let c548 = false, n548 = "";
   //       这就是「为什么必须做段级、不许标技能条」的实证。
   //    ⚠ 已登记边界（**不是**通过项）：追加段没有自己的事件 ⇒ 不驱动 `onCoopHit`（gtgzzq_p5b 攻击窗）
   //      与 `probWin` 的协同暴击账；本项 ② 顺手把「两段猎杀影都不带 p5b」钉成现状，将来若补事件级触发要同批改口。
+  //      ★ **J-121（parallel/m）已补**：段级协同**补事件级触发**（`TL.triggerBuffs` 白名单例外 + `_coopHist` 入账），
+  //        本项 ② 已同批改口为「第一段 p5b=false / 第二段 p5b=true」；完整口径（窗口唯一性、P 的逐击累积、
+  //        本体/auto 非协同/普通追加段的负向、现场摘 `append.coop` 反向）由 **C648** 守。
   // ============================================================
   let c643 = false, n643 = "";
   try {
@@ -38944,7 +38947,10 @@ let c548 = false, n548 = "";
       && Math.abs(bodyDm) < 1e-9 && body.p5a === false
       && segDiffs.length === 2 && segDiffs.every((d) => Math.abs(d - 0.80) < 1e-9)
       && segG.every((h) => h.p5a === true && h.auto === false)
-      && segG.every((h) => h.p5b === false);
+      // ★ J-121 改口（本批）：「两段都不带 p5b」是**改前**的现状（`onCoopHit` 是事件级触发，追加段没有自己的事件）。
+      //   本批落地后追加段会补事件级触发 ⇒ 口径变成「**触发那一文本击不吃自己新开的窗**（第一段 p5b=false）、
+      //   **后一段吃到前一段开的窗**（第二段 p5b=true，P = 第一段暴击率）」。完整口径（窗口/概率/负向）由 **C648** 守。
+      && segG[0].p5b === false && segG[1].p5b === true;
     // ③ 链门：链 0 ⇒ 只有死告本体（z01 那一行是另一条轴行，只数 z21 与追加段）
     const z21c0 = o643.c0.hits.filter((h) => h.sid === 'z21');
     const c0Ok = z21c0.length === 1 && o643.c0.hits.filter((h) => h.seg === true).length === 0
@@ -38968,7 +38974,7 @@ let c548 = false, n548 = "";
     c643 = shapeOk && perHitOk && c0Ok && jinOk && revOk && wrongOk;
     n643 = "①形状 " + JSON.stringify(o643.rule) + "、z21 两路 coop=" + [o643.z21.dbCoop, o643.z21.skCoop].join('/') + "（须 false/false）"
       + "、type=" + o643.z21.type + "/cast=" + o643.z21.cast
-      + "｜②逐击 本体 dm " + body0.dm + "→" + body.dm + "（Δ " + bodyDm + "，须 0）、两段猎杀影 dm " + JSON.stringify(segB.map((h) => h.dm)) + "→" + JSON.stringify(segG.map((h) => h.dm)) + "（Δ " + JSON.stringify(segDiffs) + "，须全 0.8）、coop 标志 " + JSON.stringify(o643.gtg.hits.map((h) => h.coop))
+      + "｜②逐击 本体 dm " + body0.dm + "→" + body.dm + "（Δ " + bodyDm + "，须 0）、两段猎杀影 dm " + JSON.stringify(segB.map((h) => h.dm)) + "→" + JSON.stringify(segG.map((h) => h.dm)) + "（Δ " + JSON.stringify(segDiffs) + "，须全 0.8）、p5b 逐段 " + JSON.stringify(segG.map((h) => h.p5b)) + "（须 [false,true]，J-121 改口）、coop 标志 " + JSON.stringify(o643.gtg.hits.map((h) => h.coop))
       + "｜③链0 死告 " + z21c0.length + " 行、追加段 " + o643.c0.hits.filter((h) => h.seg === true).length + " 段"
       + "｜④韶光 池 " + o643.jin.pool + "（摘 append.coop → " + o643.jinNoCoop.pool + "）、coop 条目 " + JSON.stringify(jinCoop)
       + "｜⑤反向摘 append.coop：两段 dm " + JSON.stringify(segN.map((h) => h.dm)) + "（== 不穿套装 " + JSON.stringify(segB.map((h) => h.dm)) + "）、coop 全 false " + o643.gtgNoCoop.hits.every((h) => h.coop === false)
@@ -39389,6 +39395,137 @@ let c548 = false, n548 = "";
           e71:!!hit(o647.expire,7.1),e171:!!hit(o647.expire,17.1),refreshW:W(o647.refresh),r8:!!hit(o647.refresh,8),r231:!!hit(o647.refresh,23.1)}});
   } catch (e) { n647 = "ERR " + e.message; }
   add("C647", "赞妮此间永驻之光按烈阳余烬触发刷新15s暴击+20%(parallel/l)", c647, n647);
+
+  // ============================================================
+  //  C648 · parallel/m（112 号 **J-121**）：**段级协同补「事件级触发」** ——
+  //    追加段（append）从「只吃生效面」升级到「也能驱动 `onCoopHit` / `probWin`」
+  //    ------------------------------------------------------------
+  //  改前缺陷（v594/J-116 登记的边界）：`append.coop` 只接了两处 —— `Engine.Damage.hit` 的 onlyCoop
+  //    生效面（gtgzzq_p5a 协同 +80%）与 `TL.record` 的账本 `coop`（今汐韶光协同桶）；而**事件级触发**
+  //    `TL.triggerBuffs`（`onCoopHit`，gtgzzq_p5b「协同攻击命中且暴击→队伍攻击+20%/4s」）与
+  //    `probWin` 的原料 `_coopHist` 都只在「主命中之前」跑过一次（那时还不知道这几段是协同）⇒
+  //    卡卡罗 C6 的两个猎杀影**开不了 p5b 的攻击窗、也不进协同暴击账**。
+  //  判据五组（全部相对量；差值对拍 = 同一轴「穿 gtgzzq」−「不穿」，W = 角色白值、p1 = 第一段暴击率）：
+  //    ① 触发面 + 窗口形状：`buffs` 里恰有 **1 条** `gtgzzq_p5b`（`start=t, end=t+4`，`instOf=卡卡罗`）
+  //       ⇒ 不重复开窗、不越 duration；命中行数不变（不产生新事件 = 无递归扩张）；
+  //       每击 `p5b` 至多 1 条；**触发那一文本击不吃自己新开的窗**（第一段 false），第二段 true。
+  //    ② 概率原料（`_coopHist`）：`Δatk(段2) == 0.20 × p1 × W`（1 笔前序协同暴击）、
+  //       `Δatk(z01@2/3) == 0.20 × (1−(1−p1)²) × W`（2 笔后饱和）；
+  //       第二臂（两次 z21：t=1 与 t=7）⇒ 新窗 7-11、`Δatk(z01@8) == 0.20 × (1−(1−p1)²) × W`
+  //       （t=1 那两笔在 4 秒窗外 ⇒ **窗期过滤**成立，否则会到 (1−(1−p1)⁴)）。
+  //    ③ 本体负向：死告 `z21` 本体 `p5a/p5b` 全 false、`atk/dmg` 与「不穿套装」逐位相同（Δ == 0）；
+  //       链 0 ⇒ 无追加段、无 p5b（C6 条款不成立）。
+  //    ④ auto 非协同负向：达妮娅 `r31` 的蚀域 `r11`（`auto:true`、原文无「协同」）穿 gtgzzq 与不穿
+  //       **逐位相同**、全程无 p5b ⇒ 新加的段级触发没有泛化到 auto 派生命中（D456 同族）。
+  //    ⑤ 普通追加段行为不变：凌阳 C5 `r1`（append 200%、**无** `coop`）穿/不穿 gtgzzq **逐位相同**、
+  //       无 p5b ⇒ 段级触发只认 `append.coop`，不碰既有追加段。
+  //    ⑥ 反向自证（现场摘 `append.coop`）：p5b 窗消失、每击 `atk/dmg` 回落到「不穿套装」逐位；
+  //       还原后窗与数字逐位回来（`back` 臂 == `gtg` 臂）。
+  // ============================================================
+  let c648 = false, n648 = "";
+  try {
+    const o648 = JSON.parse(run(`(function(){
+      Mon.setMode(0); Mon.resetRun();
+      function setc(c,o){ var e=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{}; Object.keys(o).forEach(function(k){ if(o[k]===undefined) delete e[k]; else e[k]=o[k]; }); }
+      function mk(rs){ return rs.map(function(x){ return {t:x[0],chr:x[1],skill:x[2],mult:null,times:1,res:0,note:''}; }); }
+      function one(h){ var d=h.detail||{};
+        var ids=(h.buffIds||[]).filter(function(x){ return String(x).indexOf('gtgzzq')===0; });
+        return { t:h.t, sid:h.sid, auto:!!h.auto, coop:!!h.coop, seg:!!h.mechAppend,
+          atk:+(d.atk||0), dmg:+h.dmg, dm:+((d.dmgMult||0).toFixed(9)), cr:+(d.critRate||0),
+          p5a:(h.buffIds||[]).indexOf('gtgzzq_p5a')>=0, p5b:(h.buffIds||[]).indexOf('gtgzzq_p5b')>=0,
+          p5bN:(h.buffIds||[]).filter(function(x){ return String(x).indexOf('gtgzzq_p5b')===0; }).length };
+      }
+      function sim(rs){ Mon.resetRun(); var r=runSimulation(mk(rs));
+        return { cum:+r.cum, hits:r.hits.map(one),
+          wins:(r.buffs||[]).filter(function(b){ return String(b.id).indexOf('gtgzzq')===0; })
+            .map(function(b){ return { id:String(b.id), start:b.start, end:b.end, instOf:b.instOf||null }; }) };
+      }
+      function team(chrs, rs, cfg){
+        var bak = {};
+        chrs.forEach(function(c){ bak[c]=(ECHO_CONFIG[c]===undefined)?null:JSON.stringify(ECHO_CONFIG[c]); setc(c,cfg); });
+        var r = sim(rs);
+        chrs.forEach(function(c){ if(bak[c]===null) delete ECHO_CONFIG[c]; else ECHO_CONFIG[c]=JSON.parse(bak[c]); });
+        return r;
+      }
+      var out = {};
+      ['卡卡罗','凌阳','达妮娅'].forEach(ensureChar);
+      out.W = whiteAtkOf('卡卡罗');
+      out.critMode = (typeof CRIT_MODE !== "undefined") ? CRIT_MODE : "";
+      var AX = [[1,'卡卡罗','z21'],[2,'卡卡罗','z01'],[3,'卡卡罗','z01']];
+      out.none = team(['卡卡罗'], AX, {set:'none',chain:6});
+      out.gtg  = team(['卡卡罗'], AX, {set:'gtgzzq',chain:6});
+      out.gtg0 = team(['卡卡罗'], AX, {set:'gtgzzq',chain:0});
+      var AX2 = [[1,'卡卡罗','z21'],[7,'卡卡罗','z21'],[8,'卡卡罗','z01']];
+      out.two  = team(['卡卡罗'], AX2, {set:'gtgzzq',chain:6});
+      var rule = (DATA_STATES['卡卡罗'].rules||[]).filter(function(r){ return r.append && r.append.skill==='z21'; })[0];
+      (function(){ var ap=rule.append, sv=ap.coop;
+        try { delete ap.coop; out.rev = team(['卡卡罗'], AX, {set:'gtgzzq',chain:6}); } finally { if (sv !== undefined) ap.coop = sv; } })();
+      out.back = team(['卡卡罗'], AX, {set:'gtgzzq',chain:6});
+      var AXL = [[1,'凌阳','r1'],[2,'凌阳','z01']];
+      out.lyNone = team(['凌阳'], AXL, {set:'none',chain:5});
+      out.lyGtg  = team(['凌阳'], AXL, {set:'gtgzzq',chain:5});
+      var AXD = [[1,'达妮娅','r31'],[2,'达妮娅','z01']];
+      out.dyNone = team(['达妮娅'], AXD, {set:'none',chain:6});
+      out.dyGtg  = team(['达妮娅'], AXD, {set:'gtgzzq',chain:6});
+      return JSON.stringify(out);
+    })()`));
+    const G = o648.gtg, B = o648.none, W = o648.W;
+    const p1 = (o648.critMode === 'crit') ? 1 : G.hits[1].cr;      // 第一段协同命中的当拍暴击率
+    const near = (a, b, e) => Math.abs(a - b) < (e == null ? 1e-6 : e);
+    const same = (a, b) => Math.abs(a - b) < 1e-9;
+    const w5b = (a) => a.wins.filter((w) => w.id === 'gtgzzq_p5b');
+    // ① 触发面 + 窗口形状（唯一一条 gtgzzq_p5b、start/end 恰为 t..t+4、instOf=卡卡罗、命中行数不变）
+    const gW = w5b(G);
+    const winOk = G.hits.length === B.hits.length
+      && gW.length === 1 && gW[0].start === 1 && gW[0].end === 5 && gW[0].instOf === '卡卡罗'
+      && G.hits[0].p5b === false && G.hits[1].p5b === false && G.hits[2].p5b === true
+      && G.hits[3].p5b === true && G.hits[4].p5b === true
+      && G.hits.every((h) => h.p5bN <= 1);
+    // ② 概率原料：Δatk 逐笔对齐 P（1 笔 / 2 笔 / 窗外不计）
+    const Pr1 = 0.20 * p1 * W;
+    const Pr2 = 0.20 * (1 - (1 - p1) * (1 - p1)) * W;
+    const prOk = Math.abs(G.hits[2].atk - B.hits[2].atk - Pr1) < 1e-6
+      && Math.abs(G.hits[3].atk - B.hits[3].atk - Pr2) < 1e-6
+      && Math.abs(G.hits[4].atk - B.hits[4].atk - Pr2) < 1e-6
+      && same(G.hits[1].atk, B.hits[1].atk);
+    // ②b 第二臂（两次 z21）⇒ 新窗 7-11、z01@8 的 P 只含 t=7 那两笔（t=1 的在 4 秒窗外）
+    const T = o648.two, tw = w5b(T);
+    const twOk = tw.length === 1 && tw[0].start === 7 && tw[0].end === 11
+      && T.hits.filter((h) => h.t === 8).length === 1
+      && Math.abs(T.hits.filter((h) => h.t === 8)[0].atk - B.hits[3].atk - Pr2) < 1e-6;
+    // ③ 本体负向（死告本体不带协同窗、数字与不穿套装逐位相同）+ 链 0 无追加段
+    const bodyOk = G.hits[0].p5a === false && G.hits[0].p5b === false && G.hits[0].coop === false && G.hits[0].seg === false
+      && same(G.hits[0].atk, B.hits[0].atk) && same(G.hits[0].dmg, B.hits[0].dmg)
+      && o648.gtg0.hits.length === 3 && w5b(o648.gtg0).length === 0;
+    // ④ auto 非协同负向（达妮娅蚀域 r11：auto 且非协同）
+    const D = o648.dyGtg, DN = o648.dyNone;
+    const dyOk = D.hits.length === DN.hits.length && same(D.cum, DN.cum)
+      && D.hits.every((h, i) => same(h.atk, DN.hits[i].atk) && same(h.dmg, DN.hits[i].dmg))
+      && D.hits.every((h) => !h.p5b) && w5b(D).length === 0
+      && D.hits.some((h) => h.auto === true);
+    // ⑤ 普通追加段（非协同）行为不变
+    const L = o648.lyGtg, LN = o648.lyNone;
+    const lyOk = L.hits.length === LN.hits.length && same(L.cum, LN.cum)
+      && L.hits.every((h, i) => same(h.atk, LN.hits[i].atk) && same(h.dmg, LN.hits[i].dmg))
+      && L.hits.some((h) => h.seg === true && h.coop === false)
+      && L.hits.every((h) => !h.p5b) && w5b(L).length === 0;
+    // ⑥ 反向自证：现场摘 `append.coop` ⇒ 窗消失且数字回到「不穿套装」逐位；还原后逐位回来
+    const R = o648.rev, BK = o648.back;
+    const revOk = w5b(R).length === 0 && R.hits.every((h) => !h.p5b)
+      && R.hits.length === B.hits.length
+      && R.hits.every((h, i) => same(h.atk, B.hits[i].atk) && same(h.dmg, B.hits[i].dmg))
+      && w5b(BK).length === 1 && BK.cum === G.cum
+      && BK.hits.every((h, i) => same(h.atk, G.hits[i].atk) && same(h.dmg, G.hits[i].dmg));
+    c648 = winOk && prOk && twOk && bodyOk && dyOk && lyOk && revOk;
+    n648 = "①窗 " + JSON.stringify(gW) + "、行数 " + G.hits.length + "/" + B.hits.length + "、p5b 逐击 " + JSON.stringify(G.hits.map((h) => h.p5b)) + "、p5bN " + JSON.stringify(G.hits.map((h) => h.p5bN))
+      + "｜②p1=" + p1 + "、W=" + W + "、Δatk 段2/后两行 " + [2, 3, 4].map((i) => +(G.hits[i].atk - B.hits[i].atk).toFixed(9)).join("/") + "（应 " + [Pr1, Pr2, Pr2].map((x) => +x.toFixed(9)).join("/") + "）、触发段 Δatk=" + +(G.hits[1].atk - B.hits[1].atk).toFixed(9)
+      + "｜②b 两窗 " + JSON.stringify(tw) + "、z01@8 Δatk=" + +(T.hits.filter((h) => h.t === 8)[0].atk - B.hits[3].atk).toFixed(9) + "（应 " + +Pr2.toFixed(9) + "）"
+      + "｜③本体 Δatk/Δdmg " + +(G.hits[0].atk - B.hits[0].atk).toFixed(9) + "/" + +(G.hits[0].dmg - B.hits[0].dmg).toFixed(6) + "、p5a/p5b " + [G.hits[0].p5a, G.hits[0].p5b].join("/") + "、链0 行数 " + o648.gtg0.hits.length
+      + "｜④达妮娅 auto 非协同 cum " + DN.cum + "→" + D.cum + "（逐位 " + same(D.cum, DN.cum) + "）、auto 行 " + D.hits.filter((h) => h.auto).length + "、p5b 任一行 " + D.hits.some((h) => h.p5b)
+      + "｜⑤凌阳 非协同追加段 cum " + LN.cum + "→" + L.cum + "（逐位 " + same(L.cum, LN.cum) + "）、追加段 " + L.hits.filter((h) => h.seg).length + "、p5b 任一行 " + L.hits.some((h) => h.p5b)
+      + "｜⑥摘 append.coop 窗 " + JSON.stringify(w5b(R)) + "、Δatk vs none " + +(R.hits[3].atk - B.hits[3].atk).toFixed(9) + "、还原窗 " + JSON.stringify(w5b(BK)) + "/cum 逐位 " + (BK.cum === G.cum);
+  } catch (e) { n648 = "ERR " + e.message; }
+  add("C648", "段级协同补事件级触发(parallel/m J-121:p5b窗/probWin累积/本体·auto·普通追加段负向/反向)", c648, n648);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
