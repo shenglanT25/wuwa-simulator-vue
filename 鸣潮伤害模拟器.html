@@ -4601,6 +4601,12 @@
             //   「同模态切换不清层/不结束窗」写成判据（见 `DATA_STATES.洛瑟菈.rules` 的 modeSwitch 规则）。
             + "evFromMode=env.evFromMode||'',evRealSwitch=!!env.evRealSwitch,"
             + "hpAfter=(env.hpAfter==null?null:env.hpAfter),evSelf=!!env.evSelf,"
+            // ★ parallel/hp（C677）：**角色当前 HP** 的三个表达式读口（简单状态，不是战斗血量系统）——
+            //   `hpNow` = 当前 HP（已夹在 0..上限）、`hpMax` = 上限、`hpPct` = 当前 / 上限（0~1，上限 0 时恒 0）。
+            //   来源 = 每场模拟按轴级输入 `hpInit` / `hpCap` 建的队伍 HP 账（`_HP_LEDGER`，见 `_mkHpLedger`）；
+            //   写点只有两个事件：`damaged`（带 `hpAfter`）与 `revive`（无 `hpAfter` = 回满），见 `_hpEventWrite`。
+            //   ⚠ 不读角色面板生命（`panel.life` 只在命中内有真值）：这是**比例量**，上限由轴级输入给。
+            + "hpNow=env.hpNow||0,hpMax=env.hpMax||0,hpPct=env.hpPct||0,"
             // ★ v541（J-108）：**附加者**三件（归属口径的唯一出处，不认角色名）——
             //   `attachBy` = 本事件最后一笔附加的归属者（只有环境补层写非空）；`byChr` = 空串回落施放者；
             //   `effRecips` = 让本次 `when.effAny` 成立的人（数组；`forChr:["{effRecips}"]` 会展开成多名受益者）。
@@ -4733,6 +4739,67 @@
           elem: elemOf,
           has: function (x) { const xs = cn(x); return all.some(function (k) { return cn(k) === xs; }); },
         };
+      }
+      // ============================================================
+      //  ★ parallel/hp（C677）：**角色当前 HP**（简单状态，不是战斗血量系统）—— 通用、不认角色名。
+      // ------------------------------------------------------------
+      //  为什么是「简单状态」而不是完整血量系统（派单口径，逐条）：
+      //    · **只做一件事**：记住「这个角色此刻还剩多少 HP」，供声明侧按比例判断（`hpPct`）。
+      //    · **不**做掉落/死亡/护盾/治疗/受击伤害换算 —— 事件行本身仍零伤（不产生命中、不进伤害账本），
+      //      `hpAfter` 是**玩家填的观测值**，不是引擎算出来的伤害结果。
+      //    · **不读角色面板生命**（`panel.life` 只在命中内有真值、且会动乘区）：HP 是**比例量**，
+      //      上限由轴级输入 `hpCap` 给，初始值由 `hpInit` 给（缺省 100/100 = 满血起手）。
+      //  形状（唯一写点两处，其余一律只读）：
+      //    ① 建账：`initTeam` 按**本场轴里的全部角色**建（`_TEAM_KEYS`，含没有 `DATA_STATES` 声明的角色），
+      //       每人 `{ now, max }`：`max = axisVal('hpCap')`、`now = clamp(axisVal('hpInit'), 0, max)`。
+      //    ② 写账：**只有** `damaged` / `revive` 两档（`_hpEventWrite`），唯一调用点 = `runSimulation` 的 `_fireEvent`
+      //       （在派发规则**之前**；队伍里一条声明都没有时也照写 —— HP 是角色状态、不依附声明块）：
+      //       · `damaged` + `hpAfter` ⇒ 写 `clamp(hpAfter, 0, max)`；**不带 `hpAfter` ⇒ 一个字都不改**（不猜掉多少血）。
+      //       · `revive`  + `hpAfter` ⇒ 同上；**不带 ⇒ 恢复到上限**（「复活」的默认语义）。
+      //       · 其它三类事件（`fieldEnter` / `modeSwitch` / `lockOn`）带 `hpAfter` **不写**（避免把参考值当状态变更）。
+      //  读口：表达式 `hpNow` / `hpMax` / `hpPct`（`_env` 按声明者取，见 `_hpOf`）；诊断 = `runSimulation().hp`。
+      //  ⚠ 边界（照实登记）：没有死亡/倒地判定、没有受击伤害换算、不读角色面板生命 ⇒ `hpAfter` 是玩家观测值。
+      // ============================================================
+      let _HP_LEDGER = new Map();
+      function _mkHpLedger(keys) {
+        const out = new Map();
+        const cap = Math.max(0, Number(axisVal("hpCap")) || 0);
+        const rawInit = Number(axisVal("hpInit"));
+        const now0 = Math.max(0, Math.min(cap, isFinite(rawInit) ? rawInit : cap));
+        for (const c of (keys || [])) {
+          const cn = String((typeof chrCN === "function" ? chrCN(c) : c) || "");
+          if (!cn || cn.charAt(0) === "_") continue;
+          out.set(cn, { now: now0, max: cap });
+        }
+        return out;
+      }
+      // 某个声明者自己的 HP（读口唯一出处）；没有账户时 0/0/0（fail-closed：不凭空当满血）
+      function _hpOf(st) {
+        const cn = st ? String(st.cn || (typeof chrCN === "function" ? chrCN(st.key) : st.key) || "") : "";
+        const h = cn ? _HP_LEDGER.get(cn) : null;
+        if (!h) return { now: 0, max: 0, pct: 0 };
+        const mx = Math.max(0, Number(h.max) || 0);
+        const nw = Math.max(0, Math.min(mx, Number(h.now) || 0));
+        return { now: nw, max: mx, pct: mx > 0 ? (nw / mx) : 0 };
+      }
+      // 事件写账（唯一实现，调用点 = `runSimulation` 的 `_fireEvent`，见上方②）；返回旁路账（只做取证：夹到多少、有没有真改）
+      function _hpEventWrite(kind, cn, hpAfter, t) {
+        const key = String(cn || "");
+        if (kind !== "damaged" && kind !== "revive") return null;
+        const h = _HP_LEDGER.get(key);
+        if (!h) return { chr: key, miss: true, t: Number(t) || 0 };
+        const mx = Math.max(0, Number(h.max) || 0);
+        const from = Math.max(0, Math.min(mx, Number(h.now) || 0));
+        const has = !(hpAfter == null || hpAfter === "");
+        let to = from;
+        if (has) {
+          const n = Number(hpAfter);
+          to = isFinite(n) ? Math.max(0, Math.min(mx, n)) : from;
+        } else if (kind === "revive") {
+          to = mx;                                   // 复活默认回满（带 hpAfter 则按填的值）
+        }
+        h.now = to;
+        return { chr: key, t: Number(t) || 0, from: from, to: to, max: mx, wrote: to !== from };
       }
       // ★ v414 迁移批 3f（26 号 §4.24 D87）：**面板快照**（表达式变量 `panel.*`）—— 通用、不认角色名。
       //   来历：景燃的两处内联（`Engine.Damage.hit` 里的「每 1000 生命上限」换算）只能在引擎里手算，
@@ -4902,7 +4969,11 @@
         //   resCol = 轴行「资源」列的值（Engine.Damage.hit 的 resLayers 同源）
         // v374 B4：再新增 4 个（auto/stype/cast/code）—— 见 _fn 上面那段注释
         // ★ v409：再新增 2 个（team/self）—— 第 5 参 `st` = 声明者状态（`self` 从这里取）
+        // ★ parallel/hp（C677）：声明者自己的当前 HP（读口唯一出处 `_hpOf`，按 `st.cn` 取队伍 HP 账）。
+        //   任何档都能读（与 `res.*` 同档位）；没有账户/没有声明者时是 0/0/0（fail-closed，不猜满血）。
+        const _hpv = _hpOf(st);
         const e = { res: res || {}, target: _targetView(ts), chain: 0, removed: 0, pre: 0, flag: false, t: t || 0, duet: null, segs: 1, mode: "", resCol: 0, auto: false, stype: "", cast: [], code: "", mainMult: 0,
+          hpNow: _hpv.now, hpMax: _hpv.max, hpPct: _hpv.pct,
           // ★ v378 B6：两个通用变量
           //   spend    = 轴行「消耗」列（没填 = null，表达式里用 `spend != null` 判「玩家手填了」）
           //   effName / effStacks = 本次「附加即结算」的效应名与结算层数（on:"effectAdd" 规则里读）
@@ -5723,6 +5794,10 @@
         //   与下面建状态的循环同一口径：`_` 开头的内部键不算队伍成员。
         _TEAM_KEYS = [...axisChrs].filter(function (c) { return String(chrCN(c)).charAt(0) !== "_"; });
         _TEAM_VIEW = _mkTeamView();
+        // ★ parallel/hp（C677）：队伍 HP 账在本场模拟**开场**按轴级输入建一次（`hpInit` / `hpCap`）。
+        //   放在 per-character 循环之前：`res.<id>.init` 这类表达式若将来要读 `hpMax`，看到的就是本场的值。
+        //   建在 `_TEAM_KEYS` 上（含没有 `DATA_STATES` 声明的角色）—— HP 是**角色**的状态，不依附声明块。
+        _HP_LEDGER = _mkHpLedger(_TEAM_KEYS);
         for (const c of axisChrs) {
           const cn = chrCN(c);
           if (cn.charAt(0) === "_") continue;
@@ -6695,6 +6770,11 @@
         });
         // 旁路账（取证用：进了哪几条规则、清了哪些层/窗；不进任何数字、不进指纹）
         const log = { kind: kind, t: tt, chr: subj, target: targetKey, rules: 0, cleared: [], windows: [], mode: toMode };
+        // ★ parallel/hp（C677）：**当前 HP 的写账已经发生**（`_fireEvent` 在派发规则之前调的 `Mech.hpEvent`），
+        //   取证账在 `window.__HP_LOG`（**不进** `__EV_LOG` / 事件账 / 指纹 EVENT 行：那三处是既有闸的
+        //   逐字判据，多一个键就是「事件账变了」⇒ 会与 evcov/cons 批的事件覆盖断言冲突）。
+        //   为什么写点不在这个函数里：队伍里一条声明都没有时本函数根本不会被调用，而 HP 是**角色**的状态、
+        //   不依附声明块 ⇒ 写点跟着「事件派发」走（`_fireEvent` 的唯一调用点），本函数只负责读口。
         // ① 切模态（modeSwitch）的引擎侧副作用 —— 时间线已按**全轴**建好（`modeTLInit`）⇒
         //    `modeOfChr(chr)` 此刻读到的已经是**新模态**；这里要的是**旧模态**，用 `modeBefore` 严格早于 t 取。
         // ★ parallel/ls（C671）：`fromMode` / `realSwitch` 提到函数作用域 —— 下面派发规则时要把它们
@@ -8015,6 +8095,24 @@
         //   「每刻最先派发」处（同刻早于任何命中；见那里的 `_fireEvent`）。`eventKinds` = 接受的类型表
         //   （拼错/未知类型不派发，只记 `window.__EV_MISS`）；`modeAt` / `modeBefore` = 模式时间线的读口。
         eventStep: eventStep, eventKinds: EVENT_KINDS,
+        // ★ parallel/hp（C677）：队伍**当前 HP** 的只读视图（测试/诊断读它；不进任何数字、不进指纹）。
+        //   `hpView()` = { <角色中文名>: { now, max, pct } }（一个模拟里队伍成员各一条）
+        //   `hpOf(chr)` = 单角色（没有账户时 `{now:0,max:0,pct:0}`，与 `_env` 的缺省口径同源）
+        hpView: function () {
+          const out = {};
+          for (const pair of _HP_LEDGER) {
+            const js = _hpOf({ cn: pair[0] });
+            out[pair[0]] = { now: js.now, max: js.max, pct: js.pct };
+          }
+          return out;
+        },
+        hpOf: function (chr) { return _hpOf({ cn: String(chr || "") }); },
+        // ★ parallel/hp（C677）：**当前 HP 的唯一写入口** —— 由 `runSimulation` 的 `_fireEvent` 在派发规则**之前**调，
+        //   与 `eventStep` 拆开的原因：队伍里一条声明都没有时 `eventStep` 不会被调用，而 HP 是角色状态。
+        //   语义见 `_hpEventWrite` 上方那段注释（只有 `damaged` / `revive` 两档写；不带 `hpAfter` 的受击一字不改）。
+        hpEvent: function (evt, t) {
+          return _hpEventWrite(String((evt && evt.event) || ""), chrCN(evt && evt.chr), (evt ? evt.hpAfter : null), t);
+        },
         modeAt: modeAt, modeBefore: modeBefore,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         attachClear: attachClear,   // ★ v505（J-72）：本事件「实际附加」记账的清零口（runSimulation 每个事件开头调）
@@ -10978,6 +11076,21 @@
         prevT = Math.max(prevT, _et);
         modeTLCursor(_et);                     // 模态按**事件时刻**读（`modeOfChr` / `_modeOf` / `onlyMode`）
         if (_mech.size && window.Mech && Mech.stackStep) Mech.stackStep(_mech, _et, buffMap);
+        // ★ parallel/hp（C677）：**角色当前 HP 的唯一写点** —— 在派发规则之前：
+        //   同一条事件里的规则读到的就是「受击后 / 复活后」的值（`damaged` 带 hpAfter / `revive` 回满）。
+        //   放在这里而不是 `Mech.eventStep` 里面：队伍里一条声明都没有时 `eventStep` 根本不会被调用，
+        //   而 HP 是**角色**的状态、不依附声明块（`noTeam` 分支也要写；写账函数仍是同一个 `_hpEventWrite`）。
+        //   取证账写 `window.__HP_LOG`（限 200 条）——**不进** `__EV_LOG`：事件账是 evcov/cons 批的逐字判据，
+        //   多一个键就是「事件账变了」。
+        //   ⚠ 事件行仍零伤：这里只改一个旁路状态，不产生命中、不进伤害账本。
+        if (window.Mech && Mech.hpEvent) {
+          const _hpLog = Mech.hpEvent(_erow, _et);
+          if (_hpLog) {
+            const _hl = (window.__HP_LOG = window.__HP_LOG || []);
+            _hl.push(_hpLog);
+            if (_hl.length > 200) _hl.shift();
+          }
+        }
         if (_mech.size && window.Mech && Mech.eventStep) {
           const _evLog = Mech.eventStep(_mech, _erow, _et, targetState,
             { duet: duet, buffMap: buffMap, offIds: (_erow && _erow._offBuffIds) || null,
@@ -12521,6 +12634,9 @@
         //   （B12 收口时统一改成通用的 mech:{<角色>:{...}} 字段，届时 qingState/qingRes 一起删）
         mech: _mech.size ? Object.fromEntries([..._mech].map(function (e) { return [e[0], Object.assign({}, e[1].res)]; })) : {},
         hg: { v: hg.v, peak: hg.peak, exec: hg.exec, blocked: hg.blocked, max: HARM_GAUGE.max, lockUntil: hg.lockUntil },   // 偏谐值槽终态
+        // ★ parallel/hp（C677）：**队伍当前 HP 的只读视图**（`{<角色>: {now, max, pct}}`）。
+        //   简单状态：仅供诊断/测试读取，不进 `ledger.cum` / `effTotal` / `hits[]`，也不进指纹。
+        hp: (window.Mech && Mech.hpView) ? Mech.hpView() : {},
         /* ★ v497（J-8 批2）：**目标血量与击败事件的只读视图**（诊断面板 / 测试 / 报告都读这一份）
            `max`/`hp` 在默认态（无限血）时是 `Infinity`（`JSON.stringify` 会变成 `null`，
            所以测试里判「默认态」请用 `String(r.mon.max) === "Infinity"`，别用数字比较）。

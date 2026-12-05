@@ -17334,7 +17334,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17371,14 +17371,14 @@ export async function runAll() {
       }
     }
     const html = o.html || "";
-    const htmlOk = ["harmCost", "targetTier", "weaponLy", "fxJoinAt", "fxReviveAt"].every((k) => html.indexOf("setAxisIn('" + k + "'") >= 0)
+    const htmlOk = ["harmCost", "targetTier", "weaponLy", "fxJoinAt", "fxReviveAt", "hpInit", "hpCap"].every((k) => html.indexOf("setAxisIn('" + k + "'") >= 0)
       && html.indexOf("现在：") >= 0
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,weaponLy,xkMain,harmEff,resEnergy"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,weaponLy,xkMain,harmEff,resEnergy,hpInit,hpCap"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
-      && o.defs.harmEff === 100 && o.defs.resEnergy === 0
+      && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -17387,7 +17387,7 @@ export async function runAll() {
       && String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0
       && o.loaded === true && o.persisted.harmCost === 1 && o.persisted.targetTier === 0 && o.persisted.weaponLy === 3 && o.persisted.xkMain === 1;
     n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.qingDown, o.defs.fxJoinAt, o.defs.fxReviveAt, o.defs.weaponLy, o.defs.xkMain, o.defs.harmEff, o.defs.resEnergy].join(" / ")
-      + " = 4C / 怒涛海啸 / 未失去意识 / 绯雪开战编入 / 无恢复意识 / 满层 / 主音绿色 / 累积效率 100% / 共鸣能量 0 —— `resEnergy` 是 v489 加的"
+      + " = 4C / 怒涛海啸 / 未失去意识 / 绯雪开战编入 / 无恢复意识 / 满层 / 主音绿色 / 累积效率 100% / 共鸣能量 0 / 初始HP 100 / 生命上限 100 —— `resEnergy` 是 v489 加的"
       + "（`sxbazm` 失序彼岸之梦 3 件套「共鸣能量为 0 时」的判据；默认 0 的依据见 `data\机制-状态.js` 的 `_axis.resEnergy`）；"
       + "第 3 项 `qingDown` 是 v596（J-89）加的（清宵「失去意识 ⇒ 不再获得凝识且已有失效」，引擎无倒地事件）"
       + "）｜② 行内提示三项齐全 " + htmlOk
@@ -43809,6 +43809,181 @@ let c548 = false, n548 = "";
         : `｜④指纹 洛瑟菈段 ${fpRows678} hit/${fpEvents678} 事件、事件行入 FNV=${fpShapeOk678}、窗口改坏=${archiveOk678}、旧轴漂移=${fpDrift678}、事件段=${eventAxesOk678}`);
   } catch (e) { n678 = "ERR " + e.stack; }
   add("C678", "事件目标键/modeSwitch长轴归因/去事件反向/旧轴0漂移(parallel-evcov2)", c678, n678);
+  //  C677 · parallel/hp：**角色当前 HP（简单状态）**
+  // ------------------------------------------------------------
+  //  派单口径（逐条）：「为角色增加简单当前HP状态（**不建完整战斗血量系统**），`damaged` 事件带 `hpAfter` 时
+  //    写入当前HP；`revive` 可恢复；提供**轴级初始当前HP/上限输入或固定默认**；表达式可读 `hpNow/hpMax/hpPct`；
+  //    事件仍**零伤**。」
+  //  契约（引擎唯一实现，形状见 `_mkHpLedger` / `_hpEventWrite` 上方注释）：
+  //    · 建账：`initTeam` 按本场轴里的**全部角色**建 `{now, max}`；
+  //      `max = axisVal('hpCap')`、`now = clamp(axisVal('hpInit'), 0, max)`（默认 100/100 = 满血）。
+  //    · 写账：**唯一写点** = `runSimulation` 的 `_fireEvent`（`Mech.hpEvent`），只有 `damaged` / `revive` 两档；
+  //      前者不带 `hpAfter` 一字不改、后者不带则回满。取证账 `window.__HP_LOG`（**不进** `__EV_LOG`：
+  //      事件账是 evcov/cons 批的逐字判据，多一个键就是「事件账变了」，C672/C457 当场判红 —— 本批实测）。
+  //    · 读口：表达式 `hpNow/hpMax/hpPct`（`_env` 按声明者取）+ `runSimulation().hp`（诊断/测试）。
+  //    · **零伤**：事件行仍不产生命中、不进 `cum`/`effTotal`。
+  //  六组：①形状/契约 ②hpAfter 写入 ③上下限夹限 ④revive ⑤无 hpAfter 不变（+其它事件类型不写）⑥同刻顺序+反向
+  let c677 = false, n677 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng677 = await openEngine();
+    const probe677 = (body) => { eng677.restore(); return JSON.parse(eng677.run(`(function(){ ${body} })()`)); };
+    const behavior677 = probe677(`
+      ensureChar('丹瑾'); ensureChar('洛瑟菈'); ensureChar('千咲');
+      var Q = DATA_STATES['丹瑾'];
+      function cfg(cn){ var c = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {}; Object.assign(c,{set:'none',slots:[],weapon:1,weaponName:'',chain:0}); }
+      cfg('丹瑾'); cfg('洛瑟菈'); cfg('千咲');
+      function ev(t,kind,cn,hp,extra){ var r={t:t,chr:cn,event:kind}; if (hp !== undefined) r.hpAfter = hp; if (extra) for (var k in extra) r[k] = extra[k]; return r; }
+      function row(t,cn,sid){ return {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:''}; }
+      function sim(rows, axisIn){
+        AxisIn.reset();
+        if (axisIn) Object.keys(axisIn).forEach(function(k){ AxisIn.set(k, axisIn[k]); });
+        window.__EV_LOG = []; window.__HP_LOG = [];
+        var r = runSimulation(rows);
+        var o = { cum:r.cum, hits:r.hits.length, eff:r.effTotal, hp:(r.hp || {})['丹瑾'] || null,
+          hpAll:r.hp || {}, hpLog:(window.__HP_LOG||[]).slice(), evLog:(window.__EV_LOG||[]).slice(), mech:r.mech };
+        AxisIn.reset();
+        return o;
+      }
+      var out = {};
+      var r0 = Q.rules.length;
+      // ① 默认满血（无 hpAfter 的受击 = 一字不改；日志里写明 from==to、wrote=false）
+      out.init = sim([ev(1,'damaged','丹瑾')]);
+      // ② hpAfter 写入
+      out.hp30 = sim([ev(1,'damaged','丹瑾',30)]);
+      out.hp0 = sim([ev(1,'damaged','丹瑾',0)]);
+      // ③ 上下限夹限：按默认上限 100 夹；按轴级上限 200 夹；上限 0 / 初值越界
+      out.clampHi = sim([ev(1,'damaged','丹瑾',250)]);
+      out.clampLo = sim([ev(1,'damaged','丹瑾',-5)]);
+      out.cap200 = sim([ev(1,'damaged','丹瑾',260)], {hpInit:200, hpCap:200});
+      out.cap200mid = sim([ev(1,'damaged','丹瑾',50)], {hpInit:200, hpCap:200});
+      out.capZero = sim([ev(1,'revive','丹瑾')], {hpInit:100, hpCap:0});
+      out.initLow = sim([ev(1,'damaged','丹瑾')], {hpInit:-50, hpCap:100});
+      // ④ revive：不带 hpAfter = 回满；带 hpAfter = 按填的值；满血时复活到 0 也照写
+      out.revive = sim([ev(1,'damaged','丹瑾',30), ev(2,'revive','丹瑾')]);
+      out.revive40 = sim([ev(1,'damaged','丹瑾',30), ev(2,'revive','丹瑾',40)]);
+      out.revive0 = sim([ev(1,'revive','丹瑾',0)]);
+      // ⑤ 无 hpAfter 不变 + 其它事件类型带 hpAfter 也不写
+      out.noAfter = sim([ev(1,'damaged','丹瑾',30), ev(2,'damaged','丹瑾')]);
+      out.otherKinds = sim([ev(1,'fieldEnter','丹瑾',5), ev(2,'modeSwitch','丹瑾',5,{mode:'霜渐'}), ev(3,'lockOn','丹瑾',5,{target:'怪'})]);
+      // ⑥ 同刻顺序：同 t 两条事件按**轴序**叠加（后写的说了算）
+      out.orderRV = sim([ev(2,'damaged','丹瑾',30), ev(2,'revive','丹瑾')]);
+      out.orderVR = sim([ev(2,'revive','丹瑾'), ev(2,'damaged','丹瑾',30)]);
+      // ⑦ 表达式读口：受击规则里读 hpNow/hpPct/hpMax；再一条按比例开门（hpPct < 0.5）
+      Q.rules.push({on:'damaged', if:'evSelf', set:{hpSeen:'hpNow', hppSeen:'hpPct', hpMaxSeen:'hpMax'}, why:'C677-hp-read'});
+      Q.rules.push({on:'damaged', if:'evSelf && hpPct < 0.5', set:{lowHp:1}, why:'C677-hp-gate'});
+      out.read25 = sim([ev(1,'damaged','丹瑾',25)]);
+      out.read80 = sim([ev(1,'damaged','丹瑾',80)]);
+      out.readNone = sim([ev(1,'damaged','丹瑾')]);
+      //    命中档也要读得到（事件先于同刻命中 ⇒ 命中看到的是受击后的值）
+      Q.rules.push({on:'hit', phase:'pre', set:{hitHp:'hpNow'}, why:'C677-hit-read'});
+      out.hitAfterEvent = sim([ev(1,'damaged','丹瑾',20), row(1,'丹瑾','a01')]);
+      out.hitNoEvent = sim([row(1,'丹瑾','a01')]);
+      out.rowOnly = sim([row(1,'丹瑾','a01')]);
+      out.rowWithEvents = sim([ev(1,'damaged','丹瑾',20), ev(2,'revive','丹瑾'), row(1,'丹瑾','a01')]);
+      Q.rules.length = r0;
+      // ⑧ 反向（in-test）：把写入口摘掉 ⇒ HP 不再变化、__HP_LOG 为空；还原后逐位相同
+      var saved = Mech.hpEvent;
+      try {
+        Mech.hpEvent = null;
+        out.revOff = sim([ev(1,'damaged','丹瑾',30)]);
+      } finally { Mech.hpEvent = saved; }
+      out.revBack = sim([ev(1,'damaged','丹瑾',30)]);
+      out.restored = typeof Mech.hpEvent === 'function';
+      Mon.resetRun && Mon.resetRun();
+      return JSON.stringify(out);
+    `);
+    const shape677 = probe677(`
+      var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
+      var f = (D.fields||[]).filter(function(x){ return x.key === 'hpInit' || x.key === 'hpCap'; });
+      return JSON.stringify({
+        fields: f.map(function(x){ return {key:x.key, def:x.def, type:x.type, min:x.min, max:x.max}; }),
+        keys: (D.fields||[]).map(function(x){ return x.key; }),
+        hpEvent: String(Mech.hpEvent), hpView: String(Mech.hpView)
+      });
+    `);
+    const html677 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const data677 = await fs.readFile(WS + "data" + path.sep + "机制-状态.js", "utf8");
+    const b = behavior677, s = shape677;
+    const eq = (a, c) => JSON.stringify(a) === JSON.stringify(c);
+    const hpv = (o) => o.hp || {};
+    const logOf = (o) => (o.hpLog || [])[0] || {};
+    // ① 形状/契约（引擎读点、写点唯一、数据声明）
+    const shapeOk = s.fields.length === 2
+      && s.fields[0].key === "hpInit" && s.fields[0].def === 100 && s.fields[0].type === "int" && s.fields[0].min === 0
+      && s.fields[1].key === "hpCap" && s.fields[1].def === 100 && s.fields[1].type === "int" && s.fields[1].min === 0
+      && s.keys.indexOf("hpInit") > s.keys.indexOf("resEnergy") && s.keys.indexOf("hpCap") === s.keys.length - 1
+      && data677.indexOf('key: "hpInit"') >= 0 && data677.indexOf('key: "hpCap"') >= 0
+      && html677.indexOf('axisVal("hpInit")') >= 0 && html677.indexOf('axisVal("hpCap")') >= 0
+      && html677.indexOf("hpNow=env.hpNow||0,hpMax=env.hpMax||0,hpPct=env.hpPct||0,") >= 0
+      && html677.indexOf("hpNow: _hpv.now, hpMax: _hpv.max, hpPct: _hpv.pct,") >= 0
+      && html677.indexOf("_HP_LEDGER = _mkHpLedger(_TEAM_KEYS);") >= 0
+      && html677.indexOf("if (window.Mech && Mech.hpEvent) {") >= 0
+      && html677.indexOf("hp: (window.Mech && Mech.hpView) ? Mech.hpView() : {},") >= 0
+      && html677.indexOf("window.__HP_LOG") >= 0
+      && html677.indexOf('if (kind !== "damaged" && kind !== "revive") return null;') >= 0
+      && html677.indexOf('} else if (kind === "revive") {') >= 0
+      && s.hpEvent.indexOf("_hpEventWrite(") >= 0
+      && s.hpView.indexOf("_HP_LEDGER") >= 0;
+    // ② hpAfter 写入（30 / 0；默认满血、日志 from→to）
+    const writeOk = b.init.hits === 0 && b.init.cum === 0 && b.init.eff === 0
+      && hpv(b.init).now === 100 && hpv(b.init).max === 100 && hpv(b.init).pct === 1
+      && logOf(b.init).from === 100 && logOf(b.init).to === 100 && logOf(b.init).wrote === false
+      && hpv(b.hp30).now === 30 && hpv(b.hp30).pct === 0.3 && logOf(b.hp30).from === 100 && logOf(b.hp30).to === 30 && logOf(b.hp30).wrote === true
+      && hpv(b.hp0).now === 0 && hpv(b.hp0).pct === 0;
+    // ③ 上下限夹限（默认 100 / 轴级 200 / 上限 0 / 初值越界）
+    const clampOk = hpv(b.clampHi).now === 100 && hpv(b.clampHi).pct === 1
+      && hpv(b.clampLo).now === 0 && hpv(b.clampLo).pct === 0
+      && hpv(b.cap200).now === 200 && hpv(b.cap200).max === 200 && hpv(b.cap200).pct === 1 && logOf(b.cap200).max === 200
+      && hpv(b.cap200mid).now === 50 && hpv(b.cap200mid).max === 200 && Math.abs(hpv(b.cap200mid).pct - 0.25) < 1e-12
+      && hpv(b.capZero).now === 0 && hpv(b.capZero).max === 0 && hpv(b.capZero).pct === 0
+      && hpv(b.initLow).now === 0 && hpv(b.initLow).max === 100;
+    // ④ revive（不带 = 回满；带 = 按填的；满血复活到 0 也写）
+    const reviveOk = hpv(b.revive).now === 100 && (b.revive.hpLog || []).length === 2
+      && b.revive.hpLog[1].from === 30 && b.revive.hpLog[1].to === 100 && b.revive.hpLog[1].wrote === true
+      && hpv(b.revive40).now === 40 && hpv(b.revive40).pct === 0.4 && b.revive40.hpLog[1].from === 30 && b.revive40.hpLog[1].to === 40
+      && hpv(b.revive0).now === 0 && logOf(b.revive0).from === 100 && logOf(b.revive0).to === 0;
+    // ⑤ 无 hpAfter 不变；其它三类事件带 hpAfter 也不写
+    const noWriteOk = hpv(b.noAfter).now === 30 && hpv(b.noAfter).pct === 0.3
+      && (b.noAfter.hpLog || []).length === 2 && b.noAfter.hpLog[1].from === 30 && b.noAfter.hpLog[1].to === 30 && b.noAfter.hpLog[1].wrote === false
+      && hpv(b.otherKinds).now === 100 && (b.otherKinds.hpLog || []).length === 0
+      && b.otherKinds.evLog.length === 3;
+    // ⑥ 同刻顺序（轴序决定后写者）+ 事件早于同刻命中 + 零伤
+    const orderOk = hpv(b.orderRV).now === 100 && hpv(b.orderVR).now === 30
+      && (b.orderRV.hpLog || []).length === 2 && b.orderRV.hpLog[0].to === 30 && b.orderRV.hpLog[1].to === 100
+      && b.orderVR.hpLog[0].to === 100 && b.orderVR.hpLog[1].to === 30;
+    // ⑦ 表达式读口（事件档 / 命中档）+ 比例门
+    const readOk = b.read25.mech['丹瑾'].hpSeen === 25 && b.read25.mech['丹瑾'].hppSeen === 0.25 && b.read25.mech['丹瑾'].hpMaxSeen === 100
+      && b.read25.mech['丹瑾'].lowHp === 1
+      && b.read80.mech['丹瑾'].hpSeen === 80 && b.read80.mech['丹瑾'].lowHp === undefined
+      // 每场模拟都从轴级 `hpInit` 重建（不是上一场的终值）：`read25` 结束时 25，`read80` 的写账起点仍是 100
+      && logOf(b.read80).from === 100
+      && b.readNone.mech['丹瑾'].hpSeen === 100 && b.readNone.mech['丹瑾'].hppSeen === 1
+      && b.hitAfterEvent.mech['丹瑾'].hitHp === 20 && b.hitNoEvent.mech['丹瑾'].hitHp === 100
+      && b.hitAfterEvent.hits === 1 && b.hitNoEvent.hits === 1;
+    // ⑧ 零伤 + 反向（摘写入口 ⇒ HP 不动）
+    const zeroOk = Math.abs(b.rowWithEvents.cum - b.rowOnly.cum) < 1e-9 && b.rowWithEvents.hits === b.rowOnly.hits
+      && b.rowWithEvents.eff === b.rowOnly.eff;
+    const revOk = hpv(b.revOff).now === 100 && (b.revOff.hpLog || []).length === 0
+      && eq(b.revBack, b.hp30) && b.restored === true;
+    c677 = shapeOk && writeOk && clampOk && reviveOk && noWriteOk && orderOk && readOk && zeroOk && revOk;
+    n677 = "分组[形状/写入/夹限/revive/无hpAfter/同刻/读口/零伤/反向]=" + JSON.stringify([shapeOk, writeOk, clampOk, reviveOk, noWriteOk, orderOk, readOk, zeroOk, revOk])
+      + "｜①轴级 " + JSON.stringify(s.fields) + "（顺序 hpInit→hpCap）"
+      + "｜②默认满血=" + JSON.stringify(hpv(b.init)) + "、hpAfter 30/0 ⇒ " + [hpv(b.hp30).now, hpv(b.hp0).now]
+      + "、日志 30=" + JSON.stringify(logOf(b.hp30))
+      + "｜③夹限 250→" + hpv(b.clampHi).now + "、-5→" + hpv(b.clampLo).now + "、上限200 写260→" + hpv(b.cap200).now
+      + "、上限200 初始200 写50⇒" + JSON.stringify(hpv(b.cap200mid)) + "、上限0⇒" + JSON.stringify(hpv(b.capZero)) + "、初值-50⇒" + hpv(b.initLow).now
+      + "｜④revive 无值→" + hpv(b.revive).now + "、填40→" + hpv(b.revive40).now + "、满血复活到0→" + hpv(b.revive0).now
+      + "｜⑤无hpAfter→" + hpv(b.noAfter).now + "（日志 " + JSON.stringify((b.noAfter.hpLog || []).map(function (x) { return [x.from, x.to, x.wrote]; })) + "）"
+      + "、其它三类带hpAfter→" + JSON.stringify(hpv(b.otherKinds)) + "（写账 " + (b.otherKinds.hpLog || []).length + " 条）"
+      + "｜⑥同刻 damaged→revive=" + hpv(b.orderRV).now + " vs revive→damaged=" + hpv(b.orderVR).now
+      + "｜⑦读口 25/80/无值 hpSeen=" + [b.read25.mech['丹瑾'].hpSeen, b.read80.mech['丹瑾'].hpSeen, b.readNone.mech['丹瑾'].hpSeen]
+      + "、hpPct 门 lowHp=" + [b.read25.mech['丹瑾'].lowHp, b.read80.mech['丹瑾'].lowHp]
+      + "、命中档 hitHp（事件后/无事件）=" + [b.hitAfterEvent.mech['丹瑾'].hitHp, b.hitNoEvent.mech['丹瑾'].hitHp]
+      + "｜⑧零伤 cum " + b.rowWithEvents.cum + " vs " + b.rowOnly.cum + "（命中 " + [b.rowWithEvents.hits, b.rowOnly.hits] + "）"
+      + "、摘写入口→" + hpv(b.revOff).now + "（写账 " + (b.revOff.hpLog || []).length + " 条）、还原逐位=" + eq(b.revBack, b.hp30) + "/" + b.restored;
+  } catch (e) { n677 = "ERR " + e.stack; }
+  add("C677", "角色当前HP简单状态(damaged写hpAfter/夹限/revive/无hpAfter不变/同刻/读口/反向)", c677, n677);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
