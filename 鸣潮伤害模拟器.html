@@ -4489,6 +4489,15 @@
           const b = bm.get(String(id));
           return !!b && (t >= b.start && t <= b.end);
         };
+        // ★ parallel/u（C656）：`buffOnFor(id, chr)` = 「这条窗此刻有效，且实际受益人包含 chr」。
+        //   电髓的持有人由静态 `forNext` 实例的 `forChr` 记录；旧 `hasBuff(id)` 只看 id 在不在表里，
+        //   既分不出持有人，也会把已过期条目当成仍有效。这里与 `buffOn` 共用同一时刻判据。
+        f.for = function (id, chr, t) {
+          const b = bm.get(String(id));
+          if (!b || !(t >= b.start && t <= b.end)) return false;
+          const list = b.forChr ? (Array.isArray(b.forChr) ? b.forChr : [b.forChr]) : [b.owner || b.chr];
+          return list.some(function (c) { return chrSame(c, chr); });
+        };
         return f;
       }
       function _fn(expr) {
@@ -4577,6 +4586,8 @@
             //   `onfieldIs(x)` = 本拍在场者是不是 x（判据唯一出处 `chrSame`，与 presence 的 `_presenceYes` 同源）。
             //   第一个用户：绯雪【细雪】四处「自身为队伍中登场角色时」（v583 之前按「在队」近似）。
             + "onfield=env.onfield||'',onfieldIs=env.onfieldIs||function(){return false;},"
+            // ★ parallel/u（C656）：按实际 `forChr` 受益人复核状态，避免「全队共用一条 id」被误读成持有人。
+            + "buffOnFor=env.buffOnFor||function(){return false;},"
             + "wears=env.wears||function(){return false;};"
             + "return (" + expr + ");");
           _fns.set(expr, f);
@@ -4819,6 +4830,9 @@
         e.buffOn = (function (hb, t0) {
           return function (id) { return !!(hb && typeof hb.on === "function" && hb.on(String(id), t0)); };
         })(e.hasBuff, e.t);
+        e.buffOnFor = (function (hb, t0) {
+          return function (id, chr) { return !!(hb && typeof hb.for === "function" && hb.for(String(id), chr, t0)); };
+        })(e.hasBuff, e.t);
         return e;
       }
       // 本次命中的施放信息（pre / post / postAny 共用；表达式里的 auto/stype/cast/code 都从这里来）
@@ -4999,6 +5013,8 @@
         //   ⚠ 白名单式拷贝漏任何字段都会让「数据写了、引擎读不到」静默发生（v585 同一条注记）：
         //   v583 的 `presence:"wearer"` 此前只在**引擎内联**生成的两条武器 dyn 上用过，规则侧写不出来。
         if (bf.presence) o.presence = String(bf.presence);
+        // ★ parallel/u（C656）：轴级在场/离场生命周期标记；由 runSimulation 在每事件命中前统一执行。
+        if (bf.offOnLeave) o.offOnLeave = true;
         if (bf.team) o.team = true;
         // ★ v585/v589 协同与概率窗字段：规则侧 `buff:[…]` 必须与静态 BUFFS 走同一份消费者。
         //   白名单式拷贝漏任何一个都会让“数据里写了、引擎里读不到”静默发生（P2-3）。
@@ -8550,6 +8566,22 @@
       }
       return buffMap.get(b.id);
     }
+    // ★ parallel/u（C656）：`offOnLeave:true` 的最小轴级在场/离场判据。
+    //   轴行 `chr` 就是登场信息；自动派命中不是换人，沿用上一行动行留下的在场者。
+    //   只删除「实际受益人不在场」的窗，不新增任何动作/事件，也不改变既有 `untilLeave` 的返回时闭合口径。
+    TL.offOnLeaveStep = function (buffMap, onfieldChr) {
+      if (!buffMap || !buffMap.size) return 0;
+      let n = 0;
+      for (const [id, b] of [...buffMap]) {
+        if (!b || !b.offOnLeave) continue;
+        const list = b.forChr ? (Array.isArray(b.forChr) ? b.forChr : [b.forChr]) : [b.owner || b.chr];
+        if (!onfieldChr || !list.some(function (c) { return chrSame(c, onfieldChr); })) {
+          buffMap.delete(id);
+          n++;
+        }
+      }
+      return n;
+    };
     TL.triggerBuffs = function (ev, allBuffs, buffMap, ctx) {
       // ★ v585（112 号 J-112）：「协同攻击**命中**敌人且暴击时…」这类**命中触发**的条目 ——
       //   允许 **协同命中**（`sd.coop` 的 auto 事件）进来，但**只放行声明了 `onCoopHit` 的条目**；
@@ -10328,6 +10360,9 @@
         //     所以把「离场」记成 `null`（不是记成她），否则「延奏之后、下一位登场之前」那几拍
         //     协同（墨鹤）会被误判成「她在场」，两半武器 dyn 全落空（原文：延奏后「自身不在场时…」）。
         if (!ev.auto) _onfieldNow = isOutroSkill(skillDef(ev.chr, ev.skill)) ? null : ev.chr;
+        // ★ parallel/u（C656）：切人即移除的电髓/加深窗。必须在本次命中与附加之前执行，
+        //   否则下一位角色会先消耗旧电髓，或返回原持有人时旧加深窗复活。
+        if (window.TL && TL.offOnLeaveStep) TL.offOnLeaveStep(buffMap, _onfieldNow);
         // ★ v585（112 号 J-112）：概率窗的原料 —— 本拍的**时刻**与「此前各次协同命中的暴击率」。
         //   顺序 = 事件顺序（Wu 2026-12-04 拍板）：本事件自己的协同命中在**算完本拍之后**才入账
         //   ⇒ 「触发的本击不吃自己新开的窗」自然成立；旧窗（更早的协同命中）照原值参与 P。

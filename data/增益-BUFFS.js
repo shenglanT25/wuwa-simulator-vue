@@ -1285,8 +1285,9 @@ window.DATA_BUFFS = [
   //   ★ v433 未建模批 4（103 号 A44）：拆成**标记 + 条件转化**两段 ——
   //     ① 本条 = 20 秒的【电髓】**标记**（`zone:"utility"` 不进伤害；原文「持续20秒」）；
   //     ② 真正的 +25% 由 `DATA_STATES.漂泊者-导电` 的规则在「有人附加异常效应」那一刻开 14 秒窗（给事件触发者）。
-  //     仍未建的只有「切换至其他角色时，该效果提前结束」（与坎特蕾拉延1 同一条登记口径，见 104 号 §3）。
-  { id:"mce_yy_diemi", chr:"漂泊者-导电", skill:"延1", forNext:true, dur:20, zone:"utility", value:0,
+  //   ★ parallel/u（C656）：`forNext` 实例化时 `forChr` 已记录实际持有人；`offOnLeave:true` 用轴级在场/离场
+  //     判据在切人时真正删窗，不再让 20 秒时间窗代替「切换至其他角色时移除」。
+  { id:"mce_yy_diemi", chr:"漂泊者-导电", skill:"延1", forNext:true, dur:20, zone:"utility", value:0, offOnLeave:true,
     name:"漂电延奏·电髓标记(20s)", who:"漂泊者-导电" },
   { id:"ch__2_deep_2", chr:"琳奈", chain:2, dur:999, zone:"deep", value:0.25, name:"琳奈2链·全伤加深+25.0%", who:"琳奈" },
   // v365 B3：C3 的预调色改为**逐层**（原 ch__3_elem_3 是「25 层满层 +1375%」的 needFlag 手动门，且没锁技能，

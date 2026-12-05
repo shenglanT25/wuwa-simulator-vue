@@ -825,6 +825,10 @@ for (const b of BUFFS) {
   if (b.requireSkill != null && (!b.forNext || typeof b.requireSkill !== "string" || !b.requireSkill.trim())) {
     hard("S3", `${b.id}.requireSkill 必须是非空技能码 glob，且只能与 forNext:true 同用`);
   }
+  // ★ parallel/u（C656）：离场删除必须有实际受益人，否则 `offOnLeaveStep` 无法判断该删谁的窗。
+  if (b.offOnLeave && !b.forChr && !b.forNext) {
+    hard("S3", `${b.id}.offOnLeave 必须与 forChr / forNext 同用（离场判据需要实际受益人）`);
+  }
   if (b.skill && Array.isArray(b.onlySkills) && b.onlySkills.length && b.onlySkills.includes(b.skill) === false && b.skill !== "任意") {
     // skill=触发技能，onlySkills=生效技能；若两者都写且不相交，条目可能永远不成立
     warn("S3", `${b.id} 触发 skill="${b.skill}" 不在 onlySkills 里（确认不是 J 类互斥）`);
@@ -967,6 +971,9 @@ for (const chr of Object.keys(STATES)) {
       // ★ J-47：规则侧与静态侧共用同一可选门槛契约（当前生产件仅 ygyczy 静态条目使用）。
       if (bf && bf.requireSkill != null && (!bf.forNext || typeof bf.requireSkill !== "string" || !bf.requireSkill.trim())) {
         hard("S5", `${tag} buff.requireSkill 必须是非空技能码 glob，且只能与 forNext:true 同用`);
+      }
+      if (bf && bf.offOnLeave && !bf.forChr && !bf.forNext) {
+        hard("S5", `${tag} buff.offOnLeave 必须与 forChr / forNext 同用（离场判据需要实际受益人）`);
       }
       const idTpl = bf && bf.id;
       if (typeof idTpl !== "string" || idTpl.indexOf("{") < 0) continue;

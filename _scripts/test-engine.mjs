@@ -18092,7 +18092,7 @@ export async function runAll() {
       var b2 = deep([mk(1,nm,'延1'), mk(2,fei,'a1')]);
       // ③ 电髓 20 秒：延1@1 → 菲比 z11@25（超出 20 秒）→ 不再给
       var c3 = deep([mk(1,nm,'延1'), mk(25,fei,'z11')]);
-      // ④ 第三次角色再附加 → 电髓已被消耗，不再给第二份
+      // ④ 切换到绯雪 → 菲比的加深窗提前结束；绯雪不得获得第二份，返回菲比也不复活
       var d4 = deep([mk(1,nm,'延1'), mk(2,fei,'z11'), mk(3,fx,'a03')]);
       [nm,fei,fx].forEach(function(c){ ECHO_CONFIG[c]=bk[c]; });
       return JSON.stringify({ a:a, b:b2, c:c3, d:d4 });
@@ -18101,12 +18101,12 @@ export async function runAll() {
     c432 = o.a.win != null && eq(o.a.win[0], 2) && eq(o.a.win[1], 16) && o.a.who === '菲比' && o.a.mark === 0
       && o.b.win === null && o.b.mark === 1
       && o.c.win === null
-      && o.d.win != null && eq(o.d.win[0], 2) && o.d.who === '菲比';
+      && o.d.win === null;
     n432 = "① 延1@1 → 菲比 z11@2（附加光噪）→ 加深窗 [" + (o.a.win ? o.a.win.join(',') : 'null') + "]"
       + "（起点 = 附加那一刻，不是延奏 ✓；归属 " + o.a.who + "；电髓标记剩 " + o.a.mark + " ✓）"
       + "｜② 不附加异常效应 → 窗 " + (o.b.win ? o.b.win.join(',') : "null") + "、标记仍在 " + o.b.mark
       + "｜③ 25 秒才附加（> 20 秒存续期）→ 窗 " + (o.c.win ? "有" : "null")
-      + "｜④ 换人再附加 → 仍只有菲比那一份（" + o.d.who + "，电髓已消耗 ✓）";
+      + "｜④ 切换到绯雪 → 菲比加深窗提前结束、绯雪无第二份（最终窗 " + (o.d.win ? o.d.win.join(',') : "null") + " ✓）";
   } catch (e) { n432 = String(e.message); }
   add("C432", "漂电电髓附加后起算(批4/A44)", c432, n432);
 
@@ -40418,6 +40418,113 @@ let c548 = false, n548 = "";
       + "（还原 " + JSON.stringify(h.back) + "）";
   } catch (e) { n655 = "ERR " + e.message; }
   add("C655", "绯雪登场位=本拍在场者(v596/J-126:登场/层数/离场/C6/后台/切模态/反向)", c655, n655);
+  //  C656 · parallel/u：漂泊者-导电【电髓】实际持有人 + 切人闭合
+  //    原文（1309.json skill[5]）：下一位登场角色获得电髓20s，切人移除；持有人本人附加异常效应后
+  //    消耗电髓并获得全伤加深25%/14s，切人提前结束。
+  //    六组：① 实际持有人/授予者自己与非持有人队友｜② 切人删电髓、删加深且返回不复活｜
+  //    ③ 20s 到期、14s 边界与新延奏刷新｜④ 后台命中不替持有人消耗｜⑤ 生产件反向两发｜⑥ 源码/契约锚。
+  // ============================================================
+  let c656 = false, n656 = "";
+  try {
+    const o656 = JSON.parse(run(`(function(){
+      var nm='漂泊者-导电', fei='菲比', fx='绯雪', zhe='折枝';
+      [nm,fei,fx,zhe].forEach(ensureChar);
+      var bk={}; [nm,fei,fx,zhe].forEach(function(c){ bk[c]=ECHO_CONFIG[c];
+        ECHO_CONFIG[c]={set:'none',slots:[],weaponName:'',fixedAtk:true,weapon:1,echo4c:false,chain:0}; });
+      AxisIn.reset();
+      function mk(t,c,s,auto){ return {t:t,chr:c,skill:s,mult:null,times:1,res:0,note:'',auto:!!auto}; }
+      function sim(rows){ Mon.setMode(0); Mon.resetRun(); return runSimulation(rows); }
+      function slim(r){ return {cum:r.cum,
+        buffs:(r.buffs||[]).filter(function(b){return b.id==='mce_yy_diemi'||b.id==='mce_yy_diemi_deep';}).map(function(b){
+          return {id:b.id,start:b.start,end:b.end,forChr:b.forChr||[],offOnLeave:b.offOnLeave===true,scope:b.scope||null}; }),
+        hits:(r.hits||[]).map(function(h){return {t:h.t,chr:h.chr,sid:h.sid,dmg:h.dmg,deep:h.detail&&h.detail.deepMult,
+          buffIds:h.buffIds||[],auto:!!h.auto};}) }; }
+      var keepRows=[mk(1,nm,'延1'),mk(2,fei,'z11'),mk(3,fei,'e11')];
+      var keep=slim(sim(keepRows));
+      var solo=slim(sim([mk(2,fei,'z11'),mk(3,fei,'e11')]));
+      var self=slim(sim([mk(1,nm,'延1'),mk(2,nm,'e11')]));
+      var backstage=slim(sim([mk(1,nm,'延1'),mk(2,fei,'a1'),mk(2.5,zhe,'a11',true),mk(3,fei,'z11'),mk(4,fei,'e11')]));
+      var markerSwitch=slim(sim([mk(1,nm,'延1'),mk(2,fei,'a1'),mk(3,fx,'a03'),mk(4,fei,'z11')]));
+      var deepSwitch=slim(sim([mk(1,nm,'延1'),mk(2,fei,'z11'),mk(3,fx,'a03'),mk(4,fei,'e11')]));
+      var expire=slim(sim([mk(1,nm,'延1'),mk(25,fei,'z11'),mk(26,fei,'e11')]));
+      var boundary=slim(sim([mk(1,nm,'延1'),mk(2,fei,'z11'),mk(16,fei,'e11'),mk(16.1,fei,'e11')]));
+      var refresh=slim(sim([mk(1,nm,'延1'),mk(2,fei,'a1'),mk(3,nm,'延1'),mk(22,fei,'z11'),mk(23,fei,'e11')]));
+      var outroLeave=slim(sim([mk(1,nm,'延1'),mk(2,fei,'a1'),mk(3,fei,'延1')]));
+      var markDef=BUFFS.filter(function(b){return b.id==='mce_yy_diemi';})[0];
+      var deepDef=DATA_STATES[nm].rules[0].buff[0], rule=DATA_STATES[nm].rules[0];
+      var saved={markOff:markDef.offOnLeave,deepOff:deepDef.offOnLeave,cond:rule.if};
+      var rev1={},rev2={};
+      try {
+        markDef.offOnLeave=false; deepDef.offOnLeave=false;
+        rev1.marker=slim(sim([mk(1,nm,'延1'),mk(2,fei,'a1'),mk(3,fx,'a03'),mk(4,fei,'z11')]));
+        rev1.deep=slim(sim([mk(1,nm,'延1'),mk(2,fei,'z11'),mk(3,fx,'a03'),mk(4,fei,'e11')]));
+      } finally { markDef.offOnLeave=saved.markOff; deepDef.offOnLeave=saved.deepOff; }
+      try {
+        rule.if="hasBuff('mce_yy_diemi') && evChr !== self";
+        rev2.nonholder=slim(sim([mk(1,nm,'延1'),mk(2,fei,'a1'),mk(2.5,fx,'a03',true)]));
+        rev2.later=slim(sim([mk(1,nm,'延1'),mk(2,fei,'a1'),mk(2.5,fx,'a03',true),mk(3,fei,'z11'),mk(4,fei,'e11')]));
+      } finally { rule.if=saved.cond; }
+      var back=slim(sim(keepRows));
+      var dataOk=markDef.offOnLeave===saved.markOff&&deepDef.offOnLeave===saved.deepOff&&rule.if===saved.cond;
+      [nm,fei,fx,zhe].forEach(function(c){ECHO_CONFIG[c]=bk[c];});
+      var cfgOk=[nm,fei,fx,zhe].every(function(c){return ECHO_CONFIG[c]===bk[c];});
+      return JSON.stringify({keep:keep,solo:solo,self:self,backstage:backstage,markerSwitch:markerSwitch,deepSwitch:deepSwitch,
+        expire:expire,boundary:boundary,refresh:refresh,outroLeave:outroLeave,rev1:rev1,rev2:rev2,back:back,cfgOk:cfgOk,dataOk:dataOk,
+        shape:{markOff:markDef.offOnLeave===true,deepOff:deepDef.offOnLeave===true,deepScope:deepDef.scope||null,cond:rule.if}});
+    })()`));
+    const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+    const hit = (a,t,c,s) => a.hits.find(h => h.t === t && h.chr === c && h.sid === s);
+    const deep = a => a.buffs.find(b => b.id === 'mce_yy_diemi_deep');
+    const mark = a => a.buffs.find(b => b.id === 'mce_yy_diemi');
+    const kHit = hit(o656.keep,3,'菲比','e11'), sHit = hit(o656.solo,3,'菲比','e11');
+    const holder = !!deep(o656.keep) && deep(o656.keep).start === 2 && deep(o656.keep).end === 16
+      && deep(o656.keep).forChr.join('/') === '菲比' && deep(o656.keep).offOnLeave === true
+      && deep(o656.keep).scope === null && kHit.deep === 1.25 && kHit.buffIds.includes('mce_yy_diemi_deep')
+      && Math.abs(kHit.dmg / sHit.dmg - 1.25) < 1e-9 && !mark(o656.keep);
+    const selfOk = o656.self.buffs.length === 0 && hit(o656.self,2,'漂泊者-导电','e11').deep === 1;
+    const backstageHit = hit(o656.backstage,2.5,'折枝','a11');
+    const backstageOk = !!backstageHit && backstageHit.auto === true && backstageHit.deep === 1
+      && !backstageHit.buffIds.includes('mce_yy_diemi_deep') && !!deep(o656.backstage)
+      && deep(o656.backstage).start === 3 && deep(o656.backstage).forChr.join('/') === '菲比';
+    const switchOk = o656.markerSwitch.buffs.length === 0 && o656.deepSwitch.buffs.length === 0
+      && hit(o656.markerSwitch,4,'菲比','z11').deep === 1
+      && hit(o656.deepSwitch,4,'菲比','e11').deep === 1 && o656.outroLeave.buffs.length === 0;
+    const expireOk = !deep(o656.expire) && !!mark(o656.expire) && mark(o656.expire).end === 21
+      && hit(o656.expire,26,'菲比','e11').deep === 1;
+    const boundaryOk = hit(o656.boundary,16,'菲比','e11').deep === 1.25
+      && hit(o656.boundary,16.1,'菲比','e11').deep === 1;
+    const refreshOk = !!deep(o656.refresh) && deep(o656.refresh).start === 22 && deep(o656.refresh).end === 36
+      && hit(o656.refresh,23,'菲比','e11').deep === 1.25;
+    const rev1Ok = !!deep(o656.rev1.marker) && deep(o656.rev1.marker).start === 4
+      && !!deep(o656.rev1.deep) && deep(o656.rev1.deep).start === 2;
+    const rev2Ok = !!deep(o656.rev2.nonholder) && deep(o656.rev2.nonholder).forChr.join('/') === '绯雪'
+      && deep(o656.rev2.nonholder).start === 2.5 && hit(o656.rev2.later,4,'菲比','e11').deep === 1;
+    const htmlSrc = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const schemaSrc = await fs.readFile(path.join(WS, "_scripts/schema-check.mjs"), "utf8");
+    const sourceOk = htmlSrc.includes("TL.offOnLeaveStep = function") && htmlSrc.includes("buffOnFor=env.buffOnFor")
+      && htmlSrc.includes("f.for = function (id, chr, t)") && schemaSrc.includes("offOnLeave 必须与 forChr / forNext 同用");
+    const shapeOk = o656.shape.markOff === true && o656.shape.deepOff === true && o656.shape.deepScope === null
+      && o656.shape.cond === "buffOnFor('mce_yy_diemi', evChr)";
+    const restoreOk = o656.cfgOk === true && o656.dataOk === true && same(o656.back,o656.keep);
+    const mceCards = JSON.parse(await fs.readFile(path.join(WS, "_scripts/baseline/cards/漂泊者-导电.json"), "utf8"));
+    const cardById = id => (mceCards.comps || []).find(c => c.id === id);
+    const cardKeep = cardById("comp/漂泊者-导电~菲比/e11/withOutro");
+    const cardSwitch = cardById("comp/漂泊者-导电~菲比/e11/diemiSwitch");
+    const cardExpire = cardById("comp/漂泊者-导电~菲比/e11/diemiExpire");
+    const cardOk = !!cardKeep && Math.abs(cardKeep.expect.ratio - 1.25) < 1e-9
+      && !!cardSwitch && Math.abs(cardSwitch.expect.ratio - 1) < 1e-9
+      && !cardSwitch.expect.targetBuffIds.includes("mce_yy_diemi_deep")
+      && !!cardExpire && Math.abs(cardExpire.expect.ratio - 1) < 1e-9
+      && !cardExpire.expect.targetBuffIds.includes("mce_yy_diemi_deep");
+    c656 = holder && selfOk && backstageOk && switchOk && expireOk && boundaryOk && refreshOk && rev1Ok && rev2Ok && sourceOk && shapeOk && restoreOk && cardOk;
+    n656 = "①持有人菲比窗[" + deep(o656.keep).start + "," + deep(o656.keep).end + "]、e11×" + (kHit.dmg/sHit.dmg).toFixed(6)
+      + "、授予者自己无=" + selfOk + "｜②切人后电髓/加深均删且返回不复活=" + switchOk
+      + "｜③20s到期=" + expireOk + "、14s边界=" + boundaryOk + "、新延奏刷新=" + refreshOk
+      + "｜④后台命中不替持有人消耗=" + backstageOk + "｜REV1关离场删除后旧窗复活=" + rev1Ok
+      + "、REV2退回hasBuff后队友auto误消耗=" + rev2Ok + "｜源码/契约=" + sourceOk + "/" + shapeOk
+      + "、配置与数据还原=" + restoreOk + "、成对卡=" + cardOk + "、持有人延奏离场=" + (o656.outroLeave.buffs.length === 0);
+  } catch (e) { n656 = "ERR " + e.message; }
+  add("C656", "漂电电髓实际持有人/切人移除/到期刷新/后台命中(C656)", c656, n656);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

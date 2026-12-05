@@ -4415,6 +4415,22 @@ const ROLES = [
         soloAxis: [{ t: 2, chr: "菲比", skill: "z11" }, { t: 3, chr: "菲比", skill: "e11" }],
         expectRange: [1.24, 1.26],
         note: "维度②「吃」：延奏【殷殷其雷】电髓 → 下一位登场角色全伤害加深 25%（14 秒）→ 菲比 e11 ×1.25"
+      },
+      {
+        id: "comp/漂泊者-导电~菲比/e11/diemiSwitch",
+        target: "菲比", targetSkill: "e11", panels: ["漂泊者-导电", "菲比", "绯雪"], chains: { "漂泊者-导电": 0, "菲比": 0, "绯雪": 0 },
+        axis: [{ t: 1, chr: "漂泊者-导电", skill: "延1" }, { t: 2, chr: "菲比", skill: "z11" }, { t: 3, chr: "绯雪", skill: "a03" }, { t: 4, chr: "菲比", skill: "e11" }],
+        soloAxis: [{ t: 2, chr: "菲比", skill: "z11" }, { t: 3, chr: "绯雪", skill: "a03" }, { t: 4, chr: "菲比", skill: "e11" }],
+        expectRange: [0.999, 1.001],
+        note: "维度②「切人负向」：菲比消耗电髓获得加深后切到绯雪，14 秒加深必须提前结束；返回菲比也不复活，故有/无延奏两臂逐位相同（×1）"
+      },
+      {
+        id: "comp/漂泊者-导电~菲比/e11/diemiExpire",
+        target: "菲比", targetSkill: "e11", panels: ["漂泊者-导电", "菲比"], chains: { "漂泊者-导电": 0, "菲比": 0 },
+        axis: [{ t: 1, chr: "漂泊者-导电", skill: "延1" }, { t: 25, chr: "菲比", skill: "z11" }, { t: 26, chr: "菲比", skill: "e11" }],
+        soloAxis: [{ t: 25, chr: "菲比", skill: "z11" }, { t: 26, chr: "菲比", skill: "e11" }],
+        expectRange: [0.999, 1.001],
+        note: "维度②「到期负向」：电髓只持续 20 秒；25 秒才附加异常效应不得消耗/不得开加深，故有/无延奏两臂逐位相同（×1）"
       }
     ],
     units: [
