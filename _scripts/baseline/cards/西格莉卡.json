@@ -5,9 +5,9 @@
  "canonKey": "西格莉卡",
  "elem": "气动",
  "role": "主C（声骸技",
- "generatedAt": "2026-12-05T06:27:17.667Z",
+ "generatedAt": "2026-12-05T07:08:12.271Z",
  "engine": {
-  "git": "50bdf1f",
+  "git": "36a90cc",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "a75a3b24c4a354f1735511ff12c2383139be454e1d679531b5e3543a7215c44a",
   "testBaseline": {
@@ -976,8 +976,8 @@
       }
      ],
      "buffIds": [
-      "thyyzy_p5a",
-      "thyyzy_p5b",
+      "thyyzy_p5a_西格莉卡",
+      "thyyzy_p5b_西格莉卡",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -997,8 +997,8 @@
       }
      ],
      "buffIds": [
-      "thyyzy_p5a",
-      "thyyzy_p5b",
+      "thyyzy_p5a_西格莉卡",
+      "thyyzy_p5b_西格莉卡",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1018,8 +1018,8 @@
       }
      ],
      "buffIds": [
-      "thyyzy_p5a",
-      "thyyzy_p5b",
+      "thyyzy_p5a_西格莉卡",
+      "thyyzy_p5b_西格莉卡",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1040,8 +1040,8 @@
       }
      ],
      "buffIds": [
-      "thyyzy_p5a",
-      "thyyzy_p5b",
+      "thyyzy_p5a_西格莉卡",
+      "thyyzy_p5b_西格莉卡",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1062,8 +1062,8 @@
       }
      ],
      "buffIds": [
-      "thyyzy_p5a",
-      "thyyzy_p5b",
+      "thyyzy_p5a_西格莉卡",
+      "thyyzy_p5b_西格莉卡",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1084,8 +1084,8 @@
       }
      ],
      "buffIds": [
-      "thyyzy_p5a",
-      "thyyzy_p5b",
+      "thyyzy_p5a_西格莉卡",
+      "thyyzy_p5b_西格莉卡",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",
@@ -1106,8 +1106,8 @@
       }
      ],
      "buffIds": [
-      "thyyzy_p5a",
-      "thyyzy_p5b",
+      "thyyzy_p5a_西格莉卡",
+      "thyyzy_p5b_西格莉卡",
       "wp:西格莉卡:0",
       "wp:西格莉卡:1",
       "wp:西格莉卡:top:atk",

@@ -205,7 +205,7 @@
     "buffIds": [
      "kl_jl_def",
      "lljdzx_p2",
-     "lljdzx_p5a",
+     "lljdzx_p5a_珂莱塔",
      "wp:珂莱塔:top:atk"
     ]
    },
@@ -216,7 +216,7 @@
     "buffIds": [
      "kl_jl_def",
      "lljdzx_p2",
-     "lljdzx_p5a",
+     "lljdzx_p5a_珂莱塔",
      "wp:珂莱塔:top:atk"
     ]
    },
@@ -227,7 +227,7 @@
     "buffIds": [
      "kl_jl_def",
      "lljdzx_p2",
-     "lljdzx_p5a",
+     "lljdzx_p5a_珂莱塔",
      "wp:珂莱塔:top:atk"
     ]
    },
@@ -239,7 +239,7 @@
      "kl_jl_def",
      "kl_pass_mult",
      "lljdzx_p2",
-     "lljdzx_p5a",
+     "lljdzx_p5a_珂莱塔",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ]
@@ -252,8 +252,8 @@
      "kl_jl_def",
      "kl_pass_mult",
      "lljdzx_p2",
-     "lljdzx_p5a",
-     "lljdzx_p5b",
+     "lljdzx_p5a_珂莱塔",
+     "lljdzx_p5b_珂莱塔",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ]
@@ -265,8 +265,8 @@
     "buffIds": [
      "kl_jl_def",
      "lljdzx_p2",
-     "lljdzx_p5a",
-     "lljdzx_p5b",
+     "lljdzx_p5a_珂莱塔",
+     "lljdzx_p5b_珂莱塔",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ]

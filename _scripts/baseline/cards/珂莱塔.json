@@ -5,9 +5,9 @@
  "canonKey": "珂莱塔",
  "elem": "冷凝",
  "role": "主C",
- "generatedAt": "2026-12-05T06:27:14.053Z",
+ "generatedAt": "2026-12-05T07:08:12.200Z",
  "engine": {
-  "git": "50bdf1f",
+  "git": "36a90cc",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "a75a3b24c4a354f1735511ff12c2383139be454e1d679531b5e3543a7215c44a",
   "testBaseline": {
@@ -254,7 +254,7 @@
      "buffIds": [
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -273,7 +273,7 @@
      "buffIds": [
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -292,7 +292,7 @@
      "buffIds": [
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -312,7 +312,7 @@
       "kl_c3_mult",
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -332,7 +332,7 @@
       "kl_c3_mult",
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -352,7 +352,7 @@
       "kl_c3_mult",
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -372,7 +372,7 @@
       "kl_c3_mult",
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     }
@@ -561,7 +561,7 @@
      "buffIds": [
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -580,7 +580,7 @@
      "buffIds": [
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -599,7 +599,7 @@
      "buffIds": [
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -618,7 +618,7 @@
      "buffIds": [
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -638,7 +638,7 @@
       "kl_c4_skl",
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -659,7 +659,7 @@
       "kl_c5_mult",
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     },
@@ -680,7 +680,7 @@
       "kl_c5_mult",
       "kl_jl_def",
       "lljdzx_p2",
-      "lljdzx_p5a",
+      "lljdzx_p5a_珂莱塔",
       "wp:珂莱塔:top:atk"
      ]
     }
@@ -722,8 +722,8 @@
       "kl_jl_def",
       "kl_pass_mult",
       "lljdzx_p2",
-      "lljdzx_p5a",
-      "lljdzx_p5b",
+      "lljdzx_p5a_珂莱塔",
+      "lljdzx_p5b_珂莱塔",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
@@ -744,8 +744,8 @@
       "kl_jl_def",
       "kl_pass_mult",
       "lljdzx_p2",
-      "lljdzx_p5a",
-      "lljdzx_p5b",
+      "lljdzx_p5a_珂莱塔",
+      "lljdzx_p5b_珂莱塔",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
@@ -767,8 +767,8 @@
       "kl_jl_def",
       "kl_pass_mult",
       "lljdzx_p2",
-      "lljdzx_p5a",
-      "lljdzx_p5b",
+      "lljdzx_p5a_珂莱塔",
+      "lljdzx_p5b_珂莱塔",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
@@ -790,8 +790,8 @@
       "kl_jl_def",
       "kl_pass_mult",
       "lljdzx_p2",
-      "lljdzx_p5a",
-      "lljdzx_p5b",
+      "lljdzx_p5a_珂莱塔",
+      "lljdzx_p5b_珂莱塔",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
@@ -813,8 +813,8 @@
       "kl_jl_def",
       "kl_pass_mult",
       "lljdzx_p2",
-      "lljdzx_p5a",
-      "lljdzx_p5b",
+      "lljdzx_p5a_珂莱塔",
+      "lljdzx_p5b_珂莱塔",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
@@ -836,8 +836,8 @@
       "kl_jl_def",
       "kl_pass_mult",
       "lljdzx_p2",
-      "lljdzx_p5a",
-      "lljdzx_p5b",
+      "lljdzx_p5a_珂莱塔",
+      "lljdzx_p5b_珂莱塔",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
@@ -859,8 +859,8 @@
       "kl_jl_def",
       "kl_pass_mult",
       "lljdzx_p2",
-      "lljdzx_p5a",
-      "lljdzx_p5b",
+      "lljdzx_p5a_珂莱塔",
+      "lljdzx_p5b_珂莱塔",
       "wp:珂莱塔:0",
       "wp:珂莱塔:top:atk"
      ]
@@ -1699,14 +1699,14 @@
      "kl_c4_skl",
      "kl_jl_def",
      "lljdzx_p2",
-     "lljdzx_p5a",
+     "lljdzx_p5a_珂莱塔",
      "wp:珂莱塔:top:atk"
     ],
     "soloBuffIds": [
      "kl_c3_mult",
      "kl_jl_def",
      "lljdzx_p2",
-     "lljdzx_p5a",
+     "lljdzx_p5a_珂莱塔",
      "wp:珂莱塔:top:atk"
     ],
     "ratio": 1.116604472,
@@ -1950,8 +1950,8 @@
      "kl_jl_def",
      "kl_pass_mult",
      "lljdzx_p2",
-     "lljdzx_p5a",
-     "lljdzx_p5b",
+     "lljdzx_p5a_珂莱塔",
+     "lljdzx_p5b_珂莱塔",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ],
@@ -1959,8 +1959,8 @@
      "kl_jl_def",
      "kl_pass_mult",
      "lljdzx_p2",
-     "lljdzx_p5a",
-     "lljdzx_p5b",
+     "lljdzx_p5a_珂莱塔",
+     "lljdzx_p5b_珂莱塔",
      "wp:珂莱塔:0",
      "wp:珂莱塔:top:atk"
     ],

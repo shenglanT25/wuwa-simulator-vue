@@ -368,7 +368,9 @@ window.DATA_BUFFS = [
   { id:"mlhy_p3b_千咲", chr:"千咲", fromSet:"mlhy", onEffect:"虚湮效应", realAttach:"owner", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
   { id:"mlhy_p3b", chr:"秧秧·玄翎", fromSet:"mlhy", onEffect:"虚湮效应", realAttach:"owner", dur:5, zone:"skilldeep", type:"共鸣解放", value:0.30, name:"命理崩毁之弦3件套·共鸣解放+30%(5s)", who:"套装" },
   // 羽落空尘之歌（虚湮/霜渐）
-  { id:"ylhc_p2", chr:"*", fromSet:"ylhc", skill:"任意", dur:999, zone:"er", value:0.10, name:"羽落空尘之歌2件套·共鸣效率+10%", who:"套装" },
+  // ★ parallel/s（C654）：老通配条目补「触发遍 = 穿戴者本人」。静态常驻条目不套 `{chr}` 模板，
+  //   避免无谓改账本 id；有持续窗的 5 件套条目才用模板把双穿戴者的窗口分开。
+  { id:"ylhc_p2", chr:"*", wear:true, fromSet:"ylhc", skill:"任意", dur:999, zone:"er", value:0.10, name:"羽落空尘之歌2件套·共鸣效率+10%", who:"套装" },
   // v477：原文「角色为敌人添加【虚湮效应】时，获得【玄翎之羽】：**自身**暴击提升20%、重击伤害加成提升35%，持续15秒。」
   //   ⇒ 触发 = **穿戴者（条目归属角色）自己**添加虚湮那一拍；受益 = 自身（原文写「自身」）。
   // ★ v591（J-73 套装 `onEffect` 批 13，P1-3a）：两条从**技能白名单**改成「**本人真的添加了虚湮**」那一拍
@@ -519,14 +521,14 @@ window.DATA_BUFFS = [
   //        ⚠ 已知边界（登记 98 号 §24）：ER **恰为** 250.00% 时给 0（erConv 语义是「超过 base 才起算」）；
   //        ✅ v466：原「非布兰特角色穿这套漏算 30%」的已知漏算面**已闭**（通配写法 + 命中时按受益者换算，
   //           有成对卡 `rotation/布兰特.erLow@c6` / `erHigh@c6` 与 C492/C493 守）。
-  { id:"wjltzy_p2",  chr:"*",      fromSet:"wjltzy", skill:"任意", dur:999, zone:"er",   value:0.10, name:"无惧浪涛之勇2件套·共鸣效率+10%", who:"套装" },
-  { id:"wjltzy_p5a", chr:"*",      fromSet:"wjltzy", skill:"任意", dur:999, zone:"atk",  value:0.15, name:"无惧浪涛之勇5件套·攻击+15%", who:"套装" },
+  { id:"wjltzy_p2",  chr:"*", wear:true, fromSet:"wjltzy", skill:"任意", dur:999, zone:"er",   value:0.10, name:"无惧浪涛之勇2件套·共鸣效率+10%", who:"套装" },
+  { id:"wjltzy_p5a", chr:"*", wear:true, fromSet:"wjltzy", skill:"任意", dur:999, zone:"atk",  value:0.15, name:"无惧浪涛之勇5件套·攻击+15%", who:"套装" },
   // ★ v466（112 号 J-25）：本条从「绑死布兰特」改成**通配 + fromSet**（通用写法）——
   //   换算主体由 `Engine.Damage.hit` 按受益者本人（= 穿这套的那个人）读 `panelEROf()`。
   //   触发遍那边对这类条目**跳过**（`selfSetOnly`），所以本条没有 `nameTpl`：
   //   名字里不再嵌 ER 数值（一个队里两个穿戴者时名字只能是其中一人的，写死反而误导）；
   //   UI/账本显示的是这条静态 `name`，数值由命中时按受益者算。
-  { id:"wjltzy_p5b", chr:"*", fromSet:"wjltzy", skill:"任意", dur:999, zone:"elem", elemType:"ALL", value:0,
+  { id:"wjltzy_p5b", chr:"*", wear:true, fromSet:"wjltzy", skill:"任意", dur:999, zone:"elem", elemType:"ALL", value:0,
     name:"无惧浪涛之勇5件套·全属性伤害+30%(穿戴者共鸣效率达到250%)",
     erConv: { base:250, per:1, gain:1e9, cap:30, inclusiveBase:true }, who:"套装" },
   // ══════ v464（M3d）：声骸套装通道全库回扫后按量级接的前 3 套 ＋ 同型未接 2 件套 ══════
@@ -538,35 +540,35 @@ window.DATA_BUFFS = [
   //   ⚠ 已知边界（D133 家族）：类型词的匹配是「伤害类型 ∪ 施放类型」（html:3104），不是只认施放类型。
   // —— 凌冽决断之心（lljdzx，`声骸-套装.js:19`）：p2「共鸣技能伤害提升12%。」
   //    p5「施放共鸣技能时，自身冷凝伤害提升22.5%，持续15秒；施放共鸣解放时，自身共鸣技能伤害提升18%，持续5秒，可叠加2层。」
-  { id:"lljdzx_p2",  chr:"*", fromSet:"lljdzx", skill:"任意", dur:999, zone:"skill", type:"共鸣技能", value:0.12,
+  { id:"lljdzx_p2",  chr:"*", wear:true, fromSet:"lljdzx", skill:"任意", dur:999, zone:"skill", type:"共鸣技能", value:0.12,
     name:"凌冽决断之心2件套·共鸣技能伤害+12%", who:"套装" },
-  { id:"lljdzx_p5a", chr:"*", fromSet:"lljdzx", skill:"共鸣技能", dur:15, zone:"elem", elemType:"冷凝", value:0.225,
+  { id:"lljdzx_p5a_{chr}", chr:"*", wear:true, fromSet:"lljdzx", skill:"共鸣技能", dur:15, zone:"elem", elemType:"冷凝", value:0.225,
     name:"凌冽决断之心5件套·冷凝伤害+22.5%(施放共鸣技能15s)", who:"套装" },
   // ★ 5 秒窗内可叠 2 层 ⇒ 按**满层** 0.36 落一条（与 chun_set5「4 层满 0.30」同口径，静态条目没有叠层原语）
-  { id:"lljdzx_p5b", chr:"*", fromSet:"lljdzx", skill:"共鸣解放", dur:5, zone:"skill", type:"共鸣技能", value:0.36,
+  { id:"lljdzx_p5b_{chr}", chr:"*", wear:true, fromSet:"lljdzx", skill:"共鸣解放", dur:5, zone:"skill", type:"共鸣技能", value:0.36,
     name:"凌冽决断之心5件套·共鸣技能伤害+36%(2层满·施放共鸣解放5s)", who:"套装" },
   // —— 听唤语义之愿（thyyzy，`声骸-套装.js:14`）：p2「气动伤害提升10%」走 echoBonus 属性通道（本来就生效）；
   //    p5「角色造成声骸技能伤害时，声骸技能伤害的暴击提升20%，自身气动伤害提升15%，持续5秒。」
   //    ★「声骸技能伤害的暴击」用 `onlyTypes:["声骸"]` 收窄（html:5820 的按技能类型过滤，对 crit 同样生效），
   //      否则会变成「全伤害暴击+20%」= 把限定语丢了（v458 D214 措辞↔落区同一条纪律）。
-  { id:"thyyzy_p5a", chr:"*", fromSet:"thyyzy", skill:"声骸", dur:5, zone:"crit", onlyTypes:["声骸"], value:0.20,
+  { id:"thyyzy_p5a_{chr}", chr:"*", wear:true, fromSet:"thyyzy", skill:"声骸", dur:5, zone:"crit", onlyTypes:["声骸"], value:0.20,
     name:"听唤语义之愿5件套·声骸技能伤害暴击+20%(5s)", who:"套装" },
-  { id:"thyyzy_p5b", chr:"*", fromSet:"thyyzy", skill:"声骸", dur:5, zone:"elem", elemType:"气动", value:0.15,
+  { id:"thyyzy_p5b_{chr}", chr:"*", wear:true, fromSet:"thyyzy", skill:"声骸", dur:5, zone:"elem", elemType:"气动", value:0.15,
     name:"听唤语义之愿5件套·气动伤害+15%(5s)", who:"套装" },
   // —— 愿戴荣光之旅（ydrgzl，`声骸-套装.js:27`）：p2「气动伤害提升10%」同理走 echoBonus；
   //    p5「攻击命中存在【风蚀效应】的敌人时，自身暴击提升10%，气动伤害额外提升30%，持续10秒。」
   //    ★「命中存在【风蚀效应】的敌人」用既有 `onStack:{effect:"风蚀效应",min:1}`（`Engine.Buff.isActive` html:3128），
   //      读的是**目标状态快照**（`stateStacks(targetState, effect)`），不新造判据。
-  { id:"ydrgzl_p5a", chr:"*", fromSet:"ydrgzl", skill:"任意", onStack:{ effect:"风蚀效应", min:1 }, dur:10, zone:"crit", value:0.10,
+  { id:"ydrgzl_p5a_{chr}", chr:"*", wear:true, fromSet:"ydrgzl", skill:"任意", onStack:{ effect:"风蚀效应", min:1 }, dur:10, zone:"crit", value:0.10,
     name:"愿戴荣光之旅5件套·暴击+10%(命中风蚀目标10s)", who:"套装" },
-  { id:"ydrgzl_p5b", chr:"*", fromSet:"ydrgzl", skill:"任意", onStack:{ effect:"风蚀效应", min:1 }, dur:10, zone:"elem", elemType:"气动", value:0.30,
+  { id:"ydrgzl_p5b_{chr}", chr:"*", wear:true, fromSet:"ydrgzl", skill:"任意", onStack:{ effect:"风蚀效应", min:1 }, dur:10, zone:"elem", elemType:"气动", value:0.30,
     name:"愿戴荣光之旅5件套·气动伤害+30%(命中风蚀目标10s)", who:"套装" },
   // —— 同型未接的 2 件套（v463 §8-2 登记的缺口；`p2` 是「共鸣效率提升10%」不含属性名 ⇒ 走不到 echoBonus 属性通道）
   //    qingyun（轻云出月 `:8`）／gtgzzq（高天共奏之曲 `:21`）／wjltzy（v463 已接）／ylhc（早已在位）四套同源，本条补齐前两套。
   //    ER 不进伤害乘区 ⇒ 只有在穿戴者本来就有 ER 换算类条目时才会动数字（实测 0 漂移，见报告 §3.2）。
-  { id:"qingyun_p2", chr:"*", fromSet:"qingyun", skill:"任意", dur:999, zone:"er", value:0.10,
+  { id:"qingyun_p2", chr:"*", wear:true, fromSet:"qingyun", skill:"任意", dur:999, zone:"er", value:0.10,
     name:"轻云出月2件套·共鸣效率+10%", who:"套装" },
-  { id:"gtgzzq_p2",  chr:"*", fromSet:"gtgzzq",  skill:"任意", dur:999, zone:"er", value:0.10,
+  { id:"gtgzzq_p2",  chr:"*", wear:true, fromSet:"gtgzzq",  skill:"任意", dur:999, zone:"er", value:0.10,
     name:"高天共奏之曲2件套·共鸣效率+10%", who:"套装" },
   // ★ v582（112 号 J-111）：高天共奏之曲 p5 **前半句**「当前角色**协同攻击**造成的伤害提升80%」。
   //   · 触/受益面：`chr:"*"` + `fromSet` + `wear:true` ⇒ 只有**穿戴者本人**的命中吃（`selfSetOnly` + `setSelfOwnedBy` 两半同源）；

@@ -539,8 +539,8 @@
     "idx": 2,
     "dmg": 3539.415,
     "buffIds": [
-     "thyyzy_p5a",
-     "thyyzy_p5b",
+     "thyyzy_p5a_西格莉卡",
+     "thyyzy_p5b_西格莉卡",
      "wp:西格莉卡:0",
      "wp:西格莉卡:1",
      "wp:西格莉卡:top:atk",
@@ -618,8 +618,8 @@
     "idx": 8,
     "dmg": 63266.957,
     "buffIds": [
-     "thyyzy_p5a",
-     "thyyzy_p5b",
+     "thyyzy_p5a_西格莉卡",
+     "thyyzy_p5b_西格莉卡",
      "wp:西格莉卡:0",
      "wp:西格莉卡:1",
      "wp:西格莉卡:top:atk",
@@ -636,7 +636,7 @@
     "idx": 9,
     "dmg": 45269.08,
     "buffIds": [
-     "thyyzy_p5b",
+     "thyyzy_p5b_西格莉卡",
      "wp:西格莉卡:0",
      "wp:西格莉卡:1",
      "wp:西格莉卡:top:atk",

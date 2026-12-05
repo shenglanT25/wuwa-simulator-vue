@@ -22196,14 +22196,14 @@ ${INJ}
       var i = (window.DATA_BUFFS || []).findIndex(function(b){ return b.id === ${JSON.stringify(id)}; });
       if (i < 0) return "null";
       var b = window.DATA_BUFFS[i];
-      return JSON.stringify({ chr: b.chr, fromSet: b.fromSet || null, zone: b.zone,
+      return JSON.stringify({ id: b.id, chr: b.chr, wear: b.wear===true, fromSet: b.fromSet || null, zone: b.zone,
         elemType: b.elemType || null, type: b.type || null, skill: b.skill || null, dur: b.dur, value: b.value,
         onlyTypes: b.onlyTypes || null, onStack: b.onStack || null, team: !!b.team });
     })()`) || {});
     const sh490 = {
-      ll_p2: B490("lljdzx_p2"), ll_p5a: B490("lljdzx_p5a"), ll_p5b: B490("lljdzx_p5b"),
-      th_p5a: B490("thyyzy_p5a"), th_p5b: B490("thyyzy_p5b"),
-      yd_p5a: B490("ydrgzl_p5a"), yd_p5b: B490("ydrgzl_p5b"),
+      ll_p2: B490("lljdzx_p2"), ll_p5a: B490("lljdzx_p5a_{chr}"), ll_p5b: B490("lljdzx_p5b_{chr}"),
+      th_p5a: B490("thyyzy_p5a_{chr}"), th_p5b: B490("thyyzy_p5b_{chr}"),
+      yd_p5a: B490("ydrgzl_p5a_{chr}"), yd_p5b: B490("ydrgzl_p5b_{chr}"),
       qy_p2: B490("qingyun_p2"), gt_p2: B490("gtgzzq_p2"),
     };
     const r490 = (x) => Math.round(x * 1e9) / 1e9;
@@ -22211,6 +22211,11 @@ ${INJ}
     const shapeOk490 =
       !!sh490.ll_p2 && !!sh490.ll_p5a && !!sh490.ll_p5b && !!sh490.th_p5a && !!sh490.th_p5b
       && !!sh490.yd_p5a && !!sh490.yd_p5b && !!sh490.qy_p2 && !!sh490.gt_p2
+      && [sh490.ll_p2,sh490.ll_p5a,sh490.ll_p5b,sh490.th_p5a,sh490.th_p5b,sh490.yd_p5a,sh490.yd_p5b,sh490.qy_p2,sh490.gt_p2]
+        .every(function(b){ return b.wear === true; })
+      && sh490.ll_p5a.id === "lljdzx_p5a_{chr}" && sh490.ll_p5b.id === "lljdzx_p5b_{chr}"
+      && sh490.th_p5a.id === "thyyzy_p5a_{chr}" && sh490.th_p5b.id === "thyyzy_p5b_{chr}"
+      && sh490.yd_p5a.id === "ydrgzl_p5a_{chr}" && sh490.yd_p5b.id === "ydrgzl_p5b_{chr}"
       && sh490.ll_p2.chr === "*" && sh490.ll_p2.fromSet === "lljdzx" && sh490.ll_p2.zone === "skill"
       && sh490.ll_p2.type === "共鸣技能" && sh490.ll_p2.dur === 999 && r490(sh490.ll_p2.value) === 0.12
       && sh490.ll_p5a.fromSet === "lljdzx" && sh490.ll_p5a.zone === "elem" && sh490.ll_p5a.elemType === "冷凝"
@@ -22271,17 +22276,17 @@ ${INJ}
       const AX_A = [row490(0.5, "珂莱塔", "e11"), row490(1.0, "珂莱塔", "z11")];
       const AX_B = [row490(1.0, "珂莱塔", "z11")];
       const A1 = axis490(AX_A);
-      take490(["lljdzx_p5a"]);
+      take490(["lljdzx_p5a_{chr}"]);
       const A2 = axis490(AX_A);
       const B2 = axis490(AX_B);
-      give490(["lljdzx_p5a"]);
+      give490(["lljdzx_p5a_{chr}"]);
       const B1 = axis490(AX_B);
       return { A1: A1, A2: A2, B1: B1, B2: B2 };
     });
     const dA490 = r490(pick490(R2.A1, "z11").dmgMult - pick490(R2.A2, "z11").dmgMult);   // 有 e11 开窗 ⇒ 恰好 +0.225
     const dB490 = r490(pick490(R2.B1, "z11").dmgMult - pick490(R2.B2, "z11").dmgMult);   // 无 e11 ⇒ 恰好 0
     const ok2 = near490(dA490, 0.225) && near490(dB490, 0)
-      && has490(pick490(R2.A1, "z11"), "lljdzx_p5a") && !has490(pick490(R2.B1, "z11"), "lljdzx_p5a")
+      && has490(pick490(R2.A1, "z11"), "lljdzx_p5a_珂莱塔") && !has490(pick490(R2.B1, "z11"), "lljdzx_p5a_珂莱塔")
       && Math.abs(pick490(R2.A1, "z11").dmg - pick490(R2.A2, "z11").dmg) > 1e-6;
 
     // ③ thyyzy_p5a 的暴击只给「声骸技能伤害」（onlyTypes:["声骸"]）
@@ -22289,18 +22294,18 @@ ${INJ}
       const AX_C = [row490(0.5, "西格莉卡", "q21"), row490(1.0, "西格莉卡", "a01")];
       const C1 = axis490(AX_C);
       // 反向自证：现场删掉 onlyTypes ⇒ 普攻也会吃到（若判据只写在注释里，这一档会当场红）
-      run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "thyyzy_p5a"; })[0];
+      run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "thyyzy_p5a_{chr}"; })[0];
         if (b) { b.__c490ot = b.onlyTypes; delete b.onlyTypes; } return 1; })()`);
       const C2 = axis490(AX_C);
-      run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "thyyzy_p5a"; })[0];
+      run(`(function(){ var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === "thyyzy_p5a_{chr}"; })[0];
         if (b && b.__c490ot) { b.onlyTypes = b.__c490ot; delete b.__c490ot; } return 1; })()`);
       const C3 = axis490(AX_C);
       return { C1: C1, C2: C2, C3: C3 };
     });
     const q1 = pick490(R3.C1, "q21"), a1 = pick490(R3.C1, "a01");
     const q2 = pick490(R3.C2, "q21"), a2 = pick490(R3.C2, "a01");
-    const ok3 = has490(q1, "thyyzy_p5a") && !has490(a1, "thyyzy_p5a")        // 声骸吃 / 普攻不吃
-      && has490(a2, "thyyzy_p5a")                                        // 删掉限定语 ⇒ 普攻也吃（判据有牙）
+    const ok3 = has490(q1, "thyyzy_p5a_西格莉卡") && !has490(a1, "thyyzy_p5a_西格莉卡")        // 声骸吃 / 普攻不吃
+      && has490(a2, "thyyzy_p5a_西格莉卡")                                        // 删掉限定语 ⇒ 普攻也吃（判据有牙）
       && Math.abs(a1.dmg - a2.dmg) > 1e-6
       && Math.abs(q1.dmg - q2.dmg) < 1e-9                              // 声骸侧两种写法逐位相同
       && Math.abs(pick490(R3.C3, "a01").dmg - a1.dmg) < 1e-9;             // 还原后逐位回来
@@ -22311,10 +22316,10 @@ ${INJ}
       const AX_E = [row490(1.0, "卡提希娅", "a11")];
       const D1 = axis490(AX_D);
       const E1 = axis490(AX_E);
-      take490(["ydrgzl_p5a", "ydrgzl_p5b"]);
+      take490(["ydrgzl_p5a_{chr}", "ydrgzl_p5b_{chr}"]);
       const D2 = axis490(AX_D);
       const E2 = axis490(AX_E);
-      give490(["ydrgzl_p5a", "ydrgzl_p5b"]);
+      give490(["ydrgzl_p5a_{chr}", "ydrgzl_p5b_{chr}"]);
       const D3 = axis490(AX_D);
       return { D1: D1, D2: D2, D3: D3, E1: E1, E2: E2 };
     });
@@ -22322,7 +22327,7 @@ ${INJ}
     const dD490 = r490(d1.dmgMult - d2.dmgMult);   // 有风蚀 ⇒ +0.30
     const dE490 = r490(e1.dmgMult - e2.dmgMult);   // 无风蚀 ⇒ 0
     const ok4 = near490(dD490, 0.30) && near490(dE490, 0)
-      && has490(d1, "ydrgzl_p5a") && has490(d1, "ydrgzl_p5b") && !has490(e1, "ydrgzl_p5b")
+      && has490(d1, "ydrgzl_p5a_卡提希娅") && has490(d1, "ydrgzl_p5b_卡提希娅") && !has490(e1, "ydrgzl_p5b_卡提希娅")
       && (d1.critExp - d2.critExp) > 1e-9          // 暴击那条也真的上了（critExp 口径，不写死 critDmg）
       && Math.abs(e1.critExp - e2.critExp) < 1e-12  // 无风蚀时两位不动
       && Math.abs(d1.dmg - d2.dmg) > 1e-6
@@ -22349,8 +22354,8 @@ ${INJ}
     c490 = shapeOk490 && ok2 && ok3 && ok4 && ok5;
     n490 = `形状 9 条=${shapeOk490 ? "✓" : "✗"}`
       + `｜触发条件：有「施放共鸣技能」开窗 ⇒ z11 增伤桶 +${dA490.toFixed(6)}（应 0.225）、无 ⇒ +${dB490.toFixed(6)}（应 0）`
-      + `｜限定语 onlyTypes：声骸 q21 生效=${has490(q1, "thyyzy_p5a") ? "✓" : "✗"}、普攻 a01 生效=${has490(a1, "thyyzy_p5a") ? "✗(应为否)" : "✓(无)"}、`
-      + `删掉 onlyTypes 后普攻生效=${has490(a2, "thyyzy_p5a") ? "✓(判据有牙)" : "✗"}(伤害 ${a1.dmg.toFixed(3)} → ${a2.dmg.toFixed(3)})`
+      + `｜限定语 onlyTypes：声骸 q21 生效=${has490(q1, "thyyzy_p5a_西格莉卡") ? "✓" : "✗"}、普攻 a01 生效=${has490(a1, "thyyzy_p5a_西格莉卡") ? "✗(应为否)" : "✓(无)"}、`
+      + `删掉 onlyTypes 后普攻生效=${has490(a2, "thyyzy_p5a_西格莉卡") ? "✓(判据有牙)" : "✗"}(伤害 ${a1.dmg.toFixed(3)} → ${a2.dmg.toFixed(3)})`
       + `｜目标状态前置：有风蚀 a11 气动 +${dD490.toFixed(6)}（应 0.30）/ critExp +${(d1.critExp - d2.critExp).toFixed(6)}、`
       + `无风蚀 +${dE490.toFixed(6)}（应 0）；摘掉伤害 ${d1.dmg.toFixed(3)} → ${d2.dmg.toFixed(3)}、放回逐位=${Math.abs(R4.D3.cum - R4.D1.cum) < 1e-9 ? "✓" : "✗"}`
       + `｜ER 2 件套（Δ 单位＝百分点）：吟霖(轻云) ${erQ.off.toFixed(2)}% → ${erQ.on.toFixed(2)}%（Δ${erQ.d.toFixed(3)}）、`
@@ -22577,7 +22582,7 @@ ${INJ}
       ECHO_CONFIG["布兰特"] = { set: "wjltzy", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0, er: 151 };
       ECHO_CONFIG["长离"] = { set: "none", slots: [], weaponName: "", fixedAtk: false, weapon: 1, echo4c: false, chain: 0, er: 151 };
       var go = function () {
-        var ev = { t: 1, chr: "长离", skill: "a11" };     // ★ 施放者「长离」没穿这套（穿的是队友布兰特）
+        var ev = { t: 1, chr: "布兰特", skill: "a11" };     // ★ 施放者本人穿这套；专门隔离 selfSetOnly 的触发遍跳过
         var bm = new Map();
         TL.triggerBuffs(ev, window.DATA_BUFFS, bm, {
           axisChrs: new Set(["布兰特", "长离"]), targetState: {}, appliedEffects: new Set(),
@@ -22608,7 +22613,7 @@ ${INJ}
       + `｜主体=施放者：莫宁面板 ER ${r0.er.toFixed(2)}% → 暴击 ${r0.mo_crit_proto}／暴伤 ${r0.mo_cdm_proto}；`
       + `ER ${r1.er.toFixed(2)}% → 暴击 ${r1.mo_crit_proto}（按 erConvValue 逐位 ${wiredOk ? "✓" : "✗"}）；`
       + `队友面板 ER ${r0.mate.toFixed(2)}% → ${r2.mate.toFixed(2)}% 后值 ${r2.mo_crit_proto}（不动=${subjOk ? "✓" : "✗"}）`
-      + `｜通配条目触发遍跳过=${trigWild.skipped === 0 ? "✓" : "✗"}、反向交给触发遍=${trigWild.taken}（施放者长离 ER ${trigWild.cl.toFixed(2)}% ⇒ 应 0.30）、还原后 ${trigWild.after} ⇒ ${wildOk ? "✓" : "✗"}`;
+      + `｜通配条目触发遍跳过=${trigWild.skipped === 0 ? "✓" : "✗"}、反向交给触发遍=${trigWild.taken}（施放者布兰特 ER ${trigWild.blt.toFixed(2)}% ⇒ 应 0.30）、还原后 ${trigWild.after} ⇒ ${wildOk ? "✓" : "✗"}`;
   } catch (e) { n492 = String(e.message); }
   add("C492", "erConv主体=施放者(J-25,v466)", c492, n492);
 
@@ -22685,11 +22690,18 @@ ${INJ}
     // ⑤ 反向自证（成对两态）：把 `selfSetOnly` 临时改成恒 false ⇒ 判据失效
     //   场景里让「没穿这套的施放者」面板 ER 高（151 ⇒ 251%）：判据失效后，触发遍会拿**施放者**的面板算，
     //   于是这条门槛条目对「没穿的人」也成立（= v465 `chr:"*"` 白吃那种错法）⇒ 长离 Δ 应变成 0.30。
+    //   ★ parallel/s：`wear:true` 是另一道独立正确的门，反向时必须与 `selfSetOnly` 一起临时摘掉，
+    //     否则仍会被 wear 挡住，测不到「命中遍受益者门」这一半。
     setup493([{ key: "布兰特", set: "wjltzy", er: 151 }, { key: "长离", set: "none", er: 151 }]);
     const freeCtl = ax493(AX2);                     // 判据在位：长离必须 Δ=0
-    run(`window.__c493keep = selfSetOnly; selfSetOnly = function(){ return false; };`);
-    const revFree = ax493(AX2);
-    run(`selfSetOnly = window.__c493keep; delete window.__c493keep;`);
+    run(`window.__c493keep = selfSetOnly; window.__c493wear = DATA_BUFFS.find(function(b){return b.id==='wjltzy_p5b';}).wear;
+      selfSetOnly = function(){ return false; }; DATA_BUFFS.find(function(b){return b.id==='wjltzy_p5b';}).wear = false;`);
+    let revFree;
+    try { revFree = ax493(AX2); }
+    finally {
+      run(`selfSetOnly = window.__c493keep; DATA_BUFFS.find(function(b){return b.id==='wjltzy_p5b';}).wear = window.__c493wear;
+        delete window.__c493keep; delete window.__c493wear;`);
+    }
     const dCtlFree = r9b(atkOf(freeCtl, "长离", "a11").dmgMult - atkOf(mixOff, "长离", "a11").dmgMult);
     const dRevFree = r9b(atkOf(revFree, "长离", "a11").dmgMult - atkOf(mixOff, "长离", "a11").dmgMult);
     const g5 = Math.abs(dCtlFree) < 1e-9 && Math.abs(dRevFree - 0.30) < 1e-9;
@@ -24251,7 +24263,11 @@ ${INJ}
       && JSON.stringify(sh504.wildWear.slice().sort()) === JSON.stringify(["ckml_p5a_{chr}", "ckml_p5b_{chr}",
         RLGEN, "xgcf_p5_{chr}", "chenri_p5_{chr}", "yongzhu_p5b_{chr}", "xlls_p5b_{chr}", "xlls_p5c",
         "nybs_own_{chr}", "xjtdzl_p3a_{chr}", "mtyxzd_p2_{chr}", "yyynzw_p5_next", "ygyczy_p5_next_{chr}",
-        "jyld_p5a_{chr}", "jyld_p5b_{chr}", "gtgzzq_p5a", "gtgzzq_p5b"].sort());
+        "jyld_p5a_{chr}", "jyld_p5b_{chr}", "gtgzzq_p5a", "gtgzzq_p5b",
+        // ★ parallel/s（C654）：13 条老通配补触发遍 wear；6 条持续窗同时改 `{chr}` 模板，7 条静态常驻保留原 id。
+        "ylhc_p2", "wjltzy_p2", "wjltzy_p5a", "wjltzy_p5b", "lljdzx_p2",
+        "lljdzx_p5a_{chr}", "lljdzx_p5b_{chr}", "thyyzy_p5a_{chr}", "thyyzy_p5b_{chr}",
+        "ydrgzl_p5a_{chr}", "ydrgzl_p5b_{chr}", "qingyun_p2", "gtgzzq_p2"].sort());
     // ① 卡网 replay：三穿戴者的卡**没有重生成** ⇒ 卡上数字就是「复制写法」的（等价①）
     const rep504 = (file) => {
       const c = rot470(file);
@@ -24324,7 +24340,7 @@ ${INJ}
       && tplRestored === 1;
     c504 = shape504 && cardOk504 && eqOk504 && winOk504 && gateOk504 && tplOk504;
     n504 = `①形状：${sh504.gen.length} 条（id 模板 ${g504.id}／chr="${g504.chr}"／wear=${g504.wear}／热熔 0.30/15s／触发=共鸣技能）`
-      + `、旧复制 ${sh504.oldCopies} 条（须 0）、通配条目 ${sh504.wildN} 条里只有 ${JSON.stringify(sh504.wildWear)} 带 wear（v481：9 条 = 5 套 5 件套的收敛条目 + xlls 两半 + nybs 通用门；v574 起加 jyld_p5a_{chr}、v576 加 jyld_p5b_{chr} = 15 条）`
+      + `、旧复制 ${sh504.oldCopies} 条（须 0）、通配条目 ${sh504.wildN} 条全部带 wear（${sh504.wildWear.length} 条；parallel/s C654 补齐最后 13 条老通配，6 条持续窗同时改 {chr} 模板）`
       + `｜②等价①（卡未重生成 ⇒ 卡上数字 = 复制写法）：安可 ${RAK.r.cum.toFixed(3)}／炽霞 ${RCX.r.cum.toFixed(3)}／长离 ${RCL.r.cum.toFixed(3)}`
       + `，与卡上 cumRaw 逐位差 < 5e-4（3 位小数舍入）${cardOk504 ? "✓" : "✗"}`
       + `｜③等价②（现场换回三条复制）：` + eq504.map((x) => `${x.cn} ${x.same ? "逐位相同" : "✗差"}（${x.cum.toFixed(3)}）`).join("／")
@@ -40074,6 +40090,135 @@ let c548 = false, n548 = "";
       + "(=70臂 " + (rev.back.dmg === m70.dmg) + ")";
   } catch (e) { n652 = "ERR " + e.message; }
   add("C652", "声骸防御固定13类词条/面板伤害/莫宁DEF缩放/0与缺字段(C652/Q-01)", c652, n652);
+
+  // ============================================================
+  //  C654 · parallel/s：13 条老通配条目补「触发遍 = 穿戴者本人」
+  //     ------------------------------------------------------------
+  //    原文（`data\声骸-套装.js`）逐条核对后，13 条全是自身型套装效果：
+  //      · 静态常驻 7 条：`ylhc_p2` / `wjltzy_p2/p5a/p5b` / `lljdzx_p2` / `qingyun_p2` / `gtgzzq_p2`
+  //        —— 只补 `wear:true`，保留原 id（静态等同值条目不硬套 `{chr}`，避免无谓改账本）。
+  //      · 持续窗 6 条：`lljdzx_p5a/p5b` / `thyyzy_p5a/p5b` / `ydrgzl_p5a/p5b`
+  //        —— 补 `wear:true` + `{chr}` 模板；前者只让穿戴者本人开窗，后者让双穿戴者各开各窗、互不串窗。
+  //    判据四组：
+  //      ① 13 条形状 + 全库 30 条通配套装全部 `wear:true`；静态 7 条无模板、持续窗 6 条有模板。
+  //      ② 直调生产件 `Engine.Buff.isActive`：队友施放 13 条全部 off，穿戴者本人施放全部 on；
+  //         摘掉 `lljdzx_p5a_{chr}.wear` 后队友立即 on，还原后逐位回 off（触发遍有牙）。
+  //      ③ 六族双穿戴者真路径：两条窗各自实名、`instOf` 各归各人，观测击只带自己的 id；队友单独触发时窗空。
+  //      ④ 反向：把 `lljdzx_p5a_{chr}` 的 id 改成常量 ⇒ 双穿戴者合成一条窗、四击都带同一 id；
+  //         还原后两条实名窗与每击 id 逐位回来。
+  // ============================================================
+  let c654 = false, n654 = "";
+  try {
+    const IDS654 = ["ylhc_p2","wjltzy_p2","wjltzy_p5a","wjltzy_p5b","lljdzx_p2",
+      "lljdzx_p5a_{chr}","lljdzx_p5b_{chr}","thyyzy_p5a_{chr}","thyyzy_p5b_{chr}",
+      "ydrgzl_p5a_{chr}","ydrgzl_p5b_{chr}","qingyun_p2","gtgzzq_p2"];
+    const direct654 = JSON.parse(run(`(function(ids){
+      var map = {};
+      try { ensureChar('布兰特'); ensureChar('长离'); } catch (e) {}
+      function skillOf(b){ return b.skill === '共鸣技能' ? 'e1' : b.skill === '共鸣解放' ? 'r1' : b.skill === '声骸' ? 'q' : 'a11'; }
+      function act(b, chr){
+        var cfg = function(k){ return { set: k === '布兰特' ? b.fromSet : 'none' }; };
+        return Engine.Buff.isActive(b, { ev:{ t:1, chr:chr, skill:skillOf(b) }, axisChrs:['布兰特','长离'],
+          targetState:{ '风蚀效应':{ stacks:1 } }, appliedEffects:new Set(), cfg:cfg });
+      }
+      ids.forEach(function(id){
+        var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === id; })[0] || null;
+        var off = b ? act(b,'长离') : null, on = b ? act(b,'布兰特') : null;
+        map[id] = b ? { id:b.id, chr:b.chr, wear:b.wear===true, set:b.fromSet, skill:b.skill, dur:b.dur,
+          zone:b.zone, value:b.value, tpl:String(b.id).indexOf('{chr}')>=0,
+          off:off.on, offWhy:String(off.why||''), on:on.on } : null;
+      });
+      var timed = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'lljdzx_p5a_{chr}'; })[0];
+      var keep = timed.wear; timed.wear = false;
+      var rev = act(timed,'长离'); timed.wear = keep;
+      var back = act(timed,'长离');
+      var wild = (window.DATA_BUFFS||[]).filter(function(b){ return b.fromSet && b.chr === '*'; });
+      return JSON.stringify({ map:map, revWear:rev.on, backWear:back.on,
+        wildN:wild.length, wildWear:wild.filter(function(b){ return b.wear === true; }).length,
+        missing:wild.filter(function(b){ return !b.wear; }).map(function(b){ return b.id; }) });
+    })(${JSON.stringify(IDS654)})`));
+    const EXP654 = {
+      ylhc_p2:["ylhc",999,"er",0.10,false,"任意"],
+      wjltzy_p2:["wjltzy",999,"er",0.10,false,"任意"],
+      wjltzy_p5a:["wjltzy",999,"atk",0.15,false,"任意"],
+      wjltzy_p5b:["wjltzy",999,"elem",0,false,"任意"],
+      lljdzx_p2:["lljdzx",999,"skill",0.12,false,"任意"],
+      "lljdzx_p5a_{chr}":["lljdzx",15,"elem",0.225,true,"共鸣技能"],
+      "lljdzx_p5b_{chr}":["lljdzx",5,"skill",0.36,true,"共鸣解放"],
+      "thyyzy_p5a_{chr}":["thyyzy",5,"crit",0.20,true,"声骸"],
+      "thyyzy_p5b_{chr}":["thyyzy",5,"elem",0.15,true,"声骸"],
+      "ydrgzl_p5a_{chr}":["ydrgzl",10,"crit",0.10,true,"任意"],
+      "ydrgzl_p5b_{chr}":["ydrgzl",10,"elem",0.30,true,"任意"],
+      qingyun_p2:["qingyun",999,"er",0.10,false,"任意"],
+      gtgzzq_p2:["gtgzzq",999,"er",0.10,false,"任意"],
+    };
+    const shape654 = IDS654.every(function(id){
+      var b = direct654.map[id], e = EXP654[id];
+      return !!b && b.chr === '*' && b.wear === true && b.set === e[0] && Number(b.dur) === e[1]
+        && b.zone === e[2] && Math.abs(Number(b.value)-e[3]) < 1e-12 && b.tpl === e[4] && b.skill === e[5];
+    }) && direct654.wildN === 30 && direct654.wildWear === 30 && direct654.missing.length === 0;
+    const directOk654 = IDS654.every(function(id){ var b=direct654.map[id]; return b && b.off === false && /wear/.test(b.offWhy) && b.on === true; })
+      && direct654.revWear === true && direct654.backWear === false;
+
+    const N654 = { set:"none", slots:[], weaponName:"", fixedAtk:false, weapon:1, echo4c:false, chain:0 };
+    const spec654 = (key,set) => Object.assign({}, N654, { key:key, set:set });
+    const row654 = (t,chr,skill) => ({ t:t, chr:chr, skill:skill, mult:null, times:1, res:0, note:"" });
+    const arm654 = (specs,rows,prefix) => withSpecs470(specs, () => JSON.parse(run(`(function(rows,prefix){
+      var r = runSimulation(rows,null);
+      function ok(id){ return String(id).indexOf(prefix) === 0; }
+      return JSON.stringify({ cum:r.cum,
+        buffs:(r.buffs||[]).filter(function(b){ return ok(b.id); }).map(function(b){ return [b.id,b.start,b.end,b.instOf||null]; }),
+        hits:(r.hits||[]).map(function(h){ return [h.t,h.chr,h.sid,h.dmg,(h.detail||{}).dmgMult,(h.detail||{}).critExp,(h.buffIds||[]).filter(ok)]; }) });
+    })(${JSON.stringify(rows)},${JSON.stringify(prefix)})`)));
+    const FAM654 = [
+      { name:"lljdzx_p5a", set:"lljdzx", prefix:"lljdzx_p5a_", A:"绯雪", B:"洛瑟菈", trA:"e01", trB:"e01", obA:"a01", obB:"a01", t:[1,2,5,6] },
+      { name:"lljdzx_p5b", set:"lljdzx", prefix:"lljdzx_p5b_", A:"绯雪", B:"夏空", trA:"r01", trB:"r01", obA:"e01", obB:"e01", t:[1,2,3,4] },
+      { name:"thyyzy_p5a", set:"thyyzy", prefix:"thyyzy_p5a_", A:"西格莉卡", B:"仇远", trA:"q21", trB:"q01", obA:"q11", obB:"q11", t:[1,2,3,4] },
+      { name:"thyyzy_p5b", set:"thyyzy", prefix:"thyyzy_p5b_", A:"西格莉卡", B:"仇远", trA:"q21", trB:"q01", obA:"q11", obB:"q11", t:[1,2,3,4] },
+      { name:"ydrgzl_p5a", set:"ydrgzl", prefix:"ydrgzl_p5a_", A:"卡提希娅", B:"夏空", trA:"变01", trB:"a4", obA:"a11", obB:"a1", t:[1,2,5,6] },
+      { name:"ydrgzl_p5b", set:"ydrgzl", prefix:"ydrgzl_p5b_", A:"卡提希娅", B:"夏空", trA:"变01", trB:"a4", obA:"a11", obB:"a1", t:[1,2,5,6] },
+    ];
+    const dual654 = FAM654.map(function(f){
+      var rows = [row654(f.t[0],f.A,f.trA),row654(f.t[1],f.B,f.trB),row654(f.t[2],f.A,f.obA),row654(f.t[3],f.B,f.obB)];
+      var both = arm654([spec654(f.A,f.set),spec654(f.B,f.set)],rows,f.prefix);
+      var mate = arm654([spec654(f.A,f.set),spec654(f.B,"none")],[row654(f.t[0],f.B,f.trB)],f.prefix);
+      var ownA = f.prefix + f.A, ownB = f.prefix + f.B;
+      var win = both.buffs.map(function(x){ return x[0]; }).sort();
+      var wantWin = [ownA,ownB].sort();
+      var hitA = both.hits.filter(function(h){ return h[1] === f.A && h[2] === f.obA; })[0] || {};
+      var hitB = both.hits.filter(function(h){ return h[1] === f.B && h[2] === f.obB; })[0] || {};
+      var ok = win.length === 2 && win[0] === wantWin[0] && win[1] === wantWin[1]
+        && both.buffs.every(function(x){ return x[3] === (x[0] === ownA ? f.A : f.B); })
+        && JSON.stringify(hitA[6]) === JSON.stringify([ownA]) && JSON.stringify(hitB[6]) === JSON.stringify([ownB])
+        && mate.buffs.length === 0 && mate.hits.every(function(h){ return (h[6]||[]).length === 0; });
+      return { name:f.name, ok:ok, win:win, hitA:hitA[6]||[], hitB:hitB[6]||[], mateN:mate.buffs.length };
+    });
+    const dualOk654 = dual654.every(function(x){ return x.ok; });
+
+    // ④ 模板反向：常量 id 会让双穿戴者共用一条窗；还原后逐位回到两条实名窗。
+    var f0 = FAM654[0];
+    var rows0 = [row654(1,f0.A,f0.trA),row654(2,f0.B,f0.trB),row654(5,f0.A,f0.obA),row654(6,f0.B,f0.obB)];
+    var tplBack = arm654([spec654(f0.A,f0.set),spec654(f0.B,f0.set)],rows0,f0.prefix);
+    run(`window.__c654def = (window.DATA_BUFFS||[]).filter(function(b){ return b.id === 'lljdzx_p5a_{chr}'; })[0];
+      window.__c654def.id = 'lljdzx_p5a';`);
+    var tplFlat;
+    try { tplFlat = arm654([spec654(f0.A,f0.set),spec654(f0.B,f0.set)],rows0,"lljdzx_p5a"); }
+    finally { run(`window.__c654def.id = 'lljdzx_p5a_{chr}'; delete window.__c654def;`); }
+    var tplRestored = arm654([spec654(f0.A,f0.set),spec654(f0.B,f0.set)],rows0,f0.prefix);
+    var tplRevOk = tplFlat.buffs.length === 1 && tplFlat.buffs[0][0] === "lljdzx_p5a"
+      && tplFlat.hits.every(function(h){ return JSON.stringify(h[6]) === JSON.stringify(["lljdzx_p5a"]); })
+      && JSON.stringify(tplRestored) === JSON.stringify(tplBack);
+
+    c654 = shape654 && directOk654 && dualOk654 && tplRevOk;
+    n654 = "①形状 13/13=" + shape654 + "、通配=" + direct654.wildN + "/wear=" + direct654.wildWear + "/缺=" + direct654.missing.length
+      + "｜②直调 队友off=" + IDS654.every(function(id){return direct654.map[id].off===false;})
+      + " 本人on=" + IDS654.every(function(id){return direct654.map[id].on===true;})
+      + " REV摘wear队友on=" + direct654.revWear + " 还原off=" + (direct654.backWear===false)
+      + "｜③双穿戴者 " + JSON.stringify(dual654)
+      + "｜④REV常量id 窗=" + JSON.stringify(tplFlat.buffs) + " 四击同id=" + tplFlat.hits.every(function(h){return h[6][0]==='lljdzx_p5a';})
+      + " 还原逐位=" + tplRevOk;
+  } catch (e) { n654 = "ERR " + e.message; }
+  add("C654", "13条老通配补wear:穿戴者触发/双穿戴者分窗/队友不触发(C654/parallel-s)", c654, n654);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
