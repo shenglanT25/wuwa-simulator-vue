@@ -151,6 +151,8 @@ node _scripts\verify-all.mjs --tag ssrest-final --vs-archive _backup\ssrest\post
 **9 项：9 通过 / 0 失败 / 0 跳过｜耗时 60.1s**；明细 `_work\verify\ssrest-final\*.log`。
 跑后 `git status --short` 只剩 `?? _export/` 与 `?? ui-v2.zip` ⇒ **受测件 0 变动**。
 
+**交付 HEAD 复跑**：docs 提交后 HEAD `0f11930`（相对 `5c35752` 只多 6 个 Markdown，受测件 0 变动）再跑 `--tag ssrest-final-head --vs-archive <同上新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 60.5s**，逐项读数与上表**逐字相同**；跑后 `git status` 仍只剩两个未跟踪项 ⇒ 不另复跑。明细 `_work\verify\ssrest-final-head\*.log`。
+
 ---
 
 ## 7. 受限令牌档（`workspace-write` 子会话）
