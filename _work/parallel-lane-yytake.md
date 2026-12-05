@@ -3,6 +3,7 @@
 > 会话：数字助理 2026-12-06 07:12 派发 ｜ 独立克隆 `C:\002START\ww-parallel\lane-yytake`、分支 **`parallel/yytake`**、基线 **`bd9e23d`**
 > 引擎 `鸣潮伤害模拟器.html` **+43 行**（`sha256 d949b3ab…d72642ae`）｜`data\机制-状态.js` **+32 行**｜`_scripts\schema-check.mjs` **+39 行**｜`_scripts\test-engine.mjs` **+246 −5**｜`_scripts\baseline-gen.mjs` **+46 行**
 > 新增基准轴 **2 张**（`秧秧·玄翎@c0.yyTakeOn` / `yyTakeOff`）⇒ 轴卡 **409 → 411**
+> **提交**：`2e4d938`（实现，14 文件 **+1512 −26**）→ `19cd523`（戳记随实现刷新：`manifest.engine.git 2e4d938` / 秧秧卡戳记 / checklist 抬头）；**交付 HEAD = `19cd523`**，五闸在该 HEAD 上复跑逐项相同、`git status` 干净
 > **不跑** `verify-all`／两档，**不构建** `ui-v2/dist`，未碰主仓库，未推送（仓库无远程）
 
 ---
@@ -191,6 +192,8 @@ if (spec.take != null) {
 
 ## 10. 交付清单（显式路径）
 
+**提交 `2e4d938`（14 文件 +1512 −26）**：
+
 ```
 鸣潮伤害模拟器.html                              (+43)
 data\机制-状态.js                                (+32)
@@ -206,5 +209,9 @@ _scripts\baseline\rotations\秧秧·玄翎.yyTakeOff@c0.json   (新)
 _memory\MEMORY.md / _memory\WORKLOG.md
 _work\parallel-lane-yytake.md                    (本报告)
 ```
+
+**提交 `19cd523`（3 文件）**：`_scripts\baseline\manifest.json`（`engine.git → 2e4d938`、`generatedAt`、`relock` 新条带 reason、`oldValues []`）、`_scripts\baseline\cards\秧秧·玄翎.json`（戳记）、`_scripts\baseline\report\manual-checklist.md`（抬头 → 引擎 2e4d938 + 合计 1237）。
+
+**交付 HEAD = `19cd523`**：五闸在该 HEAD 上复跑 —— `test-engine` **688**｜`baseline-run` **1237/1237 · 漂移 0/0 · exempt 1**｜`schema-check` **结构契约通过（H=0）**｜`phase-fields` **踩点 0 / RESULT: PASS**｜指纹 **4233 行 · 差 0 · 硬失败 0**；`git status` 干净。
 
 **未夹带**：`_export/`、`ui-v2.zip`、`_backup/`（本 lane 无该目录；pre 档落在 `.jxai\tmp\yytake\`，按 gitignore 不入库）。
