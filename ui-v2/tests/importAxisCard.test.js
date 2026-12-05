@@ -35,7 +35,8 @@ test('所有存量轴卡与原版回放对拍', async t => {
       engine.installPanels(card.panels.filter(p => !live.includes(p)).map(p => p.spec))
       for (const panel of live) engine.useEchoConfig(panel.chr)
       engine.setChain(card.key, card.chain)
-      const expected = engine.runAxis(card.rows.map(r => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || '' })))
+      for (const [mate, chain] of Object.entries(card.mateChains ?? {})) engine.setChain(mate, chain)
+      const expected = engine.runAxis(card.rows.map(r => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || '' })), card.axisIn ? { axisIn: card.axisIn } : {})
       assert.equal(result.direct, expected.cum, '直伤')
       assert.equal(result.effect, expected.effTotal || 0, '效应')
       assert.equal(result.total, expected.cum + (expected.effTotal || 0), '总伤')
@@ -51,6 +52,29 @@ test('所有存量轴卡与原版回放对拍', async t => {
   }
   t.diagnostic(`${files.length} 张轴卡，${hits} 条命中`)
   assert.equal(failures.length, 0, `${failures.length} 张有差异\n${failures.slice(0, 20).join('\n')}`)
+})
+
+test('机制窗口轴卡保留轴级输入、队友链与第四名诊断参演角色', () => {
+  const catalog = getCatalog()
+  const dir = new URL('../../_scripts/baseline/rotations/', import.meta.url)
+  const read = name => readFileSync(new URL(encodeURIComponent(name), dir), 'utf8')
+  const onCard = JSON.parse(read('穗穗.ssYanlanOn@c3.json'))
+  const on = importAxisCard(JSON.stringify(onCard), catalog)
+  assert.equal(Object.keys(on.team).filter(key => on.team[key]).length, 3)
+  assert.equal(Object.keys(on.cardPanels).length, 4)
+  assert.equal(on.axisInputs.ssYanlan, 0)
+  assert.equal(on.rows.some(row => row.chr === '守岸人'), true)
+  const onResult = simulateAxis(on)
+  assert.equal(onResult.hits.find(hit => hit.t === 2 && hit.chr === '赞妮').buffIds.includes('ss_yanlan_er_atk'), true)
+
+  const off = importAxisCard(read('穗穗.ssYanlanOff@c3.json'), catalog)
+  assert.equal(off.axisInputs.ssYanlan, -1)
+  assert.equal(simulateAxis(off).hits.find(hit => hit.t === 2 && hit.chr === '赞妮').buffIds.includes('ss_yanlan_er_atk'), false)
+
+  const coverageCard = JSON.parse(read('丹瑾.evcovLong@c1.json'))
+  const coverage = importAxisCard(JSON.stringify(coverageCard), catalog)
+  assert.deepEqual(coverage.mateChains, coverageCard.mateChains)
+  assert.deepEqual(coverage.axisInputs, coverageCard.axisIn)
 })
 
 test('导入替换当前轴，失败保留已导入状态，仍可继续编辑', () => {

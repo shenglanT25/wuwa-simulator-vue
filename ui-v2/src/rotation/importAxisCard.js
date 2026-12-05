@@ -49,7 +49,13 @@ export function importAxisCard(text, catalog) {
   }
   if (!Object.hasOwn(cardPanels, main)) throw new Error('轴卡缺少主角面板')
   const order = [...new Set([main, ...Object.keys(cardPanels), ...rows.map(row => resolveKey(row.chr))])]
-  if (order.length > slots.length) throw new Error('轴卡包含超过三名参演角色')
+  if (!order.length) throw new Error('轴卡缺少参演角色')
+  // 常规轴卡仍是三人队伍；机制窗口卡可有第四名诊断参演角色。
+  // 队伍槽只决定界面编队，卡面面板与轴行保留全部角色，计算按原卡回放。
   const team = Object.fromEntries(slots.map((slot, index) => [slot, order[index] ?? null]))
-  return { version: 1, team, rows, cardPanels, cardChain: { key: main, value: card.chain } }
+  return {
+    version: 1, team, rows, cardPanels, cardChain: { key: main, value: card.chain },
+    ...(card.axisIn !== undefined ? { axisInputs: card.axisIn } : {}),
+    ...(card.mateChains !== undefined ? { mateChains: card.mateChains } : {}),
+  }
 }

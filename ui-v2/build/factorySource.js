@@ -56,6 +56,9 @@ export function factorySource({ data, body }) {
         if (spec.hb != null) ECHO_CONFIG[key].harmBoost = Number(spec.hb);
       }
       ECHO_CONFIG[input.cardChain.key].chain = input.cardChain.value;
+      for (const [mate, chain] of Object.entries(input.mateChains ?? {})) {
+        ECHO_CONFIG[canonKey(mate)].chain = Number(chain);
+      }
     }
     function applyInput(input) {
       if (input.cardPanels) {
