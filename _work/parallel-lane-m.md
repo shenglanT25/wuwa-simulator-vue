@@ -86,6 +86,7 @@
 - 改前存档 `fp-pre.json`（`--archive-tag=v594-pre`，4025 行）由 **`git worktree add --detach .jxai/tmp/lane-m/prewt HEAD`**（逐字节 HEAD 版）跑同一支工具生成 ——
   ★ 如实记：先试的 `git show HEAD:… > pre.html` 经 PowerShell 管道**丢/改了 163 字节**（1,180,459 vs 1,180,458、sha 不同）⇒ 该文件作废，改用 worktree（1,180,458 B，与改前工作树**逐位相同**）；worktree 跑完已 `git worktree remove`。
 - 日志：`.jxai\tmp\lane-m\{te-final,base1,schema1,fp-pre,fp-post,phase1}.txt`。
+- **提交后复跑（HEAD `074f63d`）**：`test-engine` 末行仍 `全部通过 (645 项)`；`baseline-run` 汇总仍 `1189/1189 通过 ｜ 权威 0 ｜ 未核 0 ｜ exempt 1 ｜ 用时 5136 ms` → `✓ 全绿（退出码 0）`（日志 `te-post-commit.txt` / `base-post-commit.txt`）。
 
 ## 5. 「哪道闸真吃得到」（D205 明写）
 
