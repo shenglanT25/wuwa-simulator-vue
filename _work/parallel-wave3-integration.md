@@ -215,6 +215,25 @@ node _scripts\verify-all.mjs --tag wave3-final2 --vs-archive _backup\wave3\post\
 
 ---
 
+
+### 8.1 代码面改动统计（`git diff --stat 3004b0b..HEAD`，排除生成件）
+
+```
+ _scripts/baseline-gen.mjs         |  79 +++-
+ _scripts/schema-check.mjs         |  23 +-
+ _scripts/test-engine.mjs          | 967 ++++++++++++++++++++++++++++++++------
+ data/增益-BUFFS.js                |   4 +-
+ data/机制-状态.js                 |  90 ++--
+ data/枚举-声骸.js                 |  23 +-
+ ui-v2/build/echoLoadoutSource.js  |   5 +-
+ ui-v2/src/team/EquipmentPanel.vue |   2 +-
+ 鸣潮伤害模拟器.html               | 141 ++++--
+ 9 files changed, 1098 insertions(+), 236 deletions(-)
+```
+
+> 生成件（`_scripts\baseline\cards|rotations|manifest.json|report\manual-checklist.md`）另计：141 个文件
+> （60 卡 + 80 轴/方案卡 + manifest），其中 **91 个有真实数字变动**（逐条 from→to 见 `manifest.relock.oldValues`）。
+
 ## 9. 未做 / 待裁（如实）
 
 1. **未推送**：仓库无远程。
