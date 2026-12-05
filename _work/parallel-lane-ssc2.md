@@ -169,4 +169,8 @@ migrate-fingerprint: 60 角色 / 236 段轴 / 4233 行逐行比对 ｜ 事件 27
 `data\机制-状态.js` **850,422 B / `6335f498…d60a73e` / CRLF 9,374**；`_scripts\test-engine.mjs` **3,647,367 B / `27fb7047…43edabb` / CRLF 0**。
 `git diff --numstat`：`鸣潮伤害模拟器.html +22 −7`｜`data/机制-状态.js +109 −12`｜`_scripts/test-engine.mjs +258 −9`｜`98-近似机制清单.md +36 −7`（**无行尾事故**）。
 
+**交付 HEAD `87294ed` 复跑（五闸串行，受测件 0 变动 —— 受测件哈希与上表逐位相同）**：
+`test-engine` **688** ｜ `baseline-run` **1235/1235 · 漂移 0/0 · exempt 1**（6426 ms）｜ `schema-check` **H=0 W73（S3 72 / S4 1）· 结构契约通过** ｜
+`phase-fields` **462 rules · 26 档位 · 44 字段 · 踩点 0 · PASS** ｜ 指纹 vs `_backup\ssc2\pre\fp-archive-ssc2-pre.json` **4233 行 · 差异 0 · 硬失败 0**；跑后 `git status` 干净。
+
 **未跑** `verify-all`／两档 `test-engine`／`domtest`；**未构建** dist；**未碰主仓库、未推送**。
