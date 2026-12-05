@@ -136,6 +136,8 @@ for (const ev of fullAxis) {
 
 明细：`_work\verify\j131-final\*.log`。
 
+**交付 HEAD 复跑**：docs 提交 `cd06a5a` 之后 `verify-all --tag j131-final-head --vs-archive <同一新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 64.4s**，逐项读数逐字相同（指纹 4229/差 0｜vs-archive 差 0｜baseline 1220/1220｜test-engine 679｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9），跑后 `git status` 干净（`manual-checklist.md` 重写后逐字节相同 ⇒ 生成件确定）；明细 `_work\verify\j131-final-head\*.log`。
+
 ---
 
 ## 7. 受限令牌档（子会话 `0533de563f4a2ccabf`）
@@ -151,8 +153,9 @@ for (const ev of fullAxis) {
 | 4 | `node _scripts\migrate-fingerprint.mjs --vs-archive _backup\j131\post\fp-archive-j131.json` | **`60 角色 / 236 段轴 / 4229 行逐行比对 ｜ 事件 27 条 ｜ 差异行 0（登记 0 / 未登记 0） ｜ 硬失败 0`** | 0 |
 
 - **12 件受测件 sha256 + 字节：不一致项 0**（`html ec0952ff…`/1,304,203 B｜`机制-状态 3fa6aaa6…`/792,761｜`test-engine fd1c1652…`/3,493,708｜`baseline-gen f0c5e69e…`/537,594｜`baseline-run f2e376e2…`/30,433｜`schema-check 33cef383…`/189,204｜`phase-fields 7bce5d7f…`/27,230｜`migrate-fingerprint 1b6ad893…`/98,447｜`manifest 08e842fa…`/92,610｜`manual-checklist 60b09dd7…`/257,569｜`cards\清宵 80001025…`/52,068｜`rotations\清宵.j131Boundary@c0 9af5a804…`/4,353）。
-- **3 个子判据因 `EPERM spawnSync` 跳过（跳过 ≠ 通过）**：`C454` 的 **CLI 退出码层**（函数级三条拒绝路径仍硬判 PASS）、`C672` ④ 旧轴、`C678` ④ 指纹；同一批判据在完全访问档（§3 五闸 + §6 九闸）已真跑。其余 `EPERM|denied|sandbox:|拒绝访问` 匹配 **0**。
+- **3 个子判据因 `EPERM spawnSync` 跳过（跳过 ≠ 通过）**：`C454` 的 **CLI 退出码层**（函数级三条拒绝路径仍硬判 PASS）、`C672` ④ 旧轴、`C678` ④ 指纹；同一批判据在完全访问档（§3 五闸 + §6 九闸）已真跑。其余 `EPERM|denied|sandbox:|拒绝访问` 匹配 **0**。**本批新增的 C683 六组无任何跳过**（六个分组全 `true`，`_nextEnterT` 两段派发 3 处源码锚在位）。
 - `git status --short` 跑前 = `M manual-checklist` + 既有 `?? _export/`、`?? ui-v2.zip`；跑后多出 **`M 机制交流/112`、`M 机制交流/98`** —— **是本会话并行回写的两处文档**（非受测件）；**受测件 0 变动**、HEAD 未变。
+- **窗口后复核（子会话自己补做）**：取证窗口结束后本会话继续提交文档（`124d27f` → `cd06a5a` → 末位 docs，哈希被 amend 重写过），HEAD 已离开 `24bdbce`；子会话在 01:19:58 于**新 HEAD 上再复算 12 件** —— **不一致项仍为 0**（那批提交只动 `AGENTS.md`/`_memory/*`/`_work/*`/`机制交流/112`）。
 - 日志：`.jxai\tmp\sub-j131\{pre,post}.txt`、`{pre,post}-git.txt`、`{test-engine,baseline-run,schema-check,migrate-fingerprint}.txt`。
 
 ---
@@ -177,9 +180,22 @@ a707f37 fix(j131): 进战作用点与轴级事件按时刻排队（C683）+ 清�
         （cherry-pick c9bc014；10 文件 +625 −21）
 24bdbce chore(j131): 集成终态全量重生成 -- 394 轴 / 60 卡仅戳记 / 四条 KPI 一位未动
         _scripts/baseline/cards（60 张）、_scripts/baseline/manifest.json
-<checklist> chore(j131): 人工抽查清单抬头跟随重生成
-<docs>    docs(j131): 集成回执 -- 394 轴 / KPI 一位未动 / 指纹 0 差异（条件不达）/ verify-all 9/0/0
+124d27f chore(j131): 人工抽查清单抬头跟随重生成（17:05:18.787Z / a707f37）
+        _scripts/baseline/report/manual-checklist.md（1 行抬头）
+cd06a5a docs(j131): 集成回执 -- 394 轴 / KPI 一位未动 / 指纹 0 差异（条件不达）/ verify-all 9/0/0
+        AGENTS.md / _memory{MEMORY,WORKLOG}.md / 机制交流{112,98} / _work/j131-integration.md
+（末位）docs(j131): 回填交付 HEAD 复跑读数（j131-final-head 9/0/0·64.4s）
+        同上 5 个 Markdown（**只动文档** ⇒ 受测件 0 变动、不另复跑）
 ```
+
+`git diff --name-status 6c6ab05..HEAD` 全表见 §9 附表；**无** `_export/`、`ui-v2.zip`、`ui-v2/dist`。
+
+### §9 附表：本批全部改动（`git diff --name-status 6c6ab05 HEAD`）
+
+- **生产件**：`M 鸣潮伤害模拟器.html`（+24 −1）、`M _scripts/test-engine.mjs`（+C683 116 行）、`M _scripts/baseline-gen.mjs`（清宵 `rotation.extra`）
+- **基准**：`M _scripts/baseline/manifest.json`、`M _scripts/baseline/report/manual-checklist.md`、`A _scripts/baseline/rotations/清宵.j131Boundary@c0.json`、**60 张 `M _scripts/baseline/cards/*.json`**（仅戳记）
+- **文档**：`M AGENTS.md`、`M _memory/MEMORY.md`、`M _memory/WORKLOG.md`、`M 机制交流/112-…`、`M 机制交流/98-…`、`A _work/j131-integration.md`、`A _work/parallel-lane-j131.md`（lane 报告随 cherry-pick 入库）
+- **未跟踪（有意不入库）**：`?? _export/`、`?? ui-v2.zip`；`_backup\j131\post\fp-archive-j131.json` 按 `_backup/` 忽略规则留档
 
 **未夹带** `_export/`、`ui-v2.zip`；**未构建** `ui-v2/dist`；**未推送**（仓库无远程）。
 
