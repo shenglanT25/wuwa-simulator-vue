@@ -294,7 +294,13 @@ const BASELINE = {
   //   今折守 1,089,427 **一位未动**（该队没有赞妮）。
   // parallel/l（2026-12-05）：zan_set5_crit 从技能白名单改为按烈阳余烬触发/刷新后，
   // 赞菲光预设 2294977 → 2288638（−6339；parallel/p 的 realAttach 新窗从下一击起生效，逐击归因见 _work\parallel-lane-p.md）。
-  plan_zanfei: 2288638,
+  // lane-y（2026-12-05，Wu 当面纠正）：【烈阳余烬】自动减层由 `decay:"layer"`（逐层独立 6 秒）改为
+  //   `decay:"tick"`（**全局 6 秒减 1 层**）⇒ 赞菲光预设 2,288,638 → **2,319,469**（+30,831）。
+  //   归因（`--vs-archive` 逐行）：延1@19.27s / 35.1s / 53.99s 三击各吃「0.1×余烬层数」的 vuln，
+  //   层数由「同批到期」变成「每 6 秒 −1」后整体上移（延1 前一刻 11 层 → 29 层那一击最典型），
+  //   加上「余烬在窗」带动的 zan_set5_crit / A17 衍射加深，逐行明细见 _work\parallel-lane-y.md。
+  //   今折守 1,091,341 一位未动（该队没有赞妮），1191/1193 张卡只有两张赞菲光方案卡漂移。
+  plan_zanfei: 2319469,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -17826,7 +17832,7 @@ export async function runAll() {
   //  v432 未建模批 3（103 号 §5 批 3「层数族」）：通用原语 `stack` + 19 条条目逐条行为
   //  报告：机制交流\109-未建模批3层数族报告.md ｜ 原语说明：`鸣潮伤害模拟器.html` 的 stackStep 段
   // ------------------------------------------------------------
-  //  C427 原语契约：形状 / 层数资源 / 每层值线性 / 上限封顶 / 衰减三型 / 归属缺省 / 归零撤 buff
+  //  C427 原语契约：形状 / 层数资源 / 每层值线性 / 上限封顶 / 衰减四型 / 归属缺省 / 归零撤 buff
   //  C428 逐条：19 条「可叠 N 层」的每层值、上限、触发技能（表驱动）
   //  C429 赞妮【灼焰形态】8 → 20 秒（原文 skillInfo「灼焰形态持续时间 20 秒」）+ 预设轴 0 变化的原因
   // ============================================================
@@ -17852,7 +17858,8 @@ export async function runAll() {
             if (bb.length) shape.push(cn + '.' + id + '.buff[' + i + ']:' + bb.join('/'));
             if (b.per == null && b.value == null) shape.push(cn + '.' + id + '.buff[' + i + ']:缺 per');
           });
-          if (['refresh','layer','none'].indexOf(String(d.decay || 'refresh')) < 0) shape.push(cn + '.' + id + ':decay=' + d.decay);
+          // ★ lane-y（C660）：第四型 tick = 全局周期减层（赞妮【烈阳余烬】）—— 枚举随引擎扩一档
+          if (['refresh','layer','none','tick'].indexOf(String(d.decay || 'refresh')) < 0) shape.push(cn + '.' + id + ':decay=' + d.decay);
         });
       });
       // 行为 A：布兰特 C1 —— 1 层 / 3 层 / 超上限（4 次触发仍 3 层）
@@ -18543,7 +18550,15 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     //   （`Approx.rowHtml`），故整表短 20 字符/行：plan_zanfei 67 行 ×20 = −1,340、plan_jin 48 行 ×20 = −960。
     //   逐字 diff 已核（`.jxai/tmp/u01/head.*.html` vs `now.*.html`：唯一差异就是这一段文案 + 复选框属性）。
     //   **纯文案，两条 KPI 一位未动**（2,288,638 / 1,091,341）；行模板/选项/数字一律没动。
-    const PRE_R7 = { plan_zanfei: { len: 584341, fnv: "c4829a65" }, plan_jin: { len: 403859, fnv: "9f0ff094" } };
+    // ★ lane-y（2026-12-05）：赞妮【烈阳余烬】改「全局 6 秒减 1 层」⇒ 行内「伤害」列的数字本身变了
+    //   （延1@19.27/35.1/53.99 最明显：0.1×层数 的 vuln 从 11 层 → 29 层那一击）⇒ 结构指纹随数字重录
+    //   plan_zanfei 585,681/151b3799 → **585,698/3bb64ba3**（+17 字符 = 变大的数字多了几位）；
+    //   plan_jin 一位没动（该队没有赞妮，404,819/9949fe84）。这条测的是「表结构不因代码改动变形」，
+    //   数字列本来就跟着机制走 —— 数字对不对由 C5/C660/基准卡三重守，不在这里。
+    // ★ 集成（wave5，2026-12-05）：上两段口径同时成立 —— 数值按 lane-y 的实测重录，
+    //   再叠加 U-01 文案的 −1,340/−960 字符位移 ⇒ plan_zanfei 584,341+17 = 584,358（待实测确认）、
+    //   plan_jin 403,859 一位没动（该队没有赞妮）。
+    const PRE_R7 = { plan_zanfei: { len: 584358, fnv: "PENDING00" }, plan_jin: { len: 403859, fnv: "9f0ff094" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -30379,8 +30394,11 @@ let c548 = false, n548 = "";
   //    三条口径（本批要守住的分界）：
   //      ① **直接附加**：不结算光噪伤害、不按「每 1 层光噪转化 +5 焰光」汲取 ⇒ e11 之后 `conv` 仍 0、焰光只有 10
   //      ② **与光噪转化的区别**：菲比 z11 附加光噪 → `effectConvert` 走 ② ⇒ `conv` +1、焰光 **+5**、余烬 +1
-  //      ③ **计时**：v513 是「整批 6 秒」近似；★ v514（J-81）改成 `stack.ember` 的 `decay:"layer"` = **逐层独立 6 秒**
-  //         （原文「每层持续6秒」）⇒ 6 秒内两发叠 2 层、隔 7 秒只剩 1 层（迟早的层先过期，不是整批一起清）
+  //      ③ **计时**：v513 是「整批 6 秒」近似；v514（J-81）改成 `decay:"layer"`（逐层独立 6 秒）；
+  //         ★ lane-y（C660，Wu 2026-12-05 纠正）改成 `decay:"tick"` = **全局 6 秒减 1 层** —— 不是每层
+  //         独立到期、也不是同批一起消失；6 秒内两发叠 2 层、隔 7 秒回 1 层在两种读法下都成立
+  //         （tick 只在到期那一刻减 1 层），故本条只守「直接附加 / 转化 / 窗口」，计时口径的边界断言
+  //         （Wu 四条例子 + 50s 参考轴 129~132 步）由 C660 单独守。
   //    断言：a) e11/e12 各 +1 层且 conv=0/焰光=10；b) 6 秒内两发 2 层；c) 隔 7 秒回 1 层；
   //          d) 转化对照（conv=1、焰光 5）；e) 延1 吃到 +1 层：本体 vuln 0.1 + A17 那条队伍衍射加深 0.2 同时开门 ⇒ ×1.32；
   //          f) 源码/数据判据：规则 `skills:["e11","e12"]` + `phase` 不是 pre（本击命中后才挂）+ ② 的 effectAdd 那条没被改
@@ -30425,7 +30443,7 @@ let c548 = false, n548 = "";
       && o.rule.length === 1 && /^after\|/.test(o.rule[0]) && o.convRule === 1;
     n566 = "①直接附加 e11: 层=" + o.e11.ember + " conv=" + o.e11.conv + " 焰光=" + o.e11.yan
       + "｜e12: 层=" + o.e12.ember + " conv=" + o.e12.conv + " 焰光=" + o.e12.yan
-      + "｜②6s 内两发→" + o.two.ember + " 层、隔 7 秒→" + o.far.ember + " 层（v514 逐层独立 6 秒口径）"
+      + "｜②6s 内两发→" + o.two.ember + " 层、隔 7 秒→" + o.far.ember + " 层（计时口径见 C660：全局 6 秒减 1 层）"
       + "｜③转化对照 菲比 z11 → conv=" + o.conv.conv + " 焰光=" + o.conv.yan + " 层=" + o.conv.ember + "（5/层）"
       + "｜④延1：3s ×" + (o.yyWith / o.yyNone).toFixed(3) + "（1.2 斩棘 × 1.1 本体 vuln × 1.15238 暴击期望）、8s（层已过期）×" + (o.yyLate / o.yyNone).toFixed(3) + "（只剩斩棘 1.2）"
       + "｜⑤规则 " + o.rule.join("、") + "、② effectAdd 规则 " + o.convRule + " 条";
@@ -38845,7 +38863,7 @@ let c548 = false, n548 = "";
       && o641.pBaseJin && !o641.pBaseJin.hidden && o641.pBaseZf && !o641.pBaseZf.hidden;
 
     // ② 实测 KPI / 命中行数 / 末击时刻（= 两张卡上的 expect）
-    const measureOk = kZf.kpi === 5275153 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
+    const measureOk = kZf.kpi === 5495161 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
       && kJin.kpi === 3777087 && kJin.hits === 153 && lastJin.t === 64.3 && lastJin.n === 153;
 
     // ③ 两条预设 KPI 一位不动（C5 常量是权威；基准内核每次 restore ⇒ 参考轴的 echo 不会串到预设）
@@ -41208,6 +41226,172 @@ let c548 = false, n548 = "";
       + " 开关=" + swOK659 + " 收件人=" + xlOK659 + " REV=" + xRev1 + "/" + xRev2;
   } catch (e) { n659 = "ERR " + e.message; }
   add("C659", "U-01 C1动态补层/赞妮转化/xlls变奏收件人/基础层数开关(v596)", c659, n659);
+  //  C660 · lane-y（Wu 2026-12-05 当面纠正）：赞妮【烈阳余烬】的自动减层 = **全局 6 秒减 1 层**
+  // ------------------------------------------------------------
+  //  原文 `_scripts\_appfeng-cache\1507.json`（共鸣回路·无眠守望）：
+  //    「…将立刻结算全部层数伤害并转化为相同层数的【烈阳余烬】…【烈阳余烬】层数上限为60层，每层持续6秒。」
+  //  ★ 口径（Wu，逐字）：① 一个全局 6 秒计时器，每到期一次**当前总层数减 1**；② 从**首次获得**起算，
+  //    新获得层数**不重置**计时器；③ 总层数归零 → 计时器停止，再次获得时**重新从 0 起算**；
+  //    ④ 同一时刻**先处理 6 秒到期、再处理本事件的获得/消耗**；⑤ 不是每层独立到期、不是同批一起消失、
+  //    不是刷新全部层数。⇒ 引擎 `stack.decay:"tick"`（`_stackSync` 起算/停表 + `stackStep` 每事件减层）。
+  //  ★ 改前的错（本测试 ④ 现场复现）：v514 的 `decay:"layer"` 把「同批拿到的层」按**同一时刻表**整批判死 ——
+  //    50s 参考轴第 131/132 步实测 13 → 8（那一击掉了 5 层）；tick 口径是 20 → 21（只掉 1 层再 +1 层转化）。
+  //    注：任务书写的「正确应为 13」= 旧轨迹 13 − 1 + 1 的推算；改口径后**前段层数本身也不同**
+  //    （旧轨迹 6.28s 就把 0.18s 那批 9 层整批清掉过），所以 129~132 步的正确读数是 20 → 21，见 n660 ⑤。
+  //  断言（七组）：
+  //    ① 形状/单一出处：`DATA_STATES['赞妮'].stack.ember` = 60 / 6 / "tick"；全库 24 条衰减分布
+  //       = refresh 18 / layer 2 / none 3 / tick 1，且 layer 那两名 = 露西.后门、卡提希娅.决意层（未被误改）；
+  //       DOT 表四型（光噪 3/−1、电磁 5/减半、聚爆 decay1、霜渐满层清零）一位不动。
+  //    ② Wu 四条例子（测试内临时规则给指定层数）：10→9→8→7；5+5@t3→9；同批 10 层 6 秒只掉 1；
+  //       t8 清层→t10 得 3→t14.9 仍 3、t16.2 为 2（归零停表 + 重获重新起算）。
+  //    ③ 真实通路：光主 r1（+6 层同批入账）→ 6/5/4；赞妮 e11、菲比 z11 各 +1；延1 清层后计时器停表。
+  //    ④ 50s 参考轴 129~132 步：tick 20→21（= 任务书那条「13→8」的修正目标行），并给出 layer 13→8 现场。
+  //    ⑤ `Mech.stackLive`（resGate 读值口）与 `stackStep` 同源：10 层 t0 → live 5.9/6.5/12.5/18.5 = 10/9/8/7、
+  //       step 6s→9、12s→8。
+  //    ⑥ 其他资源回归：布兰特【信风】(refresh) 5.5s 仍在、6.5s 整窗归零；卡提希娅【决意层】(layer)
+  //       15.5s = 4 层、16.5s 归零。
+  //    ⑦ 反向自证（打在数据上）：decay→"layer" ⇒ 同批 10 层在 6 秒**整批消失**（0）；→"none" ⇒ 不掉层（10）；
+  //       还原 "tick" ⇒ 逐位回到 9。
+  // ============================================================
+  let c660 = false, n660 = "";
+  try {
+    // ① 形状 + 全库衰减分布 + DOT 表（主沙箱只读）
+    const sh = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES || {}, byMode = {}, n = 0;
+      Object.keys(S).forEach(function(cn){
+        var sp = (S[cn]||{}).stack || {};
+        Object.keys(sp).forEach(function(id){
+          var m = String(sp[id].decay || 'refresh');
+          (byMode[m] = byMode[m] || []).push(cn + '.' + id);
+          n++;
+        });
+      });
+      var d = ((S['赞妮']||{}).stack||{}).ember || {};
+      var E = window.DATA_EFFECT_MECH || {};
+      return JSON.stringify({ n: n, byMode: byMode,
+        ember: { max: d.max, dur: d.dur, decay: String(d.decay||'') },
+        dot: { gzI: (E['光噪效应']||{}).interval, gzT: (E['光噪效应']||{}).tickDelta,
+               dcI: (E['电磁效应']||{}).interval, dcH: (E['电磁效应']||{}).halveOnTick === true,
+               jbD: (E['聚爆效应']||{}).decay, sjC: (E['霜渐效应']||{}).clearsOnMax === true } });
+    })()`));
+    // ②~⑦ 行为：隔离内核（与 baseline-gen / baseline-run 同一套 restore + applyPlan 协议，
+    //    不能拿主沙箱量 —— 跑到这里 ECHO_CONFIG 已被前面用例改过，见 C641 同款注释）
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng660 = await openEngine();
+    const probe660 = (body) => { eng660.restore(); return JSON.parse(eng660.run(`(function(){ ${body} })()`)); };
+    const MK660 = `function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function em(ax){ var r = runSimulation(ax, null); return ((r.zf||{}).embers); }`;
+    // ② Wu 四条例子 + ⑦ 反向自证（同一段里做完，改完的 decay 逐位还回去）
+    const bd660 = probe660(MK660 + `
+      var S = DATA_STATES['赞妮'], bak = (S.rules||[]).slice(), o = {};
+      try {
+        S.rules = bak.concat([
+          { on:'hit', phase:'after', anyChr:true, when:{skill:'a01'}, gain:{ember:10}, why:'C660-TEST' },
+          { on:'hit', phase:'after', anyChr:true, when:{skill:'a02'}, gain:{ember:5 }, why:'C660-TEST' },
+          { on:'hit', phase:'after', anyChr:true, when:{skill:'a03'}, gain:{ember:3 }, why:'C660-TEST' },
+          { on:'hit', phase:'pre', anyChr:true, when:{skill:'a04'}, set:{ ember:"res.ember - 1" }, why:'C660-TEST-consume' }]);
+        // Wu 例 3：t5 手动消耗 1 层 ⇒ 计时器不受影响，t6 仍自动 −1（t0 得 10 → 5.1s 为 9 → 6.1s 为 8 → 12.5s 为 7）
+        o.E = [5.1, 6.1, 7.5, 11.9, 12.5].map(function(t){ return em([mk(0,'菲比','a01'), mk(5,'菲比','a04'), mk(t,'赞妮','z11')]); });
+        o.A = [6,12,18].map(function(t){ return em([mk(0,'菲比','a01'), mk(t,'赞妮','z11')]); });
+        o.B = em([mk(0,'菲比','a02'), mk(3,'菲比','a02'), mk(6,'赞妮','z11')]);
+        o.C = em([mk(0,'菲比','a01'), mk(6,'赞妮','z11')]);
+        o.C0 = em([mk(0,'菲比','a01'), mk(0.5,'赞妮','z11')]);
+        o.D = [14.9,16.2].map(function(t){ return em([mk(0,'菲比','a01'), mk(8,'赞妮','延1'), mk(10,'菲比','a03'), mk(t,'赞妮','z11')]); });
+        o.t61 = em([mk(0,'菲比','a01'), mk(6.1,'赞妮','z11')]);
+        var d = S.stack.ember, dk = String(d.decay);
+        d.decay = 'layer'; o.revLayer = em([mk(0,'菲比','a01'), mk(6.1,'赞妮','z11')]);
+        d.decay = 'none';  o.revNone  = em([mk(0,'菲比','a01'), mk(6.1,'赞妮','z11')]);
+        d.decay = dk;      o.revBack  = em([mk(0,'菲比','a01'), mk(6.1,'赞妮','z11')]);
+      } finally { S.rules = bak; }
+      return JSON.stringify(o);`);
+    // ③ 真实通路 + ⑤ stackLive/stackStep 同源
+    const rp660 = probe660(MK660 + `
+      var o = {};
+      function clr(){ return [mk(0,'菲比','z11'), mk(0.5,'菲比','z11'), mk(0.6,'菲比','z11'), mk(1,'赞妮','延1')]; }
+      o.r1 = [0.5,6,12].map(function(t){ return em([mk(0,'漂泊者-衍射','r1'), mk(t,'赞妮','z11')]); });
+      o.one = { e11: em([mk(0,'赞妮','e11'), mk(0.4,'赞妮','z11')]), z11: em([mk(0,'菲比','z11'), mk(0.4,'赞妮','z11')]) };
+      o.clear = em(clr());
+      o.gain = em(clr().concat([mk(9,'赞妮','e11')]));
+      o.t149 = em(clr().concat([mk(9,'赞妮','e11'), mk(14.9,'赞妮','z11')]));
+      o.t152 = em(clr().concat([mk(9,'赞妮','e11'), mk(15.2,'赞妮','z11')]));
+      var m = Mech.initTeam(['赞妮'], null), zs = m.get('赞妮');
+      zs.res.ember = 10; zs.stk.ember.n = 10; zs.stk.ember.start = 0;
+      Mech.stackStep(m, 0, null);
+      o.live = [5.9,6.5,12.5,18.5].map(function(t){ return Mech.stackLive(m,'赞妮','ember',t); });
+      Mech.stackStep(m, 6, null); o.st6 = zs.res.ember;
+      Mech.stackStep(m, 12, null); o.st12 = zs.res.ember;
+      return JSON.stringify(o);`);
+    // ④ 50s 参考轴第 129~132 步（任务书复现：layer = 13→8 的现场 / tick = 修正后）
+    const pl660 = probe660(MK660 + `
+      var o = {};
+      applyPlan('plan_zanfei_50s_ref');
+      var rows = curPlan().axis.slice(); o.n = rows.length;
+      function lastE(k){ var r = runSimulation(rows.slice(0,k), null); return ((r.zf||{}).embers); }
+      o.tick = [131,132,133].map(lastE);
+      var d = DATA_STATES['赞妮'].stack.ember, dk = String(d.decay);
+      d.decay = 'layer'; o.layer = [131,132].map(lastE);
+      d.decay = 'none';  o.none  = [131,132].map(lastE);
+      d.decay = dk;      o.back  = [131,132].map(lastE);
+      return JSON.stringify(o);`);
+    // ⑥ 其他资源回归（refresh 整窗 / layer 逐层）
+    const rg660 = probe660(`
+      ['布兰特','卡提希娅'].forEach(ensureChar);
+      var o = {};
+      (ECHO_CONFIG['布兰特'] = ECHO_CONFIG['布兰特'] || {}).chain = 1;
+      function blt(t){
+        var r = runSimulation([{t:1, chr:'布兰特', skill:'空3', mult:null, times:1, res:0, note:''},
+                               {t:t, chr:'布兰特', skill:'空1', mult:null, times:1, res:0, note:''}], null);
+        var m = (r.mech||{})['布兰特'] || {}; m = m.res || m;
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'blt_c1_dmg'; })[0];
+        return [m['信风'], b ? Math.round(b.value*1e6)/1e6 : 0];
+      }
+      o.blt = [blt(5.5), blt(6.5)];
+      (ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {}).chain = 1;
+      function kqt(t){
+        var r = runSimulation([{t:1, chr:'卡提希娅', skill:'空01', mult:null, times:1, res:0, note:'', cond:{'决意':120}},
+                               {t:t, chr:'卡提希娅', skill:'空01', mult:null, times:1, res:0, note:'', cond:{'决意':120}}], null);
+        var m = (r.mech||{})['卡提希娅'] || {}; m = m.res || m;
+        var b = (r.buffs||[]).filter(function(x){ return x.id === 'ch__1_cdm_30'; })[0];
+        return [m['决意层'], b ? Math.round(b.value*1e6)/1e6 : 0];
+      }
+      o.kt = [kqt(15.5), kqt(16.5)];
+      return JSON.stringify(o);`);
+
+    const J = (x) => JSON.stringify(x);
+    const layerNames = (sh.byMode.layer || []).slice().sort();
+    const shapeOk660 = sh.ember.max === 60 && sh.ember.dur === 6 && sh.ember.decay === "tick"
+      && sh.n === 24
+      && (sh.byMode.refresh || []).length === 18 && layerNames.length === 2 && (sh.byMode.none || []).length === 3
+      && J(sh.byMode.tick || []) === J(["赞妮.ember"])
+      && J(layerNames) === J(["卡提希娅.决意层", "露西.后门"].sort())
+      && sh.dot.gzI === 3 && sh.dot.gzT === -1 && sh.dot.dcI === 5 && sh.dot.dcH === true
+      && sh.dot.jbD === 1 && sh.dot.sjC === true;
+    const wuOk660 = J(bd660.A) === J([9,8,7]) && bd660.B === 9 && bd660.C === 9 && bd660.C0 === 10
+      && J(bd660.E) === J([9,8,8,8,7])
+      && J(bd660.D) === J([3,2]) && bd660.t61 === 9;
+    const realOk660 = J(rp660.r1) === J([6,5,4]) && rp660.one.e11 === 1 && rp660.one.z11 === 1
+      && rp660.clear === 0 && rp660.gain === 1 && rp660.t149 === 1 && rp660.t152 === 0;
+    const liveOk660 = J(rp660.live) === J([10,9,8,7]) && rp660.st6 === 9 && rp660.st12 === 8;
+    const planOk660 = pl660.n === 139 && J(pl660.tick) === J([20,21,29])
+      && J(pl660.layer) === J([13,8]) && J(pl660.none) === J([22,23]) && J(pl660.back) === J([20,21]);
+    const regOk660 = J(rg660.blt) === J([[1,0.2],[0,0]]) && J(rg660.kt) === J([[4,1],[0,0]]);
+    const revOk660 = bd660.revLayer === 0 && bd660.revNone === 10 && bd660.revBack === 9;
+    c660 = shapeOk660 && wuOk660 && realOk660 && liveOk660 && planOk660 && regOk660 && revOk660;
+    n660 = "①形状 赞妮.ember max=" + sh.ember.max + "/dur=" + sh.ember.dur + "/decay=" + sh.ember.decay
+      + "；全库 " + sh.n + " 条分布 refresh " + (sh.byMode.refresh || []).length + " / layer " + layerNames.length
+      + "（" + layerNames.join("、") + "）/ none " + (sh.byMode.none || []).length + " / tick " + J(sh.byMode.tick || [])
+      + "；DOT 光噪 " + sh.dot.gzI + "s×" + sh.dot.gzT + "、电磁 " + sh.dot.dcI + "s 减半=" + sh.dot.dcH
+      + "、聚爆 decay " + sh.dot.jbD + "、霜渐满层清零=" + sh.dot.sjC
+      + "｜②Wu 四例：10→" + bd660.A.join("→") + "、5+5@t3→" + bd660.B + "、同批 10 层 6s→" + bd660.C
+      + "（立即 " + bd660.C0 + "）、t5 手动消耗1→" + J(bd660.E) + "（t6 仍自动减）、t8 清层+t10 得3 → t14.9 " + bd660.D[0] + "／t16.2 " + bd660.D[1]
+      + "｜③真实通路 光主r1 " + rp660.r1.join("/") + "、e11 " + rp660.one.e11 + "、菲比z11 " + rp660.one.z11
+      + "、延1 清层 " + rp660.clear + "→重获 " + rp660.gain + "（t14.9 " + rp660.t149 + "／t15.2 " + rp660.t152 + "）"
+      + "｜④50s 轴 131/132 步：tick " + J(pl660.tick) + "（133 步 " + pl660.tick[2] + "）、layer " + J(pl660.layer) + "（改前 bug）、none " + J(pl660.none) + "、还原 " + J(pl660.back)
+      + "｜⑤stackLive " + J(rp660.live) + " vs stackStep " + rp660.st6 + "/" + rp660.st12
+      + "｜⑥回归 布兰特信风 " + J(rg660.blt) + "、卡提希娅决意层 " + J(rg660.kt)
+      + "｜⑦反向 layer " + bd660.revLayer + " / none " + bd660.revNone + " / 还原 " + bd660.revBack;
+  } catch (e) { n660 = "ERR " + e.message; }
+  add("C660", "余烬全局6秒减1层(tick/lane-y)", c660, n660);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

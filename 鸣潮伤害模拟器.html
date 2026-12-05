@@ -5683,6 +5683,13 @@
       //      `_set` 里自动维护计时簿记）；`max` 支持表达式（按链数变上限，与 `res.max` 同一口径）。
       //    · `decay:"refresh"`（缺省）= 整窗刷新（拿层时 `until = t + dur`，扣层不缩短窗口）；
       //      `"layer"` = **逐层独立计时**（原文「每次叠加时不刷新持续时间」）；
+      //      `"tick"`  = **全局周期减层**（每 `dur` 秒把**当前总层数**减 1，不是每层各自到期）——
+      //                  口径（Wu 2026-12-05 确认，赞妮【烈阳余烬】）：
+      //                  ① 一个全局 `dur` 秒计时器，每到期一次**当前总层数减 1**；
+      //                  ② 从**首次获得**层数起算，**新获得层数不重置**计时器；
+      //                  ③ 总层数归零 → 计时器停止；再次获得时**重新从 0 起算**；
+      //                  ④ 同一时刻**先处理到期、再处理本事件的获得/消耗**（`stackStep` 在命中/结算之前）；
+      //                  ⑤ 不是每层独立到期、不是同批一起消失、不是刷新全部层数。
       //      `"none"` = 不衰减（只能被显式 `clear`/消耗，如「锐意之势」）。
       //    · `buff` 每条 = 一条「值 = 每层值 × 当前层数、窗口 = [首层时刻, until]」的生效 buff；
       //      层数归零 / `min` 不满足 / `if` 不成立时**删掉**它（与旧静态条目的撤销半边同形）。
@@ -5695,7 +5702,7 @@
         const sp = (def && def.stack) || {};
         for (const sid in sp) {
           const n = Number(res[sid]) || 0;
-          out[sid] = { n: n, start: n > 0 ? 0 : -1, until: n > 0 ? 999 : -1, at: [] };
+          out[sid] = { n: n, start: n > 0 ? 0 : -1, until: n > 0 ? 999 : -1, at: [], tickAt: -1 };
         }
         return out;
       }
@@ -5714,15 +5721,21 @@
         const s = st.stk && st.stk[rid];
         if (!s) return;
         const dur = _stackDur(st, spec, t);
-        const layerMode = String(spec.decay || "refresh") === "layer";
+        const decay = String(spec.decay || "refresh");
+        const layerMode = decay === "layer";
         if (nv > prev) {
-          if (prev <= 0) s.start = t;
+          if (prev <= 0) {
+            s.start = t;
+            // ★ 本批（lane-y）：`tick` 的全局计时器**只在「从 0 起算」时启动** ——
+            //   新获得层数不重置计时器（Wu 2026-12-05 口径 ②）；归零后再次获得 = 重新起算（口径 ③）。
+            if (decay === "tick") s.tickAt = t + dur;
+          }
           if (layerMode) {
             if (s.at.length < prev) { const pad = (s.start >= 0 ? s.start : t); while (s.at.length < prev) s.at.push(pad); }
             for (let i = prev; i < nv; i++) s.at.push(t);
             while (s.at.length > nv) s.at.shift();
             s.until = s.at.length ? (Math.max.apply(null, s.at) + dur) : -1;
-          } else {
+          } else if (decay !== "tick") {
             s.until = t + dur;
           }
         } else if (nv < prev) {
@@ -5731,8 +5744,15 @@
             s.until = s.at.length ? (Math.max.apply(null, s.at) + dur) : -1;
           }
         }
-        if (nv <= 0) { s.n = 0; s.start = -1; s.until = -1; s.at.length = 0; }
-        else s.n = nv;
+        if (nv <= 0) { s.n = 0; s.start = -1; s.until = -1; s.at.length = 0; if (decay === "tick") s.tickAt = -1; }
+        else {
+          s.n = nv;
+          // `tick`：`until` = 「按当前层数不再进账时归零的时刻」= 最后一次到期的时刻（与 `_liveN` 同源）
+          if (decay === "tick") {
+            if (s.tickAt == null || s.tickAt < 0) s.tickAt = (s.start >= 0 ? s.start : t) + dur;
+            s.until = s.tickAt + dur * (nv - 1);
+          }
+        }
       }
       // ★ v480（112 号 J-36 · **静态条目按角色状态门控**）：**只读**取「某层数资源在时刻 tt 的有效层数」
       //   —— 衰减已计入、不写任何簿记。唯一用途 = 静态条目 `resGate` 的读值口（`Mech.stackLive`）。
@@ -5750,6 +5770,15 @@
         if (decay === "layer") {
           if (!s.at.length) return Number(s.n) || 0;
           return s.at.filter(function (ts) { return !(tt > ts + dur); }).length;
+        }
+        // ★ 本批（lane-y）：`tick` = 全局周期减层 —— 与下方 `stackStep` 的 tick 段**逐字同源**
+        //   （到期时刻含等：`tt >= tickAt` 就算到期一次）。
+        if (decay === "tick") {
+          const n0 = Number(s.n) || 0;
+          if (n0 <= 0) return 0;
+          const tk = (s.tickAt == null || s.tickAt < 0) ? ((s.start >= 0 ? s.start : 0) + dur) : s.tickAt;
+          if (!(tt >= tk)) return n0;
+          return Math.max(0, n0 - (Math.floor((tt - tk) / dur) + 1));
         }
         return (s.n > 0 && tt > s.until) ? 0 : (Number(s.n) || 0);
       }
@@ -5789,6 +5818,17 @@
                 s.at = kept; s.n = kept.length; st.res[sid] = kept.length;
                 if (!kept.length) { s.start = -1; s.until = -1; }
                 else { s.start = kept[0]; s.until = Math.max.apply(null, kept) + dur; }
+              }
+            } else if (decay === "tick") {
+              // ★ 本批（lane-y）：**全局周期减层** —— 每 `dur` 秒把当前**总层数**减 1。
+              //   口径见上方 `stack` 声明块（Wu 2026-12-05）：首次获得起算、新获得不重置、归零停表、
+              //   再次获得重新起算；同一时刻先到期再处理本事件的获得/消耗（本函数在命中/结算之前）。
+              if (s.n > 0) {
+                if (s.tickAt == null || s.tickAt < 0) s.tickAt = (s.start >= 0 ? s.start : tt) + dur;
+                while (s.n > 0 && tt >= s.tickAt) { s.n = s.n - 1; s.tickAt = s.tickAt + dur; }
+                st.res[sid] = s.n;
+                if (s.n <= 0) { s.start = -1; s.until = -1; s.tickAt = -1; }
+                else { s.until = s.tickAt + dur * (s.n - 1); }
               }
             } else if (decay !== "none") {
               // ★ v480：过期判据改走 `_liveN()`（与静态条目的状态门**同一个读值口**，判据同源）
