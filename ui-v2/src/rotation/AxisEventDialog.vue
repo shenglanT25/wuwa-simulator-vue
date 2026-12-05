@@ -81,7 +81,11 @@ defineExpose({ open, close })
           </select>
         </label>
         <label>目标
-          <input v-model="draft.target" type="text" aria-label="事件目标" placeholder="可选目标标识">
+          <input
+            v-model="draft.target" type="text" aria-label="事件目标"
+            :placeholder="draft.event === 'switchTarget' ? '必填：切到哪一只' : '可选目标标识'"
+            :required="draft.event === 'switchTarget'"
+          >
         </label>
         <label>受击后血量
           <input v-model.number="draft.hpAfter" type="number" min="0" step="any" inputmode="decimal" aria-label="受击后血量" placeholder="可选">
@@ -90,7 +94,10 @@ defineExpose({ open, close })
           <input v-model="draft.note" type="text" aria-label="事件备注" placeholder="可选">
         </label>
       </div>
-      <p class="event-hint">{{ eventLabel(draft) }}行只记录事件，不产生伤害或命中。</p>
+      <p class="event-hint">
+        {{ eventLabel(draft) }}行只记录事件，不产生伤害或命中。
+        <template v-if="draft.event === 'switchTarget'">切目标会清空上一只怪的目标状态（效应层数与偏谐槽）并把目标作用域资源换到新目标；单怪队列下无效。</template>
+      </p>
       <footer>
         <button type="submit">{{ editingKey == null ? '添加事件' : '应用事件' }}</button>
         <button type="button" @click="close">取消</button>

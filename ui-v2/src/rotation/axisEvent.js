@@ -4,6 +4,8 @@ export const EVENT_TYPES = Object.freeze({
   fieldEnter: '登场',
   modeSwitch: '切换模态',
   lockOn: '锁定目标',
+  // parallel/switchtarget：第六类 —— 切当前目标（多怪队列里换一只）；target 必填
+  switchTarget: '切换目标',
 })
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -18,6 +20,10 @@ export function normalizeEventRow(row) {
   if (!Number.isFinite(row.t) || row.t < 0) throw new RangeError('事件时间须为非负有限数字')
   if (typeof row.chr !== 'string' || !row.chr.trim()) throw new TypeError('事件行需要角色')
   if (!isEventType(row.event)) throw new RangeError(`未知事件类型 ${String(row.event)}`)
+  // parallel/switchtarget：switchTarget 的唯一载荷就是「切到哪一只」——缺了引擎按「当前目标」判 same，什么都不切
+  if (row.event === 'switchTarget' && (row.target === undefined || row.target === null || !String(row.target).trim())) {
+    throw new TypeError('切换目标事件需要目标（切到哪一只）')
+  }
   if (Object.hasOwn(row, 'skill')) throw new TypeError('事件行不能包含技能')
   const normalized = { t: row.t, chr: row.chr, event: row.event }
   for (const field of ['mode', 'target', 'note']) {

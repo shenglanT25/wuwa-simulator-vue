@@ -3917,6 +3917,63 @@
       }
       return null;
     }
+    /** ★ parallel/switchtarget（C681）：**轴级 `switchTarget` 事件的目标切换**（唯一实现）。
+     *  ------------------------------------------------------------
+     *  与 `monAdvance`（死亡转火）的分工：
+     *    · 死亡转火 = 引擎自己前移到「下一只还活着的怪」，记录推 `MON_SWITCHES`，
+     *      由 `runSimulation` 每事件末尾的 D3 hook 统一清 `targetState` + 偏谐槽；
+     *    · 这里 = **轴指定**切到某一只（名字 / monId / 内部键 / 「怪 / 默认怪」别名）；
+     *      记录**不推** `MON_SWITCHES` —— 切换发生在派发规则**之前**，清状态由 `_fireEvent` 当场做
+     *      （同一条事件里的 `on:"switchTarget"` 规则看到的就是新目标，可以立刻给新目标写状态）。
+     *  返回：`null` = **队列为空**（单怪默认态，没有第二只可切）；否则
+     *    `{changed:true, from, to, key, fromKey, …}` 或 `{changed:false, reason:"unknown"|"same"|"dead"}`。
+     *  fail-closed（`changed:false` 时**一个字都不改**：不动 idx、不清状态、不派规则）：
+     *    · `unknown` = 目标名/id 不在队列（未知名不猜，绝不新建假目标）；
+     *    · `same`    = 就是当前目标（没有「转火」发生，与 `modeSwitch` 同模态 = 没切同一口径）；
+     *    · `dead`    = 目标已死（与死亡转火「跳过尸体」同一口径）。
+     *  旁路账：`kind:"switch"`（真切）/ `kind:"switchMiss"`（切不了，带 reason）—— 只做取证，不进任何数字/指纹。 */
+    function monSwitchTo(v, t) {
+      if (!Array.isArray(MON_QUEUE) || !MON_QUEUE.length) {              // 单怪：没有可切的目标（不新建假目标）
+        MON_EVENTS.push({ kind: "switchMiss", t: (t == null ? 0 : (Number(t) || 0)), want: String(v == null ? "" : v),
+          key: "", reason: "single" });
+        if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
+        return null;
+      }
+      const want = canonTargetKey(v);
+      const tt = (t == null ? 0 : (Number(t) || 0));
+      const from = MON_IDX;
+      const miss = function (why) {
+        MON_EVENTS.push({ kind: "switchMiss", t: tt, want: String(v == null ? "" : v), key: String(want), reason: why });
+        if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
+        return { changed: false, reason: why, from: from, to: from, want: String(v == null ? "" : v), key: String(want) };
+      };
+      let idx = -1;
+      for (let i = 0; i < MON_QUEUE.length; i++) {
+        const m = MON_QUEUE[i];
+        if (m && String(monTargetKey(m)) === String(want)) { idx = i; break; }
+      }
+      if (idx < 0) return miss("unknown");
+      if (idx === from) return miss("same");
+      if (MON_QUEUE[idx].dead) return miss("dead");
+      const m = MON_QUEUE[idx];
+      MON_IDX = idx;
+      const rec = { from: from, to: idx, t: tt, monId: (m.monId || ""), name: (m.name || ""), via: "event" };
+      MON_EVENTS.push(Object.assign({ kind: "switch" }, rec));
+      if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
+      return Object.assign({ changed: true, key: monTargetKey(m), fromKey: monTargetKey(MON_QUEUE[from]) }, rec);
+    }
+    /** ★ parallel/switchtarget（C681）：清目标状态的**旁路证据**（唯一调用点 = `_fireEvent` 的 switchTarget 分支）。
+     *  与 D3 死亡转火那条 `clear` 同形，只多一个 `via:"event"`（取值：event / death）。
+     *  `targetState` / `hg` 是 `runSimulation` 的局部量（`Mon` 拿不到）⇒ 由调用方清、这里只记账。
+     *  旁路账只做取证：不进 `ledger.cum` / `effTotal` / `hits[]` / 指纹。 */
+    function monNoteClear(t, info) {
+      const o = info || {};
+      MON_EVENTS.push({
+        kind: "clear", t: (t == null ? 0 : (Number(t) || 0)), switches: 1,
+        stacks: Number(o.stacks) || 0, hgFrom: Number(o.hgFrom) || 0, via: String(o.via || "event"),
+      });
+      if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
+    }
     /** 扣血（★ 唯一出处）的**单只**那一层：`dmg` 先填当前这只怪，填不下的部分记成 `over`。
      *  `src` = "hit"（直伤账 TL.record）/ "eff"（效应账 pushEff）；`chr` = 造成这次伤害的角色键。
      *  返回 null = 血无限 / 伤害非正数（**默认态走这一条**）；否则 { dealt, over, dead, hp }。 */
@@ -4024,6 +4081,7 @@
     //   （`runSimulation` 每事件末尾派发 `defeat` 用）、`resetRun`（开场满血）。
     //   批 3 接线：`setQueue/clearQueue`（多怪队列，运行期入口）、`setMode`（Wu 规格 6 的两态溢出开关）、
     //   `absorbHit`（D4 单次粒度，`TL.record` 改调它）、`switches/takeSwitches`（D3 转火 hook 的消费口）。
+    //   ★ C681 接线：`switchTo`（轴级 `switchTarget` 事件切当前目标）、`noteClear`（清目标状态的旁路证据）。
     window.Mon = {
       rowOf: monRowOf,
       cur: curMon,
@@ -4049,6 +4107,9 @@
       absorbHit: monAbsorbHit,                                 // D4 单次粒度（按 oneHit 逐次判死）
       switches: function () { return MON_SWITCHES.slice(); },  // 待消费的转火记录（只读快照）
       takeSwitches: function () { const a = MON_SWITCHES; MON_SWITCHES = []; return a; },  // 消费（D3 hook 唯一调用点）
+      // ★ parallel/switchtarget（C681）：轴级 `switchTarget` 事件的切换口 + 清状态证据口
+      switchTo: monSwitchTo,                                   // 切当前目标（队列空 = null；找不到/同一个/尸体 = changed:false）
+      noteClear: monNoteClear,                                 // 清目标状态的旁路证据（唯一调用点 = `_fireEvent`）
       events: function () { return MON_EVENTS.slice(); },
       book: function () { return Object.assign({}, MON_BOOK); },
       kills: function () { return MON_EVENTS.filter(function (e) { return e.kind === "kill"; }); },
@@ -4600,6 +4661,9 @@
             //   `evRealSwitch` = 这次是否真的换了模态（同模态切换 = false）。数据侧靠它把
             //   「同模态切换不清层/不结束窗」写成判据（见 `DATA_STATES.洛瑟菈.rules` 的 modeSwitch 规则）。
             + "evFromMode=env.evFromMode||'',evRealSwitch=!!env.evRealSwitch,"
+            // ★ parallel/switchtarget（C681）：`evFromTarget` = `switchTarget` 切换**前**的目标键（其它事件 = ""）。
+            //   `evTarget` 仍是切换后的当前目标 ⇒ 数据侧能写「从 A 切到 B 才…」这类条件（不另造第二套变量）。
+            + "evFromTarget=env.evFromTarget||'',"
             + "hpAfter=(env.hpAfter==null?null:env.hpAfter),evSelf=!!env.evSelf,"
             // ★ parallel/hp（C677）：**角色当前 HP** 的三个表达式读口（简单状态，不是战斗血量系统）——
             //   `hpNow` = 当前 HP（已夹在 0..上限）、`hpMax` = 上限、`hpPct` = 当前 / 上限（0~1，上限 0 时恒 0）。
@@ -6699,7 +6763,7 @@
       //  ★ lane-ev1（EV-1 · **统一轴级非伤害事件契约**）
       // ------------------------------------------------------------
       //  轴行形状（EV2 同款、逐字保留）：
-      //    `{ t, chr, event: "damaged"|"revive"|"fieldEnter"|"modeSwitch"|"lockOn",
+      //    `{ t, chr, event: "damaged"|"revive"|"fieldEnter"|"modeSwitch"|"lockOn"|"switchTarget",
       //       mode?, target?, hpAfter?, note? }`
       //  硬口径：
       //    ① **事件行没有 `skill`**：不产生命中、不显示伤害、不吃「资源自动消耗」、不进伤害账本
@@ -6711,12 +6775,13 @@
       //    ④ 事件不改「资源自动消耗」：行里没有 `res`/`spend`，`_axisPlay` 里也没有它 ⇒ 不存在「本行消耗」。
       //  表达式侧变量（`_env` 的 extra；`_fn` 已登记）：`evKind` / `evMode` / `evTarget` / `hpAfter` /
       //    `evNote` / `evSelf`（本规则声明者是不是事件主体）／★ C671：`evFromMode`（切换前的模态）与
-      //    `evRealSwitch`（新模态 ≠ 旧模态；同模态切换 = false ⇒ 数据侧据此「不结束」）。
+      //    `evRealSwitch`（新模态 ≠ 旧模态；同模态切换 = false ⇒ 数据侧据此「不结束」）／
+      //    ★ C681：`evFromTarget`（`switchTarget` 切换**前**的目标键；其它事件 = 空串）。
       //  派发范围：主体自己的规则**总是**跑；队里别人只在规则写了 `anyChr:true` 时跑（与 `effectNotice` 同口径）；
       //   `anyChr:true` + `excludeSelf:true` = 「队友发生这件事时（不含主体自己）」。
       //  未知事件类型：不猜、不派发，只记运行时护栏账 `window.__EV_MISS`（schema-check 的静态面同款拦截）。
       // ============================================================
-      const EVENT_KINDS = { damaged: 1, revive: 1, fieldEnter: 1, modeSwitch: 1, lockOn: 1 };
+      const EVENT_KINDS = { damaged: 1, revive: 1, fieldEnter: 1, modeSwitch: 1, lockOn: 1, switchTarget: 1 };
       // ★ parallel/cons3（C670）：事件档的 `when` **只认真实附加账**，不读技能声明/普通命中上下文。
       //   这样 lockOn 的 C1 只能由同一条事件里 `target.ledgerOnly` 写下的虚无绞痕触发，
       //   不会被 `CHARS[].effects`、`sd.applyEffect` 或上一个命中的残留账替代。
@@ -6760,8 +6825,16 @@
         const subjCN = chrCN(subj);
         const toMode = (evt.mode == null || evt.mode === "") ? "" : String(evt.mode);
         const rawTarget = (evt.target == null ? "" : String(evt.target));
+        // ★ parallel/switchtarget（C681）：`switchTarget` 的切换**已经发生**（`_fireEvent` 在派发规则之前调的
+        //   `Mon.switchTo`）。所以这里的 `targetKey` = **切换后的当前目标**：规则读 `evTarget` 就是新目标，
+        //   普通 `target/targets` 步写的就是新目标的状态（不会被「异目标 fail-closed」挡住 —— 因为新目标就是当前目标）。
+        //   `_tswInf` = `Mon.switchTo` 的返回值：`null` = 队列为空；`{changed:true}` = 真切了；
+        //   `{changed:false, reason}` = 切不了（未知目标 / 已是当前目标 / 尸体）⇒ **fail-closed，不派规则**。
+        const _tswInf = (kind === "switchTarget") ? ((hooks && hooks.targetSwitch) || null) : null;
+        const _swBlocked = (kind === "switchTarget") && !(_tswInf && _tswInf.changed);
         // lockOn 必须按目标记账；单目标缺省 target = 当前目标。其它事件保留 EV1 的原样字符串语义。
-        const targetKey = kind === "lockOn" ? canonTargetKey(rawTarget) : rawTarget;
+        const targetKey = (kind === "lockOn") ? canonTargetKey(rawTarget)
+          : (kind === "switchTarget") ? currentTargetKey() : rawTarget;
         const attachLog = [];
         // ★ parallel/evwrite（C675）：write 复用 `_writeDo`；能量记在**事件主体**头上，
         //   不是 anyChr 规则声明者头上（与命中档 `evChr = 本拍施放者` 同一口径）。
@@ -6770,6 +6843,13 @@
         });
         // 旁路账（取证用：进了哪几条规则、清了哪些层/窗；不进任何数字、不进指纹）
         const log = { kind: kind, t: tt, chr: subj, target: targetKey, rules: 0, cleared: [], windows: [], mode: toMode };
+        // ★ parallel/switchtarget（C681）：切换的取证（哪只 → 哪只、切没切成、为什么没切）
+        if (kind === "switchTarget") {
+          log.fromTarget = String((_tswInf && _tswInf.fromKey) || "");
+          log.switched = !!(_tswInf && _tswInf.changed);
+          log.switchReason = _tswInf ? String((_tswInf.changed ? "ok" : (_tswInf.reason || ""))) : "single";
+          log.switchToIdx = _tswInf && _tswInf.changed ? Number(_tswInf.to) : null;
+        }
         // ★ parallel/hp（C677）：**当前 HP 的写账已经发生**（`_fireEvent` 在派发规则之前调的 `Mech.hpEvent`），
         //   取证账在 `window.__HP_LOG`（**不进** `__EV_LOG` / 事件账 / 指纹 EVENT 行：那三处是既有闸的
         //   逐字判据，多一个键就是「事件账变了」⇒ 会与 evcov/cons 批的事件覆盖断言冲突）。
@@ -6846,12 +6926,18 @@
           //   一条 `on:"modeSwitch"` 规则必然把「原地切一下」也当成结束（会误杀层数/窗口）。
           //   非 modeSwitch 事件：`evFromMode` 缺省空串、`evRealSwitch` = false（与其它事件变量同款缺省）。
           evFromMode: _msFrom, evRealSwitch: _msReal,
+          // ★ parallel/switchtarget（C681）：`evFromTarget` = 切换**前**的目标键（`switchTarget` 才有值，其它事件空串）。
+          //   `evTarget` 仍是**切换后**的当前目标（与 lockOn 同一口径）⇒ 数据侧能写「从 A 切到 B 才…」的条件。
+          evFromTarget: (kind === "switchTarget") ? String((_tswInf && _tswInf.fromKey) || "") : "",
           evTarget: targetKey,
           evNote: (evt.note == null ? "" : String(evt.note)),
           hpAfter: (evt.hpAfter == null || evt.hpAfter === "") ? null : Number(evt.hpAfter),
           offIds: (eh.offIds && eh.offIds.length) ? eh.offIds.slice() : [],
         };
-        for (const st of map.values()) {
+        // ★ parallel/switchtarget（C681）：切不成（单怪队列空 / 未知目标 / 已是当前目标 / 目标已死）⇒ **fail-closed**：
+        //   `on:"switchTarget"` 规则一条都不跑（否则数据会把「没切的切换」当成真的转火，读到的是旧目标的 evTarget）。
+        //   事件本身仍进旁路账（`switched:false` + `switchReason`），并进 `mon.events` 的 `switchMiss`。
+        if (!_swBlocked) for (const st of map.values()) {
           const isSubj = (st.cn === subjCN);
           const rules = st.def.rules || [];
           for (let i = 0; i < rules.length; i++) {
@@ -11091,9 +11177,35 @@
             if (_hl.length > 200) _hl.shift();
           }
         }
+        // ★ parallel/switchtarget（C681）：**第六类轴级事件 `switchTarget`** —— 切当前目标（唯一实现点）。
+        //   顺序（三步，一行都不能换）：① 先切 `Mon` 的当前目标（`target` 归一后落到队列里的某一只）；
+        //   ② 再清「上一只怪」的目标状态（`targetState` 整表 + 偏谐槽，与 D3 死亡转火**同一口径**）；
+        //   ③ 最后把**目标作用域资源镜像**重建到新目标（`res.<id>` 立即读到 B 的袋，见 `Mech.syncTargetScoped`）。
+        //   为什么在派发规则**之前**：同一条事件里的 `on:"switchTarget"` 规则要能对新目标写状态
+        //   （「转火后给新目标附加…」），而不是先写旧目标再被清掉；同理 `_evExtra.evTarget` = **切换后**的目标。
+        //   零伤：事件行本来就不进 `_axisPlay`，这里只动目标状态 ⇒ 不产生命中、不进伤害账本、不吃资源。
+        //   fail-closed：`Mon.switchTo` 返回 `null`（队列空 = 单怪默认态）或 `changed:false`（未知目标 / 已是
+        //   当前目标 / 目标已死）⇒ **一个字都不清**，只把 `switchMiss` 记进旁路账（`mon.events`）。
+        //   `nextChrMap` / `forNext` 不受影响：事件行在 `_axisPlay` 就被摘掉，`fullAxis` 里没有它
+        //   ⇒ 「下一位登场角色」仍然只认真正的技能行（C681 第 ④ 组用「事件行 chr 写成别的队员」的对照臂钉住）。
+        let _tsw = null;
+        if (String((_erow && _erow.event) || "") === "switchTarget" && window.Mon && Mon.switchTo) {
+          _tsw = Mon.switchTo((_erow && _erow.target), _et);
+          if (_tsw && _tsw.changed) {
+            let _cn2 = 0;
+            for (const _k2 in targetState) {
+              if (Object.prototype.hasOwnProperty.call(targetState, _k2)) { delete targetState[_k2]; _cn2++; }
+            }
+            const _hgBak2 = hg.v;
+            hg.v = 0;
+            if (window.Mech && Mech.syncTargetScoped) Mech.syncTargetScoped(_mech);
+            if (Mon.noteClear) Mon.noteClear(_et, { stacks: _cn2, hgFrom: _hgBak2, via: "event" });
+          }
+        }
         if (_mech.size && window.Mech && Mech.eventStep) {
           const _evLog = Mech.eventStep(_mech, _erow, _et, targetState,
             { duet: duet, buffMap: buffMap, offIds: (_erow && _erow._offBuffIds) || null,
+              targetSwitch: _tsw,
               addEnergy: function (c, v) { energyState.set(c, (energyState.get(c) || 0) + v); } });
           // ★ parallel/evwrite（C675）：事件不造命中，但可写真实共享偏谐槽；夹限与 afterEffects 同源。
           if (_evLog) {
@@ -15111,6 +15223,10 @@
       fieldEnter: { label: "进场地", tip: "某一拍走进某个场地/区域（只派发 on:\"fieldEnter\" 规则；初始编队**不**自动派发）" },
       modeSwitch: { label: "切模态", tip: "切到另一个共鸣模态：此后的规则按新模态读（mode 必填；旧模态的层数/持续窗到此结束，切回不复活）" },
       lockOn: { label: "锁定", tip: "某一拍锁定目标（只派发 on:\"lockOn\" 规则），可选 target" },
+      // ★ parallel/switchtarget（C681）：第六类 —— **切当前目标**（多怪队列里换一只）。
+      //   `target` 必填（名字 / monId / 内部键 / 「怪·默认怪」别名）；单怪队列下不可用（fail-closed，不清任何状态）。
+      //   切走那一拍：旧目标的效应层与偏谐槽清零（与死亡转火同一口径）+ 目标作用域资源镜像换到新目标。
+      switchTarget: { label: "切目标", tip: "切到队列里的另一只怪（target 必填）：切走那一拍清旧目标的效应层数与偏谐槽，目标作用域资源换到新目标；单怪队列下无效（fail-closed）" },
     };
     function eventRowHtml(r, idx) {
       const kind = String(r.event || "");
@@ -15145,7 +15261,7 @@
       <td>
         <div style="font-size:10px;color:var(--txt3);display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <span title="切模态的目标模态（modeSwitch 必填）">模态 ${modeCell}</span>
-          <label style="white-space:nowrap" title="事件对象（受击/复活/锁定的目标；只给规则读，不参与伤害）">对象
+          <label style="white-space:nowrap" title="事件对象（受击/复活/锁定的目标；switchTarget 必填 = 切到哪一只；只给规则读，不参与伤害）">对象
             <input type="text" value="${r.target == null ? '' : r.target}" placeholder="（可选）" style="width:64px"
               onchange="axisState[${idx}].target=this.value.trim()||null;uiCell()"></label>
           <label style="white-space:nowrap" title="事件之后的目标血量（只给规则读，不参与伤害）">血量

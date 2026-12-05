@@ -760,14 +760,16 @@ try {
 //     不产生命中、不显示伤害、不吃「资源自动消耗」、不进伤害账本，只派发 `on:"<事件类型>"` 规则；
 //     派发点 `Mech.eventStep`，调用点 = `runSimulation` 每刻最先（同刻早于该刻任何命中），同刻按轴序。
 //   为什么必须硬校验（每条都是「写了等于没写 / 静默算错」的形态）：
-//     ① 事件类型拼错 ⇒ 派发器整条拒收（只记 `__EV_MISS`）⇒ 数据里那条规则**永不触发**；
+//   ① 事件类型拼错 ⇒ 派发器整条拒收（只记 `__EV_MISS`）⇒ 数据里那条规则**永不触发**；
 //     ② 事件行带 `skill` ⇒ 该行已被摘出 `_axisPlay`，这个技能**不会命中**（以为多打一下，实际少打）；
 //     ③ `modeSwitch` 缺 `mode` ⇒ 切到空模态，规则里 `mode === '…'` 全 false；
 //     ④ 引擎缺四件中的任一件（派发器 / 导出 / 唯一调用点 / 事件行摘除点）⇒ 「声明有、没人派发」；
-//     ⑤ `stack.<id>.mode` 拼错 ⇒ 切模态永远清不到层（死字段，D249 家族）。
+//     ⑤ `stack.<id>.mode` 拼错 ⇒ 切模态永远清不到层（死字段，D249 家族）；
+//     ⑥ ★ C681：`switchTarget` 缺 `target` ⇒ 引擎按「切到当前目标」判 `same`，**一个字都不切**
+//        （看着像转火、其实没转）—— 写了等于没写。
 try {
   const engSrc3 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
-  const EV_KINDS = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn"];
+  const EV_KINDS = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget"];
   const EV_KEYS = ["t", "chr", "event", "mode", "target", "hpAfter", "note"];
   // ---- ① 引擎侧：类型表 + 四件接线（逐类型各查一遍，缺一个就判红）----
   const mKinds = /const\s+EVENT_KINDS\s*=\s*\{([^}]*)\}/.exec(engSrc3);
@@ -813,6 +815,17 @@ try {
       }
       if (kind === "modeSwitch" && (r.mode == null || r.mode === "")) {
         hard("S5", `${tag} modeSwitch 缺 mode（切到哪个模态；缺了规则里的 mode 判定全 false）`);
+      }
+      // ★ parallel/switchtarget（C681）：`switchTarget` 的 `target` 是**唯一载荷**（切到哪一只）。
+      //   缺了 ⇒ 引擎把空串归一成「当前目标」⇒ `same` ⇒ 一个字都不切（看着像转火、其实没转）；
+      //   写了怪物表里没有的名字 ⇒ `unknown` fail-closed（只进 `mon.events.switchMiss`，也不切）。
+      //   两种形态都不报错、只让「转火」静默不发生 ⇒ 必须在静态面判红。
+      if (kind === "switchTarget" && (r.target == null || String(r.target).trim() === "")) {
+        hard("S5", `${tag} switchTarget 缺 target（切到哪一只：名字 / monId / 内部键 / 「怪·默认怪」别名）`
+          + `—— 缺了引擎按「当前目标」判 same，什么都不切`);
+      }
+      if (kind === "switchTarget" && r.hpAfter != null && r.hpAfter !== "") {
+        warn("S5", `${tag} switchTarget 带了 hpAfter —— HP 只由 damaged / revive 两档写，这个字段在这条事件上不生效`);
       }
       // ★ parallel/ls（C671）：`modeSwitch` 的 `mode` 必须是**该角色真有的模态** ——
       //   拼错（"霜冻" / "声核"）不会报错，只会：① 清不到旧模态的层（`stack.<id>.mode` 比的是 fromMode，
@@ -1242,7 +1255,8 @@ for (const chr of Object.keys(STATES)) {
     //        `targetClear` 当前目标状态）；偏谐槽与目标状态写在 afterEffects 或五类轴级事件档，
     //        `concerto` 另支持 pre / preAny（C675：事件档由 `_fireEvent` 提供真实 hooks）。
     // ★ parallel/evwrite（C675）：五类事件复用 `_writeDo`，开放同一组写目标；命中上下文字段仍由矩阵拒绝。
-    const _eventWrite = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn"].includes(rule.on)
+    //   ★ parallel/switchtarget（C681）：`switchTarget` 是第六类轴级事件（同一套派发器）⇒ 同一组写目标。
+    const _eventWrite = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget"].includes(rule.on)
       && (rule.phase == null || rule.phase === "pre");
     const WRITE_ALLOWED = {
       harmGauge: _eventWrite ? ["afterEffects", "event"] : ["afterEffects"],
@@ -1424,7 +1438,7 @@ for (const chr in STATES) {
     }
     // ④ write.targetClear
     if (rule.write && rule.write.targetClear != null) {
-      if (phase !== "afterEffects" && !(["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn"].includes(rule.on) && phase === "pre")) hard("S5", `${tag} write.targetClear 只能写在 phase:"afterEffects" 或五类轴级事件档（别的档拿不到目标状态）`);
+      if (phase !== "afterEffects" && !(["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget"].includes(rule.on) && phase === "pre")) hard("S5", `${tag} write.targetClear 只能写在 phase:"afterEffects" 或六类轴级事件档（别的档拿不到目标状态）`);
       const nm = rule.write.targetClear;
       if (typeof nm !== "string" || !nm.trim()) hard("S5", `${tag} write.targetClear 必须是非空的目标状态名`);
       else if (nm.indexOf("{") < 0 && TARGET_STATES.indexOf(nm) < 0) {

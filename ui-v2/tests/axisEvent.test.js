@@ -11,7 +11,7 @@ import { createRotationStore } from '../src/rotation/rotationStore.js'
 import { createPlanStore } from '../src/plans/planStore.js'
 import { getPresetInput, simulateAxis } from '../src/engine/bridge.js'
 import { selectFollowUps } from '../src/rotation/followUps.js'
-import { EVENT_TYPES } from '../src/rotation/axisEvent.js'
+import { EVENT_TYPES, eventLabel, eventSummary, isValidEventRow } from '../src/rotation/axisEvent.js'
 import { componentServer, mountComponent } from './helpers/componentHost.js'
 
 const eventFields = ({ t, chr, event, mode, target, hpAfter, note }) => ({
@@ -124,7 +124,7 @@ test('桌面表格与手机卡片共用事件入口，事件行显示参数且�
   }
 })
 
-test('共用事件编辑器可选择五类事件、角色、时间、模态、目标、受击后血量和备注', async t => {
+test('共用事件编辑器可选择六类事件、角色、时间、模态、目标、受击后血量和备注', async t => {
   const server = await componentServer(t)
   const { default: AxisEventDialog } = await server.ssrLoadModule('/src/rotation/AxisEventDialog.vue.test-client.js')
   const dialog = shallowRef(null)
@@ -152,6 +152,15 @@ test('共用事件编辑器可选择五类事件、角色、时间、模态、�
   const nativeDialog = find(node => node.tag === 'dialog' && node.props['data-event-dialog'] !== undefined)
   assert.equal(nativeDialog.open, false)
   assert.equal(find(node => node.tag === 'form'), undefined)
+})
+
+test('切换目标事件（switchTarget）必须有目标，缺了按事件无效处理', () => {
+  assert.equal(EVENT_TYPES.switchTarget, '切换目标')
+  assert.equal(eventLabel({ event: 'switchTarget' }), '切换目标')
+  assert.equal(eventSummary({ event: 'switchTarget', target: '怪物B' }), '目标 怪物B')
+  assert.equal(isValidEventRow({ t: 1, chr: 'jin', event: 'switchTarget', target: '怪物A' }), true)
+  assert.equal(isValidEventRow({ t: 1, chr: 'jin', event: 'switchTarget' }), false)
+  assert.equal(isValidEventRow({ t: 1, chr: 'jin', event: 'switchTarget', target: '   ' }), false)
 })
 
 test('轴卡导入与方案导出恢复保留事件字段，默认模态显示并写回配装', async t => {

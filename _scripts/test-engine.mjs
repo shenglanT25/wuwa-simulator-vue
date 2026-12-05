@@ -42103,7 +42103,9 @@ let c548 = false, n548 = "";
       const v = t && t[name];
       return v ? (Number(v.stacks) || 0) : 0;
     };
-    const shapeOk666 = JSON.stringify(shape666.kinds) === JSON.stringify(["damaged", "fieldEnter", "lockOn", "modeSwitch", "revive"])
+    // ★ parallel/switchtarget（C681）：事件类型表由五类扩到**六类**（新增 switchTarget）⇒ 这条**逐字全等**的断言跟着改口
+    //   （仍是全等，不是放宽：多一个/少一个/拼错都判红）。
+    const shapeOk666 = JSON.stringify(shape666.kinds) === JSON.stringify(["damaged", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
       && shape666.fn === true && shape666.time === true && shape666.filter === true
       && shape666.dispatch === true && shape666.early === true;
     // ② juan = 1（damaged, hpAfter 有值）+ 1（fieldEnter, note 命中）+ 4（a21 霜渐历历在目）= 6
@@ -43984,6 +43986,177 @@ let c548 = false, n548 = "";
       + "、摘写入口→" + hpv(b.revOff).now + "（写账 " + (b.revOff.hpLog || []).length + " 条）、还原逐位=" + eq(b.revBack, b.hp30) + "/" + b.restored;
   } catch (e) { n677 = "ERR " + e.stack; }
   add("C677", "角色当前HP简单状态(damaged写hpAfter/夹限/revive/无hpAfter不变/同刻/读口/反向)", c677, n677);
+
+  // ------------------------------------------------------------
+  //  C681 · parallel/switchtarget：**第六类轴级事件 `switchTarget`**（多目标切换）
+  //  派单口径：「新增第六类事件 switchTarget，轴行 {t,chr,event:"switchTarget",target}；引擎切当前目标、
+  //    清目标状态、重建 nextChr/forNext 与目标作用域镜像；Vue 事件编辑器加入该类型；同刻按轴序、事件零伤。」
+  //  契约（引擎唯一实现，见 `Mon.switchTo` / `_fireEvent` 的 switchTarget 分支 / `eventStep`）：
+  //    · 轴行：`{ t, chr, event:"switchTarget", target }`（target **必填** = 切到哪一只；事件行仍无 skill、零伤）。
+  //    · 切换：`Mon.switchTo(target)` —— target 经 `canonTargetKey` 归一后落到队列里的某一只；**不推**
+  //      `MON_SWITCHES`（死亡转火那条通道），因为切换发生在派发规则**之前**，清状态由 `_fireEvent` 当场做。
+  //      fail-closed 四种：队列空（单怪默认态）/ 未知目标 / 已是当前目标 / 目标已死 ⇒ 不改 idx、不清状态、不派规则，
+  //      只记 `mon.events.switchMiss`（reason = single / unknown / same / dead）。
+  //    · 清状态 + 镜像：真切时清 `targetState` 整表 + 偏谐槽（与 D3 死亡转火同口径），再 `Mech.syncTargetScoped`
+  //      把目标作用域资源镜像重建到新目标（切回去能看到 A 的袋原样保留）。
+  //    · 派发：`on:"switchTarget"` 规则的 `evTarget` = **切换后**的当前目标、`evFromTarget` = 切换前；
+  //      切不成**一条规则都不跑**（否则数据会把「没切」当真的转火）。
+  //    · `nextChrMap`/`forNext` 不受影响：事件行在 `_axisPlay` 就摘掉 ⇒ `fullAxis` 里没有它。
+  //  七组：①形状 ②单怪+零伤 ③队列/转火(含同刻轴序) ④forNext ⑤目标状态 ⑥未知目标/缺target/尸体 ⑦反向
+  let c681 = false, n681 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng681 = await openEngine();
+    const probe681 = (body) => { eng681.restore(); return JSON.parse(eng681.run(`(function(){ ${body} })()`)); };
+    const S = probe681(`
+      ensureChar('千咲'); ensureChar('散华'); ensureChar('守岸人'); ensureChar('西格莉卡');
+      function cfg(cn, extra){ var c = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {}; Object.assign(c,{set:'none',slots:[],weapon:1,weaponName:'',chain:0}); if (extra) Object.assign(c, extra); }
+      cfg('千咲'); cfg('散华'); cfg('守岸人'); cfg('西格莉卡');
+      function ev(t,cn,extra){ var r={t:t,chr:cn,event:'switchTarget'}; if (extra) for (var k in extra) r[k]=extra[k]; return r; }
+      function evk(t,cn,kind,extra){ var r={t:t,chr:cn,event:kind}; if (extra) for (var k in extra) r[k]=extra[k]; return r; }
+      function row(t,cn,sid){ return {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:''}; }
+      var SEED = {targetState:{'集谐·干涉':{stacks:3,until:999}}, hgV:90};
+      var Q = [{name:'A', monId:'A'}, {name:'B', monId:'B'}];
+      var out = {};
+      out.meta = { kinds:Object.keys(Mech.eventKinds||{}), swTo:typeof Mon.switchTo, note:typeof Mon.noteClear };
+      function sim(rows, seed, queue){
+        AxisIn.reset(); Mon.clearQueue(); Mon.resetRun();
+        if (queue) Mon.setQueue(queue);
+        window.__EV_LOG = [];
+        var r = runSimulation(rows, seed || null);
+        var o = { cum:r.cum, hits:r.hits.length, eff:r.effTotal,
+          hitDmg:(r.hits||[]).map(function(h){ return [h.t,h.sid,Math.round(h.dmg*1e6)/1e6]; }),
+          evLog:(window.__EV_LOG||[]).slice(),
+          key:Mon.key(), idx:r.mon.idx,
+          sw:r.mon.switches.map(function(e){ return {via:(e.via||''), from:e.from, to:e.to, t:e.t}; }),
+          cl:r.mon.clears.map(function(e){ return {via:(e.via||''), stacks:e.stacks, hgFrom:e.hgFrom, t:e.t}; }),
+          miss:r.mon.events.filter(function(e){ return e.kind==='switchMiss'; }).map(function(e){ return {reason:e.reason, want:e.want, t:e.t}; }),
+          jx:r.jx.state, hg:r.hg.v, jiao:(r.mech['千咲']||{}).jiaoUntil,
+          buffs:(r.buffs||[]).map(function(b){ return [b.id, b.forChr||null, b.start, b.end]; }) };
+        AxisIn.reset(); Mon.clearQueue(); Mon.resetRun();
+        return o;
+      }
+      // ② 单怪（队列空）：切不了 ⇒ fail-closed；同一套轴去掉事件行 = 逐位同值
+      out.single = sim([evk(1,'千咲','lockOn',{target:'怪'}), ev(2,'千咲',{target:'怪'})], SEED);
+      out.singleNo = sim([evk(1,'千咲','lockOn',{target:'怪'})], SEED);
+      // ③ 队列/转火：A→B→A；同刻轴序两向；规则写**新目标**
+      out.base = sim([evk(1,'千咲','lockOn',{target:'A'})], SEED, Q);
+      out.sw = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'B'})], SEED, Q);
+      out.swBack = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'B'}), ev(3,'千咲',{target:'A'})], SEED, Q);
+      out.orderSB = sim([ev(2,'千咲',{target:'B'}), evk(2,'千咲','lockOn',{target:'B'})], SEED, Q);
+      out.orderBS = sim([evk(2,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'B'})], SEED, Q);
+      var R = DATA_STATES['千咲'].rules, r0 = R.length;
+      R.push({on:'switchTarget', if:'evSelf', set:{jiaoUntil:'t + 100'}, why:'C681-新目标写入'});
+      out.swRule = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'B'})], SEED, Q);
+      out.swRuleBack = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'B'}), ev(3,'千咲',{target:'A'})], SEED, Q);
+      out.sameRule = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'A'})], SEED, Q);
+      out.unknownRule = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'不是怪'})], SEED, Q);
+      R.length = r0;
+      out.ruleBack = R.length === r0;
+      // ⑥ 缺 target（= 归一成当前目标 ⇒ same）；目标已死（A 被打死、死亡转火到 B 后再切回 A ⇒ dead）
+      out.noTarget = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{})], SEED, Q);
+      out.deadArm = sim([row(1,'千咲','a01'), ev(2,'千咲',{target:'A'})], null, [{name:'A', monId:'A', hp:1}, {name:'B', monId:'B'}]);
+      // ⑦ 反向：摘 Mon.switchTo / 摘 Mon.noteClear / 还原逐位
+      var bakSw = Mon.switchTo;
+      Mon.switchTo = function(){ return null; };
+      out.revSw = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'B'})], SEED, Q);
+      Mon.switchTo = bakSw;
+      var bakNc = Mon.noteClear;
+      Mon.noteClear = function(){};
+      out.revNote = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'B'})], SEED, Q);
+      Mon.noteClear = bakNc;
+      out.back = sim([evk(1,'千咲','lockOn',{target:'A'}), ev(2,'千咲',{target:'B'})], SEED, Q);
+      out.apiBack = Mon.switchTo === bakSw && Mon.noteClear === bakNc;
+      // 零伤：同一套命中轴，带/不带 switchTarget 行
+      out.hitNo = sim([row(1,'千咲','a01'), row(2,'千咲','a01')], null, Q);
+      out.hitSw = sim([row(1,'千咲','a01'), ev(1.5,'千咲',{target:'B'}), row(2,'千咲','a01')], null, Q);
+      // ④ forNext：散华穿轻云出月（延1 → 下一位**不同角色**）；事件行 chr 写成已有的第三个队员
+      cfg('散华', {set:'qingyun'});
+      out.fnNo = sim([row(0.5,'守岸人','a1'), row(1,'散华','延1'), row(3,'西格莉卡','a11')], null, Q);
+      out.fnEv = sim([row(0.5,'守岸人','a1'), row(1,'散华','延1'), ev(1.5,'守岸人',{target:'B'}), row(3,'西格莉卡','a11')], null, Q);
+      return JSON.stringify(out);
+    `);
+    const html681 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const pf681 = await import("./phase-fields.mjs");
+    const eq681 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const fnBuff = (o) => o.buffs.filter((x) => x[0] === "qingyun_atk_散华").map((x) => x[1]);
+    // ① 形状：运行时（类型表 / 两个 API）+ 源码锚（唯一调用点 / 清状态三步 / 表达式变量 / 原版行模板）+ phase 档位
+    const shapeOk681 = eq681(S.meta.kinds.slice().sort(), ["damaged", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
+      && S.meta.swTo === "function" && S.meta.note === "function"
+      && /Mon\.switchTo\(\(_erow && _erow\.target\), _et\)/.test(html681)
+      && /if \(_tsw && _tsw\.changed\)/.test(html681)
+      && /Mech\.syncTargetScoped\(_mech\)/.test(html681)
+      && /evFromTarget=env\.evFromTarget\|\|''/.test(html681)
+      && /switchTarget: \{ label: "切目标"/.test(html681)
+      && !!(pf681.PHASE_READS["switchTarget/pre"] || []).includes("when")
+      && eq681(pf681.PHASE_READS["switchTarget/pre"], pf681.PHASE_READS["lockOn/pre"])
+      && pf681.WHEN_SUBKEY_ONLY.includes("switchTarget/pre");
+    // ② 单怪：队列空 ⇒ reason=single，idx/状态/镜像一字不动；且与「没有这条事件」逐位同值；事件零伤
+    const singleOk681 = S.single.miss.length === 1 && S.single.miss[0].reason === "single"
+      && S.single.idx === 0 && S.single.sw.length === 0 && S.single.cl.length === 0
+      && S.single.jx === 3 && S.single.hg === 90 && S.single.jiao === 31
+      && S.single.cum === S.singleNo.cum && S.single.hits === S.singleNo.hits && S.single.eff === 0
+      && S.single.jx === S.singleNo.jx && S.single.hg === S.singleNo.hg && S.single.jiao === S.singleNo.jiao
+      && S.hitSw.cum === S.hitNo.cum && S.hitSw.hits === 2 && S.hitNo.hits === 2
+      && eq681(S.hitSw.hitDmg, S.hitNo.hitDmg);
+    // ③ 队列/转火：idx 0→1→0、记录 via=event、镜像换袋再换回、同刻按轴序、规则写在新目标上
+    const tgtOk681 = S.base.jiao === 31 && S.base.idx === 0
+      && S.sw.idx === 1 && S.sw.key === "B#1" && S.sw.sw.length === 1
+      && S.sw.sw[0].via === "event" && S.sw.sw[0].from === 0 && S.sw.sw[0].to === 1
+      && S.sw.cl.length === 1 && S.sw.cl[0].via === "event" && S.sw.cl[0].stacks === 1 && S.sw.cl[0].hgFrom === 90
+      && S.sw.jiao === -99 && S.sw.jx === 0 && S.sw.hg === 0
+      && S.swBack.idx === 0 && S.swBack.jiao === 31 && S.swBack.sw.length === 2 && S.swBack.cl.length === 2
+      && S.orderSB.jiao === 32 && S.orderBS.jiao === -99
+      && S.swRule.jiao === 102 && S.swRule.evLog[1] && S.swRule.evLog[1].rules === 1
+      && S.swRuleBack.jiao === 103
+      && S.sw.evLog[1] && S.sw.evLog[1].kind === "switchTarget" && S.sw.evLog[1].target === "B#1"
+      && S.sw.evLog[1].fromTarget === "A#0" && S.sw.evLog[1].switched === true;
+    // ④ forNext：事件行（chr=第三个队员）**不抢**「下一位登场角色」——两臂 cum/命中/forChr 逐位同值
+    const fnOk681 = S.fnNo.cum === S.fnEv.cum && S.fnNo.hits === 3 && S.fnNo.hits === S.fnEv.hits
+      && eq681(fnBuff(S.fnNo), fnBuff(S.fnEv)) && fnBuff(S.fnNo)[0] === "西格莉卡" && fnBuff(S.fnEv)[0] === "西格莉卡"
+      && S.fnEv.idx === 1 && S.fnEv.sw.length === 1 && S.fnEv.cl.length === 1;
+    // ⑤ 目标状态：真切才清（集谐层 3→0、偏谐槽 90→0）；same/unknown/单怪一个字都不清；命中轴看偏谐槽真的清了
+    const stateOk681 = S.sw.jx === 0 && S.sw.hg === 0
+      && S.sameRule.jx === 3 && S.sameRule.hg === 90
+      && S.unknownRule.jx === 3 && S.unknownRule.hg === 90
+      && S.single.jx === 3 && S.single.hg === 90
+      && S.hitSw.cl.length === 1 && S.hitSw.cl[0].hgFrom > 0
+      && S.hitSw.cl[0].hgFrom === S.hitNo.hg - S.hitSw.hg && S.hitSw.hg > 0;
+    // ⑥ 未知目标 / 缺 target / 尸体：全部 fail-closed（idx 不动、无记录、规则不跑）
+    const missOk681 = S.unknownRule.miss.length === 1 && S.unknownRule.miss[0].reason === "unknown"
+      && S.unknownRule.idx === 0 && S.unknownRule.sw.length === 0 && S.unknownRule.cl.length === 0
+      && S.unknownRule.jiao === 31 && S.unknownRule.evLog[1] && S.unknownRule.evLog[1].rules === 0
+      && S.unknownRule.evLog[1].switched === false && S.unknownRule.evLog[1].switchReason === "unknown"
+      && S.noTarget.miss.length === 1 && S.noTarget.miss[0].reason === "same" && S.noTarget.jiao === 31
+      && S.sameRule.miss.length === 1 && S.sameRule.miss[0].reason === "same" && S.sameRule.jiao === 31
+      && S.deadArm.miss.length === 1 && S.deadArm.miss[0].reason === "dead" && S.deadArm.idx === 1
+      && S.deadArm.sw.filter((x) => x.via === "event").length === 0;
+    // ⑦ 反向：摘 switchTo ⇒ 臂退化成「没有这条事件」；摘 noteClear ⇒ 状态照清、只少证据；还原逐位
+    const revOk681 = S.revSw.idx === 0 && S.revSw.jx === 3 && S.revSw.hg === 90 && S.revSw.jiao === 31
+      && S.revSw.sw.length === 0 && S.revSw.cl.length === 0 && S.revSw.miss.length === 0
+      && S.revNote.idx === 1 && S.revNote.jx === 0 && S.revNote.hg === 0 && S.revNote.jiao === -99
+      && S.revNote.cl.length === 0 && S.revNote.sw.length === 1
+      && eq681(S.back, S.sw) && S.apiBack === true && S.ruleBack === true;
+    c681 = shapeOk681 && singleOk681 && tgtOk681 && fnOk681 && stateOk681 && missOk681 && revOk681;
+    n681 = "分组[形状/单怪零伤/转火/forNext/目标状态/未知/反向]=" + JSON.stringify([shapeOk681, singleOk681, tgtOk681, fnOk681, stateOk681, missOk681, revOk681])
+      + "｜①类型表=" + S.meta.kinds.join("/") + "、Mon.switchTo=" + S.meta.swTo + "/noteClear=" + S.meta.note
+      + "、phase 档=" + (pf681.PHASE_READS["switchTarget/pre"] || []).join(",")
+      + "｜②单怪 idx=" + S.single.idx + "、miss=" + JSON.stringify(S.single.miss) + "、jx/hg/jiao=" + [S.single.jx, S.single.hg, S.single.jiao].join("/")
+      + "、零伤 cum " + S.hitNo.cum + " vs " + S.hitSw.cum + "（命中 " + [S.hitNo.hits, S.hitSw.hits] + "）"
+      + "｜③A→B idx=" + S.sw.idx + "/" + S.sw.key + "、sw=" + JSON.stringify(S.sw.sw) + "、clear=" + JSON.stringify(S.sw.cl)
+      + "、镜像 jiao " + [S.base.jiao, S.sw.jiao, S.swBack.jiao].join("→")
+      + "、同刻 sw→lock " + S.orderSB.jiao + " vs lock→sw " + S.orderBS.jiao
+      + "、规则写新目标 " + [S.swRule.jiao, S.swRuleBack.jiao].join("/")
+      + "｜④forNext cum " + S.fnNo.cum + "/" + S.fnEv.cum + "、forChr=" + JSON.stringify(fnBuff(S.fnNo)) + "/" + JSON.stringify(fnBuff(S.fnEv))
+      + "、事件臂 idx=" + S.fnEv.idx
+      + "｜⑤jx/hg " + [S.sw.jx, S.sw.hg].join("/") + " vs same " + [S.sameRule.jx, S.sameRule.hg].join("/")
+      + " vs unknown " + [S.unknownRule.jx, S.unknownRule.hg].join("/") + " vs 单怪 " + [S.single.jx, S.single.hg].join("/")
+      + "、偏谐 hgFrom=" + (S.hitSw.cl[0] || {}).hgFrom + "→" + S.hitSw.hg
+      + "｜⑥miss=" + JSON.stringify([S.unknownRule.miss, S.noTarget.miss, S.sameRule.miss, S.deadArm.miss])
+      + "｜⑦摘 switchTo⇒idx " + S.revSw.idx + "/jx " + S.revSw.jx + "、摘 noteClear⇒clear " + S.revNote.cl.length + " 条(状态仍清 jx=" + S.revNote.jx
+      + ")、还原逐位=" + eq681(S.back, S.sw) + "/" + S.apiBack;
+  } catch (e) { n681 = "ERR " + e.stack; }
+  add("C681", "多目标switchTarget事件(单怪/队列/转火/forNext/目标状态/未知/反向·parallel-switchtarget)", c681, n681);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
