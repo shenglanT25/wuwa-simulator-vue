@@ -4,12 +4,14 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { EVENT_TYPES, eventLabel, eventSummary, normalizeEventRow } from '../src/rotation/axisEvent.js'
 
-// ★ parallel/down（C682）：第六类轴行事件 `down`（失去意识）。
+// ★ parallel/down（C682）：第七类轴行事件 `down`（失去意识）。
 //   这一支**只依赖 `axisEvent.js` 与生产 html 的源码锚**（不 import vue / vite），
 //   所以在没有 `node_modules` 的克隆里也能真跑 —— 证明「编辑器能选它、写回后字段齐全、引擎真认这个类型名」。
+//   ★ evclose 集成：与 parallel/switchtarget（C681）合并后类型表由六类变**七类**（`switchTarget` 插在 `down` 之前）
+//     ⇒ 下面两处「逐字全等」的名单跟着扩到七类（仍是全等：多一个/少一个/拼错都红，不是放宽）。
 test('失去意识（down）是事件类型之一，行字段与其它事件同一份契约', () => {
   assert.equal(EVENT_TYPES.down, '失去意识')
-  assert.deepEqual(Object.keys(EVENT_TYPES), ['damaged', 'revive', 'fieldEnter', 'modeSwitch', 'lockOn', 'down'])
+  assert.deepEqual(Object.keys(EVENT_TYPES), ['damaged', 'revive', 'fieldEnter', 'modeSwitch', 'lockOn', 'switchTarget', 'down'])
   const bare = normalizeEventRow({ t: 6.5, chr: '清宵', event: 'down' })
   assert.deepEqual(bare, { t: 6.5, chr: '清宵', event: 'down' })
   assert.equal(eventLabel(bare), '失去意识')
@@ -27,6 +29,6 @@ test('生产件源码锚：引擎 EVENT_KINDS / 原版 UI 事件表都认 down',
   const html = readFileSync(fileURLToPath(new URL('../../鸣潮伤害模拟器.html', import.meta.url)), 'utf8')
   const kinds = /const EVENT_KINDS = \{([^}]*)\}/.exec(html)
   assert.ok(kinds, '引擎里必须有 EVENT_KINDS 类型表')
-  assert.deepEqual((kinds[1].match(/[A-Za-z]+/g) || []), ['damaged', 'revive', 'fieldEnter', 'modeSwitch', 'lockOn', 'down'])
+  assert.deepEqual((kinds[1].match(/[A-Za-z]+/g) || []), ['damaged', 'revive', 'fieldEnter', 'modeSwitch', 'lockOn', 'switchTarget', 'down'])
   assert.match(html, /down: \{ label: "失去意识"/, '原版 UI 的事件行模板必须能渲染「失去意识」')
 })
