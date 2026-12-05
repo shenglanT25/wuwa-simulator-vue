@@ -3243,6 +3243,29 @@
     };
 
     /* ============================================================
+       Engine.Buff.presenceYes(b, chr, onfieldChr) —— 「**归属角色本拍在场**」的唯一出处（v596 · J-126）
+       ------------------------------------------------------------
+       问题：v583 的 `presence:"wearer"` 只写在 `Engine.Damage.hit` 的 `scope:onfield|backstage` 分支里，
+         而且当时只有**引擎内联**生成的两条武器 dyn 用过它 ⇒
+           ① 规则侧 `buff:[{…}]` 写 `presence` 会被 `_mkBuff` 白名单**静默丢掉**（v596 已补拷贝）；
+           ② 效应伤害路径（`effBoostOf`/`effFinalOf`）根本不判 presence ⇒
+              「目标受到【霜冻效应】伤害加深」这类**目标侧 debuff** 写在谁身上都全队常驻。
+       判据（与 v583 同一份在场者语义，不新造第二套）：
+         · `onfieldChr === undefined` ⇒ **没有该值**（补算循环 / 面板诊断 / 建状态等）⇒ 不卡，退回旧口径；
+         · `onfieldChr === null` ⇒ 明确「本拍无人」（延奏离场之后）⇒ 判不在场；
+         · 归属角色 = `owner`（武器用）|| 实名 `chr`（通配 `"*"` 不算）|| `who`（规则 buff 的声明者中文名）。
+       为什么 `who` 能当兜底：`_mkBuff` 写的是 `who: bf.who || st.cn`（= 声明者中文名），而 `who` 不参与
+         任何归属判据（只用于显示）⇒ 拿它当「这条是谁的」不会改变既有归属语义。
+       ============================================================ */
+    Engine.Buff.presenceYes = function (b, chr, onfieldChr) {
+      if (!b || b.presence !== "wearer") return true;
+      if (onfieldChr === undefined) return true;
+      var owner = b.owner || ((b.chr && b.chr !== "*") ? b.chr : "") || b.who || "";
+      if (!owner) return false;
+      return chrSame(onfieldChr, owner);
+    };
+
+    /* ============================================================
        Engine.Buff.cfgOf(b) —— 「本条条目的**配置主体**」的唯一出处（v478 · 112 号 J-35）
        ------------------------------------------------------------
        问题（通配化的**第三层坑**，v477 登记）：`chr:"*"` 的通配条目一旦带 `chain`，旧写法读
@@ -4434,6 +4457,9 @@
       function _noBuff() { return false; }
       // ★ v527（J-94-b）：`wears(setId)` 的缺省实现 —— 没有声明者状态时恒为 false（不静默放宽）
       function _noWears() { return false; }
+      // ★ v596（J-126）：`onfieldIs(x)` 的缺省实现 —— 没有「本拍在场者」上下文时恒为 false
+      //   （fail-closed：宁可判「不在场」，不许凭空放行 —— 与 `buffOn` 的缺省同一条口径）。
+      function _noOnfield() { return false; }
       // ★ v527（J-94-b）：`wears(setId)` —— 「**声明者本人**穿这套吗」的表达式侧入口。
       //   判据**唯一出处** = `Engine.Buff.wearsSet`（v481 · D276/D288：读 `echoCfg(chr).set` 与套装 id 全等），
       //   这里只做「按声明者状态取 chr」这一层，不新造第二种比法（D156/D182）。
@@ -4544,6 +4570,13 @@
             // ★ v588（112 号 §7.108 P0-2）：`buffOn(id)` = 「这条窗**此刻**覆盖 t」的时刻判据
             //   （与 `hasBuff(id)`「开过就算」区分；实现在 `_buffHas().on`，`_env` 按本次 t 绑定）。
             + "buffOn=env.buffOn||function(){return false;},"
+            // ★ v596（J-126 绯雪登场位）：**本拍在场者**的表达式侧入口 —— 通用、不认角色名。
+            //   `onfield`   = 本拍「谁在场上」的原值（与 v583 的 `presence:"wearer"` 同一份判据来源，
+            //                 见 `runSimulation` 的 `_hitOpts.onfieldChr`：手写轴行 = 施放者；自动命中 = 上一行动行者；
+            //                 延奏行之后 = null「无人」）。空串 = 没有该值（补算/建状态等场合 ⇒ `onfieldIs` 恒 false）。
+            //   `onfieldIs(x)` = 本拍在场者是不是 x（判据唯一出处 `chrSame`，与 presence 的 `_presenceYes` 同源）。
+            //   第一个用户：绯雪【细雪】四处「自身为队伍中登场角色时」（v583 之前按「在队」近似）。
+            + "onfield=env.onfield||'',onfieldIs=env.onfieldIs||function(){return false;},"
             + "wears=env.wears||function(){return false;};"
             + "return (" + expr + ");");
           _fns.set(expr, f);
@@ -4768,8 +4801,16 @@
           // ★ v423：近似机制开关（`approx('id')` / `approxV('id','key')`）——
           //   全局函数，与「本次命中」无关；语法糖只管接线，真正的开关状态在 window.Approx
           approx: approxOn, approxV: approxVal,
+          // ★ v596（J-126 绯雪登场位）：本拍在场者（原值；空串 = 没有该值）。
+          //   来源与 `presence:"wearer"` 同一份（`_hitOpts.onfieldChr`），调用方按 `extra.onfield` 传进来。
+          onfield: "", onfieldIs: _noOnfield,
         };
         if (extra) for (const k in extra) e[k] = extra[k];
+        // ★ v596：`onfieldIs(x)` 按**本次事件**的在场者绑定（判据唯一出处 = `chrSame`）——
+        //   数据侧只写 `onfieldIs(self)`，不写角色名（声明式不认角色名）。
+        e.onfieldIs = (function (of) {
+          return function (c) { return !!(of && c && chrSame(of, c)); };
+        })(e.onfield);
         // ★ v588（112 号 §7.108 P0-2）：`buffOn(id)` = 「这条 id 的窗口**此刻**覆盖本次事件的 t」
         //   —— 与 `hasBuff(id)`（开过窗就算，过期不删）是两个问题，判据与 `nowActive` 的
         //   `t >= start && t <= end` **逐字同源**（唯一实现在 `_buffHas().on`）。
@@ -4954,6 +4995,10 @@
         //   与 `bf.type`（单个类型）同一乘区，只是这里允许写数组；不写的声明行为不变。
         if (bf.skillTypes) o.skillTypes = bf.skillTypes.slice();
         if (bf.scope) o.scope = bf.scope;
+        // ★ v596（J-126）：`buff[].presence` 透传 —— 规则侧声明「这条只在归属角色本拍在场时生效」。
+        //   ⚠ 白名单式拷贝漏任何字段都会让「数据写了、引擎读不到」静默发生（v585 同一条注记）：
+        //   v583 的 `presence:"wearer"` 此前只在**引擎内联**生成的两条武器 dyn 上用过，规则侧写不出来。
+        if (bf.presence) o.presence = String(bf.presence);
         if (bf.team) o.team = true;
         // ★ v585/v589 协同与概率窗字段：规则侧 `buff:[…]` 必须与静态 BUFFS 走同一份消费者。
         //   白名单式拷贝漏任何一个都会让“数据里写了、引擎里读不到”静默发生（P2-3）。
@@ -6134,6 +6179,8 @@
         const env = _env(st.res, targetState, t, Object.assign({
           chain: st.chain, duet: (hooks && hooks.duet) || null,
           segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
+          // ★ v596（J-126）：本拍在场者（`onfield` / `onfieldIs(x)`）—— 与 `presence:"wearer"` 同一份判据
+          onfield: (hooks && hooks.onfieldChr) || "",
         }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
         // token 上额外带三个「本次命中」的结论（B3 · v365）：
         //   blocked/blockWhy —— 本条命中被判为不可施放（旧代码 mo 的「未满挡下」），引擎据此把伤害置 0
@@ -6209,6 +6256,9 @@
             const env = _env(st.res, targetState, t, Object.assign({
               chain: st.chain, duet: (hooks && hooks.duet) || null,
               segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
+              // ★ v596（J-126）：本拍在场者 —— 跨角色规则（preAny）是「目标侧 debuff」的写入口，
+              //   原文「自身为队伍中登场角色时」必须按它判，不能按「在队」。
+              onfield: (hooks && hooks.onfieldChr) || "",
             }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.gate) {
@@ -7344,6 +7394,8 @@
               //   pre/post 加了这个变量，这一档当时漏了）；`hasBuff` = 读生效 buff 表（条件里判「我手上还有标记吗」）。
               //   纯增量：既有 effectNotice 规则（绯雪【细雪】/穗穗山河水境）都没用这两个变量。
               evChr: String((ev2 && ev2.chr) || ""), hasBuff: _buffHas(hooks),
+              // ★ v596（J-126）：本拍在场者 → 规则侧 `onfield` / `onfieldIs(x)`（与 presence 同一判据）
+              onfield: (hooks && hooks.onfieldChr) || "",
               // ★ v500（112 号 J-64）：本行强制不触发的 id 也要透传到这一档（同一份名单，同一个判据）
               offIds: (ev2 && ev2._offBuffIds && ev2._offBuffIds.length) ? ev2._offBuffIds.slice() : [],
             }, st);
@@ -7718,6 +7770,14 @@
         if (b.scope === "backstage" && _onFieldNow) continue;
         // v364 B2：onlyMode —— 该条只在指定【共鸣模态】下生效（洛瑟菈 霜渐/声骸 两套效果互斥）
         if (b.onlyMode && (typeof modeOfChr === "function") && modeOfChr(chr) !== b.onlyMode) continue;
+        // ★ v596（J-126 绯雪登场位）：`presence:"wearer"` 升级成**独立判据**（不再只服务 scope 分支）——
+        //   原文「自身为队伍中登场角色时」这一类，直伤、异常效应加深、最终伤害三条通道都要按**本拍在场者**判。
+        //   在场者 = 调用方传进来的 `opts.onfieldChr`（v583 同一份：手写轴行 = 施放者 / 自动命中 = 上一行动行者 /
+        //   延奏之后 = null「无人」）；没有该值时 `presenceYes` 退回旧口径（`undefined` ⇒ 不卡）。
+        //   ⚠ 只对**不带 `scope:onfield|backstage`** 的条目生效：那两个 scope 的 presence 语义由下面的
+        //     `_onFieldNow` 判（`backstage` 要求「不在场」，与本行的「要求在场」方向相反，不能重复判）。
+        //   判据只在这一处（`Engine.Buff.presenceYes`），效应伤害路径 `effBoostOf`/`effFinalOf` 共用同一个函数。
+        if (!b.scope && !Engine.Buff.presenceYes(b, chr, (opts && ("onfieldChr" in opts)) ? opts.onfieldChr : undefined)) continue;
         // 武器谐振归属 + forChr：★ v478（112 号 J-35）两条**受益面**判据合成唯一出处
         //   `Engine.Buff.benefitOf`（hit 主循环 / 尾部两处补算循环 / TL.harmStep 共用一份）。
         //   此前 `forChr` 这一行只写在这里，`TL.harmStep` 漏了 ⇒ 通配条目 `lbk_hb30` 白给队友的
@@ -8406,6 +8466,14 @@
 
     // ===== TL：时间轴编排（P3a 起步；后续逐步把调度器/账本搬进来） =====
     window.TL = window.TL || {};
+    // ★ v596（J-126 绯雪登场位）：**本拍在场者**的模块级只读视图 —— 与 `_hitOpts.onfieldChr` **同一份值**，
+    //   由 `runSimulation` 每事件写一次（`TL.setOnfield`）、模拟结束后复位成 `undefined`。
+    //   为什么要它：效应伤害的加成/加深收集点（`effBoostOf` / `effFinalOf`）在 TL 闭包里，
+    //   拿不到 `runSimulation` 的局部 `_hitOpts`；而「目标受到【霜冻效应】伤害加深」这类条目
+    //   必须在**结算那一拍**读到在场者（附加即结算 ⇒ 结算与写入同一拍）。
+    //   三态语义：`undefined` = 没有该值（退回旧口径）/ `null` = 本拍明确无人 / 其它 = 在场者原值。
+    TL._onfieldChr = undefined;
+    TL.setOnfield = function (chr) { TL._onfieldChr = chr; };
     // 常驻 buff（dur>=999）预加载：从轴起点即生效，但仍校验链数 / 套装
     TL.preloadBuffs = function (allBuffs, axisChrs, axisCNs, buffMap) {
       var n = 0;
@@ -10253,6 +10321,9 @@
         //   其余全部条目照旧读 `sd.backstage`（v385 Q6），数字一位不变。更新放在**本行命中之前**：
         //   非自动行当场就是「刚刚登场的那位」，自动行沿用上一行留下的人。
         _hitOpts.onfieldChr = ev.auto ? _onfieldNow : ev.chr;
+        // ★ v596（J-126）：同一份在场者同步给 TL（效应伤害的加成/加深收集点要用；见 `TL._onfieldChr` 注释）。
+        //   undefined = 没有该值 / null = 本拍明确无人（延奏离场之后）—— 三态语义原样保留。
+        if (TL.setOnfield) TL.setOnfield(_hitOpts.onfieldChr);
         //   ★ 延奏技能的**那一行本人**也按「在场」算（她在施放），但**这一行之后她就不在场了** ——
         //     所以把「离场」记成 `null`（不是记成她），否则「延奏之后、下一位登场之前」那几拍
         //     协同（墨鹤）会被误判成「她在场」，两半武器 dyn 全落空（原文：延奏后「自身不在场时…」）。
@@ -10491,6 +10562,8 @@
             //   旧内联是 `energyState.set(ev.chr, (energyState.get(ev.chr)||0) + 30)`（C3 · 达妮娅 r31）。
             evChr: ev.chr,
             addEnergy: function (c, v) { energyState.set(c, (energyState.get(c) || 0) + v); },
+            // ★ v596（J-126）：本拍在场者 → 规则侧 `onfield` / `onfieldIs(x)`（与 `presence` 同一份判据）
+            onfieldChr: _hitOpts.onfieldChr,
           });
           // ★ v378 B6：把「本次命中生效表」交给声明 token —— `phase:"beforeHit"` 的 `buff` 声明会往里 push。
           //   ⚠ 口径：这次 push 只进**诊断账本**（buffIds/buffs），不进乘区 —— Engine.Damage.hit 的 buff 循环
@@ -10517,6 +10590,9 @@
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0,
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, thisHit: _mechThisHit,
             next: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); },
+            // ★ v596（J-126）：本拍在场者 → 跨角色规则的 `onfield` / `onfieldIs(x)`（preAny 是唯一会写
+            //   目标侧 debuff 的跨角色档；绯雪【细雪】的两条加深必须按本拍在场者判，不是「在队」）。
+            onfieldChr: _hitOpts.onfieldChr,
           });
           // ★ v410 迁移批 3b（26 号 §4.20 D69 结案 D60 的一半）：`buff[].thisHit:true` ——
           //   声明侧在 `pre` 阶段写的 buff **默认不影响本击**（`nowActive` 在 Mech.pre 之前就快照好了）。
@@ -10707,7 +10783,7 @@
         //   ★ v397 迁移批 1：zf（赞妮焰光/烈阳余烬/灼焰）与 feiState（菲比祈愿/福音/赦罪·告解）
         //   两个旧状态对象连同它们的推进代码已物理删除 —— 状态推进由 DATA_STATES 的
         //   pre/post/effects 规则跑（Mech.pre / Mech.post / Mech.convertOf 在各自位置）。
-        const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet });   // P3d
+        const _ap = ev.skipEffects ? { dmg: 0, details: [] } : TL.applyEffects(sd, ev, targetState, appliedEffects, teamHasQX, _effCap, nowActive, _mech, teamHasFX, { buffMap: buffMap, duet: duet, onfieldChr: _hitOpts.onfieldChr });   // P3d
         // ★ v544（J-109）：【聚爆效应】层数**大于 5** ⇒ 按层数上限被动引爆并**移除层数**。
         //   位置：`applyEffects` 之后（本事件刚附加的层数要算上）、`afterEffects` 之前
         //   （明细并回 `_ap.details` ⇒ 达妮娅 C2 的 `when.burst` 看得见；层数先清 0 ⇒
@@ -11644,6 +11720,9 @@
         return [...buffMap.keys()].filter(function (k) { return k.indexOf("da_yy_jx_") === 0; })
           .map(function (k) { return k.slice("da_yy_jx_".length); });
       }
+      // ★ v596（J-126）：模拟结束复位「本拍在场者」—— 模拟外的调用（面板诊断 / 覆盖率 / 单技能预览）
+      //   读到 `undefined` ⇒ `Engine.Buff.presenceYes` 退回旧口径（不卡 presence），不会带着上一场的残留值。
+      if (TL.setOnfield) TL.setOnfield(undefined);
       return {
         hits: ledger.hits, cum: ledger.cum, cumSeries: ledger.cumSeries, duration: Math.max(0.001, duration), startT: ledger.startT, buffs: [...buffMap.values()], effTotal, effDetail,
         // ★ v542（J-109）：【聚爆轨迹】的增益账（`{t,name,stacks,add,cap,by,src}`）——只做取证，不进数字
@@ -14621,7 +14700,11 @@
       // ★ v403：霜冻「伤害可同时视为霜渐效应伤害」→ 霜冻伤害**同时吃**霜渐的加成/加深（洛瑟菈 延1 60% / C2 80%）。
       //   反向不成立：霜渐伤害不吃「霜冻效应加深」（雪锈那 30% 只属于霜冻伤害）。
       const _names = (effectName === "霜冻效应") ? ["霜冻效应", "霜渐效应"] : [effectName];
+      // ★ v596（J-126）：目标侧条目也可能带 `presence:"wearer"`（「自身为队伍中登场角色时…」）——
+      //   判据唯一出处 = `Engine.Buff.presenceYes`，在场者取 `TL._onfieldChr`（本拍，见该变量的注释）。
+      const _ofC = (typeof TL !== "undefined") ? TL._onfieldChr : undefined;
       for (const b of (buffs || [])) {
+        if (!Engine.Buff.presenceYes(b, actChr, _ofC)) continue;
         // ★ v393（B12-D）：`onlyMode`（共鸣模态互斥）在**效应加深/加成**这条路上也要卡。
         //   此前只有直伤 buff 在 Engine.Damage.hit 的循环里卡过 onlyMode，而 effBoostOf 直接吃 nowActive
         //   （nowActive 只按时间窗筛）→ 洛瑟菈「霜渐模态才给霜渐加深」在声骸模态下会被误给。
@@ -14644,7 +14727,9 @@
     //   第一个用户：绯雪 6 链「持有3层【雪锈】时，队伍中登场角色一定范围内的目标受到【霜冻效应】的最终伤害提升25%」
     function effFinalOf(buffs, effectName) {
       let v = 0;
+      const _ofF = (typeof TL !== "undefined") ? TL._onfieldChr : undefined;
       for (const b of (buffs || [])) {
+        if (!Engine.Buff.presenceYes(b, "", _ofF)) continue;   // ★ v596：与 effBoostOf 同一判据
         if (b.zone !== "final") continue;
         if (b.effect && b.effect !== effectName) continue;
         if (!b.effect && b.type && b.type !== effectName) continue;

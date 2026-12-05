@@ -10625,16 +10625,24 @@ export async function runAll() {
       FEATURES.xiangjianBody = true;
       function dmgOf(r){ var ds=(r.effDetail||[]).filter(function(x){ return x.applyDmg; });
         return +ds.reduce(function(s,d){ return s + d.dmg; }, 0).toFixed(9); }
+      // ★ v596（J-126 绯雪登场位）：**读数口径收窄到第一拍（t=2）的霜冻明细**。
+      //   为什么改：v596 之前【细雪】1 层的「目标受到霜冻伤害加深30%」只在自己命中时写窗，
+      //   而霜冻是「附加即结算」⇒ 这条加深在本轴的第二拍才第一次生效（实测第二拍 boost 0→0.3）。
+      //   那是**真实机制**（雪锈 1 层就应该加深），不是本断言要测的东西 —— 本断言只测洛瑟菈的 60%/80% 落点。
+      //   ⇒ 取两臂**同一时刻、同为雪锈 0 层**的第一条明细做分母，判据形状（1.6 / 2.4 / 一位不动）一字未放宽；
+      //     细雪那半由 C655 单独守（登场/离场/后台命中/反向自证）。
+      function dmgFirst(r){ var ds=(r.effDetail||[]).filter(function(x){ return x.applyDmg && x.t === 2; });
+        return +ds.reduce(function(s,d){ return s + d.dmg; }, 0).toFixed(9); }
       cfg.chain = 0; cfg.mode = '霜渐';
-      var r0 = runSimulation(rowsNoLs); out.base = dmgOf(r0); out.kpiBase = Math.round(r0.cum);
+      var r0 = runSimulation(rowsNoLs); out.base = dmgFirst(r0); out.kpiBase = Math.round(r0.cum);
       cfg.chain = 0;
-      var r1 = runSimulation(rows);    out.yy = dmgOf(r1);   out.kpiYy = Math.round(r1.cum);   // 延奏 60%
+      var r1 = runSimulation(rows);    out.yy = dmgFirst(r1);   out.kpiYy = Math.round(r1.cum);   // 延奏 60%（读数 = 第一拍明细）
       cfg.chain = 2;
-      var r2 = runSimulation(rows);    out.c2 = dmgOf(r2);   out.kpiC2 = Math.round(r2.cum);   // 延奏 60% + C2 80%
+      var r2 = runSimulation(rows);    out.c2 = dmgFirst(r2);   out.kpiC2 = Math.round(r2.cum);   // 延奏 60% + C2 80%
       cfg.mode = '声骸';
-      var r3 = runSimulation(rows);    out.otherMode = dmgOf(r3);   // 声骸模态 → 两条都不给
+      var r3 = runSimulation(rows);    out.otherMode = dmgFirst(r3);   // 声骸模态 → 两条都不给
       cfg.mode = '霜渐'; cfg.chain = 0;
-      var r4 = runSimulation(rowsNoLs); out.baseBack = dmgOf(r4);
+      var r4 = runSimulation(rowsNoLs); out.baseBack = dmgFirst(r4);
       cfg.chain = bakChain; cfg.mode = bakMode;
       FEATURES.xiangjianBody = bakOn;
       out.buffIds = (r2.buffs||[]).filter(function(b){ return b.id.indexOf('ls_')===0; }).map(function(b){ return b.id; });
@@ -40219,6 +40227,197 @@ let c548 = false, n548 = "";
       + " 还原逐位=" + tplRevOk;
   } catch (e) { n654 = "ERR " + e.message; }
   add("C654", "13条老通配补wear:穿戴者触发/双穿戴者分窗/队友不触发(C654/parallel-s)", c654, n654);
+// C655 绯雪「自身为队伍中登场角色时」= 本拍在场者（v596 · J-126；登场/离场/切模态/后台命中/反向）
+  //   原文（`_scripts\_appfeng-cache\1108.json`）四处都带这句：1 层「目标受到霜冻伤害加深30%」／
+  //   2 层「每次附加霜渐额外 102% 异常倍率」／3 层「再加深 30%」／C6「目标受到霜冻最终伤害 +25%」。
+  //   v596 之前四处**按「绯雪在队」近似**（98 号 §9.9 `feixue_onfield`）⇒ 她延奏离场后仍常驻。
+  //   本断言覆盖：登场（同拍首次写入）／层数档（2 层 → 30%、3 层 → 60%，含「本拍读上一拍实例」的时序边界）／
+  //   离场（延奏之后队友附加 ⇒ 0）／C6 final 25% 同判据／直调 presence 三态／后台命中不误伤（presence 只看人，
+  //   不看 `sd.backstage`）／切模态（结构性不可达：模态是整场前提、没有切换事件源）／四档反向自证。
+  let c655 = false, n655 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('绯雪'); ensureChar('洛瑟菈'); ensureChar('穗穗'); ensureChar('折枝');
+      var SNAP = JSON.stringify(ECHO_CONFIG);
+      var DATA_RULES = DATA_STATES['绯雪'].rules;
+      function resetCfg(){
+        var s = JSON.parse(SNAP);
+        Object.keys(ECHO_CONFIG).forEach(function(k){ delete ECHO_CONFIG[k]; });
+        Object.keys(s).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(s[k])); });
+      }
+      function setCfg(cfg){
+        Object.keys(ECHO_CONFIG).forEach(function(k){ delete ECHO_CONFIG[k]; });
+        Object.keys(cfg).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(cfg[k])); });
+      }
+      var cfg0 = { '绯雪': {set:'xlls', chain:0, mode:''}, '洛瑟菈': {set:'xlls', chain:0, mode:'霜渐'}, '穗穗': {set:'xlls', chain:0, mode:''} };
+      var cfg6 = { '绯雪': {set:'xlls', chain:6, mode:''}, '洛瑟菈': {set:'xlls', chain:0, mode:'霜渐'}, '穗穗': {set:'xlls', chain:0, mode:''} };
+      function R(t,c,s){ return {t:t, chr:c, skill:s, mult:null, times:1, res:0, note:''}; }
+      function sim(rows){
+        var r = runSimulation(rows);
+        return { cum:r.cum, mech:r.mech,
+          eff:(r.effDetail||[]).map(function(x){ return {t:x.t, boost:x.boost, fin:x.finalMult, dmg:+(x.dmg||0).toFixed(9), notice:x.noticeBy||''}; }),
+          hits:(r.hits||[]).map(function(h){ return {t:h.t, sid:h.sid, buffs:(h.buffIds||[]).slice()}; }) };
+      }
+      function at(o, t, notice){ return (o.eff||[]).filter(function(x){ return x.t === t && (notice === undefined ? true : ((x.notice||'') === notice)); }); }
+      var out = {};
+      // ---- A 登场：两拍绯雪 a03（雪锈 0→1；第 2 拍首次写入 ⇒ 同拍生效）----
+      setCfg(cfg0); out.A = sim([R(1,'绯雪','a03'), R(2,'绯雪','a03')]);
+      // ---- B 层数档：3 层雪锈（绯雪/洛瑟菈/穗穗 各贡献 1 层）----
+      out.B = sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','a03'), R(5,'绯雪','a03')]);
+      // ---- C 离场：延奏之后队友附加霜冻 ----
+      out.C = sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','延1'), R(5,'洛瑟菈','e21')]);
+      // ---- D C6：3 层雪锈 + 6 链（在场 / 离场）----
+      setCfg(cfg6);
+      out.D = sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','a03')]);
+      out.Doff = sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','延1'), R(5,'洛瑟菈','e21')]);
+      resetCfg();
+      out.dataCfgRestored = (JSON.stringify(ECHO_CONFIG) === SNAP);
+      // ---- E 直调 presence 三态（在场 / 无人 / 没有该值 / 归属不符 / 没声明）----
+      var P = Engine.Buff.presenceYes, pr = {presence:'wearer', chr:'绯雪'};
+      out.E = [P(pr,'绯雪','绯雪'), P(pr,'绯雪',null), P(pr,'绯雪',undefined), P(pr,'绯雪','洛瑟菈'), P({},'绯雪',null)];
+      // ---- F 后台命中不误伤：presence 只看本拍在场者，不看 sd.backstage ----
+      var tmp = {id:'tmp_c655_presence', chr:'折枝', owner:'折枝', presence:'wearer', zone:'elem', elemType:'冷凝',
+                 value:0.5, dur:999, start:0, end:9999, name:'临时·在场冷凝+50%'};
+      function hb(sid, of){
+        var op = (of === 'NONE') ? undefined : { onfieldChr: of };
+        var r = Engine.Damage.hit('折枝', sid, [tmp], 1000, null, 1, 0, op);
+        return +(r.dmgVal||0).toFixed(9);
+      }
+      out.F = { on11:hb('a11','折枝'), null11:hb('a11',null), none11:hb('a11','NONE'),
+                on01:hb('a01','折枝'), null01:hb('a01',null), none01:hb('a01','NONE'),
+                backstage11: !!(skillDef('折枝','a11') && skillDef('折枝','a11').backstage),
+                backstage01: !!(skillDef('折枝','a01') && skillDef('折枝','a01').backstage) };
+      // ---- G 切模态：结构性不可达（模态是整场前提；胶卷/变焦只有 30 秒时间窗这一条清层路径）----
+      var LS = DATA_STATES['洛瑟菈'] || {};
+      out.G = { juan: LS.stack && LS.stack.juan ? {dur:LS.stack.juan.dur, decay:LS.stack.juan.decay} : null,
+                jiao: LS.stack && LS.stack.jiao ? {dur:LS.stack.jiao.dur, decay:LS.stack.jiao.decay} : null,
+                juanKeys: LS.stack && LS.stack.juan ? Object.keys(LS.stack.juan).sort() : [],
+                ruleOn: (LS.rules||[]).map(function(r){ return r.on; }) };
+      setCfg({'洛瑟菈': {set:'xlls', chain:0, mode:'霜渐'}}); out.G.frost = sim([R(0,'洛瑟菈','a21')]).mech['洛瑟菈'] || {};
+      setCfg({'洛瑟菈': {set:'xlls', chain:0, mode:'声骸'}}); out.G.echo = sim([R(0,'洛瑟菈','a21')]).mech['洛瑟菈'] || {};
+      setCfg({'洛瑟菈': {set:'xlls', chain:0, mode:'霜渐'}});
+      out.G.alive31 = sim([R(0,'洛瑟菈','a21'), R(31,'洛瑟菈','a01')]).mech['洛瑟菈'] || {};
+      var bakDur = DATA_STATES['洛瑟菈'].stack.juan.dur;
+      DATA_STATES['洛瑟菈'].stack.juan.dur = 60;
+      out.G.dur60 = sim([R(0,'洛瑟菈','a21'), R(31,'洛瑟菈','a01')]).mech['洛瑟菈'] || {};
+      DATA_STATES['洛瑟菈'].stack.juan.dur = bakDur;
+      out.G.durRestored = (DATA_STATES['洛瑟菈'].stack.juan.dur === bakDur);
+      resetCfg();
+      // ---- H 反向自证：逐条改坏 → 判据必须变；还原后逐位恢复 ----
+      function bizhi(id){
+        for (var i = 0; i < DATA_RULES.length; i++) {
+          var bs = DATA_RULES[i].buff || [];
+          for (var j = 0; j < bs.length; j++) if (bs[j].id === id) return { i:i, j:j, b:bs[j] };
+        }
+        return null;
+      }
+      var refS = bizhi('bx_sf_deep'), refF = bizhi('bx_c6_sf_final');
+      var sfRule = DATA_RULES[2], c6Rule = DATA_RULES[3];   // ③ 自附加 / ④ C6 队伍附加
+      var sfIf = sfRule.if, c6If = c6Rule.if;
+      out.H = { idx:{ sf: refS && refS.i, fin: refF && refF.i }, sfIf: sfIf, c6If: c6If };
+      setCfg(cfg0);
+      var baseA = sim([R(1,'绯雪','a03'), R(2,'绯雪','a03')]);
+      var baseC = sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','延1'), R(5,'洛瑟菈','e21')]);
+      // H1 摘 presence ⇒ 离场臂反而吃 0.3
+      delete refS.b.presence;
+      var rev1 = sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','延1'), R(5,'洛瑟菈','e21')]);
+      refS.b.presence = 'wearer';
+      // H2 摘 thisHit ⇒ 同拍首次写入不再生效
+      delete refS.b.thisHit;
+      var rev2 = sim([R(1,'绯雪','a03'), R(2,'绯雪','a03')]);
+      refS.b.thisHit = true;
+      // H3 摘规则 ④（C6 · 队伍中的角色附加）的 onfieldIs(self) ⇒ 离场臂出现额外 102% 明细
+      //   （③ 是「自身附加」那条，离场臂里洛瑟菈附加不会触发它 —— 用 ④ 才是这条判据的守门人）
+      setCfg(cfg6);
+      c6Rule.if = 'res.雪锈 >= 2 && chain >= 6';
+      var rev3 = sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','延1'), R(5,'洛瑟菈','e21')]);
+      c6Rule.if = c6If;
+      // H4 摘 C6 final 的 presence ⇒ 离场臂 final 25% 复活
+      setCfg(cfg6);
+      var baseDoff = sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','延1'), R(5,'洛瑟菈','e21')]);
+      delete refF.b.presence;
+      var rev4 = sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','延1'), R(5,'洛瑟菈','e21')]);
+      refF.b.presence = 'wearer';
+      resetCfg();
+      out.H.rev = {
+        offBoost: (at(rev1,5)[0]||{}).boost, offBase: (at(baseC,5)[0]||{}).boost,
+        noticeC6: at(rev3,5,'绯雪').length, noticeBase6: at(baseDoff,5,'绯雪').length,
+        sameBoost: (at(rev2,2)[0]||{}).boost, sameBase: (at(baseA,2)[0]||{}).boost,
+        noticeC: at(rev3,5,'绯雪').length, noticeBase: at(baseC,5,'绯雪').length,
+        finOff: (at(rev4,5)[0]||{}).fin, finBaseOff: (at(baseDoff,5)[0]||{}).fin,
+      };
+      setCfg(cfg0);
+      out.H.back = { A: sim([R(1,'绯雪','a03'), R(2,'绯雪','a03')]).cum === baseA.cum,
+                     C: sim([R(1,'绯雪','a03'), R(2,'洛瑟菈','e21'), R(3,'穗穗','e11'), R(4,'绯雪','延1'), R(5,'洛瑟菈','e21')]).cum === baseC.cum,
+                     sfPresence: refS.b.presence === 'wearer', sfThisHit: refS.b.thisHit === true,
+                     sfIf: sfRule.if === sfIf, finPresence: refF.b.presence === 'wearer' };
+      resetCfg();
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-6 : tol);
+    const effAt = (arr, t, notice) => (arr || []).filter(x => x.t === t && (notice === undefined ? true : (x.notice || "") === notice));
+    const A1 = effAt(o.A.eff, 1), A2 = effAt(o.A.eff, 2);
+    const B4 = effAt(o.B.eff, 4), B5 = effAt(o.B.eff, 5);
+    const C5 = effAt(o.C.eff, 5), D4 = effAt(o.D.eff, 4), Doff5 = effAt(o.Doff.eff, 5);
+    const okA = A1.length === 1 && near(A1[0].boost, 0) && A2.length === 1 && near(A2[0].boost, 0.3)
+      && near(A2[0].dmg / A1[0].dmg, 1.3)
+      && (o.A.hits[1].buffs || []).indexOf("bx_sf_deep") >= 0
+      && (o.A.hits[0].buffs || []).indexOf("bx_sf_deep") < 0;
+    // B：第 4 拍（3 层满、本拍又附加）读上一拍实例 ⇒ 0.3；第 5 拍 ⇒ 0.6；两拍都有额外 102% 明细
+    const okB = B4.length === 2 && near(B4[0].boost, 0.3) && B5.length === 2 && near(B5[0].boost, 0.6)
+      && effAt(o.B.eff, 4, "绯雪").length === 1 && effAt(o.B.eff, 5, "绯雪").length === 1;
+    // C：离场（延奏之后）⇒ 0 且无额外 102%
+    const okC = C5.length === 1 && near(C5[0].boost, 0) && effAt(o.C.eff, 5, "绯雪").length === 0
+      && effAt(o.C.eff, 4, "绯雪").length === 0;
+    // D：C6 在场 ⇒ boost 0.6 + final 1.25 + 额外 102%；离场 ⇒ 0 / 1 / 无
+    const okD = D4.length === 2 && near(D4[0].boost, 0.6) && near(D4[0].fin, 1.25)
+      && effAt(o.D.eff, 4, "绯雪").length === 1
+      && Doff5.length === 1 && near(Doff5[0].boost, 0) && near(Doff5[0].fin, 1)
+      && effAt(o.Doff.eff, 5, "绯雪").length === 0;
+    const okE = JSON.stringify(o.E) === JSON.stringify([true, false, true, false, true]);
+    // F：同一个 backstage 技能（墨鹤 a11）与普通技能（a01）在「在场」时都 ×1.5、无人时 ×1、没有该值 ×1.5
+    //   （加成是 ×(1+0.5+既有加成)/(1+既有加成)，不是干净 1.5 ⇒ 判「同一技能的在场/无人比值」，
+    //     并要求 backstage 技能（墨鹤 a11）与普通技能（a01）**同比值** = presence 与 sd.backstage 无关）
+    const okF = near(o.F.on11 / o.F.null11, o.F.on01 / o.F.null01, 1e-9)
+      && o.F.on11 > o.F.null11 && o.F.on01 > o.F.null01
+      && near(o.F.none11 / o.F.null11, o.F.on11 / o.F.null11, 1e-9)
+      && near(o.F.none01 / o.F.null01, o.F.on01 / o.F.null01, 1e-9)
+      && o.F.backstage11 === true && o.F.backstage01 === false;
+    // G：切模态不可达 —— 模态是整场前提（两种模态各自成场）、胶卷只有 30 秒时间窗、没有切换触发器
+    const g = o.G;
+    const okG = g.juan && g.juan.dur === 30 && g.juan.decay === "refresh"
+      && g.jiao && g.jiao.dur === 30 && g.jiao.decay === "refresh"
+      && JSON.stringify(g.juanKeys) === JSON.stringify(["decay", "label", "max", "note", "dur"].sort())
+      && (g.ruleOn || []).indexOf("mode") < 0
+      && (g.frost.juan === 4) && (g.echo.juan === 0) && (g.echo.jiao === 1)
+      && (g.alive31.juan === 0) && (g.dur60.juan === 4) && g.durRestored === true;
+    const h = o.H;
+    const okH = h.rev.offBase === 0 && near(h.rev.offBoost, 0.6)
+      && near(h.rev.sameBase, 0.3) && near(h.rev.sameBoost, 0)
+      && h.rev.noticeBase6 === 0 && h.rev.noticeC6 === 1
+      && near(h.rev.finBaseOff, 1) && near(h.rev.finOff, 1.25)
+      && h.back.A === true && h.back.C === true && h.back.sfPresence === true
+      && h.back.sfThisHit === true && h.back.sfIf === true && h.back.finPresence === true
+      && o.dataCfgRestored === true;
+    c655 = o.dataCfgRestored === true && okA && okB && okC && okD && okE && okF && okG && okH;
+    n655 = "A登场 拍1 boost=" + (A1[0] && A1[0].boost) + "/拍2 boost=" + (A2[0] && A2[0].boost)
+      + " 比=" + (A1.length && A2.length ? (A2[0].dmg / A1[0].dmg).toFixed(6) : "?") + " 账本=" + ((o.A.hits[1].buffs || []).indexOf("bx_sf_deep") >= 0)
+      + "｜B层数 3层满拍 boost=" + (B4[0] && B4[0].boost) + "/次拍=" + (B5[0] && B5[0].boost) + " 额外102%=" + effAt(o.B.eff, 5, "绯雪").length
+      + "｜C离场 boost=" + (C5[0] && C5[0].boost) + " 额外=" + effAt(o.C.eff, 5, "绯雪").length
+      + "｜D C6 在场 boost=" + (D4[0] && D4[0].boost) + " final=" + (D4[0] && D4[0].fin)
+      + " / 离场 boost=" + (Doff5[0] && Doff5[0].boost) + " final=" + (Doff5[0] && Doff5[0].fin)
+      + "｜E presence 三态=" + JSON.stringify(o.E)
+      + "｜F 直调 墨鹤×" + (o.F.on11 / o.F.null11).toFixed(3) + " a01×" + (o.F.on01 / o.F.null01).toFixed(3)
+      + " 无值×" + (o.F.none11 / o.F.null11).toFixed(3) + "（backstage " + o.F.backstage11 + "/" + o.F.backstage01 + "）"
+      + "｜G 切模态 霜渐 juan=" + g.frost.juan + " / 声骸 juan=" + g.echo.juan + "·jiao=" + g.echo.jiao
+      + " 31s juan=" + g.alive31.juan + " dur60→" + g.dur60.juan + " 还原=" + g.durRestored
+      + "｜H 反向 摘presence 离场 boost " + h.rev.offBase + "→" + h.rev.offBoost
+      + "／摘thisHit 首次 " + h.rev.sameBase + "→" + h.rev.sameBoost
+      + "／摘onfieldIs(C6④) 额外明细 " + h.rev.noticeBase6 + "→" + h.rev.noticeC6
+      + "／摘C6 presence final " + h.rev.finBaseOff + "→" + h.rev.finOff
+      + "（还原 " + JSON.stringify(h.back) + "）";
+  } catch (e) { n655 = "ERR " + e.message; }
+  add("C655", "绯雪登场位=本拍在场者(v596/J-126:登场/层数/离场/C6/后台/切模态/反向)", c655, n655);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
