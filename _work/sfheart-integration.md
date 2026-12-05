@@ -20,7 +20,7 @@
 | **指纹归因（vs `wave7` 236 段 / 4229 行 / 27 事件）** | 段级：**231 段逐字相同 / 5 段变化** —— ①**穗穗 4 条链各多 1 条零伤 `r1` 行**（18 → 19 行，**每轴累计逐位相同**，按 `sid` 对齐后逐行 `dmg`/`buffIds` **0 差**）；②**心（同奏）· 链 6 第 22 行 `谐1`** 的 `buffIds` 少 `xin_c4_elem`（**纯账本**，累计逐位相同，已由 `heart-c688-intent.json` 登记）。**全库 236 段累计合计逐位相同**（58,446,595.27203266 = 同值）。工具原始口径（按行序对齐）**差异 73 行 / 硬失败 76**＝插入行造成的整段位移，**不是数字漂移**；加 `--intent-diff` 后 **登记 1 / 未登记 72** |
 | **新档** | `_backup\sfheart\post\fp-archive-sfheart.json`（tag **`sfheart`**、git `516195a`、**60 角色 / 236 段 / 4233 行 / 事件 27**、2,735,882 B），**自比差 0 / 硬失败 0** |
 | **九闸** | `verify-all --tag sfheart-final --vs-archive <新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 60.4s**（指纹 4233/差 0｜vs-archive 差 0｜baseline **1231/1231**·闸0 ✓·闸2 19/19｜test-engine **684**｜schema **H=0 W73**｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9） |
-| **受限令牌档** | 子会话 **`（见 §7）`**（`workspace-write`，工作区 = 项目根）：串行四闸 + 12 件受测件 sha256/字节比对，读数见 §7 |
+| **受限令牌档** | 子会话 **`a19804ceb254c00fea`**（`workspace-write`，工作区 = 项目根，**HEAD `4b45cc2` 跑前=跑后**）串行四闸 exit 0 —— **684 / `1231/1231·漂移 0/0·exempt 1`（闸0 60/405（输出轴 401 ＋ 预设 4）/296/181/288/1、闸1b 逐字、闸2 19/19）/ `结论：结构契约通过` H=0 W73 / `236 段·4233 行·事件 27·差 0·硬失败 0`**；**29 件受测件 sha256+字节 0 项不一致**；**3 条 EPERM 子判据跳过**（`C454` CLI / `C672` ④ / `C678` ④，跳过 ≠ 通过，完全访问档已真跑） |
 | **登记** | `DATA_APPROX` **+0 / −0**（仍 **28 / wired 13**，`suisui_field` 为**收窄**非删除）；**无新增 J**；heart 未写 112/98（避免撞号）⇒ 集成统一落号：112 **§7.151 / §7.152**、98 **§59 / §60**；`ui-v2` **0 行改动** ⇒ 未跑 UI 测试、未构建 dist |
 
 ---
@@ -129,7 +129,18 @@
 
 ## 7. 受限令牌档（`workspace-write` 子会话，串行四闸 ＋ 受测件哈希）
 
-（读数见本节末尾回填）
+子会话 **`a19804ceb254c00fea`**（`workspace-write`，工作区 = 项目根，**HEAD `4b45cc2` 跑前 = 跑后**）。日志：`.jxai\tmp\sfheart\sandbox\*`。
+
+| 闸 | exit | 末行 / 关键行（逐字） |
+|---|---|---|
+| `test-engine` | **0** | **`全部通过 (684 项)`**，**FAIL 行 0** |
+| `baseline-run` | **0** | `汇总：1231/1231 通过 ｜ 权威(verified) 漂移 0 条 ｜ 未核(pending) 漂移 0 条 ｜ 不适用(exempt) 1 条 ｜ 用时 9533 ms` ／ `结论：✓ 全绿（退出码 0）`；闸0 `60 角色卡 / 405 轴卡（其中输出轴 401 / 预设方案 4） / 单技能 296 / 对比 181 / 注入 288 / exempt 1 —— 与 manifest.counts 六项逐项相等`、**文件面 465**；闸1b `✓ 三处逐字相等`（1,091,341 / 2,319,469）；闸2 **19/19 全被抓到**；闸1c verified 140（既有 ⚠「人工登记 0 ＋ v443 前自动升格 140」） |
+| `schema-check` | **0** | `结论：结构契约通过`；**H 合计 0 ／ W 合计 73**（S3 H0/W72、S4 H0/W1，S0/S0b/S1/S2/S5 全 0） |
+| `migrate-fingerprint --vs-archive _backup\sfheart\post\fp-archive-sfheart.json` | **0** | `结果：60 角色 / 236 段轴 / 4233 行逐行比对 ｜ 事件 27 条 ｜ 差异行 0（登记 0 / 未登记 0） ｜ 硬失败 0`；`合计：命中 4233 行 ｜ 差异 0 行`；存档标记 `tag sfheart ｜ git 516195a` |
+
+- **EPERM 跳过（3 条，均为条目内子判据、条目本身 PASS）**：`C454` verified 只能人工置位的 **CLI 子判据**、`C672` **④旧轴**、`C678` **④指纹** —— `spawnSync 被拒：EPERM`（`C672`/`C678` 均带 `牙齿探针=true`）。**跳过 ≠ 通过**，同一批判据已在完全访问档真跑（§2/§6）。全日志只有这 3 处 EPERM，**无新增跳过点**。
+- **跑前 = 跑后**：`git rev-parse HEAD` 均为 `4b45cc291d611ec3d9e27e4b177e6190680b20dc`；`git status --short` 均为 `?? _export/` 与 `?? ui-v2.zip`（`.jxai\` 被忽略）。
+- **受测件哈希（29 件 = 18 基础件 ＋ 4 张穗穗新卡 ＋ 7 张心新卡）**：逐件 `sha256 + bytes` 跑前/跑后比对 ⇒ **changed 0 / missing 0 / added 0（0 项不一致）**。基础 18 件为 `鸣潮伤害模拟器.html`、`data\{角色-技能,机制-状态,增益-BUFFS,机制-修正,方案-预设,枚举-效应}.js`、`_scripts\{test-engine,baseline-run,schema-check,migrate-fingerprint,baseline-gen,phase-fields,verify-all}.mjs`、`_scripts\baseline\manifest.json`、`_scripts\baseline\report\manual-checklist.md`、`_scripts\fingerprint\{evcov-pre,heart-c688-intent}.json`。
 
 ---
 
