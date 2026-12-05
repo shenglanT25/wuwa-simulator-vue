@@ -42940,6 +42940,10 @@ let c548 = false, n548 = "";
       && arcNum.hard.some((h) => h.code === "ROW_DIFF");
 
     // 旧轴零漂移：fixture 来自 4dbaa7e 的真实 migrate-fingerprint 存档，只留 fp/cum/行数。
+    // ★ C671（洛瑟菈 onlyMode 写侧门）合入后：同奏专属窗 `xin_c1_same` 不再进电磁模态的账本 ⇒
+    //   心@1/@3/@6 三段的 fp 变了、cum 与行数逐位相同（纯账本）。判据不放宽 —— 这三段进
+    //   `fixture.rebaselined` 显式登记（fpFrom→fpTo + 原 cum/rows），下面逐段要求「当前 cum/rows 与
+    //   4dbaa7e 原值逐位相同、fp 恰等于重录值、fpFrom≠fpTo」，其余 231 段 fp 仍严格相等。
     const fixture = JSON.parse(fs672.readFileSync(WS + "_scripts\\fingerprint\\evcov-pre.json", "utf8"));
     const fpJson = execFileSync(process.execPath, [WS + "_scripts\\migrate-fingerprint.mjs", "--json"], {
       cwd: WS, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
@@ -42954,14 +42958,20 @@ let c548 = false, n548 = "";
       const p = curMap.get([a.chr, a.mode, a.chain].join("|"));
       return !p || p.fpOff !== a.fp || (p.cumOff ?? null) !== (a.cum ?? null) || p.rows !== a.rows;
     });
-    const oldAxesOk = fixture.axes.length === 234 && curMap.size === 234 && drift.length === 0
+    const rebaselined = Array.isArray(fixture.rebaselined) ? fixture.rebaselined : [];
+    const rebOk = rebaselined.length === 3 && rebaselined.every((r) => {
+      const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
+      return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
+        && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
+    });
+    const oldAxesOk = fixture.axes.length === 234 && curMap.size === 234 && drift.length === 0 && rebOk
       && current.reduce((n, r) => n + r.per.filter((p) => p.axis === ec.EVENT_COVERAGE_AXIS_ID).length, 0) === 1;
 
     c672 = shapeOk && zeroHitOk && attrOk && sumOk && comparatorOk && archiveOk && oldAxesOk;
     n672 = `①长轴 ${card.rows.length} 行/末 ${card.rows.at(-1).t}s/事件 ${eventRows.length} 条[${kinds.join("/")}]，事件行零命中=${zeroHitOk}`
       + `｜②去类归因 damaged Δcum=${arms.damaged.dCum.toFixed(6)}、revive Δeff=${arms.revive.dEff.toFixed(6)}、lockOn Δcum=${arms.lockOn.dCum.toFixed(6)}，Σ逐行=Δ累计=${sumOk}`
       + `｜③比较器 正例=${cmpOk}/事件改坏=${cmpEventDiff.length}/数字改坏=${cmpNumDiff.length}；存档 正例=${arcEq.ok}/事件=${arcEvent.hard.map((h) => h.code).join(",")}/数字=${arcNum.hard.map((h) => h.code).join(",")}`
-      + `｜④旧轴 ${fixture.axes.length} 段签名漂移 ${drift.length}（${drift.slice(0, 3).map((d) => d.chr + "@" + d.chain).join(",") || "无"}），事件段=1`;
+      + `｜④旧轴 ${fixture.axes.length} 段签名漂移 ${drift.length}（${drift.slice(0, 3).map((d) => d.chr + "@" + d.chain).join(",") || "无"}），重录 ${rebaselined.length} 段[${rebaselined.map((r) => r.chr + "@" + r.chain + "(" + r.fpFrom + "→" + r.fpTo + ")").join("/")}] cum/rows 逐位相同=${rebOk}，事件段=1`;
   } catch (e) { n672 = "ERR " + e.message; }
   add("C672", "事件长轴与指纹覆盖(形状/归因/去事件反向/旧轴0漂移 · parallel/evcov)", c672, n672);
 
