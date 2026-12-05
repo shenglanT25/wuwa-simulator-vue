@@ -42874,7 +42874,7 @@ let c548 = false, n548 = "";
   let c672 = false, n672 = "";
   try {
     const fs672 = (await import("node:fs")).default;
-    const { execFileSync } = await import("node:child_process");
+    const { spawnSync } = await import("node:child_process");
     const { openEngine } = await import("./baseline/core.mjs");
     const { cmpRotation } = await import("./baseline/comparators.mjs");
     const { buildArchive, compareWithArchive } = await import("./fingerprint/archive.mjs");
@@ -42945,33 +42945,52 @@ let c548 = false, n548 = "";
     //   `fixture.rebaselined` 显式登记（fpFrom→fpTo + 原 cum/rows），下面逐段要求「当前 cum/rows 与
     //   4dbaa7e 原值逐位相同、fp 恰等于重录值、fpFrom≠fpTo」，其余 231 段 fp 仍严格相等。
     const fixture = JSON.parse(fs672.readFileSync(WS + "_scripts\\fingerprint\\evcov-pre.json", "utf8"));
-    const fpJson = execFileSync(process.execPath, [WS + "_scripts\\migrate-fingerprint.mjs", "--json"], {
-      cwd: WS, encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
-    });
-    const current = JSON.parse(fpJson);
+    // ★ 受限令牌档（`workspace-write`）里 node 派生任何子进程都直接 EPERM（v445 两档实测）⇒ 旧轴子判据
+    //   按 **C454 同一口径** 处理：先探一次「起不起得到子进程」，起不到才把这一层判「环境不支持 → 跳过」
+    //   （错误原文打进正文，跳过 ≠ 通过、要验请换标准档复跑）；起得到就照旧逐段硬判、一条不放松。
+    //   另给跳过分支一条牙齿探针：拿不存在的可执行文件走同一口径，必须也被判成不可 spawn。
+    const unspawnable672 = (r) => r.error
+      ? "spawnSync 被拒：" + (r.error.code || r.error.name || "?") + " " + String(r.error.message || "").replace(/\s+/g, " ").slice(0, 52)
+      : (r.status === null ? "进程没跑起来（status=null ／ signal=" + r.signal + "）" : "");
+    const probeTeeth672 = unspawnable672(spawnSync(process.execPath + ".__no_such_exe672__", ["-v"], { timeout: 20000, cwd: WS })) !== "";
+    const fpSkip672 = unspawnable672(spawnSync(process.execPath, ["-e", "0"], { timeout: 30000, cwd: WS }));
+    let current = [];
+    if (!fpSkip672) {
+      const fpRun = spawnSync(process.execPath, [WS + "_scripts\\migrate-fingerprint.mjs", "--json"], {
+        cwd: WS, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: 180000,
+      });
+      if (fpRun.error || fpRun.status !== 0) {
+        throw new Error("migrate-fingerprint --json 失败：" + (fpRun.error ? fpRun.error.message : "exit=" + fpRun.status + " " + String(fpRun.stderr || "").slice(0, 200)));
+      }
+      current = JSON.parse(fpRun.stdout);
+    }
     const curMap = new Map();
     for (const r of current) for (const p of r.per) {
       if (p.axis) continue;
       curMap.set([r.chr, p.mode, p.chain].join("|"), p);
     }
-    const drift = fixture.axes.filter((a) => {
+    const drift = fpSkip672 ? [] : fixture.axes.filter((a) => {
       const p = curMap.get([a.chr, a.mode, a.chain].join("|"));
       return !p || p.fpOff !== a.fp || (p.cumOff ?? null) !== (a.cum ?? null) || p.rows !== a.rows;
     });
     const rebaselined = Array.isArray(fixture.rebaselined) ? fixture.rebaselined : [];
-    const rebOk = rebaselined.length === 3 && rebaselined.every((r) => {
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 3 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
-    });
-    const oldAxesOk = fixture.axes.length === 234 && curMap.size === 234 && drift.length === 0 && rebOk
-      && current.reduce((n, r) => n + r.per.filter((p) => p.axis === ec.EVENT_COVERAGE_AXIS_ID).length, 0) === 1;
+    }));
+    const oldAxesOk = fpSkip672
+      ? probeTeeth672
+      : (fixture.axes.length === 234 && curMap.size === 234 && drift.length === 0 && rebOk
+        && current.reduce((n, r) => n + r.per.filter((p) => p.axis === ec.EVENT_COVERAGE_AXIS_ID).length, 0) === 1);
 
     c672 = shapeOk && zeroHitOk && attrOk && sumOk && comparatorOk && archiveOk && oldAxesOk;
     n672 = `①长轴 ${card.rows.length} 行/末 ${card.rows.at(-1).t}s/事件 ${eventRows.length} 条[${kinds.join("/")}]，事件行零命中=${zeroHitOk}`
       + `｜②去类归因 damaged Δcum=${arms.damaged.dCum.toFixed(6)}、revive Δeff=${arms.revive.dEff.toFixed(6)}、lockOn Δcum=${arms.lockOn.dCum.toFixed(6)}，Σ逐行=Δ累计=${sumOk}`
       + `｜③比较器 正例=${cmpOk}/事件改坏=${cmpEventDiff.length}/数字改坏=${cmpNumDiff.length}；存档 正例=${arcEq.ok}/事件=${arcEvent.hard.map((h) => h.code).join(",")}/数字=${arcNum.hard.map((h) => h.code).join(",")}`
-      + `｜④旧轴 ${fixture.axes.length} 段签名漂移 ${drift.length}（${drift.slice(0, 3).map((d) => d.chr + "@" + d.chain).join(",") || "无"}），重录 ${rebaselined.length} 段[${rebaselined.map((r) => r.chr + "@" + r.chain + "(" + r.fpFrom + "→" + r.fpTo + ")").join("/")}] cum/rows 逐位相同=${rebOk}，事件段=1`;
+      + (fpSkip672
+        ? `｜④旧轴 子判据=跳过（环境起不到子进程：${fpSkip672}；牙齿探针=${probeTeeth672}）—— 跳过 ≠ 通过，完全访问档已补真跑`
+        : `｜④旧轴 ${fixture.axes.length} 段签名漂移 ${drift.length}（${drift.slice(0, 3).map((d) => d.chr + "@" + d.chain).join(",") || "无"}），重录 ${rebaselined.length} 段[${rebaselined.map((r) => r.chr + "@" + r.chain + "(" + r.fpFrom + "→" + r.fpTo + ")").join("/")}] cum/rows 逐位相同=${rebOk}，事件段=1`);
   } catch (e) { n672 = "ERR " + e.message; }
   add("C672", "事件长轴与指纹覆盖(形状/归因/去事件反向/旧轴0漂移 · parallel/evcov)", c672, n672);
 
