@@ -45,6 +45,11 @@ function occupied(key) {
           <option v-for="name in member.echoes" :key="name">{{ name }}</option>
         </select>
       </label>
+      <label v-if="member.echo?.modes?.length">默认模态
+        <select :value="member.echo?.mode" :aria-label="member.name + '默认模态'" @change="emit('loadout', member.key, 'mode', $event.target.value)">
+          <option v-for="mode in member.echo.modes" :key="mode" :value="mode">{{ mode }}</option>
+        </select>
+      </label>
     </div>
     <EquipmentTextDialog :member="member" :catalog="catalog" />
     <slot />

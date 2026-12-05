@@ -56,7 +56,7 @@ async function commit(reset = false) {
             <option v-for="tier in options.subTiers" :key="tier.value" :value="tier.value">{{ tier.label }}档</option>
           </select>
         </label>
-        <label v-if="member.echo.modes.length">共鸣模态
+        <label v-if="member.echo.modes.length">默认模态
           <select v-model="draft.mode"><option v-for="mode in member.echo.modes" :key="mode">{{ mode }}</option></select>
         </label>
         <label><input v-model="draft.fixedAtk" type="checkbox"> 启用固定第二主条</label>

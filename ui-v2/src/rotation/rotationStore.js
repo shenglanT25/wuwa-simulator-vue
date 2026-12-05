@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { selectDamageRows } from '../engine/selectors.js'
 import { getRowSettings, parseRowOverrides } from '../engine/bridge.js'
 import { mergeResourceDraft, parsedResourceFields, resourceDraft } from './resourceDraft.js'
+import { normalizeEventRow } from './axisEvent.js'
 
 const enterSkill = '进战'
 const freshRow = (t, chr, skill) => ({ t, chr, skill, mult: null, times: 1, res: 0 })
@@ -59,6 +60,31 @@ export function createRotationStore({ current, replaceRows, error }) {
     return replaceRows([...source, { t, chr: actor, skill, mult: null, times: 1, res: 0 }])
   }
 
+  function appendEvent(draft) {
+    const state = current.value
+    let row
+    try { row = normalizeEventRow(draft) } catch (cause) { fail(cause.message); return null }
+    const member = state?.members.find(member => [member.key, member.name].includes(row.chr))
+    if (!member) { fail('请选择队伍中的角色'); return null }
+    const actor = state.input.rows.findLast(item => [member.key, member.name].includes(item.chr))?.chr ?? member.key
+    row = { ...row, chr: actor }
+    if (!replaceRows(sorted([...state.input.rows, row]))) return null
+    return keyOf(row)
+  }
+
+  function updateEvent(key, draft) {
+    const { input, members } = current.value
+    const index = input.rows.findIndex(row => keyOf(row) === key)
+    if (index < 0 || !input.rows[index].event) return fail('未找到事件行')
+    let row
+    try { row = normalizeEventRow(draft) } catch (cause) { return fail(cause.message) }
+    const member = members.find(member => [member.key, member.name].includes(row.chr))
+    if (!member) return fail('请选择队伍中的角色')
+    row = { ...row, chr: input.rows.find(item => [member.key, member.name].includes(item.chr))?.chr ?? member.key }
+    keys.set(row, key)
+    return replaceRows(input.rows.map((item, i) => i === index ? row : item))
+  }
+
   function fail(message) {
     error.value = message
     return false
@@ -74,16 +100,22 @@ export function createRotationStore({ current, replaceRows, error }) {
       if (!Number.isFinite(value) || value < 0) return fail('时间须为非负数字')
       updated = { ...row, t: value }
     } else if (field === 'chr') {
-      const member = members.find(member => member.key === value)
-      if (!member?.skills.length) return fail('该角色没有可用技能')
+      const member = members.find(member => [member.key, member.name].includes(value))
+      if (!member) return fail('请选择队伍中的角色')
+      if (!row.event && !member.skills.length) return fail('该角色没有可用技能')
       if (row.chr === member.key || row.chr === member.name) return true
-      const actor = input.rows.findLast(r => r.chr === member.key || r.chr === member.name)?.chr ?? member.key
-      updated = { ...row, chr: actor, skill: row.skill === enterSkill ? enterSkill : member.skills[0].id }
+      const actor = input.rows.findLast(r => [member.key, member.name].includes(r.chr))?.chr ?? member.key
+      updated = row.event
+        ? { ...row, chr: actor }
+        : { ...row, chr: actor, skill: row.skill === enterSkill ? enterSkill : member.skills[0].id }
     } else if (field === 'skill') {
+      if (row.event) return fail('事件行没有技能')
       const member = members.find(member => [member.key, member.name].includes(row.chr))
       if (value !== enterSkill && !member?.skills.some(skill => skill.id === value)) return fail('请选择该角色的技能')
       if (value === row.skill) return true
       updated = { ...row, skill: value }
+    } else if (row.event && ['event', 'mode', 'target', 'hpAfter', 'note'].includes(field)) {
+      try { updated = normalizeEventRow({ ...row, [field]: value }) } catch (cause) { return fail(cause.message) }
     } else return false
     keys.set(updated, key)
     return replaceRows(input.rows.map((row, i) => i === index ? updated : row))
@@ -92,7 +124,7 @@ export function createRotationStore({ current, replaceRows, error }) {
   function inspectSettings(index) {
     const { input, result } = current.value
     const row = input.rows[index]
-    if (!row || row.skill === enterSkill) return null
+    if (!row || row.skill === enterSkill || row.event) return null
     return { row, settings: getRowSettings(input, index, result) }
   }
 
@@ -100,7 +132,7 @@ export function createRotationStore({ current, replaceRows, error }) {
     const state = current.value
     const input = state?.input
     const index = input?.rows.findIndex(row => keyOf(row) === key) ?? -1
-    if (index < 0 || input.rows[index].skill === enterSkill) return { error: '此行无法编辑覆盖项' }
+    if (index < 0 || input.rows[index].skill === enterSkill || input.rows[index].event) return { error: '此行无法编辑覆盖项' }
     if (!Object.keys(draft).length) return { count: 0 }
     const source = input.rows[index]
     const member = state.members.find(member => member.key === source.chr || member.name === source.chr)
@@ -165,5 +197,5 @@ export function createRotationStore({ current, replaceRows, error }) {
     return replaceRows(sorted(next))
   }
 
-  return { rows, edit, appendSkill, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment }
+  return { rows, error, edit, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment }
 }

@@ -1,3 +1,5 @@
+import { isValidEventRow } from '../rotation/axisEvent.js'
+
 export const storageKey = 'ww-ui-v2-workspace/1'
 export const maxFileBytes = 2 * 1024 * 1024
 const planSchema = 'ww-ui-v2-plan/1'
@@ -19,7 +21,8 @@ export function planName(value) {
 
 function validInput(input) {
   if (!isRecord(input) || input.version !== 1 || !Array.isArray(input.rows)) return false
-  if (input.rows.some(row => !isRecord(row) || !Number.isFinite(row.t) || !row.chr || !row.skill)) return false
+  if (input.rows.some(row => !isRecord(row) || (!isValidEventRow(row) &&
+    (!Number.isFinite(row.t) || !row.chr || typeof row.skill !== 'string' || !row.skill)))) return false
   if (input.cardPanels === undefined && input.cardChain === undefined) return true
   return isRecord(input.cardPanels) && isRecord(input.cardChain) && typeof input.cardChain.key === 'string' &&
     Object.hasOwn(input.cardPanels, input.cardChain.key) && Number.isInteger(input.cardChain.value) &&

@@ -1,5 +1,6 @@
 import createLegacy from '#legacyFactory'
 import { validateResourceRules } from '../rotation/resourceRules.js'
+import { normalizeEventRow } from '../rotation/axisEvent.js'
 
 const version = 1
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -55,8 +56,15 @@ export function simulateAxis(input) {
     if (request[key] !== undefined && !isRecord(request[key])) throw new TypeError(`${key} 必须为对象`)
   }
   for (const [index, row] of request.rows.entries()) {
-    if (!isRecord(row) || typeof row.chr !== 'string' || typeof row.skill !== 'string') {
-      throw new TypeError(`第 ${index + 1} 步需要角色与技能键`)
+    if (!isRecord(row) || typeof row.chr !== 'string') {
+      throw new TypeError(`第 ${index + 1} 步需要角色键`)
+    }
+    if (Object.hasOwn(row, 'event')) {
+      try { normalizeEventRow(row) } catch (cause) {
+        throw new TypeError(`第 ${index + 1} 步事件无效：${cause.message}`)
+      }
+    } else if (typeof row.skill !== 'string' || !row.skill) {
+      throw new TypeError(`第 ${index + 1} 步需要技能键或事件类型`)
     }
   }
   validateResourceRules(request.resourceRules)
@@ -64,15 +72,36 @@ export function simulateAxis(input) {
   if (![result.total, result.direct, result.effect, ...result.hits.map(hit => hit.dmg)].every(Number.isFinite)) {
     throw new Error('原版计算返回了非有限伤害')
   }
-  const rows = request.rows.map(({ t, chr, skill }, rowIndex) => ({
-    rowIndex, t, chr, skill, direct: 0, hitIndexes: [],
+  const rows = request.rows.map(({ t, chr, skill, event, mode, target, hpAfter, note }, rowIndex) => ({
+    rowIndex, t, chr,
+    ...(skill === undefined ? {} : { skill }),
+    ...(event === undefined ? {} : { event }),
+    ...(event === undefined ? {} : {
+      ...(mode === undefined ? {} : { mode }),
+      ...(target === undefined ? {} : { target }),
+      ...(hpAfter === undefined ? {} : { hpAfter }),
+      ...(note === undefined ? {} : { note }),
+    }),
+    direct: 0, hitIndexes: [],
   }))
-  // 保留原版归属。没有轴行下标的派生命中仍在 hits 和总伤中。
+  // 旧引擎会把无技能事件行记成 0 伤害命中；UI 契约要求事件行不产伤/命中。
+  // 仅过滤这类零伤事件命中，并同步重映射派生来源下标，后续命中归属不变。
+  const hits = []
+  const hitPositions = new Map()
   for (const [index, hit] of result.hits.entries()) {
+    if (rows[hit.rowIdx]?.event && hit.dmg === 0) continue
+    hitPositions.set(index, hits.length)
+    hits.push(hit)
     const row = rows[hit.rowIdx]
-    if (!row) continue
-    row.direct += hit.dmg
-    row.hitIndexes.push(index)
+    if (row) {
+      row.direct += hit.dmg
+      row.hitIndexes.push(hits.length - 1)
+    }
   }
-  return copyJson({ version, ...result, rows })
+  const autoSources = hits.length === result.hits.length
+    ? result.autoSources ?? []
+    : (result.autoSources ?? [])
+      .map(([position, rowIndex, kind]) => [hitPositions.get(position), rowIndex, kind])
+      .filter(([position]) => Number.isInteger(position))
+  return copyJson({ version, ...result, hits, autoSources, rows })
 }

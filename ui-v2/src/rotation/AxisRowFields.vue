@@ -2,9 +2,10 @@
 import { computed } from 'vue'
 import AxisSkillSelect from './AxisSkillSelect.vue'
 import AxisTimeInput from './AxisTimeInput.vue'
+import { eventLabel, eventSummary } from './axisEvent.js'
 
 const props = defineProps({ row: Object, members: Array, names: Map })
-const emit = defineEmits(['commit'])
+const emit = defineEmits(['commit', 'event'])
 const member = computed(() => props.members.find(item => [item.key, item.name].includes(props.row.chr)))
 const actor = computed(() => member.value?.key ?? props.row.chr)
 // 计算失败时仍显示最后一次提交成功的角色。
@@ -26,7 +27,9 @@ function changeActor(event) {
     </select>
   </td>
   <td>
-    <AxisSkillSelect :skill="row.skill" :skills="member?.skills" :step="row.rowIndex + 1" allow-marker
+    <button v-if="row.event" type="button" class="axis-field event-field" :data-event="row.event"
+      :title="eventSummary(row)" @click.stop="emit('event')">{{ eventLabel(row) }}<small v-if="eventSummary(row)"> · {{ eventSummary(row) }}</small></button>
+    <AxisSkillSelect v-else :skill="row.skill" :skills="member?.skills" :step="row.rowIndex + 1" allow-marker
       @commit="emit('commit', 'skill', $event)" />
   </td>
 </template>

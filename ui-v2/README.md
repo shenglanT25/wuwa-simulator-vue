@@ -20,6 +20,8 @@
 
 在底部选择队员后，可从「全部技能」选择并追加动作，包括四个快捷技能。手机端隐藏重复的快捷技能按钮，保留角色选择、全部技能、追加和定位新增行；桌面保留快捷按钮和对应的数字键 `1`–`4`，表单和抽屉打开时保留原有键盘交互。新动作默认排在末步后 0.5 秒，空轴从 0 秒开始。
 
+轴头部「添加事件」在桌面和手机共用同一表单，可建立 `{ t, chr, event, mode?, target?, hpAfter?, note? }` 轴行。事件类型为 `damaged`、`revive`、`fieldEnter`、`modeSwitch`、`lockOn`；事件行没有技能，不产生伤害或命中。桌面点事件名称、手机点事件卡「编辑」可修改全部参数，行操作仍支持复制、删除、上下移动和按时间排序。事件字段随工作区、方案导出、JSON 恢复和角色轴卡导入一并保留。
+
 点击桌面轴行或手机卡片可打开拆解抽屉。抽屉按原版命中归属展示直伤、乘区数值与 Buff。异常效应仍在独立账本汇总。
 
 ## Step 5
@@ -89,7 +91,7 @@
 
 ### 高级配装
 
-在桌面左栏的角色配置点「高级配装」，或在手机点队员头像后打开同一配装表单。可编辑五槽 COST、主词条、副词条及各自档位，并切换第二主条、首位声骸加成和角色支持的共鸣模态。没有单独设档的副词条继承默认档位。总 COST 超限时无法应用。旧轴卡里原版词条池未收录的主词条会保留，并标注其结算状态。
+在桌面左栏的角色配置点「高级配装」，或在手机点队员头像后打开同一配装表单。可编辑五槽 COST、主词条、副词条及各自档位，并切换第二主条、首位声骸加成和角色支持的默认模态；支持模态的角色也会在角色卡快捷配置中直接显示「默认模态」。没有单独设档的副词条继承默认档位。总 COST 超限时无法应用。旧轴卡里原版词条池未收录的主词条会保留，并标注其结算状态。
 
 「应用配装并重算」更新当前轴及有效配装面板，并沿用方案和工作区保存。面板包含角色基础、突破、声骸、武器和顶层谐振属性，轴内 Buff 和机制修正可在行检查器查看。「恢复来源配装」撤回该角色的高级配装覆盖，保留武器、套装等快捷配置。
 
@@ -147,7 +149,7 @@ npm run serve
 
 ## JSON 接口
 
-- `getPresetInput(id)` 返回 `{ version: 1, presetId, rows }`，`rows` 沿用原版 `axisState` 字段。
+- `getPresetInput(id)` 返回 `{ version: 1, presetId, rows }`，`rows` 沿用原版 `axisState` 字段；事件行使用 `{ t, chr, event, mode?, target?, hpAfter?, note? }`，不含 `skill`。
 - `simulateAxis(input)` 接收上述对象或 JSON 文本。省略 `presetId` 时使用原版默认计算配置，可传 `team`（`main/sub1/sub2`）、`loadout`（角色键到配装覆盖项）、`target`（原版目标字段，`resist` 支持分属性覆盖，`hp: null` 表示无限生命）、`axisInputs`、`conditions`、`critMode`（`expect` / `crit`）。配置覆盖只作用于本次计算。
 - 输出 `{ version, total, direct, effect, hits, effectDetails, cumulative, rows }`。伤害保留原版浮点精度。`rows` 对齐输入轴下标，附原版归属到该行的命中和直伤小计。`effectDetails` 按原版独立记账。
 - `getCatalog()` 提供预设和轴输入声明。`selectPresetOptions`、`selectDamageRows` 从 JSON 快照生成 UI 读数。

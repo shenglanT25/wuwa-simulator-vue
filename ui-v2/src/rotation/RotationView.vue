@@ -6,6 +6,8 @@ import AxisSkillSelect from './AxisSkillSelect.vue'
 import AxisFollowUpRow from './AxisFollowUpRow.vue'
 import AxisFollowUpCard from './AxisFollowUpCard.vue'
 import AxisToolbar from './AxisToolbar.vue'
+import AxisEventDialog from './AxisEventDialog.vue'
+import { eventLabel, eventSummary } from './axisEvent.js'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
 import RowOverrideForm from './RowOverrideForm.vue'
 import ShaoguangLedger from './ShaoguangLedger.vue'
@@ -35,6 +37,7 @@ const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, af
 const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const drawer = ref(null)
+const eventDialog = ref(null)
 const inspectedKey = ref(null)
 const focusedKey = ref(null)
 const selectedHit = ref(null)
@@ -67,7 +70,35 @@ function followUpTitle(row) {
 
 function inspect(row, event) {
   if (event.target.closest('.row-actions, .axis-field, .card-time, .card-skill')) return
+  if (row.event) {
+    openEvent(row)
+    return
+  }
   openRow(row)
+}
+
+function openEvent(row = null) {
+  if (row) {
+    eventDialog.value.open(row)
+    return
+  }
+  const last = props.rows.at(-1)
+  const chr = memberByActor.value.get(last?.chr)?.key ?? props.members[0]?.key ?? ''
+  eventDialog.value.open({ t: last ? Number((last.t + 0.5).toFixed(2)) : 0, chr, event: 'fieldEnter' })
+}
+
+function saveEvent(draft, key) {
+  if (key == null) {
+    const added = props.rotation.appendEvent(draft)
+    if (added == null) return props.rotation.error.value
+    eventDialog.value.close()
+    focusRow(added)
+    return ''
+  }
+  if (!props.rotation.updateEvent(key, draft)) return props.rotation.error.value
+  eventDialog.value.close()
+  focusRow(key)
+  return ''
 }
 
 function openRow(row, hitIndex = null) {
@@ -144,6 +175,7 @@ function sort() {
     <header class="rotation-heading">
       <h2 id="rotation-title">输出轴 <small>{{ rows.length }} 步</small></h2>
       <p>直伤 {{ format.format(result.direct) }} · 效应 {{ format.format(result.effect) }}</p>
+      <button type="button" class="add-event" @click="openEvent(null)">添加事件</button>
       <button v-if="followUps.items.length || followUps.unknownSeconds.length" type="button" class="followup-toggle"
         :aria-pressed="showFollowUps" @click="showFollowUps = !showFollowUps">
         自动派生 {{ followUps.items.length }} 笔<template v-if="followUps.unknownSeconds.length"> · 未确认 {{ followUps.unknownSeconds.reduce((total, group) => total + group.hits.length, 0) }} 笔</template>
@@ -160,15 +192,19 @@ function sort() {
         <tbody>
           <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td colspan="7" :style="{ height: `${before}px` }"></td></tr>
           <template v-for="item in visible" :key="item.key">
-            <tr v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :aria-rowindex="item.row.rowIndex + 2" @focusin="focusedKey = item.key" @click="inspect(item.row, $event)">
+            <tr v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :data-event="item.row.event" :aria-rowindex="item.row.rowIndex + 2" @focusin="focusedKey = item.key" @click="inspect(item.row, $event)">
               <td><button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`检查第 ${item.row.rowIndex + 1} 步`">{{ item.row.rowIndex + 1 }}</button></td>
-              <AxisRowFields :row="item.row" :members="members" :names="names" @commit="(field, value) => rotation.updateRow(item.key, field, value)" />
-              <td>{{ item.row.hitCount }}</td>
+              <AxisRowFields :row="item.row" :members="members" :names="names"
+                @commit="(field, value) => rotation.updateRow(item.key, field, value)" @event="openEvent(item.row)" />
+              <td>{{ item.row.event ? '—' : item.row.hitCount }}</td>
               <td class="row-direct">
-                <span>{{ format.format(item.row.direct) }}</span>
-                <small v-if="followUpSummary(item.row)" class="followup-sum" :data-followup-sum="item.row.rowIndex" :title="followUpTitle(item.row)">
-                  派生 {{ followUpSummary(item.row).count }} 击 · {{ format.format(followUpSummary(item.row).total) }}
-                </small>
+                <span v-if="item.row.event" class="event-no-damage">不产生伤害</span>
+                <template v-else>
+                  <span>{{ format.format(item.row.direct) }}</span>
+                  <small v-if="followUpSummary(item.row)" class="followup-sum" :data-followup-sum="item.row.rowIndex" :title="followUpTitle(item.row)">
+                    派生 {{ followUpSummary(item.row).count }} 击 · {{ format.format(followUpSummary(item.row).total) }}
+                  </small>
+                </template>
               </td>
               <td><RowActions :index="item.row.rowIndex" :count="rows.length" @edit="action => onEdit(action, item.row)" /></td>
             </tr>
@@ -180,25 +216,33 @@ function sort() {
       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
         <template v-for="item in visible" :key="item.key">
-          <li v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :aria-posinset="item.row.rowIndex + 1" :aria-setsize="rows.length">
+          <li v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :data-event="item.row.event" :aria-posinset="item.row.rowIndex + 1" :aria-setsize="rows.length">
             <article @click="inspect(item.row, $event)">
               <div class="card-main">
                 <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${item.row.rowIndex + 1} 步行检查器`">第 {{ item.row.rowIndex + 1 }} 步</button>
-                <div class="card-skill" @click.stop>
+                <div v-if="item.row.event" class="card-skill event-card" @click.stop>
+                  <span class="card-title" :title="eventSummary(item.row)">
+                    <strong>事件 · {{ eventLabel(item.row) }}</strong><small v-if="eventSummary(item.row)"> · {{ eventSummary(item.row) }}</small>
+                  </span>
+                  <button type="button" class="event-edit" @click="openEvent(item.row)">编辑</button>
+                </div>
+                <div v-else class="card-skill" @click.stop>
                   <span class="card-title" :title="rowSkillDescription(item.row)">
                     <strong>{{ names.get(item.row.chr) ?? item.row.chr }} · {{ item.row.skill }}</strong><small v-if="rowSkillDescription(item.row)"> · {{ rowSkillDescription(item.row) }}</small>
                   </span>
                   <AxisSkillSelect :skill="item.row.skill" :skills="memberByActor.get(item.row.chr)?.skills" :step="item.row.rowIndex + 1"
                     @commit="value => rotation.updateRow(item.key, 'skill', value)" />
                 </div>
-                <strong class="card-damage">{{ format.format(item.row.direct) }}</strong>
+                <strong v-if="item.row.event" class="card-event">不产生伤害</strong>
+                <strong v-else class="card-damage">{{ format.format(item.row.direct) }}</strong>
               </div>
               <div class="card-edit">
                 <label class="card-time">秒
                   <AxisTimeInput :time="item.row.t" :step="item.row.rowIndex + 1" @commit="value => rotation.updateRow(item.key, 't', value)" />
                 </label>
                 <span class="card-meta" :title="followUpTitle(item.row)">
-                  {{ item.row.hitCount }} 命中<template v-if="followUpSummary(item.row)"> · 派生 {{ followUpSummary(item.row).count }} 击 {{ format.format(followUpSummary(item.row).total) }}</template>
+                  <template v-if="item.row.event">事件行 · 无命中</template>
+                  <template v-else>{{ item.row.hitCount }} 命中<template v-if="followUpSummary(item.row)"> · 派生 {{ followUpSummary(item.row).count }} 击 {{ format.format(followUpSummary(item.row).total) }}</template></template>
                 </span>
                 <RowActions :index="item.row.rowIndex" :count="rows.length" @edit="action => onEdit(action, item.row)" />
               </div>
@@ -230,5 +274,6 @@ function sort() {
         </template>
       </RowOverrideForm>
     </RowBreakdownDrawer>
+    <AxisEventDialog ref="eventDialog" :members="members" :apply="saveEvent" />
   </section>
 </template>

@@ -1,4 +1,5 @@
 import { getPresetInput } from '../engine/bridge.js'
+import { normalizeEventRow } from './axisEvent.js'
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const slots = ['main', 'sub1', 'sub2']
@@ -22,11 +23,17 @@ export function importAxisCard(text, catalog) {
   const main = resolveKey(card.key)
   if (!Number.isInteger(card.chain) || card.chain < 0 || card.chain > 6) throw new Error('角色轴卡的共鸣链需为 0–6')
   const rows = card.rows.map((row, index) => {
-    if (!isRecord(row) || !Number.isFinite(row.t) || typeof row.skill !== 'string' || !row.skill) {
-      throw new Error(`第 ${index + 1} 步缺少有效时刻或技能键`)
+    if (!isRecord(row) || !Number.isFinite(row.t) || typeof row.chr !== 'string' || !row.chr) {
+      throw new Error(`第 ${index + 1} 步缺少有效时刻或角色`)
     }
-    // 存量轴卡回放沿用 fullRow 的默认值，保留条件、资源与其他行字段。
     resolveKey(row.chr)
+    if (Object.hasOwn(row, 'event')) {
+      try { return normalizeEventRow(row) } catch (cause) {
+        throw new Error(`第 ${index + 1} 步事件无效：${cause.message}`)
+      }
+    }
+    if (typeof row.skill !== 'string' || !row.skill) throw new Error(`第 ${index + 1} 步缺少有效技能键`)
+    // 存量轴卡回放沿用 fullRow 的默认值，保留条件、资源与其他行字段。
     return { ...row, mult: null, times: 1, res: row.res || 0, note: row.note || '' }
   })
   const cardPanels = {}
