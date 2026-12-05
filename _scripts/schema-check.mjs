@@ -1862,6 +1862,45 @@ for (const chr of Object.keys(STATES)) {
       // ★ v545（J-109）：非 `effect:true` 的目标侧计数器（如【聚爆轨迹】）也支持 `log`（引擎 `_applyTargetStep`
       //   的非 effect 分支会写同样形态的明细）⇒ 这条警告退休；`effect:true` 才有的 `burstFrom` 仍然照旧。
     }
+    // ⑤ `target.take` —— parallel/yytake（C693）**「取走 N 层（非清空全部）」原语**的契约（四条，全硬错误）。
+    //   为什么放契约层：这个原语的失效方式是**静默**的 ——
+    //     · 写在 `beforeHit` / `after` ⇒ 层数照样会减，但那笔 `noteEffConsume` 落在本事件派发点**之后**，
+    //       下一个事件的 `effEventClear` 就把它清了 ⇒ 「消耗效应层数后」的声明一辈子收不到（数字悄悄少算）；
+    //     · 与 `add` 同写 ⇒ 两个方向互相覆盖（`take` 分支先 return，`add` 静默丢弃）；
+    //     · 与 `effect`/`max`/`dur`/`log`/`ledgerOnly` 同写 ⇒ 那些字段属于 `add` 通路，`take` 分支读都不读。
+    //   档位白名单 = `effectConsume` 派发点**之前**的四档（`pre` / `preAny` / `settle` / `afterEffects`）；
+    //   轴级事件档（六七类）也不在白名单里 —— `_fireEvent` **不派发** `effectConsume`（C690 的唯一派发点
+    //   在 `runSimulation` 的命中链上），写在那儿同样是「减了层、没人知道」。
+    if (_tgtList.some((sp) => sp && sp.take != null)) {
+      const TAKE_PHASES = ["pre", "preAny", "settle", "afterEffects"];
+      const TAKE_KEYS = ["name", "take", "by", "note"];
+      const _tkPh = rule.phase || ((rule.add || rule.use) ? "before" : "pre");
+      for (const sp of _tgtList) {
+        if (!sp || sp.take == null) continue;
+        if (rule.on !== "hit") {
+          hard("S5", `${tag} 的 target.take 写在 on:"${rule.on}" 上 —— 「消耗效应层数后」的事件源只在命中链上派发`
+            + `（轴级事件档不派发 effectConsume）⇒ 层数会减、消费者收不到，只许写在 on:"hit" 上`);
+        } else if (TAKE_PHASES.indexOf(_tkPh) < 0) {
+          hard("S5", `${tag} 的 target.take 写在 phase:"${_tkPh}" 上 —— 这笔消耗会落在 effectConsume 派发点**之后**，`
+            + `被下一事件的 effEventClear 清掉（消费者静默收不到）；只许写在：${TAKE_PHASES.join(" / ")}`);
+        }
+        for (const k of Object.keys(sp)) {
+          if (TAKE_KEYS.indexOf(k) < 0) {
+            hard("S5", `${tag} 的 target.take 条目带了 "${k}"（可用：${TAKE_KEYS.join(" / ")}）——`
+              + `take 是「取走 N 层」的独立方向，add/effect/max/dur/log/ledgerOnly 这些属于加法通路，写了静默不生效`);
+          }
+        }
+        if (typeof sp.take === "string") {
+          if (!_isExprLike(sp.take)) hard("S5", `${tag}.target.take="${String(sp.take).slice(0, 24)}…" 不是合法表达式`);
+        } else if (!(typeof sp.take === "number" && sp.take > 0)) {
+          hard("S5", `${tag}.target.take 必须是正数或表达式（当前 ${JSON.stringify(sp.take)}；0/负数等于没写，清空全部请用 write.targetClear）`);
+        }
+        if (!sp.name) hard("S5", `${tag}.target.take 缺 name（取哪个目标的哪一层状态）`);
+        else if (String(sp.name).indexOf("{") < 0 && TARGET_STATES.indexOf(String(sp.name)) < 0) {
+          hard("S5", `${tag}.target.take.name="${sp.name}" 不在已登记的目标状态名里（可用：${TARGET_STATES.join(" / ")}）`);
+        }
+      }
+    }
     // `buff[].skillTypes` 必须是类型枚举
     for (const bf of (rule.buff || [])) {
       for (const t of (bf.skillTypes || [])) {

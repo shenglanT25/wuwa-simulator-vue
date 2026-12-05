@@ -6549,6 +6549,49 @@
         const name = spec.name;
         const cur = (targetState[name] && targetState[name].stacks) || 0;
         const add = Number(_num(spec.add == null ? 0 : spec.add, env)) || 0;
+        // ============================================================
+        //  ★ parallel/yytake（C693）：**通用「取走 N 层」原语**（`target:{ name, take:N }`）
+        // ------------------------------------------------------------
+        //  原文第一个用户 = 秧秧·玄翎 共鸣技能（`1610.json` skill[2] 两处同构句，逐字）：
+        //    「共鸣技能·剑式流转·苍命中目标时，消耗目标1层【虚湮效应】。」
+        //    「共鸣技能·剑式流转·羽命中目标时，消耗目标1层【虚湮效应】。」
+        //  在此之前目标状态只有两个方向：`add`（加/负增量，见下面的 `max` 分支）与
+        //  `write.targetClear`（**清空全部**）。「取走固定 N 层」两样都表达不了：
+        //    · 写 `add:-1` 能减层，但**不记账** ⇒ 「消耗效应层数后」的声明（`on:"effectConsume"`，
+        //      C690/C691 两批的消费者）结构性收不到这一笔 ⇒ 机制静默少算；
+        //    · `write.targetClear` 是「全部」，且只开放给 `afterEffects` / 轴级事件档。
+        //  语义（三条，判据都在这一处，别处不许再分叉）：
+        //    ① **真实消耗**：真的从目标身上拿走 `min(现有层数, N)` 层，并记进
+        //       `Mech.noteEffConsume(name, taken, by, "targetTake")` —— 与 `targetClear` /
+        //       `burstRemove` / `burstConsume` / `convertEffectNow` **同一本账**（`_EV_EFF.consume`，
+        //       由 `effEventClear` 每事件清零、由 `Mech.effectConsume` 在 `afterEffects` 之后唯一派发）。
+        //    ② **0 层安全**：现有 0 层 ⇒ `taken = 0` ⇒ 不动状态、不记账、不派发（不是「消耗 0 层」的假事件）。
+        //    ③ **超量安全**：`N > 现有层数` ⇒ 只取到 0（`Math.max(0, …)` 由 `taken` 的取小保证），
+        //       不会变负数、不会跨效应串台。
+        //  ⚠ 与 `add` 互斥（同一条 spec 同时写两个 ⇒ `schema-check` S5 判硬错误）；
+        //  ⚠ **不刷新** `until`（消耗不延长这个状态的持续时间 —— 那是 `add` 的语义）；
+        //  ⚠ **不**记 `_evAttach`（这不是附加，`when.effAny` 不该被它点亮）、**不**写 `env.cleared`
+        //     （那是 `targetClear`「清空全部」的语义，两件事分开，日志判据也分开）。
+        //  ⚠ 档位限制：`take` 必须写在 `effectConsume` **派发点之前**的档（`pre` / `preAny` / `settle` /
+        //     `afterEffects`）—— 写在 `beforeHit` / `after` 里层数照样会减，但那笔消耗账在本事件
+        //     派发之后才写，会被下一个事件的 `effEventClear` 清掉（= 消费者静默收不到）。`schema-check` S5 拦。
+        // ============================================================
+        if (spec.take != null) {
+          const want = Math.max(0, Number(_num(spec.take, env)) || 0);
+          const taken = Math.min(Number(cur) || 0, want);
+          if (!(taken > 0)) return;                  // 0 层 / 超量到 0 ⇒ 什么都不做（不写状态、不记账）
+          const _prevT = targetState[name];
+          const _keepT = (_prevT && _prevT.trail === true) ? _prevT : null;
+          targetState[name] = _keepT
+            ? Object.assign({}, _keepT, { stacks: (Number(cur) || 0) - taken })
+            : { stacks: (Number(cur) || 0) - taken, until: (_prevT && _prevT.until) || (t || 0) };
+          // `by` = **消耗者**（原文「消耗」的主语）。缺省 = 声明者自己（与 `_writeDo` 的 targetClear 同口径）。
+          const _byT = (spec.by == null)
+            ? String((env && env.selfCN) || (env && env.self) || "")
+            : String(_tpl(spec.by, env));
+          if (window.Mech && Mech.noteEffConsume) Mech.noteEffConsume(String(name), taken, _byT, "targetTake");
+          return;
+        }
         // ★ v505（J-72）：**实际附加**记账（只记正增量；清层/负增量不是附加）。
         //   必须在 `add` 求值之后、两个分支之前 —— `if`/`gate`/表达式 0 增量在这之前就被挡掉了。
         // ★ v541（J-108）：`spec.by` = 这一笔附加的**归属者**（表达式或字面角色名；不写 = 本次事件的施放者）。

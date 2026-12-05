@@ -30432,16 +30432,21 @@ let c548 = false, n548 = "";
       }).length;
       return JSON.stringify(out);
     })()`));
+    // ★ parallel/yytake（C693）改口：③ 的期望 **6 → 5**。
+    //   理由（算术推导，不抄实测）：风我同频在 `pre` 档「附加6层」→ 目标 6 层；
+    //   C693 起 `e01` 命中的那一拍「消耗目标1层」⇒ 净 **6 − 1 = 5**。
+    //   本条守的仍是「风我同频真的把 6 层挂上去 + 状态被消耗」，判据未放宽：
+    //   `o.fw.fw === false`（消耗成立）与 `o.qian`（`a01` 不消耗）两个负向/对照臂照旧。
     c564 = o.six.fx === 0 && o.six.fw === true
       && o.sixAtt.fx === 0 && o.sixAtt.fw === true
-      && o.fw.stk === 6 && o.fw.fw === false
+      && o.fw.stk === 5 && o.fw.fw === false
       && o.nofw.stk === 0 && o.nofw.fw === false
       && o.qian.fw === true
       && o.res[0] && o.res[1] === 6 && o.res[2] && o.res[3]
       && o.r1 === 1 && o.r2 === 1 && o.r3 === 1;
     n564 = "①6 次附加 → 风息相依 " + o.six.fx + "、风我同频 " + o.six.fw + "（须 0 / true）"
       + "｜②转化后再附加 → 风息相依 " + o.sixAtt.fx + "（须仍 0）"
-      + "｜③有风我同频时 e01 → 目标 " + o.fw.stk + " 层（须 6）、风我同频 " + o.fw.fw + "（须已消耗）"
+      + "｜③有风我同频时 e01 → 目标 " + o.fw.stk + " 层（须 6−1=5：6 层附加后同拍消耗 1 层）、风我同频 " + o.fw.fw + "（须已消耗）"
       + "｜④只有 3 层风息时 e01 → " + o.nofw.stk + " 层（须 0）、风我同频 " + o.nofw.fw
       + "｜⑤千咲 target 直挂驱动 → 风我同频 " + o.qian.fw + "（a01 不消耗：须仍 true）"
       + "｜⑦res fengxi=" + o.res[0] + "/max " + o.res[1] + "、fengwo=" + o.res[2] + "/flag " + o.res[3]
@@ -46193,8 +46198,11 @@ let c548 = false, n548 = "";
       }
       var o = { tdt: TDT };
       // 主臂：r1 开场地 → z21 上 2 层虚湮 → 千咲 e01（fixture 消耗；thisHit）→ 千咲 a01@3 / 穗穗 a11@4（冷凝）
+      // ★ parallel/yytake（C693）改口：末行「秧秧·玄翎 e01」→「a01」。e01 从本批起是**真实消费者**
+      //   （命中消耗 1 层虚湮）⇒ 留着它会多一笔消耗、把穿透窗从 [2,32] 刷到 [4.5,34.5]，本条要守的是
+      //   「fixture 那一次消耗 ⇒ 窗 [2,32]」。换成「a01」（湮灭普攻、不消耗）后判据一字未动。
       var AX = [ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','e01'),
-                 mk(3,'千咲','a01'), mk(4,'穗穗','a11'), mk(4.5,'秧秧·玄翎','e01') ];
+                 mk(3,'千咲','a01'), mk(4,'穗穗','a11'), mk(4.5,'秧秧·玄翎','a01') ];
       o.on  = arm(AX, { ssVoidPen: 1 });
       o.off = arm(AX, { ssVoidPen: 0 });
       // 只附加、不消耗（fixture 的 skill 是 e01，本臂不排 e01）
@@ -46225,9 +46233,9 @@ let c548 = false, n548 = "";
       vpRule.buff.forEach(function(b){ b.elemType = "ALL"; });
       o.coldAll = arm(COLD, { ssVoidPen: 1 });
       vpRule.buff.forEach(function(b,i){ b.elemType = bakEl[i]; });
-      // ⑥ 归属：同刻另一名湮灭角色（秧秧·玄翎 e01）不该吃
+      // ⑥ 归属：同刻另一名湮灭角色（秧秧·玄翎，C693 起用 a01 当「非消费者的湮灭角色」）不该吃
       var AXo = [ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','e01'),
-                  mk(3,'秧秧·玄翎','e01'), mk(3,'千咲','a01') ];
+                  mk(3,'秧秧·玄翎','a01'), mk(3,'千咲','a01') ];
       o.own = arm(AXo, { ssVoidPen: 1 });
       o.ownOff = arm(AXo, { ssVoidPen: 0 });
       var bakFor = vpRule.buff.map(function(b){ return b.forChr.slice(); });
@@ -46607,6 +46615,238 @@ let c548 = false, n548 = "";
       + "、还原逐位 " + (J692(b692.back) === J692(b692.dmgOn));
   } catch (e) { n692 = "ERR " + (e && e.stack); }
   add("C692", "穗穗C2两触发源(效应伤害/消耗虚湮→触发者爆伤/非效应负向/DOT归属/30s含等·刷新/场地门/反向)", c692, n692);
+
+  //  C693 · parallel/yytake（2026-12-06）：**通用「取走 N 层（非清空全部）」原语**
+  //        ＋ 秧秧·玄翎 共鸣技能（`e01`/`e11`）命中消耗 1 层【虚湮效应】
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1610.json` skill[2]「万声浮道」，两处同构句逐字）：
+  //    「共鸣技能·剑式流转·苍命中目标时，消耗目标1层【虚湮效应】。」
+  //    「共鸣技能·剑式流转·羽命中目标时，消耗目标1层【虚湮效应】。」
+  //  原语 = 目标状态的第三个方向 `target:{ name, take:N }`（引擎 `_applyTargetStep` 的 take 分支）：
+  //    · **真实消耗**：真的从目标身上拿走 `min(现有层数, N)` 层，并记一笔
+  //      `Mech.noteEffConsume(name, taken, by, "targetTake")` —— 与 `write.targetClear` /
+  //      `burstRemove` / `burstConsume` / `convertEffectNow` **同一本账**（`_EV_EFF.consume`），
+  //      由 `Mech.effectConsume` 在 `afterEffects` 之后唯一派发 ⇒ 「消耗效应层数后」的声明能收到；
+  //    · **0 层 / 超量安全**：`taken = min(cur, want)`，取不到就什么都不做（不写状态、不记账、不派发）；
+  //    · **不刷新** `until`、**不记** `_evAttach`（消耗不是附加）、**不写** `env.cleared`（那是「清空全部」）。
+  //  八组判据（数据侧那条规则 + 引擎原语 + C691 的联动，全部打在生产件上）：
+  //    ① take 1：3 层 → 拿走 1 → 2 层；`until` 一位不动；**不点亮附加侧**（羽誓计数不多涨 = 没写进 `_evAttach`）
+  //    ② 超量：1 层 take 3 / 3 层 take 99 ⇒ 都取到 0（永不出现负数）；记账 `stacks` = 实际取走的量（不是 N）
+  //    ③ 0 层：take 不动作 —— 状态一字不写、`noteEffConsume` 一次都不调、`effectConsume` 规则不派发
+  //    ④ 归属：账本里 `by` = **消耗者**（秧秧·玄翎）；`when.effect` 按效应名过滤 —— 同一拍「清空光噪」与
+  //       「取走 1 层虚湮」各记一笔、各派各的探测器（两条探测器的 `forChr` 都是 `{consumeBy}`）
+  //    ⑤ e01 / e11 真实通路 + 形状/源码锚；`a01`/`变1`/`z21` 不消耗（对照组）
+  //    ⑥ 穗穗【山河水境】C691 联动：她 e01 消耗 ⇒ **她自己** 30 秒湮灭穿透（`thisHit` ⇒ 本击就吃）
+  //    ⑦ 旧轴回归：4 张官方秧秧轴 + 2 张 c1 轴里「e01/e11 全部早于任何一次虚湮附加」⇒ take 结构性 no-op
+  //       （数字面由 `baseline-run` 1235/1235 + 四条 KPI 承担，这里只钉「为什么不漂」的结构理由，D205）
+  //    ⑧ 反向自证（内存，逐项还原）：摘规则 / take=0 / take=99 / **档位改 beforeHit**（层数照减、但消耗账
+  //       落在派发点之后 ⇒ 探测器一次都收不到 —— 这就是「档位必须早于派发点」的牙齿）
+  // ============================================================
+  let c693 = false, n693 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng693 = await openEngine();
+    const HTML693 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const SCH693 = await fs.readFile(WS + "_scripts/schema-check.mjs", "utf8");
+    const b693 = JSON.parse(eng693.run(`(function(){
+      ['秧秧·玄翎','穗穗','菲比'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function setc(c,o2){ var e=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      ['秧秧·玄翎','穗穗','菲比'].forEach(function(c){ setc(c,{set:'none',chain:0,slots:[],weaponName:''}); });
+      function mk(t,c,s){ return {t:t,chr:c,skill:s,mult:null,times:1,res:0,note:''}; }
+      var YY = window.DATA_STATES['秧秧·玄翎'];
+      var SU = window.DATA_STATES['穗穗'];
+      var TAKE = (YY.rules||[]).filter(function(r){ return r.target && r.target.take != null; })[0];
+      // 探测器①（数据侧、生产通路）：两条 on:"effectConsume" 规则按效应名各认各的 —— 只写 utility 0 值，
+      //   一个乘区都不改（value:0，与穗穗烟岚那条同形）。
+      var PROBE = { on:'effectConsume', anyChr:true, when:{ effect:['虚湮效应'] },
+        buff:[{ id:'c693_probe_void', zone:'utility', value:0, dur:1, forChr:['{consumeBy}'], name:'C693 探测器(虚湮)' }],
+        why:'C693 夹具：虚湮消耗探测器（不改乘区）' };
+      var PROBEG = { on:'effectConsume', anyChr:true, when:{ effect:['光噪效应'] },
+        buff:[{ id:'c693_probe_noise', zone:'utility', value:0, dur:1, forChr:['{consumeBy}'], name:'C693 探测器(光噪)' }],
+        why:'C693 夹具：光噪消耗探测器（不改乘区）' };
+      SU.rules.push(PROBE); SU.rules.push(PROBEG);
+      // 探测器②（引擎账本载荷）：Mech.noteEffConsume 收到的四元组
+      var notes = [];
+      var bakNote = window.Mech.noteEffConsume;
+      window.Mech.noteEffConsume = function(e,n,by,src){ notes.push([String(e), Number(n), String(by), String(src)]); return bakNote(e,n,by,src); };
+      function arm(rows, ai){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        if (window.AxisIn) { AxisIn.reset(); Object.keys(ai||{}).forEach(function(k){ AxisIn.set(k, ai[k]); }); }
+        notes = [];
+        var r = runSimulation(rows);
+        var ts = r.targetState || {};
+        var v = ts['虚湮效应'] || {};
+        var m = (r.mech||{})['秧秧·玄翎'] || {};
+        var pb = function(id){ return (r.buffs||[]).filter(function(x){ return x.id===id; }).map(function(b){ return [(b.forChr||[]).join('/'), b.start, b.end]; }); };
+        return {
+          has: Object.prototype.hasOwnProperty.call(ts, '虚湮效应'),
+          s: v.stacks || 0, u: (v.until == null ? null : v.until),
+          notes: notes.slice(), yu: (m.羽誓 === undefined ? null : m.羽誓),
+          probe: pb('c693_probe_void'), probeG: pb('c693_probe_noise'),
+          pen: (r.buffs||[]).filter(function(b){ return String(b.id).indexOf('voidpen')>=0; })
+                 .map(function(b){ return [b.id, b.start, b.end, (b.forChr||[]).join('/')]; }),
+          rows: (r.hits||[]).map(function(h){ var d = h.detail||{};
+            return [ +(h.t||0).toFixed(4), h.sid, +(h.dmg||0), d.defF,
+                     ((h.buffIds||[]).filter(function(x){ return String(x).indexOf('voidpen')>=0; })).length ]; }),
+          cum: (r.hits||[]).reduce(function(a,h){ return a + (h.dmg||0); }, 0)
+        };
+      }
+      var o = {};
+      // ---- ① take 1（3 层 → 2 层）+ ③ 0 层 ----
+      var ATT = [mk(1,'秧秧·玄翎','a04'), mk(2,'秧秧·玄翎','a04'), mk(3,'秧秧·玄翎','a04')];
+      o.three  = arm(ATT);
+      o.take1  = arm(ATT.concat([mk(4,'秧秧·玄翎','e01')]));
+      o.take11 = arm(ATT.concat([mk(4,'秧秧·玄翎','e11')]));
+      o.zero   = arm([mk(1,'秧秧·玄翎','e01')]);
+      // ---- ② 超量 ----
+      var ONE  = [mk(1,'秧秧·玄翎','a04')];
+      var bakT = TAKE.target.take;
+      TAKE.target.take = 3;
+      o.over3 = arm(ONE.concat([mk(2,'秧秧·玄翎','e01')]));
+      TAKE.target.take = 99;
+      o.over99 = arm(ATT.concat([mk(4,'秧秧·玄翎','e01')]));
+      TAKE.target.take = bakT;
+      // ---- ④ 归属 / 别的效应 ----
+      //  ⚠ 探测器挂在**穗穗**的 rules 上（声明者 ≠ 消耗者）⇒ forChr 必须落到「消耗者」；
+      //    代价是这两臂要把穗穗排进轴里（_mech 只含参演角色，没参演的声明不跑）。穗穗 a01 不附加虚湮。
+      o.own = arm([mk(0.5,'穗穗','a01')].concat(ATT, [mk(4,'秧秧·玄翎','e01')]));
+      var FIXG = { on:'hit', phase:'afterEffects', when:{ skill:'e01' }, write:{ targetClear:'光噪效应' },
+                   why:'C693 夹具：同一拍清空光噪（对照「取走 1 层虚湮」）' };
+      YY.rules.push(FIXG);
+      o.mixed = arm([mk(0.5,'穗穗','a01'), mk(1,'菲比','z11'), mk(2,'秧秧·玄翎','a04'), mk(3,'秧秧·玄翎','e01')]);
+      YY.rules.pop();
+      // ---- ⑤ e01/e11 真通路 vs 对照组（a01 / 变1 / z21 不消耗）----
+      //  ⚠ 变1 那一臂是 **4 层**（3 + 1）：变奏技能同时触发 effcap_yyxl（虚湮上限 3→6）并附加 1 层，
+      //    所以「变1 不是消费者」的判据只能看**账本 0 条**，不能看层数不变。
+      o.noA01  = arm(ATT.concat([mk(4,'秧秧·玄翎','a01')]));
+      o.noBian = arm(ATT.concat([mk(4,'秧秧·玄翎','变1')]));
+      o.noZ21  = arm(ATT.concat([mk(4,'秧秧·玄翎','z21')]));
+      // ---- ⑥ 穗穗【山河水境】C691 联动 ----
+      var LINK = [mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','a04'), mk(2,'秧秧·玄翎','z21'),
+                  mk(3,'秧秧·玄翎','e01'), mk(4,'秧秧·玄翎','a01')];
+      o.linkOn  = arm(LINK, { ssVoidPen: 1 });
+      o.linkOff = arm(LINK, { ssVoidPen: 0 });
+      o.linkNoField = arm(LINK.slice(1), { ssVoidPen: 1 });
+      // ---- ⑧ 反向自证 ----
+      var bakRules = YY.rules.slice();
+      YY.rules = YY.rules.filter(function(r){ return r !== TAKE; });
+      o.revNoRule = arm(ATT.concat([mk(4,'秧秧·玄翎','e01')]));
+      YY.rules = bakRules;
+      TAKE.target.take = 0;
+      o.revTake0 = arm(ATT.concat([mk(4,'秧秧·玄翎','e01')]));
+      TAKE.target.take = bakT;
+      var bakPh = TAKE.phase;
+      TAKE.phase = 'beforeHit';
+      o.revPhase = arm(ATT.concat([mk(4,'秧秧·玄翎','e01')]));
+      TAKE.phase = bakPh;
+      o.back = arm(ATT.concat([mk(4,'秧秧·玄翎','e01')]));
+      // ---- 形状 ----
+      o.shape = { phase: TAKE.phase, when: TAKE.when, name: TAKE.target.name, take: TAKE.target.take,
+        allTake: (YY.rules||[]).filter(function(r){ return r.target && r.target.take != null; }).length,
+        nRules: (YY.rules||[]).length };
+      SU.rules.pop(); SU.rules.pop();
+      window.Mech.noteEffConsume = bakNote;
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); if (window.AxisIn) AxisIn.reset();
+      return JSON.stringify(o);
+    })()`));
+    // ---- ⑦ 旧轴回归：读卡（只读，不改）----
+    const CARDS693 = ["秧秧·玄翎@c0", "秧秧·玄翎@c1", "秧秧·玄翎@c3", "秧秧·玄翎@c6",
+      "秧秧·玄翎.c1@c0", "秧秧·玄翎.c1@c1"];
+    const ATTACH693 = ["a04", "a14", "z21", "z31", "变1", "z51"];   // 技能库 `applyEffect` 五条 + z51「至上限」
+    const cards693 = [];
+    for (const nm of CARDS693) {
+      const card = JSON.parse(await fs.readFile(path.join(WS, "_scripts", "baseline", "rotations", nm + ".json"), "utf8"));
+      const rows = card.rows || [];
+      const idxTake = rows.map((r, i) => (r.skill === "e01" || r.skill === "e11") ? i : -1).filter((i) => i >= 0);
+      const idxAtt = rows.map((r, i) => ATTACH693.indexOf(String(r.skill)) >= 0 ? i : -1).filter((i) => i >= 0);
+      cards693.push({
+        id: nm, n: rows.length, take: idxTake, att: idxAtt,
+        firstAtt: idxAtt.length ? Math.min.apply(null, idxAtt) : null,
+        // 「不漂」的结构理由：这张轴里根本没有 e01/e11，或它们全部排在第一次附加之前（⇒ 命中那一刻 0 层）
+        safe: idxTake.length === 0 || (idxAtt.length > 0 && Math.max.apply(null, idxTake) < Math.min.apply(null, idxAtt)),
+        cum: card.expect ? card.expect.cum : null,
+      });
+    }
+    const J693 = (x) => JSON.stringify(x);
+    const near693 = (a, b, tol) => Math.abs(Number(a) - Number(b)) <= (tol == null ? 1e-9 : tol);
+    const fx693 = (x) => (typeof x === "number" ? x.toFixed(4) : String(x));   // 明细用：缺行时不许抛
+    const sh = b693.shape;
+    // ---- ① take 1 ----
+    const noteOne = b693.take1.notes;
+    const take1Ok = b693.three.s === 3 && b693.three.notes.length === 0
+      && b693.take1.s === 2 && near693(b693.take1.u, b693.three.u)      // 不刷新 until
+      && b693.take1.yu === b693.three.yu                                // 不进附加账（羽誓不多涨）
+      && noteOne.length === 1 && noteOne[0][0] === "虚湮效应" && noteOne[0][1] === 1
+      && noteOne[0][2] === "秧秧·玄翎" && noteOne[0][3] === "targetTake"
+      && b693.take11.s === 2 && b693.take11.notes.length === 1;         // e11 同一条原文
+    // ---- ② 超量 ----
+    const overOk = b693.over3.s === 0 && b693.over3.notes.length === 1 && b693.over3.notes[0][1] === 1
+      && b693.over99.s === 0 && b693.over99.notes.length === 1 && b693.over99.notes[0][1] === 3;
+    // ---- ③ 0 层 ----
+    const zeroOk = b693.zero.s === 0 && b693.zero.has === false
+      && b693.zero.notes.length === 0 && b693.zero.probe.length === 0;
+    // ---- ④ 归属 / 别的效应 ----
+    const mixedNotes = b693.mixed.notes;
+    const hasNoise = mixedNotes.some((x) => x[0] === "光噪效应" && x[3] === "targetClear" && x[2] === "秧秧·玄翎");
+    const hasVoid = mixedNotes.some((x) => x[0] === "虚湮效应" && x[3] === "targetTake" && x[1] === 1);
+    const ownOk693 = b693.own.probe.length === 1 && b693.own.probe[0][0] === "秧秧·玄翎"
+      && (b693.own.notes[0] || [])[2] === "秧秧·玄翎"
+      && b693.own.probeG.length === 0                          // 虚湮探测器不被光噪那一笔点亮
+      && hasNoise && hasVoid
+      && b693.mixed.probe.length === 1 && b693.mixed.probeG.length === 1;
+    // ---- ⑤ 真通路 / 对照组 / 形状 / 源码锚 ----
+    const shapeOk693 = sh.allTake === 1 && sh.phase === "afterEffects"
+      && J693(sh.when) === J693({ skills: ["e01", "e11"] })
+      && sh.name === "虚湮效应" && sh.take === 1;
+    const srcOk693 = /if \(spec\.take != null\) \{/.test(HTML693)
+      && /const taken = Math\.min\(Number\(cur\) \|\| 0, want\);/.test(HTML693)
+      && /Mech\.noteEffConsume\(String\(name\), taken, _byT, "targetTake"\)/.test(HTML693)
+      && /const TAKE_PHASES = \["pre", "preAny", "settle", "afterEffects"\];/.test(SCH693)
+      && /的 target\.take 写在 phase:"\$\{_tkPh\}" 上/.test(SCH693);
+    const pathOk693 = b693.three.s === 3 && b693.noA01.s === 3 && b693.noA01.notes.length === 0
+      && b693.noBian.s === 4 && b693.noBian.notes.length === 0
+      && b693.noZ21.s === 3 && b693.noZ21.notes.length === 0;
+    // ---- ⑥ 穗穗联动 ----
+    const r3 = b693.linkOn.rows[3] || [], o3 = b693.linkOff.rows[3] || [];
+    const r4 = b693.linkOn.rows[4] || [], o4 = b693.linkOff.rows[4] || [];
+    const linkOk = b693.linkOn.pen.length === 2
+      && near693(b693.linkOn.pen[0][1], 3) && near693(b693.linkOn.pen[0][2], 33)
+      && b693.linkOn.pen[0][3] === "秧秧·玄翎" && b693.linkOn.pen[1][3] === "秧秧·玄翎"
+      && b693.linkOff.pen.length === 0
+      && b693.linkNoField.pen.length === 0                     // 没开山河水境 ⇒ 不生效（C691 的门）
+      && r3[4] === 2                                          // thisHit：消耗那一拍自己就吃
+      && r3[2] > o3[2] + 1e-9 && r4[2] > o4[2] + 1e-9         // 后续命中继续吃
+      && near693(b693.linkOn.s, 2);                           // 3 层 → 取走 1 → 2 层
+    // ---- ⑦ 旧轴 ----
+    const cardsOk693 = cards693.length === 6 && cards693.every((c) => c.safe === true && c.cum > 0)
+      && cards693.filter((c) => c.take.length > 0).length === 2;   // 只有两张 c1 轴含 e01/e11
+    // ---- ⑧ 反向 ----
+    const revOk693 = b693.revNoRule.s === 3 && b693.revNoRule.notes.length === 0
+      && b693.revTake0.s === 3 && b693.revTake0.notes.length === 0
+      && b693.revPhase.s === 2                                  // 层数照样减
+      && b693.revPhase.notes.length === 1                       // 账本照样记
+      && b693.revPhase.probe.length === 0                       // 但派发点已过 ⇒ 探测器收不到（档位契约的牙齿）
+      && J693(b693.back) === J693(b693.take1);
+    c693 = take1Ok && overOk && zeroOk && ownOk693 && shapeOk693 && srcOk693 && pathOk693
+      && linkOk && cardsOk693 && revOk693;
+    n693 = "分组[take1/超量/0层/归属+e别效应/形状/源码锚/真通路/穗穗联动/旧轴/反向]="
+      + J693([take1Ok, overOk, zeroOk, ownOk693, shapeOk693, srcOk693, pathOk693, linkOk, cardsOk693, revOk693])
+      + "｜①3 层 e01 前 " + b693.three.s + " → 后 " + b693.take1.s + "（until " + b693.three.u + "/" + b693.take1.u
+      + "、羽誓 " + b693.three.yu + "/" + b693.take1.yu + "）、账本 " + J693(noteOne) + "；e11 同样 " + b693.take11.s + " 层"
+      + "｜②take=3 取 1 层后 " + b693.over3.s + "、take=99 取 3 层后 " + b693.over99.s
+      + "、记账量 " + J693(b693.over3.notes.map((x) => x[1])) + " / " + J693(b693.over99.notes.map((x) => x[1]))
+      + "｜③0 层 e01：状态存在 " + b693.zero.has + "、账本 " + b693.zero.notes.length + " 条、探测器 " + b693.zero.probe.length + " 条"
+      + "｜④归属 账本 by " + ((b693.own.notes[0] || [])[2] || "—") + " / 探测器 " + J693(b693.own.probe) + "；同拍清光噪 → 账本 "
+      + J693(mixedNotes) + "、两条探测器 " + J693([b693.mixed.probe.length, b693.mixed.probeG.length])
+      + "｜⑤规则 " + sh.nRules + " 条中 take 规则 " + sh.allTake + " 条（phase " + sh.phase + " / skills " + J693(sh.when) + " / take " + sh.take + "）；对照组 a01 " + b693.noA01.s + " / 变1 " + b693.noBian.s + "（3+1 上限抬到 6）/ z21 " + b693.noZ21.s + " 层、账本 " + J693([b693.noA01.notes.length, b693.noBian.notes.length, b693.noZ21.notes.length])
+      + "｜⑥穗穗穿透 @" + J693(b693.linkOn.pen) + "；e01 " + fx693(o3[2]) + " → " + fx693(r3[2])
+      + "（本击带 " + fx693(r3[4]) + " 条）、a01 " + fx693(o4[2]) + " → " + fx693(r4[2]) + "；无场地 " + b693.linkNoField.pen.length + " 条"
+      + "｜⑦旧轴 " + J693(cards693.map((c) => [c.id, c.take, c.firstAtt, c.safe]))
+      + "｜⑧摘规则 " + b693.revNoRule.s + "、take=0 " + b693.revTake0.s
+      + "、档位→beforeHit 层 " + b693.revPhase.s + " 账 " + b693.revPhase.notes.length + " 探测器 " + b693.revPhase.probe.length
+      + "、还原逐位 " + (J693(b693.back) === J693(b693.take1));
+  } catch (e) { n693 = "ERR " + (e && e.stack); }
+  add("C693", "秧秧玄翎e01命中取走1层虚湮(通用take原语/0层·超量/effectConsume归属/e01真通路/穗穗穿透联动/旧轴/反向)", c693, n693);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
