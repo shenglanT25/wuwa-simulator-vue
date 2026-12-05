@@ -8172,10 +8172,23 @@
       const _ecfg = ECHO_CONFIG[chr] || {};
       const _hb = _hbOf(chr);   // ★ v485：与 `panel.hb` / `hbAdd` 共用同一份算式（`_hbOf`，D156）
       // 集谐干涉：官方「只有集谐响应角色吃，每点谐度破坏增幅 = 0.12% 最终伤害/层」
-      //   层数 = 1 + 队伍中集谐响应角色数（opts.jxLayers 由 runSimulation 传入；直接调用时退回配置值）
+      //   原文（5 位响应者逐字同构）：「目标**每有一层**【集谐·干涉】效果，X 自身的每点谐度破坏增幅
+      //   会使自身对该目标造成的最终伤害提升 0.12%」＋「X 在编队中时，目标的【集谐·干涉】效果的**层数上限**增加1层」
+      //   ★ v596（J-87）：**伤害读「目标当前实际层数」**（夹上限），不再拿「1 + 响应者数」当层数 ——
+      //     那句「1 + 响应者数」本身是**上限**（基础上限 1 + 每位响应者 +1），目标没有干涉时一层都不该吃。
+      //     口径：`opts.jxCap` = 上限（runSimulation 传入）、`opts.targetState` = 目标状态、`opts.hitT` = 本事件时刻。
+      //     直接调用（没有 jxCap/targetState）仍退回 `opts.jxLayers` → `ECHO_CONFIG.jxLayers` 的旧口径，不动既有探针。
       const _cJx = CHARS[chr] || {};
       let _lay = _cJx.jxResp ? (_ecfg.jxLayers || 0) : 0;
       if (opts && opts.jxLayers != null && _cJx.jxResp) _lay = opts.jxLayers;
+      if (_cJx.jxResp && opts && opts.targetState && opts.jxCap != null) {
+        const _jxs = opts.targetState["集谐·干涉"];
+        const _jt = Number(opts.hitT) || 0;
+        _lay = 0;
+        if (_jxs && Number(_jxs.stacks) > 0 && (_jxs.until == null || Number(_jxs.until) > _jt)) {
+          _lay = Math.min(Number(opts.jxCap), Number(_jxs.stacks));
+        }
+      }
       if (_lay > 0) fin += _hb * 0.0012 * _lay;
       const finalMult = noBuff ? 1 : (1 + fin);
       // ── 谐度破坏（处决）：P1b 抽到 Engine.Harm.execute，公式不变 ──
@@ -10085,23 +10098,46 @@
       //     所以是窗口级状态、不是全局常量 —— 莫宁 C2 后半条「2 链起额外 +20%」必须挂在窗口上。
       const hg = { v: 0, lockUntil: 0, fieldUntil: -1, fieldBoost: HARM_GAUGE.fieldBoost, exec: 0, blocked: 0, peak: 0 };
       if (seed && seed.hgV != null) hg.v = seed.hgV;
-      // 集谐干涉层数 = 1 + 队伍中「集谐响应」角色数（官方：每名响应者使层数上限 +1）
+      // 集谐干涉：**层数上限** = 基础上限 1 + 队伍中「集谐响应」角色数
+      //   （5 位响应者各一句「X 在编队中时，目标的【集谐·干涉】效果的**层数上限**增加1层」：
+      //     清宵 1413 / 达妮娅 1211 / 莫宁 1209 / 琳奈 1509 / 陆·赫斯 1510 逐字同构）
+      //   ★ v596（J-87）：**伤害不再拿这个数当层数** —— 它只是上限。伤害读「目标当前实际层数」
+      //     （`Engine.Damage.hit` 从 `opts.targetState["集谐·干涉"]` 现读并夹本上限）。
+      //     旧口径「目标常驻在上限」（v402 近似）会让一次谐度破坏都没发生的轴也白吃 cap 层，
+      //     且达妮娅 C6 的「+1 层」走标量能越过上限 —— 两件都在本批按原文改掉。
+      //   ★ 基础上限 = **1**：谐度破坏把【集谐·偏移】转成【集谐·干涉】时给的就是 1 层
+      //     （`TL.harmStep` 的 `{stacks:1}`），而「上限增加1层」是以它为基数的增量 ⇒ 无人响应时上限 1。
       const jxRespCount = [...axisChrs].filter(function (c) { return (CHARS[c] || {}).jxResp; }).length;
       const jxLayers = 1 + jxRespCount;
-      let _jxLayersLive = jxLayers;
-      // ★ v517：干涉层数的「额外 +N 层」累加器 —— 目前**只剩达妮娅 C6** 走伤害标量（v402「常驻 +1」近似）；
-      //   清宵【凝识】v518 起只写目标状态层、不动标量（见处决段注释）。`_jxLayersLive` = 伤害侧所读层数。
-      let _jxBonus = 0;
-      // ★ v518（J-86）：**上限**与「伤害侧所读层数」是同一个数 —— `1 + 队内集谐响应者数`，
-      //   因为 5 位响应者各有一句「X 在编队中时，目标的【集谐·干涉】层数上限增加1层」（清宵/达妮娅/莫宁/琳奈/陆·赫斯）。
-      //   ⇒ 清宵在队那 +1 上限**已经在 `jxLayers` 里**，任何「+N 层」都不许再把伤害标量推高（v517 犯过，已撤正）；
-      //   目标状态层数按 `min(上限, 1 + 额外层)` 填。⚠ 达妮娅 C6 那句仍是 v402 的「标量 +1」近似，**会越过上限**
-      //   （登记 J-87，待 Wu 定；本批不动它 —— 动它会改 `panel/达妮娅` 等既有卡）。
+      // ★ v517/v596：干涉层数的「额外 +N 层」现在只剩**清宵【凝识】**（C3 放大到 2 层）与**达妮娅 C6**，
+      //   两者都写**目标状态**并夹上限（v518 撤正清宵的标量；v596 把达妮娅 C6 也从标量改成状态层）
+      //   ⇒ 伤害侧没有「+N 层标量」这回事，`_jxBonus` 这个累加器随之删除。
+      // ★ v518（J-86）/ v596（J-87）：**上限**是唯一出处 —— `1 + 队内集谐响应者数`。
+      //   任何「+N 层」都不许推高伤害标量，只能往目标状态里加、并按本上限夹取。
       const _jxCapLive = jxLayers;
+      // 目标级「只触发一次」的记账口（v596 · J-89）——
+      //   原文两处「该效果对同一目标只能触发1次」（凝识首击 / 凝识的谐度破坏附赠 1 层干涉）过去都用
+      //   队伍级一次性开关（`res.ningshiFirst` / `_jxQingDone`），**多怪转火时不重置**（第二只怪不再触发）。
+      //   目标状态本来就是「这一只怪的」，且转火时整表清空（`Mon.takeSwitches` 的 D3 hook）⇒ 挂在
+      //   `targetState` 上天然就是按目标记账（与 `harmStep` 的 `cd:<角色>` 同一手法，不新造第二套状态表）。
+      const _jxOnce = function (key) {
+        const k = "once:" + key;
+        if (targetState[k]) return false;
+        targetState[k] = { stacks: 1, until: 1e9 };
+        return true;
+      };
+      // 往目标身上的【集谐·干涉】加层（夹上限）：转出层 / 清宵凝识 / 达妮娅 C6 共用这一处
+      const _jxAddLayers = function (n) {
+        const st = targetState["集谐·干涉"];
+        if (!st) return 0;
+        st.stacks = Math.max(0, Math.min(_jxCapLive, (Number(st.stacks) || 0) + (Number(n) || 0)));
+        return st.stacks;
+      };
       const _qxSlot = _bridgeSlot("qingJx");                                  // 清宵在队才有【凝识】
       const qxKey = _qxSlot ? _qxSlot.key : null;
-      let _jxQingDone = false, _jxQingBonus = 0;
-      const _hitOpts = { jxLayers: jxLayers, targetState: targetState };
+      let _jxQingBonus = 0;
+      // ★ v596：`jxLayers` 只作兜底（`hit` 优先读 targetState + jxCap）；`jxCap` 是上限的唯一透传口
+      const _hitOpts = { jxLayers: 0, jxCap: _jxCapLive, targetState: targetState };
       // 爱弥斯【共鸣模态】：延1「不可见的守候」→ 除自己外全队 +10% 全伤 20s；
       //   窗口内该角色附加【震谐·偏移】/【聚爆效应】后，自己的这份加深提升到 20%。
       //   ★ v416 迁移批 4-2：不再按角色名 find —— 槽位来自 `DATA_BRIDGES.slots.aimMode`。
@@ -10133,14 +10169,12 @@
       const dyKey = _daSlot ? _daSlot.key : null;
       const dyMode = dyKey ? modeOfChr(dyKey) : null;
       // 达妮娅 6 链（集谐）：「队伍中的角色对拥有【集谐·偏移】的【失谐】目标造成谐度破坏伤害时，
-      //   将额外附加 1 层【集谐·干涉】」→ 层数 +1。
-      //   近似：原文是「每次谐度破坏时附加」（按次），引擎里干涉层数只参与 0.12%/层 的最终伤害区，
-      //   所以按「常驻 +1 层」处理（29 号报告已登记）。
-      if (dyKey && (((ECHO_CONFIG[dyKey] || {}).chain) || 0) >= 6 && dyMode === "集谐") {
-        _jxBonus += 1;
-        _jxLayersLive = jxLayers + _jxBonus;
-        _hitOpts.jxLayers = _jxLayersLive;
-      }
+      //   将额外附加 1 层【集谐·干涉】，该效果对同一目标 3 秒内只能触发 1 次。」
+      //   ★ v596（J-87）：改为**真的往目标状态加 1 层并夹上限**（旧写法是 v402 的「伤害标量常驻 +1」，
+      //     不判「有没有谐度破坏 / 是不是失谐 / 3 秒窗口」，而且会越过上限）。
+      //     落地位置在处决段（`_hs.jxInterfere` 之后，与清宵凝识同一处），见下面「达妮娅 C6」那一段。
+      //     这里只把两个判据缓存成布尔（避免在事件循环里重复读配置）。
+      const _dyC6 = !!dyKey && (((ECHO_CONFIG[dyKey] || {}).chain) || 0) >= 6 && dyMode === "集谐";
       // 达妮娅延1·集谐的 `dyNext` Map 已在 v410 迁移批 3b 删除（同上：每位受益者一条 `da_yy_jx_<角色>` buff，
       // 升级 = 同 id 重写）；诊断视图 `dy.targets` 改成读 buff 账本里的 `da_yy_jx_` 条目（`_dyTargets()`）。
       // 安可 C1（普攻命中 → 热熔 +3%/层，≤4 层 / 6 秒）
@@ -10748,16 +10782,32 @@
         //     依据：`1 + 响应者数` 那条**本身就是上限** —— 5 位响应者各一句原文
         //       「X 在编队中时，目标的【集谐·干涉】效果的**层数上限**增加1层」（清宵 1413 / 达妮娅 1211 /
         //       莫宁 1209 / 琳奈 1509 / 陆·赫斯 1510，逐字同构）⇒ 清宵在队那 +1 上限**已经在 `jxLayers` 里**。
-        //     所以：伤害侧保持读上限（`_jxLayersLive` = 1 + 响应者数，v402 的「常驻按上限」近似，见 J-87），
-        //     本句只把**状态层数**按 `min(上限, 1 + 额外层)` 填进去；v517 曾把它加到标量上 ⇒ 与上限重复计数（撤正）。
+        //     所以：`1 + 响应者数` 只作**上限**（`_jxCapLive`）；本句把**状态层数**加 1~2 层并夹上限。
+        //     ★ v596（J-87）：伤害侧也改成读**目标实际层数**（`Engine.Damage.hit` 现读 targetState），
+        //       不再「常驻按上限」（v402 近似）—— 没有谐度破坏时一层都不吃。
         //   ★ 「对同一目标只能触发1次」按**同一目标只触发一次**落地（与同段【凝识】心识锁定句同一读法）。
         if (qxKey && _hs.jxInterfere) {
-          if (!_jxQingDone) {
-            _jxQingDone = true;
+          // ★ v596（J-89）：「该效果对同一目标只能触发1次」过去写成队伍级开关（`_jxQingDone`）⇒
+          //   多怪转火后**不重置**（第二只怪不再吃这 1 层）。目标状态才是「这一只怪的」，且转火时整表清空
+          //   ⇒ 换成目标级记账 `once:凝识·干涉`（`_jxOnce`，与 `harmStep` 的 `cd:` 同一处放、转火一起清）。
+          if (_jxOnce("凝识·干涉")) {
             _jxQingBonus = (((ECHO_CONFIG[qxKey] || {}).chain) || 0) >= 3 ? 2 : 1;
+            _jxAddLayers(_jxQingBonus);          // 加到目标状态上，并按上限夹取（v518 撤正：不推伤害标量）
           }
-          if (targetState["集谐·干涉"]) {
-            targetState["集谐·干涉"].stacks = Math.min(_jxCapLive, 1 + _jxQingBonus);
+        }
+        // ── 达妮娅 C6（集谐，1211.json mingzuo[5]）：「处于共鸣模态·集谐时，队伍中的角色对拥有
+        //   【集谐·偏移】的【失谐】目标造成谐度破坏伤害时，将额外附加1层【集谐·干涉】，
+        //   该效果对同一目标3秒内只能触发1次。」
+        //   ★ v596（J-87）：从 v402 的「伤害标量常驻 +1」改成**目标状态层 +1（夹上限）+ 目标级 3 秒窗口**。
+        //   三条判据：① `_hs.jxInterfere` = 这次谐度破坏真的把【集谐·偏移】转成了【集谐·干涉】
+        //   （原文「拥有【集谐·偏移】」由转换本身证明；而处决要求偏谐值满 = 原文的【失谐】）；
+        //   ② 达妮娅在队 + 6 链 + 集谐模态（`_dyC6`）；③ 同一目标 3 秒内只 1 次（`cd:` 记账，转火随目标清）。
+        if (_dyC6 && _hs.jxInterfere) {
+          const _cdk = "cd:达妮娅·集谐干涉";
+          const _cdSt = targetState[_cdk];
+          if (!(_cdSt && (Number(_cdSt.until) || 0) > _tEv)) {
+            targetState[_cdk] = { stacks: 1, until: _tEv + 3 };
+            _jxAddLayers(1);
           }
         }
         // 清宵【心识锁定】：队伍每次附加【集谐·干涉】→ 目标 +1 层（上限 15；2链 25；3链每次 +2 层）
@@ -11808,8 +11858,8 @@
         })(),
         // ★ v422 批 5-1：进战作用点实际触发次数 + 进战时刻表（测试断言用；不影响任何数字）
         combat: { at: _combatAt.slice(), enters: enterCount },
-        jx: { layers: _jxLayersLive, resp: jxRespCount, cap: _jxCapLive,
-              state: (((targetState["集谐·干涉"] || {}).stacks) || 0), stateUntil: (((targetState["集谐·干涉"] || {}).until) || 0) },   // 集谐干涉：layers = 伤害所读（= 上限近似）；state = 目标状态实际层数
+        jx: { layers: Math.max(0, Math.min(_jxCapLive, Number(((targetState["集谐·干涉"] || {}).stacks) || 0))), resp: jxRespCount, cap: _jxCapLive,
+              state: (((targetState["集谐·干涉"] || {}).stacks) || 0), stateUntil: (((targetState["集谐·干涉"] || {}).until) || 0) },   // 集谐干涉：layers = 伤害所读（v596 起 = 目标实际层数，夹上限）；state = 目标状态实际层数
         aim: aimMode ? (function (_av) {
           return {
             mode: aimMode, targets: _aimTargets(),
@@ -12917,10 +12967,10 @@
     <div style="margin-bottom:8px">${tabs}</div>
     <div class="harm-grid">
       ${numBox("harmBoost", "谐度破坏增幅", 0, 999, "3.0+ 新角色基础 10；3.0 前角色为 0（单位：点）")}
-      <div class="harm-num" title="官方：基础 1 层；队伍中每名「集谐响应」角色使层数上限 +1">
-        <label>集谐干涉层数</label>
+      <div class="harm-num" title="官方：基础 1 层；队伍中每名「集谐响应」角色使层数上限 +1。★ v596：这只是**上限**，实际结算按目标当前的【集谐·干涉】层数（要出过谐度破坏才有点数）">
+        <label>集谐干涉上限</label>
         <b style="font-size:14px;color:${cc.jxResp ? "var(--gold)" : "var(--txt3)"}">${cc.jxResp ? jxAuto : "—"}</b>
-        <span class="hint" style="font-size:10px">${cc.jxResp ? ("自动：1 + " + responders.length + " 名响应者") : "该角色不响应集谐"}</span>
+        <span class="hint" style="font-size:10px">${cc.jxResp ? ("上限：1 + " + responders.length + " 名响应者（按目标实际层数结算）") : "该角色不响应集谐"}</span>
       </div>
       ${numBox("harmCount", "谐度破坏次数", 0, 99, "本场战斗处决的次数（次数直接乘到伤害）")}
       <div class="harm-num" title="目标 Cost 档（整条轴共用，与输出轴顶部「轴级输入」是同一个值）：1C=716 / 3C=2149 / 4C=10027">
@@ -12942,8 +12992,8 @@
       单次处决伤害：<b>${Math.round(single).toLocaleString()}</b>
       　×　次数 <b>${c.harmCount || 0}</b>
       　=　处决总伤害 <b>${Math.round(total).toLocaleString()}</b><br>
-      集谐干涉最终伤害：<b>+${(jx * 100).toFixed(2)}%</b>
-      　（谐度破坏增幅 <b>${c.harmBoost || 0}</b> × 0.12% × <b>${jxVal}</b> 层）
+      集谐干涉最终伤害（按上限）：<b>+${(jx * 100).toFixed(2)}%</b>
+      　（谐度破坏增幅 <b>${c.harmBoost || 0}</b> × 0.12% × <b>${jxVal}</b> 层上限；实际按目标当前层数）
       ${cc.jxResp ? "" : '<span class="hint">（非集谐响应角色不吃此加成）</span>'}
     </div>
     <div class="harm-res" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:6px">

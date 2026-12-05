@@ -196,4 +196,4 @@ A登场 拍1 boost=0/拍2 boost=0.3 比=1.300000 账本=true
 - 指纹档：`_backup\v596\post\fp-archive-v596.json`（tag `v596`）
 - 日志：`.jxai\tmp\lane-t\{te*,base*,schema*,fp*,pf*,gen*,revA*,revB*,revC*}.txt`
 - 探针：`.jxai\tmp\lane-t\{probe1..7,dump-ref,diff-cards,diff-rot}.mjs`
-- 112 号 **§7.121**；98 号 §9.9 / §0.2 表 21 行 / §18.2；103 号 B4；`_memory\{MEMORY,WORKLOG}.md`
+- 112 号 **§7.122**；98 号 §9.9 / §0.2 表 21 行 / §18.2；103 号 B4；`_memory\{MEMORY,WORKLOG}.md`

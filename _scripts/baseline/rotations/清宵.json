@@ -183,13 +183,13 @@
  ],
  "why": "最短输出轴（4 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」",
  "expect": {
-  "cum": 299244,
-  "cumRaw": 299243.972,
+  "cum": 292230,
+  "cumRaw": 292230.442,
   "hits": [
    {
     "sid": "z11",
     "idx": 1,
-    "dmg": 42367.915,
+    "dmg": 41374.917,
     "buffIds": [
      "wp:qing:top:atk",
      "wp:qing:top:def"
@@ -198,7 +198,7 @@
    {
     "sid": "a9",
     "idx": 2,
-    "dmg": 36041.918,
+    "dmg": 35197.186,
     "buffIds": [
      "qing_4c_trig",
      "qing_set5",
@@ -211,7 +211,7 @@
    {
     "sid": "r1",
     "idx": 3,
-    "dmg": 152544.188,
+    "dmg": 148968.934,
     "buffIds": [
      "qing_4c_trig",
      "qing_set5",
@@ -224,7 +224,7 @@
    {
     "sid": "延1",
     "idx": 4,
-    "dmg": 68289.951,
+    "dmg": 66689.405,
     "buffIds": [
      "qing_4c_trig",
      "qing_set5",

@@ -31,7 +31,7 @@
 | `_scripts\baseline-gen.mjs` | 新增 `diemiSwitch` / `diemiExpire` 两张负向对比卡。 |
 | `_scripts\baseline\cards\漂泊者-导电.json`、`manifest.json` | 重生成漂泊者-导电卡与 manifest；对比卡 179→181。 |
 | `机制交流\98-近似机制清单.md` | 新增 §38：漂电切人近似退出。 |
-| `机制交流\112-机制层完善_待你评判.md` | P3-2 移除「漂电切人」；新增 §7.121 回执。 |
+| `机制交流\112-机制层完善_待你评判.md` | P3-2 移除「漂电切人」；新增 §7.123 回执。 |
 | `机制交流\26-声明化迁移台账.md` | 新增 §4.144 / D465~D466。 |
 | `_memory\MEMORY.md`、`_memory\WORKLOG.md` | 开工与完成留痕。 |
 

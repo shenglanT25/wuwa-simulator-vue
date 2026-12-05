@@ -74,13 +74,13 @@
  ],
  "why": "Q-01 固定防御 0 对照：莫宁 r11 为 DEF 缩放技能；同中性面板不配置「防御固定」，fixDef 必须为 0。",
  "expect": {
-  "cum": 16624,
-  "cumRaw": 16624.086,
+  "cum": 16234,
+  "cumRaw": 16234.459,
   "hits": [
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 287.501,
+    "dmg": 280.762,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -90,7 +90,7 @@
    {
     "sid": "r11",
     "idx": 2,
-    "dmg": 16010.008,
+    "dmg": 15634.774,
     "buffIds": [
      "mo_cdm_proto",
      "mo_crit_proto",
@@ -103,7 +103,7 @@
    {
     "sid": "a01",
     "idx": 3,
-    "dmg": 326.578,
+    "dmg": 318.923,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",

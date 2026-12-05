@@ -339,13 +339,13 @@
  ],
  "why": "J-123 普通下一位对照：达妮娅 a03 真附加聚爆 → 延1（p5a 窗内）→ 炽霞普通 a1；不得出现 bbfs_p5b。",
  "expect": {
-  "cum": 9400,
-  "cumRaw": 9399.921,
+  "cum": 9308,
+  "cumRaw": 9307.776,
   "hits": [
    {
     "sid": "a03",
     "idx": 1,
-    "dmg": 3931.497,
+    "dmg": 3839.353,
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",

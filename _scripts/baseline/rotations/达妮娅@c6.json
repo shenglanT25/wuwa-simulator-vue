@@ -257,13 +257,13 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 958368,
-  "cumRaw": 958368.032,
+  "cum": 935906,
+  "cumRaw": 935906.282,
   "hits": [
    {
     "sid": "变01",
     "idx": 1,
-    "dmg": 9674.087,
+    "dmg": 9447.351,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -276,7 +276,7 @@
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 8077.566,
+    "dmg": 7888.248,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -293,7 +293,7 @@
    {
     "sid": "a12",
     "idx": 3,
-    "dmg": 20750.341,
+    "dmg": 20264.005,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -310,7 +310,7 @@
    {
     "sid": "a13",
     "idx": 4,
-    "dmg": 13803.324,
+    "dmg": 13479.809,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -327,7 +327,7 @@
    {
     "sid": "a14",
     "idx": 5,
-    "dmg": 26208.395,
+    "dmg": 25594.136,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -344,7 +344,7 @@
    {
     "sid": "e01",
     "idx": 6,
-    "dmg": 196678.51,
+    "dmg": 192068.857,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -361,7 +361,7 @@
    {
     "sid": "z01",
     "idx": 7,
-    "dmg": 24345.373,
+    "dmg": 23774.779,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -378,7 +378,7 @@
    {
     "sid": "r01",
     "idx": 8,
-    "dmg": 21483.539,
+    "dmg": 20980.018,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -396,7 +396,7 @@
    {
     "sid": "r02",
     "idx": 9,
-    "dmg": 97473.43,
+    "dmg": 95188.896,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -414,7 +414,7 @@
    {
     "sid": "r21",
     "idx": 10,
-    "dmg": 75120.852,
+    "dmg": 73360.207,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -432,7 +432,7 @@
    {
     "sid": "z11",
     "idx": 11,
-    "dmg": 30388.08,
+    "dmg": 29675.86,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -451,7 +451,7 @@
    {
     "sid": "e11",
     "idx": 12,
-    "dmg": 21044.089,
+    "dmg": 20550.868,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -490,7 +490,7 @@
    {
     "sid": "a04",
     "idx": 14,
-    "dmg": 7873.895,
+    "dmg": 7689.351,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -504,7 +504,7 @@
    {
     "sid": "e01",
     "idx": 15,
-    "dmg": 8496.879,
+    "dmg": 8297.733,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -519,7 +519,7 @@
    {
     "sid": "r31",
     "idx": 16,
-    "dmg": 193337.35,
+    "dmg": 188806.006,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -537,7 +537,7 @@
    {
     "sid": "r11",
     "idx": 17,
-    "dmg": 20108,
+    "dmg": 19636.719,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -555,7 +555,7 @@
    {
     "sid": "r11",
     "idx": 18,
-    "dmg": 20108,
+    "dmg": 19636.719,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -594,7 +594,7 @@
    {
     "sid": "r11",
     "idx": 20,
-    "dmg": 20108,
+    "dmg": 19636.719,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -612,7 +612,7 @@
    {
     "sid": "r11",
     "idx": 21,
-    "dmg": 20108,
+    "dmg": 19636.719,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -629,7 +629,7 @@
    {
     "sid": "r11",
     "idx": 22,
-    "dmg": 18275.436,
+    "dmg": 17847.105,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -646,7 +646,7 @@
    {
     "sid": "r11",
     "idx": 23,
-    "dmg": 18275.436,
+    "dmg": 17847.105,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -663,7 +663,7 @@
    {
     "sid": "r11",
     "idx": 24,
-    "dmg": 18275.436,
+    "dmg": 17847.105,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -680,7 +680,7 @@
    {
     "sid": "r11",
     "idx": 25,
-    "dmg": 16995.124,
+    "dmg": 16596.801,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -696,7 +696,7 @@
    {
     "sid": "r11",
     "idx": 26,
-    "dmg": 16995.124,
+    "dmg": 16596.801,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -712,7 +712,7 @@
    {
     "sid": "r11",
     "idx": 27,
-    "dmg": 17181.884,
+    "dmg": 16779.183,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",
@@ -728,7 +728,7 @@
    {
     "sid": "r11",
     "idx": 28,
-    "dmg": 17181.884,
+    "dmg": 16779.183,
     "buffIds": [
      "bbfs_p5a",
      "da_c1_cdm",

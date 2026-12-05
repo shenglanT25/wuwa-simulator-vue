@@ -139,13 +139,13 @@
  ],
  "why": "配装通路覆盖轴（链 0，与 rotation/莫宁@c0 **同一条轴**）—— 唯一差别是面板：它取引擎自己的配装通路（配装源表手写行 → 否则 buildDefaultEchoConfig / SET_BY_ELEM 自动配置），而不是官方推荐 spec。v447 查明此前 862 张卡全走官方 spec，这条通路的账本变化一张卡都看不见。",
  "expect": {
-  "cum": 29891,
-  "cumRaw": 29891.426,
+  "cum": 29191,
+  "cumRaw": 29190.845,
   "hits": [
    {
     "sid": "s01",
     "idx": 1,
-    "dmg": 2466.057,
+    "dmg": 2408.258,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -155,7 +155,7 @@
    {
     "sid": "z01",
     "idx": 2,
-    "dmg": 562.437,
+    "dmg": 549.255,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -165,7 +165,7 @@
    {
     "sid": "e21",
     "idx": 3,
-    "dmg": 4533.239,
+    "dmg": 4426.992,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",
@@ -175,7 +175,7 @@
    {
     "sid": "r11",
     "idx": 4,
-    "dmg": 18807.778,
+    "dmg": 18366.971,
     "buffIds": [
      "mo_cdm_proto",
      "mo_crit_proto",
@@ -188,7 +188,7 @@
    {
     "sid": "变1",
     "idx": 5,
-    "dmg": 3521.915,
+    "dmg": 3439.37,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",

@@ -183,13 +183,13 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 95359,
-  "cumRaw": 95358.998,
+  "cum": 93124,
+  "cumRaw": 93124.022,
   "hits": [
    {
     "sid": "r1",
     "idx": 1,
-    "dmg": 54815.041,
+    "dmg": 53530.313,
     "buffIds": [
      "liujin_own",
      "wp:陆·赫斯:0",
@@ -199,7 +199,7 @@
    {
     "sid": "z1",
     "idx": 2,
-    "dmg": 6671.35,
+    "dmg": 6514.99,
     "buffIds": [
      "liujin_own",
      "liujin_p5a",
@@ -210,7 +210,7 @@
    {
     "sid": "e31",
     "idx": 3,
-    "dmg": 21256.223,
+    "dmg": 20758.03,
     "buffIds": [
      "liujin_own",
      "liujin_p5a",
@@ -222,7 +222,7 @@
    {
     "sid": "变1",
     "idx": 4,
-    "dmg": 12616.385,
+    "dmg": 12320.689,
     "buffIds": [
      "liujin_own",
      "liujin_p5a",
