@@ -881,6 +881,44 @@ try {
           hard("S5", `${label}.rules[${i}] 事件规则用了 when，但引擎缺 _eventWhen 派发判据 ⇒ 规则永不触发`);
         }
       }
+      // ★ parallel/suisui（C679）：`heal` = 数据侧「治疗」事件的派发入口。
+      //   两条硬契约：
+      //     ① **只开放给事件档**（命中档已经有 `sd.heal` 这一条通路，两套并存 = 双算；别的档没有 `hooks.healLog`
+      //        ⇒ 写了就是静默失效，D249 家族）；
+      //     ② 规格子键白名单 + 引擎真实接线探针（矩阵登记与真实 hooks 都对上才算接通）。
+      if (rule.heal) {
+        if (EV_KINDS.indexOf(on) < 0) {
+          hard("S5", `${label}.rules[${i}] 的 heal 写在 on:"${on || "(无)"}" 上 —— 治疗事件只开放给轴级事件档（damaged/revive/fieldEnter/modeSwitch/lockOn/switchTarget/down）；`
+            + `命中档请用技能静态字段 sd.heal，其它档没有 hooks.healLog（写了没人读）`);
+        }
+        const _hl = Array.isArray(rule.heal) ? rule.heal : [rule.heal];
+        for (let _hi = 0; _hi < _hl.length; _hi++) {
+          const sp = _hl[_hi];
+          if (!sp || typeof sp !== "object" || Array.isArray(sp)) {
+            hard("S5", `${label}.rules[${i}].heal[${_hi}] 必须是对象 { flat, lifePct, ticks, per, by, mul, chainMul, if }`);
+            continue;
+          }
+          for (const k of Object.keys(sp)) {
+            if (!["flat", "lifePct", "ticks", "per", "by", "mul", "chainMul", "if"].includes(k)) {
+              hard("S5", `${label}.rules[${i}].heal[${_hi}] 有未知字段 "${k}"（可用：flat / lifePct / ticks / per / by / mul / chainMul / if）`);
+            }
+          }
+          if (sp.chainMul != null) {
+            const cm = Array.isArray(sp.chainMul) ? sp.chainMul : [sp.chainMul];
+            for (const c of cm) {
+              if (!c || typeof c !== "object" || c.chain == null || c.mul == null) {
+                hard("S5", `${label}.rules[${i}].heal[${_hi}].chainMul 每项必须是 { chain, mul }（与 sd.healChain 同形）`);
+              }
+            }
+          }
+        }
+        if (!/function\s+_healRecord\s*\(/.test(engSrc3)
+            || !/hooks\.healLog\.push\(_hr\)/.test(engSrc3)
+            || !/_healFired\(_hr\)/.test(engSrc3)
+            || !/function\s+_healFired\s*\(/.test(engSrc3)) {
+          hard("S5", `${label}.rules[${i}] 事件规则用了 heal，但引擎缺 _healRecord / healLog / _healFired 接线 ⇒ 规则永不派发`);
+        }
+      }
     }
   };
   for (const chr of Object.keys(STATES)) scanEv("DATA_STATES." + chr, STATES[chr].rules);

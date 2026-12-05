@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-05T14:55:43.006Z",
+ "generatedAt": "2026-12-05T15:46:18.561Z",
  "engine": {
-  "git": "fb1ae82",
+  "git": "2e32309",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "4a233f6754ace2bb2c29a07ed4ed1a602728c3762a2c8ac673ef60350ea1ad35",
+  "htmlSha": "76ba9b85ef03bb34497a400fd83d727459284ea0108a6ef3ccd3c4010bceae77",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 391
+  "rotations": 393
  },
  "files": [
   {
@@ -262,7 +262,7 @@
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "fe7e82fa0dc1241a26a42670a0f696c868d061cd9a68f716886e4b607405d6be"
+   "sha256": "df31b9eb8ec1d97d58b3fc20382946c503f722ccff05dbc80477713c7b2f221c"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "27fd603661a0c84c0708c17c3b223ac5eef6bc1ad34612530574aa3d7c9fed35"
+   "sha256": "cbbb6e8b2fccdb4620a39f48ca744a9c44e2b13e5116b8f01f4d3a970d7eeccc"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1461,6 +1461,14 @@
    "sha256": "cd2b88fa0097517e278c3ce287f0545c3425493cf2ccf88b9758ce36b43818eb"
   },
   {
+   "path": "_scripts/baseline/rotations/穗穗.ssCsOff@c0.json",
+   "sha256": "805c604fb4609a7bd452c5d0af6569ccfa13893b7159eb94552495929570fcfd"
+  },
+  {
+   "path": "_scripts/baseline/rotations/穗穗.ssCsOn@c0.json",
+   "sha256": "3c3e43e83e36c034524d8e0364f324c4879157c3fb6be08d69d94b55417ffebd"
+  },
+  {
    "path": "_scripts/baseline/rotations/穗穗@c0.json",
    "sha256": "baa920b87e88164f8d4f05dd4ac1dc8d7e18850964d2e2d729cf0f96b1a61b67"
   },
@@ -1894,11 +1902,17 @@
   }
  ],
  "relock": {
-  "mode": "verified",
-  "reason": "evlast 集成终态全量重生成：C676 a21 动态类型 + C678 事件目标键/modeSwitch 长轴 + C677 HP 状态",
-  "at": "2026-12-05T14:55:43.082Z",
+  "mode": "pending",
+  "reason": "",
+  "at": "2026-12-05T15:46:18.682Z",
   "oldValues": [],
   "history": [
+   {
+    "at": "2026-12-05T15:46:18.684Z",
+    "mode": "pending",
+    "reason": "",
+    "oldValues": []
+   },
    {
     "at": "2026-12-05T14:55:43.133Z",
     "mode": "verified",
@@ -2644,12 +2658,6 @@
     "at": "2026-12-05T11:01:11.112Z",
     "mode": "pending",
     "reason": "lane-cons1 C668 丹瑾C1受击掉层：新增 damaged/无 damaged 成对轴",
-    "oldValues": []
-   },
-   {
-    "at": "2026-12-05T10:20:05.941Z",
-    "mode": "verified",
-    "reason": "ev1/ev2 集成：通用事件框架 + Vue 事件编辑器合入，数值 0 漂移、仅戳记刷新（htmlSha/generatedAt）",
     "oldValues": []
    }
   ]

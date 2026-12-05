@@ -22882,8 +22882,11 @@ ${INJ}
   let c494 = false, n494 = "";
   try {
     const htmlSrc494 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
-    const i494 = htmlSrc494.indexOf('} else if (_set === "xgxhz") {');
-    const j494 = htmlSrc494.indexOf("// 护盾：记录护盾量", i494);
+    // ★ parallel/suisui（C679）：治疗事件的三类消费者收进 `_healSetWindows`（唯一出处），
+    //   `xgxhz` 分支随之搬家 ⇒ 切块锚点跟着搬到**函数体内**（判据一字未放宽：仍要求「读 `axisVal("harmEff")`、
+    //   不读 `harmBoost`」，只是作用域从「调用点的 else-if 块」换成「该函数」）。
+    const i494 = htmlSrc494.indexOf("function _healSetWindows(");
+    const j494 = htmlSrc494.indexOf("function _healFired(", i494);
     const blk494 = (i494 >= 0 && j494 > i494) ? htmlSrc494.slice(i494, j494) : "";
     // 判据按**代码**看：先把整行注释剥掉（本块的注释里点了 `harmBoost` 的名字说明「不再读它」，那不是读它）
     const code494 = blk494.split("\n").filter((ln) => !/^\s*\/\//.test(ln)).join("\n");
@@ -25818,7 +25821,9 @@ ${INJ}
         gen: (typeof Mech.genOf === 'function') ? Mech.genOf('珂莱塔') : null });
     })()`)));
     const costOK515 = cost515.ownDecl === false && cost515.hasRes === true && cost515.live === 0
-      && cost515.icd === -99 && JSON.stringify(cost515.gen) === JSON.stringify(["xlls_p5"]);
+      // ★ parallel/suisui（C679）：通用块 +1（`suisui_cs`，无 `whenSet` = 给全队实例化），逐字期望同步 +1；
+      //   判据不变（仍是「恰好这些块、顺序与 DATA_STATES_GENERIC 一致」）。
+      && cost515.icd === -99 && JSON.stringify(cost515.gen) === JSON.stringify(["xlls_p5", "suisui_cs"]);
     c515 = shape515 && triOK515 && numOK515 && p5cArmOK515 && revGate515 && revIcd515 && revP5c515 && cardOK515 && costOK515;
     n515 = `①形状：源码唯一出处=${srcOk515}（resGateFail/stateWhoOf/isActive 调用/stackLive/_liveN/resOf 接线 7 处全在）、`
       + `p5b=${JSON.stringify(sh515.p5b && { id: sh515.p5b.id, wear: sh515.p5b.wear, resGate: sh515.p5b.resGate, skill: sh515.p5b.skill, dur: sh515.p5b.dur })}=${p5bOK515}、`
@@ -25903,9 +25908,10 @@ ${INJ}
       return JSON.stringify({ wearer: w, other: k, noSet: j,
         resLing: has('凌阳'), resKe: has('珂莱塔'), resJi: has('忌炎') });
     })()`)));
-    const instOk516 = JSON.stringify(inst516b.wearer) === JSON.stringify(["nybs_p5"])
-      && JSON.stringify(inst516b.other) === JSON.stringify(["nybs_p5"])   // 名单外（珂莱塔）同样拿到
-      && JSON.stringify(inst516b.noSet) === JSON.stringify([])            // 没穿这套（忌炎）没有
+    const instOk516 = JSON.stringify(inst516b.wearer) === JSON.stringify(["nybs_p5", "suisui_cs"])
+      // ★ parallel/suisui（C679）：逐字期望 +`suisui_cs`（无 `whenSet` = 全队一份，与「谁穿这套」无关）
+      && JSON.stringify(inst516b.other) === JSON.stringify(["nybs_p5", "suisui_cs"])   // 名单外（珂莱塔）同样拿到
+      && JSON.stringify(inst516b.noSet) === JSON.stringify(["suisui_cs"])            // 没穿这套（忌炎）只有全队块
       && inst516b.resLing === true && inst516b.resKe === true && inst516b.resJi === false;
     // ③ 两人同队、各穿透这套：A 先叠 3 层，B 的第一击**不带自己的层**、更不带 A 的 id
     const YHNy516 = [{ ...card470("釉瑚").panel.spec, set: "nybs", chain: 0 }];
@@ -26079,9 +26085,9 @@ ${INJ}
         lxKe: res('珂莱塔','落雪'), lxFei: res('绯雪','落雪'), lxJi: res('忌炎','落雪'),
         icdKe: res('珂莱塔','luoxueIcd') });
     })()`)));
-    const instOk517 = JSON.stringify(inst517.ke) === JSON.stringify(["xlls_p5"])
-      && JSON.stringify(inst517.fei) === JSON.stringify(["xlls_p5"])
-      && JSON.stringify(inst517.ji) === JSON.stringify([])
+    const instOk517 = JSON.stringify(inst517.ke) === JSON.stringify(["xlls_p5", "suisui_cs"])
+      && JSON.stringify(inst517.fei) === JSON.stringify(["xlls_p5", "suisui_cs"])
+      && JSON.stringify(inst517.ji) === JSON.stringify(["suisui_cs"])   // ★ C679：全队块（无 whenSet）恒在
       && inst517.lxKe === 0 && inst517.lxFei === 0 && inst517.lxJi === undefined && inst517.icdKe === -99;
     // ---- ③ 各自一份（绝对值判据）：绯雪自己施加霜渐 → 她拿到落雪并吃到 p5b；同队同穿 xlls 的珂莱塔
     //   **看不到**绯雪那份落雪（她那两击共鸣解放一条 p5b 都没有）。两侧判定在同一轴、同一面板上。
@@ -44381,6 +44387,208 @@ let c548 = false, n548 = "";
       + "、摘 defeat 门=" + JSON.stringify(R.noGate) + "、还原=" + R.restored + "、未知类型=" + JSON.stringify(R.unknown && R.unknown.miss);
   } catch (e) { n682 = "ERR " + e.stack; }
   add("C682", "失去意识事件down(当拍清层/之后不获得/复活恢复/旧轴0漂移/同刻轴序/反向)", c682, n682);
+  // ============================================================
+  //  C679 · parallel/suisui：穗穗【润物】/【春生】—— 轴级 `fieldEnter` 事件消费者 ＋ 数据侧「治疗」事件源
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1110.json`，三处逐字）：
+  //    ① skill[1]【润物】：「施放**醒春潮**和**变奏技能·泠泠漱玉声**时，使附近队伍中所有角色获得 1 层【润物】，
+  //       **每25秒最多触发1次**。**角色登场时，会消耗【润物】**，使穗穗为其回复生命值。」
+  //       （`skillInfo`「润物治疗量」Lv10 = 1144 + 6.24% 生命上限）
+  //    ② skill[6] 固有【近水纳天光】第一段：「【润物】被消耗时，该角色还会获得 **10 层【春生】，上限10层**。
+  //       拥有【春生】的角色**如果当前生命值未达生命上限**，则**每2秒消耗1层【春生】**，
+  //       穗穗为其回复 **62 + 0.34%穗穗生命上限** 的生命值。」
+  //    ③ mingzuo[3] C4：「【润物】和【春生】造成的**治疗量提升50%**。」
+  //  判据（六组）：
+  //    ① 形状/契约：通用块 `suisui_cs`（无 `whenSet` = 全队实例化）两条规则 + 引擎四件接线
+  //       （`_healRecord` / `hooks.healLog` / `_healFired` / `_healSetWindows` 唯一出处）＋ 矩阵登记 `heal`。
+  //    ② 润物发放：**只有穗穗**施放 e11/变1 才发 1 层（队友施放不计），**25 秒 ICD**（10.0 不发、26.0 发）。
+  //    ③ 消耗 + 量：`fieldEnter` 消耗 1 层 → 润物 1 跳 + 春生 10 跳（`healJumps` 11、量逐位、
+  //       4 链 ×1.5 逐位）；事件行**零伤**（命中数不变、cum 与对照只差 buff）。
+  //    ④ 春生的生命门：满血（`hpPct = 1`）⇒ 只有润物 1 跳；半血 ⇒ 11 跳（`hpAfter` 真写进 HP 账）。
+  //    ⑤ 治疗事件的三个消费者：隐世回光 p5（治疗→全队攻击+15%/30s，窗口 = 首跳 → 末跳+30）／
+  //       星构寻辉 p5（→攻击/4s，窗口尾 +4）／武器「治疗时」条目（星序协响 → 30s、只认施疗者）／
+  //       栖霞饮露 pair【生漪】（b 标记 = 治疗发生时刻）；换回 `set:"none"` 且不带该武器 ⇒ 差值归零。
+  //    ⑥ 反向四发（全部逐位还原）：摘 `fieldEnter` 规则 ⇒ 无治疗事件；摘春生的 `if:"hpPct < 1"`
+  //       ⇒ 满血也 11 跳；摘 `chainMul` ⇒ 量回 1.0；钉 `trigByHeal` 恒 false ⇒ 武器那条窗不开、伤害回落。
+  // ------------------------------------------------------------
+  let c679 = false, n679 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const pf679 = await import("./phase-fields.mjs");
+    const eng679 = await openEngine();
+    const probe679 = (body) => { eng679.restore(); return JSON.parse(eng679.run(`(function(){ ${body} })()`)); };
+    const behavior679 = probe679(`
+      ensureChar('穗穗'); ensureChar('千咲');
+      var K = DATA_STATES['千咲'] || null;
+      var GEN = (window.DATA_STATES_GENERIC || []).filter(function(g){ return g.id === 'suisui_cs'; })[0] || null;
+      function cfg(cn, set, wp, chain){ var c = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {};
+        Object.assign(c,{set:set,slots:[],weapon:1,weaponName:wp,chain:chain||0,subTier:7,fixedAtk:true,echo4c:true}); }
+      function row(t,cn,sid){ return {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:''}; }
+      function ev(t,kind,cn,extra){ var r={t:t,chr:cn,event:kind}; if(extra) for (var k in extra) r[k]=extra[k]; return r; }
+      function sim(rows, opt){
+        opt = opt || {};
+        cfg('穗穗', opt.set || 'yinshi', opt.wp === undefined ? '栖霞饮露' : opt.wp, opt.chain || 0);
+        cfg('千咲', 'none', '', 0);
+        window.AxisIn.reset();
+        AxisIn.set('hpInit', opt.hpInit == null ? 10000 : opt.hpInit);
+        AxisIn.set('hpCap', opt.hpCap == null ? 10000 : opt.hpCap);
+        AxisIn.set('harmEff', opt.harmEff == null ? 100 : opt.harmEff);
+        window.__EV_LOG = []; window.__HP_LOG = [];
+        var r = runSimulation(rows);
+        var ids = (r.hits || []).map(function(x){ return x.buffIds || []; }).reduce(function(a,b){ return a.concat(b); }, []);
+        var wins = {};
+        (r.buffs || []).forEach(function(b){ if (/^(set_|wp:穗穗)/.test(b.id)) wins[b.id] = [+Number(b.start).toFixed(4), +Number(b.end).toFixed(4), b.value]; });
+        var hp = function(cn, rid){ var st = r.mech && r.mech.get ? null : null; return null; };
+        var o = { cum: r.cum, hits: r.hits.length, heal: r.healTotal || {}, jumps: r.healJumps || {},
+          hpAll: r.hp || {}, ids: Array.from(new Set(ids)).filter(function(i){ return /^(set_|wp:穗穗|ss_)/.test(i); }),
+          wins: wins, evLog: (window.__EV_LOG || []).map(function(x){ return { k:x.kind, t:x.t, chr:x.chr, rules:x.rules }; }) };
+        window.AxisIn.reset();
+        return o;
+      }
+      var out = {};
+      var base = [
+        row(0.5, '穗穗', 'e11'),
+        ev(1.0, 'damaged', '千咲', { target:'怪', hpAfter:5000 }),
+        ev(1.2, 'fieldEnter', '千咲'),
+        row(3.0, '千咲', 'a11')
+      ];
+      out.on = sim(base);
+      out.off = sim(base.filter(function(x){ return x.event !== 'fieldEnter'; }));
+      out.fullHp = sim(base.filter(function(x){ return x.event !== 'damaged'; }));
+      out.noSet = sim(base, { set:'none', wp:'' });
+      out.noSetNoEnter = sim(base.filter(function(x){ return x.event !== 'fieldEnter'; }), { set:'none', wp:'' });
+      out.c4 = sim(base, { chain:4 });
+      out.xg = sim(base, { set:'xgxhz', wp:'' });
+      out.xgNoEnter = sim(base.filter(function(x){ return x.event !== 'fieldEnter'; }), { set:'xgxhz', wp:'' });
+      out.star = sim(base, { set:'none', wp:'星序协响' });
+      out.starNoEnter = sim(base.filter(function(x){ return x.event !== 'fieldEnter'; }), { set:'none', wp:'星序协响' });
+      // 队友施放 e11 不算（原文主语 = 穗穗）
+      out.mateCast = sim([row(0.5, '千咲', 'e11'), ev(1.0, 'fieldEnter', '千咲')], { set:'yinshi', wp:'' });
+      // 25 秒 ICD：0.5 发放 → 1.0 消耗 → 10.0 仍在冷却（不发）→ 26.0 到期（发）
+      out.icd = sim([
+        row(0.5, '穗穗', 'e11'), ev(1.0, 'fieldEnter','千咲'),
+        row(10.0, '穗穗', 'e11'), ev(11.0, 'fieldEnter','千咲'),
+        row(26.0, '穗穗', 'e11'), ev(27.0, 'fieldEnter','千咲'),
+        row(28.0, '千咲', 'a11')
+      ], { set:'yinshi', wp:'' });
+      // ⑥ 反向（in-test，逐位还原）
+      out.genRules = GEN ? GEN.rules.length : -1;
+      var _pushTmp = GEN.rules.slice();
+      //   R1 摘 fieldEnter 规则
+      GEN.rules = GEN.rules.filter(function(r){ return r.on !== 'fieldEnter'; });
+      out.revNoRule = sim(base);
+      GEN.rules = _pushTmp.slice();
+      //   R2 摘春生的 hpPct 门
+      var feRule = GEN.rules.filter(function(r){ return r.on === 'fieldEnter'; })[0];
+      var _healSaved = feRule.heal.map(function(h){ return Object.assign({}, h); });
+      delete feRule.heal[1].if;
+      out.revNoHpGate = sim(base.filter(function(x){ return x.event !== 'damaged'; }));
+      feRule.heal[1].if = 'hpPct < 1';
+      //   R3 摘 chainMul
+      feRule.heal = feRule.heal.map(function(h){ var o2 = Object.assign({}, h); delete o2.chainMul; return o2; });
+      out.revNoChainMul = sim(base, { chain:4 });
+      feRule.heal = _healSaved.map(function(h){ return Object.assign({}, h); });
+      //   R4 把「治疗时」判据钉成恒 false
+      var _tb = Engine.Cond.trigByHeal;
+      Engine.Cond.trigByHeal = function(){ return false; };
+      try { out.revNoTrig = sim(base, { set:'none', wp:'星序协响' }); }
+      finally { Engine.Cond.trigByHeal = _tb; }
+      out.revBack = sim(base);
+      out.rulesBack = GEN.rules.length === _pushTmp.length && feRule.heal.length === _healSaved.length;
+      return JSON.stringify(out);
+    `);
+    const shape679 = probe679(`
+      var GEN = (window.DATA_STATES_GENERIC || []).filter(function(g){ return g.id === 'suisui_cs'; })[0] || null;
+      var g1 = GEN ? GEN.rules.filter(function(r){ return r.on === 'hit'; })[0] : null;
+      var g2 = GEN ? GEN.rules.filter(function(r){ return r.on === 'fieldEnter'; })[0] : null;
+      return JSON.stringify({
+        block: GEN ? { id: GEN.id, hasWhenSet: ('whenSet' in GEN), res: Object.keys(GEN.res || {}), rules: GEN.rules.length } : null,
+        grant: g1 ? { on: g1.on, phase: g1.phase, anyChr: !!g1.anyChr, skills: g1.when && g1.when.skills,
+          if: g1.if, gain: g1.gain, set: g1.set } : null,
+        take: g2 ? { on: g2.on, if: g2.if, take: g2.take, heals: g2.heal.map(function(h){
+            return { by: h.by, flat: h.flat, lifePct: h.lifePct, ticks: h.ticks, per: h.per || null,
+              chainMul: h.chainMul || null, if: h.if || null }; }) } : null,
+        res: GEN ? { rw: GEN.res['润物'], icd: GEN.res['runwuIcd'].init } : null,
+        mech: { healRecord: String(Mech && Mech.healFired || '').slice(0, 80) }
+      });
+    `);
+    const html679 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const data679 = await fs.readFile(WS + "data" + path.sep + "机制-状态.js", "utf8");
+    const schema679 = await fs.readFile(WS + "_scripts" + path.sep + "schema-check.mjs", "utf8");
+    const cnt = (h, sub) => h.split(sub).length - 1;
+    const b679 = behavior679, s679 = shape679;
+    // ① 形状/契约
+    const srcOk679 = cnt(html679, "function _healRecord(") === 1
+      && cnt(html679, "function _healSetWindows(") === 1
+      && cnt(html679, "_healSetWindows(") >= 3                      // 定义 1 + 技能路 1 + _healFired 1
+      && cnt(html679, "function _healFired(") === 1
+      && cnt(html679, "_healFired(") >= 2                            // 定义 1 + _fireEvent 派发 1
+      && html679.indexOf("healLog: _healQ") >= 0
+      && html679.indexOf("for (const _hr of _healQ) _healFired(_hr);") >= 0
+      && html679.indexOf("if (rule.heal && hooks && hooks.healLog)") >= 0
+      && html679.indexOf("hooks.healLog.push(_hr)") >= 0
+      && pf679.PHASE_READS["fieldEnter/pre"].indexOf("heal") >= 0
+      && schema679.indexOf("治疗事件只开放给轴级事件档") >= 0
+      && data679.indexOf('id: "suisui_cs"') >= 0;
+    const shapeOk679 = !!s679.block && s679.block.id === "suisui_cs" && s679.block.hasWhenSet === false
+      && s679.block.rules === 2 && JSON.stringify(s679.block.res) === JSON.stringify(["润物", "runwuIcd"])
+      && !!s679.grant && s679.grant.on === "hit" && s679.grant.phase === "pre" && s679.grant.anyChr === true
+      && JSON.stringify(s679.grant.skills) === JSON.stringify(["e11", "变1"])
+      && s679.grant.if.indexOf("evChr === '穗穗'") >= 0 && s679.grant.if.indexOf("res.runwuIcd") >= 0
+      && JSON.stringify(s679.grant.gain) === JSON.stringify({ 润物: 1 }) && s679.grant.set.runwuIcd === "t + 25"
+      && !!s679.take && s679.take.on === "fieldEnter" && s679.take.if === "res.润物 >= 1"
+      && JSON.stringify(s679.take.take) === JSON.stringify({ 润物: 1 })
+      && s679.take.heals.length === 2
+      && s679.take.heals[0].by === "穗穗" && s679.take.heals[0].flat === 1144
+      && Math.abs(s679.take.heals[0].lifePct - 0.0624) < 1e-12 && s679.take.heals[0].ticks === 1
+      && JSON.stringify(s679.take.heals[0].chainMul) === JSON.stringify([{ chain: 4, mul: 1.5 }])
+      && s679.take.heals[1].flat === 62 && Math.abs(s679.take.heals[1].lifePct - 0.0034) < 1e-12
+      && s679.take.heals[1].ticks === 10 && s679.take.heals[1].per === 2
+      && s679.take.heals[1].if === "hpPct < 1" && JSON.stringify(s679.take.heals[1].chainMul) === JSON.stringify([{ chain: 4, mul: 1.5 }])
+      && s679.res.icd === -99 && srcOk679;
+    // ② 润物发放 + 主语 + 25 秒 ICD
+    const grantOk679 = b679.mateCast.heal && Object.keys(b679.mateCast.heal).length === 0
+      && b679.on.jumps["穗穗"] === 11
+      && b679.icd.jumps["穗穗"] === 2;                    // 只有 1.0 与 27.0 两次消耗（10.0 那次在 ICD 内 → 没润物）
+    // ③ 消耗 + 量 + 零伤
+    const amtOn = b679.on.heal["穗穗"], amtC4 = b679.c4.heal["穗穗"];
+    const takeOk679 = b679.on.hits === b679.off.hits && b679.on.hits === 2
+      && amtOn > 0 && Object.keys(b679.off.heal).length === 0
+      && Math.abs(amtC4 - amtOn * 1.5) < 1e-9
+      && b679.on.wins["set_yin_atk_穗穗"] && Math.abs(b679.on.wins["set_yin_atk_穗穗"][2] - 0.15) < 1e-12;
+    // ④ 春生生命门
+    const hpOk679 = b679.fullHp.jumps["穗穗"] === 1 && b679.on.jumps["穗穗"] === 11
+      && b679.fullHp.heal["穗穗"] > 0 && b679.fullHp.heal["穗穗"] < amtOn
+      && Math.abs(b679.fullHp.hpAll["千咲"].pct - 1) < 1e-12
+      && Math.abs(b679.on.hpAll["千咲"].pct - 0.5) < 1e-12;
+    // ⑤ 三个消费者（窗口几何 + 差值归零）
+    const yinW = b679.on.wins["set_yin_atk_穗穗"], xgW = b679.xg.wins["set_xg_atk_穗穗"], stW = b679.star.wins["wp:穗穗:0"];
+    const dOn = b679.on.cum - b679.off.cum;
+    const consOk679 = !!yinW && Math.abs(yinW[1] - (1.2 + 20 + 30)) < 1e-6          // 首跳 1.2、末跳 21.2、+30
+      && !!xgW && Math.abs(xgW[1] - (1.2 + 20 + 4)) < 1e-6 && Math.abs(xgW[2] - 0.2) < 1e-12
+      && !!stW && Math.abs(stW[1] - (1.2 + 20 + 30)) < 1e-6 && Math.abs(stW[2] - 0.14) < 1e-12
+      && b679.xg.cum > b679.xgNoEnter.cum && b679.star.cum > b679.starNoEnter.cum
+      && Math.abs(b679.noSet.cum - b679.noSetNoEnter.cum) < 1e-9                   // 没有消费者 ⇒ 差值归零
+      && dOn > 0;
+    // ⑥ 反向四发
+    const revOk679 = b679.revNoRule.jumps && b679.revNoRule.jumps["穗穗"] === undefined
+      && Math.abs(b679.revNoRule.cum - b679.off.cum) < 1e-9
+      && b679.revNoHpGate.jumps["穗穗"] === 11 && b679.fullHp.jumps["穗穗"] === 1
+      && Math.abs(b679.revNoChainMul.heal["穗穗"] - amtC4 / 1.5) < 1e-9
+      && !b679.revNoTrig.wins["wp:穗穗:0"] && b679.revNoTrig.cum < b679.star.cum
+      && JSON.stringify(b679.revBack) === JSON.stringify(b679.on) && b679.rulesBack === true;
+    c679 = shapeOk679 && grantOk679 && takeOk679 && hpOk679 && consOk679 && revOk679;
+    const fx679 = (v) => (v == null ? "n/a" : Number(v).toFixed(6));
+    n679 = `分组[形状/发放+ICD/消耗+量/生命门/三消费者/反向]=[${shapeOk679},${grantOk679},${takeOk679},${hpOk679},${consOk679},${revOk679}]`
+      + `｜①块 susui_cs 无whenSet/规则${s679.block ? s679.block.rules : "?"}/res ${JSON.stringify(s679.block ? s679.block.res : null)}、`
+      + `引擎 _healRecord/_healSetWindows/_healFired 各 1 处=${srcOk679}、矩阵 heal 登记=${pf679.PHASE_READS["fieldEnter/pre"].indexOf("heal") >= 0}、schema 只许事件档=${schema679.indexOf("治疗事件只开放给轴级事件档") >= 0}`
+      + `｜②队友施放 e11 治疗=${JSON.stringify(b679.mateCast.heal)}（须空）、ICD 序列跳数=${JSON.stringify(b679.icd.jumps["穗穗"])}（须 2：0.5/1.0 与 26.0/27.0 各一次，10.0 在冷却内不发）`
+      + `｜③润物+春生 跳数=${JSON.stringify(b679.on.jumps["穗穗"])}/量=${fx679(amtOn)}、4 链 ×1.5=${fx679(amtC4)}（比值 ${(amtC4 > 0 && amtOn > 0) ? (amtC4 / amtOn).toFixed(9) : "n/a"}）、命中 ${b679.on.hits}（对照 ${b679.off.hits}）`
+      + `｜④满血跳数=${JSON.stringify(b679.fullHp.jumps["穗穗"])}/量=${fx679(b679.fullHp.heal["穗穗"])} vs 半血 ${JSON.stringify(b679.on.jumps["穗穗"])}/${fx679(amtOn)}、千咲 hpPct=${(b679.on.hpAll["千咲"] || {}).pct}`
+      + `｜⑤隐世回光窗=${JSON.stringify(yinW || null)}、星构寻辉窗=${JSON.stringify(xgW || null)}、星序协响窗=${JSON.stringify(stW || null)}、Δcum(on−off)=${fx679(dOn)}、套装 none 差值=${fx679(b679.noSet.cum - b679.noSetNoEnter.cum)}（须 0）`
+      + `｜⑥反向 摘规则=${JSON.stringify(b679.revNoRule.jumps["穗穗"])}/摘生命门 满血跳=${JSON.stringify(b679.revNoHpGate.jumps["穗穗"])}（须 11）/摘chainMul 量=${fx679(b679.revNoChainMul.heal["穗穗"])}/钉trigByHeal 窗=${JSON.stringify(b679.revNoTrig.wins["wp:穗穗:0"] || null)}、还原逐位=${JSON.stringify(b679.revBack) === JSON.stringify(b679.on)}`;
+  } catch (e) { n679 = String(e && e.message || e); }
+  add("C679", "穗穗春生fieldEnter/治疗事件(润物/2秒10跳/HP门/三消费者/反向)", c679, n679);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

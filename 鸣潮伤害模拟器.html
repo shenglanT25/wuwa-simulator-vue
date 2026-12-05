@@ -6389,6 +6389,51 @@
         if (rule.phase) return rule.phase;
         return (rule.add || rule.use) ? "before" : "pre";
       }
+      // ============================================================
+      //  ★ parallel/suisui（C679）：**数据侧「治疗」事件源**（`heal`）—— 规格 → 一条治疗事件记录
+      // ------------------------------------------------------------
+      //  为什么要有它：v486 起「治疗」只能由**技能静态字段** `sd.heal` 产生（`Engine.Damage.hit` 结算），
+      //  于是「由**事件**派生的治疗」全都写不出来（穗穗【春生】= 登场消耗润物后每 2 秒 1 跳、
+      //  量按施疗者生命上限、还要看被疗者当前生命）—— 98 号 §21.1 为此挂了三件原语缺口。
+      //  本批把第三件（当前生命 `hpNow/hpMax/hpPct`，C677 已到位）与第一件（`fieldEnter`，EV1 已到位）
+      //  接起来，中间这件就是本函数 + `_steps` 的 `heal` 分支 + `_fireEvent` 的派发。
+      //
+      //  规格写法（一个对象 = 一条治疗事件；也可以写成数组 = 同一条规则里的多条）：
+      //    `heal:{ flat, lifePct, ticks, per, by, mul, chainMul, if }`
+      //    · `by`       = **施疗者**（原文「穗穗为其回复生命值」）。缺省 = 声明者自己。
+      //                   治疗量按 `by` 的生命上限算、治疗事件也归属 `by` —— 隐世回光 / 星构寻辉 /
+      //                   武器「治疗时」条目（`trigByHeal`）与双条件窗【生漪】全按施疗者判，一处口径。
+      //    · `ticks`/`per` = 原文「每 N 秒 1 跳 × M 跳」的跳数 / 间隔秒数（缺省 1 / 3；与 `sd.heal` 同源口径）。
+      //    · `mul`/`chainMul` = 量侧倍率（表达式 / 「共鸣链 N 起 ×M」，与 `sd.healChain` **同一语义**，
+      //                   只是链看的是 `by` 的链）。突破的治疗加成（`brkOf(by).heal`）自动进。
+      //    · `if`      = 本条的单独条件（例：原文「如果当前生命值未达生命上限」= `hpPct < 1`）。
+      //  ⚠ 量侧只进 `healTotal` / `healJumps`（25 号 §8-D1：治疗不进伤害、不进 KPI）；
+      //    真正改乘区的是**事件**这一层（套装/武器在「治疗时」开窗），本函数只负责把事件送出去。
+      //  ⚠ 只开放给**事件档**（`on:"damaged|revive|fieldEnter|modeSwitch|lockOn"`）：命中档已有 `sd.heal`
+      //    这一条通路，两套并存会双算；`schema-check` S5 把「写在非事件规则上」判硬错误。
+      // ============================================================
+      function _healRecord(spec, env, st, t0) {
+        if (!spec || typeof spec !== "object") return null;
+        const _byRaw = (spec.by == null || spec.by === "") ? ((st && st.cn) || "") : String(_tpl(spec.by, env));
+        const by = chrCN(_byRaw);
+        if (!by) return null;
+        const tk = Math.max(1, Math.min(60, Number(_num(spec.ticks == null ? 1 : spec.ticks, env)) || 1));
+        const per = Math.max(0.1, Number(_num(spec.per == null ? 3 : spec.per, env)) || 3);
+        const ec = (typeof echoBonus === "function") ? (echoBonus(by) || {}) : {};
+        // 生命面板：与 `Engine.Damage.hit` 里 `scale:"life"` 的算式同源（此处不含命中内的生命%增益）
+        const lifeH = ((((CHARS[by] || {}).life) || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0));
+        let mul = 1 + ((typeof brkOf === "function") ? ((brkOf(by) || {}).heal || 0) : 0);
+        const ch = ((ECHO_CONFIG[by] || {}).chain || 0);
+        for (const cm of (Array.isArray(spec.chainMul) ? spec.chainMul : [])) {
+          if (ch >= (Number(cm && cm.chain) || 0)) mul *= (Number(cm && cm.mul) || 1);
+        }
+        if (spec.mul != null) mul *= (Number(_num(spec.mul, env)) || 0);
+        const one = ((Number(_num(spec.flat == null ? 0 : spec.flat, env)) || 0)
+          + (Number(_num(spec.lifePct == null ? 0 : spec.lifePct, env)) || 0) * lifeH) * mul;
+        const first = t0 + (tk > 1 ? per : 0);
+        const last = t0 + (tk > 1 ? per * tk : 0);
+        return { by: by, t0: t0, first: first, last: last, per: per, ticks: tk, amount: one * tk };
+      }
       // 状态推进：take → gain → set → clear → target（顺序固定，写声明时按这个顺序想）
       function _steps(st, rule, env, t, targetState, hooks) {
         let removed = 0;
@@ -6418,6 +6463,18 @@
         // ★ v414 迁移批 3f（26 号 §4.24 D88）：序列窗口 —— 入栈 / 清空（与 take/gain/set/clear 同序）
         if (rule.seqPush) _seqPush(st, rule.seqPush, env);
         if (rule.seqClear) _seqClear(st, rule.seqClear);
+        // ★ parallel/suisui（C679）：`heal` = 数据侧的「治疗」事件派发入口（规格见 `_healRecord`）。
+        //   只认**事件档**（`hooks.healLog` 由 `_fireEvent` 提供）—— 命中档不提供该数组，
+        //   写在其它档上 `schema-check` S5 判硬错误（避免「写了没人读」的静默失效，D249 家族）。
+        if (rule.heal && hooks && hooks.healLog) {
+          const _hs = Array.isArray(rule.heal) ? rule.heal : [rule.heal];
+          for (const _sp of _hs) {
+            if (!_sp || typeof _sp !== "object") continue;
+            if (_sp.if && !_num(_sp.if, env)) continue;
+            const _hr = _healRecord(_sp, env, st, t || 0);
+            if (_hr) hooks.healLog.push(_hr);
+          }
+        }
         if (rule.target && targetState) {
           _applyTargetStep(rule.target, st, t, targetState, hooks, env);
           return removed;
@@ -10393,6 +10450,83 @@
       }
       const _allBuffs = BUFFS.concat(_wpResoPlain);
       const ledger = { hits: [], cum: 0, cumSeries: [], startT: null };   // P3d：账本
+      // ============================================================
+      //  ★ parallel/suisui（C679）：**「治疗」事件的三个消费者**（两个来源共用的唯一派发点）
+      // ------------------------------------------------------------
+      //  来源只许两处：① 技能静态字段 `sd.heal`（v486）② 数据规则 `heal`（本批，见 `_healRecord`）。
+      //  ① 套装 p5 动态窗（`_healSetWindows`，唯一出处 —— 技能那条路也走它）：
+      //     隐世回光「自身为友方提供治疗时，全队共鸣者攻击力提升15%，持续30秒」
+      //     星构寻辉之环「为队伍中角色提供治疗时，自身每1%偏谐值累积效率使队伍中角色攻击提升0.2%…4秒」
+      //     窗口口径（v393 B12-D）＝ **首跳 → 末跳 + 套装时长**；窗口内再次治疗续窗但保留首次触发时刻。
+      //  ② 静态条目里「治疗时」触发的（`Engine.Cond.trigByHeal`；现库 3 把武器：血誓盟约 / 宙算仪轨 / 星序协响）
+      //     窗口与 `TL.triggerBuffs` 的跳数窗**逐字同源**（`ev.t + first` → `ev.t + last + b.dur`），
+      //     归属按**施疗者**（原文「自身为友方提供治疗时」的主语）。
+      //  ③ 武器双条件窗的【生漪】标记（栖霞饮露 pair{霜渐,heal}）：只记时刻，窗口仍在命中遍按
+      //     「两个标记各自 win 秒内」重算 —— 判据不复制第二份。
+      //  治疗量本身只进 `healTotal` / `healJumps`（25 号 §8-D1：治疗不进伤害、不进 KPI）。
+      // ============================================================
+      function _healSetWindows(chrRaw, tFirst, tLast) {
+        for (const _c of axisChrs) {
+          const _set = (ECHO_CONFIG[_c] || {}).set;
+          const _who = (CHARS[_c] || {}).name || _c;
+          if (_set === "yinshi") {
+            const _pk = "set_yin_atk_" + _c, _pv = buffMap.get(_pk);
+            // 窗口内再次治疗 → 续窗但保留首次触发时刻（色带应显示 5.8~57.8，而不是最后一次 27.8~57.8）
+            const _st0 = (_pv && tFirst <= _pv.end) ? _pv.start : tFirst;
+            buffMap.set(_pk, {
+              id: _pk, name: "隐世回光·治疗→全队攻击+15%(30s)",
+              zone: "atk", value: 0.15, start: _st0, end: tLast + 30, team: true, who: _who
+            });
+          } else if (_set === "xgxhz") {
+            // ★ v466（112 号 J-27）：读**偏谐值累积效率**（`axisVal("harmEff")`，默认 100），
+            //   不再读 `ECHO_CONFIG[c].harmBoost`（那是**谐度破坏增幅**，点数，缺省 10 ⇒ 只给 +2%）。
+            //   原文（`data\声骸-套装.js` 的 `xgxhz` p5）：「为队伍中角色提供治疗时，自身每 1% 的
+            //   偏谐值累积效率使队伍中角色攻击提升 0.2%，上限 25%，持续 4 秒，同名效果之间不可叠加。」
+            //   ⇒ `_v = min(0.25, 0.002 × 累积效率%)`；上限 25% 对应累积效率 125%。
+            //   ★ 为什么是轴级输入：这个量在引擎里**没有逐角色面板基础值**（唯一出处是谐振场那个场地倍率），
+            //     官方数据也没这个字段 —— 判据与默认值依据写在 `data\机制-状态.js` 的 `_axis.harmEff` 上。
+            const _heff = (typeof axisVal === "function") ? Number(axisVal("harmEff")) : 100;
+            const _v = Math.min(0.25, 0.002 * (isFinite(_heff) ? _heff : 100));
+            const _pk = "set_xg_atk_" + _c, _pv = buffMap.get(_pk);
+            const _st0 = (_pv && tFirst <= _pv.end) ? _pv.start : tFirst;
+            buffMap.set(_pk, {
+              id: _pk, name: "星构寻辉·治疗→全队攻击+" + (_v * 100).toFixed(1) + "%(4s)",
+              zone: "atk", value: _v, start: _st0, end: tLast + 4, team: true, who: _who
+            });
+          }
+        }
+      }
+      // 一条治疗事件 → 三类消费者各一次（`rec` 由 `_healRecord` 产出；见 `Mech` 侧 `heal` 分支）
+      function _healFired(rec) {
+        if (!rec) return 0;
+        const by = String(rec.by || "");
+        if (!by) return 0;
+        const tF = Number(rec.first) || 0, tL = Number(rec.last) || 0;
+        let n = 0;
+        // ② 静态「治疗时」条目（武器 3 把）：窗口 = [首跳, 末跳 + 条目时长]，归属 = 施疗者
+        for (const _b of _allBuffs) {
+          if (!_b || !_b.id || _b.once) continue;
+          if (!Engine.Cond.trigByHeal(_b)) continue;
+          if (!chrSame(_b.chr || _b.owner || "", by)) continue;
+          _openStaticWin(_b, { chr: by, t: tF, skill: "", auto: false }, buffMap, tF, tL + (Number(_b.dur) || 0));
+          n++;
+        }
+        // ① 套装 p5 动态窗（与技能那条路**同一个**函数）
+        _healSetWindows(by, tF, tL);
+        // ③ 武器双条件窗的【生漪】标记（只记时刻；窗口在命中遍按两个标记重算）
+        //   ★ 记 **`t0`（治疗发生的时刻）** 而不是首跳 `first` —— 与命中遍那条路**同一口径**
+        //     （`sd.heal` 那条写的是施放时刻 `ev.t`）：【生漪】是「每次造成治疗获得」，
+        //     持续治疗窗从开始治疗那一刻起算，不等到第一跳。
+        for (const _pp of _wpPairList) {
+          if (!chrSame(_pp.cn, by)) continue;
+          const _stP = _wpPairState[_pp.id] || (_wpPairState[_pp.id] = { a: -1e9, b: -1e9 });
+          _stP.b = Math.max(_stP.b, Number(rec.t0) || 0);
+          n++;
+        }
+        // ④ 量侧账（只做诊断：不进伤害、不进 KPI）
+        healAccAdd(chrCN(by), Number(rec.amount) || 0, Number(rec.ticks) || 1);
+        return n;
+      }
 
       // ★ v424 批 5-2（A1 · 97 号 §A1）：**轴行「重新进战」**（伪技能 `进战`）——
       //   这一行只往「进战时刻表」记一笔，不产生命中、不吃 buff、不推进资源。
@@ -11206,10 +11340,15 @@
           }
         }
         if (_mech.size && window.Mech && Mech.eventStep) {
+          // ★ parallel/suisui（C679）：本事件里 `heal` 产生的治疗事件（`_steps` 写进 `healLog`，
+          //   这里立刻派发 —— 窗口起点 = 首跳时刻，不等到下一次命中）。
+          const _healQ = [];
           const _evLog = Mech.eventStep(_mech, _erow, _et, targetState,
             { duet: duet, buffMap: buffMap, offIds: (_erow && _erow._offBuffIds) || null,
               targetSwitch: _tsw,
+              healLog: _healQ,
               addEnergy: function (c, v) { energyState.set(c, (energyState.get(c) || 0) + v); } });
+          for (const _hr of _healQ) _healFired(_hr);
           // ★ parallel/evwrite（C675）：事件不造命中，但可写真实共享偏谐槽；夹限与 afterEffects 同源。
           if (_evLog) {
             for (const _hv of (_evLog.harm || [])) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, Number(_hv)));
@@ -11994,35 +12133,9 @@
           const _hPer3 = Math.max(0.1, Number(sd.heal.per) || 3);
           const _hFirst = _tH + (_hTk3 > 1 ? _hPer3 : 0);            // 首跳时刻
           const _hLast = _tH + (_hTk3 > 1 ? _hPer3 * _hTk3 : 0);     // 末跳时刻
-          for (const _c of axisChrs) {
-            const _set = (ECHO_CONFIG[_c] || {}).set;
-            const _who = (CHARS[_c] || {}).name || _c;
-            if (_set === "yinshi") {
-              const _pk = "set_yin_atk_" + _c, _pv = buffMap.get(_pk);
-              // 窗口内再次治疗 → 续窗但保留首次触发时刻（色带应显示 5.8~57.8，而不是最后一次 27.8~57.8）
-              const _st0 = (_pv && _hFirst <= _pv.end) ? _pv.start : _hFirst;
-              buffMap.set(_pk, {
-                id: _pk, name: "隐世回光·治疗→全队攻击+15%(30s)",
-                zone: "atk", value: 0.15, start: _st0, end: _hLast + 30, team: true, who: _who
-              });
-            } else if (_set === "xgxhz") {
-              // ★ v466（112 号 J-27）：读**偏谐值累积效率**（`axisVal("harmEff")`，默认 100），
-              //   不再读 `ECHO_CONFIG[c].harmBoost`（那是**谐度破坏增幅**，点数，缺省 10 ⇒ 只给 +2%）。
-              //   原文（`data\声骸-套装.js` 的 `xgxhz` p5）：「为队伍中角色提供治疗时，自身每 1% 的
-              //   偏谐值累积效率使队伍中角色攻击提升 0.2%，上限 25%，持续 4 秒，同名效果之间不可叠加。」
-              //   ⇒ `_v = min(0.25, 0.002 × 累积效率%)`；上限 25% 对应累积效率 125%。
-              //   ★ 为什么是轴级输入：这个量在引擎里**没有逐角色面板基础值**（唯一出处是谐振场那个场地倍率），
-              //     官方数据也没这个字段 —— 判据与默认值依据写在 `data\机制-状态.js` 的 `_axis.harmEff` 上。
-              const _heff = (typeof axisVal === "function") ? Number(axisVal("harmEff")) : 100;
-              const _v = Math.min(0.25, 0.002 * (isFinite(_heff) ? _heff : 100));
-              const _pk = "set_xg_atk_" + _c, _pv = buffMap.get(_pk);
-              const _st0 = (_pv && _hFirst <= _pv.end) ? _pv.start : _hFirst;
-              buffMap.set(_pk, {
-                id: _pk, name: "星构寻辉·治疗→全队攻击+" + (_v * 100).toFixed(1) + "%(4s)",
-                zone: "atk", value: _v, start: _st0, end: _hLast + 4, team: true, who: _who
-              });
-            }
-          }
+          // ★ parallel/suisui（C679）：整段抽成 `_healSetWindows`（唯一出处）—— 数据侧 `heal`
+          //   派发的治疗事件走**同一个**函数（见 `_healFired`），两套来源不会各写一份窗。
+          _healSetWindows(ev.chr, _hFirst, _hLast);
         }
         // 护盾：记录护盾量，并触发「获得护盾」类套装
         //   ★ v417 迁移批 4-3：数据来源从技能级 shield 字段改成唯一表 DATA_SHIELD_GRANT（shieldSpecOf）；

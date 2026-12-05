@@ -45,7 +45,9 @@ const STEPS_NO_TARGET = ["take", "gain", "set", "clear", "seqPush", "seqClear"];
 //   技能声明、普通命中上下文仍不读（schema-check S5c-2 同款拒绝）。
 // ★ parallel/evwrite（C675）：事件档补 `write`，只开放 harmGauge/harmGaugeAdd/concerto/targetClear；
 //   调用同一个 `_writeDo`，真实 hooks 由 `_fireEvent` 提供；技能/命中上下文字段仍拒绝。
-const EVENT_READS = ["when", "chainMin", "anyChr", "excludeSelf", "if", "gate", "icd", "buff", "write", ...STEPS];
+// ★ parallel/suisui（C679）：事件档补 `heal`（数据侧「治疗」事件源）—— 规格由 `_healRecord` 归一，
+//   由 `_fireEvent` 收 `hooks.healLog` 后派发三类消费者；**只**登记在事件五档（schema-check 同款拒绝其它档）。
+const EVENT_READS = ["when", "chainMin", "anyChr", "excludeSelf", "if", "gate", "icd", "buff", "write", "heal", ...STEPS];
 export const PHASE_READS = {
   // `Mech.pre` html:4671（循环 4690 / icd 分支 4710）—— v460 补上 icd
   "hit/pre": ["when", "chainMin", "if", "gate", "anyChr", "block", "blockWhy", "field", "buff", "write", "icd", ...STEPS],
@@ -265,7 +267,12 @@ const lineAt = (src, pos) => {
 export function locateGenRuleLines(src, gens) {
   const map = {};
   if (!src || !gens || !gens.length) return map;
-  const gi = src.indexOf("DATA_STATES_GENERIC");
+  // ★ parallel/suisui（C679）：锚点从 `DATA_STATES_GENERIC` 改成 **`window.DATA_STATES_GENERIC`** ——
+  //   旧写法取的是**全文第一次出现**，而本文件头部那段说明注释里就写着这个名字 ⇒ `indexOf("[", gi)`
+  //   落在注释里的某个 `[` 上，`ruleStarts` 一个块都扫不到（实测 `blocks: 0`，HEAD 上同样）⇒
+  //   通用块的踩点行号永远是 `?`（反证时实测：把 `heal` 挪到 `hit/pre` 档，点名到了规则但行号是 `?`）。
+  //   判据一字未改，只是把「块数组的起点」指到**赋值语句**上。
+  const gi = src.indexOf("window.DATA_STATES_GENERIC");
   if (gi < 0) return map;
   const a = src.indexOf("[", gi);
   if (a < 0) return map;
