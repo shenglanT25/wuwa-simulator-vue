@@ -1960,6 +1960,57 @@
     ]
    },
    {
+    "at": "2026-12-05T14:40:34.559Z",
+    "mode": "verified",
+    "reason": "C676: 洛瑟菈 a21 按原文随模态动态声明伤害类型（声骸/普攻），castTypes 不变",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈.msSklKeep@c3.json",
+      "id": "rotation/洛瑟菈@c3.msSklKeep",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 119506,
+        "to": 120475
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 119505.662,
+        "to": 120474.891
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 7055.99,
+        "to": 8025.22
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈.msSklCut@c3.json",
+      "id": "rotation/洛瑟菈@c3.msSklCut",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 75367,
+        "to": 76336
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 75366.59,
+        "to": 76335.819
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 7055.99,
+        "to": 8025.22
+       }
+      ]
+     }
+    ]
+   },
+   {
     "at": "2026-12-05T14:36:58.921Z",
     "mode": "verified",
     "reason": "parallel/evcov2: 修复 evcovLong 默认怪别名目标键；新增洛瑟菈 60.4s modeSwitch 指纹长轴卡",
@@ -2600,331 +2651,6 @@
     "mode": "verified",
     "reason": "ev1/ev2 集成：通用事件框架 + Vue 事件编辑器合入，数值 0 漂移、仅戳记刷新（htmlSha/generatedAt）",
     "oldValues": []
-   },
-   {
-    "at": "2026-12-05T09:41:15.880Z",
-    "mode": "verified",
-    "reason": "wave6 终态全量重生成：from 基准 = cf05870（wave5 交付态），lane-z C661 / lane-aa C662 / lane-ab C664 / lane-ac C665 合入后一次产出；保留 relock.oldValues from→to",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c0.json",
-      "id": "rotation/弗洛洛@c0",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 284300,
-        "to": 260078
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 284299.917,
-        "to": 260077.538
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 20776.582,
-        "to": 20580.206
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 22077.032,
-        "to": 21663.604
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 132410.766,
-        "to": 110333.91
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 30425.689,
-        "to": 29578.963
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 24757.842,
-        "to": 24068.848
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c1.json",
-      "id": "rotation/弗洛洛@c1",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 334391,
-        "to": 309491
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 334391.19,
-        "to": 309491.43
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 20776.582,
-        "to": 20580.206
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 22077.032,
-        "to": 21663.604
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 132410.766,
-        "to": 110333.91
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 54766.24,
-        "to": 53242.133
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 24757.842,
-        "to": 24068.848
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c3.json",
-      "id": "rotation/弗洛洛@c3",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 485313,
-        "to": 443368
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 485313.039,
-        "to": 443367.794
-       },
-       {
-        "path": "expect.hits[2].dmg",
-        "from": 37397.848,
-        "to": 37044.371
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 39738.657,
-        "to": 38994.487
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 231718.841,
-        "to": 193084.342
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 54766.24,
-        "to": 53242.133
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 24757.842,
-        "to": 24068.848
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/弗洛洛@c6.json",
-      "id": "rotation/弗洛洛@c6",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 1220176,
-        "to": 1137587
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 1220175.964,
-        "to": 1137586.597
-       },
-       {
-        "path": "expect.hits[3].dmg",
-        "from": 90072.836,
-        "to": 89281.335
-       },
-       {
-        "path": "expect.hits[4].dmg",
-        "from": 95647.684,
-        "to": 93981.348
-       },
-       {
-        "path": "expect.hits[5].dmg",
-        "from": 598205.321,
-        "to": 522421.616
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 105683.943,
-        "to": 102946.017
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 42053.455,
-        "to": 40963.987
-       },
-       {
-        "path": "expect.hits[8].dmg",
-        "from": 52390.017,
-        "to": 51869.586
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/弗洛洛.json",
-      "id": "panel/弗洛洛",
-      "changed": 5,
-      "changes": [
-       {
-        "path": "comps[0].axis[0].t",
-        "from": 0.3,
-        "to": 1.5
-       },
-       {
-        "path": "comps[0].expect.targetParts[0].idx",
-        "from": 4,
-        "to": 1
-       },
-       {
-        "path": "comps[0].axis[1].t",
-        "from": 0.6,
-        "to": null
-       },
-       {
-        "path": "comps[0].axis[2].t",
-        "from": 0.9,
-        "to": null
-       },
-       {
-        "path": "comps[0].axis[3].t",
-        "from": 1.5,
-        "to": null
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/绯雪@c3.json",
-      "id": "rotation/绯雪@c3",
-      "changed": 2,
-      "changes": [
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/绯雪@c6.json",
-      "id": "rotation/绯雪@c6",
-      "changed": 2,
-      "changes": [
-       {
-        "path": "expect.hits[0].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "bx_c4_dmg/bx_c5_mult/bx_sf_deep/wp:绯雪:top:atk",
-        "to": "bx_c4_dmg/bx_c5_mult/wp:绯雪:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/cards/绯雪.json",
-      "id": "panel/绯雪",
-      "changed": 12,
-      "changes": [
-       {
-        "path": "cases[0].rows[3].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[0].rows[4].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[0].rows[5].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[0].rows[6].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[1].rows[3].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[1].rows[4].buffIds",
-        "from": "bx_c4_dmg/bx_sf_deep/wp:绯雪:top:atk",
-        "to": "bx_c4_dmg/wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[1].rows[5].buffIds",
-        "from": "bx_c4_dmg/bx_c5_mult/bx_sf_deep/wp:绯雪:top:atk",
-        "to": "bx_c4_dmg/bx_c5_mult/wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[1].rows[6].buffIds",
-        "from": "bx_c4_dmg/bx_c5_mult/bx_sf_deep/wp:绯雪:top:atk",
-        "to": "bx_c4_dmg/bx_c5_mult/wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[2].rows[3].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[2].rows[4].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[2].rows[5].buffIds",
-        "from": "bx_sf_deep/wp:绯雪:top:atk",
-        "to": "wp:绯雪:top:atk"
-       },
-       {
-        "path": "cases[2].rows[6].buffIds",
-        "from": "bx_c6_cdm/bx_sf_deep/wp:绯雪:top:atk",
-        "to": "bx_c6_cdm/wp:绯雪:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/plan_jin_60s_ref.json",
-      "id": "rotation/plan_jin_60s_ref",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.kpi",
-        "from": 3777087,
-        "to": 3761131
-       }
-      ]
-     }
-    ]
    }
   ]
  }
