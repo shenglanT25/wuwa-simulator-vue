@@ -42,7 +42,7 @@ test('命名、自动保存与恢复保持完整计算快照，方案互不串�
   assert.deepEqual(reopened.team.current.value, expected)
   assert.equal(reopened.workspace.selectPreset('plan_zanfei'), true)
   const preset = reopened.team.current.value
-  assert.equal(Math.round(preset.result.total), 2294977)
+  assert.equal(Math.round(preset.result.total), 2288638)
   const draft = boot(disk)
   assert.equal(draft.workspace.active.value, null)
   assert.deepEqual(draft.team.current.value, preset)

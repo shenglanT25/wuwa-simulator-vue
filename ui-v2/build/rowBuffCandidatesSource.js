@@ -6,6 +6,7 @@ export const rowBuffCandidatesSource = String.raw`
       const { groups } = collectManualBuffs(row, tc, liveIds);
       const buffs = Object.fromEntries(Object.keys(groups).map(group => [group, []]));
       const windows = new Set(result.buffs.map(buff => buff.id));
+      const effectIds = new Set(hits.flatMap(hit => hit.effectBuffIds ?? []));
       const seen = new Set();
       for (const [group, entries] of Object.entries(groups)) {
         for (const { b, owner, state } of entries) {
@@ -44,6 +45,23 @@ export const rowBuffCandidatesSource = String.raw`
           buffs[bucket].push({ id, name: b.name || id, who: b.who,
             state: template ? rowBuffStates(row)[id] || 'auto' : state, live, status, direct, effect, zone: b.zone, canForceOn: !template });
         }
+      }
+      // 效应结算会读取非本行动作者的自身效应增益；仅把本行账本实际读到的条目补回候选。
+      const effectDefs = new Map([...(BUFFS || []), ...weaponResoBuffs(), ...result.buffs].map(buff => [buff.id, buff]));
+      for (const id of effectIds) {
+        if (seen.has(id)) continue;
+        const b = effectDefs.get(id);
+        if (!b) continue;
+        const source = b.owner || b.instOf || Engine.Buff.cfgOf(b) || (b.who !== '套装' ? b.who : null) || _manualOwner(b, tc);
+        if (source && !_manualInTeam(source, tc)) continue;
+        const self = source && chrSame(source, row.chr);
+        const kind = _manualSrcKind(b);
+        const bucket = kind === 'weapon' ? (self ? 'selfWeapon' : 'teamWeapon')
+          : kind === 'set' ? (self || selfSetOnly(b) ? 'selfSet' : 'teamSet') : 'teamSkill';
+        seen.add(id);
+        buffs[bucket].push({ id, name: b.name || id, who: b.who,
+          state: rowBuffStates(row)[id] || 'auto', live: true, status: 'skill', direct: false,
+          effect: true, zone: b.zone, canForceOn: !id.includes('{chr}') });
       }
       return buffs;
     }

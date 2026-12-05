@@ -5,6 +5,7 @@ const fields = [
   ['dmgMult', '增伤系数'], ['deepMult', '加深系数'], ['vulnMult', '易伤系数'],
   ['critExp', '暴击系数'], ['critRate', '暴击率'], ['defF', '防御系数'], ['resF', '抗性系数'],
   ['redF', '减伤系数'], ['finalMult', '最终伤害系数'], ['oneHit', '单次伤害'], ['times', '次数'],
+  ['er', '共鸣效率'],
 ]
 
 export function selectHitFactors(hit) {
