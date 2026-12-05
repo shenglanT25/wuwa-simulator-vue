@@ -166,6 +166,7 @@ node _scripts\verify-all.mjs --tag wave4-final --vs-archive _backup\wave4\post\f
 | domtest | **9/9 支** / 失败 0 / exit 0 |
 
 **合计：9 项 9 通过 / 0 失败 / 0 跳过 · 60.6s**（明细 `_work\verify\wave4-final\*`；闸0 原文：`60 角色卡 / 373 轴卡（其中预设方案 4） / 单技能 296 / 对比 181 / 注入 288 / exempt 1`）。
+**交付 HEAD 复跑**：`--tag wave4-head` 在 `d4c0e01`（docs 之后、受测 11 件 0 变动）再跑一次 ⇒ **9 通过 / 0 失败 / 0 跳过 · 51.6s**，明细 `_work\verify\wave4-head\*`（读数与前一轮逐项一致）。
 
 ---
 
