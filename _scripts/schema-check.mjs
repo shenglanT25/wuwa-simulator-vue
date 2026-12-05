@@ -40,7 +40,11 @@ const TEAM_API = ["all", "count", "except", "countOf", "elem", "has"];
 //   写法：id 里可以嵌 `{forChr}`（当前受益者）等表达式；拼错（`{forChrr}`）= 运行时 ReferenceError
 //   = 整条模拟静默失效 → 必须在契约层拦住。
 const ID_TPL_VARS = ["forChr", "evChr", "self", "chain", "t", "mode", "resCol", "segs", "flag", "pre", "removed",
-  "duet", "min", "max", "floor", "ceil", "round", "abs", "harmBoost", "hasBuff", "true", "false", "null"];
+  "duet", "min", "max", "floor", "ceil", "round", "abs", "harmBoost", "hasBuff", "true", "false", "null",
+  // ★ lane-ev1（EV-1）：轴级非伤害事件的六个变量（引擎 `Mech._fn` 绑定表同步登记）
+  //   evKind=事件类型／evMode=行上的 mode／evTarget=行上的 target／hpAfter=行上的 hpAfter（没填=null）／
+  //   evNote=行上的 note／evSelf=本规则声明者是不是事件主体
+  "evKind", "evMode", "evTarget", "hpAfter", "evNote", "evSelf"];
 // buff 声明里可以写表达式的字符串字段（S5 的 res/team 扫描都要看它们）
 function _buffStrs(rule) {
   const out = [];
@@ -712,6 +716,125 @@ try {
   }
 } catch (e) {
   warn("S5", `「事件种类 × 派发点」核对无法执行：${e.message}`);
+}
+// ---------------------------------------------------------------- S5c-2 轴级非伤害事件契约（lane-ev1 · EV-1）
+//   契约（EV2 同一份行形状）：轴行 `{t, chr, event, mode?, target?, hpAfter?, note?}` —— **没有 skill**：
+//     不产生命中、不显示伤害、不吃「资源自动消耗」、不进伤害账本，只派发 `on:"<事件类型>"` 规则；
+//     派发点 `Mech.eventStep`，调用点 = `runSimulation` 每刻最先（同刻早于该刻任何命中），同刻按轴序。
+//   为什么必须硬校验（每条都是「写了等于没写 / 静默算错」的形态）：
+//     ① 事件类型拼错 ⇒ 派发器整条拒收（只记 `__EV_MISS`）⇒ 数据里那条规则**永不触发**；
+//     ② 事件行带 `skill` ⇒ 该行已被摘出 `_axisPlay`，这个技能**不会命中**（以为多打一下，实际少打）；
+//     ③ `modeSwitch` 缺 `mode` ⇒ 切到空模态，规则里 `mode === '…'` 全 false；
+//     ④ 引擎缺四件中的任一件（派发器 / 导出 / 唯一调用点 / 事件行摘除点）⇒ 「声明有、没人派发」；
+//     ⑤ `stack.<id>.mode` 拼错 ⇒ 切模态永远清不到层（死字段，D249 家族）。
+try {
+  const engSrc3 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+  const EV_KINDS = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn"];
+  const EV_KEYS = ["t", "chr", "event", "mode", "target", "hpAfter", "note"];
+  // ---- ① 引擎侧：类型表 + 四件接线（逐类型各查一遍，缺一个就判红）----
+  const mKinds = /const\s+EVENT_KINDS\s*=\s*\{([^}]*)\}/.exec(engSrc3);
+  const engineKinds = mKinds ? (mKinds[1].match(/[A-Za-z]+/g) || []) : [];
+  const evWiring = {
+    fn: /function\s+eventStep\s*\(/.test(engSrc3),
+    exp: /eventStep\s*:\s*eventStep/.test(engSrc3),
+    call: /Mech\.eventStep\s*\(/.test(engSrc3),
+    cut: /_eventRows\s*=\s*axis\.filter/.test(engSrc3) && /String\(e\.event \|\| ""\) !== ""/.test(engSrc3),
+    order: /_evRows\[_evIdx\+\+\]/.test(engSrc3) && /modeTLCursor\(_et\)/.test(engSrc3),
+  };
+  for (const k of EV_KINDS) {
+    if (engineKinds.indexOf(k) < 0) {
+      hard("S5", `事件类型 "${k}" 在引擎的 EVENT_KINDS 表里没有派发点 —— 数据里写 event:"${k}" 会被拒收（只记 __EV_MISS），`
+        + `对应的 on:"${k}" 规则永不触发`);
+    }
+  }
+  // ---- ② 数据侧：所有能落轴行的地方（预设轴 / 方案轴）逐行查 ----
+  const axisSets = [];
+  const PA = W.DATA_PRESET_AXES || {};
+  for (const k of Object.keys(PA)) axisSets.push(["DATA_PRESET_AXES." + k, PA[k]]);
+  for (const pi of (W.DATA_PLANS || []).entries()) {
+    const p = pi[1];
+    if (p && Array.isArray(p.axis)) axisSets.push(["DATA_PLANS[" + pi[0] + "].axis", p.axis]);
+  }
+  let evRowCount = 0;
+  for (const set of axisSets) {
+    const rows = set[1];
+    for (let ri = 0; ri < (rows || []).length; ri++) {
+      const r = rows[ri];
+      if (!r || r.event == null || r.event === "") continue;
+      evRowCount++;
+      const tag = `${set[0]}[${ri}]`;
+      const kind = String(r.event);
+      if (EV_KINDS.indexOf(kind) < 0) {
+        hard("S5", `${tag} event="${kind}" 不在引擎 EVENT_KINDS（${EV_KINDS.join(" / ")}）—— 派发器拒收，规则永不触发`);
+      }
+      for (const k of Object.keys(r)) {
+        if (EV_KEYS.indexOf(k) < 0) hard("S5", `${tag} 事件行有未知字段 "${k}"（可用：${EV_KEYS.join(" / ")}）`);
+      }
+      if (r.skill != null && r.skill !== "") {
+        hard("S5", `${tag} 事件行同时写了 skill="${r.skill}" —— 事件行没有技能（引擎已把它摘出命中/资源账），这个字段不会生效`);
+      }
+      if (kind === "modeSwitch" && (r.mode == null || r.mode === "")) {
+        hard("S5", `${tag} modeSwitch 缺 mode（切到哪个模态；缺了规则里的 mode 判定全 false）`);
+      }
+    }
+  }
+  // ---- ③ 数据侧用了哪种事件规则 ⇒ 引擎必须真的接线（v489 的 shieldSelf 同款语义）----
+  const usedEvKinds = [];
+  const scanEv = (label, rules) => {
+    for (let i = 0; i < (rules || []).length; i++) {
+      const on = String(rules[i] && rules[i].on == null ? "" : rules[i].on);
+      if (EV_KINDS.indexOf(on) >= 0) usedEvKinds.push(label + ".rules[" + i + "]:on=" + on);
+    }
+  };
+  for (const chr of Object.keys(STATES)) scanEv("DATA_STATES." + chr, STATES[chr].rules);
+  for (const g of (W.DATA_STATES_GENERIC || [])) scanEv('DATA_STATES_GENERIC["' + g.id + '"]', g.rules);
+  if (usedEvKinds.length && !(evWiring.fn && evWiring.exp && evWiring.call && evWiring.cut && evWiring.order)) {
+    hard("S5", `${usedEvKinds.length} 条规则用了轴级事件（${usedEvKinds.slice(0, 3).join("、")}…），但引擎接线不全：`
+      + `派发器=${evWiring.fn} / 导出=${evWiring.exp} / 调用点=${evWiring.call} / 事件行摘除=${evWiring.cut} / 同刻排序=${evWiring.order}`);
+  }
+  if (evRowCount && !usedEvKinds.length) {
+    warn("S5", `${evRowCount} 行轴里写了轴级事件（event:"…"），但 DATA_STATES / 通用块里一条 on:"damaged|revive|fieldEnter|` +
+      `modeSwitch|lockOn" 规则都没有 —— 这些事件只会进旁路账 __EV_LOG，没有任何规则接它（确认不是拼错 on 值）`);
+  }
+  //   「引擎有派发器、数据一条都没用」是正常过渡态（事件是「用的时候才写进轴」的东西，预设轴里本来就没有）⇒ 不告警。
+  // ---- ④ `stack.<id>.mode` 必须是该角色真有的模态名（拼错 = 切模态永远清不到层）----
+  const CM = W.DATA_CHAR_MODES || {};
+  for (const chr of Object.keys(STATES)) {
+    const sp = (STATES[chr] || {}).stack || {};
+    for (const sid of Object.keys(sp)) {
+      const m = sp[sid] && sp[sid].mode;
+      if (m == null || m === "") continue;
+      const list = CM[chr] || (CM[W.chrCN ? W.chrCN(chr) : chr]) || null;
+      if (!list || list.indexOf(String(m)) < 0) {
+        hard("S5", `DATA_STATES.${chr}.stack.${sid}.mode="${m}" 不在该角色的 CHAR_MODES（${list ? list.join(" / ") : "没有模态体系"}）`
+          + `—— 切模态永远清不到这层（声明即死字段）`);
+      }
+    }
+  }
+  for (const g of (W.DATA_STATES_GENERIC || [])) {
+    const sp = (g || {}).stack || {};
+    for (const sid of Object.keys(sp)) {
+      if (sp[sid] && sp[sid].mode != null && sp[sid].mode !== "") {
+        warn("S5", `DATA_STATES_GENERIC["${g.id}"].stack.${sid}.mode 写了模态名 —— 通用块按受益者实例化，`
+          + `不同角色的模态体系不同，这里按角色名写死模态必然错（真要按模态清层请写进该角色自己的 stack）`);
+      }
+    }
+  }
+  // ---- ⑤ `modeWin:true` 只许挂在「有 onlyMode + 有限 dur」的条目上 ----
+  for (const b of (W.DATA_BUFFS || [])) {
+    if (!b || b.modeWin !== true) continue;
+    const dur = Number(b.dur);
+    if (!b.onlyMode) {
+      hard("S5", `DATA_BUFFS ${b.id} 写了 modeWin:true 但没有 onlyMode —— 切模态时按「旧模态」删窗，`
+        + `没有 onlyMode 就判不出这扇窗属于谁 ⇒ 永远删不到（死字段）`);
+    }
+    if (!isFinite(dur) || dur >= 999) {
+      hard("S5", `DATA_BUFFS ${b.id} 写了 modeWin:true 但 dur=${b.dur}（常驻）—— 常驻条目被删不会自己回来，`
+        + `切成旧模态后这条机制整场消失；模态常驻效果请只写 onlyMode（逐刻门控）`);
+    }
+  }
+  } catch (e) {
+  warn("S5", `「轴级事件契约」核对无法执行：${e.message}`);
 }
 for (const m of MODS) {
   if (!CHARS.has(m.chr)) hard("S2", `DATA_MODS 里的「${m.chr}」不是角色名`);

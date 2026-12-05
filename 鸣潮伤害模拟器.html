@@ -4526,6 +4526,16 @@
             //   「把这条 buff 给**触发者**」——事件驱动语义，不认角色名。
             //   第一个用户：穗穗 C2（触发异常效应者暴伤 +50%，触发者可能是队友达妮娅）。
             + "evChr=env.evChr||'',"
+            // ★ lane-ev1（EV-1 · 统一轴级非伤害事件契约）：**事件行的四个可选字段**
+            //   `evKind`   = 事件类型（`"damaged"|"revive"|"fieldEnter"|"modeSwitch"|"lockOn"`）
+            //   `evMode`   = 行上的 `mode`（`modeSwitch` 的新模态；别的类型可当「在哪个模态下发生的」参考值）
+            //   `evTarget` = 行上的 `target`（受击/复活/锁定对象的名字，原样字符串）
+            //   `hpAfter`  = 行上的 `hpAfter`（没填 = `null` —— 声明里用 `hpAfter != null` 判「玩家填了」）
+            //   `evNote`   = 行上的 `note`（原样字符串，只做表达用）
+            //   `evSelf`   = 本规则声明者是不是**事件主体**（`damaged`/`revive` 的「自己」；`anyChr` 规则里用得上）
+            //   非事件档（命中 / 效应 / 击败）这些值一律是缺省（""/null/false）⇒ 既有声明一位不变。
+            + "evKind=env.evKind||'',evMode=env.evMode||'',evTarget=env.evTarget||'',evNote=env.evNote||'',"
+            + "hpAfter=(env.hpAfter==null?null:env.hpAfter),evSelf=!!env.evSelf,"
             // ★ v541（J-108）：**附加者**三件（归属口径的唯一出处，不认角色名）——
             //   `attachBy` = 本事件最后一笔附加的归属者（只有环境补层写非空）；`byChr` = 空串回落施放者；
             //   `effRecips` = 让本次 `when.effAny` 成立的人（数组；`forChr:["{effRecips}"]` 会展开成多名受益者）。
@@ -6473,6 +6483,141 @@
         }
       }
       // ============================================================
+      //  ★ lane-ev1（EV-1 · **统一轴级非伤害事件契约**）
+      // ------------------------------------------------------------
+      //  轴行形状（EV2 同款、逐字保留）：
+      //    `{ t, chr, event: "damaged"|"revive"|"fieldEnter"|"modeSwitch"|"lockOn",
+      //       mode?, target?, hpAfter?, note? }`
+      //  硬口径：
+      //    ① **事件行没有 `skill`**：不产生命中、不显示伤害、不吃「资源自动消耗」、不进伤害账本
+      //       —— `runSimulation` 建 `_axisPlay` 时就把它们摘掉（**摘掉的唯一出处**）。
+      //    ② 只派发规则：`DATA_STATES[<角色>].rules` 里 `on:"<事件类型>"` 的条目（与 `defeat` 同一套原语：
+      //       if / gate / chainMin / icd / buff / `_steps` / `_writeDo` 全可用）。
+      //    ③ **同刻先于技能命中**：时刻 t 的事件行在 t 的**任何**命中行之前派发（主循环里的唯一调用点，
+      //       见 `runSimulation` 的 `_fireEvent`）。同刻多条事件按**轴序**逐条派发（本函数不排序）。
+      //    ④ 事件不改「资源自动消耗」：行里没有 `res`/`spend`，`_axisPlay` 里也没有它 ⇒ 不存在「本行消耗」。
+      //  表达式侧变量（`_env` 的 extra；`_fn` 已登记）：`evKind` / `evMode` / `evTarget` / `hpAfter` /
+      //    `evNote` / `evSelf`（本规则声明者是不是事件主体）。
+      //  派发范围：主体自己的规则**总是**跑；队里别人只在规则写了 `anyChr:true` 时跑（与 `effectNotice` 同口径）；
+      //   `anyChr:true` + `excludeSelf:true` = 「队友发生这件事时（不含主体自己）」。
+      //  未知事件类型：不猜、不派发，只记运行时护栏账 `window.__EV_MISS`（schema-check 的静态面同款拦截）。
+      // ============================================================
+      const EVENT_KINDS = { damaged: 1, revive: 1, fieldEnter: 1, modeSwitch: 1, lockOn: 1 };
+      function eventStep(map, evt, t, targetState, hooks) {
+        if (!evt) return null;
+        const kind = String(evt.event == null ? "" : evt.event);
+        if (!EVENT_KINDS[kind]) {
+          const _miss = (window.__EV_MISS = window.__EV_MISS || []);
+          _miss.push(kind || "(空)");
+          if (_miss.length > 64) _miss.shift();
+          return null;
+        }
+        if (!map || !map.size) return null;
+        const tt = Number(t) || 0;
+        const subj = String(evt.chr == null ? "" : evt.chr);
+        const subjCN = chrCN(subj);
+        const toMode = (evt.mode == null || evt.mode === "") ? "" : String(evt.mode);
+        // 旁路账（取证用：进了哪几条规则、清了哪些层/窗；不进任何数字、不进指纹）
+        const log = { kind: kind, t: tt, chr: subj, rules: 0, cleared: [], windows: [], mode: toMode };
+        // ① 切模态（modeSwitch）的引擎侧副作用 —— 时间线已按**全轴**建好（`modeTLInit`）⇒
+        //    `modeOfChr(chr)` 此刻读到的已经是**新模态**；这里要的是**旧模态**，用 `modeBefore` 严格早于 t 取。
+        if (kind === "modeSwitch") {
+          const fromMode = modeBefore(subj, tt);
+          log.fromMode = fromMode;
+          const st0 = map.get(subjCN);
+          // 同模态的切换 = 没有真的切（`toMode === fromMode`）：**只派规则、不清层**
+          //   （「清层」的原文依据是「窗口提前结束」——窗口属于你切**走**的那个模态；没切走就没有可结束的东西）。
+          const realSwitch = !!toMode && toMode !== fromMode;
+          // (a) 旧模态的层数清零 —— 声明侧 `stack.<id>.mode === 旧模态`。
+          //     这就是 J-127「上述效果提前结束」的落地：**窗口提前终止**（层数依附窗口）。
+          //     出口与 `stack.decay` 的到点清层**同一个**：`_set(…,0)` → `_stackSync`（`until=-1`）
+          //     → `stackStep` 重写「每层 buff」（`per*n > 0` 不成立 ⇒ 删掉）。
+          if (st0 && realSwitch) {
+            const sp = st0.def.stack || {};
+            for (const sid in sp) {
+              const spec = sp[sid] || {};
+              if (String(spec.mode || "") !== fromMode) continue;
+              const prev = Number(st0.res[sid]) || 0;
+              if (prev <= 0) continue;
+              _set(st0, sid, 0, _env(st0.res, targetState, tt, { chain: st0.chain, mode: toMode, t: tt }, st0));
+              log.cleared.push(sid + ":" + prev);
+            }
+          }
+          // (b) 声明式「模态窗」：`DATA_BUFFS` 条目上的 `modeWin:true` = 「切出这个模态，这扇窗提前结束」。
+          //     原文依据（1109.json，逐字）三处都有「洛瑟菈切换模态时…该效果提前结束」：
+          //       · 延奏【蒙太奇】→ `ls_yy_gndeep`（霜渐加深 60%·30s）
+          //       · 固有【慢镜头】→ `ls_gy_res`（冷凝抗 -8%·30s）／`ls_gy_skl`（声骸技能 +25%·30s）
+          //     ⇒ 这三条挂 `modeWin:true`，切换那一拍**删掉**，切回来**不复活**（要重新施放才有）。
+          //     ⚠ 不按 `onlyMode` 一刀切：`onlyMode` 只说明「在哪个模态下生效」，原文没写「提前结束」的窗
+          //     （如 心 衔梦照世之心 5 件套的 30s）切回来时若仍在自己的时长内就**照样有效**；
+          //     2 链的 `ls_c2_gndeep`/`ls_c2_skl` 是 `dur:999`（常驻近似、逐刻 `onlyMode` 门控）⇒ 删了不会回来，
+          //     所以**不挂** `modeWin`（判据与近似登记见 `data\增益-BUFFS.js:1077~1089`）。
+          if (hooks && hooks.buffMap && realSwitch) {
+            for (const pair of Array.from(hooks.buffMap)) {
+              const bid = pair[0], b = pair[1];
+              if (!b || !b.modeWin) continue;                  // 只删**声明过**「跟着模态走」的窗（现 3 条：ls_yy_gndeep / ls_gy_res / ls_gy_skl）
+              if (String(b.onlyMode || "") !== fromMode) continue;
+              hooks.buffMap.delete(bid);
+              log.windows.push(bid);
+            }
+          }
+          // (c) 层数/窗口都动过了 → **当刻**按新层数重写「每层 buff」（不等下一拍）。
+          //     「切回不复活」靠的就是这一步：旧模态的层已经归零，每层 buff 被删；
+          //     再切回旧模态时层数是 0 ⇒ 不会有任何窗口凭空回来（要重新获取才算）。
+          if (hooks && hooks.buffMap) stackStep(map, tt, hooks.buffMap);
+        }
+        // ② 派发规则（主体 + `anyChr` 的队友），原语与 `defeat` 档同一套
+        const _evExtra = {
+          segs: 1, resCol: 0,
+          evChr: subj, evKind: kind, evMode: toMode,
+          evTarget: (evt.target == null ? "" : String(evt.target)),
+          evNote: (evt.note == null ? "" : String(evt.note)),
+          hpAfter: (evt.hpAfter == null || evt.hpAfter === "") ? null : Number(evt.hpAfter),
+          offIds: (hooks && hooks.offIds && hooks.offIds.length) ? hooks.offIds.slice() : [],
+        };
+        for (const st of map.values()) {
+          const isSubj = (st.cn === subjCN);
+          const rules = st.def.rules || [];
+          for (let i = 0; i < rules.length; i++) {
+            const rule = rules[i];
+            if (rule.on !== kind) continue;
+            if (!isSubj && !rule.anyChr) continue;
+            // 「除事件主体以外」（与 `on:"effects"` 的 `excludeSelf` 同一语义，同一个字段名）
+            if (rule.excludeSelf && isSubj) continue;
+            if (rule.chainMin && st.chain < rule.chainMin) continue;
+            const env = _env(st.res, targetState, tt, Object.assign({}, _evExtra, {
+              chain: st.chain, mode: _modeOf(st), evSelf: isSubj, hasBuff: _buffHas(hooks),
+            }), st);
+            if (rule.if && !_num(rule.if, env)) continue;
+            if (rule.gate) {
+              const g = rule.gate, v = Number(st.res[g.res]) || 0;
+              if (g.min != null && !(v >= g.min)) continue;
+              if (g.max != null && !(v <= g.max)) continue;
+              if (g.eq != null && v !== g.eq) continue;
+            }
+            if (rule.icd) {
+              const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, env)) || 0);
+              const last = (st.last["ev" + i] == null) ? -1e9 : st.last["ev" + i];
+              if ((tt - last) < _icd) continue;            // 0 容差（与既有档位同一口径）
+              st.last["ev" + i] = tt;
+            }
+            _writeBuffs(rule, env, hooks, tt, st);
+            _steps(st, rule, env, tt, targetState, hooks);
+            // ⚠ 这里**不调** `_writeDo`：`write` 的四个键都要「本次命中」的上下文（偏谐值槽 / 目标状态 /
+            //    协奏能量回流），事件档一个都拿不到 —— 写上去只会落进 `__WRITE_MISS`。所以本批次**不支持**
+            //    事件规则写 `write`，`phase-fields.mjs` 的五档字段表里也没有它（写上去 = schema-check 判红）。
+            //    将来要支持（如「切模态回复协奏能量」）：在 `_fireEvent` 的 hooks 里补 `addEnergy` + `evChr`，
+            //    再把 `write` 加进那五档，同一批做。
+            log.rules++;
+          }
+        }
+        // ③ 旁路账（只做取证）
+        const _lg = (window.__EV_LOG = window.__EV_LOG || []);
+        _lg.push(log);
+        if (_lg.length > 200) _lg.shift();
+        return log;
+      }
+      // ============================================================
       //  ★ v418 迁移批 4-4（26 号 §4.28 D100~D102）：**声明式效应结算**（两件，都不认角色名）
       // ------------------------------------------------------------
       //  ① `settleMod`（结算修饰）—— 「这一次事件里，某效应的结算规则怎么改」
@@ -6635,7 +6780,7 @@
         for (const st of map.values()) {
           const spec = st.def.initFromAxis;
           if (!spec) continue;
-          const row = (axis || []).filter(function (r) { return chrCN(r.chr) === st.cn; })[0] || {};
+          const row = (axis || []).filter(function (r) { return chrCN(r.chr) === st.cn && String(r.event || "") === ""; })[0] || {};
           for (const rid in spec) {
             const def = _resDefOf(st, rid) || {};
             const raw = row[spec[rid]];
@@ -7619,6 +7764,12 @@
         // ★ v497（J-8 批2）：击败事件的派发入口（`on:"defeat"`）——
         //   唯一调用点在 runSimulation 的「每事件末尾」派发处（见那里注释与 `Mon.pending()`）。
         onDefeat: onDefeat,
+        // ★ lane-ev1（EV-1）：**轴级非伤害事件**的派发入口 ——
+        //   `Mech.eventStep(map, 轴行, t, targetState, hooks)`，唯一调用点是 runSimulation 主循环的
+        //   「每刻最先派发」处（同刻早于任何命中；见那里的 `_fireEvent`）。`eventKinds` = 接受的类型表
+        //   （拼错/未知类型不派发，只记 `window.__EV_MISS`）；`modeAt` / `modeBefore` = 模式时间线的读口。
+        eventStep: eventStep, eventKinds: EVENT_KINDS,
+        modeAt: modeAt, modeBefore: modeBefore,
         effects: effects, effectsAny: effectsAny, effectNotice: effectNotice, convertOf: convertOf, effectAdd: effectAdd, logView: logView, seedAxis: seedAxis,
         attachClear: attachClear,   // ★ v505（J-72）：本事件「实际附加」记账的清零口（runSimulation 每个事件开头调）
         // ★ v543（J-109）：本事件「实际附加」账的**当前长度**——给 `Mech.trail` 的分档游标用
@@ -9792,9 +9943,22 @@
       //   这一行只往「进战时刻表」记一笔，不产生命中、不吃 buff、不推进资源。
       //   没有这种行时 `_axisPlay === axis`（同一个数组），下游全部分支与以前逐字相同 → 既有轴/卡/基线一位不动。
       const _enterRows = axis.filter(function (e) { return e && String(e.skill) === ENTER_SKILL_ID; });
-      const _axisPlay = _enterRows.length
-        ? axis.filter(function (e) { return !(e && String(e.skill) === ENTER_SKILL_ID); })
+      // ★ lane-ev1（EV-1 · 统一轴级非伤害事件契约）：**事件行**（`event:"…"`）——
+      //   没有 `skill`、不产生命中、不显示伤害、不吃「资源自动消耗」、不进伤害账本。
+      //   这里从 `_axisPlay` 里摘掉（**摘掉的唯一出处**），由下面的 `_fireEvent` 按时刻单独派发。
+      //   没有这两种行时 `_axisPlay === axis`（同一个数组），下游全部分支与以前逐字相同 → 既有轴/卡/基线一位不动。
+      const _eventRows = axis.filter(function (e) { return e && String(e.event || "") !== ""; });
+      const _axisPlay = (_enterRows.length || _eventRows.length)
+        ? axis.filter(function (e) {
+            if (e && String(e.skill) === ENTER_SKILL_ID) return false;
+            if (e && String(e.event || "") !== "") return false;
+            return true;
+          })
         : axis;
+      // ★ lane-ev1（EV-1）：**模式时间线**按全轴建好（初值 = 配置模态，切换点 = `modeSwitch` 行）。
+      //   必须在 `Mech.initTeam` 之前（`res.<id>.init` 的表达式可以读 `mode`），并且**每场重建**：
+      //   没有 `modeSwitch` 行的轴 → `__MODE_TL = null` → 所有模态读点走原来的配置路径（逐字不变）。
+      modeTLInit(axis);
 
       // 「战斗满buff」口径：常驻类加成（dur>=999）在该角色登场前也已计入，从轴起点即生效
       //   （队伍构成按**整条轴**算，含「进战」行的角色 —— 那一行的角色确实在场）
@@ -10521,7 +10685,46 @@
         }
         return null;
       }
+      // ============================================================
+      //  ★ lane-ev1（EV-1）：**轴级非伤害事件的派发时机**（唯一调用点的两处 = 主循环开头 + 循环末尾补派）
+      // ------------------------------------------------------------
+      //  口径（派单原文两条都要成立）：「同刻按轴序派发」＋「事件发生在该时刻技能命中之前」——
+      //    ① 事件按 t 升序排好（同刻保持**轴序**：`_evRows` 的排序键 = 时刻，其次 = 轴下标）；
+      //    ② 在主循环**每行开头**先把「时刻 ≤ 本行时刻」的事件全部派发掉 ⇒ 本行的命中看到的是事件之后的状态；
+      //       ⇒ 同一时刻的**所有**事件都早于该时刻的**任何**命中（不是只早于「排在它后面那几条」）。
+      //    ③ 时间是事件自己推的：`stateTick` 推到事件时刻、层数衰减 (`stackStep`) 先到位、再派规则
+      //       ⇒ 规则里的 `res.*` 读到的是「t 这一拍该有的层数」，不会读到刚过期还没被清掉的层。
+      //  排序用 `(t, 轴下标)` 双键：不依赖 `Array.prototype.sort` 的稳定性，同刻顺序 = 轴序，写死。
+      // ============================================================
+      const _evRows = _eventRows.map(function (r, i) { return { r: r, i: i }; })
+        .sort(function (a, b) { return ((Number(a.r.t) || 0) - (Number(b.r.t) || 0)) || (a.i - b.i); })
+        .map(function (o) { return o.r; });
+      let _evIdx = 0;
+      // 派发一条事件行：推进时间 → 层数衰减 → 派规则。`_evLast` 里留一份只读取证（不进任何数字）。
+      const _evLast = (window.__EV_LOG = window.__EV_LOG || []);
+      function _fireEvent(_erow) {
+        const _et = Number(_erow && _erow.t) || 0;
+        const _edt = Math.max(0, _et - prevT);
+        if (_edt > 0) stateTick(targetState, _edt, _et, teamHasQX);
+        prevT = Math.max(prevT, _et);
+        modeTLCursor(_et);                     // 模态按**事件时刻**读（`modeOfChr` / `_modeOf` / `onlyMode`）
+        if (_mech.size && window.Mech && Mech.stackStep) Mech.stackStep(_mech, _et, buffMap);
+        if (_mech.size && window.Mech && Mech.eventStep) {
+          Mech.eventStep(_mech, _erow, _et, targetState,
+            { duet: duet, buffMap: buffMap, offIds: (_erow && _erow._offBuffIds) || null });
+        } else if (!_mech.size) {
+          // 队伍里一条声明都没有（全进战行/空轴）⇒ 没有可派的规则，只留痕（诊断面板读得到「这次事件没人接」）
+          _evLast.push({ kind: String(_erow && _erow.event || ""), t: _et, chr: String(_erow && _erow.chr || ""), rules: 0, noTeam: true });
+          if (_evLast.length > 200) _evLast.shift();
+        }
+      }
       for (const ev of fullAxis) {
+        // ★ lane-ev1：本刻的轴级非伤害事件 —— **先派发**（同刻按轴序；早于本刻任何命中）
+        while (_evIdx < _evRows.length && (Number(_evRows[_evIdx].t) || 0) <= (ev.t || 0) + 1e-9) {
+          _fireEvent(_evRows[_evIdx++]);
+        }
+        // 本行的模态游标：= 本行时刻（事件已派发完 ⇒ 读到的是事件之后的状态）
+        modeTLCursor(ev.t || 0);
         // v356 逐条 buff 三态：本行强制生效 / 强制不触发（缺省自动）
         const _bs3 = (ev.buffStates && typeof ev.buffStates === "object") ? ev.buffStates : {};
         // ★ v583（112 号 J-113）：本拍的「在场者」—— 手写轴行的施放者就是在场者；自动派生命中
@@ -11997,6 +12200,11 @@
           }
         }
       }
+      // ★ lane-ev1：轴末尾之后还剩的事件行（事件是轴的最后几行时）—— 补派一次，保证「轴里的每一条事件都发生过」。
+      //   派完之后清时间线：模拟外的模态读点（面板 / 覆盖率 / 单技能预览）必须回到配置口径，
+      //   不许带着「上一场第 12 秒切成了声骸」这种幽灵状态（`modeOfChr` 的第二参才是时间线口径）。
+      while (_evIdx < _evRows.length) _fireEvent(_evRows[_evIdx++]);
+      modeTLEnd();
       const endT = fullAxis.length ? fullAxis[fullAxis.length - 1].t : 0;
       const duration = endT - (ledger.startT ?? 0);
       // ★ v410 迁移批 3b：诊断视图 ——「本轮延1 把加深发给了谁」直接读生效 buff 表的 id 前缀。
@@ -12427,8 +12635,12 @@
        ------------------------------------------------------------
        axisState 里每行至少要带：
          t, chr, skill, mult, times, res, pre, flag, note, cond（v392）
+       ★ lane-ev1（EV-1）：**轴级非伤害事件行**只需要 `{t, chr, event, mode?, target?, hpAfter?, note?}` ——
+         **没有 skill**（不是技能行），引擎不把它当命中/资源消耗行。
        历史大坑：曾漏掉 times/res，导致 UI 改次数/资源不生效。
        ★ 以后给轴行加任何影响计算的字段，必须在这里映射；否则引擎收不到。
+       ★ lane-ev1（EV-1）：**事件行**（`event` + `mode` / `target` / `hpAfter`）也必须在这里映射 ——
+         它们不产生命中（引擎侧从 `_axisPlay` 摘掉），但「事件发生过」这件事只有这条桥能送到引擎。
        ★ v419 迁移批 4-5：**角色专属的手填字段**（以前写死的 qy/fy）不再逐个映射 ——
          字段清单来自 `data\机制-状态.js` 的 `window.DATA_AXIS_FIELDS`，这里只做通用拷贝。
          加字段 = 只改数据；`Mech.seedAxis` 按 `DATA_STATES[角色].initFromAxis` 同一张声明取值。
@@ -12471,7 +12683,7 @@
         } else if (Array.isArray(r.offBuffs)) {
           for (const _id of r.offBuffs) _bs[String(_id)] = "off";
         }
-        return Object.assign({
+        const _o = Object.assign({
           t: Number(r.t) || 0, chr: r.chr, skill: r.skill,
           mult: (r.mult == null || r.mult === "" ? null : Number(r.mult)),
           coopMult: (r.coopMult == null || r.coopMult === "" ? null : Number(r.coopMult)),
@@ -12491,6 +12703,20 @@
         // ★ v419 迁移批 4-5：轴行「手填字段」按数据声明（`DATA_AXIS_FIELDS`）通用拷贝 ——
         //   以前这里写死了 `qy: …` / `fy: …` 两个键（只有菲比有）。加字段只改数据，本函数不认识角色名。
         }, _axisRowFieldValues(r));
+        // ★ lane-ev1（EV-1 · 统一轴级非伤害事件契约；EV2 用同一份行形状）——
+        //   事件行的 `event` 与三个可选字段（`mode` / `target` / `hpAfter`）在这里**原样保留**：
+        //   本函数是 UI 轴 → 引擎轴的唯一桥（见本函数表头「★ 以后给轴行加任何影响计算的字段，必须在这里映射」），
+        //   在这里丢掉字段 = 引擎收不到事件，而界面看起来「行还在」。
+        //   `note` 本来就在上面那条映射里，这里只补其余四个。
+        //   ⚠ 没有 `event` 的行**一个键都不加**（不塞 `undefined`：存档/指纹/逐字节渲染比较都不许有噪音）。
+        const _evk = (r && r.event != null && r.event !== "") ? String(r.event) : "";
+        if (_evk) {
+          _o.event = _evk;
+          if (r.mode != null && r.mode !== "") _o.mode = String(r.mode);
+          if (r.target != null && r.target !== "") _o.target = String(r.target);
+          if (r.hpAfter != null && r.hpAfter !== "") _o.hpAfter = Number(r.hpAfter);
+        }
+        return _o;
       });
     }
 
@@ -13128,7 +13354,80 @@
        ★ 模态只影响已有分支（心1/3链、爱弥斯延奏/轨迹、达妮娅延奏、琳奈偏移），
          不是所有技能都按模态重算。
        ============================================================ */
-    function modeOfChr(chr) {
+    /* ============================================================
+       ★ lane-ev1（EV-1 · 通用事件框架）：**每角色的模式时间线** `modeAt(chr, t)`
+       ------------------------------------------------------------
+       来历：模态此前是**整场前提**（唯一读点 `modeOfChr` ← `ECHO_CONFIG[chr].mode`）——
+       轴里没有「切换模态」这个事件源，于是洛瑟菈「切换模态时，上述效果提前结束」（J-127）
+       结构性不可达（判据写在 `data\机制-状态.js` 的 `DATA_STATES.洛瑟菈.stack` 上方）。
+       本批补上的事件源 = **轴级非伤害事件行** `{t, chr, event:"modeSwitch", mode:"<新模态>"}`：
+         · 轴里出现 `modeSwitch` 行 → `runSimulation` 先把**全轴**的切换读成一张时间线
+           （初值 = `ECHO_CONFIG[chr].mode`；没有配置 = `CHAR_MODES[chr][0]`）；
+         · 模拟中 `modeOfChr(chr)` / `_modeOf(st)` / 静态条目的 `onlyMode` / 效应结算的 `effectMode`
+           一律按**当前事件时刻**读这张时间线（游标 `__MODE_TL.now`，每个事件开头由主循环推进）；
+         · **没有** `modeSwitch` 行的轴：`__MODE_TL === null` ⇒ 读点与改动前**逐字相同**
+           （不是「近似相同」：走的是原来那段 `_modeBaseOf`，一位没变）。
+       切模态的引擎侧副作用由 `Mech.eventStep` 做（只认「旧模态」这个时间线事实，不认角色名）：
+         ① `stack.<id>.mode === 旧模态` 的层数**清零**（= 「30 秒窗口提前结束」，与到点清层同一出口）；
+         ② **声明过 `modeWin:true`** 的持续窗（`DATA_BUFFS` 条目 + `onlyMode === 旧模态`）**删掉** ⇒ 切回旧模态**不复活**（要重新施放才有）。
+            ⚠ 不按 `onlyMode` 一刀切：`onlyMode` 只说明「在哪个模态下生效」；原文没写「提前结束」的窗
+            （如 心 衔梦照世之心 5 件套的 30s、2 链的常驻近似）切回来时仍在自己的时长内就**照样有效** ——
+            「删不删」是**数据声明**的事（`modeWin`），引擎不猜。
+       ⚠ 时间线的「未来」是提前建好的（按 t 查表），所以 `modeAt(chr, t)` 对**任意** t 都成立
+         （测试与诊断可以问「第 8 秒是什么模态」），而**清层/删窗只发生在派发那一拍**。
+       ============================================================ */
+    // 真身：`{ now: 游标, map: Map<chrCN, {init, sw:[{t, mode}]}> }`；null = 本场没有 modeSwitch 事件
+    //   ★ 用 `var` 不用 `let`：本段源码位置在 `runSimulation` **之后**，`var` 没有 TDZ ——
+    //     早期调用（echarts onload 里那次 recalc）读到的是 undefined，按 falsy 处理，与 null 等价。
+    var __MODE_TL = null;
+    function modeTLInit(rows) {
+      const map = new Map();
+      for (const r of (rows || [])) {
+        if (!r || String(r.event || "") !== "modeSwitch") continue;
+        const to = String(r.mode == null ? "" : r.mode);
+        if (!to) continue;                                   // 没有目标模态 = 不是一次切换（schema-check 静态面拦）
+        const cn = chrCN(r.chr);
+        if (!cn) continue;
+        let e = map.get(cn);
+        if (!e) { e = { init: _modeBaseOf(r.chr), sw: [] }; map.set(cn, e); }
+        e.sw.push({ t: Number(r.t) || 0, mode: to });
+      }
+      // 同刻多次切换：按轴序取**最后一条**（与「同刻按轴序派发」一致）。
+      //   ★ 不依赖 `Array.prototype.sort` 的稳定性：显式带轴下标做第二键（与 `runSimulation` 的 `_evRows` 同一套）。
+      for (const e of map.values()) {
+        e.sw = e.sw.map(function (s, i) { return { s: s, i: i }; })
+          .sort(function (a, b) { return (a.s.t - b.s.t) || (a.i - b.i); })
+          .map(function (o) { return o.s; });
+      }
+      __MODE_TL = map.size ? { now: 0, map: map } : null;
+      return __MODE_TL;
+    }
+    function modeTLEnd() { __MODE_TL = null; }
+    function modeTLCursor(t) { if (__MODE_TL) __MODE_TL.now = Number(t) || 0; }
+    // 某角色在时刻 t 的模态（`before:true` = **严格早于** t 的那一个 —— 切模态那一拍取「旧模态」用）
+    function _modeAtX(chr, t, before) {
+      const base = _modeBaseOf(chr);
+      const tl = __MODE_TL;
+      if (!tl) return base;
+      const e = tl.map.get(chrCN(chr));
+      if (!e) return base;
+      let m = e.init || base;
+      for (let i = 0; i < e.sw.length; i++) {
+        const s = e.sw[i];
+        // 切换在**本刻成立**：`t >= 切换时刻`（`1e-9` = 与引擎其它时序比较同一容差口径）
+        if (before ? (s.t < t - 1e-9) : (s.t <= t + 1e-9)) m = s.mode;
+      }
+      return m;
+    }
+    // 对外读口：`modeAt(chr, t)` = 时刻 t 的模态（t 缺省 = 当前游标；没有时间线 = 配置模态）
+    //           `modeBefore(chr, t)` = 「严格早于 t」的模态（切模态清旧层用）
+    function modeAt(chr, t) {
+      const tt = (t == null) ? ((__MODE_TL && __MODE_TL.now) || 0) : (Number(t) || 0);
+      return _modeAtX(chr, tt, false);
+    }
+    function modeBefore(chr, t) { return _modeAtX(chr, Number(t) || 0, true); }
+    // 配置模态（= 改动前的 `modeOfChr` 逐字原样；时间线没建起来时走它）
+    function _modeBaseOf(chr) {
       // v369：canonKey 归一后 `ECHO_CONFIG[chr]` 就是唯一那份配置，下面那层「遍历找同角色」的兜底
       //   已无必要（留着也无害，防手写对象绕过 Proxy 直接塞进来）。
       const c = echoCfg(chr);
@@ -13138,6 +13437,11 @@
       }
       const _m = CHAR_MODES[chrCN(chr)];
       return _m ? _m[0] : "震谐";
+    }
+    // ★ lane-ev1：第二参 `t` = 可选事件时刻（缺省 = 时间线游标）。**不传 t 时行为与改动前完全一致**。
+    function modeOfChr(chr, t) {
+      if (__MODE_TL) return _modeAtX(chr, (t == null ? __MODE_TL.now : Number(t) || 0), false);
+      return _modeBaseOf(chr);
     }
     function setMode(chr, v) {
       ECHO_CONFIG[chr] = ECHO_CONFIG[chr] || {};
@@ -13921,8 +14225,10 @@
       FEATURES.resAuto[chr] = !!on;
       axisState.forEach(function (r, idx) {
         if (!r || chrCN(r.chr) !== chr) return;
+        // ★ lane-ev1：事件行没有技能（`skillDef` 为 null）—— 不参与「资源列自动/手填」的换算
+        if (String(r.event || "") !== "") return;
         const sd = skillDef(r.chr, r.skill);
-        if (!sd.resPerPoint) return;
+        if (!sd || !sd.resPerPoint) return;
         const cap = sd.resMax || 50;
         if (on) { r.res = 0; return; }                        // 自动：清空手填值
         const h = hitOfAxisRow(r, idx);
@@ -14234,7 +14540,9 @@
       const parts = new Array(n);
       for (let i = 0; i < n; i++) {
         const r = rows[i];
-        parts[i] = r ? (r.chr + "|" + String(r.skill)) : "-";
+        // ★ lane-ev1（EV-1）：事件行**没有 skill**、行模板由 `event` 类型决定 ⇒ 事件类型也要进签名
+        //   （否则在事件行上把「受击」改成「切模态」，这一行不会重建模板）。非事件行签名逐字不变。
+        parts[i] = r ? (r.chr + "|" + String(r.skill) + (String(r.event || "") ? "|ev:" + String(r.event) : "")) : "-";
       }
       return n + "#" + parts.join(";");
     }
@@ -14390,9 +14698,82 @@
     };
     window.AxisUi = AxisUi;
 
+    /* ============================================================
+       ★ lane-ev1（EV-1）：**轴级非伤害事件行**的模板
+       ------------------------------------------------------------
+       行形状（EV2 同款）：`{t, chr, event, mode?, target?, hpAfter?, note?}` —— **没有 skill**。
+       这一行只表示「这一拍发生了一件事」：不产生命中、不显示伤害、不吃资源自动消耗、不进伤害账本
+       （引擎侧在 `runSimulation` 建 `_axisPlay` 时摘掉；派发点见 `Mech.eventStep`）。
+       为什么 UI 也得有一套：方案/存档里一旦有事件行，**原版页面**打开时也必须画得出来
+       （否则 `axisRowHtml` 走技能行模板、`skillDef()` 为 null → 抛错 → 整张表白屏）。
+       ============================================================ */
+    const EVENT_KIND_META = {
+      damaged: { label: "受击", tip: "某一拍被打到（不掉血、不算伤害；只派发 on:\"damaged\" 规则），可选 target / hpAfter" },
+      revive: { label: "复活", tip: "某一拍复活（只派发 on:\"revive\" 规则），可选 target / hpAfter" },
+      fieldEnter: { label: "进场地", tip: "某一拍走进某个场地/区域（只派发 on:\"fieldEnter\" 规则；初始编队**不**自动派发）" },
+      modeSwitch: { label: "切模态", tip: "切到另一个共鸣模态：此后的规则按新模态读（mode 必填；旧模态的层数/持续窗到此结束，切回不复活）" },
+      lockOn: { label: "锁定", tip: "某一拍锁定目标（只派发 on:\"lockOn\" 规则），可选 target" },
+    };
+    function eventRowHtml(r, idx) {
+      const kind = String(r.event || "");
+      const meta = EVENT_KIND_META[kind] || { label: kind || "事件", tip: "未知事件类型（引擎会拒收，只记 __EV_MISS）" };
+      const cOpts = charOptions(r.chr);
+      const modes = CHAR_MODES[chrCN(r.chr)] || null;
+      const modeCell = (kind === "modeSwitch")
+        ? (modes
+          ? `<select onchange="axisState[${idx}].mode=this.value;uiCell()">`
+            + modes.map(m => `<option value="${m}" ${m === r.mode ? "selected" : ""}>${m}</option>`).join("")
+            + `</select>`
+          : `<input type="text" value="${r.mode || ''}" placeholder="模态名" style="width:78px"
+               onchange="axisState[${idx}].mode=this.value.trim()||null;uiCell()">`)
+        : `<input type="text" value="${r.mode || ''}" placeholder="（可选）" style="width:78px"
+             onchange="axisState[${idx}].mode=this.value.trim()||null;uiCell()">`;
+      return `<tr style="background:rgba(226,109,92,.06)">
+      <td class="idx" draggable="true" ondragstart="axisDragStart(${idx})" ondragover="event.preventDefault()" ondrop="axisDrop(${idx})" ondragend="axisDragEnd()" style="cursor:grab" title="按住这一格拖动，可调整行顺序">${idx + 1}<span style="opacity:.45"> ⠿</span><span style="font-size:9px;color:#e26d5c">事件</span></td>
+      <td><input type="number" step="0.1" min="0" value="${r.t}" onchange="axisState[${idx}].t=parseFloat(this.value)||0;uiRecalc()"></td>
+      <td><select onchange="axisState[${idx}].chr=this.value;uiCell()">${cOpts}</select>${modeBadgeHtml(r.chr)}</td>
+      <td style="color:var(--txt3)">—（事件行无技能）</td>
+      <td><select class="type-sel" onchange="axisState[${idx}].event=this.value;uiCell()"
+            title="${meta.tip}">${Object.keys(EVENT_KIND_META).map(k => `<option value="${k}" ${k === kind ? "selected" : ""}>${EVENT_KIND_META[k].label}</option>`).join("")}</select>
+        <div style="font-size:10px;color:#e26d5c">${meta.label}</div></td>
+      <td style="text-align:center;color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td style="text-align:center;color:var(--txt3)">—</td>
+      <td style="color:var(--txt3)">—</td>
+      <td>
+        <div style="font-size:10px;color:var(--txt3);display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <span title="切模态的目标模态（modeSwitch 必填）">模态 ${modeCell}</span>
+          <label style="white-space:nowrap" title="事件对象（受击/复活/锁定的目标；只给规则读，不参与伤害）">对象
+            <input type="text" value="${r.target == null ? '' : r.target}" placeholder="（可选）" style="width:64px"
+              onchange="axisState[${idx}].target=this.value.trim()||null;uiCell()"></label>
+          <label style="white-space:nowrap" title="事件之后的目标血量（只给规则读，不参与伤害）">血量
+            <input type="number" step="1" min="0" value="${r.hpAfter == null ? '' : r.hpAfter}" placeholder="—" style="width:60px"
+              onchange="axisState[${idx}].hpAfter=(this.value.trim()===''?null:Math.max(0,parseFloat(this.value)||0));uiCell()"></label>
+        </div>
+        <div style="font-size:7px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${meta.tip}">事件行：只派发规则，不算伤害/不产生命中/不吃资源自动消耗</div>
+      </td>
+      <td>
+        <input type="text" value="${r.note || ''}" placeholder="备注" onchange="axisState[${idx}].note=this.value">
+      </td>
+      <td style="white-space:nowrap">
+        <button class="del" style="color:var(--green,#5cc98d)" onclick="addRow(${idx})" title="在这一行【之后】插入一个新技能">⤵</button>
+        <button class="del" onclick="moveRow(${idx},-1)" title="上移">↑</button>
+        <button class="del" onclick="moveRow(${idx},1)" title="下移">↓</button>
+        <button class="del" onclick="removeRow(${idx})" title="删除这一行">✕</button>
+      </td>
+    </tr>`;
+    }
     function axisRowHtml(r, idx) {
         // ★ v424 批 5-2（A1）：进战行（时刻标记）走专用渲染
         if (r && String(r.skill) === ENTER_SKILL_ID) return enterRowHtml(r, idx);
+        // ★ lane-ev1（EV-1）：**轴级非伤害事件行**（没有 skill）走专用渲染 —— 不显示伤害/倍率/资源，
+        //   只显示「这一拍发生了什么」。没有这条分支的话，事件行会走技能行的模板：
+        //   `skillDef()` 返回 null → 读 `sd.followUp` 直接抛错 → 整张轴表都画不出来（页面废掉）。
+        if (r && String(r.event || "") !== "") return eventRowHtml(r, idx);
         const opts = skillOptionsFor(r.chr, r.skill);
         const sd = skillDef(r.chr, r.skill);
         const _coopFu = (sd.followUp || []).filter(f => (skillDef(r.chr, f.skill) || {}).coop);
@@ -16072,7 +16453,7 @@
       if (!wrap) return;
       const totalT = Math.max(maxT, 1);
       const evByT = {};
-      for (const ev of currentAxis()) { evByT[ev.t.toFixed(2)] = ev; }
+      for (const ev of currentAxis()) { if (ev.event) continue; evByT[ev.t.toFixed(2)] = ev; }   // ★ lane-ev1：事件行没有技能，别进伤害柱的悬停明细
       // ★ v416 迁移批 4-2：`charFull`（{zan,fei,shou} 三个角色名映射）**物理删除** —— 与 `chrCN()` 完全重复，
     //   显示处直接用 `chrCN()`（它对 60 个角色都成立，不再只有三个人）。
       const shortName = n => {
@@ -16594,6 +16975,8 @@
         const n = (axisState || []).length;
         if (!n) return 0;
         const bad = axisState.filter(r => r && String(r.skill) !== ENTER_SKILL_ID
+          // ★ lane-ev1：事件行本来就没有技能 —— 不能被算成「技能库里找不到的旧存档」（否则事件行多了会误判整轴）
+          && String(r.event || "") === ""
           && !((SKILLS[r.chr] || []).some(s => s.id === r.skill || s.code === r.skill))).length;
         if (bad > Math.max(3, n * 0.3)) {
           axisState = DEFAULT_AXIS_JIN.map(r => ({ ...r }));

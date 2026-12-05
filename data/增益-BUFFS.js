@@ -1092,12 +1092,15 @@ window.DATA_BUFFS = [
   //     洛瑟菈切换模态时，该效果提前结束。」
   //   旧版全库无此条（霜渐本体不结算伤害 ⇒ 无落点）；本体接通后按 `effectdeep` 落地（只放霜渐伤害）。
   //   ⚠ 只登记了霜渐模态这半边；声骸模态那半边（下一个登场角色声骸技能伤害加深50%/14 秒）仍缺，登记待办。
-  { id:"ls_yy_gndeep", chr:"洛瑟菈", skill:"延1", dur:30, zone:"effectdeep", effect:"霜渐效应", value:0.60, onlyMode:"霜渐", scope:"team", name:"洛瑟菈延奏·蒙太奇：霜渐模态下目标受霜渐效应伤害加深60%(30s)", who:"洛瑟菈" },
+  { id:"ls_yy_gndeep", chr:"洛瑟菈", skill:"延1", dur:30, zone:"effectdeep", effect:"霜渐效应", value:0.60, onlyMode:"霜渐", modeWin:true, scope:"team", name:"洛瑟菈延奏·蒙太奇：霜渐模态下目标受霜渐效应伤害加深60%(30s)", who:"洛瑟菈" },
+  //   ★ lane-ev1（EV-1）：`modeWin:true` = 「切出这个模态，这扇窗提前结束」——原文「洛瑟菈切换模态时，
+  //     该效果提前结束」。派发点在 `Mech.eventStep`（轴级 `event:"modeSwitch"`）；没有这种行的轴一位不变。
   // 洛瑟菈·固有【慢镜头】（v364 B2 补，原文全文见 1109.json 固有技能）：
   //   施放共鸣技能·追光(e21) 后按模态二选一 —— 霜渐模态：范围内目标冷凝抗性降低 8%/30s；
   //   声骸模态：队伍中角色声骸技能伤害加成 +25%/30s。两条互斥 → 用 onlyMode 卡。
-  { id:"ls_gy_res", chr:"洛瑟菈", skill:"e21", dur:30, zone:"res", elemType:"冷凝", value:-0.08, onlyMode:"霜渐", scope:"team", name:"洛瑟菈固有·慢镜头：霜渐模态下冷凝抗性-8%(30s)", who:"洛瑟菈" },
-  { id:"ls_gy_skl", chr:"洛瑟菈", skill:"e21", dur:30, zone:"skill", type:"声骸", value:0.25, onlyMode:"声骸", scope:"team", name:"洛瑟菈固有·慢镜头：声骸模态下声骸技能伤害+25%(30s)", who:"洛瑟菈" },
+  //   ★ lane-ev1：原文同一段末句「洛瑟菈切换模态时，上述效果提前结束」⇒ 两条都挂 `modeWin:true`。
+  { id:"ls_gy_res", chr:"洛瑟菈", skill:"e21", dur:30, zone:"res", elemType:"冷凝", value:-0.08, onlyMode:"霜渐", modeWin:true, scope:"team", name:"洛瑟菈固有·慢镜头：霜渐模态下冷凝抗性-8%(30s)", who:"洛瑟菈" },
+  { id:"ls_gy_skl", chr:"洛瑟菈", skill:"e21", dur:30, zone:"skill", type:"声骸", value:0.25, onlyMode:"声骸", modeWin:true, scope:"team", name:"洛瑟菈固有·慢镜头：声骸模态下声骸技能伤害+25%(30s)", who:"洛瑟菈" },
   // 洛瑟菈3链：断舍离倍率+100%
   { id:"ls_c3_mult", chr:"洛瑟菈", chain:3, skill:"任意", onlySkills:["a41"], dur:999, zone:"mult", value:1.00, name:"洛瑟菈3链·断舍离伤害倍率提升100%", who:"洛瑟菈" },
   // 洛瑟菈4链：遗忘后攻击+10%×3层(6s)

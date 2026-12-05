@@ -17883,7 +17883,11 @@ export async function runAll() {
           var d = sp[id];
           decls.push(cn + '.' + id);
           var keys = Object.keys(d);
-          var bad = keys.filter(function(k){ return ['label','max','dur','decay','buff','note','chainMin'].indexOf(k) < 0; });
+          var bad = keys.filter(function(k){ return ['label','max','dur','decay','buff','note','chainMin',
+            // ★ lane-ev1（EV-1）：mode = 「这层数的窗口属于哪个模态」，切走该模态当刻清零
+            //   （原文「洛瑟菈切换模态时…提前结束」；派发点 Mech.eventStep）。枚举随引擎扩一档，
+            //   与 lane-y 给 decay 补 tick 同一套做法。
+            'mode'].indexOf(k) < 0; });
           if (bad.length) shape.push(cn + '.' + id + ':' + bad.join('/'));
           (d.buff || []).forEach(function(b, i){
             var bk = Object.keys(b);
@@ -40482,7 +40486,8 @@ let c548 = false, n548 = "";
                 on01:hb('a01','折枝'), null01:hb('a01',null), none01:hb('a01','NONE'),
                 backstage11: !!(skillDef('折枝','a11') && skillDef('折枝','a11').backstage),
                 backstage01: !!(skillDef('折枝','a01') && skillDef('折枝','a01').backstage) };
-      // ---- G 切模态：结构性不可达（模态是整场前提；胶卷/变焦只有 30 秒时间窗这一条清层路径）----
+      // ---- G 切模态：lane-ev1 起由事件源驱动（event:"modeSwitch"）—— 本节钉声明形状与 30 秒窗 ----
+      //   v596 的判决「结构性不可达」已被 lane-ev1 解除；清层/切回不复活归 C667 守。
       var LS = DATA_STATES['洛瑟菈'] || {};
       out.G = { juan: LS.stack && LS.stack.juan ? {dur:LS.stack.juan.dur, decay:LS.stack.juan.decay} : null,
                 jiao: LS.stack && LS.stack.jiao ? {dur:LS.stack.jiao.dur, decay:LS.stack.jiao.decay} : null,
@@ -40578,11 +40583,14 @@ let c548 = false, n548 = "";
       && near(o.F.none11 / o.F.null11, o.F.on11 / o.F.null11, 1e-9)
       && near(o.F.none01 / o.F.null01, o.F.on01 / o.F.null01, 1e-9)
       && o.F.backstage11 === true && o.F.backstage01 === false;
-    // G：切模态不可达 —— 模态是整场前提（两种模态各自成场）、胶卷只有 30 秒时间窗、没有切换触发器
+    // G：切模态 —— **lane-ev1 起由事件源驱动**（`event:"modeSwitch"`），本节只钉「层数声明形状 + 两种模态各自成场 + 30 秒窗」
+    //   ★ 边界推进（EV-1）：v596 时这里是「切模态结构性不可达 ⇒ `stack.juan` 不许有模态字段」；
+    //     lane-ev1 补上了事件源，`stack.juan.mode="霜渐"` / `stack.jiao.mode="声骸"` 是**声明**（清层按声明走）。
+    //     判据没有放宽：键集合仍然逐个列出（多一个/少一个都红），清层与切回不复活由 C667 单独守。
     const g = o.G;
     const okG = g.juan && g.juan.dur === 30 && g.juan.decay === "refresh"
       && g.jiao && g.jiao.dur === 30 && g.jiao.decay === "refresh"
-      && JSON.stringify(g.juanKeys) === JSON.stringify(["decay", "label", "max", "note", "dur"].sort())
+      && JSON.stringify(g.juanKeys) === JSON.stringify(["decay", "dur", "label", "max", "mode", "note"].sort())
       && (g.ruleOn || []).indexOf("mode") < 0
       && (g.frost.juan === 4) && (g.echo.juan === 0) && (g.echo.jiao === 1)
       && (g.alive31.juan === 0) && (g.dur60.juan === 4) && g.durRestored === true;
@@ -41951,6 +41959,251 @@ let c548 = false, n548 = "";
       + "｜⑥预置3层+到期补层=" + b.cap.sx + "｜⑦反向init:1 @1.9=" + b.revInit.sx + " → 还原=" + b.back.sx + "、逐位复位=" + b.restored;
   } catch (e) { n665 = "ERR " + e.message; }
   add("C665", "绯雪C3两秒编队/恢复意识补层(链门/边界/自定义/夹上限/一次/反向)", c665, n665);
+
+  //  C666 · lane-ev1（EV-1）：**统一轴级非伤害事件契约**
+  // ------------------------------------------------------------
+  //  契约（EV2 同款行形状，逐字保留）：
+  //    `{ t, chr, event: "damaged"|"revive"|"fieldEnter"|"modeSwitch"|"lockOn", mode?, target?, hpAfter?, note? }`
+  //    · 事件行**没有 skill** ⇒ 不产生命中、不显示伤害、不吃「资源自动消耗」、不进伤害账本；
+  //    · 只派发规则（`DATA_STATES[x].rules` 里 `on:"<事件类型>"`），派发点在 `Mech.eventStep`，
+  //      调用点 = `runSimulation` 主循环「每刻最先」⇒ **同刻先于该刻任何命中**，同刻多条按**轴序**。
+  //  六组：① 形状/五类注册/派发点接线｜② 五类都真的派发（含 evSelf/evTarget/hpAfter/evNote/evMode）｜
+  //    ③ `anyChr` + `excludeSelf`｜④ 同刻「事件早于命中」（命中行写在前也早）＋同刻轴序｜
+  //    ⑤ 不产生命中/伤害/资源消耗（真轴插行逐位相等 + 反向：换成技能行立刻变）｜⑥ 未知类型不派发 + 反向。
+  let c666 = false, n666 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng666 = await openEngine();
+    //  注意：`restore()` 只复位 ECHO_CONFIG / AxisIn —— `DATA_STATES` 的改动必须自己还原（见每组 finally）
+    const probe666 = (body) => { eng666.restore(); return JSON.parse(eng666.run(`(function(){ ${body} })()`)); };
+    const shape666 = probe666(`
+      var src = String(runSimulation);
+      var kinds = Object.keys((Mech && Mech.eventKinds) || {}).sort();
+      return JSON.stringify({
+        kinds: kinds,
+        fn: typeof Mech.eventStep === 'function',
+        time: typeof Mech.modeAt === 'function' && typeof Mech.modeBefore === 'function',
+        filter: src.indexOf('_eventRows') >= 0 && src.indexOf('String(e.event || "") !== ""') >= 0,
+        dispatch: src.indexOf('Mech.eventStep') >= 0 && src.indexOf('_fireEvent') >= 0,
+        early: src.indexOf('_fireEvent(_evRows[_evIdx++])') >= 0,
+      });`);
+    const behavior666 = probe666(`
+      ensureChar('洛瑟菈'); ensureChar('守岸人');
+      echoCfg('洛瑟菈').chain = 0; echoCfg('洛瑟菈').mode = '霜渐';
+      var S = DATA_STATES['洛瑟菈'], bak = S.rules.slice(), o = {};
+      function mk(t, chr, sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function ev(t, chr, kind, extra){ return Object.assign({t:t, chr:chr, event:kind}, extra || {}); }
+      function sim(rows){
+        window.__EV_LOG = []; window.__EV_MISS = [];
+        var r = runSimulation(rows, null), m = (r.mech || {})['洛瑟菈'] || {};
+        return { cum:r.cum, hits:r.hits.length,
+          noSkillHit: (r.hits || []).filter(function(h){ return !h.skill; }).length,
+          juan:m.juan, jiao:m.jiao,
+          buffs:(r.buffs || []).map(function(b){ return b.id; }).sort(),
+          log:(window.__EV_LOG || []).map(function(e){ return e.kind + '@' + e.t; }),
+          miss:(window.__EV_MISS || []).slice(),
+          tgt:(r.targetState || {}) };
+      }
+      var AX5 = [
+        ev(0.5, '洛瑟菈', 'damaged', {target:'自己', hpAfter:800}),
+        ev(1.0, '洛瑟菈', 'revive',  {target:'自己'}),
+        ev(1.5, '洛瑟菈', 'fieldEnter', {note:'进区'}),
+        ev(2.0, '洛瑟菈', 'lockOn',  {target:'怪', mode:'霜渐'}),
+        mk(3, '洛瑟菈', 'a21')
+      ];
+      try {
+        // 五类各一条 + 一条 anyChr/excludeSelf（主体自己触发时**不该**跑）
+        S.rules = bak.concat([
+          {on:'damaged',    if:'evSelf', gain:{juan:'hpAfter != null ? 1 : 0'}, why:'C666-1'},
+          {on:'revive',     if:'evSelf', gain:{jiao:'evTarget === "自己" ? 1 : 0'}, why:'C666-2'},
+          {on:'fieldEnter', if:'evSelf', gain:{juan:'evNote === "进区" ? 1 : 0'}, why:'C666-3'},
+          {on:'lockOn',     if:'evSelf', gain:{jiao:'evMode === "霜渐" ? 1 : 0'}, why:'C666-4'},
+          {on:'damaged',    anyChr:true, excludeSelf:true, gain:{juan:5}, why:'C666-5'}
+        ]);
+        o.all5 = sim(AX5);
+        o.byEventChr = sim([ev(0.5,'守岸人','damaged',{target:'自己',hpAfter:800}), mk(3,'洛瑟菈','a21')]);
+        o.noEv = sim([mk(3,'洛瑟菈','a21')]);
+        o.unknown = sim([mk(1,'洛瑟菈','a21'), ev(2,'洛瑟菈','nonsense')]);
+      } finally { S.rules = bak; }
+      try {
+        // ④ 同刻「事件早于命中」：规则把胶卷**覆盖**成 3 ⇒ 事件先 = 3+4 = 7；命中先 = 4 然后被覆盖成 3
+        S.rules = bak.concat([{on:'damaged', if:'evSelf', set:{juan:3}, why:'C666-order'}]);
+        o.hitFirst = sim([mk(1,'洛瑟菈','a21'), ev(1,'洛瑟菈','damaged',{target:'自己'})]);
+        o.evFirst  = sim([ev(1,'洛瑟菈','damaged',{target:'自己'}), mk(1,'洛瑟菈','a21')]);
+        // 同刻多条事件：派发顺序 = 轴序（两条顺序相反的轴各跑一次）
+        o.order1 = sim([ev(1,'洛瑟菈','damaged',{target:'A'}), ev(1,'洛瑟菈','lockOn',{target:'B'}), ev(1,'洛瑟菈','revive',{target:'C'})]);
+        o.order2 = sim([ev(1,'洛瑟菈','revive',{target:'C'}), ev(1,'洛瑟菈','lockOn',{target:'B'}), ev(1,'洛瑟菈','damaged',{target:'A'})]);
+      } finally { S.rules = bak; }
+      // ⑤ 真轴（plan_zanfei 67 行）：插 4 类事件行 → 数字/命中逐位不变；反向换个技能行立刻变
+      applyPlan('plan_zanfei');
+      var ax = currentAxis();
+      var base = runSimulation(ax, null);
+      var axEv = ax.concat([
+        ev(10, TEAM.main, 'damaged', {target:'怪', hpAfter:5000}),
+        ev(12, TEAM.main, 'revive', {target:'自己'}),
+        ev(14, TEAM.sub1 || TEAM.main, 'fieldEnter', {note:'进区'}),
+        ev(16, TEAM.sub2 || TEAM.main, 'lockOn', {target:'怪'})
+      ]);
+      var withEv = runSimulation(axEv, null);
+      var axMut = axEv.slice();
+      var anyRow = ax.filter(function(r){ return r && r.skill && String(r.skill) !== '进战'; })[0];
+      axMut.push(Object.assign({}, anyRow, {t: 60}));   // 反向：把事件行换成**真的会打伤害**的技能行
+      var mutated = runSimulation(axMut, null);
+      o.real = { baseCum:base.cum, evCum:withEv.cum, same:base.cum === withEv.cum,
+        baseHits:base.hits.length, evHits:withEv.hits.length,
+        mutCum:mutated.cum, mutHits:mutated.hits.length,
+        evRowsKept: axEv.filter(function(r){ return r.event; }).map(function(r){ return r.event + ':' + (r.hpAfter == null ? '-' : r.hpAfter); }) };
+      return JSON.stringify(o);`);
+    const b666 = behavior666;
+    const tgtStacks = (t, name) => {
+      const v = t && t[name];
+      return v ? (Number(v.stacks) || 0) : 0;
+    };
+    const shapeOk666 = JSON.stringify(shape666.kinds) === JSON.stringify(["damaged", "fieldEnter", "lockOn", "modeSwitch", "revive"])
+      && shape666.fn === true && shape666.time === true && shape666.filter === true
+      && shape666.dispatch === true && shape666.early === true;
+    // ② juan = 1（damaged, hpAfter 有值）+ 1（fieldEnter, note 命中）+ 4（a21 霜渐历历在目）= 6
+    //    jiao = 1（revive, evTarget 命中）+ 1（lockOn, evMode 命中）= 2
+    //    anyChr+excludeSelf 那条（+5）**不跑**（主体就是自己）⇒ 否则 juan = 11
+    const all5Ok666 = b666.all5.juan === 6 && b666.all5.jiao === 2 && b666.all5.hits === 1;
+    // ③ 换个主体（守岸人受击）：`evSelf` 那四条全不成立（+0），`anyChr+excludeSelf` 这条**成立**（+5）⇒ juan = 4+5 = 9
+    const selfOk666 = b666.byEventChr.juan === 9 && b666.byEventChr.jiao === 0;
+    const sameTickOk666 = b666.hitFirst.juan === 7 && b666.evFirst.juan === 7;   // 7 = 事件先（set 3）再 a21(+4)
+    const orderOk666 = JSON.stringify(b666.order1.log) === JSON.stringify(["damaged@1", "lockOn@1", "revive@1"])
+      && JSON.stringify(b666.order2.log) === JSON.stringify(["revive@1", "lockOn@1", "damaged@1"]);
+    const noEvOk666 = b666.noEv.juan === 4 && b666.noEv.jiao === 0 && b666.noEv.log.length === 0;
+    const unknownOk666 = JSON.stringify(b666.unknown.miss) === JSON.stringify(["nonsense"])
+      && b666.unknown.hits === 1 && b666.unknown.log.length === 0;
+    const realOk666 = b666.real.same === true && b666.real.baseHits === b666.real.evHits
+      && b666.real.mutHits === b666.real.baseHits + 1 && b666.real.mutCum > b666.real.baseCum
+      && b666.real.evRowsKept.length === 4 && b666.real.evRowsKept.indexOf("damaged:5000") >= 0;
+    c666 = shapeOk666 && all5Ok666 && selfOk666 && sameTickOk666 && orderOk666 && noEvOk666 && unknownOk666 && realOk666;
+    n666 = "①五类=" + JSON.stringify(shape666.kinds) + "、派发器=" + shape666.fn + "、时间线读口=" + shape666.time
+      + "、摘除点=" + shape666.filter + "、调用点=" + shape666.dispatch + "、每刻最先=" + shape666.early
+      + "｜②五类全派发 胶卷=" + b666.all5.juan + "（须 6）/变焦=" + b666.all5.jiao + "（须 2）、命中=" + b666.all5.hits
+      + "、无技能命中=" + b666.all5.noSkillHit
+      + "｜③换个主体 evSelf=false 胶卷=" + b666.byEventChr.juan + "（须 4）/变焦=" + b666.byEventChr.jiao + "（须 0）"
+      + "｜④同刻 命中行在前=" + b666.hitFirst.juan + "、事件行在前=" + b666.evFirst.juan + "（都须 7=事件先）"
+      + "；同刻轴序 " + JSON.stringify(b666.order1.log) + " / " + JSON.stringify(b666.order2.log)
+      + "｜⑤真轴插 4 行事件：" + b666.real.baseCum + " → " + b666.real.evCum + "（逐位相同=" + b666.real.same
+      + "）、命中 " + b666.real.baseHits + "→" + b666.real.evHits
+      + "；反向换成技能行 → " + b666.real.mutHits + " 命中 / " + b666.real.mutCum
+      + "｜⑥未知类型 __EV_MISS=" + JSON.stringify(b666.unknown.miss) + "、命中=" + b666.unknown.hits
+      + "、无事件时 胶卷=" + b666.noEv.juan + "；（目标血量/备注等字段原样留在轴行：" + JSON.stringify(b666.real.evRowsKept) + "）";
+  } catch (e) { n666 = "ERR " + e.message; }
+  add("C666", "轴级非伤害事件契约(五类派发/同刻先于命中/轴上序/不产生命中伤害/lane-ev1)", c666, n666);
+
+  //  C667 · lane-ev1（EV-1）：**模式时间线 `modeAt(chr,t)` 与切模态的引擎侧副作用**
+  // ------------------------------------------------------------
+  //  原文（1109.json，三处逐字都写了「洛瑟菈切换模态时…提前结束」）：
+  //    · 既视感：「获得4层【胶卷】，持续30秒…持续时间结束清除全部层数。处…声骸时获得1层【变焦】…切换模态时上述效果提前结束」
+  //    · 延奏【蒙太奇】：「…霜渐效应伤害加深60%，持续30秒。洛瑟菈切换模态时，该效果提前结束」
+  //    · 固有【慢镜头】：「…冷凝抗性降低8%，持续30秒。…洛瑟菈切换模态时，上述效果提前结束」
+  //  落地：模态时间线（初值 = 配置模态；切换点 = `event:"modeSwitch"` 行，同刻按轴序取最后一条）+ 切走那一拍
+  //        ① `stack.<id>.mode === 旧模态` 的层数清零 ② `modeWin:true` 的持续窗删除（切回**不复活**）。
+  //  六组：① 形状（时间线函数/数据声明 mode/modeWin）｜② 时间线边界与同刻双切｜③ 层数（切走清零/切回不复活/新模态可重新获取）｜
+  //    ④ 旧窗不复活 vs 永久条目照旧｜⑤ 新模态生效（`mode`/`effectMode` 按事件时刻读）｜⑥ 反向（无事件=老口径 / 同模态切换不清层 / 删声明就清不动）。
+  let c667 = false, n667 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng667 = await openEngine();
+    const probe667 = (body) => { eng667.restore(); return JSON.parse(eng667.run(`(function(){ ${body} })()`)); };
+    const shape667 = probe667(`
+      var S = DATA_STATES['洛瑟菈'];
+      var B = {}, ls = BUFFS.filter(function(b){ return ['ls_yy_gndeep','ls_gy_res','ls_gy_skl','ls_c2_gndeep','ls_c2_skl','ls_jiao_cdm'].indexOf(b.id) >= 0; });
+      ls.forEach(function(b){ B[b.id] = { dur:b.dur, onlyMode:b.onlyMode || '', modeWin:!!b.modeWin }; });
+      return JSON.stringify({
+        juanMode: S.stack.juan.mode, jiaoMode: S.stack.jiao.mode,
+        tl: typeof modeTLInit === 'function' && typeof modeTLEnd === 'function' && typeof modeTLCursor === 'function'
+          && typeof modeAt === 'function' && typeof modeBefore === 'function',
+        modeOfChrArity: modeOfChr.length,
+        buffs: B,
+        winInEngine: String(Mech.eventStep).indexOf('modeWin') >= 0 && String(Mech.eventStep).indexOf('spec.mode') >= 0
+      });`);
+    const behavior667 = probe667(`
+      ensureChar('洛瑟菈');
+      echoCfg('洛瑟菈').chain = 2; echoCfg('洛瑟菈').mode = '霜渐';
+      var o = {};
+      function mk(t, sid){ return {t:t, chr:'洛瑟菈', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function sw(t, m){ return {t:t, chr:'洛瑟菈', event:'modeSwitch', mode:m}; }
+      function sim(rows){
+        window.__EV_LOG = [];
+        var r = runSimulation(rows, null), m = (r.mech || {})['洛瑟菈'] || {};
+        return { juan:m.juan, jiao:m.jiao, cum:r.cum, hits:r.hits.length,
+          buffs:(r.buffs || []).map(function(b){ return b.id; }).sort(),
+          log:(window.__EV_LOG || []).map(function(e){ return {k:e.kind, t:e.t, from:e.fromMode, to:e.mode, clr:e.cleared, win:e.windows}; }),
+          snow:((r.targetState || {})['霜渐效应'] || {}).stacks || 0 };
+      }
+      // ② 时间线：纯函数读口（显式建表 → 问任意时刻 → 清表）
+      var TLR = [mk(0,'a21'), sw(2,'声骸'), sw(4,'霜渐'), sw(6,'声骸'), sw(6,'霜渐')];
+      modeTLInit(TLR);
+      o.tl = [modeAt('洛瑟菈',0), modeAt('洛瑟菈',1.999), modeAt('洛瑟菈',2), modeAt('洛瑟菈',3.999),
+              modeAt('洛瑟菈',4), modeAt('洛瑟菈',5.9), modeAt('洛瑟菈',6), modeAt('洛瑟菈',99)];
+      o.tlBefore = [modeBefore('洛瑟菈',2), modeBefore('洛瑟菈',4), modeBefore('洛瑟菈',7)];
+      o.tlCursor = (function(){ modeTLCursor(3); return [modeOfChr('洛瑟菈'), modeAt('洛瑟菈')]; })();
+      modeTLEnd();
+      o.tlAfter = [String(__MODE_TL), modeOfChr('洛瑟菈')];
+      // ③ 层数：a21(霜渐)=+4 胶卷 / a21(声骸)=+1 变焦
+      o.before = sim([mk(0,'a21')]);                                   // 没切：胶卷 4
+      o.afterSwitch = sim([mk(0,'a21'), sw(2,'声骸')]);                 // 切声骸：胶卷清零
+      o.regain = sim([mk(0,'a21'), sw(2,'声骸'), mk(3,'a21')]);          // 声骸下重新获取：变焦 1
+      o.roundTrip = sim([mk(0,'a21'), sw(2,'声骸'), mk(3,'a21'), sw(4,'霜渐'), mk(5,'a21')]);  // 切回 → 胶卷 4（重新获取）、变焦 0
+      o.sameMode = sim([mk(0,'a21'), sw(2,'霜渐'), mk(3,'a21')]);        // 同模态切换 = 没切：胶卷 8（不清）
+      // ④ 旧窗不复活：延1 的 30 秒霜渐窗（modeWin）+ 固有 e21 的两扇 30 秒窗
+      o.winNoCut = sim([mk(0,'延1'), mk(0.5,'e21'), mk(1,'a21')]);
+      o.winCut = sim([mk(0,'延1'), mk(0.5,'e21'), mk(1,'a21'), sw(2,'声骸'), sw(4,'霜渐'), mk(5,'a21')]);
+      // ⑤ 新模态生效：mode 读事件时刻（a21 的 gain 就是按 mode 分支）；effectMode 亦然（a11 只在霜渐模态附加霜渐）
+      o.effOld = sim([mk(1,'a11')]);
+      o.effNew = sim([sw(0.5,'声骸'), mk(1,'a11')]);
+      // ⑥ 反向：删掉 stack.juan.mode 就清不动（证明按**声明**清层，不是按角色名写死）
+      var S = DATA_STATES['洛瑟菈'], bakMode = S.stack.juan.mode;
+      try { delete S.stack.juan.mode; o.noDecl = sim([mk(0,'a21'), sw(2,'声骸')]); }
+      finally { S.stack.juan.mode = bakMode; }
+      o.restored = DATA_STATES['洛瑟菈'].stack.juan.mode === '霜渐';
+      return JSON.stringify(o);`);
+    const b667 = behavior667;
+    const has = (list, id) => (list || []).indexOf(id) >= 0;
+    const shapeOk667 = shape667.juanMode === "霜渐" && shape667.jiaoMode === "声骸" && shape667.tl === true
+      && shape667.modeOfChrArity >= 2 && shape667.winInEngine === true
+      && shape667.buffs.ls_yy_gndeep && shape667.buffs.ls_yy_gndeep.modeWin === true
+      && shape667.buffs.ls_gy_res && shape667.buffs.ls_gy_res.modeWin === true
+      && shape667.buffs.ls_gy_skl && shape667.buffs.ls_gy_skl.modeWin === true
+      && shape667.buffs.ls_c2_gndeep && shape667.buffs.ls_c2_gndeep.modeWin === false
+      && shape667.buffs.ls_c2_skl && shape667.buffs.ls_c2_skl.modeWin === false;
+    const tlOk667 = JSON.stringify(b667.tl) === JSON.stringify(["霜渐", "霜渐", "声骸", "声骸", "霜渐", "霜渐", "霜渐", "霜渐"])
+      && JSON.stringify(b667.tlBefore) === JSON.stringify(["霜渐", "声骸", "霜渐"])
+      && JSON.stringify(b667.tlCursor) === JSON.stringify(["声骸", "声骸"])
+      && b667.tlAfter[0] === "null" && b667.tlAfter[1] === "霜渐";
+    const stackOk667 = b667.before.juan === 4 && b667.afterSwitch.juan === 0
+      && b667.regain.juan === 0 && b667.regain.jiao === 1
+      && b667.roundTrip.juan === 4 && b667.roundTrip.jiao === 0
+      && b667.sameMode.juan === 8 && b667.sameMode.jiao === 0;
+    const winOk667 = has(b667.winNoCut.buffs, "ls_yy_gndeep") && has(b667.winNoCut.buffs, "ls_gy_res")
+      && !has(b667.winCut.buffs, "ls_yy_gndeep") && !has(b667.winCut.buffs, "ls_gy_res")
+      && has(b667.winCut.buffs, "ls_c2_gndeep") && has(b667.winCut.buffs, "ls_c2_skl")   // 永久条目（dur 999）不清
+      && b667.winCut.log.filter(function(e){ return e.k === "modeSwitch"; }).every(function(e){ return e.k === "modeSwitch"; });
+    const effOk667 = b667.effOld.snow > 0 && b667.effNew.snow === 0;
+    const revOk667 = b667.noDecl.juan === 4 && b667.restored === true;
+    c667 = shapeOk667 && tlOk667 && stackOk667 && winOk667 && effOk667 && revOk667;
+    n667 = "①声明 胶卷.mode=" + shape667.juanMode + "/变焦.mode=" + shape667.jiaoMode
+      + "、时间线函数=" + shape667.tl + "、modeOfChr 可选 t=" + (shape667.modeOfChrArity >= 2)
+      + "、modeWin=" + JSON.stringify([shape667.buffs.ls_yy_gndeep.modeWin, shape667.buffs.ls_gy_res.modeWin,
+        shape667.buffs.ls_gy_skl.modeWin, shape667.buffs.ls_c2_gndeep.modeWin, shape667.buffs.ls_c2_skl.modeWin])
+      + "、引擎读声明=" + shape667.winInEngine
+      + "｜②时间线 0/1.999/2/3.999/4/5.9/6/99 = " + JSON.stringify(b667.tl)
+      + "、before 2/4/7 = " + JSON.stringify(b667.tlBefore) + "、游标 3 = " + JSON.stringify(b667.tlCursor)
+      + "、清表后 = " + JSON.stringify(b667.tlAfter)
+      + "｜③胶卷 切前=" + b667.before.juan + "、切走=" + b667.afterSwitch.juan + "、切回声骸后 胶卷/变焦="
+      + b667.regain.juan + "/" + b667.regain.jiao + "、往返后=" + b667.roundTrip.juan + "/" + b667.roundTrip.jiao
+      + "、同模态切换=" + b667.sameMode.juan
+      + "｜④延1/e21 窗：没切=" + JSON.stringify([has(b667.winNoCut.buffs, "ls_yy_gndeep"), has(b667.winNoCut.buffs, "ls_gy_res")])
+      + "、切了=" + JSON.stringify([has(b667.winCut.buffs, "ls_yy_gndeep"), has(b667.winCut.buffs, "ls_gy_res")])
+      + "（须全 false）、永久 2 链条目仍在=" + JSON.stringify([has(b667.winCut.buffs, "ls_c2_gndeep"), has(b667.winCut.buffs, "ls_c2_skl")])
+      + "、切模态旁路账=" + JSON.stringify(b667.winCut.log.filter(function(e){ return e.k === "modeSwitch"; }))
+      + "｜⑤effectMode 霜渐下 a11 附加霜渐=" + b667.effOld.snow + " 层（>0）、声骸下=" + b667.effNew.snow + " 层（须 0）"
+      + "｜⑥反向：删 stack.juan.mode 后切走 胶卷=" + b667.noDecl.juan + "（须 4 = 清不动）、还原=" + b667.restored;
+  } catch (e) { n667 = "ERR " + e.message; }
+  add("C667", "模式时间线modeAt+切模态清层/旧窗不复活/新模态生效(lane-ev1)", c667, n667);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

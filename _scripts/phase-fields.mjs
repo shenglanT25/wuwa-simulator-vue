@@ -40,6 +40,8 @@ export function bucketOf(rule) {
 const STEPS = ["take", "gain", "set", "clear", "seqPush", "seqClear", "target", "targets"];
 // ★ v489：`target`/`targets` 需要 `targetState` 上下文 —— 护盾事件两档没有目标状态对象 ⇒ 不含这两项
 const STEPS_NO_TARGET = ["take", "gain", "set", "clear", "seqPush", "seqClear"];
+// ★ lane-ev1（EV-1）：轴级非伤害事件五档的字段表（五档**一模一样** —— 同一个派发器、同一套原语）
+const EVENT_READS = ["chainMin", "anyChr", "excludeSelf", "if", "gate", "icd", "buff", ...STEPS];
 export const PHASE_READS = {
   // `Mech.pre` html:4671（循环 4690 / icd 分支 4710）—— v460 补上 icd
   "hit/pre": ["when", "chainMin", "if", "gate", "anyChr", "block", "blockWhy", "field", "buff", "write", "icd", ...STEPS],
@@ -95,6 +97,21 @@ export const PHASE_READS = {
   //   ⚠ **不读** `when` / `add` / `use` / `write` / `field` / `block` / `settle*` / `append` / `emit` /
   //     `log` / `logEff` / `dmgMult` —— 这些都要「本次命中」或「技能」上下文，写在击败规则上等于静默丢弃。
   "defeat/pre": ["chainMin", "if", "gate", "icd", "buff", ...STEPS],
+  // ★ lane-ev1（EV-1）：**轴级非伤害事件五档** —— `Mech.eventStep`（`鸣潮伤害模拟器.html` 的
+  //   `function eventStep`，唯一调用点 = `runSimulation` 主循环的 `_fireEvent`：每刻**最先**派发，
+  //   同刻早于该刻任何命中；同刻多条按轴序）。
+  //   本档循环体读：`chainMin`（手判，事件没有「技能」上下文 ⇒ **不认** `when`）、`anyChr`（队里别人也跑）、
+  //   `excludeSelf`（「队友发生这件事时，不含主体自己」，与 `effects/preAny` 同一字段同一语义）、
+  //   `if`、`gate`、`icd`（账本键 `"ev"+下标`）、`buff`（按受益者实例化）、以及 `_steps` 的全部资源原语
+  //   （本档**有** `targetState` ⇒ `target`/`targets` 可读）。
+  //   ⚠ **不读** `when` / `add` / `use` / `write` / `field` / `block` / `settle*` / `append` / `emit` /
+  //     `log` / `logEff` / `dmgMult` / `tick` / `say` —— 这些都要「本次命中」或「技能」上下文，
+  //     写在事件规则上等于静默丢弃 ⇒ 写了就由 schema-check S5 判红。
+  "damaged/pre": EVENT_READS,
+  "revive/pre": EVENT_READS,
+  "fieldEnter/pre": EVENT_READS,
+  "modeSwitch/pre": EVENT_READS,
+  "lockOn/pre": EVENT_READS,
 };
 
 // 档位无关：`settleMods()`（html:4796）不看 on/phase，只要 `_match` 过就收集
@@ -343,6 +360,9 @@ async function main() {
     "effects/pre": "eff", "effects/preAny": "effAny", "effectNotice/pre": "effNtc",
     "harm/pre": "harm", "manual/pre": "manual", "enter/pre": "enter", "effectAdd/pre": "effAdd",
     "shieldSelf/pre": "shSelf", "shieldTeam/pre": "shTeam", "defeat/pre": "defeat",
+    // ★ lane-ev1：轴级非伤害事件五档（同一个派发器）
+    "damaged/pre": "dmgd", "revive/pre": "reviv", "fieldEnter/pre": "field",
+    "modeSwitch/pre": "modeSw", "lockOn/pre": "lockOn",
   }[b] || b);
   const head = "字段".padEnd(14) + buckets.map((b) => shortOf(b).padStart(8)).join("");
   console.log(head);
