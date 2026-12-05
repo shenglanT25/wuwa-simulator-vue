@@ -3481,6 +3481,31 @@ const ROLES = [
           { t: 2.0, skill: "e11" },
           { t: 3.0, skill: "z11" }
         ]
+      },
+      // ============================================================
+      // ★ lane-cons1（C668）：丹瑾 C1「每次受到伤害时减少 1 层」成对轴
+      //   两臂只差 3 条 `damaged` 事件行；事件行本身不产伤/命中（hitCount 必须相同）。
+      //   6 次 a1 先叠到 6 层，观测 z11 之前受击 3 次 ⇒ 本击吃 3 层（+15% 攻击），不是 6 层（+30%）。
+      // ============================================================
+      {
+        chains: [1], tag: "djC1NoDamaged",
+        why: "**无受击对照臂**：6 次 a1 叠到 6 层后直接 z11 ⇒ 本击吃满 6 层攻击 +30%。与 `djC1Damaged` 只差 3 条事件行。",
+        rows: [
+          { t: 0.1, skill: "a1" }, { t: 0.2, skill: "a1" }, { t: 0.3, skill: "a1" },
+          { t: 0.4, skill: "a1" }, { t: 0.5, skill: "a1" }, { t: 0.6, skill: "a1" },
+          { t: 0.8, skill: "z11" }
+        ]
+      }, {
+        chains: [1], tag: "djC1Damaged",
+        why: "**受击臂**：同一面板/同一技能行，只在 z11 前插 3 条 `damaged` ⇒ 6 秒窗内连续扣到 3 层，z11 只吃 +15% 攻击；3 条事件不新增命中。",
+        rows: [
+          { t: 0.1, skill: "a1" }, { t: 0.2, skill: "a1" }, { t: 0.3, skill: "a1" },
+          { t: 0.4, skill: "a1" }, { t: 0.5, skill: "a1" }, { t: 0.6, skill: "a1" },
+          { t: 0.70, chr: "丹瑾", event: "damaged", target: "怪", hpAfter: 5000, note: "受击1" },
+          { t: 0.72, chr: "丹瑾", event: "damaged", target: "怪", hpAfter: 5000, note: "受击2" },
+          { t: 0.74, chr: "丹瑾", event: "damaged", target: "怪", hpAfter: 5000, note: "受击3" },
+          { t: 0.8, skill: "z11" }
+        ]
       }],
     }
   },
@@ -6961,7 +6986,11 @@ function roundNums(p) {
     crit: round4(p.crit), cdm: round4(p.cdm)
   };
 }
-function fullRow(r) { return { ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" }; }
+function fullRow(r) {
+  // lane-cons1：事件行保持 EV1 七字段契约，不补技能行的 mult/times/res/note（更不许补 skill）。
+  if (r && r.event) return { ...r };
+  return { ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" };
+}
 function sameChr(a, b) { return a === b || String(a) === String(b); }
 function readAllCards() {
   if (!fs.existsSync(CARDS_DIR)) return [];

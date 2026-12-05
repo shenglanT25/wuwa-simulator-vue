@@ -12408,6 +12408,7 @@ export async function runAll() {
       var removed = !bm.has('dj_c2_dmg');
       var S = window.DATA_STATES['丹瑾'], bak = S.rules.slice();
       // ★ v432：丹瑾多了 C1（朱蚀之刻层数）一条规则 → 不能再用 bak[0] 当「C2 的写规则」，按 buff id 找
+      //   ★ lane-cons1：又加 C1 damaged 消费者一条 ⇒ 丹瑾 rules = 4（C1 gain / C1 take / C2 写 / C2 撤）。
       var iW = -1;
       bak.forEach(function(r, k){ (r.buff || []).forEach(function(b){ if (b.id === 'dj_c2_dmg' && !b.off) iW = k; }); });
       S.rules = [bak[iW]];
@@ -12427,7 +12428,7 @@ export async function runAll() {
     const near = (a, b) => Math.abs(a - b) < 1e-6;
     c350 = !o.c0.has && o.c2.has && o.c2.v === 0.2 && o.c2.dmg > o.c0.dmg
       && near(o.c2.mul - o.c0.mul, 0.2)
-      && o.wrote && near(o.vWrite, 0.2) && o.removed && o.stayed && o.rules === 3
+      && o.wrote && near(o.vWrite, 0.2) && o.removed && o.stayed && o.rules === 4
       && noBranch;
     n350 = "0 链：" + (o.c0.has ? "有 ✗" : "无 ✓") + "｜2 链：value " + o.c2.v + "，e12 之后的 a1 伤害 "
       + o.c0.dmg.toFixed(6) + " → " + o.c2.dmg.toFixed(6) + "（倍率区 ×" + (o.c2.mul / o.c0.mul).toFixed(4) + "）"
@@ -42204,6 +42205,106 @@ let c548 = false, n548 = "";
       + "｜⑥反向：删 stack.juan.mode 后切走 胶卷=" + b667.noDecl.juan + "（须 4 = 清不动）、还原=" + b667.restored;
   } catch (e) { n667 = "ERR " + e.message; }
   add("C667", "模式时间线modeAt+切模态清层/旧窗不复活/新模态生效(lane-ev1)", c667, n667);
+
+  //  C668 · lane-cons1：丹瑾 C1「每次受到伤害时减少 1 层」—— EV1 `damaged` 消费者的最小忠实接线
+  // ------------------------------------------------------------
+  //  原文（1602.json mingzuo C1）：「…持续6秒，可叠加6层，每次受到伤害时减少1层。」
+  //  数据形状：`{ on:"damaged", chainMin:1, if:"res.朱蚀 > 0", take:{朱蚀:1} }`。
+  //  为什么 0 层门不可省：`take` 走 `_set`，现有 `_set` 只夹上限、不夹下限 ⇒ 0−1 会写成 −1。
+  //  窗外为什么不复活：`_fireEvent` 先 `stackStep` 清过期层，再派事件 ⇒ 0 层门挡住。
+  //  六组：① 形状/单一消费者｜② 链门与真实叠层｜③ 6 秒窗内连续受击｜④ 同刻双事件 + 事件早于命中｜
+  //    ⑤ 0 层/窗外/到期含等/事件零伤｜⑥ 反向摘规则判红并逐位还原。
+  let c668 = false, n668 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng668 = await openEngine();
+    const probe668 = (body) => { eng668.restore(); return JSON.parse(eng668.run(`(function(){ ${body} })()`)); };
+    const shape668 = probe668(`
+      var S = DATA_STATES['丹瑾'], st = S.stack['朱蚀'];
+      var rs = (S.rules || []).filter(function(r){ return r.on === 'damaged'; });
+      var r = rs[0] || null;
+      return JSON.stringify({
+        count: rs.length,
+        rule: r ? { chainMin:r.chainMin, if:r.if, take:r.take } : null,
+        stack: { max:st.max, dur:st.dur, decay:st.decay, per:st.buff[0].per, id:st.buff[0].id }
+      });`);
+    const behavior668 = probe668(`
+      ensureChar('丹瑾');
+      var S = DATA_STATES['丹瑾'], o = {};
+      function chain(n){ ECHO_CONFIG['丹瑾'] = {set:'none', slots:[], weaponName:'', fixedAtk:true, weapon:1, echo4c:false, chain:n}; }
+      function mk(t, sid){ return {t:t, chr:'丹瑾', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function ev(t, note){ return {t:t, chr:'丹瑾', event:'damaged', target:'怪', hpAfter:5000, note:note || ''}; }
+      function build(n){ var a=[]; for (var i=0;i<n;i++) a.push(mk(+(0.1*(i+1)).toFixed(1),'a1')); return a; }
+      function sim(rows){
+        window.__EV_LOG = [];
+        var r = runSimulation(rows, null), m = (r.mech || {})['丹瑾'] || {};
+        var z = (r.hits || []).filter(function(h){ return h.sid === 'z11'; }).slice(-1)[0] || null;
+        return { zhu:m.朱蚀, cum:r.cum, hits:r.hits.length,
+          z11: z ? {dmg:z.dmg, atk:(z.detail||{}).atk, buffIds:z.buffIds} : null,
+          log:(window.__EV_LOG || []).map(function(e){ return {t:e.t, rules:e.rules}; }) };
+      }
+      chain(1);
+      o.built = sim(build(6).concat([mk(0.8,'z11')]));
+      o.in3 = sim(build(6).concat([ev(0.7,'1'),ev(0.72,'2'),ev(0.74,'3'),mk(0.8,'z11')]));
+      o.same2 = sim(build(6).concat([ev(0.7,'1'),ev(0.7,'2'),mk(0.8,'z11')]));
+      o.sameTick = sim(build(6).concat([mk(0.7,'z11'),ev(0.7,'事件写在命中行后')]));
+      o.zero = sim([ev(0,'1'),ev(0,'2'),mk(0.8,'z11')]);
+      o.drain = sim(build(2).concat([ev(0.7,'1'),ev(0.72,'2'),ev(0.74,'3'),ev(0.76,'4')]));
+      o.edgeIn = sim(build(6).concat([ev(6.6,'到期含等'),mk(6.6,'z11')]));
+      o.edgeOut = sim(build(6).concat([ev(6.6001,'窗外'),mk(6.6001,'z11')]));
+      o.eventOnly = sim([ev(1,'1'),ev(2,'2')]);
+      chain(0);
+      o.chain0 = sim(build(6).concat([ev(0.7,'1'),mk(0.8,'z11')]));
+      chain(1);
+      var rs = (S.rules || []).filter(function(r){ return r.on === 'damaged'; }), rule = rs[0], bak = S.rules.slice();
+      try {
+        S.rules = bak.filter(function(r){ return r !== rule; });
+        o.rev = sim(build(6).concat([ev(0.7,'1'),ev(0.72,'2'),ev(0.74,'3'),mk(0.8,'z11')]));
+      } finally { S.rules = bak; }
+      o.back = sim(build(6).concat([ev(0.7,'1'),ev(0.72,'2'),ev(0.74,'3'),mk(0.8,'z11')]));
+      o.restored = S.rules.length === bak.length && S.rules.indexOf(rule) >= 0;
+      return JSON.stringify(o);`);
+    const b = behavior668;
+    const near = (a, z) => Math.abs(a - z) < 1e-9;
+    const rulesOf = (x) => (x.log || []).map(function(e){ return e.rules; });
+    const shapeOk668 = shape668.count === 1 && shape668.rule && shape668.rule.chainMin === 1
+      && shape668.rule.if === "res.朱蚀 > 0" && shape668.rule.take && shape668.rule.take.朱蚀 === 1
+      && shape668.stack.dur === 6 && shape668.stack.decay === "refresh" && shape668.stack.per === 0.05;
+    const layerAtk = (b.built.z11.atk - b.zero.z11.atk) / 6;
+    const buildOk668 = b.built.zhu === 6 && b.chain0.zhu === 0 && b.chain0.z11.buffIds.length === 0;
+    const inWinOk668 = b.in3.zhu === 4 && near(b.in3.z11.atk, b.zero.z11.atk + 3 * layerAtk)
+      && b.in3.hits === b.built.hits && b.in3.cum < b.built.cum
+      && JSON.stringify(rulesOf(b.in3)) === JSON.stringify([1,1,1]);
+    const sameTickOk668 = b.same2.zhu === 5 && near(b.same2.z11.atk, b.zero.z11.atk + 4 * layerAtk)
+      && JSON.stringify(rulesOf(b.same2)) === JSON.stringify([1,1])
+      && b.sameTick.zhu === 6 && near(b.sameTick.z11.atk, b.zero.z11.atk + 5 * layerAtk)
+      && JSON.stringify(rulesOf(b.sameTick)) === JSON.stringify([1]);
+    const zeroOk668 = b.zero.zhu === 1 && near(b.zero.z11.atk, b.chain0.z11.atk)
+      && JSON.stringify(rulesOf(b.zero)) === JSON.stringify([0,0])
+      && b.drain.zhu === 0 && JSON.stringify(rulesOf(b.drain)) === JSON.stringify([1,1,0,0]);
+    const edgeOk668 = b.edgeIn.zhu === 6 && near(b.edgeIn.z11.atk, b.zero.z11.atk + 5 * layerAtk)
+      && JSON.stringify(rulesOf(b.edgeIn)) === JSON.stringify([1])
+      && b.edgeOut.zhu === 1 && near(b.edgeOut.z11.atk, b.zero.z11.atk)
+      && JSON.stringify(rulesOf(b.edgeOut)) === JSON.stringify([0]);
+    const eventOnlyOk668 = b.eventOnly.hits === 0 && b.eventOnly.cum === 0 && b.eventOnly.zhu === 0;
+    const revOk668 = b.rev.zhu === 6 && near(b.rev.z11.atk, b.built.z11.atk)
+      && JSON.stringify(rulesOf(b.rev)) === JSON.stringify([0,0,0])
+      && b.back.zhu === b.in3.zhu && b.back.cum === b.in3.cum && b.back.hits === b.in3.hits
+      && b.back.z11.dmg === b.in3.z11.dmg && b.back.z11.atk === b.in3.z11.atk && b.restored === true;
+    c668 = shapeOk668 && buildOk668 && inWinOk668 && sameTickOk668 && zeroOk668 && edgeOk668 && eventOnlyOk668 && revOk668;
+    n668 = "分组 [形状/链门/窗内/同刻/0层/边界/零伤/反向]=" + JSON.stringify([shapeOk668,buildOk668,inWinOk668,sameTickOk668,zeroOk668,edgeOk668,eventOnlyOk668,revOk668])
+      + "｜① damaged 规则数=" + shape668.count + "、chainMin=" + (shape668.rule && shape668.rule.chainMin)
+      + "、if=" + (shape668.rule && shape668.rule.if) + "、take=" + JSON.stringify(shape668.rule && shape668.rule.take)
+      + "；stack dur/decay/per=" + shape668.stack.dur + "/" + shape668.stack.decay + "/" + shape668.stack.per
+      + "｜② 6 次命中后 朱蚀=" + b.built.zhu + "、0 链=" + b.chain0.zhu + "；每层攻击增量=" + layerAtk
+      + "｜③ 窗内 3 次受击 朱蚀=" + b.in3.zhu + "、z11 atk=" + b.in3.z11.atk + "（=0层+" + (3*layerAtk) + "）、命中=" + b.in3.hits + "、规则=" + JSON.stringify(rulesOf(b.in3))
+      + "｜④ 同刻双事件 朱蚀=" + b.same2.zhu + "/atk=" + b.same2.z11.atk + "；命中行写在前 朱蚀=" + b.sameTick.zhu + "/atk=" + b.sameTick.z11.atk + "（仍先扣到5层再命中）"
+      + "｜⑤ 0层双受击 规则=" + JSON.stringify(rulesOf(b.zero)) + "、2层连受4次 规则=" + JSON.stringify(rulesOf(b.drain)) + "→朱蚀=" + b.drain.zhu
+      + "；6.6s 边界 规则=" + JSON.stringify(rulesOf(b.edgeIn)) + "、6.6001s 窗外 规则=" + JSON.stringify(rulesOf(b.edgeOut)) + "→朱蚀=" + b.edgeOut.zhu
+      + "；纯事件轴 命中=" + b.eventOnly.hits + "/伤害=" + b.eventOnly.cum
+      + "｜⑥ 摘规则 朱蚀=" + b.rev.zhu + "/atk=" + b.rev.z11.atk + "、规则=" + JSON.stringify(rulesOf(b.rev)) + "；还原=" + b.restored + "、逐位回来=" + (b.back.cum === b.in3.cum && b.back.z11.dmg === b.in3.z11.dmg);
+  } catch (e) { n668 = "ERR " + e.message; }
+  add("C668", "丹瑾C1受击掉1层(0层门/6秒窗/同刻轴序/事件零伤/反向·lane-cons1)", c668, n668);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

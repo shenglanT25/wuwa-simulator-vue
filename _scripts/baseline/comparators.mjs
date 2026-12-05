@@ -27,7 +27,11 @@ export const num = (a, b, tol = 1e-4) => Math.abs(a - b) <= Math.abs(b) * tol + 
 export const fmt = (x) => (typeof x === "number" ? x.toFixed(3) : String(x));
 export const pct = (d, base) => (base ? ((d / base) * 100).toFixed(2) + "%" : "—");
 export const sum = (hits) => { const d = hits.reduce((a, h) => a + h.dmg, 0); return { dmg: +d.toFixed(3), hits: hits.length }; };
-const fullRow = (r) => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" });
+const fullRow = (r) => {
+  // lane-cons1：事件行保持 EV1 七字段契约，不补技能行的 mult/times/res/note（更不许补 skill）。
+  if (r && r.event) return { ...r };
+  return { ...r, mult: null, times: 1, res: r.res || 0, note: r.note || "" };
+};
 
 // ★ v446 buff 账本比对（集合语义：去重 + 排序，与 core.summarize() 同口径）。
 //   want 缺失（旧卡没这个字段）= 硬差异，不许静默放行 —— 否则「剥键落盘」的老路又通了。
