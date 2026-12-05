@@ -45203,6 +45203,76 @@ let c548 = false, n548 = "";
   } catch (e) { n685 = "ERR " + (e && e.stack); }
   add("C685", "弗洛洛指挥状态24秒窗(窗口内外/登场判据/后台强化攻击/旧轴0漂移/反向 · parallel/j130)", c685, n685);
 
+  // ============================================================
+  //  C686 · baseline-count-audit：汇总计数量纲固定断言
+  // ------------------------------------------------------------
+  //  闸0 数的是 manifest 的六个原始项：units=288、exempt=1、rotations=394；
+  //  汇总行数的是实际结果行：注入结果行 = units + exempt = 289，输出轴 = rotations − plan = 390。
+  //  两者都对，但必须把量纲写清；本断言同时守「生产计数函数」与「输出文案」，
+  //  并用内存改坏证明 exempt / plan 各只影响自己那一项，不会重复或漏计。
+  let c686 = false, n686 = "";
+  try {
+    const { tally, auditSummaryCounts, COUNT_KEYS } = await import("./baseline/integrity.mjs");
+    const baseDir = WS + "_scripts" + path.sep + "baseline";
+    const manifest686 = JSON.parse(await fs.readFile(path.join(baseDir, "manifest.json"), "utf8"));
+    const cardNames686 = (await fs.readdir(path.join(baseDir, "cards"))).filter((f) => f.endsWith(".json")).sort();
+    const rotNames686 = (await fs.readdir(path.join(baseDir, "rotations"))).filter((f) => f.endsWith(".json")).sort();
+    const cards686 = await Promise.all(cardNames686.map((f) => fs.readFile(path.join(baseDir, "cards", f), "utf8").then(JSON.parse)));
+    const rotations686 = await Promise.all(rotNames686.map((f) => fs.readFile(path.join(baseDir, "rotations", f), "utf8").then(JSON.parse)));
+    const stats686 = tally(cards686, rotations686);
+    const plans686 = rotations686.filter((r) => r && r.plan).length;
+    const counts686 = {
+      unit: stats686.units + stats686.exempt,
+      exempt: stats686.exempt,
+      rotation: stats686.rotations - plans686,
+      plan: plans686,
+    };
+    const issues686 = auditSummaryCounts({ cards: cards686, rotations: rotations686, counts: counts686 });
+    const manifestOk686 = COUNT_KEYS.every((k) => Number(manifest686.counts[k]) === stats686[k]);
+
+    // 反向①：只加一条 exempt ⇒ units 不变、exempt +1、注入结果行 +1；旧 counts 必须报红。
+    const revCards686 = JSON.parse(JSON.stringify(cards686));
+    revCards686[0].exempt = revCards686[0].exempt || [];
+    revCards686[0].exempt.push({ id: "unit/__C686_EXEMPT__", reason: "C686 内存反向探针" });
+    const revStats686 = tally(revCards686, rotations686);
+    const revIssues686 = auditSummaryCounts({ cards: revCards686, rotations: rotations686, counts: counts686 });
+    const exemptReverse686 = revStats686.units === stats686.units
+      && revStats686.exempt === stats686.exempt + 1
+      && revStats686.units + revStats686.exempt === counts686.unit + 1
+      && revIssues686.some((x) => x.startsWith("unit 期望"));
+
+    // 反向②：只加一条预设轴 ⇒ rotations +1、plan +1、输出轴不变；旧 counts 必须报红。
+    const revRotations686 = rotations686.concat([{ plan: "__C686_PLAN__" }]);
+    const revRotStats686 = tally(cards686, revRotations686);
+    const revRotIssues686 = auditSummaryCounts({ cards: cards686, rotations: revRotations686, counts: counts686 });
+    const planReverse686 = revRotStats686.rotations === stats686.rotations + 1
+      && revRotStats686.rotations - plans686 - 1 === stats686.rotations - plans686
+      && revRotIssues686.some((x) => x.startsWith("plan 期望"))
+      && revRotIssues686.some((x) => x.startsWith("输出轴 + 预设方案"));
+
+    // 反向③：直接改坏汇总 counts ⇒ 固定断言必须点名对应量纲。
+    const tamperUnit686 = auditSummaryCounts({ cards: cards686, rotations: rotations686, counts: { ...counts686, unit: counts686.unit + 1 } });
+    const tamperRotation686 = auditSummaryCounts({ cards: cards686, rotations: rotations686, counts: { ...counts686, rotation: counts686.rotation + 1 } });
+    const tamperOk686 = tamperUnit686.some((x) => x.startsWith("unit 期望"))
+      && tamperRotation686.some((x) => x.startsWith("rotation 期望"));
+
+    // 文案锚：防止以后又把「注入结果行」写回「注入原始项」。
+    const src686 = await fs.readFile(path.join(WS, "_scripts", "baseline-run.mjs"), "utf8");
+    const textOk686 = src686.includes("auditSummaryCounts")
+      && src686.includes("注入 ${counts.unit - counts.exempt} + exempt ${counts.exempt}（合计 ${counts.unit}）")
+      && src686.includes("输出轴 ${counts.rotation}")
+      && src686.includes("【汇总计数断言】✓");
+    c686 = manifestOk686 && issues686.length === 0 && exemptReverse686 && planReverse686 && tamperOk686 && textOk686;
+    n686 = "manifest六项=" + manifestOk686
+      + "｜闸0口径 注入 " + stats686.units + " / exempt " + stats686.exempt + " / 轴卡 " + stats686.rotations
+      + "｜汇总口径 注入结果行 " + counts686.unit + "（" + stats686.units + " + " + stats686.exempt + "）"
+      + " / 输出轴 " + (stats686.rotations - plans686) + " / 预设 " + plans686
+      + "｜反向 exempt+" + revStats686.exempt + "⇒结果行 " + (revStats686.units + revStats686.exempt) + " 抓到=" + exemptReverse686
+      + "｜反向 plan+" + (revRotStats686.rotations - stats686.rotations) + "⇒输出轴仍 " + (revRotStats686.rotations - plans686 - 1) + " 抓到=" + planReverse686
+      + "｜改坏counts抓到=" + tamperOk686 + "｜文案锚=" + textOk686;
+  } catch (e) { n686 = "ERR " + (e && e.stack); }
+  add("C686", "baseline汇总计数量纲(注入=units+exempt/输出轴=rotations-plan/文案锚/反向)", c686, n686);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

@@ -39,7 +39,7 @@ import { auditVerifiedLedger, eachSubCard, LEGACY_FROZEN_COUNT, VERIFIED_STATES 
 import { runSelftests, SELFTEST_KINDS } from "./baseline/selftest.mjs";
 // ★ v457（26 号 §4.60 D211）：装载完整性硬闸 —— 以前 `readJson` 失败返回 null 被 `.filter(Boolean)` 静默吞掉，
 //   坏编码/缺文件/子卡被截断三种坏法都会「少一整只角色的卡 + 照常全绿」（v456 §7.4 实测 994/994）。
-import { loadWithIntegrity, COUNT_KEYS } from "./baseline/integrity.mjs";
+import { loadWithIntegrity, COUNT_KEYS, auditSummaryCounts } from "./baseline/integrity.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (k, d = null) => {
@@ -90,7 +90,7 @@ const structural = [];
 {
   const st = integrity.stats;
   const head = `【闸0 · 装载完整性】`;
-  const line = `${st.panels} 角色卡 / ${st.rotations} 轴卡（其中预设方案 ${planRots.length}）`
+  const line = `${st.panels} 角色卡 / ${st.rotations} 轴卡（其中输出轴 ${st.rotations - planRots.length} / 预设方案 ${planRots.length}）`
     + ` / 单技能 ${st.cases} / 对比 ${st.comps} / 注入 ${st.units} / exempt ${st.exempt}`;
   if (!integrityBad.length) {
     console.log(`${head}✓ ${line} —— 与 manifest.counts 六项逐项相等（${COUNT_KEYS.join("·")}）；`
@@ -344,10 +344,19 @@ const counts = {
   unit: results.unit.length, rotation: results.rotation.length, plan: results.plan.length,
   casesAssertRows: results.case.reduce((a, r) => a + (r.diffs.length ? 0 : 1), 0)
 };
+// 固定计数断言：汇总的「注入」含 exempt 结果行；「输出轴」不含预设方案。
+// 这条与闸0的 manifest 六项计数互为补充，防止将来记录路径变化后文案再次混用量纲。
+const summaryCountBad = auditSummaryCounts({ cards, rotations: [...roleRots, ...planRots], counts });
 
 if (!SELFTEST_ONLY) {
   console.log(`\n== 角色基准 · ${cards.length} 角色 by ${new Date().toLocaleString("zh-CN")}（引擎 ${manifest.engine.git}）==`);
-  console.log(`面板 ${counts.panel} ｜ 单技能 ${counts.case} ｜ 对比 ${counts.comp} ｜ 注入 ${counts.unit} ｜ 输出轴 ${counts.rotation} ｜ 预设方案 ${counts.plan}`);
+  console.log(`面板 ${counts.panel} ｜ 单技能 ${counts.case} ｜ 对比 ${counts.comp} ｜ 注入 ${counts.unit - counts.exempt} + exempt ${counts.exempt}（合计 ${counts.unit}） ｜ 输出轴 ${counts.rotation} ｜ 预设方案 ${counts.plan}`);
+  if (summaryCountBad.length) {
+    console.log(`【汇总计数断言】✗ ${summaryCountBad.length} 处不一致`);
+    for (const issue of summaryCountBad) console.log(`   ✗ ${issue}`);
+  } else {
+    console.log(`【汇总计数断言】✓ 注入 ${counts.unit - counts.exempt} + exempt ${counts.exempt} = ${counts.unit}；输出轴 ${counts.rotation} + 预设方案 ${counts.plan} = ${counts.rotation + counts.plan}`);
+  }
   if (VERBOSE) {
     for (const [k, label] of [["panel", "面板级"], ["case", "技能级"], ["comp", "对比级"], ["unit", "注入级"], ["rotation", "输出轴级"], ["plan", "预设方案"]]) {
       console.log(`\n-- ${label} --`);
@@ -401,7 +410,7 @@ if (!SELFTEST_ONLY) {
   // ★ v457：装载完整性（闸0）也进退出码 —— 卡网缩水时「通过数」本身就是假的
   const ledgerFail = ledgerBad.length > 0 || !ledgers.genWriter.ok || vAudit.bad.length > 0;
   const exitFail = authBad.length > 0 || (LEVEL === "all" && pendBad.length > 0) || structural.length > 0 || !stOk || ledgerFail
-    || integrityBad.length > 0;
+    || integrityBad.length > 0 || summaryCountBad.length > 0;
   if (ledgerFail) console.log(`账本闸：✗ 闸1b 不同步 ${ledgerBad.length} 处 ｜ 写方 ${ledgers.genWriter.ok ? "ok" : "违规"} ｜ 闸1c 违规 ${vAudit.bad.length} 组`);
   if (integrityBad.length) console.log(`装载闸：✗ 闸0 ${integrityBad.length} 处（文件面/解析面/计数面/角色面），见上方逐条点名`);
   console.log(exitFail ? "结论：✗ 有漂移（退出码 1）" : "结论：✓ 全绿（退出码 0）");
@@ -411,7 +420,7 @@ if (!SELFTEST_ONLY) {
     at: new Date().toISOString(),
     engine: { git: manifest.engine.git, htmlSha: sha256File(path.join(WS, "鸣潮伤害模拟器.html")) },
     manifestSha: sha256File(path.join(BASE_DIR, "manifest.json")),
-    counts, structural, selftest, warnings,
+    counts, summaryCountBad, structural, selftest, warnings,
     integrity: { schema: "ww-baseline-integrity/1", stats: integrity.stats, hard: integrityBad, warn: integrity.warn },
     ledger: { values: Object.fromEntries(LEDGER_KEYS.map((k) => [k, { c5: ledgers.testEngineConst.values[k], planCard: ledgers.planCards.values[k], manifest: ledgers.manifestLedger.values[k] }])), bad: ledgerBad, genWriter: ledgers.genWriter.line },
     verifiedAudit: { verified: vAudit.verified, registered: vAudit.registered, legacyUnregistered: vAudit.legacyUnregistered, frozen: LEGACY_FROZEN_COUNT, bad: vAudit.bad },

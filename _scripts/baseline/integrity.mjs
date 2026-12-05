@@ -170,6 +170,26 @@ export function loadWithIntegrity(opt) {
   return { cards, rotations, hard, warn, stats, missing: { cards: missingCards, rotations: missingRots }, contentChanged };
 }
 
+/**
+ * 校验 baseline-run 汇总行的计数口径。
+ *
+ * 汇总里的「注入」是**结果行数**：`units + exempt`；exempt 不参与数值比较，但仍占一条结果行。
+ * 「输出轴」只数角色轴，预设方案另列；二者相加才是 rotations 文件数。
+ * 这里返回问题清单（空数组 = 通过），由 baseline-run 纳入退出码，并由 test-engine C686 做反向自证。
+ */
+export function auditSummaryCounts({ cards, rotations, counts }) {
+  const issues = [];
+  const units = cards.reduce((n, c) => n + (c.units || []).length, 0);
+  const exempt = cards.reduce((n, c) => n + (c.exempt || []).length, 0);
+  const plans = rotations.filter((r) => r && r.plan).length;
+  if (counts.unit !== units + exempt) issues.push(`unit 期望 ${units + exempt}（注入 ${units} + exempt ${exempt}）实际 ${counts.unit}`);
+  if (counts.exempt !== exempt) issues.push(`exempt 期望 ${exempt} 实际 ${counts.exempt}`);
+  if (counts.rotation !== rotations.length - plans) issues.push(`rotation 期望 ${rotations.length - plans} 实际 ${counts.rotation}`);
+  if (counts.plan !== plans) issues.push(`plan 期望 ${plans} 实际 ${counts.plan}`);
+  if (counts.rotation + counts.plan !== rotations.length) issues.push("输出轴 + 预设方案应等于 rotations 文件数");
+  return issues;
+}
+
 /** 给调用方的默认 sha256 适配器（按块哈希，避免整文件常驻内存） */
 export const sha256OfText = (text) => crypto.createHash("sha256").update(text, "utf8").digest("hex");
 export const sha256OfBuffer = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
