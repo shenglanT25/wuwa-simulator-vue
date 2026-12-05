@@ -34,6 +34,7 @@
 | **L3** | **`066749f`** + `58bc9e7`(docs) | **C679** 穗穗【润物】/【春生】：`fieldEnter` 事件消费者 + 数据侧治疗事件源（`_healRecord`/`_healSetWindows`/`_healFired`、`suisui_cs` 通用块、schema S5 + phase `heal`、2 张成对轴、C679 六组） | 11 文件 **+1399 −60** ＋ docs 5 文件 +221 −3 | **4 块**（feature）＋ **2 处**（docs） |
 | **L4** | **`4e8626c`** + `004f49e`(fix) + `2995d31`(docs) | **C680** Vue 技能下拉模态筛选 + 轴行模态标签（`modeTimeline.js`、桌面/手机/底栏/store 四处接上、C680 五组） | 13 文件 **+471 −22** ＋ fix 1 文件 +5 −3 ＋ docs 3 文件 +7 −1 | **3 处**（feature）＋ **1 处**（docs） |
 | 重生成 | **`527df30`** | 集成终态全量重生成 | 61 文件 **+253 −253** | — |
+| docs | **`7efa322`** | 集成回执（AGENTS / MEMORY / WORKLOG / 112 §7.145 / 98 §54 / 报告 / `manual-checklist` 头信息） | 7 文件 | — |
 
 > L3 的 `58bc9e7`、L4 的 `1db2624`（docs）逐笔合入：`215f645` / `1db2624` 本身只含文档（98/112/MEMORY/WORKLOG/报告），实际实现分别在前一笔 `f8c112c` / `a9924a7` ⇒ 按「两笔全合」处理（与 ls2 同类先例一致）。
 
@@ -166,6 +167,8 @@
 ```
 
 明细：`_work\verify\evclose-final\*.log`；`test-engine@sandbox` 由 §8 的受限令牌档子会话承担（**不是跳过**：四闸在受限档真跑）。
+
+**交付 HEAD `7efa322` 复跑**（`--tag evclose-final-head`，同一存档）⇒ **9 通过 / 0 失败 / 0 跳过 · 59.9s**，逐项读数逐字相同（该提交只含文档与生成件头信息，受测件 0 变动；`manual-checklist` 重写后逐字节同一，工作区跑前=跑后）。
 
 ---
 
