@@ -6373,47 +6373,65 @@ export async function runAll() {
   let c234 = false, n234 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      ensureChar('弗洛洛');
+      ensureChar('弗洛洛'); ensureChar('千咲');
       ECHO_CONFIG['弗洛洛'].chain = 0;
       var one = runSimulation([{t:0,chr:'弗洛洛',skill:'a11',res:0}]);
-      var gain = runSimulation([{t:0,chr:'弗洛洛',skill:'a33',res:0},{t:1,chr:'弗洛洛',skill:'a34',res:0},
+      // ★ v597（parallel/ab · C664）改口：余响获取规则的前置「**不为队伍中登场角色**」已真判
+      //   （!onfieldIs(self)）⇒ 两种语料必须分开测：
+      //     · onArm = 她自己手写行（她在场）⇒ **不给**（旧口径「施放即获得」会 +1/次 = 偏大）；
+      //     · offArm = 队友手写行之后她的**后台命中**（auto:true，在场者 = 队友）⇒ 给 1 层/次。
+      var onArm = runSimulation([{t:0,chr:'弗洛洛',skill:'a33',res:0},{t:1,chr:'弗洛洛',skill:'a34',res:0},
         {t:2,chr:'弗洛洛',skill:'a11',res:0}]);
+      var offArm = runSimulation([{t:0,chr:'千咲',skill:'a01',res:0},
+        {t:1,chr:'弗洛洛',skill:'a33',res:0,auto:true},{t:2,chr:'弗洛洛',skill:'a34',res:0,auto:true},
+        {t:3,chr:'弗洛洛',skill:'a11',res:0}]);
       var st = DATA_STATES['弗洛洛'] || {};
       var h1 = one.hits.filter(function(x){return x.sid==='a11';})[0];
-      var h2 = gain.hits.filter(function(x){return x.sid==='a11';})[0];
+      var h2 = offArm.hits.filter(function(x){return x.sid==='a11';})[0];
       var left = 0;
       (SKILLS['弗洛洛']||[]).forEach(function(k){ if (k.resPerPoint) left++; });
-      // 溢出爆伤：手动把余响填满再补 3 层
-      // 轴行「前置」= pre 列：填 24 层余响，再放 3 次强化攻击 → 3 层溢出
-      var ov = runSimulation([{t:0,chr:'弗洛洛',skill:'a11',res:0,pre:24},{t:1,chr:'弗洛洛',skill:'a33',res:0},
-        {t:2,chr:'弗洛洛',skill:'a34',res:0},{t:3,chr:'弗洛洛',skill:'a35',res:0}]);
-      var nov = runSimulation([{t:0,chr:'弗洛洛',skill:'a11',res:0,pre:0},
-        {t:1,chr:'弗洛洛',skill:'a33',res:0},{t:2,chr:'弗洛洛',skill:'a34',res:0},{t:3,chr:'弗洛洛',skill:'a35',res:0}]);
+      // 溢出爆伤：手动把余响填满（轴行「前置」= pre 列）再让**后台**三次强化攻击各 +1 层 → 3 层溢出
+      var ov = runSimulation([{t:0,chr:'弗洛洛',skill:'a11',res:0,pre:24},{t:0.5,chr:'千咲',skill:'a01',res:0},
+        {t:1,chr:'弗洛洛',skill:'a33',res:0,auto:true},
+        {t:2,chr:'弗洛洛',skill:'a34',res:0,auto:true},{t:3,chr:'弗洛洛',skill:'a35',res:0,auto:true}]);
+      var nov = runSimulation([{t:0,chr:'弗洛洛',skill:'a11',res:0,pre:0},{t:0.5,chr:'千咲',skill:'a01',res:0},
+        {t:1,chr:'弗洛洛',skill:'a33',res:0,auto:true},{t:2,chr:'弗洛洛',skill:'a34',res:0,auto:true},
+        {t:3,chr:'弗洛洛',skill:'a35',res:0,auto:true}]);
       var cdmRule = (DATA_STATES['弗洛洛'].rules||[]).filter(function(r){ return r.add && r.add.cdm; })[0] || {};
       var hitsOv = ov.hits.filter(function(x){return x.sid==='a11';})[0];
       var hitsNo = nov.hits.filter(function(x){return x.sid==='a11';})[0];
+      var gainRules = (DATA_STATES['弗洛洛'].rules||[]).filter(function(r){
+        return r.gain && (r.gain.ys != null || r.gain.over != null) && r.when && r.when.skills
+          && r.when.skills.indexOf('a33') >= 0; }).map(function(r){ return String(r.if||''); });
       return JSON.stringify({
         init: ((st.res||{}).ys||{}).init, max: ((st.res||{}).ys||{}).max,
-        ys0: one.mech['弗洛洛'].ys, ys12: gain.mech['弗洛洛'].ys,
+        ys0: one.mech['弗洛洛'].ys, ysOn: onArm.mech['弗洛洛'].ys, ysOff: offArm.mech['弗洛洛'].ys,
         over: ov.mech['弗洛洛'].over, ysFull: ov.mech['弗洛洛'].ys,
-        mult0: h1.mult, mult12: h2.mult, left: left,
+        mult0: h1.mult, multOn: onArm.hits.filter(function(x){return x.sid==='a11';})[0].mult, multOff: h2.mult, left: left,
         cdmRule: cdmRule.add ? cdmRule.add.cdm : null,
         cdmGain: (hitsOv.detail.critExp / hitsNo.detail.critExp),
-        perPt: 82.55
+        gates: gainRules, perPt: 82.55
       });
     })()`));
-    c234 = o.init === 10 && o.max === 24 && o.ys0 === 10 && o.ys12 === 12 && o.left === 0
-      && Math.abs(o.mult0 - (660.16 + 825.5)) < 0.01
-      && Math.abs(o.mult12 - (660.16 + 990.6)) < 0.01
+    // ① 形状：初始 10 / 上限 24 / 0 条 resPerPoint 残留 / 两条获取规则都带 !onfieldIs(self)
+    const gateOk = o.gates.length === 2 && o.gates.every((s) => s.indexOf('!onfieldIs(self)') >= 0);
+    // ② onArm（她在场）：余响一位不动 10、a11 倍率仍是 10 层口径
+    const onOk = o.ysOn === 10 && Math.abs(o.multOn - (660.16 + 825.5)) < 0.01;
+    // ③ offArm（队友在场、她后台强化攻击两次）：10 → 12、a11 倍率 +990.60%
+    const offOk = o.ysOff === 12 && Math.abs(o.multOff - (660.16 + 990.6)) < 0.01;
+    c234 = o.init === 10 && o.max === 24 && o.ys0 === 10 && o.left === 0 && gateOk && onOk && offOk
       && o.ysFull === 24 && o.over === 3
       && /0\.025 \* res\.ys \+ 0\.01 \* res\.over/.test(String(o.cdmRule || ''))
       && o.cdmGain > 1;   // 24 层 + 3 溢出的爆伤确实抬高了同一次谱曲终末
-    n234 = "余响 初始 10 / 上限 24 ｜ a11 倍率：0→." + Math.round(o.mult0*100)/100 + "（10 层 +825.50%）"
-      + "、12 层 " + o.mult12 + "（+990.60%）｜ 满 24 层再 +3 → 溢出 " + o.over + " 层（八重奏爆伤 +1%/层）"
+    n234 = "余响 初始 10 / 上限 24 ｜ 获取规则门 " + JSON.stringify(o.gates) + "（须两条都含 !onfieldIs(self)）"
+      + "｜a11 倍率：10 层 ." + Math.round(o.mult0*100)/100 + "（在队 +825.50%）"
+      + "｜②她在场手写行：余响 " + o.ysOn + "（须 10，不给）、倍率 " + Math.round(o.multOn*100)/100 + " 一位不动"
+      + "｜③队友在场+她后台命中×2：余响 " + o.ysOff + "（须 12）、倍率 " + o.multOff + "（+990.60%）"
+      + "｜满 24 层再 +3 后台 → 溢出 " + o.over + " 层（八重奏爆伤 +1%/层）"
       + "｜技能上残留 resPerPoint " + o.left + " 条 ｜ 八重奏爆伤 = " + o.cdmRule
       + "（24+3 层 vs 0 层的同一次谱曲终末 ×" + o.cdmGain.toFixed(4) + "）";
   } catch (e) { n234 = String(e.message); }
-  add("C234", "弗洛洛余响声明化（逐位等价）", c234, n234);
+  add("C234", "弗洛洛余响声明化（v597改口:不为登场角色真判/在场不给/后台给）", c234, n234);
 
   // C235 卜灵【电磁效应】的来源真正接上（v371 的「满层溢出→电磁爆发→提升下一次触发」在她身上跑通）
   let c235 = false, n235 = "";
@@ -16827,7 +16845,7 @@ export async function runAll() {
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('秧秧·玄翎'); ensureChar('漂泊者-导电');
-      var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
+      var mk = function(t,chr,sid,auto){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:'',auto:!!auto}; };
       var cfg = ECHO_CONFIG['秧秧·玄翎'], oc = cfg.chain;
       var TAG = '秧秧·玄翎6·止如槁木';
       function appends(r){ return (r.hits||[]).filter(function(h){ return (h.chainHit||{}).tag === TAG; })
@@ -16836,8 +16854,12 @@ export async function runAll() {
       var out = {};
       cfg.chain = 6;
       out.self = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')]));
-      // ★ v503：赞妮 e11 不再附加光噪（CHARS effects 已删）→ 队友样例换 漂泊者-导电 e11（applyEffect:"电磁效应"，六种效应之一）
-      out.team = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'漂泊者-导电','e11')]));   // 队友导电 附加电磁
+      // ★ v597（parallel/ab · C664）：C6 的「若秧秧·玄翎为队伍中登场角色」已从「在队」近似改成**本拍在场者**真判
+      //   ⇒ 队友附加分两支：**后台命中**（auto，在场者 = 上一行动行的她）触发；**队友手写行**（队友本人在场）不触发。
+      out.team = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'漂泊者-导电','e11',true)]));   // 队友后台 附加电磁
+      out.teamManual = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'漂泊者-导电','e11')])); // 队友手写行
+      out.afterOutro = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','延1'),       // 她延奏离场之后
+        mk(1.5,'漂泊者-导电','e11',true)]));
       var many = [mk(0.2,'秧秧·玄翎','e01')];
       for (var i = 0; i < 8; i++) many.push(mk(1 + i * 1.2, '秧秧·玄翎', 'a04'));
       var rMany = runSimulation(many);
@@ -16858,12 +16880,16 @@ export async function runAll() {
         bak[iE].emit = rBak;
       }
       out.back = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')]));
-      // ⑦ 近似开关（yyxl_onfield = 「为队伍中登场角色时」按在队近似）：关掉 → 整条不触发
-      out.approxDef = !!(window.Approx && window.Approx.on('yyxl_onfield'));
-      if (window.Approx) window.Approx.set('yyxl_onfield', false);
-      out.approxOff = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')])).length;
-      if (window.Approx) window.Approx.set('yyxl_onfield', true);
-      out.approxBack = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')])).length;
+      // ⑦ 反向自证：把门（onfieldIs(self)）换成恒真 → **队友手写行**也能触发（证明挡住它的就是这条判据）
+      var S = window.DATA_STATES['秧秧·玄翎'], bak = S.rules.slice(), iG = -1;
+      bak.forEach(function(r,i){ if (r.append && String(r.append.tag||'').indexOf('止如槁木') >= 0) iG = i; });
+      out.iG = iG; out.gate = iG >= 0 ? bak[iG].if : null;
+      if (iG >= 0) {
+        bak[iG].if = '1 && res.zgLeft > 0 && t <= res.zgUntil && t >= res.zgNext';
+        out.revGate = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'漂泊者-导电','e11')]));
+        bak[iG].if = out.gate;
+      }
+      out.backGate = appends(runSimulation([mk(0.2,'秧秧·玄翎','e01'), mk(1,'漂泊者-导电','e11')]));
       cfg.chain = oc;
       return JSON.stringify(out);
     })()`));
@@ -16871,22 +16897,26 @@ export async function runAll() {
     const near9 = (a, b) => Math.abs(a - b) < 1e-9;
     c409 = o.self.length === 1 && o.self[0][1] === 'z52' && o.self[0][4] === true
       && o.team.length === 1 && o.team[0][1] === 'z52' && o.team[0][4] === true
+      && o.teamManual.length === 0 && o.afterOutro.length === 0          // ★ v597：不在场（队友手写行 / 延奏之后）不触发
       && o.n === 5 && near(o.many[0][0], 1) && near(o.many[4][0], 5.8)
       && o.mech.zgLeft === 0 && o.mech.zgUntil === 0
       && o.fast === 1 && o.c3 === 0 && o.noAcq === 0 && o.expired === 0
       && o.iE >= 0 && o.noEmit.length === 1 && o.noEmit[0][3] < o.self[0][3]
       && o.back.length === 1 && near9(o.back[0][2], o.self[0][2])
-      && o.approxDef === true && o.approxOff === 0 && o.approxBack === 1;   // ⑦ 近似开关默认开/关掉即失效
+      && o.iG >= 0 && String(o.gate).indexOf('onfieldIs(self)') === 0      // 门的第一个合取项 = 在场判据
+      && o.revGate.length === 1 && o.backGate.length === 0;                // ⑦ 反向：摘门 → 队友手写行也触发；还原 → 0
     n409 = "① 自身附加虚湮后 → " + JSON.stringify(o.self) + "（z52 337.98% 重击、crit +1.00 ✓）"
-      + "；队友漂泊者-导电 e11 附加电磁 → " + JSON.stringify(o.team) + "（跨角色 ✓）"
+      + "；队友漂泊者-导电 e11 **后台命中**附加电磁 → " + JSON.stringify(o.team) + "（跨角色 ✓）"
+      + "；**队友手写行** → " + JSON.stringify(o.teamManual) + "（不在场 ⇒ 不触发 ✓）"
+      + "；**她延奏离场之后** → " + JSON.stringify(o.afterOutro) + "（无人在场 ⇒ 不触发 ✓）"
       + "｜② 5 次上限：连打 8 次 → " + o.n + " 段（t=" + o.many.map(function(x){ return x[0]; }).join('/') + "），"
       + "mech zgLeft " + o.mech.zgLeft + " / zgUntil " + o.mech.zgUntil
       + "｜③ 间隔 1 秒：0.4 秒内第二次 → " + o.fast + " 段"
       + "｜④ 3 链 " + o.c3 + " / 没获得止如槁木 " + o.noAcq + " / 30 秒后 " + o.expired
       + "｜⑤ 反向自证：摘掉必暴 emit → critExp " + (o.noEmit[0] && o.noEmit[0][3]) + "（< " + (o.self[0] && o.self[0][3])
       + "），还原 → " + (o.back[0] && o.back[0][3])
-      + "｜⑥ 近似开关 `yyxl_onfield`（「为队伍中登场角色时」按在队）：默认 " + o.approxDef
-      + " → 关掉 " + o.approxOff + " 段 → 还原 " + o.approxBack + " 段";
+      + "｜⑥ 登场位门 = " + String(o.gate).split('&&')[0].trim()
+      + "（规则#" + o.iG + "）：摘成恒真 → 队友手写行 " + o.revGate.length + " 段、还原 → " + o.backGate.length + " 段";
   } catch (e) { n409 = String(e.message); }
   add("C409", "秧秧·玄翎C6止如槁木(批1a)", c409, n409);
 
@@ -18227,7 +18257,11 @@ export async function runAll() {
       // ★ v596（U-01 批）：`eff_base_layer` 由「登记项」改成**真接线**（`effectMaxStacks()` 的唯一基础读点）
       //   ⇒ wired 15→**16**、总条数 33 不变。本条真正守的三件事（两条移出项不在榜／洛瑟菈 stack 形状／
       //   `approx()` 无残留）一字未放宽；wired 计数跟着「真的接进计算」走，接线位在 C659 ①/④ 另有硬判据。
-      && o.n === 33 && o.wired === 16
+      // ★ parallel/ab（C664）：**4 条「登场角色」近似真判后移出**（`yyxl_onfield` / `xg_yiyi_field` /
+      //   `gtgzzq_p5b_onfield` 三条已接线 + `fuluoluo_reso` 登记项）⇒ 33→**29**、wired 16→**13**
+      //   （98 号 §13.1 / §23.1 / §31 / §9.12 各留一段说明）。真判证据 = `onfieldIs(self)` / `!onfieldIs(self)`
+      //   与 `scope:"onfield"`，守门人 = C664（在场/离场/后台/队友/四条反向）。
+      && o.n === 29 && o.wired === 13
       // ★ v480（112 号 J-36）：洛瑟菈的 `stack` 多了 `落雪`（xlls 状态机）⇒ 判据从「恰好等于 juan,jiao」
       //   改成「juan/jiao 必须在位且形态不变」（本条真正守的是 `luosela_film` 移出时那两个 stack 没被丢掉，
       //   不是「stack 里只能有两个键」—— 后者会把以后任何新状态机判红，属 D10 的「名字写 A、体里判 B」）。
@@ -21998,7 +22032,7 @@ ${INJ}
       return JSON.stringify({
         max: st ? st.max : null, decay: st ? st.decay : null,
         buffs: st ? (st.buff || []).map(function(b){ return { id: b.id, zone: b.zone, elemType: b.elemType || null,
-          type: b.type || null, per: b.per, min: b.min == null ? null : b.min, team: !!b.team }; }) : [],
+          type: b.type || null, per: b.per, min: b.min == null ? null : b.min, team: !!b.team, scope: b.scope || null }; }) : [],
         seq: Object.keys(S.seq || {}),
         rule: gainRule.length === 1 ? { anyChr: !!gainRule[0].anyChr, cast: (gainRule[0].when || {}).cast || null,
           ifExpr: String(gainRule[0].if || ""), seqList: (gainRule[0].seqPush || {}).list || null } : { n: gainRule.length },
@@ -22011,13 +22045,16 @@ ${INJ}
     const bs6 = shape488.buffs.filter((b) => b.id === "xg_pass_sh6")[0] || {};
     const shapeOk488 = shape488.max === 6 && shape488.decay === "none"
       && shape488.buffs.length === 4
+      // ★ v597（parallel/ab · C664）：「队伍中登场角色」改真判 ⇒ 每层那两条加 `scope:"onfield"`
       && bq.zone === "elem" && bq.elemType === "气动" && r488(bq.per) === 0.03 && bq.team === true && bq.min === null
+      && bq.scope === "onfield"
       && bs.zone === "skill" && bs.type === "声骸" && r488(bs.per) === 0.03 && bs.team === true && bs.min === null
+      && bs.scope === "onfield"
       && bq6.zone === "elem" && bq6.elemType === "气动" && r488(bq6.per) === 0.05 && bq6.min === 6 && bq6.team === false
       && bs6.zone === "skill" && bs6.type === "声骸" && r488(bs6.per) === 0.05 && bs6.min === 6 && bs6.team === false
       && shape488.seq.indexOf("祝福声骸") >= 0
       && shape488.rule && shape488.rule.anyChr === true && shape488.rule.cast === "声骸"
-      && String(shape488.rule.ifExpr).indexOf("xg_yiyi_field") >= 0
+      && String(shape488.rule.ifExpr).indexOf("xg_yiyi_field") < 0     // 近似门已摘
       && String(shape488.rule.ifExpr).indexOf("seq.祝福声骸.count") >= 0
       && shape488.rule.seqList === "祝福声骸"
       && shape488.er && shape488.er.zone === "skill" && shape488.er.type === "声骸"
@@ -22050,6 +22087,8 @@ ${INJ}
     const d6r1 = r488(pick488(on6, "r1").dmgMult - pick488(off6, "r1").dmgMult);
     const d6mate = r488(pick488(on6, "z11", "仇远").dmgMult - pick488(off6, "z11", "仇远").dmgMult);
     const ok2 = Math.abs(d1e11 - 0.06) < 1e-9 && Math.abs(d1r1 - 0.03) < 1e-9;
+    // ★ v597：`d6mate` 仍是 0.03 —— 两条现在写 `scope:"onfield"`（受益者 = **本拍在场者**），仇远手写行时
+    //   他就是在场者 ⇒ 照吃。真判与旧「在队」的差别只落在**后台/追加命中**（不在场的人打出来的）身上，见 C664。
     const ok3 = Math.abs(d6e11 - 0.96) < 1e-9 && Math.abs(d6r1 - 0.48) < 1e-9 && Math.abs(d6mate - 0.03) < 1e-9;
     const multSame488 = Math.abs(pick488(on6, "e11").mult - pick488(off6, "e11").mult) < 1e-12
       && Math.abs(pick488(on1, "e11").mult - pick488(off1, "e11").mult) < 1e-12;
@@ -22072,7 +22111,7 @@ ${INJ}
     // ⑤ 反向自证 A：摘掉叠层规则里的同名去重（两次同 code 的 q ⇒ 会叠 2 层）
     run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY488)}];
       (S.rules || []).forEach(function(r){ if (r.gain && r.gain["祝福"]) { r.__c488if = r.if;
-        r.if = "approx('xg_yiyi_field')"; } }); })()`);
+        r.if = "1"; } }); })()`);
     const revA = axis488(AX1_488);
     const dRevA = r488(pick488(revA, "e11").dmgMult - pick488(off1, "e11").dmgMult);
     run(`(function(){ var S = window.DATA_STATES[${JSON.stringify(KEY488)}];
@@ -22105,7 +22144,7 @@ ${INJ}
       + `去重名单 ${JSON.stringify(shape488.seq)}、规则 cast=${shape488.rule && shape488.rule.cast} if=${shape488.rule && shape488.rule.ifExpr}、`
       + `静态 xg_pass_er（zone ${shape488.er && shape488.er.zone}/${shape488.er && shape488.er.type}）erConv=${JSON.stringify(shape488.er && shape488.er.erConv)}）`
       + `｜每层+同名去重（两次同 code）：e11 +${d1e11.toFixed(6)}（应 0.06）、r1 +${d1r1.toFixed(6)}（应 0.03，非声骸技能）`
-      + `｜满 6 层：e11 +${d6e11.toFixed(6)}（应 0.96）、r1 +${d6r1.toFixed(6)}（应 0.48）、队友仇远 z11 +${d6mate.toFixed(6)}（应 0.03）`
+      + `｜满 6 层：e11 +${d6e11.toFixed(6)}（应 0.96）、r1 +${d6r1.toFixed(6)}（应 0.48）、队友仇远 z11 +${d6mate.toFixed(6)}（应 0.03，他手写行时就是在场者）`
       + `｜倍率逐位同=${multSame488 ? "✓" : "✗"}`
       + `｜ER 换算：ER ${e0.er}% → +${e0.d.toFixed(6)}、${e30.er}% → +${e30.d.toFixed(6)}（应 0.10）、`
       + `${e50.er}% → +${e50.d.toFixed(6)}（应 0.50）、${e100.er}% → +${e100.d.toFixed(6)}（上限仍是 0.50）、r1 恒 ${e50.dr.toFixed(6)}`
@@ -34684,7 +34723,7 @@ let c548 = false, n548 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ['卡提希娅','秧秧·玄翎'].forEach(ensureChar);
-      function mk(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; }
+      function mk(t,chr,sid,auto){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:'', auto:!!auto}; }
       var K = (ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {});
       var Y = (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎'] || {});
       var bak = { kc: K.chain, ks: K.set, yc: Y.chain, ys: Y.set };
@@ -34695,19 +34734,22 @@ let c548 = false, n548 = "";
       function go(kc, yc, rows){
         K.chain = kc; K.set='none'; Y.chain = yc; Y.set='none';
         Mon.setMode(0); Mon.resetRun();
-        var r = runSimulation(rows.map(function(x){ return mk(x[0],x[1],x[2]); }), null);
+        var r = runSimulation(rows.map(function(x){ return mk(x[0],x[1],x[2],x[3]); }), null);
         var res = {
           z52: (r.hits||[]).filter(function(h){ return h.sid==='z52'; }).map(function(h){ return [h.t, h.chr, Math.round(h.dmg)]; }),
-          z52at2: (r.hits||[]).filter(function(h){ return h.sid==='z52' && h.t===2; }).length,
-          wind2: (function(){ var h=(r.hits||[]).filter(function(x){ return x.t===2 && x.chr==='卡提希娅'; })[0];
+          z52at3: (r.hits||[]).filter(function(h){ return h.sid==='z52' && h.t===3; }).length,
+          wind3: (function(){ var h=(r.hits||[]).filter(function(x){ return x.t===3 && x.chr==='卡提希娅'; })[0];
                     var w=h&&h.targetState&&h.targetState['风蚀效应']; return w?w.stacks:0; })(),
           settles: (r.effDetail||[]).filter(function(d){ return d.settle || d.settleOnce; })
             .map(function(d){ return [d.t, d.name, d.stacks, Math.round(d.dmg), d.settle?'settle':'settleOnce', d.settleBy||'']; }),
         };
         Mon.setMode(0); Mon.resetRun(); return res;
       }
-      var AX = [[0,'秧秧·玄翎','e01'],[1,'卡提希娅','r1'],[2,'卡提希娅','a01'],[3,'卡提希娅','a01']];
-      var NOARM = [[0,'秧秧·玄翎','e01'],[2,'卡提希娅','a01']];
+      // ★ v597（parallel/ab · C664）：消费行必须是**后台命中**（auto:true）——
+      //   秧秧 C6 的「若秧秧·玄翎为队伍中登场角色」已真判，队友**手写行**时她不在场 ⇒ 不触发。
+      //   本臂语料 = 她 e01 那一行之后卡提希娅的后台命中（在场者仍是秧秧·玄翎）。
+      var AX = [[0,'秧秧·玄翎','e01'],[1,'卡提希娅','r1'],[2,'秧秧·玄翎','a01'],[3,'卡提希娅','a01',true]];
+      var NOARM = [[0,'秧秧·玄翎','e01'],[2,'秧秧·玄翎','a01'],[3,'卡提希娅','a01',true]];
       var out = { shape:{ c2: S2?S2.id:null, c2skills: S2?JSON.stringify(S2.skills):null, c2stacks: S2?S2.stacks:null,
         y6: !!Y6, y6phase: Y6?Y6.phase:null, y6any: Y6?!!Y6.anyChr:null } };
       out.c2 = go(2, 6, AX);          // ② 主臂
@@ -34737,28 +34779,28 @@ let c548 = false, n548 = "";
     // ① 源码：入口三笔齐 + 调用点在 appliedEffects.add(_pend.effect) 之后（顺序 = 语义）
     const fn608 = /attachPush: function \(name, by\) \{[\s\S]{0,400}?_evAttach\.push\(nm\);[\s\S]{0,200}?_evAttachBy\.push\(by == null \? "" : String\(by\)\);[\s\S]{0,200}?_evReal\.push\(nm\);/.test(src608); 
     const call608 = /appliedEffects\.add\(_pend\.effect\);[\s\S]{0,1600}?if \(Mech\.attachPush\) Mech\.attachPush\(_pend\.effect, ""\);/.test(src608);
-    // ② 主臂：C2 真的加了 3 层、且该拍「附加后」条件被点亮
-    const mainOk = o.c2.wind2 === 3 && o.c2.z52at2 === 1;
+    // ② 主臂：C2 真的加了 3 层、且该拍「附加后」条件被点亮（后台命中 · 秧秧在场 ⇒ C6 触发）
+    const mainOk = o.c2.wind3 === 3 && o.c2.z52at3 === 1;
     // ③ 负臂 A：不布防 ⇒ 没附加、不点亮
-    const negAOk = o.noArm.wind2 === 0 && o.noArm.z52at2 === 0;
+    const negAOk = o.noArm.wind3 === 0 && o.noArm.z52at3 === 0;
     // ④ 负臂 B：秧秧无 C6 规则 ⇒ 全轴 0
     const negBOk = (o.noYY.z52 || []).length === 0;
-    // ⑦ 结算不受影响：链 6 主臂 t=2 仍是 2 行（settleOnce + settle）、层数都 6
-    const s2 = (o.c6.settles || []).filter((r) => r[0] === 2);
+    // ⑦ 结算不受影响：链 6 主臂消费行（t=3，v597 起消费行改为后台命中）仍是 2 行（settleOnce + settle）、层数都 6
+    const s2 = (o.c6.settles || []).filter((r) => r[0] === 3);
     const settleOk = s2.length === 2
       && s2.filter((r) => r[4] === 'settleOnce' && r[5] === 'kty_c2_settleOnce' && r[2] === 6).length === 1
       && s2.filter((r) => r[4] === 'settle' && r[5] === 'kty_c6_fsSettle' && r[2] === 6).length === 1;
     // ⑤⑥ 反向 + 还原
-    const revOk = o.revPush.z52at2 === 0 && o.backPush.z52at2 === 1 && o.revEff.z52at2 === 0 && o.backEff.z52at2 === 1;
+    const revOk = o.revPush.z52at3 === 0 && o.backPush.z52at3 === 1 && o.revEff.z52at3 === 0 && o.backEff.z52at3 === 1;
     c608 = shOk && fn608 && call608 && mainOk && negAOk && negBOk && settleOk && revOk && !!o.restored;
     n608 = "①形状 C2=" + sh.c2 + "（skills " + sh.c2skills + " / +" + sh.c2stacks + " 层）、秧秧C6规则=" + sh.y6
       + "（phase " + sh.y6phase + " / anyChr " + sh.y6any + "）、attachPush 三笔齐=" + fn608 + "、调用点在 appliedEffects.add 之后=" + call608
-      + "｜②主臂（卡提希娅链2）t=2 风蚀层数=" + o.c2.wind2 + "、该拍 z52 行数=" + o.c2.z52at2 + "（全轴 " + JSON.stringify(o.c2.z52) + "）"
-      + "｜③负臂A（不布防）层数=" + o.noArm.wind2 + "、t=2 z52=" + o.noArm.z52at2
+      + "｜②主臂（卡提希娅链2·消费行=后台命中）t=3 风蚀层数=" + o.c2.wind3 + "、该拍 z52 行数=" + o.c2.z52at3 + "（全轴 " + JSON.stringify(o.c2.z52) + "）"
+      + "｜③负臂A（不布防）层数=" + o.noArm.wind3 + "、t=3 z52=" + o.noArm.z52at3
       + "｜④负臂B（秧秧链0）全轴 z52=" + (o.noYY.z52 || []).length
-      + "｜⑤反向A（attachPush noop）t=2 z52=" + o.revPush.z52at2 + "（还原 " + o.backPush.z52at2 + "）"
-      + "｜⑥反向B（摘 effAny 风蚀）t=2 z52=" + o.revEff.z52at2 + "（还原 " + o.backEff.z52at2 + "）、逐项还原=" + o.restored
-      + "｜⑦链6主臂 t=2 结算行 " + JSON.stringify(s2) + "（须 settleOnce+settle 各 1、层数 6）";
+      + "｜⑤反向A（attachPush noop）t=3 z52=" + o.revPush.z52at3 + "（还原 " + o.backPush.z52at3 + "）"
+      + "｜⑥反向B（摘 effAny 风蚀）t=3 z52=" + o.revEff.z52at3 + "（还原 " + o.backEff.z52at3 + "）、逐项还原=" + o.restored
+      + "｜⑦链6主臂 t=3 结算行 " + JSON.stringify(s2) + "（须 settleOnce+settle 各 1、层数 6）";
   } catch (e) { n608 = "ERR " + e.message; }
   add("C608", "卡提希娅C2布防附加进逐事件账(J-73/v564:effAny看得见.r1布防→a01消费)", c608, n608);
 
@@ -36662,14 +36704,18 @@ let c548 = false, n548 = "";
       var withP = { id:'__t_on_p', zone:'skill', type:'普攻', value:0.12, scope:'onfield', presence:'wearer', owner:'折枝' };
       var noP   = { id:'__t_on_n', zone:'skill', type:'普攻', value:0.12, scope:'onfield', owner:'折枝' };
       function dh(buffs, onf){
-        var opts = {}; if (onf) opts.onfieldChr = onf;
+        var opts = (onf === 'NONE') ? {} : { onfieldChr: onf };
         var r = Engine.Damage.hit('折枝', 'a11', buffs, 1000, null, 1, 0, opts);
         return (r.appliedBuffIds || []).indexOf(buffs[0].id) >= 0;
       }
-      var g1 = dh([withP], '折枝'), g2 = dh([withP], '千咲'), g3 = dh([withP], null), g4 = dh([noP], '折枝');
+      // ★ v597（parallel/ab · C664）改口：scope:onfield 的判据从「招式不是后台伤害（!sd.backstage）」
+      //   升级成「**本拍在场者就是本条受益者**」⇒ 同一个 backstage 技能（墨鹤 a11）在**她在场**时也吃
+      //   （g4 由 false 变 true = 「不误伤后台命中」）；队友在场 / 无人在场 / 没有该值仍为 false（g5/g6）。
+      var g1 = dh([withP], '折枝'), g2 = dh([withP], '千咲'), g3 = dh([withP], null), g4 = dh([noP], '折枝'),
+          g5 = dh([noP], '千咲'), g6 = dh([noP], null), g7 = dh([noP], 'NONE');
       ECHO_CONFIG['折枝'] = bakZ === 'null' ? undefined : JSON.parse(bakZ);
       ECHO_CONFIG['千咲'] = bakQ === 'null' ? undefined : JSON.parse(bakQ);
-      return JSON.stringify({ A:A, B:B, C:C, D:D, gate:[g1,g2,g3,g4] });
+      return JSON.stringify({ A:A, B:B, C:C, D:D, gate:[g1,g2,g3,g4,g5,g6,g7] });
     })()`));
     const isOn = (r) => r.ids.some((x) => x.indexOf('wp_dyn_on_') === 0);
     const isOff = (r) => r.ids.some((x) => x.indexOf('wp_dyn_off_') === 0);
@@ -36695,10 +36741,12 @@ let c548 = false, n548 = "";
     // ④c 数值：C 臂 t=3（3 层 on = 0.36）→ t=4（off = 0.52）
     const delta52 = +(at(C11, 4).dm - at(C11, 3).dm).toFixed(9);
     const numOk = Math.abs(delta12 - 0.12) < 1e-6 && Math.abs(delta52 - 0.16) < 1e-6;
-    // ① 直调门：presence+她 ⇒ 生效；presence+队友 ⇒ 不；presence 但无 onfieldChr ⇒ 退回旧口径（a11 backstage ⇒ 不）；无 presence ⇒ 不
-    const gateOk = o.gate[0] === true && o.gate[1] === false && o.gate[2] === false && o.gate[3] === false;
+    // ① 直调门：presence+她 ⇒ 生效；presence+队友 ⇒ 不；presence 但无人 ⇒ 不；无 presence + 她在场 ⇒ **生效**（v597）；
+    //   无 presence + 队友在场 / 无人 / 没有该值 ⇒ 不（判据只看「本拍在场的是谁」，不看 sd.backstage）
+    const gateOk = o.gate[0] === true && o.gate[1] === false && o.gate[2] === false
+      && o.gate[3] === true && o.gate[4] === false && o.gate[5] === false && o.gate[6] === false;
     c625 = aOk && bOk && cOk && dOk && mutex && numOk && gateOk;
-    n625 = "①直调门 [" + o.gate.join(',') + "]（须 true,false,false,false）"
+    n625 = "①直调门 [" + o.gate.join(',') + "]（须 true,false,false,true,false,false,false）"
       + "｜②她在场：A 臂墨鹤 " + A11.length + " 只全带 on " + aOk + "（t=" + A11.map((r) => r.t).join('/') + "）"
       + "｜③队友触发：B 臂 t>=11 的 " + bLate.length + " 只全不带 " + bOk
       + "｜④延奏后：C 臂 t>=4 的 " + cLate.length + " 只全带 off、无 on " + cOk
@@ -36758,20 +36806,20 @@ let c548 = false, n548 = "";
       }
       var out = {};
       var b0 = DATA_BUFFS[idxOf('gtgzzq_p5b')];
-      var ap = ((window.DATA_APPROX||{}).items||[]).filter(function(x){ return x.id==='gtgzzq_p5b_onfield'; })[0] || null;
       out.shape = { n: DATA_BUFFS.filter(function(x){ return x.id==='gtgzzq_p5b'; }).length,
         chr: b0&&b0.chr, set: b0&&b0.fromSet, wear: !!(b0&&b0.wear), team: !!(b0&&b0.team),
         zone: b0&&b0.zone, value: b0&&b0.value, dur: b0&&b0.dur, coop: !!(b0&&b0.onCoopHit),
-        pwDur: (b0&&b0.probWin&&b0.probWin.dur), gate: b0&&b0.approxGate,
-        apDef: !!(ap&&ap.def===true), apWired: !!(ap&&ap.wired===true) };
+        pwDur: (b0&&b0.probWin&&b0.probWin.dur), scope: b0&&b0.scope, gate: b0&&b0.approxGate };
       out.base = JSON.parse(runArm(ROWS, null, 'off'));
       out.on = JSON.parse(runArm(ROWS, null, 'keep'));
       out.full = JSON.parse(runArm(ROWS, null, 'full'));
       out.teamOn = JSON.parse(runArm(TEAM, null, 'keep'));
-      FEATURES.approx['gtgzzq_p5b_onfield'] = false;
-      out.gateOff = JSON.parse(runArm(ROWS, null, 'keep'));
-      delete FEATURES.approx['gtgzzq_p5b_onfield'];
-      out.gateOn = JSON.parse(runArm(ROWS, null, 'keep'));
+      // ★ v597（parallel/ab · C664）：「队伍中登场角色」改真判（scope:onfield）⇒ 原「近似开关」两臂作废，
+      //   换成**反向自证**：摘掉 scope 退回「在队」⇒ 队友在场时折枝的后台墨鹤也白吃（逐位必须变），还原 ⇒ 回来。
+      var savedScope = b0.scope; delete b0.scope;
+      out.noScope = JSON.parse(runArm(TEAM, null, 'keep'));
+      b0.scope = savedScope;
+      out.backScope = JSON.parse(runArm(TEAM, null, 'keep'));
       var sk = (SKILLS['折枝']||[]).filter(function(x){ return x.code==='a11'; })[0];
       var savedCoop = sk && sk.coop; if (sk) delete sk.coop;
       out.noCoopOn = JSON.parse(runArm(ROWS, null, 'keep'));
@@ -36807,7 +36855,7 @@ let c548 = false, n548 = "";
     const s626 = o626.shape;
     const shapeOk = s626.n === 1 && s626.chr === "*" && s626.set === "gtgzzq" && s626.wear === true && s626.team === true
       && s626.zone === "atk" && Math.abs(s626.value - 0.20) < 1e-12 && s626.dur === 4 && s626.coop === true
-      && s626.pwDur === 4 && s626.gate === "gtgzzq_p5b_onfield" && s626.apDef && s626.apWired;
+      && s626.pwDur === 4 && s626.scope === "onfield" && s626.gate === undefined;
     // ② 第一只墨鹤自己不带（与无该条逐位相同）、下一行开始带
     const firstCoop = o626.on.hits.findIndex((h) => h[1] === 'a11');
     const firstOk = firstCoop >= 0 && !o626.on.hits[firstCoop][5]
@@ -36816,23 +36864,30 @@ let c548 = false, n548 = "";
     // ⑥ 队友在窗内带、非穿戴者不带
     const mateRows = o626.teamOn.hits.filter((h) => h[2] === '千咲');
     const mateOk = mateRows.filter((h) => h[5]).length >= 1;
+    // ⑦ 反向：摘 `scope:"onfield"` ⇒ 队友在场时折枝的后台墨鹤也白吃（必须逐位变）；还原 ⇒ 与 teamOn 逐位相同
+    const zheLate = (arm) => arm.hits.filter((h) => h[1] === 'a11' && h[0] >= 4);
+    const revScopeBad = zheLate(o626.noScope).filter((h) => h[5]).length;
+    const revScopeOk = zheLate(o626.teamOn).filter((h) => h[5]).length;
+    //   判据写成「摘掉后显著变多 + 整轴变高」，不写死两边行数（D10：不把今天的实测值当阈值中心）
+    const revScopeTeeth = revScopeBad >= revScopeOk + 5 && o626.noScope.cum > o626.teamOn.cum + 1e-6;
+    const backScopeOk = JSON.stringify(o626.backScope) === JSON.stringify(o626.teamOn);
     c626 = shapeOk && firstOk && pBad === 0 && pOk >= 10 && fractional >= 1
       && same(o626.noCoopOn, o626.noCoopOff)
       && same(o626.otherOn, o626.otherOff)
-      && same(o626.gateOff, o626.base) && same(o626.gateOn, o626.on)
+      && revScopeTeeth && backScopeOk
       && o626.on.cum > o626.base.cum + 1 && mateOk;
     n626 = "①形状 唯一 " + s626.n + " 条／chr=" + s626.chr + "／" + s626.set + "／wear=" + s626.wear + "/team=" + s626.team
       + "／" + s626.zone + " " + s626.value + "／dur " + s626.dur + "／onCoopHit " + s626.coop + "／probWin.dur " + s626.pwDur
-      + "／gate " + s626.gate + "（98 号 def/wired " + s626.apDef + "/" + s626.apWired + "）"
+      + "／scope " + s626.scope + "（approxGate " + s626.gate + "，已删）"
       + "｜②首只墨鹤不带 " + (firstOk ? "✓" : "✗") + "（t=" + (o626.on.hits[firstCoop] || [])[0] + "）"
       + "｜③P 对齐 " + pOk + " 行 / 不等 " + pBad + "（分数行 " + fractional + "）"
       + "｜④摘 coop 后与无该条逐位相同 " + same(o626.noCoopOn, o626.noCoopOff)
       + "｜⑤不穿 gtgzzq 逐位相同 " + same(o626.otherOn, o626.otherOff)
       + "｜⑥队友窗内带 " + mateRows.filter((h) => h[5]).length + "/" + mateRows.length
-      + "｜⑦近似关⇒逐位相同 " + same(o626.gateOff, o626.base) + "、开⇒回改后 " + same(o626.gateOn, o626.on)
+      + "｜⑦REV 摘 scope：队友在场时折枝后台墨鹤带 " + revScopeBad + " 行、" + "还原后 " + revScopeOk + " 行（须显著变少 " + revScopeTeeth + "）、逐位回来 " + backScopeOk
       + "｜整轴 " + o626.base.cum.toFixed(3) + " → " + o626.on.cum.toFixed(3) + "（满额臂 " + o626.full.cum.toFixed(3) + "）";
   } catch (e) { n626 = "ERR " + e.message; }
-  add("C626", "gtgzzq_p5b=高天共奏5件套协同暴击→队伍攻击+20%/4s(v585:期望按概率折算/本击不吃自己新窗/在队近似+开关)", c626, n626);
+  add("C626", "gtgzzq_p5b=高天共奏5件套协同暴击→队伍中登场角色攻击+20%/4s(v585概率折算/本击不吃新窗/登场真判C664)", c626, n626);
 
 
   // ============================================================
@@ -38872,8 +38927,12 @@ let c548 = false, n548 = "";
       && o641.pBaseJin && !o641.pBaseJin.hidden && o641.pBaseZf && !o641.pBaseZf.hidden;
 
     // ② 实测 KPI / 命中行数 / 末击时刻（= 两张卡上的 expect）
+    // ★ v597（parallel/ab · C664）：今折守参考轴 KPI 3,777,087 → **3,761,131**（−15,956）——
+    //   两笔合成：① 折枝**不在场**时墨鹤的后台命中不再吃「高天共奏 p5b 队伍中登场角色 +20% 攻击」
+    //   （38 行，−156 ~ −612/行）；② 折枝**在场**时那 3 只墨鹤开始吃自己的延奏加深（+1,435 ~ +1,652/行）。
+    //   逐行归因见 `_work\parallel-lane-ab.md` §4；卡已按 3,761,131 重锁（manifest.relock 有 from→to）。
     const measureOk = kZf.kpi === 5495161 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
-      && kJin.kpi === 3777087 && kJin.hits === 153 && lastJin.t === 64.3 && lastJin.n === 153;
+      && kJin.kpi === 3761131 && kJin.hits === 153 && lastJin.t === 64.3 && lastJin.n === 153;
 
     // ③ 两条预设 KPI 一位不动（C5 常量是权威；基准内核每次 restore ⇒ 参考轴的 echo 不会串到预设）
     const presetOk = kBaseJin.kpi === BASELINE.plan_jin && kBaseJin.hits === 71
@@ -41402,8 +41461,7 @@ let c548 = false, n548 = "";
   } catch (e) { n660 = "ERR " + e.message; }
   add("C660", "余烬全局6秒减1层(tick/lane-y)", c660, n660);
 
-  // ==========================================================================
-  //  C661 · lane-z：applyPlan 的声骸配置隔离
+  // ===================================================================  //  C661 · lane-z：applyPlan 的声骸配置隔离
   // --------------------------------------------------------------------------
   //  病灶：applyPlanEcho() 在 p.echo 为空时直接 return ⇒ 先切带 echo 的参考方案、再切无 echo 的预设，
   //        上一方案的套装/槽位/链数留在 ECHO_CONFIG；实测 plan_jin_60s_ref → plan_jin 得到 1,452,671。
@@ -41644,7 +41702,151 @@ let c548 = false, n548 = "";
       + "｜⑨形状 gate " + sh662.dbGate + " / summon " + sh662.dbSummon + " / times " + sh662.dbTimes + " / SKILLS 一致 " + sh662.skAuto;
   } catch (e) { n662 = "ERR " + e.message; }
   add("C662", "锁暝代施延1雷痕(J-115b:真同奏门+共用排程)", c662, n662);
-const failed = checks.filter(c => !c.pass);
+
+  // ============================================================
+  //  C664 · parallel/ab（J-130）：**「登场角色时」同族收口** —— 从「按在队近似」到「本拍在场者」真判
+  //   原文与落地（四处数据 + 一处引擎判据，全部只判「**这一拍谁在场**」，判据唯一出处 = `chrSame`）：
+  //     ① 秧秧·玄翎 C6【止如槁木】「若秧秧·玄翎为队伍中登场角色」→ 规则 if 第一个合取项 `onfieldIs(self)`
+  //     ② 弗洛洛 余响获取「弗洛洛**不为**队伍中登场角色」→ 两条 gain 规则 `!onfieldIs(self)`
+  //     ③ 西格莉卡 固有【语义共鸣】「每层使**队伍中登场角色**气动/声骸技能增伤 +3%」→ `stack.buff[].scope:"onfield"`
+  //     ④ 高天共奏之曲 p5 后半 / 仇远 万钧一断 / 尤诺满月领域 / 卜灵雷法 / 各延奏 buff …→ `scope:"onfield"` 的判据
+  //        从「招式不是后台伤害（!sd.backstage）」升级成「**受益者就是本拍在场者**」（引擎 `_onFieldNow`）
+  //   三态语义（v583 起不变）：`onfieldChr === undefined` = 没有该值（补算/建状态）⇒ 退回旧口径；
+  //     `null` = 本拍**没人**（延奏之后）⇒ 谁都吃不到；实名 = 这一位。
+  //   本断言覆盖：在场 / 离场 / 后台命中 / 队友 / 反向自证（四条）。
+  let c664 = false, n664 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var CH = ['秧秧·玄翎','漂泊者-导电','弗洛洛','千咲','西格莉卡','折枝','仇远'];
+      CH.forEach(function(c){ try { ensureChar(c); } catch(e) {} });
+      var SNAP = JSON.stringify(ECHO_CONFIG);
+      CH.forEach(function(c){ ECHO_CONFIG[c] = { set:'none', slots:[], weaponName:'', fixedAtk:false, weapon:1, echo4c:false, chain:0 }; });
+      function mk(t,chr,sid,auto,pre){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:'', auto:!!auto, pre:pre||0}; }
+      function sim(rows){ Mon.setMode(0); Mon.resetRun(); return runSimulation(rows, null); }
+      var out = {};
+      // ---- ① 秧秧·玄翎 C6：她自己 / 队友手写行 / 队友后台命中 / 她延奏之后 ----
+      ECHO_CONFIG['秧秧·玄翎'].chain = 6;
+      var TAG = '秧秧·玄翎6·止如槁木';
+      function zg(r){ return (r.hits||[]).filter(function(h){ return (h.chainHit||{}).tag === TAG; }).length; }
+      var YY = {
+        self: [mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','a04')],
+        mateManual: [mk(0.2,'秧秧·玄翎','e01'), mk(1,'漂泊者-导电','e11')],
+        mateAuto: [mk(0.2,'秧秧·玄翎','e01'), mk(1,'漂泊者-导电','e11',true)],
+        afterOutro: [mk(0.2,'秧秧·玄翎','e01'), mk(1,'秧秧·玄翎','延1'), mk(1.5,'漂泊者-导电','e11',true)]
+      };
+      out.A = [zg(sim(YY.self)), zg(sim(YY.mateManual)), zg(sim(YY.mateAuto)), zg(sim(YY.afterOutro))];
+      // ---- ② 弗洛洛 余响：她在场手写行不给 / 队友在场 + 她后台命中给 ----
+      var FL = {
+        onArm: [mk(0,'弗洛洛','a33'), mk(1,'弗洛洛','a34'), mk(2,'弗洛洛','a11')],
+        offArm: [mk(0,'千咲','a01'), mk(1,'弗洛洛','a33',true), mk(2,'弗洛洛','a34',true), mk(3,'弗洛洛','a11')]
+      };
+      out.B = [ sim(FL.onArm).mech['弗洛洛'].ys, sim(FL.offArm).mech['弗洛洛'].ys ];
+      // ---- ③ 西格莉卡 1 层祝福：她自己 / 队友手写行（他就是在场者）/ 队友后台命中（他不是）----
+      function xgRows(tail){ return [mk(0.5,'西格莉卡','q'), mk(1,'西格莉卡','a01')].concat(tail); }
+      function xgAt(r, t, chr){
+        var h = (r.hits||[]).filter(function(x){ return x.t === t && chrCN(x.chr) === chr; })[0];
+        return h ? { on: (h.buffIds||[]).indexOf('xg_pass_qd') >= 0, dm: +((h.detail||{}).dmgMult||0).toFixed(6) } : null;
+      }
+      var rSelf = sim(xgRows([]));
+      var rMate = sim(xgRows([mk(1.5,'仇远','a01')]));
+      var rMateAuto = sim(xgRows([mk(1.5,'仇远','a01',true)]));
+      out.C = { self: xgAt(rSelf,1,'西格莉卡'), mate: xgAt(rMate,1.5,'仇远'), mateAuto: xgAt(rMateAuto,1.5,'仇远') };
+      // ---- ④ 后台命中不误伤（折枝墨鹤 + 她的延奏加深 zhe_yy_deep 带 scope:onfield）----
+      function zhe(rows){
+        return sim(rows).hits.filter(function(h){ return h.sid === 'a11'; }).map(function(h){
+          return [h.t, (h.buffIds||[]).indexOf('zhe_yy_deep') >= 0]; });
+      }
+      var ZR = {
+        own: [mk(0.2,'折枝','r1'), mk(0.5,'折枝','延1'), mk(1,'折枝','e01'), mk(2,'折枝','a01')],
+        mate: [mk(0.2,'折枝','r1'), mk(0.5,'折枝','延1'), mk(1,'折枝','e01'), mk(2,'千咲','a01')]
+      };
+      out.D = { own: zhe(ZR.own), mate: zhe(ZR.mate) };
+      // ---- ⑤ 形状：四处数据的判据写法（每条点名到「哪一处、写了什么」）----
+      var S = window.DATA_STATES || {};
+      function ruleOf(chr, pred){ var rs = (S[chr]||{}).rules || []; for (var i=0;i<rs.length;i++) if (pred(rs[i], i)) return { i:i, r:rs[i] }; return null; }
+      var yy6 = ruleOf('秧秧·玄翎', function(r){ return r.append && String(r.append.tag||'').indexOf('止如槁木') >= 0; });
+      //   ⚠ 只认**强化攻击**那两条（C6 的「命中得 8 层」也带 gain.ys，但它没有出场条件）
+      var flG = ((S['弗洛洛']||{}).rules||[]).filter(function(r){
+        return r.gain && (r.gain.ys != null || r.gain.over != null)
+          && r.when && r.when.skills && r.when.skills.indexOf('a33') >= 0; });
+      var xgB = (((S['西格莉卡']||{}).stack||{})['祝福']||{}).buff || [];
+      out.E = {
+        yy6: yy6 ? String(yy6.r.if).split('&&')[0].trim() : null,
+        fl: flG.map(function(r){ return String(r.if||''); }),
+        xg: xgB.filter(function(b){ return b.id === 'xg_pass_qd' || b.id === 'xg_pass_sh'; }).map(function(b){ return [b.id, b.scope||null]; }),
+        xg6: xgB.filter(function(b){ return b.id === 'xg_pass_qd6' || b.id === 'xg_pass_sh6'; }).map(function(b){ return [b.id, b.scope||null]; }),
+        gtg: (function(){ var bs = window.DATA_BUFFS||[]; for (var i=0;i<bs.length;i++) if (bs[i].id === 'gtgzzq_p5b') return [bs[i].scope||null, bs[i].approxGate||null]; return null; })()
+      };
+      // ---- ⑥ 反向自证（四条，逐条还原并验「逐位回来」）----
+      var bak = { yy: yy6 ? yy6.r.if : null, fl: flG.map(function(r){ return r.if; }), xg: xgB.map(function(b){ return b.scope; }) };
+      out.R = {};
+      // R1 秧秧 C6：门换成恒真 ⇒ 队友手写行也触发
+      if (yy6) yy6.r.if = '1 && res.zgLeft > 0 && t <= res.zgUntil && t >= res.zgNext';
+      out.R.yyBad = zg(sim(YY.mateManual));
+      if (yy6) yy6.r.if = bak.yy;
+      out.R.yyBack = zg(sim(YY.mateManual));
+      // R2 弗洛洛：两条门摘成旧口径（只判上限）⇒ 她在场也给
+      flG.forEach(function(r){ r.if = (r.gain.over != null) ? 'res.ys >= 24' : 'res.ys < 24'; });
+      out.R.flBad = sim(FL.onArm).mech['弗洛洛'].ys;
+      flG.forEach(function(r, i){ r.if = bak.fl[i]; });
+      out.R.flBack = sim(FL.onArm).mech['弗洛洛'].ys;
+      // R3 西格莉卡：摘 scope ⇒ 队友的后台命中也白吃
+      xgB.forEach(function(b){ if (b.id === 'xg_pass_qd' || b.id === 'xg_pass_sh') delete b.scope; });
+      out.R.xgBad = xgAt(sim(xgRows([mk(1.5,'仇远','a01',true)])), 1.5, '仇远');
+      xgB.forEach(function(b, i){ if (bak.xg[i]) b.scope = bak.xg[i]; });
+      out.R.xgBack = xgAt(sim(xgRows([mk(1.5,'仇远','a01',true)])), 1.5, '仇远');
+      // R4 折枝延奏加深：摘 scope ⇒ 队友在场时墨鹤也吃
+      var zdef = (window.DATA_BUFFS||[]).filter(function(b){ return b.id === 'zhe_yy_deep'; })[0] || null;
+      var zScope = zdef ? zdef.scope : null;
+      if (zdef) delete zdef.scope;
+      out.R.zheBad = zhe(ZR.mate);
+      if (zdef) zdef.scope = zScope;
+      out.R.zheBack = zhe(ZR.mate);
+      out.R.restored = (!zdef || zdef.scope === zScope)
+        && (yy6 ? yy6.r.if === bak.yy : true)
+        && flG.every(function(r, i){ return r.if === bak.fl[i]; })
+        && xgB.every(function(b, i){ return (b.scope||null) === (bak.xg[i]||null); });
+      // 复位面板（D190）
+      var s = JSON.parse(SNAP);
+      Object.keys(ECHO_CONFIG).forEach(function(k){ if (!(k in s)) delete ECHO_CONFIG[k]; });
+      Object.keys(s).forEach(function(k){ ECHO_CONFIG[k] = JSON.parse(JSON.stringify(s[k])); });
+      if (window.AxisIn && window.AxisIn.reset) window.AxisIn.reset();
+      return JSON.stringify(out);
+    })()`));
+    const A = o.A, B = o.B, C = o.C, D = o.D, E = o.E, R = o.R;
+    const okA = A[0] === 1 && A[1] === 0 && A[2] === 1 && A[3] === 0;
+    const okB = B[0] === 10 && B[1] === 12;
+    const okC = C.self && C.self.on === true && Math.abs(C.self.dm - 1.03) < 1e-9
+      && C.mate && C.mate.on === true && Math.abs(C.mate.dm - 1.03) < 1e-9     // 队友手写行：他就是在场者 ⇒ 吃
+      && C.mateAuto && C.mateAuto.on === false && Math.abs(C.mateAuto.dm - 1) < 1e-9;  // 队友后台命中：受益人不是在场者 ⇒ 不吃
+    const ownOn = D.own.filter((x) => x[1]).length, mateOn = D.mate.filter((x) => x[1]).length;
+    // 墨鹤 4 只：她在场时全带；队友在场时只有「她那一行之后、队友那一行之前」的那一只带（t=1.5）
+    const okD = ownOn === D.own.length && D.own.length >= 3 && mateOn === 1 && D.mate.length === D.own.length;
+    const okShape = E.yy6 === 'onfieldIs(self)' && E.fl.length === 2
+      && E.fl.every((s) => s.indexOf('!onfieldIs(self)') === 0)
+      && E.xg.length === 2 && E.xg.every((p) => p[1] === 'onfield')
+      && E.xg6.length === 2 && E.xg6.every((p) => p[1] === null)   // 满 6 层那两条只给西格莉卡自己，原文不带登场条件
+      && E.gtg && E.gtg[0] === 'onfield' && E.gtg[1] === null;
+    const okR = R.yyBad === 1 && R.yyBack === 0 && R.flBad === 12 && R.flBack === 10   // 旧口径下两次强化攻击各 +1 = 10→12
+      && R.xgBad && R.xgBad.on === true && R.xgBack && R.xgBack.on === false
+      && R.zheBad.filter((x) => x[1]).length === D.mate.length && R.zheBack.filter((x) => x[1]).length === 1
+      && R.restored === true;
+    c664 = okA && okB && okC && okD && okShape && okR;
+    n664 = "①秧秧C6 [自己/队友手写/队友后台/她延奏后] = " + JSON.stringify(A) + "（须 1/0/1/0）"
+      + "｜②弗洛洛余响 [在场手写/队友在场+她后台] = " + JSON.stringify(B) + "（须 10/12）"
+      + "｜③西格莉卡1层 [self/mate/mateAuto] = " + JSON.stringify([C.self, C.mate, C.mateAuto])
+      + "｜④折枝墨鹤带 zhe_yy_deep [她在场 " + ownOn + "/" + D.own.length + "、队友在场 " + mateOn + "/" + D.mate.length + "]"
+      + "｜⑤形状 秧秧门=" + E.yy6 + "、弗洛洛门=" + JSON.stringify(E.fl) + "、西格莉卡=" + JSON.stringify(E.xg) + "、满6层=" + JSON.stringify(E.xg6)
+      + "、gtgzzq_p5b=" + JSON.stringify(E.gtg)
+      + "｜⑥REV 秧秧摘门 " + R.yyBad + "→" + R.yyBack + "、弗洛洛摘门 " + R.flBad + "→" + R.flBack
+      + "、西格莉卡摘scope " + JSON.stringify(R.xgBad) + "→" + JSON.stringify(R.xgBack)
+      + "、折枝摘scope " + R.zheBad.filter((x) => x[1]).length + "→" + R.zheBack.filter((x) => x[1]).length
+      + "、逐项还原=" + R.restored;
+  } catch (e) { n664 = "ERR " + e.message; }
+  add("C664", "登场角色时同族收口(在场/离场/后台/队友/反向 · parallel/ab)", c664, n664);
+
+
+  const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
 

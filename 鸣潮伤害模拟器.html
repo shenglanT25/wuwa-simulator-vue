@@ -6576,6 +6576,8 @@
           const env = _env(st.res, targetState, t, Object.assign({
             chain: st.chain, duet: (hooks && hooks.duet) || null,
             segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
+            // ★ parallel/ab（C664）：`settle` 档同样补 `onfield`（与其它档同一份判据）
+            onfield: (hooks && hooks.onfieldChr) || "",
           }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
           if (rule.if && !_num(rule.if, env)) continue;
           if (rule.gate) {
@@ -6854,6 +6856,10 @@
           const env = _env(st.res, targetState, t, Object.assign({
             chain: st.chain, duet: (hooks && hooks.duet) || null,
             segs: _segsOf(sd), mode: _modeOf(st),
+            // ★ parallel/ab（C664）：`after` 档此前**没有** `onfield` —— 规则里写 `onfieldIs(self)` 会恒假
+            //   （静默失效：不报错、只是永远不触发；景燃 C6 / 弗洛洛余响 / 秧秧 C6 都在本档）。
+            //   与 pre / preAny / effectNotice 用**同一份** `hooks.onfieldChr`（= `_hitOpts.onfieldChr`）。
+            onfield: (hooks && hooks.onfieldChr) || "",
           }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks) }), st);
           if (rule.if && !_num(rule.if, env)) continue;
           if (rule.gate) {
@@ -7223,6 +7229,8 @@
             const env = _env(st.res, targetState, t, Object.assign({
               chain: st.chain, duet: (hooks && hooks.duet) || null,
               segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
+              // ★ parallel/ab（C664）：`afterEffects` 档同样补 `onfield`（与其它档同一份判据）
+              onfield: (hooks && hooks.onfieldChr) || "",
             }, _evInfo(sd, ev2), { hasBuff: _buffHas(hooks), settle: settleView }), st);
             if (rule.if && !_num(rule.if, env)) continue;
             if (rule.gate) {
@@ -7832,9 +7840,19 @@
         //   为什么要它：琼枝冰绡的「**自身在场时**普攻+12%×3」与「自身**不在场时**普攻+52%/27s」是同一条原文的两半，
         //   而墨鹤（`backstage:true`）在折枝自己行动的那几拍里**她本人在场** —— 旧口径把「招式的 backstage」
         //   当成了「人的不在场」，两半都落空（v581 §7.103 附 / J-113）。
+        // ★ parallel/ab（C664）：`scope:"onfield"` 的判据从「招式不是后台伤害」升级成
+        //   「**本拍在场者就是本条受益者**」（原文「队伍中登场角色 / 附近队伍中的登场角色」的真义）——
+        //   在场者仍取 `opts.onfieldChr`（v583 同一份三态：轴行施放者 / 自动命中 = 上一行动行者 /
+        //   延奏之后 = null「无人」）；`undefined` = 没有该值（补算 / 建状态）⇒ 退回旧口径 `!sd.backstage`。
+        //   为什么必须换：① `sd.backstage` 是**招式的**属性，不是**人的**位置 —— 在场者的召唤物打出的
+        //   后台命中（折枝墨鹤 a11）此前被这层判据挡掉 = 误伤；② 反过来，不在场的人被 `by:"owner"`
+        //   追加出来的非后台命中会白吃（如秧秧 C6 玄翎之影落在队友那一行）。旧口径两向都错。
+        //   ⚠ 只作用于带 `scope:"onfield"` 的条目；`presence:"wearer"` 仍按归属者判（武器 dyn 的两半）。
         const _onFieldNow = (b.presence === "wearer" && opts && opts.onfieldChr)
           ? chrSame(opts.onfieldChr, b.owner || chr)
-          : !sd.backstage;
+          : (opts && ("onfieldChr" in opts) && opts.onfieldChr !== undefined)
+            ? chrSame(opts.onfieldChr, chr)
+            : !sd.backstage;
         if (b.scope === "onfield" && !_onFieldNow) continue;
         // ★ v385 B8补丁批 Q6：scope:"backstage" —— 只给「后台/协同」造成的伤害（原文「自身不在场时」）。
         //   与上面的 scope:"onfield" 是镜像判据：引擎没有独立的在场/不在场时钟，
@@ -10864,6 +10882,8 @@
           ? Mech.settle(_mech, ev, sd, (ev.t || 0), targetState, nowActive, {
             buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0, mods: _effMods,
             teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
+            // ★ parallel/ab（C664）：`settle` 档的 `onfield` 判据来源
+            onfieldChr: _hitOpts.onfieldChr,
           })
           : null;
         if (_stl && _stl.dmg) {
@@ -11062,6 +11082,8 @@
             appliedNow: (_ap && _ap.appliedNow) || null,
             // ★ v541（J-108）：按效应名分组的**附加者**（补层 = 声明者 / 技能 = 施放者）→ `stamp.eff` 读
             attachChrs: _attachByEff,
+            // ★ parallel/ab（C664）：`afterEffects` 档的 `onfield` 判据来源
+            onfieldChr: _hitOpts.onfieldChr,
           });
           // ★ v527（J-94-b）：`phase:"afterEffects"` 写出的 `buff[].thisHit:true` 要在**本击命中之前**补进
           //   `nowActive`（上面那次 push 在 pre/beforeHit 之后就跑完了）—— 与 9296 的既有补法同一份代码，
@@ -11549,10 +11571,13 @@
           const _hk = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0; }).map(function (d) { return d.kind; });
           const _hc = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0 && d.kind === "震谐·干涉"; }).map(function (d) { return d.chr; });
           let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), nextEvent: function (pattern) { return nextEventOf(ev, pattern); }, teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff });
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), nextEvent: function (pattern) { return nextEventOf(ev, pattern); }, teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff,
+              // ★ parallel/ab（C664）：`after` 档的 `onfieldIs(self)` 判据来源（与 pre 同一份在场者）
+              onfieldChr: _hitOpts.onfieldChr });
           // v374 B4：跨角色规则（rule.anyChr）—— 队友的命中也能驱动我的资源/目标状态（千咲·虚湮效应、嘉贝莉娜·余火）
           const _mpA = (Mech.postAny ? Mech.postAny(_mech, ev, sd, _tEv, targetState, nowActive,
-            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), nextEvent: function (pattern) { return nextEventOf(ev, pattern); }, teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff }) : null);
+            { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), nextEvent: function (pattern) { return nextEventOf(ev, pattern); }, teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff,
+              onfieldChr: _hitOpts.onfieldChr }) : null);
           if (_mpA) {
             if (_mpA.mainLog && !(_mp && _mp.mainLog)) ledger.hits[ledger.hits.length - 1][_mpA.mainLog.key] = _mpA.mainLog.value;
             if (_mpA.appends && _mpA.appends.length) {

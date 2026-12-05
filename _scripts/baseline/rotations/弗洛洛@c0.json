@@ -200,8 +200,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 284300,
-  "cumRaw": 284299.917,
+  "cum": 260078,
+  "cumRaw": 260077.538,
   "hits": [
    {
     "sid": "a21",
@@ -229,7 +229,7 @@
    {
     "sid": "a34",
     "idx": 3,
-    "dmg": 20776.582,
+    "dmg": 20580.206,
     "buffIds": [
      "sxbazm_p3_crit",
      "sxbazm_p3_skl",
@@ -241,7 +241,7 @@
    {
     "sid": "a35",
     "idx": 4,
-    "dmg": 22077.032,
+    "dmg": 21663.604,
     "buffIds": [
      "sxbazm_p3_crit",
      "sxbazm_p3_skl",
@@ -253,7 +253,7 @@
    {
     "sid": "a11",
     "idx": 5,
-    "dmg": 132410.766,
+    "dmg": 110333.91,
     "buffIds": [
      "sxbazm_p3_crit",
      "sxbazm_p3_skl2",
@@ -265,7 +265,7 @@
    {
     "sid": "e11",
     "idx": 6,
-    "dmg": 30425.689,
+    "dmg": 29578.963,
     "buffIds": [
      "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
@@ -276,7 +276,7 @@
    {
     "sid": "r1",
     "idx": 7,
-    "dmg": 24757.842,
+    "dmg": 24068.848,
     "buffIds": [
      "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",
