@@ -18,7 +18,7 @@
 | ③ | 全量重生成 | ✅ 60 / 296 / 181 / 288 / **409 轴**；**61 文件 +250 −250** = 60 卡仅戳记 + `manifest.json`；**409 轴逐字节不变**；**60 卡去戳记 0 内容差异**；`relock.oldValues` **0 条**；四条 KPI **一位未动** |
 | ④ | 指纹对 r02 档归因并拍新档 | ✅ 对 `sfheart` 档（= r02 集成所用档）**4233 行 · 差异 0** ⇒ **条件不达**（旧轴没有「纯效应伤害 / 真实消耗」形状）；新档 `_backup\ssrest\post\fp-archive-ssrest.json`（tag `ssrest`、236 段 / 4233 行 / 事件 27、2,735,881 B），自比 **差 0** |
 | ⑤ | `verify-all --tag ssrest-final --vs-archive <新档>` | ✅ **9 通过 / 0 失败 / 0 跳过 · 60.1s**（`test-engine@sandbox` 由独立受限档补，见 §7） |
-| ⑥ | 受限令牌档四闸 + 哈希 | ✅ 子会话 **`【待补】`**（`workspace-write`，HEAD 跑前=跑后）串行四闸全 exit 0；受测件 sha256 + 字节 **changed/missing/added 全 0**；EPERM 子判据跳过 ≠ 通过（详见 §7） |
+| ⑥ | 受限令牌档四闸 + 哈希 | ✅ 子会话 **`93423fb0725e475565`**（`workspace-write`，HEAD `5c35752` 跑前=跑后）串行四闸全 exit 0；受测件 sha256 + 字节 **changed/missing/added 全 0**（627 件 / 18,059,940 B）；EPERM 子判据跳过 ≠ 通过（详见 §7） |
 | ⑦ | 回写 AGENTS / MEMORY / WORKLOG / 112 / 98 ＋ 报告 | ✅ 本文件 ＋ 112 **§7.153** ＋ 98 **§62** ＋ MEMORY 条目 ＋ AGENTS 最新进度段 ＋ WORKLOG 认领行 → 完成行 |
 | ⑧ | 显式路径提交、不夹带 | ✅ 五笔：认领 / C690 / docs / 重生成 / checklist 抬头；`git add` 一律显式路径；`_export/` 与 `ui-v2.zip` 始终未跟踪 |
 
