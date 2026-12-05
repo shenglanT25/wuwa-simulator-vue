@@ -20,7 +20,7 @@
 | KPI | `plan_jin` **1,091,341**｜`plan_zanfei` **2,319,469**｜50s **5,495,161**｜60s **3,761,131** |
 | 指纹归因（vs wave6） | 60 角色 / 234 段轴 / **4067 行逐行比对：差异 0 / 未登记 0 / 硬失败 0** —— **条件不达（D396）**，三条独立证据见 §5.2；新档 `_backup\ev-final\post\fp-archive-ev-final.json`（tag `ev-final`，4067 行） |
 | 九闸 | `verify-all --tag ev-final --vs-archive <新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 44.7s** |
-| 两档 | 完全访问档见 §6；受限令牌档见 §7（子会话、四闸 exit 0、受测件哈希跑前=跑后） |
+| 两档 | 完全访问档见 §6（`ev-final` 44.7s ＋ 交付 HEAD `ev-final-head` 44.1s）；**受限令牌档**子会话 `5fc40e114a64285af1`（`workspace-write`，工作区 = 项目根，HEAD `b1db1a7` 跑前=跑后）四闸 exit 0 ＋ **12 件受测件哈希 0 项不一致**，回执见 §7 |
 | 登记 | **无新增 J 号**；**J-127（洛瑟菈切模态）由 EV1 解除**（切模态 = 窗口提前终止，C667 守门）；`DATA_APPROX` 仍 **28 / wired 13**（本批 +0 / −0） |
 | 未做 | 未构建 `ui-v2/dist`、未推送（仓库无远程）、未把事件行写进任何指纹轴/基准卡（见 §5.2） |
 
@@ -182,18 +182,42 @@ node _scripts\verify-all.mjs --tag ev-final --vs-archive _backup\ev-final\post\f
 
 **9 项：9 通过 / 0 失败 / 0 跳过｜44.7s**；明细 `_work\verify\ev-final\*.log`。
 
+**交付 HEAD `b1db1a7` 复跑**：`--tag ev-final-head` ⇒ **9 通过 / 0 失败 / 0 跳过 · 44.1s**（逐项读数与上表逐字相同），明细 `_work\verify\ev-final-head\*.log`。
+
 ---
 
 ## 7. 受限令牌档（串行四闸 + 受测件哈希）
 
-（本节由受限令牌档子会话回执补入，见 §7.1）
+子会话 **`5fc40e114a64285af1`**（`workspace-write`，工作区 = 项目根，HEAD `b1db1a7` 跑前=跑后），全程未提权。
 
-### 7.1 回执
+### 7.1 回执：四闸 exit 0、受测件零变动
 
-- 子会话：见回执正文（`workspace-write`，工作区 = 项目根）
-- 四闸：`test-engine` / `baseline-run` / `schema-check` / `migrate-fingerprint --vs-archive ev-final`
-- 受测件 sha256 + bytes 跑前=跑后；`git status` 跑前=跑后（只允许文档 `M`）
-- **唯一跳过** = C454 的 CLI 子判据 `EPERM spawnSync`（跳过 ≠ 通过，函数级三条仍硬判 PASS，CLI 层由完全访问档 §6 补齐）
+| 闸 | exit | 关键读数 |
+|---|---|---|
+| `node _scripts\test-engine.mjs` | **0** | 末行 `全部通过 (663 项)`；`FAIL` 行 **0** 条；跳过 1 处（见下） |
+| `node _scripts\baseline-run.mjs` | **0** | `汇总：1200/1200 通过 ｜ 权威(verified) 漂移 0 条 ｜ 未核(pending) 漂移 0 条 ｜ 不适用(exempt) 1 条 ｜ 用时 5254 ms`；`结论：✓ 全绿（退出码 0）` |
+| `node _scripts\schema-check.mjs` | **0** | `结论：结构契约通过`；加载 16 文件缺 0；**H 全 0**（S0/S0b/S1/S2/S3/S4/S5）；**W 73 = S3 72 / S4 1** |
+| `node _scripts\migrate-fingerprint.mjs --vs-archive …\fp-archive-ev-final.json` | **0** | `60 角色 / 234 段轴 / 4067 行逐行比对 ｜ 差异行 0（登记 0 / 未登记 0） ｜ 硬失败 0`；`结论：✓ 与存档逐行等价` |
+
+闸2 内嵌读数（原文）：**闸0** `60 角色卡 / 374 轴卡（其中预设方案 4） / 单技能 296 / 对比 181 / 注入 288 / exempt 1 —— 与 manifest.counts 六项逐项相等；文件面 434 个全部在位、全部可解析；角色名 60 个与 manifest.roles 一致`｜**闸1b** `✓ 三处逐字相等`｜**闸2** `19 类`。
+
+### 7.2 唯一跳过（跳过 ≠ 通过）
+
+C454「verified 只能人工置位」项内的 **CLI 子判据**：`spawnSync 被拒：EPERM`（受限令牌沙箱起不了子进程）。被跳过的只是「CLI 退出码」这一层，`humanMark`/`assertRef` 三条拒绝路径（缺 `--by` / 缺 `--ref` / 空话 ref）的**函数级**判据照旧硬判通过；**CLI 层由完全访问档 §6 补齐**（该脚本在 `verify-all` 里真跑）。
+
+### 7.3 受测件守恒
+
+| 项 | 结果 |
+|---|---|
+| 受测 **12 件** sha256 + 字节数（跑前 vs 跑后） | **不一致项数 0** |
+| HEAD 跑前 / 跑后 | `b1db1a7cc17fd35e9d2fad5878aba15271b4bcd1` = 同值 |
+| `git status --porcelain` 跑前 / 跑后 | 完全相同，仅 2 项非空：`?? _export/`、`?? ui-v2.zip`（跑前已存在、未触碰） |
+| `_scripts\baseline\report\manual-checklist.md` | 被 `baseline-run` 重写（落在跑测窗口内），但**与 HEAD 版逐字节相同**（`sha256 2e50e272…806b983` / 254,551 B、`git diff` 为空）⇒ 生成件自证「重写同一份」 |
+| 抽报关键件 | `鸣潮伤害模拟器.html` = `3ab6acba…258b1c` / 1,251,450 B；`data/机制-状态.js` = `eb88b586…c59a93` / 758,683 B；`_scripts/test-engine.mjs` = `0dc589dd…c923dc` / 3,276,771 B |
+
+日志目录：`.jxai\tmp\ev-final-sandbox\`（`te.txt` / `base.txt` / `schema.txt` / `fp.txt` / `hash-pre.txt` / `hash-post.txt` / `head-pre.txt` / `head-post.txt`）。
+
+**两档项数一致**：663 / 663、1200 / 1200、4067 / 4067、H=0 / H=0。
 
 ---
 
