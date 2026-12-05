@@ -39451,20 +39451,31 @@ let c548 = false, n548 = "";
       ['菲比','卡提希娅','达妮娅','露西'].forEach(ensureChar);
       function mk(t,chr,sid,extra){ var q={t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};
         if(extra) for(var k in extra) q[k]=extra[k]; return q; }
+      // ★ wave3 集成（D-类：测试隔离）：C651 的 arm 曾把四人的 ECHO_CONFIG 就地改掉且**不还原**，
+      //   残留「卡提希娅 chain 4」让后续 C650 的普通臂凭空吃 ch__4_elem_31（+10.31%，实测
+      //   2734.211792 → 3016.089296）—— 那是残留不是机制。arm 结束时整键还原（与 C470 的
+      //   withSpecs470 同一纪律）；C651 自身每个 arm 都重设配置，数字一位不变。
       function arm(rows, rev){
-        ['菲比','卡提希娅','达妮娅','露西'].forEach(function(c){
-          var x=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{};
-          x.weapon=1; x.weaponName='教学迅刀'; x.set='none';
-          if(c==='达妮娅') x.mode='聚爆';
-          x.chain=c==='卡提希娅'?4:(c==='菲比'?1:0);
-        });
-        Mon.setMode(0); Mon.resetRun();
+        var _c6=['菲比','卡提希娅','达妮娅','露西'], _prev={};
+        _c6.forEach(function(c){ _prev[c] = ECHO_CONFIG[c] ? JSON.parse(JSON.stringify(ECHO_CONFIG[c])) : null; });
         var orig=TL.lateTrig;
-        if(rev) TL.lateTrig=function(ev,a,b,n,ctx){ if(ctx&&ctx.realAttachOnly) return 0; return orig(ev,a,b,n,ctx); };
-        try { var r=runSimulation(rows,null); } finally { TL.lateTrig=orig; }
-        return {w:(r.buffs||[]).filter(function(b){return b.id==='ch__4_elem_31';}).map(function(b){return [b.start,b.end];}),
-          h:(r.hits||[]).map(function(h){return [h.t,h.chr,h.sid,h.dmg,(h.buffIds||[]).indexOf('ch__4_elem_31')>=0,
-            h.targetState&&h.targetState['光噪效应']&&h.targetState['光噪效应'].stacks];})};
+        try {
+          _c6.forEach(function(c){
+            var x=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{};
+            x.weapon=1; x.weaponName='教学迅刀'; x.set='none';
+            if(c==='达妮娅') x.mode='聚爆';
+            x.chain=c==='卡提希娅'?4:(c==='菲比'?1:0);
+          });
+          Mon.setMode(0); Mon.resetRun();
+          if(rev) TL.lateTrig=function(ev,a,b,n,ctx){ if(ctx&&ctx.realAttachOnly) return 0; return orig(ev,a,b,n,ctx); };
+          var r=runSimulation(rows,null);
+          return {w:(r.buffs||[]).filter(function(b){return b.id==='ch__4_elem_31';}).map(function(b){return [b.start,b.end];}),
+            h:(r.hits||[]).map(function(h){return [h.t,h.chr,h.sid,h.dmg,(h.buffIds||[]).indexOf('ch__4_elem_31')>=0,
+              h.targetState&&h.targetState['光噪效应']&&h.targetState['光噪效应'].stacks];})};
+        } finally {
+          TL.lateTrig=orig;
+          _c6.forEach(function(c){ if(_prev[c]===null) delete ECHO_CONFIG[c]; else ECHO_CONFIG[c]=_prev[c]; });
+        }
       }
       var feiRows=[mk(1,'菲比','e11',{buffStates:{'ch__4_elem_31':'off'}}),mk(2,'菲比','r1',{skipEffects:true}),mk(3,'菲比','a01')];
       return JSON.stringify({

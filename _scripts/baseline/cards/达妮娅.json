@@ -5,14 +5,14 @@
  "canonKey": "da",
  "elem": "热熔",
  "role": "副C/辅",
- "generatedAt": "2026-12-05T05:47:21.073Z",
+ "generatedAt": "2026-12-05T06:15:10.971Z",
  "engine": {
-  "git": "3004b0b",
+  "git": "e253836",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8d160c4262bb7b689fbb175ec25028b37ab223027cd998d38cc1af1cd4b09ecd",
+  "htmlSha": "54b48489fb9c133c53ab2cb186be6e718e05dd1fe8c2c2bcb1271b12b497a96a",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2294977
+   "plan_zanfei": 2288638
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"

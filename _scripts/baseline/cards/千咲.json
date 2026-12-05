@@ -5,14 +5,14 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-05T05:58:26.560Z",
+ "generatedAt": "2026-12-05T06:15:07.699Z",
  "engine": {
-  "git": "3004b0b",
+  "git": "e253836",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8d160c4262bb7b689fbb175ec25028b37ab223027cd998d38cc1af1cd4b09ecd",
+  "htmlSha": "54b48489fb9c133c53ab2cb186be6e718e05dd1fe8c2c2bcb1271b12b497a96a",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2294977
+   "plan_zanfei": 2288638
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -580,38 +580,34 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 8456.948,
+     "dmg": 7825.962,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 8456.948,
+       "dmg": 7825.962,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mlhy_p3a_千咲",
-      "mlhy_p3b_千咲",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 70259.948,
+     "dmg": 69628.962,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 70259.948,
+       "dmg": 69628.962,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mlhy_p3a_千咲",
-      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -619,21 +615,19 @@
     },
     {
      "chain": 2,
-     "dmg": 72907.7,
+     "dmg": 72079.161,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72907.7,
+       "dmg": 72079.161,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
-      "mlhy_p3a_千咲",
-      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -641,21 +635,19 @@
     },
     {
      "chain": 3,
-     "dmg": 72907.7,
+     "dmg": 72079.161,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72907.7,
+       "dmg": 72079.161,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
-      "mlhy_p3a_千咲",
-      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -663,21 +655,19 @@
     },
     {
      "chain": 4,
-     "dmg": 72907.7,
+     "dmg": 72079.161,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72907.7,
+       "dmg": 72079.161,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
-      "mlhy_p3a_千咲",
-      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -685,21 +675,19 @@
     },
     {
      "chain": 5,
-     "dmg": 72907.7,
+     "dmg": 72079.161,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 72907.7,
+       "dmg": 72079.161,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__2_defIgnore_6",
       "ch__2_elem_7",
-      "mlhy_p3a_千咲",
-      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -707,13 +695,13 @@
     },
     {
      "chain": 6,
-     "dmg": 77349.579,
+     "dmg": 76189.625,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 139.6,
-       "dmg": 77349.579,
+       "dmg": 76189.625,
        "auto": 0
       }
      ],
@@ -722,8 +710,6 @@
       "ch__2_elem_7",
       "ch__6_effectdeep_8",
       "ch__6_vuln_9",
-      "mlhy_p3a_千咲",
-      "mlhy_p3b_千咲",
       "qx_c1_fix",
       "wp:千咲:top:atk",
       "wp:千咲:top:elem:ALL"
@@ -733,7 +719,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=70259.948 / c2=72907.700 / c6=77349.579（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=69628.962 / c2=72079.161 / c6=76189.625（共 4 档）"
   },
   {
    "id": "case/千咲/e21",
