@@ -17,7 +17,7 @@
 | 项 | 结果 |
 |---|---|
 | 合入顺序 | `12` 层**逐层 cherry-pick**（cons1 → cons2 → cons3），每层先跑四闸再合下一层 |
-| 提交 | `b0cc5d5`(cons1) → `921a71a`(cons2) → `85c10cb`(cons3) → `82e93ae`(全量重生成) → `84ad36e`(checklist 戳记) → `754c31c`(docs 回执) → `85b4bdc`(交付 HEAD 复跑回执) |
+| 提交 | `b0cc5d5`(cons1) → `921a71a`(cons2) → `85c10cb`(cons3) → `82e93ae`(全量重生成) → `84ad36e`(checklist 戳记) → `754c31c`(docs 回执) → 末位 docs（交付 HEAD 复跑回执，即当前 HEAD） |
 | 逐层四闸 | L1 **664**｜L2 **665**｜L3 **666**；每层 `baseline-run` **1202/1202 · 漂移 0/0 · exempt 1 · 闸0 ✓ · 闸2 19/19**；`schema-check` **H=0 / W73**；`phase-fields` **踩点 0** |
 | 冲突 | **8 处**，逐处按语义解（无一处「选边」）：test-engine 尾块 ×2（C668→C669→C670 拼接）、`_memory/*` ×4、112 号撞号 ×2、AGENTS 段 ×1；`data\机制-状态.js` 三路**自动合并**、html 单路改动无冲突 |
 | 全量重生成 | `baseline-gen --relock=verified` ⇒ 60 / 296 / 181 / 288 / **376 轴**；**60 卡去戳记 0 内容差异**、**376 张轴卡字节未变**；`relock.oldValues` **0 条** |
@@ -266,6 +266,6 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="cons 三路集成（C
 | `85c10cb`（cons3） | `鸣潮伤害模拟器.html`／`data\机制-状态.js`／`_scripts\{test-engine,schema-check,phase-fields}.mjs`／`机制交流\{98,112}`／`_memory\{MEMORY,WORKLOG}.md`／`AGENTS.md`／`_work\parallel-lane-cons3.md` + cons2 报告注记（12 文件 / +652 −80） |
 | `82e93ae`（重生成） | `_scripts\baseline\cards\*.json`（60）／`_scripts\baseline\manifest.json`（61 文件 / +253 −418） |
 | `84ad36e`（生成件） | `_scripts\baseline\report\manual-checklist.md`（仅头信息：生成时间 / 引擎 `85c10cb`） |
-| 末位 docs | `_work\event-consumers-integration.md`／`机制交流\112-*.md` §7.137／`机制交流\98-*.md` §47／`AGENTS.md`／`_memory\{MEMORY,WORKLOG}.md`（`754c31c` + 交付 HEAD 复跑回执 `85b4bdc`） |
+| 末位 docs | `_work\event-consumers-integration.md`／`机制交流\112-*.md` §7.137／`机制交流\98-*.md` §47／`AGENTS.md`／`_memory\{MEMORY,WORKLOG}.md`（`754c31c` 集成回执 + 交付 HEAD 复跑回执＝当前 HEAD） |
 
 **未夹带**：`_export/`、`ui-v2.zip`（两者跑前跑后均为 `??` 未跟踪）；`_backup/` 按 `.gitignore` 不入库（指纹存档只留盘）。
