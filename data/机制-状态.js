@@ -5505,6 +5505,8 @@ window.DATA_STATES = {
   //    不再压成 t=0 初值：`雪锈.init=0`，轴级输入 `fxJoinAt`（默认 0）/`fxReviveAt`（默认 -1 = 无），
   //    首个满足 `t>=joinAt+2` 或 `t>=reviveAt+2` 的 `hit/preAny` 事件前补 1 层并置 `fxJoinDone`；
   //    两来源共用同一把一次性标志，已有 3 层仍由 `max:3` 夹住。
+  //    lane-cons2（C669）补真事件源：`fieldEnter` / `revive` 把事件时刻写进角色时间戳资源，
+  //    初值仍取轴级输入 ⇒ 默认 `fxJoinAt=0` 的旧行为一位不变，初始编队仍不自动派发。
   //    霜结只建「目标状态 + 2 秒 + 可被霜罚移除」，其控制效果不进伤害模型（无伤害、无乘区，官方原文只有一句）。
   // ============================================================
   "绯雪": {
@@ -5513,6 +5515,10 @@ window.DATA_STATES = {
     res: {
       雪锈: { label: "雪锈", max: 3, init: 0, note: "上限3层；每名角色只能贡献1层；3链编入队伍/恢复意识2秒后+1由时间戳规则补，不再用进场初值" },
       fxJoinDone: { label: "绯雪C3编入/恢复意识补层已触发", flag: true, init: false, note: "两来源共用：本轴首次满足编入队伍或恢复意识2秒条件时置位，之后不再通过该方式获得雪锈" },
+      // ★ lane-cons2（C669）：真事件源写入的角色时间戳。初值仍取轴级输入，保留 C665 的默认/手填口径；
+      //   轴里插入 fieldEnter / revive 事件时，由事件规则覆盖为事件时刻，供下方两秒轮询规则消费。
+      fxJoinAt: { label: "绯雪C3编入队伍时刻", max: 9999, init: "axisVal('fxJoinAt')", note: "默认取轴级 fxJoinAt=0；fieldEnter 事件写入事件时刻；-1=无编入来源" },
+      fxReviveAt: { label: "绯雪C3恢复意识时刻", max: 9999, init: "axisVal('fxReviveAt')", note: "默认取轴级 fxReviveAt=-1；revive 事件写入事件时刻；-1=无恢复意识来源" },
       // ★ v482（112 号 J-38）：`luoxueIcd` 与 `stack.落雪` **已迁到通用声明块** `DATA_STATES_GENERIC` 的
       //   `id:"xlls_p5"`（`whenSet:"xlls"`，按受益者实例化，v481 范式）—— 本角色不再逐份复制（D276/D288 收口）。
       //   ⚠ 绯雪的霜渐会被 v403 改写成【霜冻】⇒ 通用块的获得规则里两个效应名都列（「霜冻可同时视为霜渐」）。
@@ -5527,14 +5533,25 @@ window.DATA_STATES = {
           "霜冻「可同时视为霜渐」→ 改写后的附加同样计数（when 里两个名字都列）",
       },
       // ---------- C3：编入队伍 / 恢复意识 2 秒后 +1（两来源共用最多一次）----------
+      //   ★ lane-cons2（C669）：真事件源到位。fieldEnter / revive 在事件时刻写角色时间戳；
+      //     下面这条原有两秒轮询规则不改判据，只把读口从轴级输入换成角色资源（初值 = 轴级输入）。
       {
         on: "hit", phase: "pre", anyChr: true, chainMin: 3,
-        if: "!res.fxJoinDone && ((axisVal('fxJoinAt') >= 0 && t >= axisVal('fxJoinAt') + 2) || (axisVal('fxReviveAt') >= 0 && t >= axisVal('fxReviveAt') + 2))",
+        if: "!res.fxJoinDone && ((res.fxJoinAt >= 0 && t >= res.fxJoinAt + 2) || (res.fxReviveAt >= 0 && t >= res.fxReviveAt + 2))",
         gain: { 雪锈: 1 },
         set: { fxJoinDone: true },
         why: "mingzuo C3 ——「当角色编入队伍或绯雪恢复意识，2 秒后绯雪获得1层【雪锈】，最多通过该方式获取1层。」" +
-          "→ 轴级时间戳 `fxJoinAt`（默认0）/`fxReviveAt`（默认-1=无）；在首个满足时间条件的命中事件前补层，" +
-          "两来源共用 `fxJoinDone`，因此整条轴最多通过该方式获得1层",
+          "→ 角色时间戳 `fxJoinAt`（默认0）/`fxReviveAt`（默认-1=无），由轴级输入初始化、fieldEnter/revive 事件覆盖；" +
+          "在首个满足时间条件的命中事件前补层，两来源共用 `fxJoinDone`，因此整条轴最多通过该方式获得1层",
+      },
+      // ---------- C3 真事件源：中途编入队伍 / 恢复意识 ------------
+      {
+        on: "fieldEnter", chainMin: 3, set: { fxJoinAt: "t" },
+        why: "mingzuo C3「当角色编入队伍…」→ 轴级非伤害事件 fieldEnter 在事件时刻写入 fxJoinAt；初始编队不自动派发，默认仍由轴级 fxJoinAt=0 保持旧行为",
+      },
+      {
+        on: "revive", chainMin: 3, set: { fxReviveAt: "t" },
+        why: "mingzuo C3「…或绯雪恢复意识…」→ 轴级非伤害事件 revive 在事件时刻写入 fxReviveAt，与编入队伍共用两秒轮询和 fxJoinDone",
       },
       // ---------- ② 雪锈 1 层 / 3 层的「目标受到霜冻效应伤害加深」----------
       //   ★ v596（J-126 绯雪登场位）：原文两处都带「**自身为队伍中登场角色时**」，本批按**本拍在场者**真判：
@@ -7627,6 +7644,8 @@ window.DATA_AXIS_FIELDS = {
       },
       // ★ lane-ac（C665）：绯雪 C3 的两种外界时间戳。默认 join=0 = 开战即已编入队伍；
       //   revive=-1 = 本轴没有恢复意识。填 -1 可分别关闭对应来源；两来源共用最多 1 次补层。
+      //   lane-cons2（C669）：轴里插 fieldEnter/revive 事件时，事件时刻会覆盖对应角色时间戳；
+      //   想表达「中途才编入」时先把 fxJoinAt 设为 -1，再插入 fieldEnter。
       {
         key: "fxJoinAt", label: "绯雪·编入队伍时刻", type: "number", min: -1, max: 9999, def: 0,
         unit: "秒",

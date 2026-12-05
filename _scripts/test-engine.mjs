@@ -40513,7 +40513,7 @@ let c548 = false, n548 = "";
         return null;
       }
       var refS = bizhi('bx_sf_deep'), refF = bizhi('bx_c6_sf_final');
-      var sfRule = DATA_RULES[3], c6Rule = DATA_RULES[4];   // ③ 自附加 / ④ C6 队伍附加（C665 插在 index 1）
+      var sfRule = DATA_RULES[5], c6Rule = DATA_RULES[6];   // ③ 自附加 / ④ C6 队伍附加（C665 poll=1，C669 两条事件规则=2/3）
       var sfIf = sfRule.if, c6If = c6Rule.if;
       out.H = { idx:{ sf: refS && refS.i, fin: refF && refF.i }, sfIf: sfIf, c6If: c6If };
       setCfg(cfg0);
@@ -41866,6 +41866,7 @@ let c548 = false, n548 = "";
   //    「当角色编入队伍或绯雪恢复意识，2 秒后绯雪获得1层【雪锈】，最多通过该方式获取1层。」
   //  最小纯数据方案：`雪锈.init=0`；轴级 `fxJoinAt=0` / `fxReviveAt=-1`；`fxJoinDone` 为两来源共用的一次性标志；
   //  首个满足 `t>=joinAt+2` 或 `t>=reviveAt+2` 的 `hit/preAny` 事件前补 1 层并置标志。
+  //  lane-cons2（C669）：角色时间戳资源初值取轴级输入，fieldEnter/revive 事件可覆盖；两秒轮询规则本身不变。
   //  七组：① 形状/单一出处/近似项移出｜② 0/1/2 链不触发｜③ 3 链默认 join 的 1.9/2.0/2.3 边界｜
   //    ④ 自定义 join 与 revive｜⑤ 两来源共用最多一次（含同一时刻）｜⑥ 已有 3 层夹上限｜
   //    ⑦ 反向自证：恢复旧 `init:"chain >= 3 ? 1 : 0"` ⇒ 1.9s 提前拿到 1 层（判红），还原后逐位回 0。
@@ -41934,8 +41935,8 @@ let c548 = false, n548 = "";
     const shapeOk665 = shape665.init === 0 && shape665.max === 3
       && shape665.done && shape665.done.flag === true && shape665.done.init === false
       && shape665.rule && shape665.rule.i === 1
-      && shape665.rule.if.indexOf("axisVal('fxJoinAt')") >= 0
-      && shape665.rule.if.indexOf("axisVal('fxReviveAt')") >= 0
+      && shape665.rule.if.indexOf("res.fxJoinAt") >= 0
+      && shape665.rule.if.indexOf("res.fxReviveAt") >= 0
       && JSON.stringify(shape665.axis) === JSON.stringify([["fxJoinAt",0,"number",-1],["fxReviveAt",-1,"number",-1]])
       && shape665.approxFeixue === false;
     const chainOk665 = b.chains.every(x => x.sx === 0 && x.done === false);
@@ -42305,6 +42306,113 @@ let c548 = false, n548 = "";
       + "｜⑥ 摘规则 朱蚀=" + b.rev.zhu + "/atk=" + b.rev.z11.atk + "、规则=" + JSON.stringify(rulesOf(b.rev)) + "；还原=" + b.restored + "、逐位回来=" + (b.back.cum === b.in3.cum && b.back.z11.dmg === b.in3.z11.dmg);
   } catch (e) { n668 = "ERR " + e.message; }
   add("C668", "丹瑾C1受击掉1层(0层门/6秒窗/同刻轴序/事件零伤/反向·lane-cons1)", c668, n668);
+  //  C669 · lane-cons2：绯雪 C3 接入 fieldEnter / revive 真事件源
+  // ------------------------------------------------------------
+  //  原文（1108.json mingzuo[2]）：「当角色编入队伍或绯雪恢复意识，2 秒后绯雪获得1层【雪锈】，
+  //  最多通过该方式获取1层。」C665 已有两秒轮询；本批只补事件写时，不改轮询判据：
+  //    · fieldEnter → set fxJoinAt=t；revive → set fxReviveAt=t；
+  //    · 角色时间戳初值仍取轴级输入（默认 0 / -1），初始编队不自动派发 fieldEnter；
+  //    · 两来源继续共用 fxJoinDone，整条轴最多通过该方式获得 1 层。
+  //  五组：① 事件写时（无命中也可取证）｜② 两秒边界（join/revive 各一对）｜
+  //    ③ 两来源共用一次（先后与同刻）｜④ 默认不变 + 不自动派发｜⑤ 反向摘事件规则后两条路径都失效，还原后复绿。
+  let c669 = false, n669 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng669 = await openEngine();
+    const probe669 = (body) => { eng669.restore(); return JSON.parse(eng669.run(`(function(){ ${body} })()`)); };
+    const shape669 = probe669(`
+      var S = DATA_STATES['绯雪'];
+      var poll = (S.rules || []).filter(function(r){
+        return r.on === 'hit' && r.phase === 'pre' && r.anyChr === true && r.chainMin === 3
+          && r.gain && r.gain.雪锈 === 1 && r.set && r.set.fxJoinDone === true;
+      })[0] || null;
+      var ev = (S.rules || []).filter(function(r){ return r.on === 'fieldEnter' || r.on === 'revive'; });
+      return JSON.stringify({
+        joinInit:S.res.fxJoinAt ? S.res.fxJoinAt.init : null,
+        reviveInit:S.res.fxReviveAt ? S.res.fxReviveAt.init : null,
+        joinMax:S.res.fxJoinAt ? S.res.fxJoinAt.max : null,
+        reviveMax:S.res.fxReviveAt ? S.res.fxReviveAt.max : null,
+        pollIdx:poll ? S.rules.indexOf(poll) : -1,
+        pollIf:poll ? poll.if : null,
+        events:ev.map(function(r){ return {on:r.on, chainMin:r.chainMin, set:r.set}; })
+      });`);
+    const behavior669 = probe669(`
+      ensureChar('绯雪');
+      var S = DATA_STATES['绯雪'], o = {};
+      function chain(n){ ECHO_CONFIG['绯雪'] = {set:'none', slots:[], weaponName:'', fixedAtk:true, weapon:1, echo4c:false, chain:n}; }
+      function mk(t, sid){ return {t:t, chr:'绯雪', skill:sid, mult:null, times:1, res:0, note:''}; }
+      function ev(t, kind){ return {t:t, chr:'绯雪', event:kind}; }
+      function sim(rows){
+        window.__EV_LOG = [];
+        var r = runSimulation(rows, null), m = (r.mech || {})['绯雪'] || {};
+        return { sx:m.雪锈, done:m.fxJoinDone, join:m.fxJoinAt, revive:m.fxReviveAt,
+          cum:r.cum, hits:r.hits.length,
+          log:(window.__EV_LOG || []).map(function(e){ return e.kind + '@' + e.t; }) };
+      }
+      chain(3);
+      AxisIn.reset();
+      // ① 事件写时：纯事件轴也要派发并写时刻；不产生命中。
+      o.write = sim([ev(5,'fieldEnter'), ev(8,'revive')]);
+      // ④ 默认不变：没有事件时仍按 fxJoinAt=0 的两秒轮询，且不会自动派发 fieldEnter。
+      o.defaultEarly = sim([mk(1.9,'a01')]);
+      o.defaultBoundary = sim([mk(2.0,'a01')]);
+      // ② 中途编入：先关掉默认 join，fieldEnter@5 ⇒ 6.9 不补、7.0 补。
+      AxisIn.reset(); AxisIn.set('fxJoinAt', -1);
+      o.enterEarly = sim([ev(5,'fieldEnter'), mk(6.9,'a01')]);
+      o.enterBoundary = sim([ev(5,'fieldEnter'), mk(7.0,'a01')]);
+      // ② 中途恢复意识：revive@5 ⇒ 6.9 不补、7.0 补。
+      AxisIn.reset(); AxisIn.set('fxJoinAt', -1); AxisIn.set('fxReviveAt', -1);
+      o.reviveEarly = sim([ev(5,'revive'), mk(6.9,'a01')]);
+      o.reviveBoundary = sim([ev(5,'revive'), mk(7.0,'a01')]);
+      // ③ 两来源共用一次：join@1 先给，revive@5 不再给；同刻两事件也只给一次。
+      o.shared = sim([ev(1,'fieldEnter'), mk(3,'a01'), ev(5,'revive'), mk(7,'a01')]);
+      o.sameTime = sim([ev(5,'fieldEnter'), ev(5,'revive'), mk(7,'a01')]);
+      // ⑤ 反向：摘掉两条事件规则 ⇒ 两条真事件路径都写不进时间戳、两秒后也不补；还原后逐位复绿。
+      var bakRules = S.rules.slice();
+      try {
+        S.rules = bakRules.filter(function(r){ return r.on !== 'fieldEnter' && r.on !== 'revive'; });
+        o.revEnter = sim([ev(5,'fieldEnter'), mk(7,'a01')]);
+        o.revRevive = sim([ev(5,'revive'), mk(7,'a01')]);
+      } finally { S.rules = bakRules; }
+      o.backEnter = sim([ev(5,'fieldEnter'), mk(7,'a01')]);
+      o.backRevive = sim([ev(5,'revive'), mk(7,'a01')]);
+      o.restored = JSON.stringify(S.rules) === JSON.stringify(bakRules);
+      AxisIn.reset();
+      return JSON.stringify(o);`);
+    const b669 = behavior669;
+    const shapeOk669 = shape669.joinInit === "axisVal('fxJoinAt')" && shape669.reviveInit === "axisVal('fxReviveAt')"
+      && shape669.joinMax === 9999 && shape669.reviveMax === 9999 && shape669.pollIdx === 1
+      && shape669.pollIf.indexOf("res.fxJoinAt") >= 0 && shape669.pollIf.indexOf("res.fxReviveAt") >= 0
+      && JSON.stringify(shape669.events) === JSON.stringify([
+        { on:"fieldEnter", chainMin:3, set:{ fxJoinAt:"t" } },
+        { on:"revive", chainMin:3, set:{ fxReviveAt:"t" } },
+      ]);
+    const writeOk669 = b669.write.join === 5 && b669.write.revive === 8 && b669.write.sx === 0 && b669.write.done === false
+      && b669.write.hits === 0 && JSON.stringify(b669.write.log) === JSON.stringify(["fieldEnter@5", "revive@8"]);
+    const boundaryOk669 = b669.enterEarly.join === 5 && b669.enterEarly.sx === 0 && b669.enterEarly.done === false
+      && b669.enterBoundary.join === 5 && b669.enterBoundary.sx === 1 && b669.enterBoundary.done === true
+      && b669.reviveEarly.revive === 5 && b669.reviveEarly.sx === 0 && b669.reviveEarly.done === false
+      && b669.reviveBoundary.revive === 5 && b669.reviveBoundary.sx === 1 && b669.reviveBoundary.done === true;
+    const onceOk669 = b669.shared.join === 1 && b669.shared.revive === 5 && b669.shared.sx === 1 && b669.shared.done === true
+      && b669.sameTime.join === 5 && b669.sameTime.revive === 5 && b669.sameTime.sx === 1 && b669.sameTime.done === true;
+    const defaultOk669 = b669.defaultEarly.join === 0 && b669.defaultEarly.revive === -1
+      && b669.defaultEarly.sx === 0 && b669.defaultEarly.done === false && b669.defaultEarly.log.length === 0
+      && b669.defaultBoundary.sx === 1 && b669.defaultBoundary.done === true && b669.defaultBoundary.log.length === 0;
+    const revOk669 = b669.revEnter.join === -1 && b669.revEnter.sx === 0 && b669.revEnter.done === false
+      && b669.revRevive.revive === -1 && b669.revRevive.sx === 0 && b669.revRevive.done === false
+      && b669.backEnter.sx === 1 && b669.backEnter.done === true && b669.backRevive.sx === 1 && b669.backRevive.done === true
+      && b669.restored === true;
+    c669 = shapeOk669 && writeOk669 && boundaryOk669 && onceOk669 && defaultOk669 && revOk669;
+    n669 = "①事件写时 fieldEnter@5/revive@8 ⇒ join/revive=" + b669.write.join + "/" + b669.write.revive
+      + "、命中=" + b669.write.hits + "、日志=" + JSON.stringify(b669.write.log)
+      + "｜②边界 enter6.9/7.0=" + b669.enterEarly.sx + "/" + b669.enterBoundary.sx
+      + "、revive6.9/7.0=" + b669.reviveEarly.sx + "/" + b669.reviveBoundary.sx
+      + "｜③共用一次 先后=" + b669.shared.sx + "/done=" + b669.shared.done + "、同刻=" + b669.sameTime.sx
+      + "｜④默认 1.9=" + b669.defaultEarly.sx + "/2.0=" + b669.defaultBoundary.sx + "、自动派发=" + b669.defaultBoundary.log.length
+      + "｜⑤反向 摘事件 enter/revive=" + b669.revEnter.sx + "/" + b669.revRevive.sx
+      + " → 还原=" + b669.backEnter.sx + "/" + b669.backRevive.sx + "、逐位复位=" + b669.restored;
+  } catch (e) { n669 = "ERR " + e.message; }
+  add("C669", "绯雪C3真事件源(事件写时/两秒边界/共用一次/默认不变/反向 · parallel/cons2)", c669, n669);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
