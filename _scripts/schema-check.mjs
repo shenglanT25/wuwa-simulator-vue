@@ -155,6 +155,15 @@ const _MODES_OF = (() => {
 })();
 const modesOfAxisChr = _MODES_OF;
 const codeCache = {};
+// ★ parallel/j130（C685 · J-130）：`q`（声骸技能）是**每个角色都有的通用技能 code** ——
+//   引擎 `skillDef(chr, "q")` 永远返回**合成定义**（`html` 的 `sid === "q"` 分支：倍率/属性/基准
+//   都随该角色首位声骸走），所以 `when.skill:"q"` 是**活的引用**，不属于 deadRef。
+//   为什么不在 `codesOf` 里加：它还兼职「chr 是拼音别名」的探测（`codesOf("zan")` 必须仍是空数组，
+//   见 S2 开头 `if (codes.length)` 那几处守卫）—— 加了 `q` 会把别名判据全部点亮。
+//   所以只在「技能 code 存在性」的四处判据上用 `isLiveCode`（第一个用户 = `DATA_STATES.弗洛洛`
+//   的「指挥状态期间，队伍中角色施放声骸技能时，赫卡忒施放强化攻击」那条规则）。
+const isLiveCode = (chr, c) => String(c) === "q" || codesOf(chr).includes(String(c));
+// 技能 code 清单（按中文名取；**拼音别名**取不到 ⇒ 空数组，S2 那几处 `if (codes.length)` 守卫据此跳过）
 const codesOf = chr => (codeCache[chr] = codeCache[chr] || ((SKILLS_DB[chr] || []).map(s => s.code)));
 const setIds = new Set(ECHOES.map(s => s.id));
 const weaponNames = new Set();
@@ -612,7 +621,7 @@ for (const chr of Object.keys(STATES)) {
       if (s && !codesOf(chr).includes(s)) hard("S2", `DATA_STATES.${chr}.rules[${i}] append.skill="${s}" 不存在`);
     }
     for (const c of (rule.when && rule.when.skills) || []) {
-      if (!codesOf(chr).includes(c)) hard("S2", `DATA_STATES.${chr}.rules[${i}] when.skills 含不存在的 "${c}"`);
+      if (!isLiveCode(chr, c)) hard("S2", `DATA_STATES.${chr}.rules[${i}] when.skills 含不存在的 "${c}"`);
     }
     // ★ v400（校验盲区 1）：**单数 `when.skill` 也要查** —— 70 号 §5.3 的漏洞就是这里：
     //   仇远 C6 写成 `when:{skill:"变1"}`，而他技能库里根本没有 `变1`（他的变奏是 z31），
@@ -623,7 +632,7 @@ for (const chr of Object.keys(STATES)) {
     const _ws = rule.when && rule.when.skill;
     if (_ws != null && String(_ws) && codesOf(chr).length) {
       const wsStr = String(_ws);
-      const exists = codesOf(chr).includes(wsStr);
+      const exists = isLiveCode(chr, wsStr);
       const reg = rule.deadRef;
       if (reg != null) {
         if (String(reg) !== wsStr) hard("S2", `DATA_STATES.${chr}.rules[${i}] deadRef="${reg}" 与 when.skill="${wsStr}" 不一致`);
@@ -1000,12 +1009,12 @@ for (const m of MODS) {
     }
   }
   for (const c of (m.when && m.when.skills) || []) {
-    if (!codesOf(m.chr).includes(c)) hard("S2", `DATA_MODS ${m.chr} when.skills 含不存在的 "${c}"`);
+    if (!isLiveCode(m.chr, c)) hard("S2", `DATA_MODS ${m.chr} when.skills 含不存在的 "${c}"`);
   }
   // ★ v400：单数 when.skill 同样要查（与 DATA_STATES 同一套 deadRef 登记办法）
   const _mws = m.when && m.when.skill;
   if (_mws != null && String(_mws) && codesOf(m.chr).length) {
-    const wsStr = String(_mws), exists = codesOf(m.chr).includes(wsStr);
+    const wsStr = String(_mws), exists = isLiveCode(m.chr, wsStr);
     if (m.deadRef != null) {
       if (String(m.deadRef) !== wsStr) hard("S2", `DATA_MODS ${m.chr} deadRef 与 when.skill="${wsStr}" 不一致`);
       if (exists) hard("S2", `DATA_MODS ${m.chr} 登记了 deadRef 但该 code 已存在（登记过期）`);
@@ -1165,6 +1174,12 @@ for (const chr of Object.keys(STATES)) {
   //   所以资源白名单 = `res` ∪ `stack`。层数本身仍然只能用 gain/set/clear/take 这些老原语写。
   const resIds = Object.keys(st.res || {}).concat(Object.keys(st.stack || {})).filter((k, i, a) => a.indexOf(k) === i);
   const flags = resIds.filter(k => (st.res[k] || {}).flag);
+  // ★ parallel/j130（C685 · J-130）：`stack` 里**带 `buff[]` 的容器**不算死声明 ——
+  //   `stackStep` 每事件按 `n > 0` 把 `buff[]` 重写进生效表（`n` 由 `res.<id>.init` 给），
+  //   这类资源**按设计就不需要任何规则写它**（写了反而会把容器值改坏）。
+  //   第一个用户 = `DATA_STATES.弗洛洛.res.cmdEff`（C6 两条互斥窗的层数容器，恒 1）。
+  //   ⚠ 只豁免「有 buff[] 的」：没有 buff[] 的纯层数资源仍按老判据（没人写 = 死声明）。
+  const stackBoxes = Object.keys(st.stack || {}).filter(k => (((st.stack || {})[k] || {}).buff || []).length > 0);
   const used = new Set(), flagsUsed = new Set();
   for (const [i, rule] of (st.rules || []).entries()) {
     const tag = `DATA_STATES.${chr}.rules[${i}]`;
@@ -1373,6 +1388,7 @@ for (const chr of Object.keys(STATES)) {
   }
   for (const id of resIds) {
     if (flags.includes(id)) { if (!flagsUsed.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 是标志位但没有任何规则 set/clear 它`); continue; }
+    if (stackBoxes.includes(id)) continue;    // ★ C685：带 buff[] 的容器由 stackStep 每事件重写（见上）
     if (!used.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 声明了但从没被任何规则引用（死声明）`);
   }
 }

@@ -4184,11 +4184,16 @@ export async function runAll() {
   add("C176", "属性增伤都写明属性（待核 2 条）", c176, n176);
 
   // C177 v361 定性抽样：这 12 条是本轮逐条对原文定性的代表（改回旧写法/猜错属性都会挂）
+  //   ★ parallel/j130（C685）：抽样里的 `ch__6_elem_26` 换成 `ch__5_elem_81`（丹瑾 5 链·湮灭 +15%）——
+  //     前者已从静态 `DATA_BUFFS` 搬进 `DATA_STATES.弗洛洛.stack.cmdEff.buff[]`（与 C673 搬洛瑟菈两条
+  //     2 链窗同一形状，理由见 `data\增益-BUFFS.js` 该处的注释）。**判据形式一字未放宽**：仍是「抽到的 id
+  //     在 `DATA_BUFFS` 里必须存在且 `elemType` 与原文属性逐字相同」；搬家后的 `ch__6_elem_26` /
+  //     `ch__6_elem_26_cmd` 的 `elemType`/`zone`/`value` 由本批 **C685 ⑤ 形状组**逐项断言（分工不重复）。
   let c177 = false, n177 = "";
   try {
     const o = JSON.parse(run(`(function(){
       var want={ zan_dmg:'衍射', chun_t_elem:'湮灭', qing_4c_trig:'气动', jin_t_elem:'衍射',
-        lin_var_elem:'衍射', ch__6_elem_26:'湮灭', ch__2_elem_28:'气动', ch__5_elem_78:'气动',
+        lin_var_elem:'衍射', ch__5_elem_81:'湮灭', ch__2_elem_28:'气动', ch__5_elem_78:'气动',
         ch__2_elem_71:'冷凝', suo_outro_elem:'导电', ch__2_elem_27:'热熔', ch__2_elem_7:'ALL',
         ams_c4_elem:'ALL', fei_res:'衍射', lupa_c3_res:'热熔' };
       var bad=[], got={};
@@ -11480,6 +11485,10 @@ export async function runAll() {
           var ws = rule.when && rule.when.skill;
           if (ws == null || !String(ws)) return;
           var codes = ((DATA_SKILLS_DB[chr]||[]).map(function(s){return String(s.code||s.id);}));
+          // ★ parallel/j130（C685 · J-130）：q（声骸技能）是**每个角色都有的通用 code** ——
+          //   引擎 skillDef(chr,"q") 恒返回合成定义（倍率/属性随首位声骸走）⇒ 不是死引用。
+          //   与 schema-check.mjs 的 codesOf 同一口径（两处各自实现，判据必须同步）。
+          if (codes.indexOf('q') < 0) codes.push('q');
           if (!codes.length) return;
           var ex = codes.indexOf(String(ws)) >= 0;
           if (rule.deadRef != null) {
@@ -17334,7 +17343,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17376,8 +17385,8 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,weaponLy,xkMain,harmEff,resEnergy,hpInit,hpCap"
-      && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,hpInit,hpCap"
+      && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
@@ -17386,10 +17395,11 @@ export async function runAll() {
       && htmlOk
       && String(o.domBar).indexOf("setAxisIn('harmCost'") >= 0
       && o.loaded === true && o.persisted.harmCost === 1 && o.persisted.targetTier === 0 && o.persisted.weaponLy === 3 && o.persisted.xkMain === 1;
-    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.qingDown, o.defs.fxJoinAt, o.defs.fxReviveAt, o.defs.weaponLy, o.defs.xkMain, o.defs.harmEff, o.defs.resEnergy].join(" / ")
-      + " = 4C / 怒涛海啸 / 未失去意识 / 绯雪开战编入 / 无恢复意识 / 满层 / 主音绿色 / 累积效率 100% / 共鸣能量 0 / 初始HP 100 / 生命上限 100 —— `resEnergy` 是 v489 加的"
+    n416 = "① 声明 " + o.keys.join(" / ") + "（默认 " + [o.defs.harmCost, o.defs.targetTier, o.defs.qingDown, o.defs.fxJoinAt, o.defs.fxReviveAt, o.defs.fllCmdAt, o.defs.weaponLy, o.defs.xkMain, o.defs.harmEff, o.defs.resEnergy].join(" / ")
+      + " = 4C / 怒涛海啸 / 未失去意识 / 绯雪开战编入 / 无恢复意识 / 弗洛洛不建模指挥状态 / 满层 / 主音绿色 / 累积效率 100% / 共鸣能量 0 / 初始HP 100 / 生命上限 100 —— `resEnergy` 是 v489 加的"
       + "（`sxbazm` 失序彼岸之梦 3 件套「共鸣能量为 0 时」的判据；默认 0 的依据见 `data\机制-状态.js` 的 `_axis.resEnergy`）；"
-      + "第 3 项 `qingDown` 是 v596（J-89）加的（清宵「失去意识 ⇒ 不再获得凝识且已有失效」，引擎无倒地事件）"
+      + "第 3 项 `qingDown` 是 v596（J-89）加的（清宵「失去意识 ⇒ 不再获得凝识且已有失效」，引擎无倒地事件）；"
+      + "`fllCmdAt` 是 parallel/j130（C685）加的（弗洛洛【指挥状态】开始时刻，**默认 -1 = 不建模** ⇒ 旧轴一位不动）"
       + "）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
@@ -41501,8 +41511,11 @@ let c548 = false, n548 = "";
     const shapeOk660 = sh.ember.max === 60 && sh.ember.dur === 6 && sh.ember.decay === "tick"
       // ★ parallel/ls（C671）：+1 条 `decay:"none"` 的 stack（洛瑟菈.c2win，2 链【酣睡的月光】存续旗标）
       //   ⇒ 全库 24→**25** 条、none 3→**4**。layer 两名与 tick 一名逐字不动（判据仍精确，不是放宽）。
-      && sh.n === 25
-      && (sh.byMode.refresh || []).length === 18 && layerNames.length === 2 && (sh.byMode.none || []).length === 4
+      // ★ parallel/j130（C685）：再 +1 条 `decay:"none"`（弗洛洛.cmdEff，指挥状态 C6 两条互斥窗的容器）
+      //   ⇒ 全库 25→**26** 条、none 4→**5**。layer 两名与 tick 一名仍逐字不动、refresh 18 不动
+      //   （本批只新增容器，没有把任何既有资源改成别的衰减方式）。
+      && sh.n === 26
+      && (sh.byMode.refresh || []).length === 18 && layerNames.length === 2 && (sh.byMode.none || []).length === 5
       && J(sh.byMode.tick || []) === J(["赞妮.ember"])
       && J(layerNames) === J(["卡提希娅.决意层", "露西.后门"].sort())
       && sh.dot.gzI === 3 && sh.dot.gzT === -1 && sh.dot.dcI === 5 && sh.dot.dcH === true
@@ -44928,6 +44941,267 @@ let c548 = false, n548 = "";
       + "｜⑧源码锚（谓词/门票/登记/消费/落地口 3 处）" + srcOk + "、数据 gate " + shape684.gate + " / summon " + shape684.summon + " / times " + shape684.times;
   } catch (e) { n684 = "ERR " + e.stack; }
   add("C684", "手写延1落在切人后0.3秒内(去重窗内仍按真实同奏派发雷痕/J-129)", c684, n684);
+
+  // ============================================================
+  //  C685 · parallel/j130（J-130 结案）：弗洛洛【指挥状态】—— 24 秒真窗口 ＋ 漂浮期间登场判据 ＋
+  //        后台强化攻击 → 余响
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1608.json`，四处逐字）：
+  //    ① skill[3] 共鸣解放【往日深渊的圆舞曲】：「施放后退出【定音】状态，进入【指挥状态】，持续24秒。」
+  //      ★ **这条共鸣解放没有伤害条目**（技能库里 `r1` 是「谢幕」的伤害）⇒ 引擎拿不到「进入了指挥状态」
+  //        这个时刻 = **缺事件源** ⇒ 按既定口径「缺外参 ⇒ 轴级输入 + 默认值钉死」接 `DATA_AXIS_FIELDS._axis.fllCmdAt`
+  //        （默认 **-1 = 不建模**）。**不猜**：不拿任何现有 hit 当开窗事件。
+  //    ② 同段【指挥状态】：「攻击提升120%…弗洛洛漂浮于空中，指挥赫卡忒进行战斗」「若弗洛洛为队伍中登场角色，
+  //      可施放下列指令指挥赫卡忒发动攻击」「若弗洛洛不为队伍中登场角色…赫卡忒将自动施放普攻·赫卡忒攻击目标。
+  //      **队伍中角色施放声骸技能时，赫卡忒将施放强化攻击·赫卡忒攻击目标。指挥状态期间，最多可触发10次该效果，
+  //      同名声骸仅可触发1次该效果。**」「若切换回弗洛洛，提前结束【指挥状态】。」
+  //    ③ mingzuo[5] C6：「处于【指挥状态】时，若弗洛洛**不为**队伍中登场角色，目标受到赫卡忒和弗洛洛的伤害
+  //      提升40%。」／「处于【指挥状态】时，若弗洛洛**为**队伍中登场角色，湮灭伤害加成提升60%。」
+  //    ④ skill[2] 余响获取规则：「弗洛洛不为队伍中登场角色，施放强化攻击·弦乐/管乐/彩乐·赫卡忒时，可获得1层余响」
+  //  本批落地（**最小实现**：只动声明，引擎 0 行）：
+  //    · `res` 四项：`cmdAt` / `cmdUntil`（窗口 = [cmdAt, cmdAt+24]）/ `cmdEcho`（≤10 次计数）/ `cmdEff`（窗容器）；
+  //    · C6 两条从静态 `DATA_BUFFS` 搬进 `stack.cmdEff.buff[]`（4 条：旧口径 2 条 + 原文口径 2 条，
+  //      后者靠 `scope:"onfield"|"backstage"` 表达「这一拍谁在场」）；
+  //    · 三条规则：谢幕(r1) 关窗 / 轴级事件 `fieldEnter` 关窗（切回她）/ 队友施放声骸技能(`q`) ⇒ +1 余响（≤10 次）。
+  //  判据（六组）：
+  //    ① 形状：四条窗的 id/zone/scope/if、`res` 四项、轴级输入、余响规则的 when/anyChr/if/gain/set
+  //    ② 窗口内/外：legacy = 两形态都在；窗口内（她手写行）= 只有 60%；窗口外（前/后）= 两条都消失；
+  //       边界含等（24.2 在窗内、24.2001 在窗外）；**读数全部走 `detail.dmgMult/vulnMult`**，
+  //       差值与原文数值（0.6 / 0.4）逐位对得上 —— 不拿今天的实测当判据
+  //    ③ 漂浮期间登场判据：她在场手写行 ⇒ 60% 分支；她**后台命中**（auto 行）⇒ 40% 分支；
+  //       队友的行两个都不吃（原文「目标受到**赫卡忒和弗洛洛**的伤害」）；「漂浮」不改变登场判定
+  //    ④ 后台强化攻击：队友施放声骸技能 ⇒ +1 层（3 次 +3、12 次封顶 10 次）；她自己施放 ⇒ 不给；
+  //       窗口外/关窗后 ⇒ 不给；满 24 层转溢出（over += 1/次）
+  //    ⑤ 旧轴 0 漂移：**旧口径等价臂** —— 把历史两条静态条目塞回 `DATA_BUFFS` 并清空容器 `buff[]`，
+  //       读数与「容器写」逐位相同（cum / 每击 dmg / buffIds 全等）；未声明窗口 ⇒ 只用旧 id、不用 `_cmd` id；
+  //       链 5 两种模式同值（链门在窗上，不是新造判据）
+  //    ⑥ 反向自证（四发，全部逐项还原）：摘旧条的 `res.cmdAt < 0` 门 ⇒ 声明态两套叠着给；
+  //       摘 `_cmd` 条的 `scope` ⇒ 两形态不再互斥；删余响规则 ⇒ 不再 +1；把窗上的 `chain >= 6` 放宽到 0 ⇒ 链 5 也出窗
+  //  ⚠ 覆盖面（D205，明写）：**指纹/卡网对声明态无感**（官方轴卡不填 `fllCmdAt`、`AXES` 也没有带窗口的轴）
+  //    ⇒ 「窗口内」的三条语义只由本断言守（见报告 §6）。
+  let c685 = false, n685 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng685 = await openEngine();
+    const probe685 = (body) => { eng685.restore(); return JSON.parse(eng685.run(`(function(){ ${body} })()`)); };
+    const b685 = probe685(`
+      ensureChar('弗洛洛'); ensureChar('千咲');
+      function cfg(cn, chain){ var c = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {};
+        Object.assign(c,{set:'none',slots:[],weapon:1,weaponName:'',chain:chain||0}); }
+      function row(t,cn,sid,auto){ return {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:'',auto:!!auto}; }
+      function sim(rows, cmdAt){
+        window.AxisIn.reset();
+        if (cmdAt != null) AxisIn.set('fllCmdAt', cmdAt);
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var mech = r.mech['弗洛洛'] || {};
+        return { cum: r.cum, ys: mech.ys, over: mech.over, echo: mech.cmdEcho,
+          hits: r.hits.map(function(h){
+            var d = h.detail || {};
+            return { t:h.t, chr:chrCN(h.chr), sid:h.sid, dmg:h.dmg,
+              ids:(h.buffIds||[]).filter(function(i){ return i.indexOf('ch__6_') === 0; }).sort(),
+              mult:d.mult, dmgMult:d.dmgMult, vulnMult:d.vulnMult };
+          }) };
+      }
+      cfg('弗洛洛',6); cfg('千咲',0);
+      var SELF = [row(0.3,'弗洛洛','a33'), row(0.6,'弗洛洛','a34'), row(1.0,'弗洛洛','a11')];
+      var OFF  = [row(0.1,'千咲','a01'), row(0.5,'弗洛洛','a33',true), row(1.0,'弗洛洛','a34',true), row(2,'弗洛洛','a11')];
+      var o = {};
+      // ② 窗口内/外
+      o.legacy = sim(SELF);
+      o.inSelf = sim(SELF, 0.2);
+      o.beforeWin = sim([row(0.1,'弗洛洛','a33'), row(0.6,'弗洛洛','a11')], 5);
+      o.afterWin  = sim([row(30,'弗洛洛','a33'), row(31,'弗洛洛','a11')], 5);
+      o.edgeIn  = sim([row(24.2,'弗洛洛','a33')], 0.2);
+      o.edgeOut = sim([row(24.2001,'弗洛洛','a33')], 0.2);
+      // ③ 登场判据
+      o.offLegacy = sim(OFF);
+      o.offWin = sim(OFF, 0.2);
+      o.mateWin = sim([row(0.3,'弗洛洛','a33'), row(1,'千咲','a01')], 0.2);
+      o.mateLegacy = sim([row(0.3,'弗洛洛','a33'), row(1,'千咲','a01')]);
+      // ④ 后台强化攻击
+      o.echo1 = sim([row(0.3,'弗洛洛','a33'), row(1,'千咲','q')], 0.2);
+      o.echo3 = sim([row(0.3,'弗洛洛','a33'), row(1,'千咲','q'), row(2,'千咲','q'), row(3,'千咲','q')], 0.2);
+      o.echoNoWin = sim([row(0.3,'弗洛洛','a33'), row(1,'千咲','q')]);
+      o.echoSelf = sim([row(0.3,'弗洛洛','a33'), row(1,'弗洛洛','q')], 0.2);
+      // 余响层数确实进伤害：同窗同轴，只差「有没有那一发声骸技能触发的 +1 层」
+      o.ys10 = sim([row(0.3,'弗洛洛','a33'), row(2,'弗洛洛','a11')], 0.2);
+      o.ys11 = sim([row(0.3,'弗洛洛','a33'), row(1,'千咲','q'), row(2,'弗洛洛','a11')], 0.2);
+      var many = [row(0.3,'弗洛洛','a33')];
+      for (var i = 0; i < 12; i++) many.push(row(1 + i * 0.5, '千咲', 'q'));
+      o.echoCap = sim(many, 0.2);
+      var ovf = [{ t:0.2, chr:'弗洛洛', skill:'a11', mult:null, times:1, res:0, note:'', pre:24 }];
+      for (var j = 0; j < 3; j++) ovf.push(row(1 + j * 0.5, '千咲', 'q'));
+      o.echoOver = sim(ovf, 0.2);
+      // 关窗（谢幕 / 切回）
+      o.r1 = sim([row(0.3,'弗洛洛','a33'), row(2,'弗洛洛','r1'), row(3,'弗洛洛','a11'), row(4,'千咲','q')], 0.2);
+      o.fe = sim([row(0.3,'弗洛洛','a33'), { t:2, chr:'弗洛洛', event:'fieldEnter' }, row(3,'弗洛洛','a11'), row(4,'千咲','q')], 0.2);
+      // ⑤ 链 5（窗不成立）
+      cfg('弗洛洛', 5); o.c5 = sim(SELF, 0.2); o.c5Legacy = sim(SELF); cfg('弗洛洛', 6);
+      // ⑤ 旧口径等价臂：历史两条静态条目塞回 DATA_BUFFS + 清空容器 buff[] ⇒ 与 legacy 逐位相同
+      var box = DATA_STATES['弗洛洛'].stack.cmdEff, bakBuff = box.buff.slice();
+      DATA_BUFFS.push({ id:'ch__6_vuln_25', chr:'弗洛洛', chain:6, dur:999, zone:'vuln', value:0.4, team:1, name:'弗洛洛6链·易伤+40.0%', who:'弗洛洛' });
+      DATA_BUFFS.push({ id:'ch__6_elem_26', chr:'弗洛洛', chain:6, dur:999, zone:'elem', elemType:'湮灭', value:0.6, team:false, name:'弗洛洛6链·登场时湮灭+60%', who:'弗洛洛' });
+      box.buff = [];
+      o.oldShape = sim(SELF);
+      box.buff = bakBuff;
+      for (var q = DATA_BUFFS.length - 1; q >= 0; q--) if (DATA_BUFFS[q].id === 'ch__6_vuln_25' || DATA_BUFFS[q].id === 'ch__6_elem_26') DATA_BUFFS.splice(q, 1);
+      o.oldShapeBack = sim(SELF);
+      // ⑥ 反向四发（逐项还原）
+      var R = window.DATA_STATES['弗洛洛'].rules, rulesBak = R.slice();
+      var V0 = box.buff[0], E0 = box.buff[1], VC = box.buff[2], EC = box.buff[3];
+      var ifOld0 = V0.if, ifOld1 = E0.if, ifCmd0 = VC.if, ifCmd1 = EC.if;
+      var scV = VC.scope, scE = EC.scope;
+      o.R = {};
+      V0.if = 'chain >= 6'; E0.if = 'chain >= 6';
+      o.R.gateBad = sim(SELF, 0.2);
+      V0.if = ifOld0; E0.if = ifOld1;
+      o.R.gateBack = sim(SELF, 0.2);
+      delete VC.scope; delete EC.scope;
+      o.R.scopeBad = sim(OFF, 0.2);
+      VC.scope = scV; EC.scope = scE;
+      o.R.scopeBack = sim(OFF, 0.2);
+      DATA_STATES['弗洛洛'].rules = rulesBak.filter(function(r, i){ return i !== 10; });
+      o.R.echoBad = sim([row(0.3,'弗洛洛','a33'), row(1,'千咲','q')], 0.2);
+      DATA_STATES['弗洛洛'].rules = rulesBak;
+      o.R.echoBack = sim([row(0.3,'弗洛洛','a33'), row(1,'千咲','q')], 0.2);
+      VC.if = 'chain >= 0 && res.cmdAt >= 0 && t >= res.cmdAt && t <= res.cmdUntil';
+      EC.if = 'chain >= 0 && res.cmdAt >= 0 && t >= res.cmdAt && t <= res.cmdUntil';
+      cfg('弗洛洛', 5); o.R.chainBad = sim(SELF, 0.2); cfg('弗洛洛', 6);
+      VC.if = ifCmd0; EC.if = ifCmd1;
+      o.R.restored = (V0.if === ifOld0 && E0.if === ifOld1 && VC.scope === scV && EC.scope === scE
+        && VC.if === ifCmd0 && EC.if === ifCmd1 && DATA_STATES['弗洛洛'].rules.length === rulesBak.length);
+      // ① 形状（读数据，不看实测数字）
+      var S = window.DATA_STATES['弗洛洛'] || {};
+      var AX = ((window.DATA_AXIS_FIELDS || {})._axis || {}).fields || [];
+      var fll = AX.filter(function(f){ return f.key === 'fllCmdAt'; })[0] || null;
+      var echoRule = (S.rules || []).filter(function(r){ return r.when && r.when.skill === 'q'; })[0] || null;
+      var r1Rule = (S.rules || []).filter(function(r){ return r.when && r.when.skill === 'r1'; })[0] || null;
+      var feRule = (S.rules || []).filter(function(r){ return r.on === 'fieldEnter'; })[0] || null;
+      o.S = {
+        res: Object.keys(S.res || {}),
+        cmdAtInit: String((S.res || {}).cmdAt.init), cmdUntilInit: String((S.res || {}).cmdUntil.init),
+        cmdEchoMax: ((S.res || {}).cmdEcho || {}).max, boxMax: ((S.res || {}).cmdEff || {}).max, boxInit: ((S.res || {}).cmdEff || {}).init,
+        decay: String((((S.stack || {}).cmdEff) || {}).decay),
+        buffs: ((((S.stack || {}).cmdEff) || {}).buff || []).map(function(b){ return [b.id, b.zone, b.value, b.scope || null, !!b.team, b.elemType || null, String(b.if)]; }),
+        axis: fll ? [fll.key, fll.type, fll.min, fll.def, fll.max] : null,
+        echoRule: echoRule ? [!!echoRule.anyChr, String(echoRule.if), String(echoRule.gain.ys), String(echoRule.gain.over), String(echoRule.set.cmdEcho), echoRule.phase, echoRule.on] : null,
+        r1Rule: r1Rule ? [r1Rule.on, r1Rule.phase, String(r1Rule.if), String(r1Rule.set.cmdUntil)] : null,
+        feRule: feRule ? [feRule.on, String(feRule.if), String(feRule.set.cmdUntil)] : null,
+        staticGone: (window.DATA_BUFFS || []).filter(function(b){ return b.id === 'ch__6_vuln_25' || b.id === 'ch__6_elem_26'; }).length,
+      };
+      window.AxisIn.reset();
+      return JSON.stringify(o);
+    `);
+    const html685 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const ds685 = await fs.readFile(WS + "data" + path.sep + "机制-状态.js", "utf8");
+    const near = (x, y) => Math.abs(Number(x) - Number(y)) < 1e-9;
+    const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+    const idsOf = (arm, sid, t) => {
+      const h = arm.hits.filter((x) => x.sid === sid && Math.abs(x.t - t) < 1e-9)[0];
+      return h ? h.ids : null;
+    };
+    const hitOf = (arm, sid, t) => arm.hits.filter((x) => x.sid === sid && Math.abs(x.t - t) < 1e-9)[0] || null;
+    const S = b685.S, R = b685.R;
+    // ---- ① 形状（含源码锚：引擎 0 行改动 = 机制全在声明侧）----
+    const shapeOk685 = eq(S.res, ["ys", "over", "cmdAt", "cmdUntil", "cmdEcho", "cmdEff"])
+      && S.cmdAtInit === "axisVal('fllCmdAt')" && S.cmdUntilInit === "axisVal('fllCmdAt') >= 0 ? axisVal('fllCmdAt') + 24 : -1"
+      && S.cmdEchoMax === 10 && S.boxMax === 1 && S.boxInit === 1 && S.decay === "none"
+      && eq(S.axis, ["fllCmdAt", "number", -1, -1, 9999])
+      && JSON.stringify(S.buffs) === JSON.stringify([
+        ["ch__6_vuln_25", "vuln", 0.4, null, true, null, "chain >= 6 && res.cmdAt < 0"],
+        ["ch__6_elem_26", "elem", 0.6, null, false, "湮灭", "chain >= 6 && res.cmdAt < 0"],
+        ["ch__6_vuln_25_cmd", "vuln", 0.4, "backstage", false, null, "chain >= 6 && res.cmdAt >= 0 && t >= res.cmdAt && t <= res.cmdUntil"],
+        ["ch__6_elem_26_cmd", "elem", 0.6, "onfield", false, "湮灭", "chain >= 6 && res.cmdAt >= 0 && t >= res.cmdAt && t <= res.cmdUntil"],
+      ])
+      && eq(S.echoRule, [true, "res.cmdAt >= 0 && t >= res.cmdAt && t <= res.cmdUntil && !onfieldIs(self) && res.cmdEcho < 10",
+        "res.ys < 24 ? 1 : 0", "res.ys >= 24 ? 1 : 0", "min(10, res.cmdEcho + 1)", "after", "hit"])
+      && eq(S.r1Rule, ["hit", "after", "res.cmdUntil > 0", "-1"])
+      && eq(S.feRule, ["fieldEnter", "res.cmdUntil > 0", "-1"])
+      && S.staticGone === 0                                 // 两条已从静态表搬走（否则会双算）
+      && ds685.indexOf("fllCmdAt") >= 0 && html685.indexOf("onfieldIs(self)") >= 0;
+    // ---- ② 窗口内/外（读数走 detail，差值与原文数值逐位对得上）----
+    const inHit = hitOf(b685.inSelf, "a33", 0.3), lgHit = hitOf(b685.legacy, "a33", 0.3);
+    const bwHit = hitOf(b685.beforeWin, "a33", 0.1), awHit = hitOf(b685.afterWin, "a33", 30);
+    const winOk685 = eq(idsOf(b685.legacy, "a33", 0.3), ["ch__6_elem_26", "ch__6_vuln_25"])
+      && eq(idsOf(b685.inSelf, "a33", 0.3), ["ch__6_elem_26_cmd"])
+      && eq(idsOf(b685.beforeWin, "a33", 0.1), []) && eq(idsOf(b685.afterWin, "a33", 30), [])
+      // 窗口外（前/后）逐位同值 —— 同一行同一配装，只差「在窗口哪一侧」
+      && near(bwHit.dmg, awHit.dmg) && eq(idsOf(b685.inSelf, "a11", 1.0), ["ch__6_elem_26_cmd"])
+      // 60% 走增伤桶：inSelf.dmgMult − 窗口外.dmgMult = 0.6（原文数值），vuln 两个都是 1
+      && near(inHit.dmgMult - bwHit.dmgMult, 0.6) && near(inHit.vulnMult, 1) && near(bwHit.vulnMult, 1)
+      // 旧口径 = 两形态同时在场：vuln 1.4、增伤桶同样多 0.6
+      && near(lgHit.vulnMult, 1.4) && near(lgHit.dmgMult - bwHit.dmgMult, 0.6)
+      && near(lgHit.dmg / inHit.dmg, 1.4)                    // 55 行差：只差 vuln（1.4 → 1）
+      // 边界含等：恰在 cmdAt+24 仍在窗内、+1e-3 就在窗外
+      && eq(idsOf(b685.edgeIn, "a33", 24.2), ["ch__6_elem_26_cmd"]) && eq(idsOf(b685.edgeOut, "a33", 24.2001), []);
+    // ---- ③ 漂浮期间登场判据 ----
+    const offWinAuto = hitOf(b685.offWin, "a33", 0.5), offLgAuto = hitOf(b685.offLegacy, "a33", 0.5);
+    const offWinManual = hitOf(b685.offWin, "a11", 2);
+    const mateWinMate = hitOf(b685.mateWin, "a01", 1), mateLgMate = hitOf(b685.mateLegacy, "a01", 1);
+    const offWinOk685 = eq(idsOf(b685.offWin, "a33", 0.5), ["ch__6_vuln_25_cmd"])      // 她后台命中 ⇒ 只有 40%
+      && near(offWinAuto.vulnMult, 1.4) && near(offWinAuto.dmgMult, hitOf(b685.offLegacy, "a33", 0.5).dmgMult - 0.6)
+      && near(offLgAuto.vulnMult, 1.4) && near(offLgAuto.dmgMult - offWinAuto.dmgMult, 0.6)   // 旧口径：两条都在
+      && eq(idsOf(b685.offWin, "a11", 2), ["ch__6_elem_26_cmd"])                        // 她手写行（= 在场）⇒ 60%
+      && near(offWinManual.vulnMult, 1)
+      // 同一技能（a11）跨两臂只差 vuln：旧口径 1.4 → 窗口内 1
+      && near(hitOf(b685.offLegacy, "a11", 2).dmg / offWinManual.dmg, 1.4)
+      && near(hitOf(b685.offLegacy, "a11", 2).dmgMult, offWinManual.dmgMult)
+      // 队友的行：两个形态都不吃（原文只给「赫卡忒和弗洛洛」的伤害）
+      && eq(idsOf(b685.mateWin, "a01", 1), []) && near(mateWinMate.vulnMult, 1) && near(mateLgMate.vulnMult, 1.4)
+      && near(mateLgMate.dmg / mateWinMate.dmg, 1.4);
+    // ---- ④ 后台强化攻击 → 余响 ----
+    const echoOk685 = b685.legacy.ys === 10 && b685.echo1.ys === 11 && b685.echo1.echo === 1
+      && b685.echo3.ys === 13 && b685.echo3.echo === 3
+      && b685.echoCap.ys === 20 && b685.echoCap.echo === 10       // 12 次只算 10 次（原文「最多10次」）
+      && b685.echoOver.ys === 24 && b685.echoOver.over === 3      // 满层转溢出（八重奏）
+      && b685.echoNoWin.ys === 10 && b685.echoNoWin.echo === 0    // 未声明窗口 ⇒ 不给
+      && b685.echoSelf.ys === 10 && b685.echoSelf.echo === 0      // 她自己施放（她在场）⇒ 不给
+      && b685.r1.ys === 10 && b685.r1.echo === 0                  // 谢幕后 ⇒ 不给
+      && b685.fe.ys === 10 && b685.fe.echo === 0                  // 切回她（fieldEnter）后 ⇒ 不给
+      // 余响层数真的进伤害：同窗同轴只差那一发 q ⇒ a11 的「谱曲终末每层 +82.55%」多一层
+      //   （6 链 ≥ 2 ⇒ C2 把每层效果再 +75% ⇒ 每层实收 82.55 × 1.75 = 144.4625；两个数都来自声明/原文），
+      //   而增伤/易伤两处逐位不动（证明差异只来自余响层数、不是别的通道）
+      && near(hitOf(b685.ys11, "a11", 2).mult - hitOf(b685.ys10, "a11", 2).mult, 82.55 * 1.75)
+      && near(hitOf(b685.ys11, "a11", 2).dmgMult, hitOf(b685.ys10, "a11", 2).dmgMult)
+      && near(hitOf(b685.ys11, "a11", 2).vulnMult, hitOf(b685.ys10, "a11", 2).vulnMult);
+    // 关窗时点：谢幕那一击仍吃窗（elem_cmd 在）、之后的行不吃
+    const closeOk685 = eq(idsOf(b685.r1, "r1", 2), ["ch__6_elem_26_cmd"]) && eq(idsOf(b685.r1, "a11", 3), [])
+      && eq(idsOf(b685.fe, "a11", 3), [])
+      // 链 5：两种模式同值（链门在窗的 if 上，不是新造判据）
+      && near(b685.c5.cum, b685.c5Legacy.cum) && eq(idsOf(b685.c5, "a33", 0.3), []) && eq(idsOf(b685.c5Legacy, "a33", 0.3), []);
+    // ---- ⑤ 旧轴 0 漂移（旧口径等价臂 + 旧 id 仍在）----
+    const legacyOk685 = near(b685.oldShape.cum, b685.legacy.cum)
+      && eq(b685.oldShape.hits.map((h) => [h.t, h.sid, h.dmg, h.ids]), b685.legacy.hits.map((h) => [h.t, h.sid, h.dmg, h.ids]))
+      && near(b685.oldShapeBack.cum, b685.legacy.cum)
+      && b685.legacy.hits.every((h) => h.ids.indexOf("ch__6_vuln_25_cmd") < 0 && h.ids.indexOf("ch__6_elem_26_cmd") < 0)
+      && eq(idsOf(b685.legacy, "a11", 1.0), ["ch__6_elem_26", "ch__6_vuln_25"])
+      && b685.legacy.echo === 0 && b685.legacy.ys === 10;
+    // ---- ⑥ 反向四发 ----
+    const revOk685 = near(R.gateBack.cum, b685.inSelf.cum) && !near(R.gateBad.cum, b685.inSelf.cum)
+      && near(R.scopeBack.cum, b685.offWin.cum) && !near(R.scopeBad.cum, b685.offWin.cum)
+      && R.echoBad.ys === 10 && R.echoBack.ys === 11
+      && eq(idsOf(R.chainBad, "a33", 0.3), ["ch__6_elem_26_cmd"]) && R.restored === true;
+    c685 = shapeOk685 && winOk685 && offWinOk685 && echoOk685 && closeOk685 && legacyOk685 && revOk685;
+    n685 = "分组[形状/窗口内外/登场判据/后台强化攻击/关窗与链门/旧轴0漂移/反向]="
+      + JSON.stringify([shapeOk685, winOk685, offWinOk685, echoOk685, closeOk685, legacyOk685, revOk685])
+      + "｜①窗 " + JSON.stringify(S.buffs.map((b) => b[0] + ":" + (b[3] || "-")))
+      + "、cmdEcho max=" + S.cmdEchoMax + "、轴级 " + JSON.stringify(S.axis) + "、静态残留=" + S.staticGone
+      + "｜②legacy ids=" + JSON.stringify(idsOf(b685.legacy, "a33", 0.3)) + " → 窗口内 " + JSON.stringify(idsOf(b685.inSelf, "a33", 0.3))
+      + "、窗口外 " + JSON.stringify([idsOf(b685.beforeWin, "a33", 0.1), idsOf(b685.afterWin, "a33", 30)])
+      + "、边界 24.2/" + JSON.stringify(idsOf(b685.edgeIn, "a33", 24.2)) + " 24.2001/" + JSON.stringify(idsOf(b685.edgeOut, "a33", 24.2001))
+      + "、legacy/inSelf dmg 比 " + (lgHit.dmg / inHit.dmg) + "（须 1.4）、inSelf−窗口外 dmgMult 差 " + (inHit.dmgMult - bwHit.dmgMult) + "（须 0.6）"
+      + "｜③后台命中 ids=" + JSON.stringify(idsOf(b685.offWin, "a33", 0.5)) + "（vulnMult " + offWinAuto.vulnMult + "）、她手写行 " + JSON.stringify(idsOf(b685.offWin, "a11", 2))
+      + "、队友行 " + JSON.stringify([idsOf(b685.mateWin, "a01", 1), mateWinMate.vulnMult, mateLgMate.vulnMult])
+      + "｜④余响 legacy/1次/3次/12次封顶/溢出=" + JSON.stringify([b685.legacy.ys, b685.echo1.ys, b685.echo3.ys, b685.echoCap.ys, [b685.echoOver.ys, b685.echoOver.over]])
+      + "、计数上限 " + b685.echoCap.echo + "、她自己施放 " + b685.echoSelf.ys + "、无窗 " + b685.echoNoWin.ys
+      + "、谢幕/切回后 " + JSON.stringify([b685.r1.echo, b685.fe.echo])
+      + "｜⑤旧口径等价臂 cum " + b685.oldShape.cum + " vs " + b685.legacy.cum + "、链5 " + JSON.stringify([b685.c5.cum, b685.c5Legacy.cum])
+      + "｜⑥REV 旧门摘掉 " + R.gateBad.cum + "→" + R.gateBack.cum + "、scope 摘掉 " + R.scopeBad.cum + "→" + R.scopeBack.cum
+      + "、余响规则删掉 " + R.echoBad.ys + "→" + R.echoBack.ys + "、链门放宽到 0 " + JSON.stringify(idsOf(R.chainBad, "a33", 0.3))
+      + "、逐项还原=" + R.restored;
+  } catch (e) { n685 = "ERR " + (e && e.stack); }
+  add("C685", "弗洛洛指挥状态24秒窗(窗口内外/登场判据/后台强化攻击/旧轴0漂移/反向 · parallel/j130)", c685, n685);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

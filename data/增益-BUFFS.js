@@ -1385,8 +1385,15 @@ window.DATA_BUFFS = [
   { id:"kk_c3_elem", chr:"卡卡罗", chain:3, dur:999, needFlag:true, zone:"elem", elemType:"导电", value:0.25, name:"卡卡罗3链·杀戮武装期间导电+25%(条件)", cond:{"杀戮武装":{op:">=",v:1}}, condText:"共鸣解放【杀戮武装】状态持续期间", who:"卡卡罗" },
   { id:"ch__3_skilldeep_23", chr:"弗洛洛", chain:3, skill:"任意", dur:999, zone:"skilldeep", value:0.8, type:"声骸技能", name:"弗洛洛3链·声骸技能加深+80%", who:"弗洛洛" },
   { id:"ch__4_elem_24", chr:"弗洛洛", chain:4, skill:"q", dur:30, zone:"elem", elemType:"ALL", value:0.2, team:1, name:"弗洛洛4链·声骸技能后全队全属性+20%(30s)", who:"弗洛洛" },
-  { id:"ch__6_vuln_25", chr:"弗洛洛", chain:6, dur:999, zone:"vuln", value:0.4, team:1, name:"弗洛洛6链·易伤+40.0%", who:"弗洛洛" },
-  { id:"ch__6_elem_26", chr:"弗洛洛", chain:6, dur:999, zone:"elem", elemType:"湮灭", value:0.6, team:false, name:"弗洛洛6链·登场时湮灭+60%", who:"弗洛洛" },
+  // ★ parallel/j130（C685 · J-130）：弗洛洛 C6 的两条**互斥形态**已从静态表搬进
+  //   `data\机制-状态.js` 的 `DATA_STATES.弗洛洛.stack.cmdEff.buff[]`（id / name / 乘区 / 数值一字未改）——
+  //   理由与 C673 搬洛瑟菈两条 2 链窗**同一形状**：静态条目 `dur:999` 由 `TL.preloadBuffs` 在 t=0 挂上、
+  //   之后**没有任何逐事件重判点**（`resGate` 只在开窗那一刻判、命中遍不复查）⇒ 表达不了
+  //   「指挥状态 24 秒窗口 + 漂浮期间谁算登场」这两个**每事件变**的门。
+  //   搬进 `stack[].buff[]` 后由 `stackStep`（在 `nowActive` 快照之前）按 `if` 每事件重判：
+  //     · 未声明窗口（`res.cmdAt < 0`，轴级输入 `fllCmdAt` 默认 -1）⇒ 仍用原 id 的两条，**旧轴一位不动**；
+  //     · 声明了窗口 ⇒ 换成 `_cmd` 后缀的两条（原文口径：40% 只在「不为登场角色」、60% 只在「为登场角色」）。
+  //   详见 `_work\parallel-lane-j130.md` 与 98 号 §9.12。
   { id:"ch__2_elem_27", chr:"露帕", chain:2, skill:"r01", dur:30, zone:"elem", elemType:"热熔", value:0.4, team:1, name:"露帕2链·荣光后全队热熔+20%(2层,30s)", who:"露帕" },
   // ★ v376 Q2（用户 2026-11-16 拍板）：夏空 2 链【四季的连奏之音】——原文「共鸣解放歌者的三重华彩**持续期间**
   //   队伍中的角色气动伤害加成提升 40%」→ 窗口只跟「歌者的三重华彩（r01）」走。
