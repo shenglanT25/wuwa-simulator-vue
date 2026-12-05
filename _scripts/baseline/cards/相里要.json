@@ -5,9 +5,9 @@
  "canonKey": "相里要",
  "elem": "导电",
  "role": "主C",
- "generatedAt": "2026-12-05T09:40:22.775Z",
+ "generatedAt": "2026-12-05T09:41:12.186Z",
  "engine": {
-  "git": "80f0ea4",
+  "git": "ada7fe1",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "e527f65f6c5510a9deba1ae400d906f311504134d15f33407d99f865d66d6494",
   "testBaseline": {

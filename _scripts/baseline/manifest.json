@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-05T09:40:26.344Z",
+ "generatedAt": "2026-12-05T09:41:15.761Z",
  "engine": {
-  "git": "80f0ea4",
+  "git": "ada7fe1",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "e527f65f6c5510a9deba1ae400d906f311504134d15f33407d99f865d66d6494",
   "testBaseline": {
@@ -86,247 +86,247 @@
  "files": [
   {
    "path": "_scripts/baseline/cards/丹瑾.json",
-   "sha256": "c4540403f9aacc1c5170bad17a7795fc8385b1eaa1517ba9051285b39c718268"
+   "sha256": "70484575b1a51f5ff1394709b4bb3c5ddbfb1390b7e2968e76e9c07c828f7e4e"
   },
   {
    "path": "_scripts/baseline/cards/丽贝卡.json",
-   "sha256": "881a7e9e88106aae13b91ee7e25a8c7157a421c64c2957b44a38c437fe9ecb82"
+   "sha256": "40ae63d4ab7a2584a0ff7c811c056aa4c4794c00a8a48fe06f8aa9ea504eaa84"
   },
   {
    "path": "_scripts/baseline/cards/仇远.json",
-   "sha256": "0d23c157eebc8851de8c1308bd5e945ac7892be881c461fe5f4e394ac76db0b5"
+   "sha256": "aa8c87edec71e33c0cd924e6bcada3683b79d870cd77c1ca7828b5f08e6692dc"
   },
   {
    "path": "_scripts/baseline/cards/今汐.json",
-   "sha256": "281583f9b515651026bd147e63c56e4992a916775bb530ea51f50ca907428af4"
+   "sha256": "2ab5b9488144e8f4d6c8bbadbbe418603c7727c7c4f181fe38f9cf23edeccce5"
   },
   {
    "path": "_scripts/baseline/cards/凌阳.json",
-   "sha256": "119c03792ba4a86d82d5fcd34944e82c2c8ca62febbbd7141a8eb92bcc1b981e"
+   "sha256": "ceef7b7186af853500756371ae1998e0cbd17e9036a8cc6a0f6e85459060d13b"
   },
   {
    "path": "_scripts/baseline/cards/千咲.json",
-   "sha256": "f8c29fa56160d49c329a801bd75122fd71ecac23dbd538999e56a25c93d70fd4"
+   "sha256": "1915e96898ad3c314705d48714c1cd49b07dcad19df4dceddbd116084b3d3a4f"
   },
   {
    "path": "_scripts/baseline/cards/卜灵.json",
-   "sha256": "ee14ad17f6f83dc181236f9f24b4aa75740a8517452fd5c08c8a3dd6bc660b75"
+   "sha256": "6ce94743e300681f0ce214014429e1bfac392cd1e8b7dee4c3bc0a117f36bbc9"
   },
   {
    "path": "_scripts/baseline/cards/卡卡罗.json",
-   "sha256": "c05731635ea521a9ba253add1b73cfd0eeac6578a35686fd25d7941b2284cca9"
+   "sha256": "6afb7dc490440cda9186237f60c329d4c42d8db85ce502f1352e7682acc83601"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "ea6b16db35a3b1ee3c1790b57c1c1e45f6eae6f87903bdffa13dd1d3f243b988"
+   "sha256": "f6ee000f1aec7564b12f64bcdaf9df7c43b6ec81f15ee9d16d0b006f40633b59"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
-   "sha256": "593a797532688e4c609d4b6dcf769ab6a0690c9f42383986db3438622fa361ba"
+   "sha256": "98e5349aca18e49dd33230f4e69c5c04cc9a5d38c33e9253641852fff9c4e3b6"
   },
   {
    "path": "_scripts/baseline/cards/嘉贝莉娜.json",
-   "sha256": "89f715245ddb75317ba16d534984f7118329e849a264b8e000781a5e1c6736a0"
+   "sha256": "f603d407ba0e59273a8109f22c08305171aa8f86a13674c13f39edb8d80f9a76"
   },
   {
    "path": "_scripts/baseline/cards/坎特蕾拉.json",
-   "sha256": "57606da4ef36ef52a1abe13fd2518aa8e0c4e110f58288c0bdfc8d197d2c4c84"
+   "sha256": "b09fd1f9c184a38940f152bf138130b8b80291b0e98a6b3f88445f63c7718338"
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
-   "sha256": "53741ecce42defb56e5aa0816108a93ff5383fee7b2510197e148b2f98184666"
+   "sha256": "225e9e5e9498f8bee05f4a92a1ed813fc6179b145b5f3a04009a2e474d8fea14"
   },
   {
    "path": "_scripts/baseline/cards/奥古斯塔.json",
-   "sha256": "d11229ab262a3e0a261c8d7d3a04ecfbd7e555ff7109d969749b262d47822f7f"
+   "sha256": "516e87ead308414a8dd6c887aa7de422a7746cb594654a83adf941be2b9be9eb"
   },
   {
    "path": "_scripts/baseline/cards/守岸人.json",
-   "sha256": "8fdc0cbcd22f9a50cf957411b361b26efda9bf1563d2a92e48d834b5251a188f"
+   "sha256": "851702eb755b97c70428285c01f56f4d584b5ccdf8bd34131820bdc84fc53869"
   },
   {
    "path": "_scripts/baseline/cards/安可.json",
-   "sha256": "5752a95ad710d70350cfda8d8c64071c29eefa36e24dd59e3c14374d4b9d3976"
+   "sha256": "e4bf731d9a0e540d1be48a3dd25a22d56aa950eb8ca46a2de57c35000ed785bc"
   },
   {
    "path": "_scripts/baseline/cards/尤诺.json",
-   "sha256": "95a199a5742094c99bfabea0444459923a7cd8910db05661ce89b423a74a9248"
+   "sha256": "223cd1d283b7bc3776711e1967990a59048b58e72815a0c332ea3cb7b754fd55"
   },
   {
    "path": "_scripts/baseline/cards/布兰特.json",
-   "sha256": "1394285eb2a15df97bba2b07bab4785b049e7a8b9e6ae5a20e7195cecbc86eda"
+   "sha256": "9058e526af9fb96e903af65d3e10989e7a9455a12184bdd50be34b268e2b5db0"
   },
   {
    "path": "_scripts/baseline/cards/弗洛洛.json",
-   "sha256": "e23a638c53a9e46f16155f7346a6e57c07ea67caa78d9b142937a3256d0f48cc"
+   "sha256": "13809f17ff542e19f412f13dd816db5e2c0b842119b102159aacb9f235b63e5f"
   },
   {
    "path": "_scripts/baseline/cards/心.json",
-   "sha256": "2f58cb72bfb4b007d950babbb8a75b9b172b1c919594195d1f0464b063fd3b92"
+   "sha256": "1da0652f998a3139feaae28b8bcfa7f13ba788ad2fed6006a28358a6b42ce57e"
   },
   {
    "path": "_scripts/baseline/cards/忌炎.json",
-   "sha256": "9a5cdb29fca30171f49b6f87645aa4b11dcf89b95327c30a3d87d2016f105df5"
+   "sha256": "e247f32505eae19ff0ac7be274d8da54b44e88a144313a3e65636d7ed8f27ce6"
   },
   {
    "path": "_scripts/baseline/cards/折枝.json",
-   "sha256": "f3e01feaeebed1a5f6b4ad6d2bc702ec2d8b16fb75ad0d25b57eb1b8a07bd852"
+   "sha256": "e6799710da624a968020aaac92f7fc9e00891aa459b0ba2a144ebbf5a9039f9d"
   },
   {
    "path": "_scripts/baseline/cards/散华.json",
-   "sha256": "ca84de174af26f22feee121b328a816035f3cb04f2764b1eff51031ca2a00c32"
+   "sha256": "02a7f68f1bf09ca4b048a8cf3a79b8019a466191d99385456581fdedf0de51c5"
   },
   {
    "path": "_scripts/baseline/cards/景燃.json",
-   "sha256": "1e03994b1eeeac14685dda579231db5fd938e2112c4112852ab9ede692b92705"
+   "sha256": "a4664c933880e764affe9831fb33300c62bbfd6d2287d338f09c094519da8a46"
   },
   {
    "path": "_scripts/baseline/cards/桃祈.json",
-   "sha256": "7b3c7f9988dbc8cdcef7e1586081790d5c02526bb5ec96d0806b49ce22ad4ab4"
+   "sha256": "42e58d751561ee7e20c2f4a3f2ab3bb3e24953265939819f97830976b8713846"
   },
   {
    "path": "_scripts/baseline/cards/椿.json",
-   "sha256": "5034fc8e3b14349cccbad7a96ef0c6be2cbd130fe23661498f3d57a4c698eee4"
+   "sha256": "a6ee6dfd0ab76e19690460c055a0ac077e524cd751daca69233931a4d0298540"
   },
   {
    "path": "_scripts/baseline/cards/洛可可.json",
-   "sha256": "d934e144e85e239a2418f049ab0f3f8c05e699ca0483faacfc15cf8a67370b3a"
+   "sha256": "dddebcabce03f10ae6cbcdf672692ccb0ae2ed173d8646ae37f0792ee0d4ddc9"
   },
   {
    "path": "_scripts/baseline/cards/洛瑟菈.json",
-   "sha256": "e8c68c7f44126eb47956a2ee9f40a5afc60075545b12ff0faa740733561569b4"
+   "sha256": "01e250bca027205652cb5460e2ee370de293df1bdd20905f706db293fd376bbc"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "dfc49ec1486a5ead25b311170e381834a37dfbb025a56811626806358a43286e"
+   "sha256": "90b4c96150295a312549ff49ec4262e42baf8f7595f28bdd311b84a464619ba3"
   },
   {
    "path": "_scripts/baseline/cards/渊武.json",
-   "sha256": "05abc2cb0d2fd83c214a76c94ba9465986aead6e45749fc67942d73e918d49b7"
+   "sha256": "43580fc378b1aaa79fae909ca729d869b58ed665af854c36c09ad430231e50dd"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-导电.json",
-   "sha256": "11fa5b398fa6e90cf9c1d9540078c0bdc486965463907dc53146a94f843f04d3"
+   "sha256": "9184050514ccc815c4a7ed77110eaf7e9cfcd72c5f70396067b52aba3f62c49f"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-气动.json",
-   "sha256": "d23aa8716b599c41ab2d7fa28f8d8157db25c789e668250d71293f723be6b440"
+   "sha256": "748954f41101b587686c113a4c1eb0bb3c14474c7b469c396742866afba08582"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-湮灭.json",
-   "sha256": "a60f92c5f452c9eb58cb2983612cbf6fce97003c034965712fe284b295f92ec7"
+   "sha256": "86ec5c339e105565c8ed7a4772904e7ffe4ab872d921651292f4f7913ba6c95a"
   },
   {
    "path": "_scripts/baseline/cards/漂泊者-衍射.json",
-   "sha256": "dfe91b95ea00192404252fa1fbd05694e8b3c7ddcc88c3ef91f47ee992d52565"
+   "sha256": "6600893123712fa3e67e695dbfdf67639deee7b5d0c68ce51ff84b32a5462cbe"
   },
   {
    "path": "_scripts/baseline/cards/灯灯.json",
-   "sha256": "5fe476f75a3fab9218d1be17fa25e9f221997ff9326d6c444cce772e6c932498"
+   "sha256": "029083db8cd19946ae543f412525f47fe7fbf27579c412c3f93b300e9c9e9aa2"
   },
   {
    "path": "_scripts/baseline/cards/炽霞.json",
-   "sha256": "b1ac5d9685aaa1a7094a9181e36c1130448e12329d0f359850380c4abf75ac58"
+   "sha256": "7ed12df0f0542c290b6085792cdb6824f84e3ec5001b5c1527369a3e81307eaf"
   },
   {
    "path": "_scripts/baseline/cards/爱弥斯.json",
-   "sha256": "118a3f2edb6f9af5fcd930c0f76f73aa625b7f525e0f3bb9c5688679fbe2200e"
+   "sha256": "b9d0458f5143c7fbe8d18a55637ba59fa7122d4c597983eb5ad0a8477237b500"
   },
   {
    "path": "_scripts/baseline/cards/珂莱塔.json",
-   "sha256": "1fe50915e43616c5cf688904beb4657d0133cff02d44411df682153242a28721"
+   "sha256": "cce647c3468fd1e2d4475e01efba76675552340ff3c8517e4389c8b4bb8dd79e"
   },
   {
    "path": "_scripts/baseline/cards/琳奈.json",
-   "sha256": "22ed57090f897e4757031376c83fd444c8b72d60fbde0d2ea8609a0d1d4ee81f"
+   "sha256": "1339b28d44d67974d9fdcd4128ee71e4bc4a90a62afc8383ac64bdec0fefd527"
   },
   {
    "path": "_scripts/baseline/cards/白芷.json",
-   "sha256": "d09fe4a7d78d0e4a2281cb67dace9a70bc32e9843769774023dce7df301b7a5c"
+   "sha256": "1c4de6a2f2165bbe3dc226dc6ce95b7acef30aa0ff92718b0d17a29da23f16a2"
   },
   {
    "path": "_scripts/baseline/cards/相里要.json",
-   "sha256": "90fd2ebb06dfba1964bb5e012c3c4b6c331af33a5afeb75ac8ade002c57d7b7c"
+   "sha256": "615ff767564afb0466862cd13db616e60d6907203a573dfc9f6883863e9b76a9"
   },
   {
    "path": "_scripts/baseline/cards/秋水.json",
-   "sha256": "4ac7f6318ea73d97897095ec3b1126b4733ef057a182c37d66ecfeba01c26a23"
+   "sha256": "fcb39509048c83e09d809b75e4bfde8b10bc0f60daaedc9e4680e93e258d5451"
   },
   {
    "path": "_scripts/baseline/cards/秧秧.json",
-   "sha256": "4f61daeb8df6049700713558bd967f2ef7bff7b2afff75890cde79e8687c7b10"
+   "sha256": "d2ff878f34c3ac67f37330ba954ad565bf3c31aaaac47f625525505948f6275d"
   },
   {
    "path": "_scripts/baseline/cards/秧秧·玄翎.json",
-   "sha256": "3477172acfd16ad443ad859ab0e7463a9cdeb6a94aedf0b6d66f78e29ba6a83b"
+   "sha256": "f9736403e130765666d4fc0688e5228ba136bb4b93a456c4cfa714b5308b0dca"
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "fca930c32c55ff71f79f73eb0f8f3b62d92aa0b81e394486e8385c2a5e8d4763"
+   "sha256": "9c24133e9eae6a2b48fe376f392c1a6352f85db1280758d25ebd029340b2da1a"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
-   "sha256": "b5ddad09859bcbf4d3e35b4cd78192c5848cf4ff3341c7af61108f2707f884a8"
+   "sha256": "d9a3a3775270048e1fc6ca24b61dfc19cd0b8085da76c1b1bee5d122ba4f0deb"
   },
   {
    "path": "_scripts/baseline/cards/维里奈.json",
-   "sha256": "5b2a3f79c49c6f3a9a89b51fa6a0f08dc6fbe72df6bf2948d5eade9e7c421b7e"
+   "sha256": "9e23551c81d169652a6d203b92eff52841f096beaf3a450e0ce86ca3690382df"
   },
   {
    "path": "_scripts/baseline/cards/莫宁.json",
-   "sha256": "26ef7d96f13197c0d41d5ed91e436d2409ded4cb5086c5a27aa0e3bd9c0c9ae8"
+   "sha256": "76b7416131fdbf51990b43d75c7cc5bc3b96273ad24b9112b303654f664ba344"
   },
   {
    "path": "_scripts/baseline/cards/莫特斐.json",
-   "sha256": "d01d18cd01f68db8088d2ee297d69963552c47721844a130998640db1b67923e"
+   "sha256": "de4f8de387c311b2869f75e26003116f94151ad4b8f75c03668743c1790421c4"
   },
   {
    "path": "_scripts/baseline/cards/菲比.json",
-   "sha256": "ffd0c50a1b9653f06ac38c505667b7f63cae1718b27c84c06d48ca3fb0238007"
+   "sha256": "a863e27f68a6f7fa9e7e762df9892e7c3ff64487ccb45e1d75f2207e876a5646"
   },
   {
    "path": "_scripts/baseline/cards/西格莉卡.json",
-   "sha256": "303a6f78de91035fb9be4e48ed985c4bd025b7834b43edc30004b64be0303d2d"
+   "sha256": "249a662cbcfd70802b0c0fe90c1848601d45d6e37831db3521bd347a0a53768c"
   },
   {
    "path": "_scripts/baseline/cards/赞妮.json",
-   "sha256": "8cb7d254529d871bd0ec264e76e87c2b3529f7388d609325f30eb6d1a9da8eca"
+   "sha256": "e5e7e107a2405f296a78caab2e801dcb41df9e77dc2d1b11554be7e9a1e8da99"
   },
   {
    "path": "_scripts/baseline/cards/达妮娅.json",
-   "sha256": "4f2007fe6ec669fe1fd01b06b7127f9f8bc4972fe1a7fb4f6fa7d334051a8a48"
+   "sha256": "50b687d0c5f9f9baeb07ce6e7e1be7674759e9623caccdbd6bf7a4854393e0b8"
   },
   {
    "path": "_scripts/baseline/cards/釉瑚.json",
-   "sha256": "f3e7506d2d06202e45b102516882eed2bd472475f341e5cad939a6c70fd82dd7"
+   "sha256": "17118c538a6ad1899493759798247c7d17fc314fb0fc80420a1c1c26c8b3a1ab"
   },
   {
    "path": "_scripts/baseline/cards/鉴心.json",
-   "sha256": "9a6bbce00eedb2a94afd1fead8bfe9e5bb9ba6758135f8996f73d0274ec56668"
+   "sha256": "16e72bf598dd4809d2d0629ff203b46bbc82a774eaf33168284180786dfa4f5d"
   },
   {
    "path": "_scripts/baseline/cards/锁暝.json",
-   "sha256": "d5df91bce9edf7fc30cde6a36eda1ec48d4b9c2b7e6e81448f1ad228236abdd6"
+   "sha256": "d2a600bac0e5e4042e04b8b0f0e852f70084ca3b2a4b944a2e85c350498fe8eb"
   },
   {
    "path": "_scripts/baseline/cards/长离.json",
-   "sha256": "d52c3e4a020349938db164da6f8aa7f66bda058b4e666ecd4f4c4299e3998adf"
+   "sha256": "77768baa86ab95341cd2561f2fd49bb6b2b5314be518345912567ed2883949ac"
   },
   {
    "path": "_scripts/baseline/cards/陆·赫斯.json",
-   "sha256": "5a707cd01c8d35ca0cc89f89282a1e0fcce22a9f2ae6c43b267bddb10d6b4636"
+   "sha256": "51cc3910415b6584783fbd6f4da7abc66b3a22a78d424b2d02d25d48bc40d79c"
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
-   "sha256": "aa26a6cc09a590d68b27c1912426d1456c88b30853d838593fa17237be68262f"
+   "sha256": "924783e9c89b19d873a2b8234720e87c536134186121fbf32faf01f398c6e464"
   },
   {
    "path": "_scripts/baseline/cards/露西.json",
-   "sha256": "d19c6832ce491c0dbce891ff465f0271b1225de65be2206ac3513565f5a6323f"
+   "sha256": "211dc0c70edf03c72bde722f15040611ae780ff31225b1786d2644f08334abe8"
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "1efd7488ac1cead5031b42202a9a712149f32e44b5cdc3360a5c4e95cc3763bd"
+   "sha256": "483abe21a441377266c2bf1ef873184d317cf7ac80900e0f19fb66bc074e2aef"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1827,10 +1827,654 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "wave6 集成：lane-ac C665（绯雪 C3 编队/恢复意识 2 秒补层，新增 fxC3JoinBoundary 轴卡）合入后重生成；lane-ab C664 / lane-aa C662 / lane-z C661 已在树",
-  "at": "2026-12-05T09:40:26.416Z",
-  "oldValues": [],
+  "reason": "wave6 终态全量重生成：from 基准 = cf05870（wave5 交付态），lane-z C661 / lane-aa C662 / lane-ab C664 / lane-ac C665 合入后一次产出；保留 relock.oldValues from→to",
+  "at": "2026-12-05T09:41:15.832Z",
+  "oldValues": [
+   {
+    "file": "_scripts/baseline/rotations/弗洛洛@c0.json",
+    "id": "rotation/弗洛洛@c0",
+    "changed": 7,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 284300,
+      "to": 260078
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 284299.917,
+      "to": 260077.538
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 20776.582,
+      "to": 20580.206
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 22077.032,
+      "to": 21663.604
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 132410.766,
+      "to": 110333.91
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 30425.689,
+      "to": 29578.963
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 24757.842,
+      "to": 24068.848
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/弗洛洛@c1.json",
+    "id": "rotation/弗洛洛@c1",
+    "changed": 7,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 334391,
+      "to": 309491
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 334391.19,
+      "to": 309491.43
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 20776.582,
+      "to": 20580.206
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 22077.032,
+      "to": 21663.604
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 132410.766,
+      "to": 110333.91
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 54766.24,
+      "to": 53242.133
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 24757.842,
+      "to": 24068.848
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/弗洛洛@c3.json",
+    "id": "rotation/弗洛洛@c3",
+    "changed": 7,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 485313,
+      "to": 443368
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 485313.039,
+      "to": 443367.794
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 37397.848,
+      "to": 37044.371
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 39738.657,
+      "to": 38994.487
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 231718.841,
+      "to": 193084.342
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 54766.24,
+      "to": 53242.133
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 24757.842,
+      "to": 24068.848
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/弗洛洛@c6.json",
+    "id": "rotation/弗洛洛@c6",
+    "changed": 8,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 1220176,
+      "to": 1137587
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 1220175.964,
+      "to": 1137586.597
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 90072.836,
+      "to": 89281.335
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 95647.684,
+      "to": 93981.348
+     },
+     {
+      "path": "expect.hits[5].dmg",
+      "from": 598205.321,
+      "to": 522421.616
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 105683.943,
+      "to": 102946.017
+     },
+     {
+      "path": "expect.hits[7].dmg",
+      "from": 42053.455,
+      "to": 40963.987
+     },
+     {
+      "path": "expect.hits[8].dmg",
+      "from": 52390.017,
+      "to": 51869.586
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/弗洛洛.json",
+    "id": "panel/弗洛洛",
+    "changed": 5,
+    "changes": [
+     {
+      "path": "comps[0].axis[0].t",
+      "from": 0.3,
+      "to": 1.5
+     },
+     {
+      "path": "comps[0].expect.targetParts[0].idx",
+      "from": 4,
+      "to": 1
+     },
+     {
+      "path": "comps[0].axis[1].t",
+      "from": 0.6,
+      "to": null
+     },
+     {
+      "path": "comps[0].axis[2].t",
+      "from": 0.9,
+      "to": null
+     },
+     {
+      "path": "comps[0].axis[3].t",
+      "from": 1.5,
+      "to": null
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c3.json",
+    "id": "rotation/绯雪@c3",
+    "changed": 2,
+    "changes": [
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c6.json",
+    "id": "rotation/绯雪@c6",
+    "changed": 2,
+    "changes": [
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "bx_c4_dmg/bx_c5_mult/bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_c4_dmg/bx_c5_mult/wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/绯雪.json",
+    "id": "panel/绯雪",
+    "changed": 12,
+    "changes": [
+     {
+      "path": "cases[0].rows[3].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[0].rows[4].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[0].rows[5].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[0].rows[6].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[1].rows[3].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[1].rows[4].buffIds",
+      "from": "bx_c4_dmg/bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_c4_dmg/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[1].rows[5].buffIds",
+      "from": "bx_c4_dmg/bx_c5_mult/bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_c4_dmg/bx_c5_mult/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[1].rows[6].buffIds",
+      "from": "bx_c4_dmg/bx_c5_mult/bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_c4_dmg/bx_c5_mult/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[2].rows[3].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[2].rows[4].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[2].rows[5].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[2].rows[6].buffIds",
+      "from": "bx_c6_cdm/bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_c6_cdm/wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/plan_jin_60s_ref.json",
+    "id": "rotation/plan_jin_60s_ref",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.kpi",
+      "from": 3777087,
+      "to": 3761131
+     }
+    ]
+   }
+  ],
   "history": [
+   {
+    "at": "2026-12-05T09:41:15.880Z",
+    "mode": "verified",
+    "reason": "wave6 终态全量重生成：from 基准 = cf05870（wave5 交付态），lane-z C661 / lane-aa C662 / lane-ab C664 / lane-ac C665 合入后一次产出；保留 relock.oldValues from→to",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/弗洛洛@c0.json",
+      "id": "rotation/弗洛洛@c0",
+      "changed": 7,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 284300,
+        "to": 260078
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 284299.917,
+        "to": 260077.538
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 20776.582,
+        "to": 20580.206
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 22077.032,
+        "to": 21663.604
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 132410.766,
+        "to": 110333.91
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 30425.689,
+        "to": 29578.963
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 24757.842,
+        "to": 24068.848
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/弗洛洛@c1.json",
+      "id": "rotation/弗洛洛@c1",
+      "changed": 7,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 334391,
+        "to": 309491
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 334391.19,
+        "to": 309491.43
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 20776.582,
+        "to": 20580.206
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 22077.032,
+        "to": 21663.604
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 132410.766,
+        "to": 110333.91
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 54766.24,
+        "to": 53242.133
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 24757.842,
+        "to": 24068.848
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/弗洛洛@c3.json",
+      "id": "rotation/弗洛洛@c3",
+      "changed": 7,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 485313,
+        "to": 443368
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 485313.039,
+        "to": 443367.794
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 37397.848,
+        "to": 37044.371
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 39738.657,
+        "to": 38994.487
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 231718.841,
+        "to": 193084.342
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 54766.24,
+        "to": 53242.133
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 24757.842,
+        "to": 24068.848
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/弗洛洛@c6.json",
+      "id": "rotation/弗洛洛@c6",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 1220176,
+        "to": 1137587
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 1220175.964,
+        "to": 1137586.597
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 90072.836,
+        "to": 89281.335
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 95647.684,
+        "to": 93981.348
+       },
+       {
+        "path": "expect.hits[5].dmg",
+        "from": 598205.321,
+        "to": 522421.616
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 105683.943,
+        "to": 102946.017
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 42053.455,
+        "to": 40963.987
+       },
+       {
+        "path": "expect.hits[8].dmg",
+        "from": 52390.017,
+        "to": 51869.586
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/弗洛洛.json",
+      "id": "panel/弗洛洛",
+      "changed": 5,
+      "changes": [
+       {
+        "path": "comps[0].axis[0].t",
+        "from": 0.3,
+        "to": 1.5
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].idx",
+        "from": 4,
+        "to": 1
+       },
+       {
+        "path": "comps[0].axis[1].t",
+        "from": 0.6,
+        "to": null
+       },
+       {
+        "path": "comps[0].axis[2].t",
+        "from": 0.9,
+        "to": null
+       },
+       {
+        "path": "comps[0].axis[3].t",
+        "from": 1.5,
+        "to": null
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c3.json",
+      "id": "rotation/绯雪@c3",
+      "changed": 2,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c6.json",
+      "id": "rotation/绯雪@c6",
+      "changed": 2,
+      "changes": [
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "bx_c4_dmg/bx_c5_mult/bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_c4_dmg/bx_c5_mult/wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/绯雪.json",
+      "id": "panel/绯雪",
+      "changed": 12,
+      "changes": [
+       {
+        "path": "cases[0].rows[3].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[0].rows[4].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[0].rows[5].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[0].rows[6].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[1].rows[3].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[1].rows[4].buffIds",
+        "from": "bx_c4_dmg/bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_c4_dmg/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[1].rows[5].buffIds",
+        "from": "bx_c4_dmg/bx_c5_mult/bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_c4_dmg/bx_c5_mult/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[1].rows[6].buffIds",
+        "from": "bx_c4_dmg/bx_c5_mult/bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_c4_dmg/bx_c5_mult/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[2].rows[3].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[2].rows[4].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[2].rows[5].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[2].rows[6].buffIds",
+        "from": "bx_c6_cdm/bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_c6_cdm/wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/plan_jin_60s_ref.json",
+      "id": "rotation/plan_jin_60s_ref",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.kpi",
+        "from": 3777087,
+        "to": 3761131
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-05T09:40:26.465Z",
     "mode": "verified",
@@ -6439,12 +7083,6 @@
     "at": "2026-12-05T08:09:10.894Z",
     "mode": "verified",
     "reason": "wave4 集成 lane-u 合入后重生成（C656 电髓持有人/切人闭合）",
-    "oldValues": []
-   },
-   {
-    "at": "2026-12-05T08:07:06.310Z",
-    "mode": "verified",
-    "reason": "wave4 集成 lane-t 合入后重生成（C655 绯雪登场位；含 lane-s C654 通配 wear）",
     "oldValues": []
    }
   ]
