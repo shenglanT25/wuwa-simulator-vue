@@ -106,6 +106,11 @@ node --test --test-concurrency=1 tests/modeSkillFilter.test.js tests/axisEvent.t
 
 UI 日志：`C:\002START\ww-parallel\lane-modeui\.jxai\tmp\lane-modeui\ui-related-final2.txt`。
 
+## 提交
+
+- 实现提交：`a9924a7`（`feat(ui-v2): filter skills by resonance mode`）。
+- 本文与 MEMORY/WORKLOG 结案回填随最终 docs 提交入库；分支 `parallel/modeui`，未推送。
+
 ## 边界与未执行
 
 - 未跑 `verify-all`、两档串行、`domtest`。
