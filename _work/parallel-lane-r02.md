@@ -79,7 +79,7 @@
 
 ---
 
-## 3. 新增 C689（`_scripts\test-engine.mjs`，+198 行；`test-engine` 684 → 685）
+## 3. 新增 C689（`_scripts\test-engine.mjs`，+201 行；`test-engine` 684 → 685）
 
 八组判据（**相对量 / 结构量，不把今天的实测当期望**）：
 
@@ -126,6 +126,19 @@ sha256 `fe33bdbb…564f` → `d4d5298f…5fb8`（1,005,185 B 不变、CRLF 0）�
 > 用 `migrate-fingerprint --archive-out .jxai\tmp\r02\fp-clean.json` 在本批开工时**现拍**（tag 记 `git ffb06d0`），
 > 之后一律 `--vs-archive` 对着它比。**本批不产出仓库内新档**（无数字变动，新档没有信息量）。
 
+### 5.1 交付 HEAD 复跑（`a2c2a83`）
+
+`test-engine` **685 全通过**（提交前同一批字节）；另四闸在 HEAD 上重跑，读数**逐项相同**：
+
+| 闸 | HEAD 复跑读数 |
+|---|---|
+| `baseline-run` | **1231/1231**｜权威漂移 0｜未核漂移 0｜exempt 1（6.3s） |
+| `schema-check` | 结构契约通过｜S3 **H 0 / W 72**｜S4 **H 0 / W 1** ⇒ **H=0 · W=73** |
+| `phase-fields` | **RESULT: PASS**｜457 rules（通用块 14 / 7 块）· 53 角色 · 24 档位 · 44 字段 · **踩点 0** |
+| 指纹 | **60 角色 / 236 段 / 4233 行 / 事件 27 · 差 0 · 硬失败 0** |
+
+跑后 `git status` **干净**（四闸无写入口，未产出受测件变动）。
+
 ---
 
 ## 6. 覆盖面与边界（照实）
@@ -145,7 +158,7 @@ sha256 `fe33bdbb…564f` → `d4d5298f…5fb8`（1,005,185 B 不变、CRLF 0）�
 
 | 文件 | 说明 |
 |---|---|
-| `_scripts\test-engine.mjs` | +198：新增 **C689**（八组判据 ＋ 内存反向自证） |
+| `_scripts\test-engine.mjs` | +201：新增 **C689**（八组判据 ＋ 内存反向自证） |
 | `_docs\数据源核对与踩坑记录.md` | +28：新增「六、`skillInfo.array` 是 20 行表：Lv10 = 第 10 行（index 9），不是末位」 |
 | `_work\parallel-lane-r02.md` | 本报告（`_work/` 被忽略 ⇒ `git add -f`） |
 
