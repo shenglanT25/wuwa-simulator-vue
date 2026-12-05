@@ -103,6 +103,13 @@
 
 四条 KPI **一位未动**：`plan_jin` **1,091,341**｜`plan_zanfei` **2,319,469**｜50s 参考轴 **5,495,161**｜60s 参考轴 **3,761,131**。
 
+**交付 HEAD 复跑**（`acdc14c`，五闸串行、读数逐项相同）：`test-engine` **683**｜`baseline-run` **1224/1224 · 漂移 0/0 · exempt 1**｜
+`schema-check` **结构契约通过**（H=0）｜`phase-fields` **PASS · 踩点 0**｜`migrate-fingerprint --vs-archive` **4233 行 · 差 0 · 硬失败 0**；
+跑后 `git status` 干净（五闸无写入口）。
+
+**提交**：`716360b`（实现：C687 ＋ 数据 ＋ 六条断言计数 ＋ 10 个生成件 ＋ 4 张新卡）、`42c6349`（98/112/MEMORY/WORKLOG）、
+`acdc14c`（报告 `_work/parallel-lane-sf.md`，`_work` 在 ignore 里、`-f` 入库）。
+
 ## 5. C687 七组（判据不抄实测）
 
 | 组 | 判据 | 实测读数 |
