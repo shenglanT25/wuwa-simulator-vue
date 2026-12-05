@@ -149,11 +149,13 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="…"
 
 **9 通过 / 0 失败 / 0 跳过 · 57.9s**；明细 `_work\verify\evlast-final\*.log`。
 
+**交付 HEAD 复跑**：docs 提交后 `--tag evlast-final-head` ⇒ **9 通过 / 0 失败 / 0 跳过 · 57.6s**，逐项读数逐字相同（该提交只含文档回写与 manifest 历史 / checklist 抬头，受测件内容 0 变动）。
+
 ---
 
 ## 8. 受限令牌档（`workspace-write` 子会话）
 
-子会话 **`f416ef51dc05fca2e3`**（`workspace-write`，工作区 = 项目根，HEAD `476e508` 跑前=跑后）串行四闸 + 12 件受测件哈希：
+子会话 **`f416ef51dc05fca2e3`**（`workspace-write`，工作区 = 项目根，HEAD `476e508` 跑前=跑后；docs 提交前，docs 只改文档与 manifest 历史 / checklist 抬头，受测件内容不变）串行四闸 + 12 件受测件哈希：
 
 | 闸 | exit | 末行摘要 |
 |---|---:|---|
