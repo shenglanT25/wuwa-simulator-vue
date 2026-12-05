@@ -45679,6 +45679,207 @@ let c548 = false, n548 = "";
   } catch (e) { n688 = "ERR " + (e && e.stack); }
   add("C688", "心敕令自动消费(21上限/45s/3s窗/1s节流/同秒多段/down/到期/不续窗/普通Buff/同奏映射/反向)", c688, n688);
 
+  // ============================================================
+  //  C689 · parallel/r02：**飞阙倍率口径核查** —— `r02.mult` = 11.37 是「表第 10 行 = 游戏 Lv10」，
+  //        20.74 是同一张表的**第 20 行**（不是 Lv10）
+  // ------------------------------------------------------------
+  //  背景：`parallel/heart` 报告（`_work\parallel-lane-heart.md` §0⑥/§8①）留了一条待办 ——
+  //    「`_scripts\_appfeng-cache\1311.json` 的 `skillInfo[飞阙伤害]` 末位 = 20.74%，生产件 `r02.mult` = 11.37，
+  //     两处不一致」。本批逐层核回权威表，结论 = **11.37 正确、20.74 是误读**，理由是四条独立证据：
+  //    ① `skillInfo.array` 的**每一行 = 一个技能等级**（该技能条目 `max: 10`），所以 **Lv10 = 第 10 行（index 9）**；
+  //       飞阙第 10 行 = 11.37%、第 20 行 = 20.74%。报告把「数组末位」当成 Lv10 了。
+  //    ② 生产生成器 `_scripts\build-skills.cjs` 的取数口径本来就是 `si.array[9]`（4 处），**0 处 `array[19]`**。
+  //    ③ 全库交叉核验（60 角色缓存表 × 生产 `DATA_SKILLS_DB`，非零 `hits` 条目 1243 条）：
+  //       **1210 条与第 10 行逐位相同**（其中 3 条的第 10/20 行字面相同 = 固定值条目），
+  //       **0 条「只」与第 20 行相同** ⇒ 全库没有任何一处是按第 20 行取数的。
+  //    ④ 独立第二源 nanoka（`_scripts\afyg\nanoka\心.json`）：页面显示值就是 `11.37%`，
+  //       其底层 `damage[...].rate_lv` 同样是 20 行、`rate_lv[9] = 1137`、`rate_lv[19] = 2074`。
+  //  ⇒ **不改数、不重锁**（改它会让所有手写飞阙的卡漂移，而那个数才是错的）。本条把结论钉成断言：
+  //    将来若有人「照数组末位修正」把 11.37 写成 20.74，④⑥ 与 ③ 会同时判红。
+  //  判据（八组；`n689` 的九位布尔 = ①拆成「表 / nanoka / 录入源 / 生成器锚」四小项）：
+  //    ① 权威表契约：`max === 10`、`array` 20 行（口径形状）、飞阙**第 10 行** = 生产 `mult`、
+  //       **第 20 行 ≠ 生产**；万阙垂天六段 = 第 10 行且 `mult` = 逐段和（证明「第 10 行」是通则）
+  //    ② nanoka 第二源：显示值 `%` = 生产；`rate_lv[9]`/100 = 生产；`rate_lv[19]`/100 ≠ 生产
+  //    ③ 手工录入源 `_scripts\_new_chars.json` = 生产（生产链入口同值）
+  //    ④ 生成器源码锚：`build-skills.cjs` 里 `si.array[9]` ≥ 2 处、`array[19]` **0 处**
+  //    ⑤ 手写 / 自动 = 同一份：`SKILLS['心']` 里 `r02` **恰 1 条**（没有第二份影子表）；
+  //       同刻 t=2 上「tick 飞阙」与「手写飞阙」的 `dmg` / `coop` / `auto` **逐位相同**
+  //    ⑥ 倍率连乘：内存把 `mult` 改成 20.74 ⇒ **每一道飞阙（含手写那一道）恰 ×(20.74/11.37)**、
+  //       非 r02 行一位不动、命中时刻与条数不变、`cum` 差 = 各 r02 行差之和；还原后逐位回来
+  //    ⑦ 旧值反向：生产 `mult` 必须 ≠ 第 20 行值（= 20.74）；运行时副本 / 源文件 / 手工录入源 三者相等；
+  //       并且「改成 20.74 确实会改数字」（闸不是摆设）
+  //    ⑧ 覆盖面（D205）：**卡网与指纹都吃得到** —— `心.chilingOn@c0` 的 `expect.hits` 有 `r02` 行、
+  //       `chilingOff`（同轴删转相）**0 条**（成对）；指纹 `AXES.心` 的轴里有手写 `[5.5,"心","r02"]` 那一行
+  //       ⇒ 改这个数会让 `baseline-run`（6 张 `chiling*` + `心@c0/c1/c3/c6` 链轴）与指纹同时报「数字变了」。
+  //       但两者都只说得清「变了」，说不出**「11.37 才是对的」** —— 那句判据由本条持有。
+  //    ＋ 反向自证（内存，见代码 ⑥ 段）：`emit → a01` ⇒ t=2 只剩手写那道 r02、之后 tick 变 a01；
+  //       往 `SKILLS['心']` 塞一条复制 ⇒ `dup 2` 被抓；两项还原后逐位回起点。
+  // ============================================================
+  let c689 = false, n689 = "";
+  try {
+    const CACHE689 = JSON.parse(await fs.readFile(WS + "_scripts/_appfeng-cache/1311.json", "utf8"));
+    const NANO689 = JSON.parse(await fs.readFile(WS + "_scripts/afyg/nanoka/心.json", "utf8"));
+    const RAW689 = JSON.parse(await fs.readFile(WS + "_scripts/_new_chars.json", "utf8"));
+    const GEN689 = await fs.readFile(WS + "_scripts/build-skills.cjs", "utf8");
+    const CARD_ON689 = JSON.parse(await fs.readFile(WS + "_scripts/baseline/rotations/心.chilingOn@c0.json", "utf8"));
+    const CARD_OFF689 = JSON.parse(await fs.readFile(WS + "_scripts/baseline/rotations/心.chilingOff@c0.json", "utf8"));
+    const FP689 = await fs.readFile(WS + "_scripts/migrate-fingerprint.mjs", "utf8");
+    // 权威表的单元格形态：`80.51%+90.57%+…` / `15.73%*2+31.46%` / `25`
+    const seg689 = (s) => {
+      const out = [];
+      for (const tok of String(s == null ? "" : s).split("+")) {
+        const m = String(tok).trim().match(/^([0-9]+(?:\.[0-9]+)?)\s*%?\s*(?:\*\s*([0-9]+))?$/);
+        if (!m) return null;
+        const v = parseFloat(m[1]);
+        const n = m[2] ? parseInt(m[2], 10) : 1;
+        for (let i = 0; i < n; i++) out.push(v);
+      }
+      return out;
+    };
+    const near689 = (a, b, tol) => isFinite(a) && isFinite(b) && Math.abs(Number(a) - Number(b)) <= (tol == null ? 1e-9 : tol);
+    const sameArr689 = (a, b, tol) => Array.isArray(a) && Array.isArray(b) && a.length === b.length
+      && a.every((v, i) => near689(v, b[i], tol == null ? 1e-6 : tol));
+    const sum689 = (a) => a.reduce((x, y) => x + y, 0);
+
+    // ---- 引擎现场（②③④ 用）----
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng689 = await openEngine();
+    const b689 = (() => {
+      eng689.restore();
+      return JSON.parse(eng689.run(`(function(){
+        ['心'].forEach(ensureChar);
+        function setc(c, o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+        setc('心', { set:'none', chain:0, slots:[], weapon:1, weaponName:'', mode:'电磁' });
+        function mk(rs){ return rs.map(function(x){ var r={t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; if(x[3]) for(var k in x[3]) r[k]=x[3][k]; return r; }); }
+        function arm(rs){
+          Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+          var r = runSimulation(mk(rs));
+          return { cum: r.cum, hits: (r.hits||[]).map(function(h){ return [h.sid, h.t, h.dmg, !!h.coop, !!h.auto]; }) };
+        }
+        var BASE = [[0.2,'心','z04'],[1,'心','转相']];
+        var o = {};
+        o.tick = arm(BASE.concat([[1.5,'心','a01'],[2.5,'心','a01'],[3.5,'心','a01']]));
+        o.hand = arm(BASE.concat([[1.5,'心','a01'],[2,'心','r02']]));
+        var rr = SKILLS['心'].filter(function(s){ return s.code === 'r02'; });
+        o.dup = rr.length;
+        o.rt = { mult: rr[0].mult, hitMults: (rr[0].hitMults||[]).slice(), coop: !!rr[0].coop };
+        var dr = (window.DATA_SKILLS_DB['心']||[]);
+        o.db = dr.filter(function(s){ return s.code === 'r02'; }).map(function(s){ return { mult: s.mult, hits: (s.hits||[]).slice() }; });
+        var r1 = dr.filter(function(s){ return s.code === 'r01'; })[0] || {};
+        o.r01 = { mult: r1.mult, hits: (r1.hits||[]).slice() };
+        var bak = rr[0].mult; rr[0].mult = 20.74;
+        o.big = arm(BASE.concat([[1.5,'心','a01'],[2,'心','r02']]));
+        rr[0].mult = bak;
+        o.back = arm(BASE.concat([[1.5,'心','a01'],[2,'心','r02']]));
+        // ⑥ 反向自证（内存改数据，逐项还原）：换掉 emit ⇒ tick 不再是 r02；塞一条复制条目 ⇒ 影子表
+        var def = window.DATA_STATES['心'];
+        var bakE = def.autoConsume.emit; def.autoConsume.emit = 'a01';
+        o.revEmit = arm(BASE.concat([[1.5,'心','a01'],[2,'心','r02']]));
+        def.autoConsume.emit = bakE;
+        var bakLen = SKILLS['心'].length;
+        SKILLS['心'].push(Object.assign({}, rr[0]));
+        o.revDup = SKILLS['心'].filter(function(s){ return s.code === 'r02'; }).length;
+        SKILLS['心'].length = bakLen;
+        o.after = arm(BASE.concat([[1.5,'心','a01'],[2,'心','r02']]));
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        return JSON.stringify(o);
+      })()`));
+    })();
+
+    // ---- ① 权威表契约（四份记录同源 + 生成器口径）----
+    const s3s = (CACHE689.skill || []).find((s) => s.name === "引枢作清辉");
+    const fi = s3s && (s3s.skillInfo || []).find((e) => e.name === "飞阙伤害");
+    const wq = s3s && (s3s.skillInfo || []).find((e) => e.name === "万阙垂天伤害");
+    const rows = fi ? fi.array.length : 0;
+    const r10 = fi ? seg689(fi.array[9]) : null;
+    const r20 = fi ? seg689(fi.array[19]) : null;
+    const w10 = wq ? seg689(wq.array[9]) : null;
+    const w20 = wq ? seg689(wq.array[19]) : null;
+    const tblOk = !!fi && !!wq && s3s.max === 10 && rows === 20
+      && sameArr689(r10, [b689.rt.mult]) && !sameArr689(r20, [b689.rt.mult])
+      && sameArr689(b689.db[0] && b689.db[0].hits, r10) && b689.db.length === 1
+      && sameArr689(w10, b689.r01.hits) && near689(b689.r01.mult, sum689(w10), 0.02)
+      && !near689(b689.r01.mult, sum689(w20), 1);
+    // 独立第二源（nanoka）：页面显示值 + 底层 rate_lv 第 10 行 / 第 20 行
+    const s3n = (NANO689.skills || []).find((s) => s.name === "引枢作清辉");
+    const vRow = s3n ? (s3n.values || []).find((v) => v[0] === "飞阙伤害") : null;
+    const nv = vRow ? parseFloat(String(vRow[1]).replace(/[^0-9.]/g, "")) : NaN;
+    const nNodes = s3n ? Object.keys(s3n.damage || {}).map((k) => s3n.damage[k]) : [];
+    const nNode = nNodes.find((n) => Array.isArray(n.rate_lv) && n.rate_lv.length === 20 && near689(n.rate_lv[9] / 100, nv));
+    const n10 = nNode ? nNode.rate_lv[9] / 100 : NaN;
+    const n20 = nNode ? nNode.rate_lv[19] / 100 : NaN;
+    const nanoOk = near689(nv, b689.rt.mult) && near689(n10, b689.rt.mult) && !near689(n20, b689.rt.mult);
+    // 手工录入源（生产链入口）
+    const rawList689 = (RAW689["心"] || {}).list || [];   // 形态：{ name, list:[技能…], branches }
+    const rawR02 = rawList689.find((s) => s.code === "r02") || {};
+    const rawR01 = rawList689.find((s) => s.code === "r01") || {};
+    const rawOk = near689(rawR02.mult, b689.rt.mult) && sameArr689(rawR02.hits, [b689.rt.mult])
+      && sameArr689(rawR01.hits, b689.r01.hits);
+    // 生成器源码锚：唯一取数口径 = 第 10 行
+    const genN9 = (GEN689.match(/si\.array\[9\]/g) || []).length;
+    const genN19 = (GEN689.match(/array\[19\]/g) || []).length;
+
+    // ---- ② 手写 / 自动 = 同一份 ----
+    const r02At = (arm, t) => arm.hits.filter((h) => h[0] === "r02" && near689(h[1], t));
+    const tick2 = r02At(b689.tick, 2);
+    const hand2 = r02At(b689.hand, 2);
+    const sameOk = b689.dup === 1 && b689.rt.coop === true && sameArr689(b689.rt.hitMults, [b689.rt.mult])
+      && tick2.length === 1 && hand2.length === 2
+      && near689(tick2[0][2], hand2[0][2]) && near689(tick2[0][2], hand2[1][2])
+      && hand2.every((h) => h[3] === true && h[4] === false)
+      && tick2[0][3] === true && tick2[0][4] === false;
+
+    // ---- ③ 倍率连乘（含手写那一道；非 r02 行一位不动；Σ 逐行 = Δcum）----
+    const ratio689 = 20.74 / b689.rt.mult;
+    const hRows = (arm) => arm.hits.filter((h) => h[0] === "r02");
+    const oRows = (arm) => arm.hits.filter((h) => h[0] !== "r02");
+    const h0 = hRows(b689.hand), h1 = hRows(b689.big);
+    const scaleOk = h0.length === 4 && h1.length === 4
+      && h0.every((r, i) => near689(r[1], h1[i][1]))
+      && h0.every((r, i) => Math.abs(h1[i][2] / r[2] - ratio689) <= 1e-9)
+      && JSON.stringify(oRows(b689.hand)) === JSON.stringify(oRows(b689.big))
+      && near689(b689.big.cum - b689.hand.cum, h1.reduce((s, r, i) => s + (r[2] - h0[i][2]), 0), 1e-6)
+      && JSON.stringify(b689.hand.hits) === JSON.stringify(b689.back.hits)
+      && near689(b689.hand.cum, b689.back.cum);
+
+    // ---- ④ 旧值反向 ----
+    const oldOk = near689(r20[0], 20.74, 1e-9) && !near689(b689.rt.mult, r20[0])
+      && near689(b689.rt.mult, r10[0]) && near689(b689.db[0].mult, b689.rt.mult)
+      && near689(rawR02.mult, b689.rt.mult)
+      && !near689(b689.big.cum, b689.hand.cum);   // 「改成 20.74 确实会改数字」= 闸有牙
+
+    // ---- ⑤ 覆盖面（卡网 + 指纹都吃得到；本条守的是「值对不对」）----
+    const cardR02 = (c) => ((c.expect || {}).hits || []).filter((h) => h.sid === "r02").length;
+    const fpAxis689 = /\[\s*5\.5\s*,\s*"心"\s*,\s*"r02"\s*\]/.test(FP689);   // 指纹 `AXES.心` 里的手写飞阙那一行
+    const covOk = cardR02(CARD_ON689) >= 1 && cardR02(CARD_OFF689) === 0 && fpAxis689;
+
+    // ---- ⑥ 反向自证（内存改数据 / 影子表，逐项还原；证明 ② 的两条判据都有牙）----
+    //   ① emit → `a01`：`_isEmitRow` 的「飞阙自己不开窗」判据跟着换到 `a01` ⇒ 1.5 那发直伤不再开窗，
+    //      t=2 只剩**手写**那一道 r02；随后由手写 r02 开窗，tick 变成 `a01` 行
+    const revEmitR02 = r02At(b689.revEmit, 2).length;
+    const revEmitA01 = b689.revEmit.hits.filter((h) => h[0] === "a01" && h[1] > 1.5).length;
+    //   ② 塞一条 r02 复制条目 ⇒ 影子表被抓（`dup` 必须恰 1 条）
+    const revOk = revEmitR02 === 1 && revEmitA01 >= 1 && b689.revDup === 2
+      && JSON.stringify(b689.after.hits) === JSON.stringify(b689.hand.hits)
+      && near689(b689.after.cum, b689.hand.cum);
+
+    c689 = tblOk && nanoOk && rawOk && genN9 >= 2 && genN19 === 0 && sameOk && scaleOk && oldOk && covOk && revOk;
+    n689 = "分组[权威表/nanoka/录入源/生成器锚/手写=自动/连乘/旧值反向/覆盖/反向]="
+      + JSON.stringify([tblOk, nanoOk, rawOk, genN9 >= 2 && genN19 === 0, sameOk, scaleOk, oldOk, covOk, revOk])
+      + "｜①飞阙表 " + rows + " 行（`max`=" + s3s.max + "）、第 10 行 " + JSON.stringify(r10) + " = 生产 " + b689.rt.mult
+      + "、第 20 行 " + JSON.stringify(r20) + "；万阙垂天六段 " + JSON.stringify(b689.r01.hits) + " = 第 10 行、mult " + b689.r01.mult + " = 逐段和 " + sum689(w10).toFixed(2) + "（第 20 行和 " + sum689(w20).toFixed(2) + "）"
+      + "｜②nanoka 显示 " + nv + "% 、rate_lv[9]/100 " + n10 + "、rate_lv[19]/100 " + n20
+      + "｜③录入源 " + rawR02.mult + " / 生成器 `si.array[9]` " + genN9 + " 处、`array[19]` " + genN19 + " 处"
+      + "｜④`SKILLS['心']` 里 r02 " + b689.dup + " 条；t=2 tick " + (tick2[0] ? tick2[0][2].toFixed(9) : "—")
+      + " vs 手写 ×" + hand2.length + " " + hand2.map((h) => h[2].toFixed(9)).join("/") + "（coop/auto " + JSON.stringify([hand2[0] && hand2[0][3], hand2[0] && hand2[0][4]]) + "）"
+      + "｜⑤mult→20.74：4 道飞阙比值 " + h1.map((r, i) => (r[2] / h0[i][2]).toFixed(9)).join("/") + "（应 " + ratio689.toFixed(9) + "）、非 r02 行逐位相同 "
+      + (JSON.stringify(oRows(b689.hand)) === JSON.stringify(oRows(b689.big))) + "、cum 差 " + (b689.big.cum - b689.hand.cum).toFixed(6) + " = Σ行差、还原逐位 " + (JSON.stringify(b689.hand.hits) === JSON.stringify(b689.back.hits))
+      + "｜⑥旧值 " + r20[0] + " 未进生产（≠ " + b689.rt.mult + "）、三处副本一致 " + JSON.stringify([b689.rt.mult, b689.db[0].mult, rawR02.mult])
+      + "｜⑦卡网 r02 行 chilingOn " + cardR02(CARD_ON689) + " / chilingOff " + cardR02(CARD_OFF689) + "；指纹 `AXES.心` 有手写 [5.5,r02] " + fpAxis689
+      + "｜⑧反向 emit→a01：t=2 的 r02 只剩 " + revEmitR02 + " 道（手写那道）、t=2 之后变 a01 的 tick " + revEmitA01 + " 道；影子表 dup " + b689.revDup + "；还原后逐位 " + (JSON.stringify(b689.after.hits) === JSON.stringify(b689.hand.hits));
+  } catch (e) { n689 = "ERR " + (e && e.stack); }
+  add("C689", "飞阙倍率口径(11.37=表第10行=Lv10/20.74=第20行/手写=自动/连乘/旧值反向)", c689, n689);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
