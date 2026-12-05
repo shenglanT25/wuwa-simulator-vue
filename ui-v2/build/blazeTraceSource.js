@@ -106,6 +106,9 @@ export function observeBlaze({ replace, before, after }) {
   after(postStep, `
     if (_blaze && Object.hasOwn(rule.gain || {}, 'yan')) _blaze.actionGain += st.res.yan - _blazeBeforeStep;
     if (_blaze && rule.set?.c6used === true) _blaze.refill += st.res.yan - _blazeBeforeStep;`)
-  before('      }\n      const endT = fullAxis.length ? fullAxis[fullAxis.length - 1].t : 0;',
+  // ★ 集成胶水（lane-ev1）：EV1 在主循环 `}` 之后插了「轴末尾补派事件 + modeTLEnd()」，
+//   原锚点（`}` + `const endT`）不再相邻。快照必须仍在**主循环体内最后一行**（`_blaze` 是 iteration 局部），
+//   所以锚点 = 旧 `}` + EV1 新增块的注释首行（两行都唯一；锚点再变会显式报错，不会静默跳过）。
+  before('      }\n      // ★ lane-ev1：轴末尾之后还剩的事件行',
     '        if (_blaze) _blaze.remaining = _blazeState.res.yan;')
 }

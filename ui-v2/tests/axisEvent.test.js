@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { defineComponent, h, nextTick, shallowRef } from 'vue'
 import { createSSRApp } from 'vue'
@@ -88,7 +89,9 @@ test('插入事件行后过滤零伤命中，派生来源下标随重映射且�
 
 test('桌面表格与手机卡片共用事件入口，事件行显示参数且不显示伤害', async t => {
   const server = await createServer({
-    root: new URL('../', import.meta.url).pathname.replace(/^\//, ''),
+    // ★ 集成胶水：路径必须用 fileURLToPath —— `.pathname` 在中文目录下是百分号编码（%E9%B8%A3…），
+    //   Vite 会照着去 fs 找、报「Does the file exist?」。既有测试（rotationRender / singleTarget / skillOriginal）同一写法。
+    root: fileURLToPath(new URL('../', import.meta.url)),
     optimizeDeps: { noDiscovery: true, include: [] },
     server: { middlewareMode: true, hmr: false, watch: null },
   })

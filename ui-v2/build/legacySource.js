@@ -46,7 +46,11 @@ export function sliceEngine(body) {
   const effects = block(locate('EFFECTS'), locate('canApplyEffect'))
   const helpers = ['applyPlan', 'axisState', 'COND_GLOBAL', 'axisFieldsDecl', '_axisRowFieldValues', 'currentAxis', 'condKeysOf',
     'loadSkillsFor', 'ensureChar', 'brkOf', 'buildDefaultEchoConfig', 'firstSkillOf',
-    'harmCfg', 'CHAR_MODES', 'modeOfChr', 'echoCur', 'calcSid', 'effCumSeries', 'buildDefaultAxisForTeam',
+    'harmCfg', 'CHAR_MODES',
+    // ★ lane-ev1（通用事件框架）：模式时间线整族必须整段带进切片 —— `Mech` 导出对象与 `runSimulation`
+    //   都会直接引用它们；漏一个就是 `ReferenceError: modeAt is not defined`（切片是白名单，不是全量）。
+    '__MODE_TL', 'modeTLInit', 'modeTLEnd', 'modeTLCursor', '_modeAtX', 'modeAt', 'modeBefore', '_modeBaseOf',
+    'modeOfChr', 'echoCur', 'calcSid', 'effCumSeries', 'buildDefaultAxisForTeam',
     'LAST_RES', 'condKeysOfRow', 'resNameOfChr', 'MANUAL_HINTS', 'AxisFieldsApply', 'rowBuffStates', 'normalizeBuffStates',
     'setNameOf', 'manualTeamCtx', '_manualSrcKind', '_manualOwner', '_manualInTeam', '_manualTrigMatch',
     '_manualAffectsRow', 'collectManualBuffs', 'ZONE_LABEL']
