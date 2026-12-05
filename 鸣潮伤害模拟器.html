@@ -6140,6 +6140,19 @@
           }
         }
       }
+      // ★ parallel/heart（C688）：**通用「资源自动消费」执行器的唯一写口** ——
+      //   与规则侧 `set` **逐字同源**（同一个 `_set`：夹上限 / 目标作用域 / 层数簿记），
+      //   只是调用者从「规则」换成「引擎里的运行时执行器」。**不另存第二份状态**：读写都落在声明侧 `res`。
+      //   返回写入后的有效值；`null` = 该角色没声明过这条资源（调用方 fail-closed，**不补建** ——
+      //   与 `stackLive` 同一条纪律：探针式补建会把陪跑行变成真状态）。
+      function stateSet(map, chr, rid, v, t) {
+        if (!map || !map.size) return null;
+        const st = map.get(chrCN(chr));
+        if (!st || st.res[rid] === undefined) return null;
+        const env = _env(st.res, null, t || 0, { chain: st.chain, mode: _modeOf(st) }, st);
+        _set(st, rid, v, env);
+        return st.res[rid];
+      }
       function _set(st, rid, v, env) {
         const r = _resDefOf(st, rid);
         const isFlag = !!(r && r.flag);
@@ -8222,6 +8235,9 @@
         //   `Mech.stackLive(map, chr, 资源名, t)` → 该角色该资源在 t 的**有效**层数（衰减已计入）；
         //   `null` = 该角色没声明过这条状态（调用方记 `window.__RESGATE_MISS`）。
         stackLive: stackLive,
+        // ★ parallel/heart（C688）：声明侧 `res` 的**唯一引擎写口**（与规则侧 `set` 同一个 `_set`）——
+        //   目前唯一消费者 = runSimulation 里的【敕令】自动消费执行器（开窗 / 扣层 / 世代 / 到期清零）。
+        stateSet: stateSet,
         // ★ v412 迁移批 3d（26 号 §4.21 D78）：`afterEffects` = 「效应结算之后、命中计算之前」的规则档
         //   （「引爆」事件 + 主动引爆 + 跨系统写偏谐值槽）。调用点紧跟 `TL.applyEffects`。
         afterEffects: afterEffects,
@@ -10590,7 +10606,8 @@
       const nextChrMap = new Map();
       for (let _i = 0; _i < fullAxis.length; _i++) {
         for (let _j = _i + 1; _j < fullAxis.length; _j++) {
-          if (!fullAxis[_j].auto && !chrSame(fullAxis[_j].chr, fullAxis[_i].chr)) { nextChrMap.set(fullAxis[_i], fullAxis[_j].chr); break; }
+          // ★ parallel/heart（C688）：运行时派生的**飞阙 tick 行不算「登场」**（它不是有人上场，只是协同命中）
+          if (!fullAxis[_j].auto && !fullAxis[_j].consumeTick && !chrSame(fullAxis[_j].chr, fullAxis[_i].chr)) { nextChrMap.set(fullAxis[_i], fullAxis[_j].chr); break; }
         }
       }
       // ★ v598（J-129）：`auto` 派生的**唯一落地口** —— 按 t 把派生事件插回同一遍遍历的队列。
@@ -10601,7 +10618,7 @@
       const _autoSummonArm = function (curEv, chr, skillId, t0, notePrefix) {
         const _trigTs = [];
         for (const _fe of fullAxis) {
-          if (!_fe || _fe.auto) continue;
+          if (!_fe || _fe.auto || _fe.consumeTick) continue;   // ★ C688：飞阙 tick 不是触发源
           _trigTs.push(Number(_fe.t) || 0);
         }
         const _evs = planAutoSummons(chr, skillId, t0, _trigTs, notePrefix);
@@ -10615,7 +10632,7 @@
         const i = fullAxis.indexOf(ev);
         for (let j = i + 1; j >= 0 && j < fullAxis.length; j++) {
           const row = fullAxis[j];
-          if (!row || row.auto || chrSame(row.chr, ev.chr)) continue;
+          if (!row || row.auto || row.consumeTick || chrSame(row.chr, ev.chr)) continue;
           if (skillCodeMatches(skillDef(row.chr, row.skill), row, requireSkill)) {
             return { chr: row.chr, t: Number(row.t) || 0, skill: row.skill };
           }
@@ -10627,6 +10644,8 @@
       const targetState = {};                           // 目标状态：{效应名:{stacks,until}}
       // ★ v542（J-109）：【聚爆轨迹】的**增益账**（只做诊断/测试取证，不进任何数字、不进指纹）
       const _trailLog = [];
+      // ★ parallel/heart（C688）：【敕令】自动消费的**逐次账**（只做诊断/测试取证；形状 = `{t, chr, left}`）
+      const _consumeLog = [];
       // ★ v376 Q4：`zone:"effectSettleOnce"` 的「布防表」——每个角色最多一条待命的一次性结算
       //   数据来源：BUFFS 里 zone==="effectSettleOnce" 的条目（当前只有卡提希娅 C2 一条，不认角色名）
       const _settleOnce = {
@@ -10946,6 +10965,138 @@
       // ★ v378 B6：声明式资源的「轴行初值」（菲比【祈愿】/【福音】可在轴行 qy/fy 手填）
       if (_mech.size && window.Mech && Mech.seedAxis) Mech.seedAxis(_mech, fullAxis);
       if (_mech.size && window.Mech && Mech.syncTargetScoped) Mech.syncTargetScoped(_mech);
+      // ============================================================
+      //  ★ parallel/heart（C688）：**「资源自动消费」执行器**（声明侧 = `DATA_STATES[x].autoConsume`）
+      // ------------------------------------------------------------
+      //  原文（`_scripts\_appfeng-cache\1311.json` skill[3]【引枢作清辉】「敕令」段逐字）：
+      //    「施放【转相】时，心将同时获得21层【敕令】，上限21层，持续45秒，持续时间结束移除全部层数。
+      //      队伍中在场角色造成伤害后，心将在后续3秒内自动消耗【敕令】，该效果每秒至多获得1次，
+      //      重复获得时刷新该效果持续时间：
+      //       · 消耗【敕令】时，从万相神宫召唤【飞阙】对目标进行一次协同攻击，造成导电伤害。
+      //       · 每秒至多自动消耗1层【敕令】。
+      //       · 通过【飞阙】造成的伤害不会获得该效果。
+      //       · 心失去意识时，移除全部【敕令】。」
+      //  Wu 2026-12-06 口径（六条；①⑥ 落在数据侧，②~⑤ 落在本段）：
+      //    ① 转相获得 21 层 / 上限 21 / 45 秒到期整窗移除 / `down` 清层  ⇒ `DATA_STATES.心` 的两条规则
+      //    ② 在场角色**真实正伤害**后开 3 秒消费窗；**固定秒桶**每秒最多刷新 1 次  ⇒ `_consumeArm`
+      //    ③ **下一整秒**首次消费、每秒最多 1 层、在**真实时刻**生成 `r02` 飞阙  ⇒ `_consumeTick`
+      //    ④ 飞阙 = **完整真实协同命中**（普通 Buff 照常触发），但**飞阙伤害不刷新自己的消费窗** ⇒ 行标记 + 排除
+      //    ⑤ 0 层 / `down` / 45 秒到期 / **再次转相** ⇒ 立即停止后续排程、**不生成 0 伤幽灵行** ⇒ 世代号 + 到点复检
+      //    ⑥ `DATA_DUET.chars.心.gainCond` 的 r02 遗留映射由数据侧修正
+      //  ★ 排程不另造队列：复用 `spliceRuntimeEvents`（按真实时刻插回**同一遍**遍历）。
+      //    「停止」= **世代号 + 到点复检**：每条 tick 行带 `consumeGen`，到点先验票；票废就整行 `continue` 掉
+      //    —— 不进命中、不进账本、不进曲线 ⇒ 正文那句话「不生成 0 伤幽灵行」是结构性的，不是靠 `dmg>0` 过滤。
+      //  ★ 状态全部住在声明侧 `res`（`chiling*` 六项）：本段只经 `Mech.stateSet` 写、只经 `st.res` 读，
+      //    引擎不另存一份 ⇒ `runSimulation().mech["心"]` 就是真身，诊断/测试/UI 读到的是同一份。
+      //  ★ 执行器**不认角色名**：给谁装只看「声明了 `autoConsume` 且 `res` 里有那条 stack」——
+      //    将来别的角色/别的资源要用，只加数据。
+      const _consumeSpecs = (function () {
+        const out = [];
+        if (!window.Mech || !Mech.stateSet) return out;
+        for (const st of _mech.values()) {
+          const sp = st.def && st.def.autoConsume;
+          if (!sp || !sp.stack || !sp.emit) continue;
+          if (st.res[sp.stack] === undefined) continue;               // 层数资源没声明 ⇒ 不启用（fail-closed）
+          const _sd = skillDef(st.key, sp.emit);
+          if (!_sd || String(_sd.id) !== String(sp.emit)) continue;   // 数据里没有这条技能 ⇒ 不启用
+          out.push({
+            cn: st.cn, key: st.key, spec: sp, sid: String(sp.emit),
+            armWin: Math.max(0, Number(sp.armWindow == null ? 3 : sp.armWindow) || 0),
+            bucket: Math.max(1e-6, Number(sp.bucket == null ? 1 : sp.bucket) || 1),
+            step: Math.max(0.001, Number(sp.interval == null ? 1 : sp.interval) || 1),
+            // 原文「通过【飞阙】造成的伤害不会获得该效果」—— 缺省 true（不写就按原文），显式 false 才是另一条规则
+            excludeSelf: sp.excludeSelf !== false,
+          });
+        }
+        return out;
+      })();
+      // 声明侧读（`st.res` 是唯一真身；没声明过 = 0，不补建）
+      const _cres = function (sp, rid) {
+        const st = _mech.get(sp.cn);
+        return st ? (Number(st.res[rid]) || 0) : 0;
+      };
+      const _cset = function (sp, rid, v, t) { return Mech.stateSet(_mech, sp.cn, rid, v, t); };
+      // 「这一行是不是**飞阙自己**打出来的」—— 本轮伤害不获取该效果（原文第三条）。
+      //   两种来源：① 运行时 tick 行（`consumeTick`）② 玩家手写的 `r02` 轴行（同一个伤害条）。
+      const _isEmitRow = function (sp, ev) {
+        if (!ev) return false;
+        if (ev.consumeTick) return true;
+        return String(ev.skill == null ? "" : ev.skill) === sp.sid;
+      };
+      // 排一条 tick 行（唯一插入口）：带上**排程世代**，到点验票
+      const _consumePush = function (sp, t, curEv) {
+        const row = {
+          t: t, chr: sp.key, skill: sp.sid, times: 1, mult: null, res: 0, note: "",
+          consumeTick: true, consumeGen: _cres(sp, "chilingGen"),
+        };
+        spliceRuntimeEvents(fullAxis, curEv, [row], null);
+        return row;
+      };
+      // ② 开窗（唯一入口）：在场角色的**真实正伤害** ⇒ `arm = t + 3`；**固定秒桶**每秒最多刷新 1 次
+      const _consumeArm = function (ev, t) {
+        let n = 0;
+        for (const sp of _consumeSpecs) {
+          if (!ev || ev.auto || ev.consumeTick) continue;             // 派生命中 / tick 自己永不开窗
+          if (sp.excludeSelf && _isEmitRow(sp, ev)) continue;     // 飞阙（含手写 r02）不开窗（原文第三条）
+          const layers = _cres(sp, "chiling");
+          if (!(layers > 0)) continue;                                // 0 层 ⇒ 不开窗（也不排程）
+          if (!(t <= _cres(sp, "chilingUntil") + 1e-9)) continue;     // 45 秒已到期
+          const bk = Math.floor(t / sp.bucket + 1e-9);                // 固定秒桶（不是滚动窗）
+          const last = _cres(sp, "chilingGainSec");
+          if (last >= 0 && bk <= last + 1e-9) continue;               // 同桶 ⇒ 只刷一次（原文「每秒至多获得1次」）
+          _cset(sp, "chilingArm", t + sp.armWin, t);
+          _cset(sp, "chilingGainSec", bk, t);
+          // 首次消费 = **下一整秒**（「后续3秒内自动消耗」+「每秒至多自动消耗1层」）
+          if (!(_cres(sp, "chilingNext") >= 0)) {
+            const nt = +((bk + 1) * sp.bucket).toFixed(6);
+            _cset(sp, "chilingNext", nt, t);
+            _consumePush(sp, nt, ev);
+          }
+          n++;
+        }
+        return n;
+      };
+      // 45 秒到期：清层 + 作废已排程（「持续时间结束移除全部层数」）
+      const _consumeExpire = function (t) {
+        let n = 0;
+        for (const sp of _consumeSpecs) {
+          if (!(_cres(sp, "chiling") > 0)) continue;
+          const until = _cres(sp, "chilingUntil");
+          if (!(until > 0) || t <= until + 1e-9) continue;
+          _cset(sp, "chiling", 0, t);
+          _cset(sp, "chilingArm", -1, t);
+          _cset(sp, "chilingNext", -1, t);
+          _cset(sp, "chilingGen", _cres(sp, "chilingGen") + 1, t);
+          n++;
+        }
+        return n;
+      };
+      // ③ 到点消费（唯一入口）：验票 → 扣 1 层 → 本行就是那道**真实飞阙**；④⑤ 的停机判据全在这里
+      const _consumeTick = function (ev, t) {
+        let sp = null;
+        for (const x of _consumeSpecs) { if (chrSame(x.key, ev.chr)) { sp = x; break; } }
+        if (!sp) return false;
+        const _cancel = function () {
+          if (Math.abs(_cres(sp, "chilingNext") - t) <= 1e-9) _cset(sp, "chilingNext", -1, t);
+          return false;
+        };
+        if (Number(ev.consumeGen) !== _cres(sp, "chilingGen")) return _cancel();   // 再次转相 / down / 到期 ⇒ 票作废
+        _consumeExpire(t);                                                          // 到点先结 45 秒
+        if (Number(ev.consumeGen) !== _cres(sp, "chilingGen")) return _cancel();
+        const layers = _cres(sp, "chiling");
+        if (!(layers > 0)) return _cancel();                                        // 0 层 ⇒ 停
+        if (t > _cres(sp, "chilingArm") + 1e-9) return _cancel();                   // 3 秒消费窗已停
+        _cset(sp, "chiling", layers - 1, t);                                        // 每秒至多 1 层（每条 tick 只走一次）
+        if (Math.abs(_cres(sp, "chilingNext") - t) <= 1e-9) _cset(sp, "chilingNext", -1, t);
+        const left = layers - 1;
+        const nt = +(t + sp.step).toFixed(6);
+        if (left > 0 && nt <= _cres(sp, "chilingArm") + 1e-9 && nt <= _cres(sp, "chilingUntil") + 1e-9) {
+          _cset(sp, "chilingNext", nt, t);
+          _consumePush(sp, nt, ev);
+        }
+        _consumeLog.push({ t: t, chr: sp.cn, left: left });
+        return true;
+      };
       // ★ v420 迁移批 4-6（26 号 §4.30 D110）：**诊断只读视图的归属表**
       //   「哪个角色的声明态要暴露成哪个输出字段」= `data\机制-状态.js` 的 `window.DATA_MECH_VIEW`（数据）。
       //   为什么要有它：这些视图只是给诊断面板/测试的**旧字段名兼容层**（形状即输出契约，故形状仍在本文件），
@@ -11404,6 +11555,11 @@
         }
       }
       for (const ev of fullAxis) {
+        // ★ parallel/heart（C688）：【敕令】的两件运行时动作 ——
+        //   ① 45 秒到期（每个事件都结一次：清层 + 作废已排程）；
+        //   ② 到点消费 tick：**先验票**，票废就整行丢掉（`continue` ⇒ 不产生命中/账本行 ⇒ 无 0 伤幽灵行）。
+        if (_consumeSpecs.length) _consumeExpire(Number(ev.t) || 0);
+        if (ev.consumeTick && !_consumeTick(ev, Number(ev.t) || 0)) continue;
         // ★ lane-ev1：本刻的轴级非伤害事件 —— **先派发**（同刻按轴序；早于本刻任何命中）
         // ★ J-131（parallel/j131）：**进战作用点与事件按「时刻」排队** —— 本行要派发的进战点
         //   （`_nextEnterT`）若**早于**某条待派事件，那条事件必须等进战点先跑：
@@ -11429,14 +11585,14 @@
         //   只有 `presence:"wearer"` 的条目读这个值（目前 = 琼枝冰绡 `reso.dyn` 的两半），
         //   其余全部条目照旧读 `sd.backstage`（v385 Q6），数字一位不变。更新放在**本行命中之前**：
         //   非自动行当场就是「刚刚登场的那位」，自动行沿用上一行留下的人。
-        _hitOpts.onfieldChr = ev.auto ? _onfieldNow : ev.chr;
+        _hitOpts.onfieldChr = (ev.auto || ev.consumeTick) ? _onfieldNow : ev.chr;
         // ★ v596（J-126）：同一份在场者同步给 TL（效应伤害的加成/加深收集点要用；见 `TL._onfieldChr` 注释）。
         //   undefined = 没有该值 / null = 本拍明确无人（延奏离场之后）—— 三态语义原样保留。
         if (TL.setOnfield) TL.setOnfield(_hitOpts.onfieldChr);
         //   ★ 延奏技能的**那一行本人**也按「在场」算（她在施放），但**这一行之后她就不在场了** ——
         //     所以把「离场」记成 `null`（不是记成她），否则「延奏之后、下一位登场之前」那几拍
         //     协同（墨鹤）会被误判成「她在场」，两半武器 dyn 全落空（原文：延奏后「自身不在场时…」）。
-        if (!ev.auto) _onfieldNow = isOutroSkill(skillDef(ev.chr, ev.skill)) ? null : ev.chr;
+        if (!ev.auto && !ev.consumeTick) _onfieldNow = isOutroSkill(skillDef(ev.chr, ev.skill)) ? null : ev.chr;
         // ★ parallel/u（C656）：切人即移除的电髓/加深窗。必须在本次命中与附加之前执行，
         //   否则下一位角色会先消耗旧电髓，或返回原持有人时旧加深窗复活。
         if (window.TL && TL.offOnLeaveStep) TL.offOnLeaveStep(buffMap, _onfieldNow);
@@ -12151,7 +12307,7 @@
         //   ★ v397 迁移批 1：qxState 旧内联已物理删除 —— 千咲【虚无绞痕】窗口 + 虚湮效应 ICD
         //   全在 data\机制-状态.js 的 DATA_STATES.千咲（规则带 anyChr:true，走 Mech.preAny）。
         // 奥古斯塔：造成伤害时获得护盾（0.5s ICD）
-        const _soh = (!ev.auto && CHARS[ev.chr] && CHARS[ev.chr].shieldOnHit) ? CHARS[ev.chr].shieldOnHit : null;
+        const _soh = (!ev.auto && !ev.consumeTick && CHARS[ev.chr] && CHARS[ev.chr].shieldOnHit) ? CHARS[ev.chr].shieldOnHit : null;
         if (_soh && _soh.requires && _soh.requires.indexOf(String(ev.skill)) >= 0) {
           sohWindow.set(ev.chr, (ev.t || 0) + 15);
         }
@@ -12361,6 +12517,10 @@
           TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
         }
         delete _hitOpts.afterHitAdds;
+        // ★ parallel/heart（C688）：**在场角色真实正伤害后开 3 秒消费窗**（唯一入口）。
+        //   判据：`dmgVal > 0`（真实正伤害，不是「声明了要造成伤害」）+ 非派生命中 + 非飞阙自己。
+        //   固定秒桶的「每秒至多刷新 1 次」在 `_consumeArm` 里判；这里只负责把「这一拍真的打出伤害」交过去。
+        if (_consumeSpecs.length && r && Number(r.dmgVal) > 0) _consumeArm(ev, Number(ev.t) || 0);
         // ★ v585（112 号 J-112）：协同命中入账（暴击率 = 本拍的 `critRate`；`CRIT_MODE="crit"` ⇒ 1）。
         //   位置 = 本拍命中**之后** ⇒ 本拍自己不参与自己的 `probWin`（Wu：本击不吃自己新开的窗）。
         //   ★ v589：随行记 `chr`（中文名）—— `probWinP` 按开窗者的 `instOf` 过滤，避免队友的协同暴击
@@ -12695,7 +12855,7 @@
         //       5 链「延奏技能链式伤害倍率+222%」挂在 onlySkills:["延1"]，所以追击自动 ×3.22
         //       （走 overrideIsBase：把 237.63 当基础倍率，乘区照算）；
         //     · 8 秒窗 + 2 秒 ICD + 最多 3 次，全部由数据 `延1.chase` 给；协同/后台命中（ev.auto）不触发。
-        if (xlyLo && xlyLo.n < xlyLo.max && !ev.auto && xlyLo.next && chrSame(ev.chr, xlyLo.next)
+        if (xlyLo && xlyLo.n < xlyLo.max && !ev.auto && !ev.consumeTick && xlyLo.next && chrSame(ev.chr, xlyLo.next)
           && _tEv <= xlyLo.until && (_tEv - xlyLo.last) >= xlyLo.icd) {
           const _ctsL = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : (sd.types || [sd.type]);
           if (_ctsL.indexOf(xlyLo.def.cast || "普攻") >= 0) {
@@ -12709,7 +12869,7 @@
           }
         }
         // ---- 【同奏】/【响应同奏】（官方原文见上方 DUET 注释）----
-        if (duet && !ev.auto) {
+        if (duet && !ev.auto && !ev.consumeTick) {
           // ★ v598（112 号 J-129）：**本行是「切人后 0.3 秒内」的手写延1** —— 派发 `duetOnSwitch`
           //   交给它的「真实同奏」门票（`handOutro`）。为什么必须由这一行派：
           //     · 切换那一拍的**代施实例**已被 0.3 秒去重吃掉（否则同一次施放会算两遍）；
@@ -12921,6 +13081,8 @@
         hits: ledger.hits, cum: ledger.cum, cumSeries: ledger.cumSeries, duration: Math.max(0.001, duration), startT: ledger.startT, buffs: [...buffMap.values()], effTotal, effDetail,
         // ★ v542（J-109）：【聚爆轨迹】的增益账（`{t,name,stacks,add,cap,by,src}`）——只做取证，不进数字
         trails: _trailLog,
+        // ★ parallel/heart（C688）：【敕令】自动消费的逐次账（`{t, chr, left}`）——只做取证，不进数字
+        consumeLog: _consumeLog,
         // ★ v386 B10（白芷）：治疗量累计（按角色）—— 数据 `heal:{flat,lifePct}`（原文「固定值＋生命上限X%」），
         //   生命面板与 `scale:"life"` 完全同一条算式（含突破12%/声骸/增益 hpPct）。
         //   口径遵守 25 号 §8-D1：治疗**不进伤害、不进 KPI**，只提供事件/数值累计给测试与界面。

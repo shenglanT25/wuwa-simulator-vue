@@ -1,0 +1,12 @@
+{
+  "reason": "C688（parallel/heart）修正 DATA_DUET.chars.心.gainCond 的遗留映射（旧值 [\"r01\",\"r02\"] → 原文口径 [\"转相\"]）：心轴里 r01@19（万阙垂天）不再凭空给【同奏】⇒ 同奏模态链 6 的 t=20 那一行不再吃到 C4 的【同奏触发】窗口 xin_c4_elem。该行是处决（谐1，固定伤害，不吃增伤区）⇒ 伤害/倍率/累计逐位相同，只有 buffIds/buffs 两个账本字段差这一条。",
+  "ref": "_work\\parallel-lane-heart.md §指纹归因；data\\机制-状态.js 的 DATA_DUET.chars.心.gainCond 注释；C688 ⑨",
+  "scope": {
+    "axes": ["心"]
+  },
+  "predicate": {
+    "cumStrictEq": true,
+    "buffIdsSymDiffExactly": ["xin_c4_elem"],
+    "buffsSymDiffExactly": ["心4链·全队全属性+20%(30s)"]
+  }
+}

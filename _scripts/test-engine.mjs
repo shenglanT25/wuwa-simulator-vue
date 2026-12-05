@@ -2231,13 +2231,13 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       ['心','锁暝'].forEach(ensureChar);
       var a=runSimulation([{t:1,chr:'心',skill:'变2',mult:null,times:1,res:0,note:''},
-                           {t:2,chr:'心',skill:'r01',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'心',skill:'转相',mult:null,times:1,res:0,note:''},
                            {t:3,chr:'锁暝',skill:'变1',mult:null,times:1,res:0,note:''}]);
       return JSON.stringify({fired:a.duet&&a.duet.fired,responded:a.duet&&a.duet.responded,
         stacks:a.duet&&a.duet.stacks,hold:a.duet&&a.duet.hold});
     })()`));
     c69 = o.fired === 1 && o.responded === 1 && o.stacks === 1 && o.hold && o.hold.length === 0;
-    n69 = "心 变2→r01 获同奏，锁暝 变1 响应：fired " + o.fired + " / responded " + o.responded + " / stacks " + o.stacks;
+    n69 = "心 变2→转相 获同奏，锁暝 变1 响应：fired " + o.fired + " / responded " + o.responded + " / stacks " + o.stacks;
   } catch (e) { n69 = String(e.message); }
   add("C69", "心延迟同奏→锁暝响应", c69, n69);
   // C70 心资源：变奏应世相 +60 应世心；变奏照世相 +300 照世心
@@ -9043,7 +9043,7 @@ export async function runAll() {
       ensureChar('心'); ensureChar('卡卡罗');
       var r3 = runSimulation([
         {t:1, chr:'心', skill:'变1', mult:null, times:1, res:0, note:''},
-        {t:2, chr:'心', skill:'r01', mult:null, times:1, res:0, note:''},
+        {t:2, chr:'心', skill:'转相', mult:null, times:1, res:0, note:''},
         {t:3, chr:'卡卡罗', skill:'a01', mult:null, times:1, res:0, note:''}
       ]);
       var xin = r3.hits.filter(function(h){ return h.sid === '延1' && h.chr === '心'; });
@@ -12959,7 +12959,11 @@ export async function runAll() {
       && gone.noDecay && gone.c1dmg && gone.c3dmg && gone.burst && gone.crit
       && kept.outroMoved && kept.slotMoved
       && kept.declMod && kept.declSettle && kept.declClear && kept.declRes
-      && st.res.length === 6   // ★ v537 +zxReady；v538（J-107）+zx5Left && st.rules === 23;   // ★ v538（J-107）：+1 条（万阙连衡 5 次可生效计数）
+      // ★ v537 +zxReady；v538（J-107）+zx5Left；★ parallel/heart（C688）+6 条（【敕令】六件：层数/到期/世代/开窗/秒桶/下次）
+      && st.res.length === 12
+      // ★ v538（J-107）：+1 条（万阙连衡 5 次可生效计数）；★ C688 +2 条（转相授予 / down 清层）
+      //   ⚠ 这一条原先被上一行尾注释吃掉了（`// … && st.rules === 23;` 整段在注释里）—— 本批顺手改成独立断言
+      && st.rules === 25
     n357 = "旧状态对象 `const xinRes` / `const xinTxy` / `xinRes.`：" + (noObj ? "0 命中 ✓" : "仍在 ✗")
       + "｜机制分支 `=== 「心」` " + branchSelf + " 处 / `!== 「心」` " + branchOther
       + " 处 / `_cn === 「心」` " + branchDuet + " 处｜角色查找族 " + findKey + " 处"
@@ -14465,10 +14469,10 @@ export async function runAll() {
       var rSuo = runSimulation([ mk(1,'锁暝','r01'), mk(2,'锁暝','a10'), mk(3,'锁暝','a11'), mk(4,'锁暝','e01') ], null);
       cfg.chain = ch;
       var suoRows = (rSuo.hits||[]).filter(function(h){ return h.detail && h.detail.suoPhase === '念劫'; }).length;
-      // 心：变1 → r01 拿同奏（pending 清位）；同奏系统确实跑起来（fired>=1）
+      // 心：变1 → 转相 拿同奏（pending 清位）；同奏系统确实跑起来（fired>=1）
       var cfgX = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
       var cx = cfgX.chain, mx = cfgX.mode; cfgX.chain = 0; cfgX.mode = '同奏';
-      var rXin = runSimulation([ mk(1,'心','变1'), mk(2,'心','r01') ], null);
+      var rXin = runSimulation([ mk(1,'心','变1'), mk(2,'心','转相') ], null);
       cfgX.chain = cx; cfgX.mode = mx;
       return JSON.stringify({ chase: base, broken: broken, back: back,
         suoStacks: rSuo.duet ? rSuo.duet.stacks : -1, suoRows: suoRows,
@@ -15059,7 +15063,7 @@ export async function runAll() {
       out.B2 = { c1: runB2(1, axisB2), c2: runB2(2, axisB2), c2stacked: runB2(3, axisB3) };
 
       //  上限（cap）：4 次叠层请求（心响应 / 心C6 / 锁暝响应 / 锁暝C3）
-      var axisCap = [ mk(1,'今汐','e41'), mk(2,'心','变2'), mk(3,'心','r01'), mk(4,'锁暝','变1'), mk(4.5,'守岸人','a1') ];
+      var axisCap = [ mk(1,'今汐','e41'), mk(2,'心','变2'), mk(3,'心','转相'), mk(4,'锁暝','变1'), mk(4.5,'守岸人','a1') ];
       function runCap(xc, sc){
         chainOf('心', xc); chainOf('锁暝', sc); modeOf('心', '同奏');
         var r = runSimulation(axisCap, null), b = ids(r);
@@ -15673,7 +15677,7 @@ export async function runAll() {
       out.c2no6 = c2run(3); out.c2with6 = c2run(6);
 
       // ③ 「最多对 4 层」：双双 6 链时层数上限 = 4
-      var axisCap = [ mk(1,'今汐','e41'), mk(2,'心','变2'), mk(3,'心','r01'), mk(4,'锁暝','变1'), mk(4.5,'守岸人','a1') ];
+      var axisCap = [ mk(1,'今汐','e41'), mk(2,'心','变2'), mk(3,'心','转相'), mk(4,'锁暝','变1'), mk(4.5,'守岸人','a1') ];
       chainOf('心', 6); chainOf('锁暝', 6); modeOf('心','同奏');
       out.cap66 = runSimulation(axisCap, null).duet.stacks;
 
@@ -43123,8 +43127,10 @@ let c548 = false, n548 = "";
     //   每条仍要求 `fpFrom ≠ fpTo` 且当前值**恰等于**重录值，其余 232 段严格相等。
     // ★ parallel/sf（C687）：重录段 5 → **9**——穗穗 4 条链轴首补**零伤 `r1`**【康衢之谣】展开山河水境
     //   ⇒ 每段多 1 条 `dmg=0` 命中行（累计与 buffIds 逐行逐位相同，见 fixture 里四条 `why` 的 `rowsFrom:18`）。
-    //   判据形状一字未改：仍要求 `fpFrom ≠ fpTo`、当前 `fp/cum/rows` **恰等于**重录值、其余 225 段严格相等。
-    const rebOk = fpSkip672 ? true : (rebaselined.length === 9 && rebaselined.every((r) => {
+    // ★ parallel/heart（C688）：再 +1 —— 心/同奏/@6 因「万阙垂天不再凭空给同奏」少一条 `duet_gain`
+    //   （纯账本：cum 971891.1255283912 与 22 行逐位相同）。判据形状一字未改。
+    //   集成（sfheart）：9 + 1 = **10** 段；仍要求 `fpFrom ≠ fpTo`、当前 `fp/cum/rows` **恰等于**重录值、其余 224 段严格相等。
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 10 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -43824,8 +43830,9 @@ let c548 = false, n548 = "";
         return !p || p.fpOff !== a.fp || (p.cumOff ?? null) !== (a.cum ?? null) || p.rows !== a.rows;
       });
       const rebaselined678 = Array.isArray(fixture678.rebaselined) ? fixture678.rebaselined : [];
-      // ★ parallel/sf（C687）：重录段 5 → **9**（穗穗 4 条链各多 1 条零伤 r1 行；口径同 C672 ④）。
-      const rebOk678 = rebaselined678.length === 9 && rebaselined678.every((r) => {
+      // ★ parallel/sf（C687）：重录段 5 → 9（穗穗 4 条链各多 1 条零伤 r1 行）；parallel/heart（C688）再 +1（心/同奏/@6，纯账本）。
+      //   集成（sfheart）：9 + 1 = **10** —— 口径同 C672 ④。
+      const rebOk678 = rebaselined678.length === 10 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
           && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -45490,6 +45497,187 @@ let c548 = false, n548 = "";
       + "｜源码锚 r1 形状/DATA_FIELDS/gate/两条门(2)=" + srcOk687;
   } catch (e) { n687 = "ERR " + (e && e.stack); }
   add("C687", "穗穗山河水境30s场地(零伤r1/DATA_FIELDS/场地门/含等/刷新/C2/上限/旧轴0漂移/反向)", c687, n687);
+
+  // ============================================================
+  //  C688 · parallel/heart：**心【敕令】自动消费**（21 层 / 45 秒 / 3 秒窗 / 1 秒节流 / 同秒多段 /
+  //        down / 到期 / 飞阙不续窗 / 飞阙 = 完整真实协同命中 / DATA_DUET 不再误把 r02 当转相）
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1311.json` skill[3]【引枢作清辉】「敕令」段逐字）：
+  //    「施放【转相】时，心将同时获得21层【敕令】，上限21层，持续45秒，持续时间结束移除全部层数。
+  //      队伍中在场角色造成伤害后，心将在后续3秒内自动消耗【敕令】，该效果每秒至多获得1次，
+  //      重复获得时刷新该效果持续时间：
+  //       · 消耗【敕令】时，从万相神宫召唤【飞阙】对目标进行一次协同攻击，造成导电伤害。
+  //       · 每秒至多自动消耗1层【敕令】。
+  //       · 通过【飞阙】造成的伤害不会获得该效果。
+  //       · 心失去意识时，移除全部【敕令】。」
+  //  Wu 2026-12-06 六条口径：① 转相 21 层 / 45 秒 / down 清层（数据侧）② 在场角色真实正伤害后开 3 秒窗、
+  //    固定秒桶每秒最多刷 1 次 ③ 下一整秒首次消费、每秒至多 1 层、真实时刻生成 r02 ④ 飞阙 = 完整真实协同命中、
+  //    不刷自己的窗 ⑤ 0 层 / down / 到期 / 再次转相 ⇒ 立即停止排程、不生成 0 伤幽灵行 ⑥ 清 DATA_DUET 的 r02 遗留映射。
+  //  判据（十组；全部**相对量/结构量**，不抄今天的实测值当期望）：
+  //    ① 形状/源码锚：`res` 六件 + `autoConsume` 七键（含 why）+ 「转相授予」「down 清层」两条规则；
+  //       引擎侧 `Mech.stateSet` 与 `_consumeArm/_consumeTick/_consumeExpire/_consumePush` 在位，且
+  //       **执行器块里 0 处角色名字面量**（`"心"` / `'心'` 都不得出现 —— 换角色只改数据）
+  //    ② 21 上限：1.5 秒起每 0.5 秒一发直伤、连打 25 秒 ⇒ **恰 21 次消费**（t=2..22 逐秒）、第 22 拍不再起、
+  //       层数归 0、**零条 0 伤 r02 行**
+  //    ③ 3 秒停窗 + 下一整秒 + 1 秒节流：单次真实伤害 @1.5 ⇒ 恰 3 道 `[2,3,4]`（首道 = floor(1.5)+1、间隔恰 1 秒）
+  //    ④ 同秒多段：同一秒桶两发（1.2 / 1.6）与单发 1.2 **逐位相同**；跨桶（1.2 / 2.4）多 1 道（窗被刷新）
+  //    ⑤ down：t=3 失去意识 ⇒ 层数 0、t=4 那一道**整行消失**（不是 0 伤行）、之后不再排
+  //    ⑥ Expire：45 秒窗（转相@1 ⇒ 到期 46）⇒ t=46 仍在窗内、t=47 不起、46.5 那一拍层数清零
+  //    ⑦ NoSelf：只写手写飞阙（3 行 r02）⇒ 一次都不消费、层数保持 21（自己伤害不获得该效果）
+  //    ⑧ 飞阙 = 完整真实协同命中：穿【高天共奏】时，同刻「tick 飞阙」与「手写飞阙」的
+  //       伤害 / `buffIds`（协同窗 `gtgzzq_p5a` 同开）/ `coop` 标记 **逐位相同**
+  //    ⑨ DATA_DUET 不误回能：变奏之后手写 `r02` / `r01` 都拿不到【同奏】，只有 `转相` 拿得到；
+  //       声明 `gainCond` 恰为 `["转相"]`（旧值 `["r01","r02"]` 是遗留映射）
+  //    ⑩ 反向自证（内存改数据，逐项还原）：摘 `autoConsume` ⇒ 0 道；`armWindow=0` ⇒ 0 道；
+  //       `interval=2` ⇒ 间隔恰 2 秒；`excludeSelf=false` ⇒ 手写飞阙也能开窗；摘「转相授予」规则 ⇒ 层数恒 0
+  // ============================================================
+  let c688 = false, n688 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng688 = await openEngine();
+    const HTML688 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const P688 = (body) => { eng688.restore(); return JSON.parse(eng688.run(`(function(){ ${body} })()`)); };
+    const b688 = P688(`
+      ['心'].forEach(ensureChar);
+      function setc(c, o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      setc('心', { set:'none', chain:0, slots:[], weapon:1, weaponName:'', mode:'电磁' });
+      function mk(rs){ return rs.map(function(x){ var r={t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; if(x[3]) for(var k in x[3]) r[k]=x[3][k]; return r; }); }
+      function arm(rs){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(mk(rs));
+        var m = (r.mech && r.mech['心']) || {};
+        var r02rows = (r.hits||[]).filter(function(h){ return h.sid==='r02'; });
+        return {
+          r02: r02rows.map(function(h){ return h.t; }),
+          r02row: r02rows.map(function(h){ return [h.t, +h.dmg.toFixed(6), !!h.coop, !!h.auto, h.buffIds.slice()]; }),
+          r02zero: r02rows.filter(function(h){ return !(h.dmg > 0); }).length,
+          res: { l:m.chiling, u:m.chilingUntil, g:m.chilingGen, a:m.chilingArm, bk:m.chilingGainSec, n:m.chilingNext },
+          log: (r.consumeLog||[]).map(function(x){ return [x.t, x.left]; }),
+          duet: r.duet ? { fired: r.duet.fired, stacks: r.duet.stacks } : null
+        };
+      }
+      var o = {};
+      var BASE = [[0.2,'心','z04'],[1,'心','转相']];
+      var capRows = BASE.slice(); for (var k=1;k<=50;k++) capRows.push([1 + k*0.5, '心','a01']);
+      o.cap = arm(capRows);
+      o.single = arm(BASE.concat([[1.5,'心','a01']]));
+      o.dense1 = arm(BASE.concat([[1.2,'心','a01']]));
+      o.dense2 = arm(BASE.concat([[1.2,'心','a01'],[1.6,'心','a01']]));
+      o.spread = arm(BASE.concat([[1.2,'心','a01'],[2.4,'心','a01']]));
+      o.down = arm(BASE.concat([[1.5,'心','a01'],[3,'心',null,{event:'down'}],[5,'心','a01']]));
+      o.expire = arm(BASE.concat([[20,'心','a01'],[44,'心','a01'],[46.5,'心','a01'],[50,'心','a01']]));
+      o.selfOnly = arm(BASE.concat([[1.5,'心','r02'],[2.5,'心','r02'],[3.5,'心','r02']]));
+      setc('心', { set:'gtgzzq' });
+      o.gtgTick = arm(BASE.concat([[1.5,'心','a01']]));
+      o.gtgHand = arm([[0.2,'心','z04'],[1.5,'心','a01'],[2,'心','r02']]);
+      setc('心', { set:'none' });
+      o.duetR02 = arm([[1,'心','变1'],[5,'心','r02']]);
+      o.duetR01 = arm([[1,'心','变1'],[5,'心','r01']]);
+      o.duetZx  = arm([[1,'心','变1'],[5,'心','转相']]);
+      var def = window.DATA_STATES['心'];
+      var bakAC = def.autoConsume; def.autoConsume = undefined;
+      o.revNoDecl = arm(BASE.concat([[1.5,'心','a01']]));
+      def.autoConsume = bakAC;
+      var bakW = def.autoConsume.armWindow; def.autoConsume.armWindow = 0;
+      o.revArm0 = arm(BASE.concat([[1.5,'心','a01']]));
+      def.autoConsume.armWindow = bakW;
+      var bakIv = def.autoConsume.interval; def.autoConsume.interval = 2;
+      o.revIv2 = arm(BASE.concat([[1.5,'心','a01'],[2.5,'心','a01'],[3.5,'心','a01'],[4.5,'心','a01']]));
+      def.autoConsume.interval = bakIv;
+      var bakEx = def.autoConsume.excludeSelf; def.autoConsume.excludeSelf = false;
+      o.revExSelf = arm(BASE.concat([[1.5,'心','r02']]));
+      def.autoConsume.excludeSelf = bakEx;
+      var bakRules = def.rules.slice();
+      def.rules = def.rules.filter(function(r){ return !(r.on==='hit' && r.when && r.when.skill==='转相' && r.set && r.set.chiling===21); });
+      o.revNoGrant = arm(BASE.concat([[1.5,'心','a01']]));
+      def.rules = bakRules;
+      o.back = arm(BASE.concat([[1.5,'心','a01']]));
+      var ac = def.autoConsume;
+      o.shape = { res: Object.keys(def.res), ac: Object.keys(ac), stack: ac.stack, emit: ac.emit,
+        armWindow: ac.armWindow, bucket: ac.bucket, interval: ac.interval, excludeSelf: ac.excludeSelf,
+        grant: (def.rules||[]).filter(function(r){ return r.on==='hit' && r.when && r.when.skill==='转相' && r.set && r.set.chiling===21; }).length,
+        downRule: (def.rules||[]).filter(function(r){ return r.on==='down' && r.set && r.set.chiling===0; }).length,
+        gainCond: (window.DATA_DUET.chars['心']||{}).gainCond,
+        ruleCount: (def.rules||[]).length };
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      return JSON.stringify(o);
+    `);
+    const J = (x) => JSON.stringify(x);
+    const near688 = (a, b, tol) => Math.abs(Number(a) - Number(b)) <= (tol || 1e-9);
+    const diffs688 = (arr) => arr.slice(1).map((v, i) => +(v - arr[i]).toFixed(6));
+    // ---- ① 形状 / 源码锚 ----
+    const sh = b688.shape;
+    const resOk = ["chiling", "chilingUntil", "chilingGen", "chilingArm", "chilingGainSec", "chilingNext"].every((k) => sh.res.indexOf(k) >= 0);
+    const acOk = J(sh.ac) === J(["stack", "emit", "armWindow", "bucket", "interval", "excludeSelf", "why"]);
+    const dataOk = sh.stack === "chiling" && sh.emit === "r02" && sh.armWindow === 3 && sh.bucket === 1
+      && sh.interval === 1 && sh.excludeSelf === true && sh.grant === 1 && sh.downRule === 1
+      && J(sh.gainCond) === J(["转相"]);
+    // 执行器块里 0 处角色名字面量（换角色只改数据）
+    const _b688 = HTML688.slice(HTML688.indexOf("const _consumeSpecs = (function ()"), HTML688.indexOf("const _consumeTick = function"));
+    const noName688 = _b688.length > 400 && _b688.indexOf('"心"') < 0 && _b688.indexOf("'心'") < 0;
+    const srcOk = /stateSet: stateSet/.test(HTML688)
+      && /function stateSet\(map, chr, rid, v, t\)/.test(HTML688)
+      && /const _consumeArm = function \(ev, t\)/.test(HTML688)
+      && /const _consumeExpire = function \(t\)/.test(HTML688)
+      && /const _consumeTick = function \(ev, t\)/.test(HTML688)
+      && /const _consumePush = function \(sp, t, curEv\)/.test(HTML688)
+      && /if \(_consumeSpecs\.length\) _consumeExpire\(Number\(ev\.t\) \|\| 0\);/.test(HTML688)
+      && /if \(ev\.consumeTick && !_consumeTick\(ev, Number\(ev\.t\) \|\| 0\)\) continue;/.test(HTML688)
+      && /if \(_consumeSpecs\.length && r && Number\(r\.dmgVal\) > 0\) _consumeArm\(ev, Number\(ev\.t\) \|\| 0\);/.test(HTML688)
+      && noName688;
+    // ---- ② 21 上限 ----
+    const capT = Array.from({ length: 21 }, (_, i) => i + 2);
+    const capOk = b688.cap.log.length === 21 && J(b688.cap.r02) === J(capT)
+      && b688.cap.log[20][1] === 0 && b688.cap.res.l === 0 && b688.cap.r02zero === 0
+      && b688.cap.res.n === -1;
+    // ---- ③ 3 秒停窗 / 下一整秒 / 1 秒节流 ----
+    const sT = b688.single.r02;
+    const stopOk = J(sT) === J([2, 3, 4]) && J(diffs688(sT)) === J([1, 1])
+      && b688.single.log.length === 3 && b688.single.res.a === 4.5;
+    // ---- ④ 同秒多段（固定秒桶）----
+    const denseOk = J(b688.dense2.r02) === J(b688.dense1.r02) && J(b688.dense1.r02) === J([2, 3, 4])
+      && J(b688.spread.r02) === J([2, 3, 4, 5]);
+    // ---- ⑤ down ----
+    const downOk = J(b688.down.r02) === J([2, 3]) && b688.down.res.l === 0 && b688.down.r02zero === 0
+      && b688.down.res.n === -1;
+    // ---- ⑥ Expire（45 秒）----
+    const expireOk = J(b688.expire.r02) === J([21, 22, 23, 45, 46]) && b688.expire.res.l === 0
+      && b688.expire.res.u === 46 && b688.expire.r02zero === 0;
+    // ---- ⑦ NoSelf ----
+    const selfOk = J(b688.selfOnly.r02) === J([1.5, 2.5, 3.5]) && b688.selfOnly.log.length === 0
+      && b688.selfOnly.res.l === 21;
+    // ---- ⑧ 飞阙 = 完整真实协同命中 ----
+    const tickRow = b688.gtgTick.r02row.filter((r) => r[0] === 2)[0] || [];
+    const handRow = b688.gtgHand.r02row.filter((r) => r[0] === 2)[0] || [];
+    const coopOk = !!tickRow.length && J(tickRow) === J(handRow)
+      && tickRow[2] === true && tickRow[3] === false
+      && tickRow[4].some((x) => String(x).indexOf("gtgzzq_p5a") === 0);
+    // ---- ⑨ DATA_DUET 不误回能 ----
+    const duetOk = b688.duetR02.duet.fired === 0 && b688.duetR01.duet.fired === 0 && b688.duetZx.duet.fired === 1
+      && J(sh.gainCond) === J(["转相"]);
+    // ---- ⑩ 反向自证 ----
+    const iv = b688.revIv2.r02;
+    const revOk = b688.revNoDecl.r02.length === 0 && b688.revArm0.r02.length === 0
+      && iv.length >= 2 && diffs688(iv).every((d) => near688(d, 2))
+      && b688.revExSelf.r02.length === 4 && J(b688.revExSelf.r02.slice(1)) === J([2, 3, 4])
+      && b688.revNoGrant.res.l === 0 && b688.revNoGrant.r02.length === 0
+      && J(b688.back.r02) === J(sT) && J(b688.back.log) === J(b688.single.log) && J(b688.back.res) === J(b688.single.res);
+    c688 = resOk && acOk && dataOk && srcOk && capOk && stopOk && denseOk && downOk && expireOk && selfOk && coopOk && duetOk && revOk;
+    n688 = "分组[形状/上限21/停窗/同秒/多段/down/到期/NoSelf/协同命中/同奏映射/反向]="
+      + J([resOk, acOk, dataOk, srcOk, capOk, stopOk, denseOk, downOk, expireOk, selfOk, coopOk, duetOk, revOk])
+      + "｜①res " + sh.res.length + " 个（含六件 " + resOk + "）、autoConsume " + J(sh.ac) + "、规则 " + sh.ruleCount + " 条（授予 " + sh.grant + " / down " + sh.downRule + "）、引擎执行器 0 角色名 " + noName688
+      + "｜②连打 25 秒 → " + b688.cap.log.length + " 次消费 t " + J(b688.cap.r02) + "、末次剩 " + (b688.cap.log[20] || [])[1] + " 层、0 伤行 " + b688.cap.r02zero
+      + "｜③单发 @1.5 → t " + J(sT) + "（间隔 " + J(diffs688(sT)) + "）、窗 " + b688.single.res.a
+      + "｜④同秒 1.2/1.6 → " + J(b688.dense2.r02) + " == 单发 " + J(b688.dense1.r02) + "；跨桶 1.2/2.4 → " + J(b688.spread.r02)
+      + "｜⑤down@3 → t " + J(b688.down.r02) + "、层 " + b688.down.res.l + "、0 伤行 " + b688.down.r02zero
+      + "｜⑥到期 46 → t " + J(b688.expire.r02) + "、层 " + b688.expire.res.l
+      + "｜⑦只写手写飞阙 → 消费 " + b688.selfOnly.log.length + " 次、层 " + b688.selfOnly.res.l
+      + "｜⑧tick 飞阙 vs 手写飞阙 @" + tickRow[0] + "：dmg " + tickRow[1] + " vs " + handRow[1] + "、buffIds 逐位 " + (J(tickRow[4]) === J(handRow[4])) + "（含协同窗 " + (tickRow[4] || []).some((x) => String(x).indexOf("gtgzzq_p5a") === 0) + "）、coop " + tickRow[2] + " / auto " + tickRow[3]
+      + "｜⑨变奏后 r02/r01/转相 → 同奏 " + J([b688.duetR02.duet.fired, b688.duetR01.duet.fired, b688.duetZx.duet.fired]) + "、gainCond " + J(sh.gainCond)
+      + "｜⑩反向 摘声明 " + b688.revNoDecl.r02.length + " / 窗=0 " + b688.revArm0.r02.length + " / 间隔=2 → t " + J(iv) + " / 不排除自己 → " + J(b688.revExSelf.r02) + " / 摘授予 → 层 " + b688.revNoGrant.res.l
+      + "；还原逐位 " + (J(b688.back.r02) === J(sT) && J(b688.back.log) === J(b688.single.log));
+  } catch (e) { n688 = "ERR " + (e && e.stack); }
+  add("C688", "心敕令自动消费(21上限/45s/3s窗/1s节流/同秒多段/down/到期/不续窗/普通Buff/同奏映射/反向)", c688, n688);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

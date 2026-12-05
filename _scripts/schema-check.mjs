@@ -1391,6 +1391,29 @@ for (const chr of Object.keys(STATES)) {
     if (stackBoxes.includes(id)) continue;    // ★ C685：带 buff[] 的容器由 stackStep 每事件重写（见上）
     if (!used.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 声明了但从没被任何规则引用（死声明）`);
   }
+  // ---------------------------------------------------------------- S5 · autoConsume（★ parallel/heart · C688）
+  //  【敕令】这类「资源自动消费」的**声明侧契约**：引擎的执行器只读这张表（`runSimulation` 的
+  //  `_consumeSpecs`），因此拼错一个键 = **整条机制静默失效**（不报错、不警告、数字就是不动），
+  //  与 D173/§4.46 的「写进去没人读」同族。六条判据：
+  //    ① 只认六个键（多写的没人读）；② `stack` 必须是已声明的资源；③ `emit` 必须是该角色技能库里的 code；
+  //    ④ `armWindow` / `bucket` / `interval` 必须是正数；⑤ `excludeSelf` 必须是布尔；
+  //    ⑥ 必须写 `why`（写不出原文依据 = 不许接）。
+  if (st.autoConsume) {
+    const ac = st.autoConsume;
+    const at = `DATA_STATES.${chr}.autoConsume`;
+    for (const k of Object.keys(ac)) {
+      if (["stack", "emit", "armWindow", "bucket", "interval", "excludeSelf", "why"].indexOf(k) < 0) {
+        hard("S5", `${at} 有未知键 "${k}"（可用：stack / emit / armWindow / bucket / interval / excludeSelf / why）`);
+      }
+    }
+    if (!ac.stack || !resIds.includes(ac.stack)) hard("S5", `${at}.stack="${ac.stack}" 不是已声明的资源（引擎读不到层数 ⇒ 机制恒不生效）`);
+    if (!ac.emit || !codesOf(chr).includes(String(ac.emit))) hard("S5", `${at}.emit="${ac.emit}" 不在 ${chr} 的技能库里（每次消费都会打到一条空技能）`);
+    for (const k of ["armWindow", "bucket", "interval"]) {
+      if (ac[k] != null && (!isNum(Number(ac[k])) || Number(ac[k]) <= 0)) hard("S5", `${at}.${k} 必须是正数（当前 ${ac[k]}）`);
+    }
+    if (ac.excludeSelf != null && typeof ac.excludeSelf !== "boolean") hard("S5", `${at}.excludeSelf 必须是布尔值`);
+    if (!ac.why) warn("S5", `${at} 缺 why（写不出原文依据）`);
+  }
 }
 
 // ---------------------------------------------------------------- v418 迁移批 4-4：声明式效应结算契约
