@@ -3,6 +3,7 @@ import { selectDamageRows } from '../engine/selectors.js'
 import { getRowSettings, parseRowOverrides } from '../engine/bridge.js'
 import { mergeResourceDraft, parsedResourceFields, resourceDraft } from './resourceDraft.js'
 import { normalizeEventRow } from './axisEvent.js'
+import { isSkillAvailable, modeAtTime, nextRowTime, skillsForMode } from './modeTimeline.js'
 
 const enterSkill = '进战'
 const freshRow = (t, chr, skill) => ({ t, chr, skill, mult: null, times: 1, res: 0 })
@@ -54,7 +55,9 @@ export function createRotationStore({ current, replaceRows, error }) {
     if (!member?.skills.some(entry => entry.id === skill)) return false
     const source = state.input.rows
     // 沿用原版新增动作的半秒间隔，空轴从零秒开始。
-    const t = source.length ? Number((source.at(-1).t + 0.5).toFixed(2)) : 0
+    const t = nextRowTime(source)
+    const mode = modeAtTime(member, source, t)
+    if (!isSkillAvailable(member, mode, skill)) return fail(`当前模态「${mode}」不能施放该技能`)
     // 导入轴沿用同一角色原有的键，避免动态 Buff 标识因别名变化。
     const actor = source.findLast(row => row.chr === chr || row.chr === member.name)?.chr ?? chr
     return replaceRows([...source, { t, chr: actor, skill, mult: null, times: 1, res: 0 }])
@@ -105,14 +108,19 @@ export function createRotationStore({ current, replaceRows, error }) {
       if (!row.event && !member.skills.length) return fail('该角色没有可用技能')
       if (row.chr === member.key || row.chr === member.name) return true
       const actor = input.rows.findLast(r => [member.key, member.name].includes(r.chr))?.chr ?? member.key
-      updated = row.event
-        ? { ...row, chr: actor }
-        : { ...row, chr: actor, skill: row.skill === enterSkill ? enterSkill : member.skills[0].id }
+      if (row.event) updated = { ...row, chr: actor }
+      else {
+        const available = skillsForMode(member, modeAtTime(member, input.rows, row.t))
+        if (!available.length) return fail('当前模态没有可用技能')
+        updated = { ...row, chr: actor, skill: row.skill === enterSkill ? enterSkill : available[0].id }
+      }
     } else if (field === 'skill') {
       if (row.event) return fail('事件行没有技能')
       const member = members.find(member => [member.key, member.name].includes(row.chr))
       if (value !== enterSkill && !member?.skills.some(skill => skill.id === value)) return fail('请选择该角色的技能')
       if (value === row.skill) return true
+      const mode = modeAtTime(member, input.rows, row.t)
+      if (value !== enterSkill && !isSkillAvailable(member, mode, value)) return fail(`当前模态「${mode}」不能施放该技能`)
       updated = { ...row, skill: value }
     } else if (row.event && ['event', 'mode', 'target', 'hpAfter', 'note'].includes(field)) {
       try { updated = normalizeEventRow({ ...row, [field]: value }) } catch (cause) { return fail(cause.message) }
@@ -169,9 +177,11 @@ export function createRotationStore({ current, replaceRows, error }) {
     const chr = previous?.chr ?? members[0]?.key
     if (!chr) return null
     const member = members.find(member => [member.key, member.name].includes(chr))
-    const skill = marker ? enterSkill : previous?.skill !== enterSkill && previous?.skill || member?.skills[0]?.id
-    if (!skill) return null
     const t = previous ? Number((previous.t + 0.5).toFixed(2)) : 0
+    const available = skillsForMode(member, modeAtTime(member, input.rows, t))
+    const skill = marker ? enterSkill : previous?.skill !== enterSkill && available.some(item => item.id === previous.skill)
+      ? previous.skill : available[0]?.id
+    if (!skill) return null
     const row = freshRow(t, chr, skill)
     const next = [...input.rows]
     next.splice(index + 1, 0, row)

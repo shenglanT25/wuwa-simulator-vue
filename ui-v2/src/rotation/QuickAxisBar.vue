@@ -1,21 +1,24 @@
 <script setup>
 import { groupSkillOptions, skillOptionLabel } from './skillOptions.js'
+import { modeAtTime, nextRowTime, skillsForMode } from './modeTimeline.js'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import './quickAxisBar.css'
 
-const props = defineProps({ members: Array, latest: Object, hasRows: Boolean })
+const props = defineProps({ members: Array, rows: { type: Array, default: () => [] }, latest: Object, hasRows: Boolean })
 const emit = defineEmits(['append', 'locate'])
 const activeKey = ref('')
 const extraSkill = ref('')
 const member = computed(() => props.members.find(item => item.key === activeKey.value) ?? props.members[0])
-const skills = computed(() => member.value?.skills ?? [])
+const appendTime = computed(() => nextRowTime(props.rows))
+const mode = computed(() => modeAtTime(member.value, props.rows, appendTime.value))
+const skills = computed(() => skillsForMode(member.value, mode.value))
 const skillGroups = computed(() => [...groupSkillOptions(skills.value)])
 const quickSkills = computed(() => {
   const primaryTypes = ['普攻', '共鸣技能', '共鸣解放', '声骸技能']
   const primary = primaryTypes.map(type => skills.value.find(skill => skill.type === type)).filter(Boolean)
   return [...new Set([...primary, ...skills.value])].slice(0, 4)
 })
-watch(() => member.value?.key, () => { extraSkill.value = '' })
+watch([() => member.value?.key, mode], () => { extraSkill.value = '' })
 
 function append(id) {
   if (id && member.value) emit('append', member.value.key, id)

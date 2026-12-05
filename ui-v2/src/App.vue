@@ -93,7 +93,7 @@ const zoneLabels = createZoneLabels(getZoneCatalog())
         <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" />
       </main>
     </div>
-    <QuickAxisBar v-if="current" :members="current.members" :latest="latest" :has-rows="rows.length > 0" @append="append"
+    <QuickAxisBar v-if="current" :members="current.members" :rows="rows" :latest="latest" :has-rows="rows.length > 0" @append="append"
       @locate="rotationView?.focusRow(latestRow?.key ?? rows.at(-1)?.key)" />
   </div>
 </template>

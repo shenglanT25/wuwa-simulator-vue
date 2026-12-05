@@ -18,6 +18,7 @@ import RowActions from './RowActions.vue'
 import { useRotationWindow } from './useRotationWindow.js'
 import { useMobileTimeFocus } from './useMobileTimeFocus.js'
 import { skillDescription } from './skillOptions.js'
+import { modeAtTime, skillsForMode } from './modeTimeline.js'
 import './rotation.css'
 
 const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
@@ -50,10 +51,15 @@ const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
 
 const memberByActor = computed(() => new Map(props.members.flatMap(member => [[member.key, member], [member.name, member]])))
+const rowMode = row => modeAtTime(memberByActor.value.get(row?.chr), props.rows, row?.t)
+const rowSkills = row => skillsForMode(memberByActor.value.get(row?.chr), rowMode(row))
 const rowSkill = row => memberByActor.value.get(row?.chr)?.skills.find(skill => skill.id === row?.skill)
 function rowSkillDescription(row) {
   const skill = rowSkill(row)
   return skill?.name && skill.name !== skill.id ? skillDescription(skill) : ''
+}
+function rowCardDescription(row) {
+  return [rowMode(row) ? `模态 · ${rowMode(row)}` : '', rowSkillDescription(row)].filter(Boolean).join(' · ')
 }
 const inspectedSkill = computed(() => rowSkill(inspected.value))
 const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
@@ -194,7 +200,7 @@ function sort() {
           <template v-for="item in visible" :key="item.key">
             <tr v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :data-event="item.row.event" :aria-rowindex="item.row.rowIndex + 2" @focusin="focusedKey = item.key" @click="inspect(item.row, $event)">
               <td><button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`检查第 ${item.row.rowIndex + 1} 步`">{{ item.row.rowIndex + 1 }}</button></td>
-              <AxisRowFields :row="item.row" :members="members" :names="names"
+              <AxisRowFields :row="item.row" :members="members" :names="names" :mode="rowMode(item.row)"
                 @commit="(field, value) => rotation.updateRow(item.key, field, value)" @event="openEvent(item.row)" />
               <td>{{ item.row.event ? '—' : item.row.hitCount }}</td>
               <td class="row-direct">
@@ -222,15 +228,15 @@ function sort() {
                 <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${item.row.rowIndex + 1} 步行检查器`">第 {{ item.row.rowIndex + 1 }} 步</button>
                 <div v-if="item.row.event" class="card-skill event-card" @click.stop>
                   <span class="card-title" :title="eventSummary(item.row)">
-                    <strong>事件 · {{ eventLabel(item.row) }}</strong><small v-if="eventSummary(item.row)"> · {{ eventSummary(item.row) }}</small>
+                    <strong>事件 · {{ eventLabel(item.row) }}</strong><small v-if="rowMode(item.row)"> · 模态 · {{ rowMode(item.row) }}</small><small v-if="eventSummary(item.row)"> · {{ eventSummary(item.row) }}</small>
                   </span>
                   <button type="button" class="event-edit" @click="openEvent(item.row)">编辑</button>
                 </div>
                 <div v-else class="card-skill" @click.stop>
-                  <span class="card-title" :title="rowSkillDescription(item.row)">
-                    <strong>{{ names.get(item.row.chr) ?? item.row.chr }} · {{ item.row.skill }}</strong><small v-if="rowSkillDescription(item.row)"> · {{ rowSkillDescription(item.row) }}</small>
+                  <span class="card-title" :title="rowCardDescription(item.row)">
+                    <strong>{{ names.get(item.row.chr) ?? item.row.chr }} · {{ item.row.skill }}</strong><small v-if="rowCardDescription(item.row)" v-bind="rowMode(item.row) ? { class: 'card-mode-tag' } : {}"> · {{ rowCardDescription(item.row) }}</small>
                   </span>
-                  <AxisSkillSelect :skill="item.row.skill" :skills="memberByActor.get(item.row.chr)?.skills" :step="item.row.rowIndex + 1"
+                  <AxisSkillSelect :skill="item.row.skill" :skills="rowSkills(item.row)" :step="item.row.rowIndex + 1"
                     @commit="value => rotation.updateRow(item.key, 'skill', value)" />
                 </div>
                 <strong v-if="item.row.event" class="card-event">不产生伤害</strong>

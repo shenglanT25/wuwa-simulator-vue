@@ -29,6 +29,9 @@
 .rotation-table th:nth-child(2) { width: 12%; }
 .rotation-table th:nth-child(5) { width: 3.5rem; }
 .axis-field { width: 100%; min-width: 0; padding: .2rem .3rem; font: inherit; text-overflow: ellipsis; }
+.axis-actor { display: flex; align-items: center; gap: .25rem; min-width: 0; }
+.axis-actor select { flex: 1 1 auto; }
+.axis-mode-tag, .card-mode-tag { color: var(--accent); font-size: .7rem; font-weight: normal; line-height: 1.15; white-space: nowrap; }
 input.axis-field, .axis-range input {
   color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: .35rem;
 }

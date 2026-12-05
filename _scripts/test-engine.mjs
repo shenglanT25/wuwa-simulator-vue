@@ -44589,6 +44589,94 @@ let c548 = false, n548 = "";
       + `｜⑥反向 摘规则=${JSON.stringify(b679.revNoRule.jumps["穗穗"])}/摘生命门 满血跳=${JSON.stringify(b679.revNoHpGate.jumps["穗穗"])}（须 11）/摘chainMul 量=${fx679(b679.revNoChainMul.heal["穗穗"])}/钉trigByHeal 窗=${JSON.stringify(b679.revNoTrig.wins["wp:穗穗:0"] || null)}、还原逐位=${JSON.stringify(b679.revBack) === JSON.stringify(b679.on)}`;
   } catch (e) { n679 = String(e && e.message || e); }
   add("C679", "穗穗春生fieldEnter/治疗事件(润物/2秒10跳/HP门/三消费者/反向)", c679, n679);
+  //  C680 · parallel/modeui：Vue 技能下拉按默认模态 / modeSwitch 时间线过滤 + 轴行模态标签
+  // ------------------------------------------------------------
+  //  判据边界（先核原文再定，不能把 effectMode 当成可放性）：
+  //    · 洛瑟菈 a11/a21/a41 在霜渐/声骸下都只是伤害类型与附加效果变化，两模态都必须保留；
+  //    · 只过滤原文明确写「处于共鸣模态·X 时可生效/可施放」的分支：
+  //      心 变1/变4=电磁，变2/变3/变5/变6=同奏；爱弥斯/琳奈 e21=震谐；
+  //    · 默认模态来自 echo.mode；轴内 modeSwitch 按 t<=当前时刻生效，同刻取轴序最后一条；
+  //    · 无模态角色原样返回全部技能，旧轴已有技能由 AxisSkillSelect 保留项兜底。
+  let c680 = false, n680 = "";
+  try {
+    const mode = await import(pathToFileURL(path.join(WS, "ui-v2", "src", "rotation", "modeTimeline.js")).href);
+    const read680 = file => fs.readFile(path.join(WS, file), "utf8");
+    const [timelineSrc, rowFieldsSrc, viewSrc, quickSrc, storeSrc, appSrc, cssSrc, panelSrc, rawLs] = await Promise.all([
+      read680("ui-v2/src/rotation/modeTimeline.js"),
+      read680("ui-v2/src/rotation/AxisRowFields.vue"),
+      read680("ui-v2/src/rotation/RotationView.vue"),
+      read680("ui-v2/src/rotation/QuickAxisBar.vue"),
+      read680("ui-v2/src/rotation/rotationStore.js"),
+      read680("ui-v2/src/App.vue"),
+      read680("ui-v2/src/rotation/rotation.css"),
+      read680("data/角色-面板.js"),
+      read680("_scripts/_appfeng-cache/1109.json"),
+    ]);
+    const mk = (name, modes, modeName, skillIds) => ({
+      key: name, name, echo: { modes, mode: modeName },
+      skills: skillIds.map(id => ({ id, name: id, type: "测试", group: "测试" })),
+    });
+    const ls = mk("洛瑟菈", ["霜渐", "声骸"], "霜渐", ["a11", "a21", "a41", "e21"]);
+    const xin = mk("心", ["同奏", "电磁"], "电磁", ["变1", "变2", "变3", "变4", "变5", "变6"]);
+    const plain = mk("今汐", [], "", ["a1", "e11"]);
+    const rows = [
+      { t: 1, chr: "洛瑟菈", skill: "a21" },
+      { t: 2, chr: "洛瑟菈", event: "modeSwitch", mode: "声骸" },
+      { t: 3, chr: "今汐", event: "modeSwitch", mode: "声骸" },
+    ];
+    const sameTime = [
+      { t: 2, chr: "洛瑟菈", event: "modeSwitch", mode: "声骸" },
+      { t: 2, chr: "洛瑟菈", event: "modeSwitch", mode: "霜渐" },
+    ];
+    const ids = list => list.map(skill => skill.id);
+    const timelineOk = mode.modeAtTime(ls, rows, 1.999) === "霜渐"
+      && mode.modeAtTime(ls, rows, 2) === "声骸" && mode.modeAtTime(ls, rows, 4) === "声骸"
+      && mode.modeAtTime(ls, sameTime, 2) === "霜渐" && mode.nextRowTime(rows) === 3.5
+      && mode.modeAtTime(plain, rows, 2) === "";
+    const lsBoth = ids(mode.skillsForMode(ls, "霜渐"));
+    const lsEcho = ids(mode.skillsForMode(ls, "声骸"));
+    const filterOk = JSON.stringify(lsBoth) === JSON.stringify(["a11", "a21", "a41", "e21"])
+      && JSON.stringify(lsEcho) === JSON.stringify(lsBoth)
+      && JSON.stringify(ids(mode.skillsForMode(xin, "电磁"))) === JSON.stringify(["变1", "变4"])
+      && JSON.stringify(ids(mode.skillsForMode(xin, "同奏"))) === JSON.stringify(["变2", "变3", "变5", "变6"])
+      && JSON.stringify(ids(mode.skillsForMode(mk("爱弥斯", ["震谐", "聚爆"], "聚爆", ["e21", "a01"]), "聚爆"))) === JSON.stringify(["a01"])
+      && JSON.stringify(ids(mode.skillsForMode(mk("琳奈", ["震谐", "集谐"], "集谐", ["e21", "e01"]), "集谐"))) === JSON.stringify(["e01"])
+      && JSON.stringify(ids(mode.skillsForMode(mk("达妮娅", ["聚爆", "集谐"], "集谐", ["a01", "r21"]), "集谐"))) === JSON.stringify(["a01", "r21"])
+      && JSON.stringify(ids(mode.skillsForMode(plain, ""))) === JSON.stringify(["a1", "e11"]);
+    let reverseLeak = false, reverseRestored = false;
+    const saved = mode.MODE_ONLY_SKILLS.心.变1;
+    try {
+      delete mode.MODE_ONLY_SKILLS.心.变1;
+      reverseLeak = mode.isSkillAvailable(xin, "同奏", "变1");
+    } finally {
+      mode.MODE_ONLY_SKILLS.心.变1 = saved;
+    }
+    reverseRestored = !mode.isSkillAvailable(xin, "同奏", "变1");
+    const reverseOk = reverseLeak && reverseRestored;
+    const rawText = JSON.stringify(JSON.parse(rawLs).skill).replace(/<[^>]+>/g, "");
+    const dataOk = panelSrc.includes('"洛瑟菈": ["霜渐", "声骸"]')
+      && rawText.includes("处于共鸣模态·声骸时，此次伤害为声骸技能伤害")
+      && rawText.includes("处于共鸣模态·霜渐时，此次伤害为普攻伤害");
+    const srcOk = timelineSrc.includes("export const MODE_ONLY_SKILLS") && timelineSrc.includes("export function modeAtTime")
+      && timelineSrc.includes("export function skillsForMode")
+      && rowFieldsSrc.includes("skillsForMode(member.value, props.mode)") && rowFieldsSrc.includes("axis-mode-tag")
+      && viewSrc.includes(':mode="rowMode(item.row)"') && viewSrc.includes(":skills=\"rowSkills(item.row)\"")
+      && viewSrc.includes("card-mode-tag")
+      && quickSrc.includes("nextRowTime(props.rows)") && quickSrc.includes("skillsForMode(member.value, mode.value)")
+      && storeSrc.includes("isSkillAvailable(member, mode, skill)") && storeSrc.includes("modeAtTime(member, input.rows, row.t)")
+      && appSrc.includes(':members="current.members" :rows="rows" :latest="latest"')
+      && cssSrc.includes(".axis-mode-tag, .card-mode-tag");
+    c680 = timelineOk && filterOk && reverseOk && dataOk && srcOk;
+    n680 = "分组[时间线/过滤/反向/数据/源码]=" + JSON.stringify([timelineOk, filterOk, reverseOk, dataOk, srcOk])
+      + "｜时间线 1.999/2/4=" + [mode.modeAtTime(ls, rows, 1.999), mode.modeAtTime(ls, rows, 2), mode.modeAtTime(ls, rows, 4)]
+      + "、同刻末条=" + mode.modeAtTime(ls, sameTime, 2) + "、追加时刻=" + mode.nextRowTime(rows)
+      + "｜洛瑟菈 霜渐/声骸=" + JSON.stringify([lsBoth, lsEcho]) + "（a11/a21/a41 两模态全保留）"
+      + "｜心 电磁/同奏=" + JSON.stringify([ids(mode.skillsForMode(xin, "电磁")), ids(mode.skillsForMode(xin, "同奏"))])
+      + "｜无模态=" + JSON.stringify(ids(mode.skillsForMode(plain, "")))
+      + "｜反向删 心.变1 后同奏漏放=" + reverseLeak + "、还原后排除=" + reverseRestored
+      + "｜数据锚 洛瑟菈双模态/动态伤害类型=" + dataOk + "、组件+store+CSS 源码锚=" + srcOk;
+  } catch (e) { n680 = "ERR " + e.stack; }
+  add("C680", "Vue技能下拉模态筛选/轴行模态标签/时间线/旧轴兼容(parallel-modeui)", c680, n680);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
