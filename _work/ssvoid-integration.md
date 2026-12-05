@@ -189,13 +189,16 @@ node _scripts\verify-all.mjs --tag ssvoid-final --vs-archive _backup\ssvoid\post
 
 ## 8. 受限令牌档（`workspace-write` 子会话）
 
+**两轮**：第一轮 `e1af9703428f1d9f91` 跑窗内 HEAD 被本会话的文档提交推进（`39b4e1e → b7f4b21`）⇒ 按 wave7 同一处置**作废重跑**（证据保留为 `.jxai\tmp\ssvoid-sandbox\round1-*`）。**权威 = 第二轮**。
+
 | 项 | 内容 |
 |---|---|
-| 子会话 | **待回填** |
-| HEAD / 工作区 | **待回填** |
-| 四闸 | **待回填** |
-| 受测件哈希 | **待回填** |
-| EPERM 跳过 | **待回填** |
+| 权威子会话 | **`392426adde9392e587`**（`workspace-write`，工作区 = 项目根） |
+| HEAD / 工作区 | **`b7f4b21` 跑前 = 跑后**；`git status --short` 跑前=跑后（只有两个既有未跟踪项 `_export/`、`ui-v2.zip`，无 `M`/`A`/`D`） |
+| 四闸（串行，全 exit 0） | `test-engine` **687 / FAIL 0**（末行 `全部通过 (687 项)`）｜`baseline-run` **1235/1235 · 漂移 0/0 · exempt 1**（闸0 `60 角色卡 / 409 轴卡（输出轴 405 / 预设方案 4）/ 296 / 181 / 288 / exempt 1`、文件面 **469**；闸1b `plan_jin 1091341` 与 `plan_zanfei 2319469` **三处逐字相等**；闸1c verified 140；闸2 **19 类**全被抓到）｜`schema-check` **`S3：H 0 ｜ W 72`、`S4：H 0 ｜ W 1`、`结论：结构契约通过`**｜指纹 `--vs-archive` **`60 角色 / 236 段轴 / 4233 行逐行比对 ｜ 事件 27 条 ｜ 差异行 0（登记 0 / 未登记 0） ｜ 硬失败 0`** |
+| 受测件哈希 | **627 件 / 18,091,861 B**，**changed 0 / missing 0 / added 0**（逐件 `sha256` + `size`）。口径 = `鸣潮伤害模拟器.html` ＋ `data/**/*.js` ＋ `_scripts/` 顶层 `*.mjs` ＋ `_scripts/baseline/**`（除 `report/latest.json`）＋ `_scripts/fingerprint/**` ＋ `_backup/ssvoid/post/fp-archive-ssvoid.json`；脚本 `.jxai\tmp\ssvoid-sandbox\hash-src.mjs` |
+| ★ 三方哈希 | 主档 before（本会话 `hash-full-before.json`）↔ 受限 before（`hash-s2-before.json`）↔ 受限 after（`hash-s2-after.json`）**逐件相同**（脚本比对 `full-before == s2-before == s2-after` 均 `True`） |
+| EPERM 跳过 | **3 条，无第四条**：`C454` 的 **CLI 子判据**（CLI 退出码层；三条拒绝路径的**函数级**判据仍硬判）｜`C672` **④ 旧轴**子判据｜`C678` **④ 指纹**子判据。**跳过 ≠ 通过** —— 同一判据在完全访问档（本会话 §3 合入态五闸 + §7 九闸）已真跑，日志 `.jxai\tmp\ssvoid-sandbox\*-s2.log` |
 
 ---
 
