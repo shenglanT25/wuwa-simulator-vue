@@ -5,11 +5,11 @@
  "canonKey": "安可",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-05T10:20:03.333Z",
+ "generatedAt": "2026-12-05T11:46:04.182Z",
  "engine": {
-  "git": "b07c91d",
+  "git": "85c10cb",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3ab6acbae47901eb55ee458dcc9da911790613a45ff7375fca4ac9671d258b1c",
+  "htmlSha": "c5d65659586ac161cbafcaaec941ee70db62a7950839668f4b136bab50af864f",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
