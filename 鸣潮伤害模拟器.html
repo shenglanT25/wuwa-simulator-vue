@@ -10300,7 +10300,10 @@
       return p;
     }
     function duetInit() {
-      const o = { hold: new Map(), icd: new Map(), provided: new Map(), prov: new Map(), gateIcd: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, refreshed: 0, extraDmg: 0, outros: [] };
+      const o = { hold: new Map(), icd: new Map(), provided: new Map(), prov: new Map(), gateIcd: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, refreshed: 0, extraDmg: 0, outros: [],
+        // ★ v598（J-129）：「切人后 0.3 秒内的手写延1」→ 真实同奏门票（轴行对象 → {chr,skill,t}）。
+        //   由 `duetOnSwitch` 发、由主循环里那条手写行消费（派发 `auto` 派生 = 雷痕）。
+        handOutro: new Map() };
       // ★ v420 迁移批 4-6：逐角色的标志位/计数器**由数据声明**（`DATA_DUET.chars[<谁>].pendingFlag / provideFlag`），
       //   引擎不再写死字段名（旧写法是 `xinPending: false, suoGiven: 0` 两个角色专属键）。
       for (const nm in DUET.chars) {
@@ -10324,9 +10327,23 @@
       const u = duet.hold.get(chr);
       return u != null && t <= u;
     }
-    // 解析一个变奏事件：返回 { extra:{chr,skill}|null, responded:bool }
+    // 「切人瞬间是否该代施延1」的唯一谓词（★ J-129）：同一角色、同一条延奏、与切换时刻相差 **< 0.3 秒**
+    //   的手写轴行。返回**最早**命中的那条（没有则 null）。
+    //   为什么抽成一处：这个 0.3 秒去重窗有两个消费者 ——「窗内有手写行 ⇒ 不代施」与
+    //   「那条手写行晚于切换 ⇒ 把真实同奏的门票交给它」（见 `duetOnSwitch` 的 `handOutro`）。
+    //   两者必须是**同一个**判定，否则会出现「没人代施、也没人派发」的空档（J-129 就是这么来的）。
+    function _handOutroRow(axis, chr, sid, t) {
+      let hit = null;
+      for (const r of (axis || [])) {
+        if (!r || !chrSame(r.chr, chr) || r.skill !== sid) continue;
+        if (Math.abs((r.t || 0) - t) >= 0.3) continue;
+        if (!hit || (Number(r.t) || 0) < (Number(hit.t) || 0)) hit = r;
+      }
+      return hit;
+    }
+    // 解析一个变奏事件：返回 { extra:{chr,skill}|null, responded:bool, handOutro:… }
     function duetOnSwitch(duet, prevChr, nextChr, t, axis, stacksCap) {
-      const out = { extra: null, responded: false, consumed: false, hadDuet: false };
+      const out = { extra: null, responded: false, consumed: false, hadDuet: false, handOutro: null };
       if (!prevChr || !nextChr || chrSame(prevChr, nextChr)) return out;
       const _hadDuet = duetHolder(duet, prevChr, t);   // 切换前「登场角色是否拥有同奏」
       // ★ v597（112 号 J-115b）：把「切换前是否真的持有同奏」原样交给调用方 —— 代施延1 的
@@ -10337,8 +10354,19 @@
         // ★ v387：离场方施放自身延奏技能 —— 找「延奏技能」只认类型标记/代码前缀，**不再用 mult>0 过滤**
         //   （今汐 延1【驭时】倍率 0，旧过滤器让她永远找不到 → 引擎识别不到她的延奏）
         const outro = (SKILLS[prevChr] || []).filter(isOutroSkill)[0];
-        if (outro && !axis.some(function (r) { return chrSame(r.chr, prevChr) && r.skill === outro.id && Math.abs((r.t || 0) - t) < 0.3; })) {
-          out.extra = { chr: prevChr, skill: outro.id };
+        // ★ v598（112 号 J-129）：0.3 秒去重窗 —— 判定与「门票」共用 `_handOutroRow`：
+        //   · 窗内有手写延1 ⇒ **不代施**（旧口径；`jzWin` 那种「延1 与切人同拍」靠它不双派）；
+        //   · 那条手写行**晚于**切换时刻时，它自己按真实同奏派不了（切换已把 `duet.hold` 删掉 ⇒
+        //     它那一拍的 `duetOnSwitch` 读到 `hadDuet=false`；静态 `expandAuto` 的 `auto.gate`
+        //     又会因「r01 与延1 之间隔着这一拍切人」判失败）⇒ 两道门同时判死 = **0 道**。
+        //     所以这里把「切换前确实持有同奏」原样交给那条手写行（`handOutro` 门票），由它的主循环
+        //     分支派发 —— 不去重时走代施、去重时走手写，两条路**互斥且必有一条**。
+        const _handOut = outro ? _handOutroRow(axis, prevChr, outro.id, t) : null;
+        if (outro) {
+          if (!_handOut) out.extra = { chr: prevChr, skill: outro.id };
+          else if ((Number(_handOut.t) || 0) > t + 1e-9) {
+            out.handOutro = { row: _handOut, chr: prevChr, skill: outro.id, t: Number(_handOut.t) || 0 };
+          }
         }
       }
       const nc = CHARS[nextChr] || {};
@@ -10565,6 +10593,20 @@
           if (!fullAxis[_j].auto && !chrSame(fullAxis[_j].chr, fullAxis[_i].chr)) { nextChrMap.set(fullAxis[_i], fullAxis[_j].chr); break; }
         }
       }
+      // ★ v598（J-129）：`auto` 派生的**唯一落地口** —— 按 t 把派生事件插回同一遍遍历的队列。
+      //   代施延1（`sw.extra` 分支）与「切人后 0.3 秒内、拿到 `handOutro` 门票的手写延1」共用，
+      //   保证两条臂拿到**同一张时刻表**（`planAutoSummons`）与**同一套插入口径**（`spliceRuntimeEvents`）。
+      //   触发源一律 = **手写轴行**（`!auto`；`planAutoSummons` 再按 `t0 < t <= t0+win` 截窗）——
+      //   原文「雷痕造成的伤害不会触发该效果」，所以 `auto` 派生不触发自己。
+      const _autoSummonArm = function (curEv, chr, skillId, t0, notePrefix) {
+        const _trigTs = [];
+        for (const _fe of fullAxis) {
+          if (!_fe || _fe.auto) continue;
+          _trigTs.push(Number(_fe.t) || 0);
+        }
+        const _evs = planAutoSummons(chr, skillId, t0, _trigTs, notePrefix);
+        if (_evs.length) spliceRuntimeEvents(fullAxis, curEv, _evs, nextChrMap);
+      };
       // ★ J-47：带 requireSkill 的 forNext 取「往后第一条不同角色且技能码匹配的手写轴行」。
       //   同时返回登场时刻：窗口从变奏真正登场起算，前面同一角色的普通上场行不能提前吃窗。
       //   不写 requireSkill 的条目仍只读 nextChrMap，旧语义与旧窗口逐位不变。
@@ -12668,6 +12710,18 @@
         }
         // ---- 【同奏】/【响应同奏】（官方原文见上方 DUET 注释）----
         if (duet && !ev.auto) {
+          // ★ v598（112 号 J-129）：**本行是「切人后 0.3 秒内」的手写延1** —— 派发 `duetOnSwitch`
+          //   交给它的「真实同奏」门票（`handOutro`）。为什么必须由这一行派：
+          //     · 切换那一拍的**代施实例**已被 0.3 秒去重吃掉（否则同一次施放会算两遍）；
+          //     · 本行自己的 `duetOnSwitch` 读到 `hadDuet=false`（切换时 `duet.hold` 已删）；
+          //     · 静态 `expandAuto` 的 `auto.gate`（`noSwitch`）判「r01 与延1 之间隔着那一拍切人」失败。
+          //   ⇒ 三处都不派 = 0 道。门票只对**门关的那一次**有效：消费即删（一行只派一次）。
+          //   时刻表与另两条臂共用 `planAutoSummons`（窗口锚 = 本行自己的时刻 `t0`，触发源 = 其后的手写行）。
+          const _ho = duet.handOutro ? duet.handOutro.get(ev) : null;
+          if (_ho) {
+            duet.handOutro.delete(ev);
+            _autoSummonArm(ev, _ho.chr, _ho.skill, _ho.t, chrCN(_ho.chr) + "·手写延1（切人同奏）");
+          }
           const _cn = chrCN(ev.chr);
           // ★ v416 迁移批 4-2（D4 去名）：**同奏前置状态**由数据声明（`DATA_DUET.chars[<谁>].pendingOn/
           //   pendingFlag/clearPendingOnGain`）—— 旧内联是「谁施放变1/变2/变3 就置条标志位」，角色名写死在引擎里。
@@ -12739,16 +12793,12 @@
               //   再按 t 插回**同一遍**遍历的队列（`spliceRuntimeEvents`，见其注释）。
               //   触发源 = 后续**手写轴行**；`auto` 派生不触发自己（原文「雷痕造成的伤害不会触发该效果」）。
               if (sw.hadDuet && _sd2 && _sd2.auto && _sd2.auto.times) {
-                const _trigTs = [];
-                for (const _fe of fullAxis) {
-                  if (!_fe || _fe.auto) continue;
-                  _trigTs.push(Number(_fe.t) || 0);
-                }
-                const _autoEvs = planAutoSummons(sw.extra.chr, sw.extra.skill, _tEv, _trigTs,
-                  chrCN(sw.extra.chr) + "·代施延1");
-                if (_autoEvs.length) spliceRuntimeEvents(fullAxis, ev, _autoEvs, nextChrMap);
+                _autoSummonArm(ev, sw.extra.chr, sw.extra.skill, _tEv, chrCN(sw.extra.chr) + "·代施延1");
               }
             }
+            // ★ v598（112 号 J-129）：去重窗内的手写延1 收到「真实同奏」门票 —— 在这里**只登记**，
+            //   派发交给那条手写行自己的主循环分支（`duet.handOutro`）；两处都派会变成 12 道。
+            if (sw.handOutro && duet.handOutro) duet.handOutro.set(sw.handOutro.row, sw.handOutro);
             if (sw.responded) {
               duet.since = ev.t || 0;
               // 门槛（v420）：响应【同奏】的那一刻 → 心 C4 第 3 条（+20%/30s）/ 心 C6（额外 1 层）

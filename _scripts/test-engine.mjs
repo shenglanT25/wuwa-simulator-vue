@@ -44793,6 +44793,141 @@ let c548 = false, n548 = "";
       + "｜数据锚 洛瑟菈双模态/动态伤害类型=" + dataOk + "、组件+store+CSS 源码锚=" + srcOk;
   } catch (e) { n680 = "ERR " + e.stack; }
   add("C680", "Vue技能下拉模态筛选/轴行模态标签/时间线/旧轴兼容(parallel-modeui)", c680, n680);
+  // ============================================================
+  //  C684 · parallel/j129（112 号 J-129）：**手写延1 落在切人后 0.3 秒内**（代施去重窗）也要按真实同奏派发
+  // ------------------------------------------------------------
+  //  病灶（v597 及以前）：`duetOnSwitch` 的 0.3 秒去重窗把「代施延1」吃掉（轴上已有手写延1 ⇒ 不代施），
+  //    而那条手写行自己**三道门全关**：① 切换那一拍已 `duet.hold.delete(prevChr)` ⇒ 它那一拍的
+  //    `duetOnSwitch` 读到 `hadDuet=false`；② 静态 `expandAuto` 的 `auto.gate.noSwitch` 判
+  //    「r01 与延1 之间隔着那一拍切人」失败；③ `sw.extra` 分支压根不走手写轴行
+  //    ⇒ 锁暝雷痕 **0 道**（应为 6 道，低估）。窗口外的形状（Δt≥0.3）由代施实例派发，所以只有窗内这一段是坑。
+  //  修法（v598，引擎 4 处）：`duetOnSwitch` 用**同一个谓词**（`_handOutroRow`）既判「去重」、又发
+  //    「切换前确实持有同奏」这张门票（`out.handOutro` → `duet.handOutro`）；门票只发给**晚于切换时刻**的
+  //    那条手写行（同拍 / 切人之前不发 —— 那两种形状静态门本来就过，发了会变 12 道），由它自己的主循环
+  //    分支派发。时刻表与落地口与代施臂**同一份**（`planAutoSummons` + 新增的 `_autoSummonArm`）。
+  //  判据（八组，全部相对量，不写死绝对伤害）：
+  //    ① 窗内 0.2 秒（关键臂）：`r01@1 → 心 变1@2 → 锁暝 延1@2.2 → 心 a01@3..6` ⇒ **6 道**、
+  //       时刻恰 `[4,5,6,7,8,9]`、全 `auto`；**时刻与每道伤害与「无手写行」的代施臂逐位相同**（同一张时刻表）；
+  //       `duet.outros` **为空** ⇒ 这 6 道不可能来自代施实例（归属判据）
+  //    ② 窗内 0.3 秒（`延1@2.3`；`2.3-2 = 0.2999999999999998 < 0.3` ⇒ 仍在窗内）：与 ① 逐位相同
+  //    ③ 窗外 0.5 秒（`延1@2.5`）：6 道、时刻 `[3.5,4.5,5.5,7,8,9]`（代施臂的窗口锚 = 切换时刻），
+  //       且与「同刻占位行」（`锁暝 a01@2.5`）臂**逐位相同** ⇒ 手写实例在窗外**没再派一遍**（旧口径不变、不是 12）
+  //    ④ 同拍（`延1@2.0`，= 卡网 `jzWin` 的形状）：6 道（**不是 12**）、`outros` 空 ⇒ 静态臂派发、门票没发
+  //    ⑤ 切人之前（`延1@1.8`）：6 道、时刻 `[3,4,5,6,7,8]`（静态臂，本批未受影响）
+  //    ⑥ 门/窗失效：无同奏（删 r01）⇒ 0 道；后续伤害全在 8 秒窗外（`t=20`）⇒ 0 道；8 个触发源仍截到 6 道
+  //    ⑦ 反向自证三发（数据侧，全部逐位还原）：摘 `SKILLS.锁暝.延1.auto` ⇒ 0 道（门票走的仍是数据声明）；
+  //       `DUET.holdDur=0`（同奏获得即过期）⇒ 0 道（门票读的是**真实同奏**，不是轴面 r01）；
+  //       `auto.times=3` ⇒ 3 道 `[4,5,6]`；还原后与 ① 逐位相同、再跑一次仍逐位相同
+  //    ⑧ 形状/源码锚：生产件里 `_handOutroRow` 谓词 / `handOutro` 门票 / `_autoSummonArm` 唯一落地口三处在位，
+  //       且门票的消费点带 `duet.handOutro.delete(ev)`（一行只派一次）；数据 `延1.auto` 三格不变
+  // ==========================================================================
+  let c684 = false, n684 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng684 = await openEngine();
+    const probe684 = (body) => { eng684.restore(); return JSON.parse(eng684.run(`(function(){ ${body} })()`)); };
+    const b684 = probe684(`
+      ['锁暝','心'].forEach(ensureChar);
+      function setc(c, o2){ var e = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      function mk(rs){ return rs.map(function(x){ return {t:x[0], chr:x[1], skill:x[2], mult:null, times:1, res:0, note:''}; }); }
+      function arm(rs){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(mk(rs));
+        return { r02: (r.hits||[]).filter(function(h){ return h.sid==='r02'; }).map(function(h){ var d=h.detail||{};
+                   return { t:h.t, dmg:+h.dmg.toFixed(9), mult:+(h.mult||0).toFixed(6), auto:!!h.auto, chr:chrCN(h.chr), dm:+(d.dmgMult||0).toFixed(9) }; }),
+                 outros: (r.duet && r.duet.outros) ? r.duet.outros.map(function(o){ return [o.t, o.chr, o.skill, o.hit]; }) : null,
+                 hits: (r.hits||[]).length };
+      }
+      setc('锁暝',{set:'none',chain:0,slots:[],weapon:1,weaponName:''});
+      setc('心',{set:'none',chain:0,slots:[],weapon:1,weaponName:''});
+      function base(mid){ return [[1,'锁暝','r01'],[2,'心','变1']].concat(mid||[], [[3,'心','a01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']]); }
+      var o = {};
+      o.engine = arm(base([]));                                   // 无手写行 ⇒ 代施实例
+      o.win02 = arm(base([[2.2,'锁暝','延1']]));                   // ① 窗内 0.2
+      o.win03 = arm(base([[2.3,'锁暝','延1']]));                   // ② 窗内 0.3
+      o.out05 = arm(base([[2.5,'锁暝','延1']]));                   // ③ 窗外 0.5
+      o.out05Ctl = arm(base([[2.5,'锁暝','a01']]));                // ③ 同刻占位行（手写实例没派发的对照）
+      o.sameTick = arm(base([[2,'锁暝','延1']]));                  // ④ 同拍（jzWin 形状）
+      o.before = arm(base([[1.8,'锁暝','延1']]));                  // ⑤ 切人之前
+      o.noDuet = arm([[2.2,'锁暝','延1'],[3,'心','a01'],[4,'心','a01'],[5,'心','a01'],[6,'心','a01']]);   // ⑥ 无同奏
+      o.far = arm([[1,'锁暝','r01'],[2,'心','变1'],[2.2,'锁暝','延1'],[20,'心','a01']]);   // ⑥ 触发源在 8 秒窗外
+      o.eight = arm([[1,'锁暝','r01'],[2,'心','变1'],[2.2,'锁暝','延1'],[3,'心','a01'],[4,'心','a01'],[5,'心','a01'],
+                     [6,'心','a01'],[7,'心','a01'],[8,'心','a01'],[9,'心','a01'],[10,'心','a01']]);       // ⑥ 8 触发源仍 6 道
+      // ⑦ 反向自证（数据侧三发，逐发还原）
+      var y1 = (SKILLS['锁暝']||[]).filter(function(x){ return x.id==='延1'; })[0] || {};
+      var bakAuto = y1.auto; delete y1.auto;
+      o.revAuto = arm(base([[2.2,'锁暝','延1']]));
+      if (bakAuto !== undefined) y1.auto = bakAuto;
+      var bakDur = DUET.holdDur; DUET.holdDur = 0;
+      o.revDur = arm(base([[2.2,'锁暝','延1']]));
+      DUET.holdDur = bakDur;
+      var bakTimes = y1.auto.times; y1.auto.times = 3;
+      o.revTimes = arm(base([[2.2,'锁暝','延1']]));
+      y1.auto.times = bakTimes;
+      o.back = arm(base([[2.2,'锁暝','延1']]));                    // 还原后
+      o.back2 = arm(base([[2.2,'锁暝','延1']]));                   // 再跑一次
+      // ⑧ 数据锚
+      var dbYan = null; (window.DATA_SKILLS_DB['锁暝']||[]).forEach(function(s){ if(s.code==='延1') dbYan = s; });
+      o.shape = { gate: !!(dbYan && dbYan.auto && dbYan.auto.gate && dbYan.auto.gate.noSwitch),
+                  summon: (dbYan && dbYan.auto) ? dbYan.auto.summon : null,
+                  times: (dbYan && dbYan.auto) ? dbYan.auto.times : null,
+                  skAuto: !!y1.auto };
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      return JSON.stringify(o);
+    `);
+    const html684 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const J = (x) => JSON.stringify(x);
+    const td = (a) => J(a.map((h) => [h.t, h.dmg]));
+    const engArm = b684.engine.r02, w2 = b684.win02.r02, w3 = b684.win03.r02, o5 = b684.out05.r02;
+    // ① 窗内 0.2：6 道 + 与代施臂逐位相同 + 全 auto + 只有手写行能派（outros 空）
+    const win02Ok = w2.length === 6 && J(w2.map((h) => h.t)) === J([4, 5, 6, 7, 8, 9])
+      && w2.every((h) => h.auto === true && h.chr === '锁暝' && Math.abs(h.mult - 59.65) < 1e-9)
+      && td(w2) === td(engArm) && (b684.win02.outros || []).length === 0 && engArm.length === 6;
+    // ② 窗内 0.3：与 ① 逐位相同（同一去重窗）
+    const win03Ok = w3.length === 6 && td(w3) === td(w2) && (b684.win03.outros || []).length === 0;
+    // ③ 窗外 0.5：代施实例派发（outros 1 条）、时刻按切换时刻锚定、且与同刻占位行臂逐位相同
+    const out05Ok = o5.length === 6 && J(o5.map((h) => h.t)) === J([3.5, 4.5, 5.5, 7, 8, 9])
+      && td(o5) === td(b684.out05Ctl.r02) && (b684.out05.outros || []).length === 1
+      && b684.out05.outros[0][0] === 2;
+    // ④ 同拍：6 道（不是 12）、静态臂派的（outros 空）
+    const sameOk = b684.sameTick.r02.length === 6 && td(b684.sameTick.r02) === td(engArm)
+      && (b684.sameTick.outros || []).length === 0;
+    // ⑤ 切人之前：静态臂，时刻不变
+    const beforeOk = b684.before.r02.length === 6 && J(b684.before.r02.map((h) => h.t)) === J([3, 4, 5, 6, 7, 8]);
+    // ⑥ 门/窗失效 + 上限
+    const negOk = b684.noDuet.r02.length === 0 && b684.far.r02.length === 0
+      && b684.eight.r02.length === 6 && J(b684.eight.r02.map((h) => h.t)) === J([4, 5, 6, 7, 8, 9]);
+    // ⑦ 反向三发 + 还原逐位
+    const rt = b684.revTimes.r02;
+    const revOk = b684.revAuto.r02.length === 0 && b684.revDur.r02.length === 0
+      && rt.length === 3 && J(rt.map((h) => h.t)) === J([4, 5, 6])
+      && td(b684.back.r02) === td(w2) && td(b684.back2.r02) === td(w2);
+    // ⑧ 形状/源码锚（摘掉任一处 ⇒ 本组正则命中不到）
+    const shape684 = b684.shape || {};
+    const srcOk = /function _handOutroRow\(axis, chr, sid, t\)/.test(html684)
+      && /out\.handOutro = \{ row: _handOut, chr: prevChr, skill: outro\.id/.test(html684)
+      && /if \(sw\.handOutro && duet\.handOutro\) duet\.handOutro\.set\(sw\.handOutro\.row, sw\.handOutro\)/.test(html684)
+      && /const _ho = duet\.handOutro \? duet\.handOutro\.get\(ev\) : null;/.test(html684)
+      && /duet\.handOutro\.delete\(ev\);/.test(html684)
+      && /const _autoSummonArm = function \(curEv, chr, skillId, t0, notePrefix\)/.test(html684)
+      && (html684.match(/_autoSummonArm\(/g) || []).length === 2;   // **只有两条臂**各一处调用（定义处是 `= function (`）
+    const dataOk = shape684.gate === true && shape684.summon === 'r02' && shape684.times === 6 && shape684.skAuto === true;
+    c684 = win02Ok && win03Ok && out05Ok && sameOk && beforeOk && negOk && revOk && srcOk && dataOk;
+    n684 = "分组[窗内0.2/窗内0.3/窗外0.5/同拍/切人前/门窗失效/反向/形状]="
+      + J([win02Ok, win03Ok, out05Ok, sameOk, beforeOk, negOk, revOk, srcOk && dataOk])
+      + "｜①窗内0.2 " + w2.length + " 道 t " + J(w2.map((h) => h.t)) + "（outros " + (b684.win02.outros || []).length
+      + " 条 ⇒ 无代施实例）、与代施臂逐位相同 " + (td(w2) === td(engArm)) + "（代施臂 " + engArm.length + " 道 t " + J(engArm.map((h) => h.t)) + "）"
+      + "｜②窗内0.3 " + w3.length + " 道 与①逐位相同 " + (td(w3) === td(w2))
+      + "｜③窗外0.5 " + o5.length + " 道 t " + J(o5.map((h) => h.t)) + "、outros " + J(b684.out05.outros)
+      + "、与同刻占位行逐位相同 " + (td(o5) === td(b684.out05Ctl.r02))
+      + "｜④同拍 " + b684.sameTick.r02.length + " 道（不是 12）与代施臂逐位相同 " + (td(b684.sameTick.r02) === td(engArm))
+      + "｜⑤切人前 " + b684.before.r02.length + " 道 t " + J(b684.before.r02.map((h) => h.t))
+      + "｜⑥无同奏 " + b684.noDuet.r02.length + " / 触发源 t=20 " + b684.far.r02.length + " / 8 触发源 " + b684.eight.r02.length + " 道 t " + J(b684.eight.r02.map((h) => h.t))
+      + "｜⑦反向 摘auto " + b684.revAuto.r02.length + " / holdDur=0 " + b684.revDur.r02.length + " / times=3 → " + rt.length + " 道 t " + J(rt.map((h) => h.t))
+      + "；还原逐位 " + (td(b684.back.r02) === td(w2)) + "、再跑仍逐位 " + (td(b684.back2.r02) === td(w2))
+      + "｜⑧源码锚（谓词/门票/登记/消费/落地口 3 处）" + srcOk + "、数据 gate " + shape684.gate + " / summon " + shape684.summon + " / times " + shape684.times;
+  } catch (e) { n684 = "ERR " + e.stack; }
+  add("C684", "手写延1落在切人后0.3秒内(去重窗内仍按真实同奏派发雷痕/J-129)", c684, n684);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
