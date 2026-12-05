@@ -5,11 +5,11 @@
  "canonKey": "露帕",
  "elem": "热熔",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-05T19:55:12.897Z",
+ "generatedAt": "2026-12-05T22:09:44.942Z",
  "engine": {
-  "git": "902e6ed",
+  "git": "1280ca0",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "9b0244bdb11236d6dd8f4b7b50739f5f7645f1c34e41c90d6fcdc325dbca2fa1",
+  "htmlSha": "e211838de8fde503efaabed5ca4edce69998696e3d697625fac9a5bd77c97d42",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
