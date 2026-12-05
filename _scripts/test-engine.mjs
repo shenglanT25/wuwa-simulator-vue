@@ -39914,6 +39914,62 @@ let c548 = false, n548 = "";
   } catch (e) { n650 = "ERR " + e.message; }
   add("C650", "bbfs_p5b下一个变奏登场门槛(J-123:普通不得益/变奏受益/延迟变奏/反向)", c650, n650);
 
+  //  C653 · Q-12：删除无原文依据的折枝 `zhe_c6_atk`，保留真实 C6 额外白鹤
+  //    原文：1105.json C6【传移摹写】只写神来之笔/极意·神来之笔额外召唤白鹤，
+  //    造成神来之笔 120% 伤害且为普攻伤害；没有「变1 后全队攻击+20%/20s」。
+  //    ① 静态条目必须不存在；② 变1→队友命中 chain6/chain5 的 buffIds/atk/伤害逐位相同；
+  //    ③ e21@c6 仍追加 1 只 357.864% 白鹤，c5 不追加；④ 反向塞回旧条目 ⇒ 队友 atk +20%、断言判红。
+  // ============================================================
+  let c653 = false, n653 = "";
+  try {
+    const o653 = JSON.parse(run(`(function(){
+      ['折枝','今汐'].forEach(ensureChar);
+      function mk(t,c,s){ return {t:t,chr:c,skill:s,mult:null,times:1,res:0,note:''}; }
+      function arm(chain, rows, inject){
+        var z=ECHO_CONFIG['折枝']=ECHO_CONFIG['折枝']||{};
+        Object.assign(z,{chain:chain,set:'none',weapon:1,weaponName:'教学音感仪'});
+        var j=ECHO_CONFIG['今汐']=ECHO_CONFIG['今汐']||{};
+        Object.assign(j,{chain:0,set:'none',weapon:1,weaponName:'教学迅刀'});
+        Mon.setMode(0); Mon.resetRun();
+        var saved=null;
+        if(inject){ saved={id:'zhe_c6_atk',chr:'zhe',chain:6,skill:'变1',dur:20,zone:'atk',value:0.20,team:true,name:'REV旧无据条目',who:'折枝'}; BUFFS.push(saved); }
+        try { return runSimulation(rows,null); }
+        finally { if(saved){ var i=BUFFS.indexOf(saved); if(i>=0) BUFFS.splice(i,1); } }
+      }
+      function slim(r){ return {cum:r.cum,buffs:(r.buffs||[]).filter(function(b){return b.id==='zhe_c6_atk';}).map(function(b){return [b.start,b.end,b.value];}),
+        hits:(r.hits||[]).map(function(h){return [h.t,h.chr,h.sid,h.dmg,h.detail&&h.detail.atk,h.buffIds,h.mechAppend===true,h.mult];}) }; }
+      var before=[mk(1,'折枝','变1'),mk(2,'今汐','a01')];
+      var c6rule=(DATA_STATES['折枝'].rules||[]).filter(function(r){return r.append&&r.append.tag==='折枝6·白鹤(神来之笔120%)';})[0];
+      return JSON.stringify({static:BUFFS.filter(function(b){return b.id==='zhe_c6_atk';}).length,
+        rule:c6rule?{chainMin:c6rule.chainMin,skills:c6rule.when.skills,append:c6rule.append}:null,
+        c6:slim(arm(6,before,false)),c5:slim(arm(5,before,false)),
+        append:slim(arm(6,[mk(1,'折枝','e21')],false)),
+        rev:slim(arm(6,before,true)),back:slim(arm(6,before,false))});
+    })()`));
+    const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+    const shape = o653.static === 0 && o653.rule && o653.rule.chainMin === 6
+      && same(o653.rule.skills,["e11","e21"]) && o653.rule.append.skill === "e11"
+      && o653.rule.append.times === 1 && o653.rule.append.mult === 357.864;
+    const noTeamAtk = same(o653.c6,o653.c5) && o653.c6.buffs.length === 0
+      && o653.c6.hits.every(h => !h[5].includes("zhe_c6_atk"));
+    const realAppend = o653.append.hits.length === 2 && o653.append.hits[0][2] === "e21"
+      && o653.append.hits[1][2] === "e11" && o653.append.hits[1][6] === true
+      && o653.append.hits[1][7] === 357.864 && o653.append.hits[1][3] > 0;
+    const ally = a => a.hits.find(h => h[0] === 2 && h[1] === "今汐");
+    const reverse = o653.rev.buffs.length === 1 && ally(o653.rev)[4] > ally(o653.c6)[4]
+      && ally(o653.rev)[5].includes("zhe_c6_atk")
+      && Math.abs((ally(o653.rev)[4] - ally(o653.c6)[4]) - 199.8) < 1e-9
+      && same(o653.back,o653.c6);
+    c653 = shape && noTeamAtk && realAppend && reverse;
+    n653 = "①静态=" + o653.static + "｜②变1后c6/c5逐位相同=" + same(o653.c6,o653.c5)
+      + "、队友atk=" + ally(o653.c6)[4] + "、buffIds=" + ally(o653.c6)[5].join("/")
+      + "｜③e21追加=" + JSON.stringify(o653.append.hits.map(h=>[h[2],h[3],h[6],h[7]]))
+      + "｜④REV塞回旧条目队友atk=" + ally(o653.rev)[4] + "（Δ+" + (ally(o653.rev)[4]-ally(o653.c6)[4]).toFixed(6) + "，白值999×20%）"
+      + "、旧窗=" + JSON.stringify(o653.rev.buffs) + "、还原逐位=" + same(o653.back,o653.c6)
+      + "｜flags=" + JSON.stringify({shape,noTeamAtk,realAppend,reverse});
+  } catch (e) { n653 = "ERR " + e.message; }
+  add("C653", "Q-12折枝变1不得给全队攻且保留C6白鹤(负向断言)", c653, n653);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

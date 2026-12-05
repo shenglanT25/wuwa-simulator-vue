@@ -201,7 +201,9 @@ window.DATA_BUFFS = [
   { id:"zhe_set_atk", chr:"zhe", fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"折枝" , scope:"onfield"},
   { id:"zhe_yy_skdeep", chr:"zhe", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣技能", value:0.25, name:"折枝延奏·主C共鸣技能伤害加深+25%(14s)", who:"折枝" , scope:"onfield"},
   { id:"zhe_c4_atk",  chr:"zhe", chain:4, skill:"r1", dur:30, zone:"atk", value:0.20, team:true, name:"折枝4链·虚实境趣后全队攻击+20%(30s)", who:"折枝" },
-  { id:"zhe_c6_atk",  chr:"zhe", chain:6, skill:"变1", dur:20, zone:"atk", value:0.20, team:true, name:"折枝6链·变奏后全队攻击+20%(20s)", who:"折枝" },
+  // ★ Q-12/C653：旧 `zhe_c6_atk`（变1 后全队攻击+20%/20s）无原文依据，已删。
+  // 1105.json C6【传移摹写】只有「神来之笔/极意·神来之笔 → 额外白鹤，120% 神来之笔伤害，此次为普攻伤害」；
+  // 真 C6 由 DATA_STATES.折枝 rules 的 append（e11 / 357.864%）实现，不在静态 BUFFS 重复加攻。
   // ============================================================
   //  效应触发型套装（chr:"*" = 装备该套装的任意角色；靠 fromSet 过滤）
   // ============================================================

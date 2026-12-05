@@ -246,8 +246,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 391629,
-  "cumRaw": 391628.556,
+  "cum": 374675,
+  "cumRaw": 374675.298,
   "hits": [
    {
     "sid": "r1",
@@ -422,7 +422,7 @@
    {
     "sid": "变1",
     "idx": 14,
-    "dmg": 15143.419,
+    "dmg": 14255.028,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -430,14 +430,13 @@
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
      "zhe_c3_atk",
-     "zhe_c4_atk",
-     "zhe_c6_atk"
+     "zhe_c4_atk"
     ]
    },
    {
     "sid": "a11",
     "idx": 15,
-    "dmg": 6156.948,
+    "dmg": 5795.71,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -446,14 +445,13 @@
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
      "zhe_c3_atk",
-     "zhe_c4_atk",
-     "zhe_c6_atk"
+     "zhe_c4_atk"
     ]
    },
    {
     "sid": "a12",
     "idx": 16,
-    "dmg": 8620.667,
+    "dmg": 8114.934,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -462,14 +460,13 @@
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
      "zhe_c3_atk",
-     "zhe_c4_atk",
-     "zhe_c6_atk"
+     "zhe_c4_atk"
     ]
    },
    {
     "sid": "e11",
     "idx": 17,
-    "dmg": 19938.709,
+    "dmg": 18769.03,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -477,14 +474,13 @@
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
      "zhe_c3_atk",
-     "zhe_c4_atk",
-     "zhe_c6_atk"
+     "zhe_c4_atk"
     ]
    },
    {
     "sid": "e11",
     "idx": 18,
-    "dmg": 23926.45,
+    "dmg": 22522.836,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -492,14 +488,13 @@
      "wp:zhe:top:atk",
      "wp_dyn_on_折枝",
      "zhe_c3_atk",
-     "zhe_c4_atk",
-     "zhe_c6_atk"
+     "zhe_c4_atk"
     ]
    },
    {
     "sid": "a11",
     "idx": 19,
-    "dmg": 6822.506,
+    "dmg": 6445.448,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -509,14 +504,13 @@
      "wp_dyn_on_折枝",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_huihao_atk"
     ]
    },
    {
     "sid": "e21",
     "idx": 20,
-    "dmg": 31660.245,
+    "dmg": 29910.664,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -527,7 +521,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -535,7 +528,7 @@
    {
     "sid": "e11",
     "idx": 21,
-    "dmg": 31659.714,
+    "dmg": 29910.162,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -546,7 +539,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -554,7 +546,7 @@
    {
     "sid": "a11",
     "idx": 22,
-    "dmg": 7958.399,
+    "dmg": 7525.737,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -566,7 +558,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -574,7 +565,7 @@
    {
     "sid": "q",
     "idx": 23,
-    "dmg": 3111.759,
+    "dmg": 2942.606,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -585,7 +576,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -593,7 +583,7 @@
    {
     "sid": "a11",
     "idx": 24,
-    "dmg": 7958.866,
+    "dmg": 7526.204,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -604,7 +594,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -612,7 +601,7 @@
    {
     "sid": "a12",
     "idx": 25,
-    "dmg": 10703.248,
+    "dmg": 10121.432,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -623,7 +612,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -631,7 +619,7 @@
    {
     "sid": "z01",
     "idx": 26,
-    "dmg": 9676.148,
+    "dmg": 9150.167,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -641,7 +629,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -649,7 +636,7 @@
    {
     "sid": "a11",
     "idx": 27,
-    "dmg": 7645.235,
+    "dmg": 7229.652,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -660,7 +647,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -668,7 +654,7 @@
    {
     "sid": "a01",
     "idx": 28,
-    "dmg": 7109.197,
+    "dmg": 6722.752,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -678,7 +664,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -686,7 +671,7 @@
    {
     "sid": "a11",
     "idx": 29,
-    "dmg": 7645.223,
+    "dmg": 7229.64,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -697,7 +682,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -705,7 +689,7 @@
    {
     "sid": "e01",
     "idx": 30,
-    "dmg": 21089.908,
+    "dmg": 19943.494,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -715,7 +699,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -723,7 +706,7 @@
    {
     "sid": "a11",
     "idx": 31,
-    "dmg": 7959.42,
+    "dmg": 7526.758,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -734,7 +717,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -742,7 +724,7 @@
    {
     "sid": "a12",
     "idx": 32,
-    "dmg": 10703.339,
+    "dmg": 10121.522,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -753,7 +735,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -761,7 +742,7 @@
    {
     "sid": "a02",
     "idx": 33,
-    "dmg": 8746.05,
+    "dmg": 8270.628,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -771,7 +752,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -779,7 +759,7 @@
    {
     "sid": "a11",
     "idx": 34,
-    "dmg": 7645.242,
+    "dmg": 7229.659,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -790,7 +770,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -798,7 +777,7 @@
    {
     "sid": "a03",
     "idx": 35,
-    "dmg": 10729.098,
+    "dmg": 10145.881,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5b",
@@ -808,7 +787,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -816,7 +794,7 @@
    {
     "sid": "a11",
     "idx": 36,
-    "dmg": 7331.045,
+    "dmg": 6932.54,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -827,7 +805,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -835,7 +812,7 @@
    {
     "sid": "a11",
     "idx": 37,
-    "dmg": 7331.045,
+    "dmg": 6932.54,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -846,7 +823,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -854,7 +830,7 @@
    {
     "sid": "a12",
     "idx": 38,
-    "dmg": 10263.475,
+    "dmg": 9705.569,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -865,7 +841,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
@@ -873,7 +848,7 @@
    {
     "sid": "a11",
     "idx": 39,
-    "dmg": 7331.054,
+    "dmg": 6932.55,
     "buffIds": [
      "gtgzzq_p2",
      "gtgzzq_p5a",
@@ -884,7 +859,6 @@
      "zhe_c1_crit",
      "zhe_c3_atk",
      "zhe_c4_atk",
-     "zhe_c6_atk",
      "zhe_e21_pugong",
      "zhe_huihao_atk"
     ]
