@@ -214,4 +214,6 @@ _work\parallel-lane-yytake.md                    (本报告)
 
 **交付 HEAD = `19cd523`**：五闸在该 HEAD 上复跑 —— `test-engine` **688**｜`baseline-run` **1237/1237 · 漂移 0/0 · exempt 1**｜`schema-check` **结构契约通过（H=0）**｜`phase-fields` **踩点 0 / RESULT: PASS**｜指纹 **4233 行 · 差 0 · 硬失败 0**；`git status` 干净。
 
+> 其后只有 **Markdown 提交**（本报告 / `_memory\*` 的读数回填），**受测件 0 变动** ⇒ 按 26 号 §4.43 D164 与 113 号 §7 的口径**不另复跑**。
+
 **未夹带**：`_export/`、`ui-v2.zip`、`_backup/`（本 lane 无该目录；pre 档落在 `.jxai\tmp\yytake\`，按 gitignore 不入库）。
