@@ -125,6 +125,8 @@
 
 明细：`_work\verify\sfheart-final\*.log`。
 
+**交付 HEAD 复跑**（回填受限令牌档读数后的 docs 提交，HEAD **`b3edd69`**）`--tag sfheart-final-head --vs-archive <同一新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 81.0s**，逐项读数逐字相同（指纹 4233/差 0｜vs-archive 差 0｜baseline 1231/1231·闸0 ✓·闸2 19/19｜test-engine 684｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9）；跑后 `git status` 只剩两个未跟踪项（`_export/`、`ui-v2.zip`），**受测件 0 变动** ⇒ 不另复跑。明细 `_work\verify\sfheart-final-head\*.log`。
+
 ---
 
 ## 7. 受限令牌档（`workspace-write` 子会话，串行四闸 ＋ 受测件哈希）
