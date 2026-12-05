@@ -19,7 +19,7 @@
 | 四闸（完全访问档） | `test-engine` **657/657**（656→657）｜`baseline-run` **1199/1199 · 漂移 0/0 · exempt 1**（闸0 60/373/296/181/288/1、闸1b `1091341`/`2319469` 三处逐字、闸2 19/19、闸1c 140）｜`schema-check` **H=0 / W73（S3 72 / S4 1）**｜`migrate-fingerprint` 自比 **4025 行 / 差异 0** |
 | 指纹归因（vs wave4） | **4 行 / 8 硬失败，全部有意**：赞妮 4 条链各第 12 行 `延1@t=9`，比值**恒 ×1.100000000**；**4/4 轴 Σ逐行 == Δ累计**（残差 0.000000000），合计 **+7,692.439171** |
 | 方案卡逐行 | `plan_zanfei`：**1 行**（#53 `延1@19.27` +30,831.029，比 ×1.75）｜50s 参考轴：**3 行**（#52 ×2.833333 / #92 ×2.615385 / #138 ×1.857143，合计 +220,007.943）｜`plan_jin` / 60s：**0 行** |
-| 九闸 | `verify-all --tag wave5-final --vs-archive _backup\wave5\post\fp-archive-wave5.json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 42.0s**；`[SKIP] test-engine@sandbox` 由受限令牌档补齐（跳过≠通过） |
+| 九闸 | `verify-all --tag wave5-final --vs-archive _backup\wave5\post\fp-archive-wave5.json` ⇒ **9 通过 / 0 失败 / 0 跳过 · 42.0s**；交付 HEAD `ae42805` 复跑 `--tag wave5-head` 同 **9/0/0 · 42.2s**；`[SKIP] test-engine@sandbox` 由受限令牌档补齐（跳过≠通过） |
 | 重生成 | 60 角色 / 296 单技能 / **181 对比 / 288 注入 / 373 轴**（计数与 wave4 同）；`manifest.relock.oldValues` **2 条 from→to**、`history` 滚动 10 条（本批 reason 在 `[0]`） |
 | 登记 | **J-128**（lane-y 原写 J-126，与 lane-t 撞号 ⇒ 集成顺延；派单推算的「正确应为 13」与 Wu 口径不相容，见 §5.3）；本批 **+0 / −0 条 `DATA_APPROX`**（98 号 §41/§42） |
 
@@ -204,7 +204,10 @@ node _scripts\verify-all.mjs --tag wave5-final --vs-archive _backup\wave5\post\f
 |---|---|
 | `c020a4e` | lane-y 合入（11 文件 / +577 −29，复用 lane-y 提交信息） |
 | `0df9596` | 全量重生成 + C442 重录（63 文件 / +352 −3,761） |
-| 末位 docs | AGENTS / MEMORY / WORKLOG / 112 §7.129 / 98 §42 / 本报告 |
+| `ae42805` | docs：AGENTS / MEMORY / WORKLOG / 112 §7.128+§7.129 / 98 §41+§42 / `_work\parallel-lane-y.md`（J 号顺延）/ 本报告（`git add -f`，7 文件 / +291 −8） |
+| 末位 docs | 交付 HEAD 复跑读数（`--tag wave5-head` 9/0/0 · 42.2s） |
+
+> `_work/` 在 `.gitignore` 第 23 行整目录忽略 —— 本报告与 lane-y 台账都用 `git add -f`（与 wave2/wave3/wave4 的集成报告同法）。
 
 ---
 
