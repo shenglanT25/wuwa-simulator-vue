@@ -6107,8 +6107,11 @@ export async function runAll() {
         // 每层 2% 无视防御：**同一技能**在 2 层 / 3 层下的伤害（层多 ⇒ 无视防御高 ⇒ 伤害高）。
         //   ★ v579 改口：原来比的是「1 层 vs 0 层」，但套装条目现在**附加那一拍就生效**（同拍吃），
         //     两个臂都带同一个 +攻击 窗、又都各带 1 层 ⇒ 数值相等，判据失效。改成比**层数**只动 defPerStack。
-        var d2 = run(0, [[1,'千咲','a01'], [4,'千咲','a01']]);
-        var d3 = run(0, [[1,'千咲','a01'], [4,'千咲','a01'], [7,'千咲','a01']]);
+        //   ★ v595 改口（J-122）：开窗/续窗的技能从 a01 换成 e01 —— 规则 ① 已按原文收窄成
+        //     「共鸣技能 e01/e11/e12 或收弦 s11」，普攻不再挂绞痕（本批 C649 守这条）。三个臂仍**同技能**、
+        //     间隔 3 秒 > 2 秒 ICD ⇒ 层数 2 / 3，观测行只差 defPerStack。
+        var d2 = run(0, [[1,'千咲','e01'], [4,'千咲','e01']]);
+        var d3 = run(0, [[1,'千咲','e01'], [4,'千咲','e01'], [7,'千咲','e01']]);
         return JSON.stringify({ a: a.stacks, b: b.stacks, c: c.stacks,
           d1: d3.dmg[d3.dmg.length - 1], d0: d2.dmg[d2.dmg.length - 1],
           n2: (d2.stacks || 0), n3: (d3.stacks || 0),
@@ -17750,17 +17753,20 @@ export async function runAll() {
         return runSimulation(rows, null).hits.filter(function(h){ return h.sid==='a01'; })
           .map(function(h){ return [h.detail.deepMult, h.targetState && h.targetState['虚湮效应'] && h.targetState['虚湮效应'].stacks]; }); };
       var out = {};
-      out.low = seq([mk(1,'千咲','a1')]);                                  // 上限 3 → 只有 1~3 层档
-      out.high = seq([mk(0.5,'千咲','延1'), mk(1,'千咲','a1')]);           // 上限 +3 → 能到 4~6 层档
+      //   ★ v595 改口（J-122）：开窗技能 a1（不存在的 code、0 伤害占位）→ e01 —— 规则 ① 已收窄成
+      //     「共鸣技能 e01/e11/e12 或收弦 s11」，占位/普攻不再挂绞痕。层数序列不变（e01 在 t=1 附加第 1 层，
+      //     之后 秧秧 a01 每 2 秒一层，与改前逐位相同）。
+      out.low = seq([mk(1,'千咲','e01')]);                                  // 上限 3 → 只有 1~3 层档
+      out.high = seq([mk(0.5,'千咲','延1'), mk(1,'千咲','e01')]);           // 上限 +3 → 能到 4~6 层档
       out.solo = runSimulation([mk(2,'秧秧·玄翎','a01')], null).hits.filter(function(h){return h.sid==='a01';})[0].detail.deepMult;
       // 反向自证：把那条规则的 if 关掉
       var R = DATA_STATES['秧秧·玄翎'].rules, k = -1;
       for (var i=0;i<R.length;i++) if (R[i].add && R[i].add.deep) k = i;
       out.kFound = k >= 0;
       var keep = R[k]; R[k] = Object.assign({}, keep, { if: '0' });
-      out.rev = seq([mk(1,'千咲','a1')]);
+      out.rev = seq([mk(1,'千咲','e01')]);
       R[k] = keep;
-      out.back = seq([mk(1,'千咲','a1')]);
+      out.back = seq([mk(1,'千咲','e01')]);
       cfg.chain = bk;
       return JSON.stringify(out);
     })()`));
@@ -28917,7 +28923,8 @@ let c548 = false, n548 = "";
         bak[c] = ECHO_CONFIG[c] ? Object.assign({}, ECHO_CONFIG[c]) : null;
         ECHO_CONFIG[c] = Object.assign({}, NEUT);
       });
-      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      // ★ v595（J-122）：第 4 参数 = 倍率覆盖（0 伤害但仍是事件，用来只开状态不击杀；原文的 延1 就是这种行）
+      var mk = function(t,chr,sid,mult){ return {t:t, chr:chr, skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; };
       function go(rows, hp){
         var bakHp = TARGET_CFG.hp; TARGET_CFG.hp = hp;
         try {
@@ -28933,9 +28940,13 @@ let c548 = false, n548 = "";
         } finally { TARGET_CFG.hp = bakHp; }
       }
       // HP = 1：谁先打出正伤害谁就击败（延1 是 0 伤害的协奏行，不会误杀）
-      var A_FIN = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2,'露西','e01') ];   // 千咲（有虚湮之线）击败；露西 t=2 无状态 ⇒ 不续绞痕
-      var A_POS = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2.5,'千咲','a01') ]; // 千咲再次命中（有状态）⇒ 续绞痕
-      var A_NEG = [ mk(0.5,'千咲','延1'), mk(1,'露西','e01') ];                        // 露西（无状态）击败 ⇒ 不给解弦视界
+      //   ★ v595 改口（J-122）：开窗/附加那一击从 a01（普攻，已不挂绞痕）换成 e01（共鸣技能）
+      //     —— 规则 ① 收窄后只有 e01/e11/e12/s11 挂绞痕，而这条轴要的是「千咲自己有虚无绞痕 + 虚湮之线」。
+      var A_FIN = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e01'), mk(2,'露西','e01') ];   // 千咲（有虚湮之线）击败；露西 t=2 无状态 ⇒ 不续绞痕
+      var A_POS = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e01'), mk(2.5,'千咲','e01') ]; // 千咲再次命中（有状态）⇒ 续绞痕
+      // ★ v595 改口（J-122）：A_NEG 的绞痕改用「mult:0 的 e01」开（旧夹具靠 延1 的「任意命中」，
+      //   那条来源已删）—— 0 伤害 ⇒ 在 hp=1 下不会抢先击杀，仍然是**露西（无状态）击败**这一格。
+      var A_NEG = [ mk(0.4,'千咲','e01',0), mk(1,'露西','e01') ];                    // 露西（无状态）击败 ⇒ 不给解弦视界
       try {
         out.inf = go(A_FIN, Infinity);
         out.fin = go(A_FIN, 1);
@@ -28971,8 +28982,8 @@ let c548 = false, n548 = "";
       && o.fin.killSrc === "hit" && o.fin.killChr === "千咲" && o.fin.n === 3;
     // 有状态者（千咲）再次命中 ⇒ 续绞痕到 32.5（规则 ⑥ 认主语）
     const g4 = near8(o.pos.jx, 4) && near8(o.pos.jiao, 32.5) && o.pos.killChr === "千咲";
-    // 无状态者（露西）击败 ⇒ 一条都不给
-    const g5 = o.neg.jx === -99 && o.neg.kills === 1 && o.neg.killChr === "露西" && near8(o.neg.jiao, 30.5);
+    // 无状态者（露西）击败 ⇒ 一条都不给（★ v595：延1 不再挂绞痕 ⇒ jiaoUntil 停在初值 −99）
+    const g5 = o.neg.jx === -99 && o.neg.kills === 1 && o.neg.killChr === "露西" && near8(o.neg.jiao, 30.4);
     const g6 = o.revA.jx === -99 && o.revB.jx === -99 && near8(o.revC.jx, 4)
       && near8(o.back.jx, 4) && near8(o.back.jiao, 31) && o.back.cum === o.fin.cum;
     c548 = g1 && g2 && g3 && g4 && g5 && g6;
@@ -29869,8 +29880,10 @@ let c548 = false, n548 = "";
       function go(withQX, qxChain, late){
         (ECHO_CONFIG['千咲'] = ECHO_CONFIG['千咲']||{}).chain = qxChain||0;
         (ECHO_CONFIG['秧秧·玄翎'] = ECHO_CONFIG['秧秧·玄翎']||{}).chain = 0;
-        var ax = [];
-        if (withQX) ax.push(mk(0.5,'千咲','a01'));
+        //   ★ v595 改口（J-122）：千咲那一击从 a01 换成 e01 —— 规则 ① 收窄后普攻不再挂虚无绞痕
+      //     （附加也因此不发生），而本条要看的是「千咲的真实附加驱动羽誓」。
+      var ax = [];
+        if (withQX) ax.push(mk(0.5,'千咲','e01'));
         if (late) {
           ax.push(mk(1.0,'秧秧·玄翎','a01'), mk(5.6,'秧秧·玄翎','z21'));
         } else {
@@ -30157,7 +30170,7 @@ let c548 = false, n548 = "";
       }
       var Z = '秧秧·玄翎';
       var six = [mk(1,Z,'变1'), mk(3,Z,'z21'), mk(5,Z,'z31'), mk(7,Z,'a04'), mk(9,Z,'a14'), mk(11,Z,'z21')];
-      var q6 = []; for (var i=0;i<6;i++) q6.push(mk(1+i*2,'千咲','a01'));
+      var q6 = []; for (var i=0;i<6;i++) q6.push(mk(1+i*2,'千咲','e01'));   // ★ v595：a01→e01（规则 ① 收窄后普攻不挂绞痕，附加也不发生）
       var out = {};
       out.six     = go(six, 0);                                   // ① 转化
       out.sixAtt  = go(six.concat([mk(13,Z,'a14')]), 0);          // ② 转化后不能再获得
@@ -36183,10 +36196,12 @@ let c548 = false, n548 = "";
           { ev: { chr: evChr }, evAttach: { names: ['虚湮效应'], by: [by] } });
       };
       o.grid = [ mkHit('千咲','赞妮'), mkHit('秧秧·玄翎','秧秧·玄翎'), mkHit('','千咲'), mkHit('','赞妮') ];
-      o.self    = arm({ '千咲': QX, '赞妮': ZN }, [mk(1,'千咲','a01'), mk(6,'千咲','a01')]);
-      o.mateHit = arm({ '千咲': QX, '赞妮': ZN }, [mk(1,'千咲','a01'), mk(4,'赞妮','a1'), mk(8,'赞妮','a1')]);
+      // ★ v595 改口（J-122）：千咲那一击 a01→e01 —— 规则 ① 收窄后普攻不挂虚无绞痕（附加也因此不发生）；
+      //   本条要的是「千咲规则真的附加虚湮」（mlhy_p3a/b 的 owner 门），换技能后层数/窗逐位不变。
+      o.self    = arm({ '千咲': QX, '赞妮': ZN }, [mk(1,'千咲','e01'), mk(6,'千咲','e01')]);
+      o.mateHit = arm({ '千咲': QX, '赞妮': ZN }, [mk(1,'千咲','e01'), mk(4,'赞妮','a1'), mk(8,'赞妮','a1')]);
       o.noJiao  = arm({ '千咲': QX, '赞妮': ZN }, [mk(1,'赞妮','a1'), mk(6,'赞妮','a1')]);
-      o.noSet   = arm({ '千咲': Object.assign({}, N, { chain:0 }), '赞妮': ZN }, [mk(1,'千咲','a01'), mk(4,'赞妮','a1')]);
+      o.noSet   = arm({ '千咲': Object.assign({}, N, { chain:0 }), '赞妮': ZN }, [mk(1,'千咲','e01'), mk(4,'赞妮','a1')]);
       return JSON.stringify(o);
     })()`));
     const src622 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
@@ -36297,7 +36312,8 @@ let c548 = false, n548 = "";
                   mk(9,'秧秧·玄翎','a04'), mk(11,'秧秧·玄翎','z21'), mk(30,'秧秧·玄翎','e01'), mk(36,'秧秧·玄翎','a01')];
       var NORM = [mk(1,'秧秧·玄翎','a04'), mk(5,'秧秧·玄翎','a01'), mk(8,'秧秧·玄翎','a01')];
       var SKIP = [mk(1,'秧秧·玄翎','a04',true), mk(5,'秧秧·玄翎','a01')];
-      var MATE = [mk(1,'千咲','a01'), mk(4,'秧秧·玄翎','a01'), mk(12,'秧秧·玄翎','a01')];
+      // ★ v595 改口（J-122）：千咲 a01→e01（收窄后普攻不挂绞痕 ⇒ 她的规则附加也不会发生）
+      var MATE = [mk(1,'千咲','e01'), mk(4,'秧秧·玄翎','a01'), mk(12,'秧秧·玄翎','a01')];
       var o = {};
       o.defs = (function(){ var a=null,b=null; (window.DATA_BUFFS||[]).forEach(function(x){ if(x.id==='mlhy_p3a') a=x; if(x.id==='mlhy_p3b') b=x; }); return [a,b]; })();
       // ② 直调五格（与 C622 同法：直接喂 evAttach）
@@ -36941,10 +36957,14 @@ let c548 = false, n548 = "";
       setCfg('绯雪', { set:'xlls', weapon:1, weaponName:'教学音感仪', chain:0 });
       function qx(ch){ setCfg('千咲', { set:'mlhy', weapon:1, weaponName:'昙切', chain:ch }); }
       qx(6);
-      out.r31_on = JSON.parse(arm([[0.5,'千咲','r31']], null));
-      out.r31_offVuln = JSON.parse(arm([[0.5,'千咲','r31']], ['ch__6_vuln_9']));
-      out.a01_on = JSON.parse(arm([[0.5,'千咲','a01']], null));
-      out.a01_off8 = JSON.parse(arm([[0.5,'千咲','a01']], ['ch__6_effectdeep_8']));
+      // ★ v595 改口（J-122）：千咲自己那一击 r31→e11（齿轨轮回 = 共鸣技能）—— 规则 ① 收窄后
+      //   只有共鸣技能 e01/e11/e12 与收弦 s11 挂绞痕；r31（共鸣解放）不再开终焉窗。
+      //   本条要的都是「她自己的命中在终焉窗内」⇒ 换技能后 fixDmg/比值判据一位不变。
+      out.skill_on = JSON.parse(arm([[0.5,'千咲','e11']], null));
+      out.skill_offVuln = JSON.parse(arm([[0.5,'千咲','e11']], ['ch__6_vuln_9']));
+      // ③ 非效应技能：e11 开窗（共鸣技能），观测行 a01（普攻、不带 effect）—— _8 对它逐位零影响
+      out.a01_on = JSON.parse(arm([[0.5,'千咲','e11'],[1.0,'千咲','a01']], null));
+      out.a01_off8 = JSON.parse(arm([[0.5,'千咲','e11'],[1.0,'千咲','a01']], ['ch__6_effectdeep_8']));
       out.z13_on = JSON.parse(arm([[0.2,'千咲','e11'],[1.0,'赞妮','z13']], null));
       out.z13_off8 = JSON.parse(arm([[0.2,'千咲','e11'],[1.0,'赞妮','z13']], ['ch__6_effectdeep_8']));
       out.z13_both = JSON.parse(arm([[0.2,'千咲','e11'],[1.0,'赞妮','z13']], ['ch__6_effectdeep_8','ch__6_vuln_9']));
@@ -36955,7 +36975,7 @@ let c548 = false, n548 = "";
       out.fr_off8 = JSON.parse(arm(FR, ['ch__6_effectdeep_8']));
       if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = bakSF;
       qx(0);
-      out.c0 = JSON.parse(arm([[0.5,'千咲','r31']], null));
+      out.c0 = JSON.parse(arm([[0.5,'千咲','e11']], null));
       qx(6);
       return JSON.stringify(out);
     })()`));
@@ -36969,15 +36989,15 @@ let c548 = false, n548 = "";
       && s9.type == null && s9.start === "t" && s9.end === "res.jiaoUntil" && s9.thisHit === true
       && o628.hasOld9 === false && (o628.empties || []).length === 0;
     // ② 六链（她自己）：可加成部分精确 ×1.40
-    const hOn = (o628.r31_on.hits || []).filter((h) => h[1] === "r31")[0] || {};
-    const hOff = (o628.r31_offVuln.hits || []).filter((h) => h[1] === "r31")[0] || {};
+    const hOn = (o628.skill_on.hits || []).filter((h) => h[1] === "e11")[0] || {};
+    const hOff = (o628.skill_offVuln.hits || []).filter((h) => h[1] === "e11")[0] || {};
     const fix = Number(hOn[5]) || 0;
     const ampOn = hOn[3] - fix, ampOff = hOff[3] - fix;
     const vulnOk = fix > 0 && Math.abs(ampOn / ampOff - 1.4) < 1e-9
       && (hOn[6] || []).indexOf("ch__6_vuln_9") >= 0 && (hOff[6] || []).indexOf("ch__6_vuln_9") < 0;
     // ③ 0 链 / 非效应技能
     const nonEffOk = o628.a01_on.cum === o628.a01_off8.cum
-      && o628.c0.hits.every((h) => (h[6] || []).length === 0) && o628.c0.cum < o628.r31_on.cum;
+      && o628.c0.hits.every((h) => (h[6] || []).length === 0) && o628.c0.cum < o628.skill_on.cum;
     // ④ 直伤面（赞妮 z13 = 光噪效应伤害）
     const zOn = (o628.z13_on.hits || []).filter((h) => h[1] === "z13")[0] || {};
     const zOff = (o628.z13_off8.hits || []).filter((h) => h[1] === "z13")[0] || {};
@@ -36993,7 +37013,7 @@ let c548 = false, n548 = "";
     n628 = "①形状(规则侧) _8=" + s8.zone + "/" + s8.effect + "/team=" + s8.team + "、" + s9.zone + "/" + s9.value
       + "（窗口 " + s8.start + "~" + s8.end + "，链门 " + s8.chain + "，forChr " + JSON.stringify(s9.forChr) + "）"
       + "，旧 id 已删 " + (!o628.hasOld9) + "、空 effect 条目 " + (o628.empties || []).length
-      + "｜②r31@c6 可加成部分 ×" + (ampOff ? (ampOn / ampOff).toFixed(9) : "-") + "（fixDmg " + fix + " 不参与）"
+      + "｜②e11@c6 可加成部分 ×" + (ampOff ? (ampOn / ampOff).toFixed(9) : "-") + "（fixDmg " + fix + " 不参与）"
       + "｜③a01 零影响 " + (o628.a01_on.cum === o628.a01_off8.cum) + "、c0 无该条 " + (o628.c0.hits.every((h) => (h[6] || []).length === 0))
       + "｜④z13 deepMult " + zOff[4] + "→" + zOn[4] + " 比值 " + (zOff[3] ? (zOn[3] / zOff[3]).toFixed(9) : "-") + "（预测 " + zPred.toFixed(9) + "）"
       + "｜⑤霜渐结算 ×" + (o628.fr_off8.effTotal ? (o628.fr_on.effTotal / o628.fr_off8.effTotal).toFixed(9) : "-")
@@ -37051,7 +37071,9 @@ let c548 = false, n548 = "";
       var CH = ['千咲','赞妮','露西','秧秧·玄翎'];
       var bakCfg = {};
       CH.forEach(function(c){ bakCfg[c] = ECHO_CONFIG[c] ? Object.assign({}, ECHO_CONFIG[c]) : null; ECHO_CONFIG[c] = Object.assign({}, NEUT); });
-      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      // ★ v595（J-122）：第 4 参数 = 倍率覆盖。夹具用 mult:0 造「0 伤害但仍是事件」的命中
+      //   （原文的 延1 就是这种行）—— 在「hp=1 谁先打出正伤害谁击败」的臂里**只开状态不击杀**。
+      var mk = function(t,chr,sid,mult){ return {t:t, chr:chr, skill:sid, mult:(mult==null?null:mult), times:1, res:0, note:''}; };
       function go(rows, hp){
         var bakHp = TARGET_CFG.hp; if (hp != null) TARGET_CFG.hp = hp;
         try {
@@ -37069,16 +37091,22 @@ let c548 = false, n548 = "";
             }) };
         } finally { TARGET_CFG.hp = bakHp; }
       }
-      var A_WIN  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(3,'千咲','r31') ];
-      var A_EXP  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(17,'千咲','r31') ];
-      var A_REFR = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(3,'千咲','a01'), mk(17,'千咲','r31') ];
-      var A_SUBJ = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2,'露西','e01'), mk(3,'秧秧·玄翎','z21'), mk(4,'露西','e01'), mk(4.1,'秧秧·玄翎','a01') ];
-      var A_SEFF = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2,'赞妮','z13'), mk(3,'赞妮','a01') ];
-      var A_3OFF = [ mk(1,'千咲','a01'), mk(3.2,'千咲','a01'), mk(5.4,'千咲','a01'), mk(7,'千咲','r31') ];
-      var A_3ON  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(3.2,'千咲','a01'), mk(5.4,'千咲','a01'), mk(7,'千咲','r31') ];
-      var A_CAP  = [ mk(1,'千咲','a01'), mk(25,'千咲','延1'), mk(41,'秧秧·玄翎','z21'), mk(41.5,'秧秧·玄翎','a01'), mk(56,'秧秧·玄翎','a01') ];
-      var A_KNEG = [ mk(0.5,'千咲','延1'), mk(1,'露西','e01') ];
-      var A_KPOS = [ mk(0.5,'千咲','延1'), mk(1,'千咲','a01'), mk(2,'露西','e01'), mk(2.5,'千咲','a01') ];
+      // ★ v595 改口（J-122）：千咲的开窗/附加那一击 a01→e01（规则 ① 收窄：只有共鸣技能 e01/e11/e12
+      //   与收弦 s11 挂虚无绞痕；普攻不再挂 ⇒ 她的规则附加也不会发生）。观测行仍是 r31（共鸣解放，
+      //   收窄后**不**刷新绞痕 —— 隔离反而更干净：观测那一击不动状态）。
+      //   · A_CAP：绞痕要靠 e01@25.5 续到 55.5（旧夹具靠 延1@25 的「任意命中」刷新，那条来源已删）
+      //   · A_KNEG / A_KPOS：绞痕用 mult:0 的 e01@0.4 开（0 伤害 ⇒ 不会在 hp=1 下抢先击杀）
+      var A_WIN  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e01'), mk(3,'千咲','r31') ];
+      var A_EXP  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e01'), mk(17,'千咲','r31') ];
+      var A_REFR = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e01'), mk(3,'千咲','e01'), mk(17,'千咲','r31') ];
+      var A_SUBJ = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e01'), mk(2,'露西','e01'), mk(3,'秧秧·玄翎','z21'), mk(4,'露西','e01'), mk(4.1,'秧秧·玄翎','a01') ];
+      var A_SEFF = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e01'), mk(2,'赞妮','z13'), mk(3,'赞妮','a01') ];
+      var A_3OFF = [ mk(1,'千咲','e01'), mk(3.2,'千咲','e01'), mk(5.4,'千咲','e01'), mk(7,'千咲','r31') ];
+      var A_3ON  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e01'), mk(3.2,'千咲','e01'), mk(5.4,'千咲','e01'), mk(7,'千咲','r31') ];
+      var A_CAP  = [ mk(1,'千咲','e01'), mk(25,'千咲','延1'), mk(25.5,'千咲','e01'), mk(41,'秧秧·玄翎','z21'), mk(41.5,'秧秧·玄翎','a01'), mk(56,'秧秧·玄翎','a01') ];
+      //   · A_KNEG / A_KPOS：先 延1 开【拖曳终焉之弦】，再用 mult:0 的 e01 开绞痕+附加（0 伤害 ⇒ hp=1 下不抢先击杀）
+      var A_KNEG = [ mk(0.4,'千咲','延1'), mk(0.5,'千咲','e01',0), mk(1,'露西','e01') ];
+      var A_KPOS = [ mk(0.4,'千咲','延1'), mk(0.5,'千咲','e01',0), mk(1,'千咲','e01'), mk(2,'露西','e01'), mk(2.5,'千咲','e01') ];
       var out = {};
       try {
         out.win = go(A_WIN, Infinity);
@@ -37524,7 +37552,9 @@ let c548 = false, n548 = "";
       && W631(z21m631) === "mlhy_p3a@1-6,mlhy_p3b@1-6"
       && (z21m631.hits[0].ids || []).indexOf("mlhy_p3a") >= 0 && z21m631.hits[0].stk === 2;
     // ---- ⑤ 队友附加不误算 ----
-    const mate631 = A631([mk631(0.5, "千咲", "a01"), mk631(1, "秧秧·玄翎", "a01"), mk631(2, "秧秧·玄翎", "z51")], "mlhy", 0);
+    // ★ v595 改口（J-122）：千咲 a01→e01 —— 规则 ① 收窄后普攻不挂绞痕（她的规则附加也不会发生）；
+    //   本条要看的是「千咲规则附加那一笔不算秧秧自己的」（`by:"千咲"`），层数与窗位不变。
+    const mate631 = A631([mk631(0.5, "千咲", "e01"), mk631(1, "秧秧·玄翎", "a01"), mk631(2, "秧秧·玄翎", "z51")], "mlhy", 0);
     const yA631 = hit631(mate631, "a01"), yZ631 = hit631(mate631, "z51");
     const winQQ631 = (mate631.win || []).filter(function (w) { return w[0] === "mlhy_p3a" || w[0] === "mlhy_p3b"; });
     const winQX631 = (mate631.win || []).filter(function (w) { return /^mlhy_p3a_千咲$/.test(w[0]); });
@@ -37644,7 +37674,9 @@ let c548 = false, n548 = "";
       var NORM = [mk(1,'秧秧·玄翎','a04'), mk(5,'秧秧·玄翎','a01'), mk(17,'秧秧·玄翎','a01')];
       var HEAV = [mk(1,'秧秧·玄翎','z21'), mk(3,'秧秧·玄翎','z21')];
       var SKIP = [mk(1,'秧秧·玄翎','a04',true), mk(5,'秧秧·玄翎','a01')];
-      var MATE = [mk(1,'千咲','a01'), mk(4,'秧秧·玄翎','a01'), mk(12,'秧秧·玄翎','a01')];
+      // ★ v595 改口（J-122）：千咲 a01→e01（规则 ① 收窄后普攻不挂绞痕 ⇒ 她的规则附加也不会发生）；
+      //   本条要的是「千咲规则附加的那一笔不算秧秧自己的」，层数序列 1→2→3 不变。
+      var MATE = [mk(1,'千咲','e01'), mk(4,'秧秧·玄翎','a01'), mk(12,'秧秧·玄翎','a01')];
       var FENG = [mk(1,'秧秧·玄翎','a04'), mk(3,'秧秧·玄翎','z21'), mk(5,'秧秧·玄翎','a14'), mk(7,'秧秧·玄翎','z31'),
                   mk(9,'秧秧·玄翎','a04'), mk(11,'秧秧·玄翎','z21'), mk(30,'秧秧·玄翎','e01'), mk(36,'秧秧·玄翎','a01')];
       var NON  = [mk(1,'秧秧·玄翎','a01'), mk(5,'秧秧·玄翎','e01'), mk(9,'秧秧·玄翎','a01')];
@@ -39040,11 +39072,13 @@ let c548 = false, n548 = "";
           start:String(b.start), end:String(b.end), thisHit:!!b.thisHit }; }) } : null;
       var QX6 = { chain:6, set:'mlhy', weaponName:'昙切' };
       cfg('千咲', QX6); cfg('赞妮', { chain:0, set:'xmzs', weaponName:'时和岁稔' }); cfg('绯雪', { chain:0, set:'xlls', weaponName:'教学音感仪' });
-      var R_IN  = [[1.0,'千咲','a01'],[3.0,'赞妮','z13']];
-      var R_OUT = [[1.0,'千咲','a01'],[33.0,'赞妮','z13']];
-      var R_REF = [[1.0,'千咲','a01'],[20.0,'千咲','a01'],[45.0,'赞妮','z13']];
-      var R_NRF = [[1.0,'千咲','a01'],[45.0,'赞妮','z13']];
-      var R_QX  = [[1.0,'千咲','a01'],[3.0,'千咲','r31']];
+      // ★ v595 改口（J-122）：开窗那一击 a01→e11（齿轨轮回 = 共鸣技能）—— 收窄后只有共鸣技能
+      //   e01/e11/e12 与收弦 s11 挂虚无绞痕；本条的窗位/链门/受益面判据一字未动。
+      var R_IN  = [[1.0,'千咲','e11'],[3.0,'赞妮','z13']];
+      var R_OUT = [[1.0,'千咲','e11'],[33.0,'赞妮','z13']];
+      var R_REF = [[1.0,'千咲','e11'],[20.0,'千咲','e11'],[45.0,'赞妮','z13']];
+      var R_NRF = [[1.0,'千咲','e11'],[45.0,'赞妮','z13']];
+      var R_QX  = [[1.0,'千咲','e11'],[3.0,'千咲','r31']];
       out.inWin = go(R_IN); out.outWin = go(R_OUT); out.refr = go(R_REF); out.noRefr = go(R_NRF);
       out.qx6 = go(R_QX);
       cfg('千咲', Object.assign({}, QX6, { chain:5 })); out.qx5 = go(R_QX); out.c5in = go(R_IN);
@@ -39053,8 +39087,8 @@ let c548 = false, n548 = "";
       out.noQX = go([[3.0,'赞妮','z13']]);
       var bakSF = (typeof SHUANGFROST !== 'undefined') ? SHUANGFROST.on : null;
       if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = false;   // 纯霜渐（绯雪的万世霜天会把附加改写成霜冻）
-      out.frIn  = go([[1.0,'千咲','a01'],[1.5,'绯雪','a03'],[2.5,'绯雪','a03'],[3.0,'绯雪','r01']]);
-      out.frOut = go([[1.0,'千咲','a01'],[31.5,'绯雪','a03'],[32.5,'绯雪','a03'],[33.0,'绯雪','r01']]);
+      out.frIn  = go([[1.0,'千咲','e11'],[1.5,'绯雪','a03'],[2.5,'绯雪','a03'],[3.0,'绯雪','r01']]);
+      out.frOut = go([[1.0,'千咲','e11'],[31.5,'绯雪','a03'],[32.5,'绯雪','a03'],[33.0,'绯雪','r01']]);
       if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = bakSF;
       // ---- 反向四发（只打本条规则；每发都还原） ----
       var idx = rs.indexOf(armR);
@@ -39526,6 +39560,202 @@ let c548 = false, n548 = "";
       + "｜⑥摘 append.coop 窗 " + JSON.stringify(w5b(R)) + "、Δatk vs none " + +(R.hits[3].atk - B.hits[3].atk).toFixed(9) + "、还原窗 " + JSON.stringify(w5b(BK)) + "/cum 逐位 " + (BK.cum === G.cum);
   } catch (e) { n648 = "ERR " + e.message; }
   add("C648", "段级协同补事件级触发(parallel/m J-121:p5b窗/probWin累积/本体·auto·普通追加段负向/反向)", c648, n648);
+
+  //  C649 · v595（**J-122**）：千咲【虚无绞痕】的**获得路径**按原文收窄 ＋「绞痕 / 绞痕·终焉」两态
+  //    ------------------------------------------------------------
+  //    原文（`_scripts\_appfeng-cache\1508.json` skill[2] 共鸣回路【解弦视界·万理归尘】，逐字）：
+  //      「进行下述4种操作时，可为目标附加【虚无绞痕】，持续30秒。
+  //        ·共鸣技能命中目标。
+  //        ·施放齿轨轮回一定时间内，命中目标。
+  //        ·闪避反击·解弦之眼·收弦命中目标。
+  //        ·锁定目标。」
+  //    改前（宽口径）：千咲**任意命中**都刷新 —— 实测 23 个 code **全部**把 `jiaoUntil` 刷到 t+30。
+  //    改后：只认**引擎可观测的两条** ——
+  //      ·「共鸣技能命中目标」= 共鸣技能【碎面构图】的三个伤害 code：`e01`（解弦之眼）/`e11`（齿轨轮回）/
+  //        `e12`（齿轨轮回长按）—— 不是按 `sd.type` 判（`e21` 锯环·疾攻在那个字段写着「共鸣技能」，
+  //        与原文「该技能伤害为**共鸣解放**伤害」冲突，按 code 点名单才没有歧义）；
+  //      ·「闪避反击·解弦之眼·收弦命中目标」= `s11`。
+  //    **未建的两条**（登记 `DATA_APPROX.qianxiao_void` ＋ 98 号 §9.13 / §36.2）：齿轨轮回「一定时间内」
+  //      原文没给时长、`锁定目标` 不是伤害事件 —— **不猜数字**（方向已知：这两条不建 ⇒ 长时间不打共鸣技能/
+  //      收弦的轴里低估，不会高估）。
+  //    两态（原文 C6「虚无绞痕**强化为**虚无绞痕·终焉，获得下述效果：·虚无绞痕·终焉**拥有虚无绞痕的所有效果**」）
+  //      = **静态升级**（六链是配装事实、不是时间事件）⇒ 三档唯一的判据是「窗在不在」×「链到不到 6」：
+  //        无绞痕 = t > jiaoUntil；绞痕 = 窗内且 chain<6；终焉 = 窗内且 chain>=6（继承基础效果 + ⑥b 两条）。
+  //      不新增 tier 字段（chain 已是唯一事实源；同族先例 = 清宵 C2「强化为 6 层」直接写表达式）。
+  //    判据（每条都能被打红；**一律套件内相对量**，不携带绝对 KPI）：
+  //      ① 形状与单一出处：规则 ① = `hit`/`pre` + `when.skills` 恰 `[e01,e11,e12,s11]` + `if` 含 `!auto`
+  //         + `set.jiaoUntil = "t + 30"`；`res.jiaoUntil` init −99；⑥b = `chainMin 6` + `if` 含 `t <= res.jiaoUntil`；
+  //         `DATA_STATES.千咲.res` **只有三个时间戳**（没有第二份档位状态）；`DATA_APPROX.qianxiao_void` 的
+  //         `lack` 逐字含「一定时间内」与「锁定目标」、`skills` 恰 = 那四个 code（登记与实现同源）
+  //      ② 合法来源刷新：`e01/e11/e12/s11` 各发一次 ⇒ `jiaoUntil = t+30`；同一技能 19 秒后再发 ⇒ 刷到 t+30
+  //      ③ 非法来源不刷新：`a01/a11/z01/z11/s01/e21/e24/r11/r21/r31/变1/延1/谐1/空1` 各发一次 ⇒ 仍是 −99；
+  //         且「先 `e01` 开窗、再连打 4 个非法」⇒ 窗**停在 31**（不被续）
+  //      ④ 终焉窗口 + 链门（两态三档）：链 6 窗内 ⇒ 账本有 `_8`/`_9`；链 6 窗外（t=33）/ 链 5 / 链 0 ⇒ 一条都没有。
+  //         **继承面**（原文「拥有虚无绞痕的所有效果」）：同一串行链 6 与链 5 的 `defF` **逐位相同**
+  //         （= 虚湮每层 2% ＋ 虚湮之线 18% 那两格一字没变，终焉只**追加**两条），而 `_8`/`_9` 只在链 6 出现
+  //      ⑤ 受益面：`_8` 是**目标 debuff**（绯雪霜渐的结算面窗内/窗外恰 ×1.300000000）；
+  //         `_9` **只给千咲**（同一窗内，赞妮 `z13` 的伤害与「摘掉 `_9`」臂逐位相同）
+  //      ⑥ 反向五发（只打本批这几处，全部还原）：A 摘 `when.skills`（回宽口径）⇒ 普攻也开窗；
+  //         B 名单里加 `a01` ⇒ 普攻也开窗；C ⑥b 链门 6→7 ⇒ 终焉消失；D ⑥b 的 `end` 改 `t + 999` ⇒ 窗外也生效；
+  //         E 摘 `_9` 的 `forChr` ⇒ 队友白吃易伤。还原后 `cum` 与正臂**逐位相同**。
+  //    ★ 分工（D458）：C628 守两半的**数值面**（×1.4 / deep +0.30 / 结算 ×1.3）、C644 守**窗口/刷新/受益面**，
+  //      本条守**「谁能开这个窗」**与**两态档位**；数值面不在本条重复。
+  // ============================================================
+  let c649 = false, n649 = "";
+  try {
+    const o649 = JSON.parse(run(`(function(){
+      ['千咲','赞妮','绯雪'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      var NEUT = { set:'none', slots:[], weaponName:'', weapon:1, echo4c:false, fixedAtk:false, chain:0 };
+      var bak = {};
+      ['千咲','赞妮','绯雪'].forEach(function(c){
+        bak[c] = ECHO_CONFIG[c] ? Object.assign({}, ECHO_CONFIG[c]) : null;
+        ECHO_CONFIG[c] = Object.assign({}, NEUT);
+      });
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      function go(rows, chain){
+        ECHO_CONFIG['千咲'].chain = (chain == null ? 0 : chain);
+        Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows, null);
+        var me = r.mech['千咲'] || {};
+        return { jiao: (me.jiaoUntil == null ? 'NA' : me.jiaoUntil), cum: r.cum, effTotal: r.effTotal,
+          hits: (r.hits||[]).map(function(h){ var d = h.detail || {};
+            return { t:h.t, chr: chrCN(h.chr), sid:h.sid, dmg:h.dmg, defF:d.defF,
+              ids: (h.buffIds||[]).slice(), stk: (((h.stateSnap||{})['虚湮效应']) || 0) }; }) };
+      }
+      var rs = DATA_STATES['千咲'].rules || [];
+      var r1 = null, r6 = null;
+      for (var i=0;i<rs.length;i++){
+        var rr = rs[i] || {};
+        if (!r1 && rr.set && rr.set.jiaoUntil && rr.when && rr.when.skills) r1 = rr;
+        if (!r6 && rr.buff && (rr.buff||[]).some(function(b){ return b && b.id === 'ch__6_effectdeep_8'; })) r6 = rr;
+      }
+      var APX = (window.DATA_APPROX || {}).items || [];
+      var apx = APX.filter(function(x){ return x.id === 'qianxiao_void'; })[0] || {};
+      var D = DATA_STATES['千咲'] || {};
+      var out = { shape: {
+        r1on: String(r1 && r1.on), r1phase: String(r1 && r1.phase), r1if: String(r1 && r1.if),
+        skills: (r1 && r1.when && r1.when.skills) ? r1.when.skills.slice() : null,
+        setExpr: String(r1 && r1.set && r1.set.jiaoUntil),
+        resInit: (D.res && D.res.jiaoUntil) ? D.res.jiaoUntil.init : null,
+        resKeys: Object.keys(D.res || {}).sort(),
+        r6chain: r6 ? r6.chainMin : null, r6if: String(r6 && r6.if),
+        r6ids: r6 ? (r6.buff||[]).map(function(b){ return b.id; }) : null,
+        apxLack: String(apx.lack || ''), apxSkills: (apx.skills||[]).slice(), apxName: String(apx.name || ''),
+        nRules: rs.length } };
+      var LEGAL = ['e01','e11','e12','s11'];
+      var ILLEGAL = ['a01','a11','z01','z11','s01','e21','e24','r11','r21','r31','变1','延1','谐1','空1'];
+      out.legal = {}; out.illegal = {};
+      LEGAL.forEach(function(sk){
+        out.legal[sk] = [ go([mk(1,'千咲',sk)]).jiao, go([mk(1,'千咲',sk), mk(20,'千咲',sk)]).jiao ];
+      });
+      ILLEGAL.forEach(function(sk){ out.illegal[sk] = go([mk(1,'千咲',sk)]).jiao; });
+      out.openThenIllegal = go([mk(1,'千咲','e01'), mk(5,'千咲','a01'), mk(10,'千咲','r31'), mk(25,'千咲','延1')]).jiao;
+      out.illegalLate = go([mk(1,'千咲','e01'), mk(31.5,'千咲','a01')]);
+      // 两态三档：窗内 / 窗外 / 链 5 / 链 0；「延1 先开拖曳终焉之弦 → e11 挂绞痕+附加虚湮 → z13 观测」
+      var R_IN  = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e11'), mk(3,'赞妮','z13') ];
+      var R_OUT = [ mk(0.5,'千咲','延1'), mk(1,'千咲','e11'), mk(33,'赞妮','z13') ];
+      out.c6in = go(R_IN, 6); out.c6out = go(R_OUT, 6);
+      out.c5in = go(R_IN, 5); out.c0in = go(R_IN, 0);
+      var bakSF = (typeof SHUANGFROST !== 'undefined') ? SHUANGFROST.on : null;
+      if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = false;
+      out.frIn  = go([ mk(0.5,'千咲','e11'), mk(1.0,'绯雪','a03'), mk(2.0,'绯雪','a03'), mk(3.0,'绯雪','r01') ], 6);
+      out.frOut = go([ mk(0.5,'千咲','e11'), mk(31.5,'绯雪','a03'), mk(32.5,'绯雪','a03'), mk(33.0,'绯雪','r01') ], 6);
+      if (typeof SHUANGFROST !== 'undefined') SHUANGFROST.on = bakSF;
+      // ---- 反向五发（每发只动本批的一处，跑完立刻还原）----
+      var rev = {}, bakWhen = r1.when;
+      delete r1.when;
+      rev.A = go([mk(1,'千咲','a01')]).jiao;
+      r1.when = bakWhen;
+      rev.backA = go([mk(1,'千咲','a01')]).jiao;
+      var bakSkills = r1.when.skills.slice();
+      r1.when.skills = bakSkills.concat(['a01']);
+      rev.B = go([mk(1,'千咲','a01')]).jiao;
+      r1.when.skills = bakSkills;
+      var bakChain = r6.chainMin; r6.chainMin = 7;
+      rev.C = go(R_IN, 6).hits.filter(function(h){ return h.sid === 'z13'; })[0] || {};
+      r6.chainMin = bakChain;
+      var bakEnds = (r6.buff||[]).map(function(b){ return b.end; });
+      (r6.buff||[]).forEach(function(b){ b.end = 't + 999'; });
+      rev.D = go(R_OUT, 6).hits.filter(function(h){ return h.sid === 'z13'; })[0] || {};
+      (r6.buff||[]).forEach(function(b, k){ b.end = bakEnds[k]; });
+      var v9 = (r6.buff||[]).filter(function(b){ return b.id === 'ch__6_vuln_9'; })[0] || null;
+      var bakFC = v9 ? v9.forChr : null;
+      if (v9) delete v9.forChr;
+      rev.E = go(R_IN, 6).hits.filter(function(h){ return h.sid === 'z13'; })[0] || {};
+      if (v9) v9.forChr = bakFC;
+      rev.back = go(R_IN, 6).cum;
+      out.rev = rev;
+      ['千咲','赞妮','绯雪'].forEach(function(c){ if (bak[c]) ECHO_CONFIG[c] = bak[c]; });
+      Mon.setMode(0); Mon.resetRun();
+      return JSON.stringify(out);
+    })()`));
+    const sp = o649.shape || {};
+    const hitAt = (a, t) => (a.hits || []).filter((h) => h.t === t)[0] || null;
+    const zAt = (a, t) => (a.hits || []).filter((h) => h.t === t && h.sid === "z13")[0] || null;
+    const near9 = (a, b, tol) => a != null && b != null && Math.abs(a - b) <= (tol == null ? 1e-9 : tol);
+    // ① 形状与单一出处
+    const shapeOk = sp.r1on === "hit" && sp.r1phase === "pre" && sp.r1if.indexOf("!auto") >= 0
+      && JSON.stringify(sp.skills) === '["e01","e11","e12","s11"]' && sp.setExpr === "t + 30"
+      && sp.resInit === -99 && JSON.stringify(sp.resKeys) === '["jiaoUntil","jxUntil","xianUntil"]'
+      && Number(sp.r6chain) === 6 && sp.r6if.indexOf("t <= res.jiaoUntil") >= 0
+      && JSON.stringify((sp.r6ids || []).slice().sort()) === '["ch__6_effectdeep_8","ch__6_vuln_9"]'
+      && sp.apxLack.indexOf("一定时间内") >= 0 && sp.apxLack.indexOf("锁定目标") >= 0
+      && JSON.stringify(sp.apxSkills) === '["e01","e11","e12","s11"]';
+    // ② 合法来源（各自开窗 + 20 秒后刷到 50）
+    const legalOk = ["e01", "e11", "e12", "s11"].every((sk) => {
+      const a = (o649.legal || {})[sk] || [];
+      return a.length === 2 && near9(a[0], 31) && near9(a[1], 50);
+    });
+    // ③ 非法来源（一次都不开窗；先开窗再连打也停在 31）
+    const illegalKeys = Object.keys(o649.illegal || {});
+    const illegalOk = illegalKeys.length === 14 && illegalKeys.every((sk) => o649.illegal[sk] === -99)
+      && near9(o649.openThenIllegal, 31);
+    // ④ 终焉窗口 + 链门 + 继承面
+    const zi = zAt(o649.c6in, 3), zo = zAt(o649.c6out, 33), z5 = zAt(o649.c5in, 3), z0 = zAt(o649.c0in, 3);
+    const z5raw = (o649.c5in.hits || []).filter((h) => h.t === 3)[0] || {};
+    const z6raw = (o649.c6in.hits || []).filter((h) => h.t === 3 && h.sid === "z13")[0] || {};
+    //   判定只看本批这两条 id 的**前缀**（`ch__6_`）：观测行自带赞妮/武器的账本条目，不能要求「整个 ids 为空」。
+    const has6 = (h) => !!h && (h.ids || []).some((x) => x.indexOf("ch__6_") === 0);
+    //   窗内两向：千咲自己那一击带 _8+_9（thisHit）；队友 z13 只带 _8（_9 的 forChr 是千咲）—— 恰好各证一半。
+    const qi = (o649.c6in.hits || []).filter((h) => h.t === 1 && h.sid === "e11")[0] || {};
+    const tiersOk = !!qi && (qi.ids || []).indexOf("ch__6_effectdeep_8") >= 0 && (qi.ids || []).indexOf("ch__6_vuln_9") >= 0
+      && !!zi && zi.ids.indexOf("ch__6_effectdeep_8") >= 0
+      && !has6(zo) && !has6(z5) && !has6(z0)
+      // 继承面：链 6 与链 5 在**同一串行**下 defF 逐位相同（18% + 2%/层 两格未变），虚湮层数也相同且 ≥1
+      && z6raw.defF === z5raw.defF && z6raw.stk === z5raw.stk && z6raw.stk >= 1;
+    // ⑤ 受益面（`_8` 目标 debuff：结算 ×1.3；`_9` 只千咲：摘掉后 z13 逐位相同）
+    //   受益面 = 同一窗内 z13（队友、光噪效应伤害）**带 _8 但不带 _9**；【反向 E】把 _9 的 forChr 摘掉后
+    //   z13 就白吃易伤（_9 出现 + 伤害变大）—— 两向合起来才钉住「_9 只给千咲」。
+    const scopeOk = o649.frOut.effTotal > 0 && near9(o649.frIn.effTotal / o649.frOut.effTotal, 1.3)
+      && !!zi && zi.ids.indexOf("ch__6_effectdeep_8") >= 0 && zi.ids.indexOf("ch__6_vuln_9") < 0
+      && !!o649.rev.E && (o649.rev.E.ids || []).indexOf("ch__6_vuln_9") >= 0 && o649.rev.E.dmg > zi.dmg + 1e-9;
+    // ⑥ 反向五发 + 还原
+    const rv = o649.rev || {};
+    const revOk = near9(rv.A, 31) && near9(rv.B, 31) && rv.backA === -99
+      && !has6(rv.C)
+      && !!rv.D && (rv.D.ids || []).indexOf("ch__6_effectdeep_8") >= 0
+      && !!rv.E && (rv.E.ids || []).indexOf("ch__6_vuln_9") >= 0
+      && near9(rv.back, o649.c6in.cum);
+    c649 = shapeOk && legalOk && illegalOk && tiersOk && scopeOk && revOk;
+    n649 = "①形状：规则① " + sp.r1on + "/" + sp.r1phase + " if[" + sp.r1if + "] skills " + JSON.stringify(sp.skills)
+      + " set[" + sp.setExpr + "]，res 键 " + JSON.stringify(sp.resKeys) + "（init " + sp.resInit + "）"
+      + "、⑥b 链门 " + sp.r6chain + " if[" + sp.r6if + "] ids " + JSON.stringify(sp.r6ids)
+      + "、登记 lack 两条 " + (sp.apxLack.indexOf("一定时间内") >= 0 && sp.apxLack.indexOf("锁定目标") >= 0)
+      + "｜②合法 " + Object.keys(o649.legal || {}).map((k) => k + ":" + (o649.legal[k] || []).join("→")).join("、")
+      + "｜③非法 " + illegalKeys.length + " 个 code 全 −99：" + (illegalOk ? "✓" : "✗")
+      + "（先开窗再连打 ⇒ " + o649.openThenIllegal + "）"
+      + "｜④链6 窗内（千咲 e11 带 _8+_9 " + (!!qi && (qi.ids||[]).indexOf("ch__6_vuln_9") >= 0)
+      + "、队友 z13 带 _8 " + (!!zi && zi.ids.indexOf("ch__6_effectdeep_8") >= 0) + "）"
+      + "、窗外无 ch__6_ " + !has6(zo) + "、链5 无 " + !has6(z5) + "、链0 无 " + !has6(z0)
+      + "；继承面 defF " + (z6raw.defF === z5raw.defF) + "（" + z6raw.defF + "）、层 " + z6raw.stk + "/" + z5raw.stk
+      + "｜⑤结算 ×" + (o649.frOut.effTotal ? (o649.frIn.effTotal / o649.frOut.effTotal).toFixed(9) : "-")
+      + "、z13 带 _8 不带 _9 " + (!!zi && zi.ids.indexOf("ch__6_effectdeep_8") >= 0 && zi.ids.indexOf("ch__6_vuln_9") < 0)
+      + "（反向 E 摘 forChr ⇒ _9 出现且 dmg 变大 " + (!!o649.rev.E && !!zi && o649.rev.E.dmg > zi.dmg) + "）"
+      + "｜⑥反向：A 摘 when.skills ⇒ a01 开窗 " + rv.A + "（还原 " + rv.backA + "）、B 名单加 a01 ⇒ " + rv.B
+      + "、C 链门 7 ⇒ 无 ch__6_ " + !has6(rv.C) + "、D end=t+999 ⇒ 有 _8 " + (!!rv.D && (rv.D.ids||[]).indexOf("ch__6_effectdeep_8") >= 0)
+      + "、E 摘 forChr ⇒ 有 _9 " + (!!rv.E && (rv.E.ids||[]).indexOf("ch__6_vuln_9") >= 0) + "，还原 cum " + rv.back + " == 正臂 " + o649.c6in.cum;
+  } catch (e) { n649 = "ERR " + e.message; }
+  add("C649", "千咲绞痕收窄到原文来源+两态(J-122/v595:共鸣技能/收弦刷新,其余不刷新;终焉窗+链门)", c649, n649);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
