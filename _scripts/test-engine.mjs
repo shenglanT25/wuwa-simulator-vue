@@ -34908,7 +34908,7 @@ let c548 = false, n548 = "";
     const noDecl = cnt610(/if \(kind !== "effect" && names\.indexOf\(nm\) >= 0\) return true;/g) === 0;
     const oneLeg = cnt610(/if \(kind === "effect" \|\| kind === "offset"\) \{/g) === 1;
     const hasRa = cnt610(/const ra = ctx && ctx\.evAttach;/g) === 1;
-    const hasOf = cnt610(/attachOf: function \(\) \{/g) === 1;
+    const hasOf = cnt610(/attachOf: function \(from\) \{/g) === 1;
     const shape610 = defLate && callLate && openDef && openA && openB && extOne && noDecl && oneLeg && hasRa && hasOf;
     const W610 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
     const d1 = (o) => o.hits[0] && o.hits[0][2];
@@ -35473,7 +35473,8 @@ let c548 = false, n548 = "";
     const bothWin = o614.both.win.map((x) => x[0]);
     const bothOk = bothWin.length === 2
       && bothWin.indexOf('qing_c4_atk_清宵') >= 0 && bothWin.indexOf('qing_c4_atk_达妮娅') >= 0
-      && o614.both.hits.filter((hh) => hh[1] === '清宵').every((hh) => (hh[0] === 1 ? !has(hh[4], 'qing_c4_atk_清宵') : has(hh[4], 'qing_c4_atk_清宵')) && !has(hh[4], 'qing_c4_atk_达妮娅'))
+      // parallel/w：追加段也算「下一击」⇒ 清宵 t=1 的主命中不吃、同事件追加段开始吃。
+      && o614.both.hits.filter((hh) => hh[1] === '清宵').every((hh, i) => (i === 0 ? !has(hh[4], 'qing_c4_atk_清宵') : has(hh[4], 'qing_c4_atk_清宵')) && !has(hh[4], 'qing_c4_atk_达妮娅'))
       && o614.both.hits.filter((hh) => hh[1] === '达妮娅').every((hh, i) => (i === 0 ? !has(hh[4], 'qing_c4_atk_达妮娅') : has(hh[4], 'qing_c4_atk_达妮娅')) && !has(hh[4], 'qing_c4_atk_清宵'))
       && o614.both.hits.filter((hh) => hh[1] === '赞妮').every((hh) => (hh[4] || []).length === 0);
     // ⑧ 引擎锚（源码面）
@@ -39755,7 +39756,7 @@ let c548 = false, n548 = "";
   //    判据（每条都能被打红；**一律套件内相对量**，不携带绝对 KPI）：
   //      ① 形状与单一出处：规则 ① = `hit`/`pre` + `when.skills` 恰 `[e01,e11,e12,s11]` + `if` 含 `!auto`
   //         + `set.jiaoUntil = "t + 30"`；`res.jiaoUntil` init −99；⑥b = `chainMin 6` + `if` 含 `t <= res.jiaoUntil`；
-  //         `DATA_STATES.千咲.res` **只有三个时间戳**（没有第二份档位状态）；`DATA_APPROX.qianxiao_void` 的
+  //         `DATA_STATES.千咲.res` = 三个时间戳 + C1 一次性标志（没有第二份档位状态）；`DATA_APPROX.qianxiao_void` 的
   //         `lack` 逐字含「一定时间内」与「锁定目标」、`skills` 恰 = 那四个 code（登记与实现同源）
   //      ② 合法来源刷新：`e01/e11/e12/s11` 各发一次 ⇒ `jiaoUntil = t+30`；同一技能 19 秒后再发 ⇒ 刷到 t+30
   //      ③ 非法来源不刷新：`a01/a11/z01/z11/s01/e21/e24/r11/r21/r31/变1/延1/谐1/空1` 各发一次 ⇒ 仍是 −99；
@@ -39866,7 +39867,7 @@ let c548 = false, n548 = "";
     // ① 形状与单一出处
     const shapeOk = sp.r1on === "hit" && sp.r1phase === "pre" && sp.r1if.indexOf("!auto") >= 0
       && JSON.stringify(sp.skills) === '["e01","e11","e12","s11"]' && sp.setExpr === "t + 30"
-      && sp.resInit === -99 && JSON.stringify(sp.resKeys) === '["jiaoUntil","jxUntil","xianUntil"]'
+      && sp.resInit === -99 && JSON.stringify(sp.resKeys) === '["c1FixDone","jiaoUntil","jxUntil","xianUntil"]'
       && Number(sp.r6chain) === 6 && sp.r6if.indexOf("t <= res.jiaoUntil") >= 0
       && JSON.stringify((sp.r6ids || []).slice().sort()) === '["ch__6_effectdeep_8","ch__6_vuln_9"]'
       && sp.apxLack.indexOf("一定时间内") >= 0 && sp.apxLack.indexOf("锁定目标") >= 0
@@ -40836,6 +40837,115 @@ let c548 = false, n548 = "";
       + "、还原 dur/marker/down=" + [(R.back || {}).dur, (R.back || {}).hasMarker, (R.back || {}).hasDown].join("/");
   } catch (e) { n657 = "ERR " + e.message; }
   add("C657", "集谐干涉实际层数+凝识按目标记账/失去意识(J-87+J-89/v596)", c657, n657);
+  //  C658 · parallel/w：J-121 追加段真实附加晚判 + J-122 千咲 C1 真附加触发
+  //    ① append：post 的 target 写真实附加账，段结算前窄晚判开 realAttach 窗；
+  //       第一段本击不吃新窗、第二段与下一事件吃，且全事件只一条窗（不递归、不重复开窗）。
+  //    ② 非 append：原有 pre target → 原晚判路径行为不变（本击不吃、下一击吃）。
+  //    ③ 队友：队友事件驱动、by:"owner" 归属的追加段也能开窗，受益者仍是声明者。
+  //    ④ 反向：停用 mechAppend 晚判 ⇒ 窗消失；还原后逐位回来。
+  //    ⑤ 千咲 C1：静态 qx_c1_fix/qx_c1_atk 均为 0；真实附加虚无绞痕那一拍同拍吃 +30% 攻
+  //       并只吃一次 61803，后续附加只刷新 15s 攻击窗；普攻不附加 ⇒ 两半都不触发。
+  //    ⑥ C1 反向：把触发名单改成不存在的效应 ⇒ 61803/攻击窗都消失，还原后逐位回来。
+  // ============================================================
+  let c658 = false, n658 = "";
+  try {
+    const o658 = JSON.parse(run(`(function(){
+      ['千咲','卡卡罗','达妮娅'].forEach(ensureChar);
+      var ID='c658_real_attach', S=DATA_STATES['卡卡罗'], origLate=TL.lateTrig, injected=null;
+      var cfgBak={}; ['千咲','卡卡罗','达妮娅'].forEach(function(c){cfgBak[c]=ECHO_CONFIG[c]?JSON.parse(JSON.stringify(ECHO_CONFIG[c])):null;});
+      var rule=(S.rules||[]).filter(function(r){return r.append&&r.append.skill==='z21';})[0];
+      var oldTarget=rule.target, oldLen=S.rules.length;
+      var Q=DATA_STATES['千咲'], c1=(Q.rules||[]).filter(function(r){return (r.buff||[]).some(function(b){return b.id==='qx_c1_fix';});})[0];
+      var c1When=c1&&c1.when;
+      function mk(t,c,s){return {t:t,chr:c,skill:s,mult:null,times:1,res:0,note:''};}
+      function slim(r){return {cum:r.cum,buffs:(r.buffs||[]).filter(function(b){return b.id===ID;}).map(function(b){return [b.start,b.end,b.value];}),
+        hits:(r.hits||[]).map(function(h){return [h.t,h.chr,h.sid,h.dmg,h.detail.atk,h.mechAppend===true,(h.buffIds||[]).indexOf(ID)>=0,(h.stateSnap||{})['光噪效应']||0];})};}
+      function slimC1(r){return {cum:r.cum,buffs:(r.buffs||[]).filter(function(b){return b.id.indexOf('qx_c1_')===0;}).map(function(b){return [b.id,b.value,b.start,b.end];}),
+        hits:(r.hits||[]).map(function(h){return [h.t,h.sid,h.dmg,h.detail.fixDmg,h.detail.atk,(h.buffIds||[]).filter(function(x){return x.indexOf('qx_c1_')===0;})];})};}
+      function arm(rows,revLate,revC1){
+        ['千咲','卡卡罗','达妮娅'].forEach(function(c){var x=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{};Object.assign(x,{set:'none',weapon:1,weaponName:'教学迅刀',chain:c==='千咲'?1:(c==='卡卡罗'?6:0)});});
+        Mon.setMode(0);Mon.resetRun();
+        if(revLate) TL.lateTrig=function(ev,a,b,n,ctx){if(ev&&ev.mechAppend)return 0;return origLate(ev,a,b,n,ctx);};
+        if(revC1&&c1) c1.when={effAny:['C658不存在的效应']};
+        try{return (rows[0].chr==='千咲'?slimC1:slim)(runSimulation(rows,null));}
+        finally{TL.lateTrig=origLate;if(c1)c1.when=c1When;}
+      }
+      try{
+        // 先测千咲 C1，避免下面注入的 anyChr 测试规则碰到千咲轴。
+        var c1rows=[mk(1,'千咲','a01'),mk(2,'千咲','e01'),mk(20,'千咲','e01'),mk(21,'千咲','a01'),mk(36,'千咲','a01')];
+        var c1Out=arm(c1rows,false,false), c1Rev=arm(c1rows,false,true), c1Back=arm(c1rows,false,false);
+        var qs=Q.res||{};
+        var shapeOut={staticFix:BUFFS.filter(function(b){return b.id==='qx_c1_fix';}).length,
+          staticAtk:BUFFS.filter(function(b){return b.id==='qx_c1_atk';}).length,
+          c1:c1?{chainMin:c1.chainMin,anyChr:c1.anyChr===true,when:c1.when,buff:c1.buff}:null,
+          fixFlag:qs.c1FixDone||null,
+          ledgerTargets:(Q.rules||[]).filter(function(r){return r.target&&r.target.ledgerOnly&&r.target.name==='虚无绞痕';}).length};
+        injected={id:ID,chr:'卡卡罗',chain:1,dur:5,zone:'atk',value:0.2,onEffect:'光噪效应',realAttach:'owner',name:'C658真实附加',who:'卡卡罗'};BUFFS.push(injected);
+        rule.target={name:'光噪效应',add:1,effect:true,by:'卡卡罗'};
+        S.rules.push({on:'hit',phase:'pre',when:{skill:'a01'},target:{name:'光噪效应',add:1,effect:true,by:'卡卡罗'}});
+        S.rules.push({on:'hit',phase:'after',anyChr:true,when:{skill:'a01'},target:{name:'光噪效应',add:1,effect:true,by:'卡卡罗'},append:{skill:'z21',times:1,mult:100,by:'owner',coop:true}});
+        var rows=[mk(1,'卡卡罗','z21'),mk(2,'卡卡罗','z01')];
+        return JSON.stringify({
+          shape:shapeOut,
+          append:arm(rows,false,false),
+          nonAppend:arm([mk(1,'卡卡罗','a01'),mk(2,'卡卡罗','a01')],false,false),
+          teammate:arm([mk(1,'达妮娅','a01'),mk(2,'卡卡罗','z01')],false,false),
+          rev:arm(rows,true,false),back:arm(rows,false,false),
+          c1:c1Out,c1rev:c1Rev,c1back:c1Back
+        });
+      } finally {
+        if(oldTarget===undefined) delete rule.target; else rule.target=oldTarget;
+        S.rules.length=oldLen;
+        var i=BUFFS.indexOf(injected); if(i>=0) BUFFS.splice(i,1);
+        TL.lateTrig=origLate; if(c1)c1.when=c1When;
+        ['千咲','卡卡罗','达妮娅'].forEach(function(c){if(cfgBak[c]===null)delete ECHO_CONFIG[c];else ECHO_CONFIG[c]=cfgBak[c];});
+      }
+    })()`));
+    const src658 = (await import('node:fs')).default.readFileSync(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const H = (a, t) => (a.hits || []).filter((h) => h[0] === t)[0] || null;
+    const HC = (a, t) => (a.hits || []).filter((h) => h[0] === t)[0] || null;
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const shape = o658.shape.staticFix === 0 && o658.shape.staticAtk === 0
+      && o658.shape.ledgerTargets === 2 && o658.shape.fixFlag && o658.shape.fixFlag.flag === true
+      && o658.shape.c1 && o658.shape.c1.chainMin === 1 && o658.shape.c1.anyChr === true
+      && JSON.stringify(o658.shape.c1.when) === JSON.stringify({effAny:["虚无绞痕"]})
+      && o658.shape.c1.buff.map((b) => b.id).join(",") === "qx_c1_atk,qx_c1_fix"
+      && src658.includes("attachOf: function (from)")
+      && src658.includes("const _appendSegActive = function")
+      && src658.includes("attachFrom: _postAttachFrom, appliedFrom: _postAppliedFrom")
+      && src658.includes("realAttachOnly: true, deferNow: true");
+    const A = o658.append, N = o658.nonAppend, T = o658.teammate, R = o658.rev, B = o658.back;
+    const appendOk = A.buffs.length === 1 && A.buffs[0][0] === 1 && A.buffs[0][1] === 6
+      && A.hits.length === 4 && H(A,1) && !H(A,1)[6]
+      && A.hits.filter((h) => h[5]).length === 2
+      && !A.hits.filter((h) => h[5])[0][6] && A.hits.filter((h) => h[5])[1][6]
+      && H(A,2)[6] && A.hits.filter((h) => h[5])[1][4] > A.hits.filter((h) => h[5])[0][4];
+    const nonAppendOk = N.buffs.length === 1 && !H(N,1)[6] && H(N,2)[6];
+    const teammateOk = T.buffs.length === 1 && !H(T,1)[6]
+      && T.hits.some((h) => h[5] && h[1] === "卡卡罗" && !h[6]) && H(T,2)[6];
+    const reverseOk = R.buffs.length === 0 && R.hits.every((h) => !h[6])
+      && same(B,A) && B.buffs.length === 1;
+    const C = o658.c1, CR = o658.c1rev, CB = o658.c1back;
+    const c1Ok = C.buffs.length === 2
+      && C.buffs.some((b) => b[0] === "qx_c1_fix" && b[1] === 61803 && b[2] === 2 && b[3] === 2)
+      && C.buffs.some((b) => b[0] === "qx_c1_atk" && b[1] === 0.3 && b[2] === 20 && b[3] === 35)
+      && HC(C,1)[3] === 0 && HC(C,1)[5].length === 0
+      && HC(C,2)[3] === 61803 && HC(C,2)[5].join(",") === "qx_c1_atk,qx_c1_fix"
+      && HC(C,20)[3] === 0 && HC(C,20)[5].join(",") === "qx_c1_atk"
+      && HC(C,21)[5].join(",") === "qx_c1_atk" && HC(C,36)[5].length === 0;
+    const c1ReverseOk = CR.buffs.length === 0 && CR.hits.every((h) => h[3] === 0 && h[5].length === 0)
+      && same(CB,C);
+    c658 = shape && appendOk && nonAppendOk && teammateOk && reverseOk && c1Ok && c1ReverseOk;
+    n658 = "①源码游标/窄晚判/去重=" + shape
+      + "｜②append 窗=" + JSON.stringify(A.buffs) + "、本击/下一段/下一事件=" + [A.hits.filter((h)=>h[5])[0][6],A.hits.filter((h)=>h[5])[1][6],H(A,2)[6]]
+      + "｜③非append 本击/下一击=" + H(N,1)[6] + "/" + H(N,2)[6]
+      + "｜④队友 append 归属=" + JSON.stringify(T.hits.filter((h)=>h[5]).map((h)=>[h[1],h[6]])) + "、下一击=" + H(T,2)[6]
+      + "｜⑤REV 停用append晚判窗=" + JSON.stringify(R.buffs) + "、还原逐位=" + same(B,A)
+      + "｜⑥千咲C1 静态=" + o658.shape.staticFix + "/" + o658.shape.staticAtk + "、ledgerOnly=" + o658.shape.ledgerTargets
+      + "、窗=" + JSON.stringify(C.buffs) + "、fix逐击=" + C.hits.map((h)=>h[3]).join("/") + "、ids=" + JSON.stringify(C.hits.map((h)=>h[5]))
+      + "｜C1 REV 窗=" + JSON.stringify(CR.buffs) + "、还原逐位=" + same(CB,C);
+  } catch (e) { n658 = "ERR " + e.message; }
+  add("C658", "追加段真实附加晚判+千咲C1真附加(J-121/J-122:不递归/不双开/队友/本击下一击/反向)", c658, n658);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

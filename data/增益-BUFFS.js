@@ -1300,9 +1300,9 @@ window.DATA_BUFFS = [
   { id:"lin_c2_next", chr:"琳奈", chain:2, skill:"延1", dur:14, zone:"deep", value:0.25, forNext:true, name:"琳奈2链·下一位登场角色全伤害加深25%(14s)", who:"琳奈" },
   // v356 修：zone 必须写 "def"（引擎 switch 只认 def）；"defIgnore" 会静默不生效
   { id:"ch__2_defIgnore_6", chr:"千咲", chain:2, dur:999, zone:"def", value:0.1, name:"千咲2链·破防+10.0%", who:"千咲" },
-  // 千咲1链：施加虚无绞痕时，附加 61803 点固定湮灭伤害（不受伤害加成影响，每战1次）
-  { id:"qx_c1_fix", chr:"千咲", chain:1, dur:999, zone:"fixDmg", value:61803,
-    skill:"任意", once:true, name:"千咲1链·61803固定湮灭伤害(施加虚无绞痕时·每战1次)", who:"千咲" },
+  // ★ parallel/w（J-122）：C1 两半已搬到 DATA_STATES.千咲.rules ⑥a。
+  //   旧静态 `qx_c1_fix` 是 `once + skill:"任意"`（首次任意命中触发），现改为真实附加虚无绞痕那一拍；
+  //   同时补回原文已有、但旧生产件缺失的 `qx_c1_atk`（攻击+30%/15s）。本表不再保留同 id 静态副本。
   { id:"ch__2_elem_7", chr:"千咲", chain:2, dur:999, zone:"elem", elemType:"ALL", value:0.5, team:1, name:"千咲2链·属性增伤+50.0%", who:"千咲" },
   // ★ v587（112 号 §7.108 P0-1；术语约定 §10-22 收口）：千咲 6 链两半按原文拆开，此前**两条都写错**：
   //   原文（`_scripts\_appfeng-cache\1508.json` `mingzuo[5]` 逐字）：「虚无绞痕 强化为 虚无绞痕·终焉…

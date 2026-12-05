@@ -6130,6 +6130,13 @@
             hooks.__tgtAdds.push({ name: String(name), add: add, pre: Number(cur) || 0 });
           }
         }
+        // ★ parallel/w（J-121/J-122）：`ledgerOnly:true` = 只记「本事件真的附加了 X」，
+        //   不另写一份 targetState。虚无绞痕的唯一状态仍是 `res.jiaoUntil`；真实附加账只作为
+        //   C1 与晚判触发的事件凭证，避免第二份窗口/层数状态漂移。
+        if (spec.ledgerOnly) {
+          if (add > 0 && hooks && hooks.applied && hooks.applied.add) hooks.applied.add(String(name));
+          return;
+        }
         if (spec.effect) {
           const teff = (hooks && hooks.teff) || null;
           let r = null;
@@ -7584,8 +7591,10 @@
         //   「真的附加了什么」与「谁附加的」的位置。
         //   ⚠ 早判 pass（`TL.triggerBuffs`）**不许**读它 —— 那时账还是**上一拍**的（`attachClear` 在其后）。
         //   为什么返回副本：调用方可能在遍历中触发别的写账动作（`stackAdd` 溢出等），共享引用会边遍历边变。
-        attachOf: function () {
-          return { names: _evAttach.slice(), by: _evAttachBy.slice() };
+        attachOf: function (from) {
+          // ★ parallel/w：追加段窄晚判只读「本段新增」的附加；不传 from = 旧口径（整份本事件账）。
+          const _from = Math.max(0, Number(from) || 0);
+          return { names: _evAttach.slice(_from), by: _evAttachBy.slice(_from) };
         },
         floor: floorPass,           // ★ v541（J-108）：环境补层（`DATA_STATES[x].floor`）—— 每事件、`Mech.pre` 之前
         trail: trailPass,           // ★ v542（J-109）：【聚爆轨迹】叠加（`DATA_STATES[x].bloomTrail`）—— 事件末尾、转火清零之前
@@ -8825,13 +8834,14 @@
       ctx = ctx || {};
       if (!ev || ev.auto || ev.skipBuffs) return 0;
       if (!window.Mech || !Mech.attachOf) return 0;
-      const ra = Mech.attachOf();                       // 本事件真实附加账（副本）
+      const ra = Mech.attachOf(ctx.attachFrom || 0);    // 本事件真实附加账（可只读追加段新增的一段）
       // 两个来源合并成一张「本事件真的附加了什么」的表：
       //   ① `_evAttach`（`Mech.attachOf()`）= 环境补层 / `target` 步 / 引擎侧 `attachPush`（P4），带**归属**；
       //   ② `appliedNow`（`TL.applyEffects` 的实跑清单）= 技能自带的 `applyEffect`，被 ICD / 链门 / 模态门
       //      / `skipEffects` 挡掉的施放**什么都不记** ⇒ 这一份就是「真的落到了目标上」的唯一证据面。
       //   ⚠ 只有 ① 带归属（`by`）；② 的附着者 = 本次施放者本人，故写空串（与 `_applyTargetStep` 缺省同口径）。
-      const _apList = (ctx && ctx.appliedNow) || null;
+      const _apFrom = Math.max(0, Number(ctx && ctx.appliedFrom) || 0);
+      const _apList = (ctx && ctx.appliedNow) ? ctx.appliedNow.slice(_apFrom) : null;
       const _names = (ra && ra.names) ? ra.names.slice() : [];
       const _by = (ra && ra.by) ? ra.by.slice() : [];
       if (_apList) {
@@ -10976,6 +10986,7 @@
           cfg: function (c) { return ECHO_CONFIG[c] || {}; },
           resOf: function (c, rid, t) { return (window.Mech && Mech.stackLive) ? Mech.stackLive(_mech, c, rid, t) : null; },
           realAttachDone: _realAttachDone, realAttachNextHit: true,
+          attachFrom: 0, appliedFrom: 0,   // parallel/w：追加段窄晚判从这里给出的游标继续读
         };
         if (window.Mech && TL.lateTrig) {
           TL.lateTrig(ev, _allBuffs, buffMap, nowActive, _lateCtx);
@@ -11222,6 +11233,29 @@
             resOf: function (c, rid, t) { return (window.Mech && Mech.stackLive) ? Mech.stackLive(_mech, c, rid, t) : null; } };
           return _coopCtx;
         };
+        // ★ parallel/w（J-121 追加段晚判）：post 里的 `target` 步也会写真实附加账。
+        //   追加段没有完整事件，不能重跑 Mech.post（会递归再生 append）；只在段结算前补一次
+        //   realAttach 窄晚判，并用游标只读 post 之后新增的附加。已处理集合与主晚判共用，
+        //   同一事件不重复开窗；新窗先不并入本段，下一段/下一事件才吃。
+        let _postAttachFrom = 0, _postAppliedFrom = 0;
+        const _appendSegActive = function (base, t, evt) {
+          const out = base.slice();
+          const seen = {};
+          for (const _x of out) seen[_x.id] = 1;
+          for (const _x of buffMap.values()) {
+            if (!(_x.onEffect && _x.realAttach) || seen[_x.id]) continue;
+            if (t < _x.start || t > _x.end || _x.gated) continue;
+            if (evt._offBuffIds && evt._offBuffIds.indexOf(_x.id) >= 0) continue;
+            out.push(_x); seen[_x.id] = 1;
+          }
+          if (!evt.skipBuffs && window.Mech && TL.lateTrig) {
+            TL.lateTrig(evt, _allBuffs, buffMap, out, Object.assign({}, _lateCtx, {
+              attachFrom: _postAttachFrom, appliedFrom: _postAppliedFrom,
+              realAttachOnly: true, deferNow: true,
+            }));
+          }
+          return out;
+        };
         // ★ J-121：段级协同补触发 —— `coopOverride:true` 把「这一段是协同」告诉 `TL.triggerBuffs`
         //   （与 `Engine.Damage.hit` 的 `_coopHit`、`TL.record` 的账本 `coop` 同一优先级）；
         //   `_segmentCoopOnly:true` 只放行 `onCoopHit` 条目 ⇒ 不重复开/延长本施放的非协同 buff。
@@ -11383,6 +11417,9 @@
         // 声明式「命中后」（B0 · v362 · Mech）：target / take / append / emit / log
         //   位置与旧内联「巨阙灭迹」那一块对齐（追加命中的 nowActive 快照、targetState 快照点必须一致）
         if (_mech.size && window.Mech) {
+          // parallel/w：记录 post 前游标；post 的 target 步新写的附加由追加段窄晚判读取。
+          _postAttachFrom = (window.Mech && Mech.attachLen) ? Mech.attachLen() : 0;
+          _postAppliedFrom = ((_ap && _ap.appliedNow) || []).length;
           // ★ v525（J-95）：**本次事件里「真的造成了震谐伤害」的应答者**。
           //   归属：`TL.harmStep` 在处决（谐度破坏）里让每个 `harmResp` 角色各打一发响应，
           //   原文「队伍中的角色…造成震谐伤害时」的主语是**打伤害的那个人（应答者）**，不是处决者；
@@ -11431,9 +11468,13 @@
                 //   永远开不了、`_coopHist`（`probWin` 的原料）也收不到这几段。
                 //   现在：逐段（`split:true` 的每一段 = 一次独立命中）先补触发、再结算本段。
                 //   `chr/skill` 用**本段的身份**（`_apKey` 认 `by:"owner"` 的声明者），与 `Engine.Damage.hit` 同源。
+                const _apEv = Object.assign({}, ev, {
+                  t: _tEv, chr: _apKey, skill: _ap2.skill, mechAppend: true, coop: !!_ap2.coop,
+                });
+                const _apBase = _appendSegActive(_ap2.buffs, _tEv, _apEv);
                 const _apActive = _ap2.coop
-                  ? _coopSegActive(_ap2.buffs, _tEv, Object.assign({}, ev, { chr: _apKey, skill: _ap2.skill }))
-                  : _ap2.buffs;
+                  ? _coopSegActive(_apBase, _tEv, _apEv)
+                  : _apBase;
                 const _rA = Engine.Damage.hit(_apKey, _ap2.skill, _apActive, _apWhite, _ap2.mult, _apT, 0, _apOpts);
                 TL.record(ledger, { t: _tEv, chr: _apKey, skill: _ap2.skill, times: _apT, mechAppend: true, coop: !!_ap2.coop }, _sdA, _rA, _apActive, targetState);
                 // ★ J-121：协同段的**暴击账**（`probWin` 原料）—— 位置 = 本段命中**之后**，本段自己不参与
