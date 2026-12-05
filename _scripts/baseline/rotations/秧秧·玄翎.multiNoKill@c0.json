@@ -195,16 +195,14 @@
  "monMode": 0,
  "why": "J-71 有限血多怪·不转火对照：与 multiKill 逐行相同，只把 A 提到 1e9（z51 不打死）。必须 0 kill / 0 switch / 0 clear；最后一发 a04 仍打在已补满的 A 上，stateSnap=3。与 multiKill 成对，差值只能来自转火清层，不是套装或链号。",
  "expect": {
-  "cum": 238219,
-  "cumRaw": 238219.474,
+  "cum": 237419,
+  "cumRaw": 237419.031,
   "hits": [
    {
     "sid": "a04",
     "idx": 1,
-    "dmg": 10127.58,
+    "dmg": 9327.137,
     "buffIds": [
-     "mlhy_p3a",
-     "mlhy_p3b",
      "wp:秧秧·玄翎:top:elem:ALL"
     ]
    },

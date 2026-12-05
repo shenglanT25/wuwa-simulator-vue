@@ -188,15 +188,14 @@
  ],
  "why": "最短输出轴（5 步）——粗网：单技能卡定位「哪个技能」，本卡定位「整轴有没有变」",
  "expect": {
-  "cum": 803294,
-  "cumRaw": 803293.922,
+  "cum": 801207,
+  "cumRaw": 801207.178,
   "hits": [
    {
     "sid": "变01",
     "idx": 1,
-    "dmg": 17945.995,
+    "dmg": 15859.251,
     "buffIds": [
-     "ch__4_elem_31",
      "effcap_ktxy",
      "kty_c2_ground",
      "kty_c6_fsSettle",

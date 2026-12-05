@@ -5,14 +5,14 @@
  "canonKey": "zan",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-12-04T21:22:26.444Z",
+ "generatedAt": "2026-12-05T05:48:17.157Z",
  "engine": {
-  "git": "fabd2e5",
+  "git": "3004b0b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8d160c4262bb7b689fbb175ec25028b37ab223027cd998d38cc1af1cd4b09ecd",
+  "htmlSha": "2fb73cbb5c84a8da9b546aa790f622569afcdcc666b35ac845ad0bdf4f8f9a4e",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2294977
+   "plan_zanfei": 2288638
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1833,23 +1833,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 44547.87,
+    "targetDmg": 39790.547,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 638.19,
-      "dmg": 44547.87,
+      "dmg": 39790.547,
       "auto": 0
      }
     ],
-    "soloDmg": 41237.812,
+    "soloDmg": 36833.974,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 638.19,
-      "dmg": 41237.812,
+      "dmg": 36833.974,
       "auto": 0
      }
     ],
@@ -1857,16 +1857,14 @@
      "fei_echo_elem",
      "wp:fei:0",
      "wp:fei:top:atk",
-     "yongzhu_p5a_菲比",
      "zan_atk"
     ],
     "soloBuffIds": [
      "fei_echo_elem",
      "wp:fei:0",
-     "wp:fei:top:atk",
-     "yongzhu_p5a_菲比"
+     "wp:fei:top:atk"
     ],
-    "ratio": 1.080267547,
+    "ratio": 1.080267554,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2257,37 +2255,35 @@
     }
    ],
    "expect": {
-    "targetDmg": 41237.812,
+    "targetDmg": 36833.974,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 638.19,
-      "dmg": 41237.812,
+      "dmg": 36833.974,
       "auto": 0
      }
     ],
-    "soloDmg": 41237.812,
+    "soloDmg": 36833.974,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 638.19,
-      "dmg": 41237.812,
+      "dmg": 36833.974,
       "auto": 0
      }
     ],
     "targetBuffIds": [
      "fei_echo_elem",
      "wp:fei:0",
-     "wp:fei:top:atk",
-     "yongzhu_p5a_菲比"
+     "wp:fei:top:atk"
     ],
     "soloBuffIds": [
      "fei_echo_elem",
      "wp:fei:0",
-     "wp:fei:top:atk",
-     "yongzhu_p5a_菲比"
+     "wp:fei:top:atk"
     ],
     "ratio": 1,
     "compare": "ratio-exact",

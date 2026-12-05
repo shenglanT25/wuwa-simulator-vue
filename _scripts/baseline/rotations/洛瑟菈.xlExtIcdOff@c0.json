@@ -202,18 +202,17 @@
  ],
  "why": "`xlExtIcd` 的官方 spec 同轴对照（逐行相同、面板通路不同）",
  "expect": {
-  "cum": 262791,
-  "cumRaw": 262791.177,
+  "cum": 261168,
+  "cumRaw": 261167.57,
   "hits": [
    {
     "sid": "e21",
     "idx": 1,
-    "dmg": 32455.908,
+    "dmg": 30832.301,
     "buffIds": [
      "ls_gy_res",
      "wp:洛瑟菈:1",
-     "wp:洛瑟菈:top:atk",
-     "xlls_p5a"
+     "wp:洛瑟菈:top:atk"
     ]
    },
    {

@@ -396,20 +396,18 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 692487,
-  "cumRaw": 692487.094,
+  "cum": 677172,
+  "cumRaw": 677171.913,
   "hits": [
    {
     "sid": "z05",
     "idx": 1,
-    "dmg": 101120.624,
+    "dmg": 90981.524,
     "buffIds": [
      "wp:心:0",
      "wp:心:1",
      "wp:心:2",
-     "wp:心:top:elem:ALL",
-     "xmzs_p5a",
-     "xmzs_p5b"
+     "wp:心:top:elem:ALL"
     ]
    },
    {
@@ -584,12 +582,9 @@
    {
     "sid": "z31",
     "idx": 15,
-    "dmg": 32387.479,
+    "dmg": 27211.398,
     "buffIds": [
-     "lbk_hb30",
      "lbk_mod_cdm",
-     "smwgzy_p1a_丽贝卡",
-     "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
      "wp:丽贝卡:top:atk",

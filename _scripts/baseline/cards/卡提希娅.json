@@ -5,14 +5,14 @@
  "canonKey": "卡提希娅",
  "elem": "气动",
  "role": "主C（生命倍",
- "generatedAt": "2026-12-04T21:22:27.008Z",
+ "generatedAt": "2026-12-05T05:48:17.778Z",
  "engine": {
-  "git": "fabd2e5",
+  "git": "3004b0b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8d160c4262bb7b689fbb175ec25028b37ab223027cd998d38cc1af1cd4b09ecd",
+  "htmlSha": "2fb73cbb5c84a8da9b546aa790f622569afcdcc666b35ac845ad0bdf4f8f9a4e",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2294977
+   "plan_zanfei": 2288638
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -465,18 +465,17 @@
     },
     {
      "chain": 4,
-     "dmg": 26824.085,
+     "dmg": 23705.006,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.175,
-       "dmg": 26824.085,
+       "dmg": 23705.006,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "effcap_ktxy",
       "kty_c2_ground",
       "wp:卡提希娅:top:deep",
@@ -485,18 +484,17 @@
     },
     {
      "chain": 5,
-     "dmg": 26824.085,
+     "dmg": 23705.006,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.175,
-       "dmg": 26824.085,
+       "dmg": 23705.006,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "effcap_ktxy",
       "kty_c2_ground",
       "wp:卡提希娅:top:deep",
@@ -505,18 +503,17 @@
     },
     {
      "chain": 6,
-     "dmg": 37553.719,
+     "dmg": 33187.008,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.175,
-       "dmg": 37553.719,
+       "dmg": 33187.008,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "ch__6_vuln_32",
       "effcap_ktxy",
       "kty_c2_ground",
@@ -528,7 +525,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=19026.386 / c3=23705.006 / c4=26824.085 / c6=37553.719（共 5 档）"
+   "verifyNote": "链敏感：断点 c2=19026.386 / c3=23705.006 / c6=33187.008（共 4 档）"
   },
   {
    "id": "case/卡提希娅/e01",
@@ -537,7 +534,7 @@
    "skillName": "技能伤害",
    "skillType": "共鸣技能",
    "mult": 29.53,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -618,18 +615,17 @@
     },
     {
      "chain": 4,
-     "dmg": 28397.507,
+     "dmg": 25240.475,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 28397.507,
+       "dmg": 25240.475,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "effcap_ktxy",
       "wp:卡提希娅:top:deep",
       "wp:卡提希娅:top:hpPct"
@@ -637,18 +633,17 @@
     },
     {
      "chain": 5,
-     "dmg": 28397.507,
+     "dmg": 25240.475,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 28397.507,
+       "dmg": 25240.475,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "effcap_ktxy",
       "wp:卡提希娅:top:deep",
       "wp:卡提希娅:top:hpPct"
@@ -656,18 +651,17 @@
     },
     {
      "chain": 6,
-     "dmg": 28397.507,
+     "dmg": 25240.475,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 29.53,
-       "dmg": 28397.507,
+       "dmg": 25240.475,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "effcap_ktxy",
       "wp:卡提希娅:top:deep",
       "wp:卡提希娅:top:hpPct"
@@ -677,7 +671,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=28397.507（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 25240.475）——按口径只存 1 条断言"
   },
   {
    "id": "case/卡提希娅/变01",
@@ -773,18 +767,17 @@
     },
     {
      "chain": 4,
-     "dmg": 17945.995,
+     "dmg": 15859.251,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 18.72,
-       "dmg": 17945.995,
+       "dmg": 15859.251,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "effcap_ktxy",
       "kty_c2_ground",
       "wp:卡提希娅:0",
@@ -794,18 +787,17 @@
     },
     {
      "chain": 5,
-     "dmg": 17945.995,
+     "dmg": 15859.251,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 18.72,
-       "dmg": 17945.995,
+       "dmg": 15859.251,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "effcap_ktxy",
       "kty_c2_ground",
       "wp:卡提希娅:0",
@@ -815,18 +807,17 @@
     },
     {
      "chain": 6,
-     "dmg": 17945.995,
+     "dmg": 15859.251,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 18.72,
-       "dmg": 17945.995,
+       "dmg": 15859.251,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "effcap_ktxy",
       "kty_c2_ground",
       "kty_c6_fsSettle",
@@ -839,7 +830,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=15859.251 / c4=17945.995（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=15859.251（共 2 档）"
   },
   {
    "id": "case/卡提希娅/r1",
@@ -972,18 +963,17 @@
     },
     {
      "chain": 6,
-     "dmg": 415128.412,
+     "dmg": 387636.464,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 183.68,
-       "dmg": 415128.412,
+       "dmg": 387636.464,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__4_elem_31",
       "ch__6_vuln_32",
       "effcap_ktxy",
       "kty_c2_settleOnce",
@@ -997,7 +987,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=119786.344 / c6=415128.412（共 3 档）"
+   "verifyNote": "链敏感：断点 c3=119786.344 / c6=387636.464（共 3 档）"
   }
  ],
  "comps": [

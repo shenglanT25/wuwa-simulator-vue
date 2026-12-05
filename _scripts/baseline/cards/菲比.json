@@ -5,14 +5,14 @@
  "canonKey": "fei",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-12-04T21:22:27.286Z",
+ "generatedAt": "2026-12-05T05:48:18.066Z",
  "engine": {
-  "git": "fabd2e5",
+  "git": "3004b0b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8d160c4262bb7b689fbb175ec25028b37ab223027cd998d38cc1af1cd4b09ecd",
+  "htmlSha": "2fb73cbb5c84a8da9b546aa790f622569afcdcc666b35ac845ad0bdf4f8f9a4e",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2294977
+   "plan_zanfei": 2288638
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -270,142 +270,135 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 41237.812,
+     "dmg": 36833.974,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 41237.812,
+       "dmg": 36833.974,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 41237.812,
+     "dmg": 36833.974,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 41237.812,
+       "dmg": 36833.974,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 41237.812,
+     "dmg": 36833.974,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 41237.812,
+       "dmg": 36833.974,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 41237.812,
+     "dmg": 36833.974,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 41237.812,
+       "dmg": 36833.974,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 41237.812,
+     "dmg": 36833.974,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 41237.812,
+       "dmg": 36833.974,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 41237.812,
+     "dmg": 36833.974,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 41237.812,
+       "dmg": 36833.974,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 41237.812,
+     "dmg": 36833.974,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 638.19,
-       "dmg": 41237.812,
+       "dmg": 36833.974,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 41237.812）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 36833.974）——按口径只存 1 条断言"
   },
   {
    "id": "case/菲比/e11",
@@ -425,142 +418,135 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7798.05,
+     "dmg": 6965.286,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 7798.05,
+       "dmg": 6965.286,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 1,
-     "dmg": 7798.05,
+     "dmg": 6965.286,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 7798.05,
+       "dmg": 6965.286,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 2,
-     "dmg": 7798.05,
+     "dmg": 6965.286,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 7798.05,
+       "dmg": 6965.286,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 3,
-     "dmg": 7798.05,
+     "dmg": 6965.286,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 7798.05,
+       "dmg": 6965.286,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 4,
-     "dmg": 7798.05,
+     "dmg": 6965.286,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 7798.05,
+       "dmg": 6965.286,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 5,
-     "dmg": 7798.05,
+     "dmg": 6965.286,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 7798.05,
+       "dmg": 6965.286,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 7798.05,
+     "dmg": 6965.286,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 187.88,
-       "dmg": 7798.05,
+       "dmg": 6965.286,
        "auto": 0
       }
      ],
      "buffIds": [
       "fei_echo_elem",
       "wp:fei:0",
-      "wp:fei:top:atk",
-      "yongzhu_p5a_菲比"
+      "wp:fei:top:atk"
      ]
     }
    ],
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 7798.050）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 6965.286）——按口径只存 1 条断言"
   },
   {
    "id": "case/菲比/z21",

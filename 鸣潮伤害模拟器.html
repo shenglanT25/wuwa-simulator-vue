@@ -7877,6 +7877,9 @@
           _panelSnap.er += _hitErBonus;
           Mech.setPanel(_panelSnap);
         }
+        // parallel/p（C651）：命中内 target 步可能刚补完附加账；只补判 realAttach 族。
+        //   新窗不加入本击 activeBuffs ⇒「触发那一击不吃，从下一击起生效」；buff 桶累计顺序不变。
+        if (opts.afterHitAdds) opts.afterHitAdds(activeBuffs);
         // ★ v400（校验盲区 2）：加算侧乘区**按词表白名单**核对 —— 词表在 data\枚举-乘区.js（唯一来源）。
         //   以前这一步是 `switch` 的 `default: break;`：写错/写了 buff 侧专属的乘区（effectdeep 等）
         //   会被**静默丢弃**（数字看起来「没生效」，但没有任何报错）。现在命不中的乘区记进
@@ -8691,9 +8694,8 @@
     //   · 本事件的真实附加**全部发生在 `TL.triggerBuffs` 之后** —— 环境补层 `Mech.floor`、
     //     `pre`/`preAny` 的 `target` 步、`TL.applyEffects`；
     //   · 而 `triggerBuffs` 必须早于 `nowActive` 快照（D149 契约）⇒ 早判那一遍**读不到本拍的账**。
-    //   ⇒ 在 `Mech.afterEffects` 之后、主伤害之前再判一遍；命中就按**同一套窗口写法**开窗，
-    //     并把窗口补进本击的 `nowActive`（=「附加那一击自己也吃」，与声明路径同一语义 —— 静态条目
-    //     在早判里就是这么开窗的，`start = ev.t`）。
+    //   ⇒ 在 `Mech.afterEffects` 之后、主伤害之前再判一遍；命中就按**同一套窗口写法**开窗。
+    //   `onAny:"effect:"` / `offset:` 仍把新窗补进本击 `nowActive`；`realAttach` 族从下一击起生效（C651）。
     // 口径（三条，缺一条就会误开）：
     //   ① 只认**本事件真实附加账**（`Mech.attachOf()`）：`by` 空串 = 施放者本人，非空 = 那一笔的**声明者**
     //      （floor 写声明者）—— 与条目持有者不同就不算 ⇒「队友附加不开持有者的窗」；
@@ -8705,6 +8707,7 @@
     //   —— 本批唯一消费者（永远的启明星 S5 = 共鸣解放无视防御/抗性）不读那些面；谁要读，得把本道往前挪
     //   并重新量顺序（登记在 112 号 §7.87）。
     TL.lateTrig = function (ev, allBuffs, buffMap, nowActive, ctx) {
+      ctx = ctx || {};
       if (!ev || ev.auto || ev.skipBuffs) return 0;
       if (!window.Mech || !Mech.attachOf) return 0;
       const ra = Mech.attachOf();                       // 本事件真实附加账（副本）
@@ -8726,6 +8729,9 @@
         let b = allBuffs[i];
         // ★ v569：`realAttach` 条目（`onEffect` 族，无 `onAny`）也走这一道 —— 它们的窗口只能由晚判开。
         if (!b || !b.dur) continue;
+        const _isRealAttach = !!(b.onEffect && b.realAttach);
+        // parallel/p：第二道只补 realAttach；非 realAttach 的 onAny/offset 仍只走原晚判。
+        if (ctx.realAttachOnly && !_isRealAttach) continue;
         let hasEff = false;
         if (b.onAny && b.onAny.length) {
           for (let k = 0; k < b.onAny.length; k++) {
@@ -8739,6 +8745,8 @@
         // id 模板实例化 + 实例归属：与 `triggerBuffs` 同一处口径（`buffIdOf` 唯一出处）
         //   ★ v571：`forCaster` 条目即便无模板也记 `instOf`（与早判同一条口径，缺它 = 该条恒 off）
         const _bid = (typeof buffIdOf === "function") ? buffIdOf(b, ev.chr) : b.id;
+        // 同一事件两道共用已处理集合：原晚判已成功开过的条目不再补开，避免双开/重复续窗。
+        if (_isRealAttach && ctx.realAttachDone && ctx.realAttachDone.has(_bid)) continue;
         if (_bid !== b.id || b.forCaster) {
           if (ev._offBuffIds && ev._offBuffIds.indexOf(_bid) >= 0) continue;
           b = Object.assign({}, b, { id: _bid, instOf: chrCN(ev.chr) });
@@ -8749,6 +8757,7 @@
           evAttach: _real,                                // ★ 这一条 = 本道与早判的唯一差别
         });
         if (!act.on) continue;
+        if (_isRealAttach && ctx.realAttachDone) ctx.realAttachDone.add(_bid);
         const _ws = ev.t, _we = ev.t + Number(b.dur);
         // 开窗/续窗走**唯一出处**（与早判同一段 `_openStaticWin`）—— 窗内只顶 end、过期才重开
         const cur = _openStaticWin(b, ev, buffMap, _ws, _we);
@@ -8763,8 +8772,9 @@
             ? panelEROf(_subj, Array.from(buffMap.values())) * 100 : 100;
           if (isFinite(_erPct)) cur.value = erConvValue(_erPct, b.erConv);
         }
-        // 「附加那一击自己也吃」：把窗口补进本击生效表（与 `buff[].thisHit` 同一做法）
+        // 原晚判的 onAny/offset 仍本击吃；realAttach 新窗从下一击起生效（C651）。
         if (cur && ev.t >= cur.start && ev.t <= cur.end && !cur.gated
+            && !(ctx.deferNow || (ctx.realAttachNextHit && _isRealAttach))
             && !(ev._offBuffIds && ev._offBuffIds.indexOf(cur.id) >= 0)
             && !nowActive.some(function (x) { return x.id === cur.id; })) {
           nowActive.push(cur);
@@ -10795,14 +10805,17 @@
         // ★ v566（J-73 案例 A）：**晚判 pass 的调用点** —— 本事件的真实附加（环境补层 / `target` 步 /
         //   `applyEffects`）到这里已经全部落账，而主伤害 `Engine.Damage.hit` 还没算 ⇒ 这是「附加那一拍
         //   就触发」唯一可能的窗口（早判 `TL.triggerBuffs` 结构性读不到本拍的账，见 `TL.lateTrig` 的注释）。
-        //   口径：只对 `onAny:"effect:X"` 一族生效；`offset:` 的「目标身上还在」不动（武器偏移批）。
+        //   口径：原晚判处理 onAny/offset；realAttach 新窗只写后续事件。命中内 target 步的补判见下方 afterHitAdds。
+        const _realAttachDone = new Set();   // parallel/p：本事件两道 realAttach 晚判共用，防双开
+        const _lateCtx = {
+          axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects,
+          appliedNow: (_ap && _ap.appliedNow) || null,
+          cfg: function (c) { return ECHO_CONFIG[c] || {}; },
+          resOf: function (c, rid, t) { return (window.Mech && Mech.stackLive) ? Mech.stackLive(_mech, c, rid, t) : null; },
+          realAttachDone: _realAttachDone, realAttachNextHit: true,
+        };
         if (window.Mech && TL.lateTrig) {
-          TL.lateTrig(ev, _allBuffs, buffMap, nowActive, {
-            axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects,
-            appliedNow: (_ap && _ap.appliedNow) || null,
-            cfg: function (c) { return ECHO_CONFIG[c] || {}; },
-            resOf: function (c, rid, t) { return (window.Mech && Mech.stackLive) ? Mech.stackLive(_mech, c, rid, t) : null; },
-          });
+          TL.lateTrig(ev, _allBuffs, buffMap, nowActive, _lateCtx);
         }
         // 心4链：附加【电磁效应】/【电磁爆发】→ 全队全属性伤害+20%/30s
         //   ★ v408 迁移批 2b-2：已搬进 `DATA_STATES.心`（`on:"effectNotice", anyChr:true, chainMin:4,
@@ -11069,6 +11082,15 @@
         //   原技能代码、总 mult=169、hitSegs=4 均不变；只在结算处按 hitMults 拆成 4 次独立命中，
         //   以便前 3 段逐次触发 onCoopHit，且第 1 段不吃自己刚开的 p5b 概率窗。
         const _splitSegs = !!(sd && Array.isArray(sd.hitMults) && Array.isArray(sd.coopSegments) && sd.coopSegments.length);
+        // parallel/p（C651）：主命中 hitAdds 后补判本事件新累积的 realAttach 附加。
+        //   只活到主命中结束；后面的追加/派生命中不能借本事件旧账再开窗。
+        _hitOpts.afterHitAdds = function (_activeBuffs) {
+          if (window.Mech && TL.lateTrig) {
+            TL.lateTrig(ev, _allBuffs, buffMap, _activeBuffs, Object.assign({}, _lateCtx, {
+              realAttachOnly: true, deferNow: true,
+            }));
+          }
+        };
         let r;
         if (_splitSegs) {
           const _coopSet = new Set(sd.coopSegments.map(Number));
@@ -11108,6 +11130,7 @@
             : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
           TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
         }
+        delete _hitOpts.afterHitAdds;
         // ★ v585（112 号 J-112）：协同命中入账（暴击率 = 本拍的 `critRate`；`CRIT_MODE="crit"` ⇒ 1）。
         //   位置 = 本拍命中**之后** ⇒ 本拍自己不参与自己的 `probWin`（Wu：本击不吃自己新开的窗）。
         //   ★ v589：随行记 `chr`（中文名）—— `probWinP` 按开窗者的 `instOf` 过滤，避免队友的协同暴击

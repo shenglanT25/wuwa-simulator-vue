@@ -192,8 +192,8 @@
  ],
  "why": "`xlRitual` 的官方 spec 同轴对照（逐行相同、面板通路不同），作用同上",
  "expect": {
-  "cum": 147581,
-  "cumRaw": 147580.694,
+  "cum": 145957,
+  "cumRaw": 145957.087,
   "hits": [
    {
     "sid": "延1",
@@ -208,13 +208,12 @@
    {
     "sid": "e21",
     "idx": 2,
-    "dmg": 32455.908,
+    "dmg": 30832.301,
     "buffIds": [
      "ls_gy_res",
      "ls_yy_gndeep",
      "wp:洛瑟菈:1",
-     "wp:洛瑟菈:top:atk",
-     "xlls_p5a"
+     "wp:洛瑟菈:top:atk"
     ]
    },
    {

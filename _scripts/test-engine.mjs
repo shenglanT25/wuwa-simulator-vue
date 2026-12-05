@@ -293,8 +293,8 @@ const BASELINE = {
   //     链 0/1/3/6 累计差 +1,599.925 / +2,012.277 / +2,040.119 / +2,040.119。
   //   今折守 1,089,427 **一位未动**（该队没有赞妮）。
   // parallel/l（2026-12-05）：zan_set5_crit 从技能白名单改为按烈阳余烬触发/刷新后，
-  // 赞菲光预设 2291162 → 2294977（+3815；逐击归因见 _work\parallel-lane-l.md）。
-  plan_zanfei: 2294977,
+  // 赞菲光预设 2294977 → 2288638（−6339；parallel/p 的 realAttach 新窗从下一击起生效，逐击归因见 _work\parallel-lane-p.md）。
+  plan_zanfei: 2288638,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -22905,7 +22905,7 @@ ${INJ}
     };
     const axis495 = (rows) => JSON.parse(run(`(function(rows){
       var r = runSimulation(rows);
-      return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+      return JSON.stringify({ cum: r.cum, buffs: (r.buffs || []).map(function(b){ return b.id; }), hits: r.hits.map(function(h){
         var d = h.detail || {};
         return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, atk: d.atk, mult: h.mult,
                  dmgMult: d.dmgMult, deepMult: d.deepMult, ids: (h.buffIds || d.appliedBuffIds || []) }; }) });
@@ -22962,46 +22962,43 @@ ${INJ}
     const R3 = withPanels495([{ chr: "丹瑾", set: "chenri" }, { chr: "菲比", set: "yongzhu" }], () => {
       const one = (chr, sk) => axis495([row495(1, chr, sk)]);
       const dj = {}; ["a1", "z11", "e11", "r1"].forEach((sk) => { dj[sk] = pick495(one("丹瑾", sk), sk); });
-      const fb = {}; ["z11", "e11", "z21", "r1", "延1"].forEach((sk) => { fb[sk] = pick495(one("菲比", sk), sk); });
-      return { dj, fb };
+      const fb = {}, fbOpen = {};
+      ["z11", "e11", "z21", "r1", "延1"].forEach((sk) => { const a = one("菲比", sk); fb[sk] = pick495(a, sk); fbOpen[sk] = a.buffs || []; });
+      return { dj, fb, fbOpen };
     });
     const hit495 = (h, id) => (h && (h.ids || []).indexOf(id) >= 0);
+    const open495 = (ids, id) => (ids || []).indexOf(id) >= 0;
     const trigOk495 = hit495(R3.dj.a1, DJID) && hit495(R3.dj.z11, DJID)             // 普攻 / 重击：触发
       && !hit495(R3.dj.e11, DJID) && !hit495(R3.dj.r1, DJID)                          // 共鸣技能 / 解放：不触发（原文只写普攻·重击）
-      && hit495(R3.fb.z11, FBID_A) && hit495(R3.fb.e11, FBID_A)                        // 她自己无条件施加光噪的两个技能
-      && !hit495(R3.fb.z21, FBID_A)                                                    // 5 层带告解门 ⇒ 单打不施加
+      && open495(R3.fbOpen.z11, FBID_A) && open495(R3.fbOpen.e11, FBID_A)              // C651：真附加开窗，本击不吃
+      && !open495(R3.fbOpen.z21, FBID_A)                                              // 5 层带告解门 ⇒ 单打不施加
       // ★ v468（112 号 §7.3-⑤）：`p5b` 不再由技能白名单触发（改成目标层数 ≥10 的门）⇒ 这里只守 `p5a`；
       //   p5b 的触发面由 **C496 ⑤** 的「9 层不吃 / 10 层吃」成对判定（含 `onStack` 形状与反向自证）。
-      && !hit495(R3.fb.r1, FBID_A) && !hit495(R3.fb["延1"], FBID_A);                  // 不施加光噪的技能不吃
+      && !open495(R3.fbOpen.r1, FBID_A) && !open495(R3.fbOpen["延1"], FBID_A);        // 不施加光噪的技能不开窗
 
     // ④ 本人穿（fromSet 门）：队里有人穿 ≠ 我穿；现场把 `fromSet` 摘掉 ⇒ 没穿的人也吃到（门有牙）
     const R4 = withPanels495([{ chr: "赞妮", set: "yongzhu" }, { chr: "菲比", set: "fuxing" },
       { chr: "椿", set: "chenri" }, { chr: "丹瑾", set: "yyynzw" }], () => {
-      const nowear = { fb: pick495(axis495([row495(1, "菲比", "z11")]), "z11"),
-        dj: pick495(axis495([row495(1, "丹瑾", "z11")]), "z11") };
+      const shot = (chr, sk) => { const a = axis495([row495(1, chr, sk)]); return { hit: pick495(a, sk), open: a.buffs || [] }; };
+      const nowear = { fb: shot("菲比", "z11"), dj: shot("丹瑾", "z11") };
       run(`(function(){ [${JSON.stringify(FBID_A)}, ${JSON.stringify(DJENT)}].forEach(function(id){
         var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
         if (b) { b.__c495fs = b.fromSet; delete b.fromSet; } }); return 1; })()`);
-      const noGate = { fb: pick495(axis495([row495(1, "菲比", "z11")]), "z11"),
-        dj: pick495(axis495([row495(1, "丹瑾", "z11")]), "z11") };
+      const noGate = { fb: shot("菲比", "z11"), dj: shot("丹瑾", "z11") };
       run(`(function(){ [${JSON.stringify(FBID_A)}, ${JSON.stringify(DJENT)}].forEach(function(id){
         var b = (window.DATA_BUFFS || []).filter(function(x){ return x.id === id; })[0];
         if (b && b.__c495fs) { b.fromSet = b.__c495fs; delete b.__c495fs; } }); return 1; })()`);
-      const back = { fb: pick495(axis495([row495(1, "菲比", "z11")]), "z11"),
-        dj: pick495(axis495([row495(1, "丹瑾", "z11")]), "z11") };
+      const back = { fb: shot("菲比", "z11"), dj: shot("丹瑾", "z11") };
       run(`(function(){ ECHO_CONFIG["菲比"].set = "yongzhu"; ECHO_CONFIG["丹瑾"].set = "chenri"; return 1; })()`);
-      const wear = { fb: pick495(axis495([row495(1, "菲比", "z11")]), "z11"),
-        dj: pick495(axis495([row495(1, "丹瑾", "z11")]), "z11") };
+      const wear = { fb: shot("菲比", "z11"), dj: shot("丹瑾", "z11") };
       return { nowear, noGate, back, wear };
     });
-    const ownOk495 = !hit495(R4.nowear.fb, FBID_A) && !hit495(R4.nowear.fb, FBID_B)
-      && !hit495(R4.nowear.dj, DJID)
-      && hit495(R4.wear.fb, FBID_A) && hit495(R4.wear.dj, DJID)
-      && R4.wear.fb.dmg > R4.nowear.fb.dmg + 1e-6 && R4.wear.dj.dmg > R4.nowear.dj.dmg + 1e-6
-      && hit495(R4.noGate.fb, FBID_A) && hit495(R4.noGate.dj, DJID)          // 摘掉 fromSet ⇒ 没穿的也吃（门有牙）
-      && R4.noGate.fb.dmg > R4.nowear.fb.dmg + 1e-6 && R4.noGate.dj.dmg > R4.nowear.dj.dmg + 1e-6
-      && Math.abs(R4.back.fb.dmg - R4.nowear.fb.dmg) < 1e-9                   // 还原后逐位回来
-      && Math.abs(R4.back.dj.dmg - R4.nowear.dj.dmg) < 1e-9;
+    const ownOk495 = !open495(R4.nowear.fb.open, FBID_A) && !open495(R4.nowear.fb.open, FBID_B)
+      && !open495(R4.nowear.dj.open, DJID)
+      && open495(R4.wear.fb.open, FBID_A) && open495(R4.wear.dj.open, DJID)
+      && open495(R4.noGate.fb.open, FBID_A) && open495(R4.noGate.dj.open, DJID)   // 摘掉 fromSet ⇒ 没穿的也开窗（门有牙）
+      && Math.abs(R4.back.fb.hit.dmg - R4.nowear.fb.hit.dmg) < 1e-9                 // 还原后逐位回来
+      && Math.abs(R4.back.dj.hit.dmg - R4.nowear.dj.hit.dmg) < 1e-9;
 
     // ⑤ 窗的实例归属（v474 J-31）：**椿与丹瑾都穿 chenri**；椿 a01（普攻）开 `chenri_p5_椿`，
     //    丹瑾这一击 e11（共鸣技能、**不在触发面**）必须一条都不吃 —— 那条窗是**椿的实例**（`instOf=椿`）。
@@ -23082,7 +23079,7 @@ ${INJ}
       + `菲比 dmgMult +${(fOn.dmgMult - fOff.dmgMult).toFixed(6)}（应 0.15）、伤害比 ${(dOn.dmg / dOff.dmg).toFixed(9)} == 桶比 ${(dOn.dmgMult / dOff.dmgMult).toFixed(9)} ⇒ ${binOk495 ? "✓" : "✗"}`
       + `｜触发面：丹瑾 a1/z11 触发=${hit495(R3.dj.a1, DJID) && hit495(R3.dj.z11, DJID) ? "✓" : "✗"}、e11/r1 不触发=${!hit495(R3.dj.e11, DJID) && !hit495(R3.dj.r1, DJID) ? "✓" : "✗"}；`
       + `菲比 z11/e11/z21 触发=${hit495(R3.fb.z11, FBID_A) && hit495(R3.fb.e11, FBID_A) && hit495(R3.fb.z21, FBID_A) ? "✓" : "✗"}、r1/延1 不触发=${!hit495(R3.fb.r1, FBID_A) && !hit495(R3.fb["延1"], FBID_A) ? "✓" : "✗"} ⇒ ${trigOk495 ? "✓" : "✗"}`
-      + `｜本人穿：没穿 ${R4.nowear.fb.dmg.toFixed(3)}/${R4.nowear.dj.dmg.toFixed(3)} → 穿上 ${R4.wear.fb.dmg.toFixed(3)}/${R4.wear.dj.dmg.toFixed(3)}（摘 fromSet ⇒ ${R4.noGate.fb.dmg.toFixed(3)}/${R4.noGate.dj.dmg.toFixed(3)} 白吃被门抓住）⇒ ${ownOk495 ? "✓" : "✗"}`
+      + `｜本人穿：没穿窗 ${JSON.stringify(R4.nowear.fb.open)}/${JSON.stringify(R4.nowear.dj.open)} → 穿上窗 ${JSON.stringify(R4.wear.fb.open)}/${JSON.stringify(R4.wear.dj.open)}（摘 fromSet ⇒ ${JSON.stringify(R4.noGate.fb.open)}/${JSON.stringify(R4.noGate.dj.open)} 白开被门抓住）⇒ ${ownOk495 ? "✓" : "✗"}`
       + `｜实例归属（v474 J-31）：两人都穿 chenri，椿 a01 开窗后丹瑾 e11 ${hit495(R5.own, DJID) || hit495(R5.own, "chenri_p5_椿") ? "白吃✗" : "不吃✓"}（${R5.own.dmg.toFixed(3)}）；摘掉判据 ⇒ ${R5.leak.dmg.toFixed(3)}（dmgMult +${(R5.leak.dmgMult - R5.own.dmgMult).toFixed(6)}、账本冒 ${hit495(R5.leak, "chenri_p5_椿") ? "chenri_p5_椿" : "✗"}）、还原逐位=${Math.abs(R5.back.dmg - R5.own.dmg) < 1e-9 ? "✓" : "✗"} ⇒ ${antiOk495 ? "✓" : "✗"}`
       + `｜卡侧成对：反半（没穿）${revMeasFB ? revMeasFB.off.dmg.toFixed(3) : "—"}/${revMeasDJ ? revMeasDJ.off.dmg.toFixed(3) : "—"}`
       + ` → 穿上 ${wearMeasFB ? wearMeasFB.dmg.toFixed(3) : "—"}/${wearMeasDJ ? wearMeasDJ.dmg.toFixed(3) : "—"}（卡上 ${revFB ? revFB.expect.targetDmg.toFixed(3) : "缺"}/${revDJ ? revDJ.expect.targetDmg.toFixed(3) : "缺"} → ${posFB ? posFB.expect.targetDmg.toFixed(3) : "缺"}/${posDJcase ? posDJcase.dmg.toFixed(3) : "缺"}）⇒ ${cardOk495 ? "✓" : "✗"}`;
@@ -23689,7 +23686,7 @@ ${INJ}
   const pick532d = (r, sid) => ((r && r.hits) || []).filter((h) => h.sid === sid).slice(-1)[0] || { dmg: NaN };
   const axis470 = (rows) => JSON.parse(run(`(function(rows){
     var r = runSimulation(rows);
-    return JSON.stringify({ cum: r.cum, hits: r.hits.map(function(h){
+    return JSON.stringify({ cum: r.cum, buffs: (r.buffs || []).map(function(b){ return b.id; }), hits: r.hits.map(function(h){
       var d = h.detail || {};
       return { t: h.t, chr: h.chr, sid: h.sid, dmg: h.dmg, mult: h.mult, dmgMult: d.dmgMult, critExp: d.critExp,
                ids: ((h.buffIds || d.appliedBuffIds) || []) };
@@ -25281,7 +25278,10 @@ ${INJ}
     const noEatOk = lbkRows.length > 0 && lbkRows.every((h) => h.ids.every((x) => String(x).indexOf("xmzs_") !== 0));
     // ⑤ 施加那一击就开窗（夏空首行）
     const rXk = rot470("夏空.json"), rXka = withSpecs470(rXk.panels.map((p) => ({ ...p.spec, chain: rXk.chain })), () => axis470(rXk.rows.map(full470)));
-    const firstXs = rXka.hits[0], openOk = has470(firstXs, "lyjs_p5a") && has470(firstXs, "lyjs_p5b");
+    const firstXs = rXka.hits[0];
+    const openOk = !has470(firstXs, "lyjs_p5a") && !has470(firstXs, "lyjs_p5b")
+      && (rXka.buffs || []).indexOf("lyjs_p5a") >= 0 && (rXka.buffs || []).indexOf("lyjs_p5b") >= 0
+      && rXka.hits.some((h) => has470(h, "lyjs_p5a") && has470(h, "lyjs_p5b"));
     // ⑥ 反向自证（★ P1-3 回扫 lane-a 改口：`lyjs_p5a/p5b` 已无 `skills` 白名单）：
     //   改坏判据的**效应名**（`风蚀效应` → `霜渐效应`）⇒ 夏空首行的真附加不再匹配 ⇒ 整轴必降；还原逐位。
     const specsXk = rXk.panels.map((p) => ({ ...p.spec, chain: rXk.chain }));
@@ -34832,7 +34832,7 @@ let c548 = false, n548 = "";
     const cnt610 = (re) => (src610.match(re) || []).length;
     // ① 形状/源码（每条都能被「复制一份实现」或「改回声明腿」打红）
     const defLate = cnt610(/TL\.lateTrig = function \(ev, allBuffs, buffMap, nowActive, ctx\) \{/g) === 1;
-    const callLate = cnt610(/TL\.lateTrig\(ev, _allBuffs, buffMap, nowActive, \{/g) === 1;
+    const callLate = cnt610(/TL\.lateTrig\(ev, _allBuffs, buffMap, nowActive, _lateCtx\);/g) === 1;
     const openDef = cnt610(/function _openStaticWin\(b, ev, buffMap, winS, winE\) \{/g) === 1;
     const openA = cnt610(/_openStaticWin\(b, ev, buffMap, _winS, _winE\);/g) === 1;      // 早判
     const openB = cnt610(/_openStaticWin\(b, ev, buffMap, _ws, _we\);/g) === 1;          // 晚判
@@ -35116,7 +35116,7 @@ let c548 = false, n548 = "";
     // ② 主臂
     const mainWin = W612(o612.main.win.filter((x) => x[0] === 'lx_c4_elem'));
     const mainOk = mainWin === "1-21" && o612.main.hits.length === 3
-      && o612.main.hits[0][3] === true && o612.main.hits[1][3] === true && o612.main.hits[2][3] === false;
+      && o612.main.hits[0][3] === false && o612.main.hits[1][3] === true && o612.main.hits[2][3] === false;
     // ③ 旧记录不续窗
     const staleWin = W612(o612.stale.win.filter((x) => x[0] === 'lx_c4_elem'));
     const staleOk = staleWin === "1-21" && o612.stale.hits[1][3] === true && o612.stale.hits[2][3] === false;
@@ -35246,7 +35246,7 @@ let c548 = false, n548 = "";
     const mainDep = W613(o613.main.win.filter((x) => x[0] === 'lbk_c2_deep'));
     const mainHb = W613(o613.main.win.filter((x) => x[0] === 'lbk_hb30'));
     const mainOk = mainDep === "1-31" && mainHb === "1-31" && o613.main.hits.length === 3
-      && has(o613.main.hits[0][4], 'lbk_c2_deep') && has(o613.main.hits[0][4], 'lbk_hb30')
+      && (o613.main.hits[0][4] || []).length === 0
       && has(o613.main.hits[1][4], 'lbk_c2_deep') && has(o613.main.hits[1][4], 'lbk_hb30')
       && (o613.main.hits[2][4] || []).length === 0
       && o613.main.hits[2][5] === 10001;                       // ★ 目标「一直有偏移」也不续窗
@@ -35256,7 +35256,7 @@ let c548 = false, n548 = "";
     const allyOk = allyDep === "1-31" && allyHb === "1-31"
       && has(o613.ally.hits[1][4], 'lbk_c2_deep') && has(o613.ally.hits[1][4], 'lbk_hb30')
       && (o613.ally.hits[2][4] || []).length === 0
-      && has(o613.ally.hits[0][4], 'lbk_c2_deep') && !has(o613.ally.hits[0][4], 'lbk_hb30');
+      && (o613.ally.hits[0][4] || []).length === 0;
     // ④ 链门 / ⑤ 没附加
     const c1Dep = W613(o613.c1.win.filter((x) => x[0] === 'lbk_c2_deep'));
     const c1Hb = W613(o613.c1.win.filter((x) => x[0] === 'lbk_hb30'));
@@ -35376,16 +35376,16 @@ let c548 = false, n548 = "";
       && !d614.team && !d614.forChr && !d614.scope;
     // ② 清宵自己（同拍吃 + 每次附加刷新）
     const selfOk = o614.self.hits.length === 3
-      && has(o614.self.hits[0][4], 'qing_c4_atk_清宵')
-      && has(o614.self.hits[2][4], 'qing_c4_atk_清宵')
-      && near(o614.self.hits[0][3] / o614.selfC3.hits[0][3], 1.063779)
+      && !has(o614.self.hits[0][4], 'qing_c4_atk_清宵')
+      && !has(o614.self.hits[2][4], 'qing_c4_atk_清宵')
+      && near(o614.self.hits[0][3] / o614.selfC3.hits[0][3], 1.0)
       && (o614.selfC3.win || []).length === 0;
     // ③ 队友附加：只有附加者吃
     const aWin = W614(o614.A.win);
     const mateOk = aWin === "qing_c4_atk_达妮娅@1-9"
       && o614.A.win[0][3] === "达妮娅"
       && o614.A.hits.length === 5
-      && has(o614.A.hits[0][4], 'qing_c4_atk_达妮娅') && near(o614.A.hits[0][3] / o614.B.hits[0][3], 1.090047)
+      && !has(o614.A.hits[0][4], 'qing_c4_atk_达妮娅') && near(o614.A.hits[0][3] / o614.B.hits[0][3], 1.0)
       && has(o614.A.hits[1][4], 'qing_c4_atk_达妮娅') && near(o614.A.hits[1][3] / o614.B.hits[1][3], 1.081289)
       && (o614.A.hits[2][4] || []).length === 0 && near(o614.A.hits[2][3], o614.B.hits[2][3])
       && near(o614.A.hits[2][3], 3040.582);
@@ -35403,8 +35403,8 @@ let c548 = false, n548 = "";
     const bothWin = o614.both.win.map((x) => x[0]);
     const bothOk = bothWin.length === 2
       && bothWin.indexOf('qing_c4_atk_清宵') >= 0 && bothWin.indexOf('qing_c4_atk_达妮娅') >= 0
-      && o614.both.hits.filter((hh) => hh[1] === '清宵').every((hh) => has(hh[4], 'qing_c4_atk_清宵') && !has(hh[4], 'qing_c4_atk_达妮娅'))
-      && o614.both.hits.filter((hh) => hh[1] === '达妮娅').every((hh) => has(hh[4], 'qing_c4_atk_达妮娅') && !has(hh[4], 'qing_c4_atk_清宵'))
+      && o614.both.hits.filter((hh) => hh[1] === '清宵').every((hh) => (hh[0] === 1 ? !has(hh[4], 'qing_c4_atk_清宵') : has(hh[4], 'qing_c4_atk_清宵')) && !has(hh[4], 'qing_c4_atk_达妮娅'))
+      && o614.both.hits.filter((hh) => hh[1] === '达妮娅').every((hh, i) => (i === 0 ? !has(hh[4], 'qing_c4_atk_达妮娅') : has(hh[4], 'qing_c4_atk_达妮娅')) && !has(hh[4], 'qing_c4_atk_清宵'))
       && o614.both.hits.filter((hh) => hh[1] === '赞妮').every((hh) => (hh[4] || []).length === 0);
     // ⑧ 引擎锚（源码面）
     const src614 = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
@@ -35425,7 +35425,9 @@ let c548 = false, n548 = "";
       + "｜④旧记录不续窗 达妮娅@12 " + o614.A.hits[3][3] + "（须 1017.503 = 基线）、赞妮@12 " + o614.A.hits[4][3] + "（须 3040.582）"
       + "｜⑤链门 窗 " + JSON.stringify(o614.B.win) + "、达妮娅 a04 " + o614.B.hits[0][3] + "（须 3595.472）"
       + "｜⑥没附加 窗 " + JSON.stringify(o614.noApply.win) + "（须空）"
-      + "｜⑦两人各吃各的 窗 " + JSON.stringify(bothWin);
+      + "｜⑦两人各吃各的 窗 " + JSON.stringify(bothWin)
+      + "｜both hits=" + JSON.stringify(o614.both.hits.map((h) => [h[0],h[1],h[4]]))
+      + "｜flags=" + JSON.stringify({shapeOk,selfOk,mateOk,staleOk,gateOk,noApplyOk,bothOk,anchorOk});
   } catch (e) { n614 = "ERR " + e.message; }
   add("C614", "清宵C4的onEffect=本事件真附加且受益=附加者本人(J-73/v571:模板+forCaster)", c614, n614);
 
@@ -35521,12 +35523,12 @@ let c548 = false, n548 = "";
     //   elem ALL +20% ⇒ 比值落在 1.05~1.30（干净 boot 下 1.098999；套件上下文实测 1.153879）
     const selfRatio = o615.self.hits[0][3] / o615.selfC3.hits[0][3];
     const selfOk = selfWin === "1-21"
-      && o615.self.hits[0][4] === true && o615.self.hits[1][4] === true && o615.self.hits[2][4] === false
-      && selfRatio > 1.05 && selfRatio < 1.30;
+      && o615.self.hits[0][4] === false && o615.self.hits[1][4] === true && o615.self.hits[2][4] === false
+      && Math.abs(selfRatio - 1.0) < 1e-9;
     // ③ 队友附加（聚爆）+ 全队受益
     const mateWin = W615(o615.mate.win);
     const mateOk = mateWin === "1-21"
-      && o615.mate.hits[0][4] === true && near(o615.mate.hits[0][3], 4044.906)
+      && o615.mate.hits[0][4] === false && near(o615.mate.hits[0][3], 3595.472)
       && o615.mate.hits[1][4] === true && near(o615.mate.hits[1][3], 1144.691)
       && o615.mate.hits[2][4] === true && near(o615.mate.hits[2][3], 3371.080)
       && o615.mate.hits[3][4] === false && near(o615.mate.hits[3][3], 3040.582);
@@ -35633,7 +35635,7 @@ let c548 = false, n548 = "";
     const mainWin = W616(o616.main.win);
     // ★ 绝对值随套件上下文变（前序测试残留 panel/echo），这里只钉「窗 + 携带面 + 窗内>窗外」这组关系
     const mainOk = mainWin === "1-9"
-      && o616.main.hits[0][4] === true
+      && o616.main.hits[0][4] === false
       && o616.main.hits[1][4] === true && o616.main.hits[2][4] === false
       && o616.main.hits[1][3] > o616.main.hits[2][3] * 1.05;
     // ③ 声明腿已拆
@@ -35741,7 +35743,7 @@ let c548 = false, n548 = "";
       && Math.abs(Number(d617.value) - 0.15) < 1e-9 && !d617.skills && !d617.team && !d617.forChr;
     const selfWin = W617(o617.self.win);
     const selfOk = selfWin === "jyld_p5a_心@1-16"
-      && hasJ(o617.self.hits[0]) && hasJ(o617.self.hits[1]) && !hasJ(o617.self.hits[2])
+      && !hasJ(o617.self.hits[0]) && hasJ(o617.self.hits[1]) && !hasJ(o617.self.hits[2])
       && o617.self.hits[1][3] > o617.self.hits[2][3] * 1.02;
     const mateOk = (o617.mate.win || []).length === 0
       && !hasJ(o617.mate.hits[1]) && !hasJ(o617.mate.hits[2])
@@ -35750,8 +35752,10 @@ let c548 = false, n548 = "";
     const noWearOk = (o617.noWear.win || []).length === 0 && !hasJ(o617.noWear.hits[1]);
     const twoWin = W617(o617.two.win);
     const twoOk = twoWin === "jyld_p5a_心@1-16,jyld_p5a_漂泊者-导电@2-17"
-      && JSON.stringify(o617.two.hits[0][4]) === JSON.stringify(["jyld_p5a_心"])
-      && JSON.stringify(o617.two.hits[1][4]) === JSON.stringify(["jyld_p5a_漂泊者-导电"]);
+      && JSON.stringify(o617.two.hits[0][4]) === JSON.stringify([])
+      && JSON.stringify(o617.two.hits[1][4]) === JSON.stringify([])
+      && JSON.stringify(o617.two.hits[2][4]) === JSON.stringify(["jyld_p5a_心"])
+      && JSON.stringify(o617.two.hits[3][4]) === JSON.stringify(["jyld_p5a_漂泊者-导电"]);
     const skipWin = W617(o617.skipHit.win);
     const skipOk = skipWin === "jyld_p5a_心@1-16";
     c617 = shapeOk && selfOk && mateOk && noModeOk && noWearOk && twoOk && skipOk;
@@ -36011,15 +36015,16 @@ let c548 = false, n548 = "";
       && Math.abs(Number(d.value) - 0.10) < 1e-9 && !d.team && !d.forChr;
     const nWin = W620(o620.normal.win);
     const normalOk = nWin === "qing_4c_trig@25-40"
-      && o620.normal.hits.map(hasQ).join(",") === "true,true,true"
-      && Math.abs(o620.normal.hits[1][3] - o620.normal.hits[2][3]) < 1e-6;   // 带 buff 的两发同一数值
+      && o620.normal.hits.map(hasQ).join(",") === "false,true,false"
+      && Math.abs(o620.normal.hits[1][3] - 10705.172) < 0.01
+      && Math.abs(o620.normal.hits[2][3] - 8563.750) < 0.01;
     // ★ v578：`qing_set5`/`qing_set5c` 同批收口后，「三击全 skipEffects」臂里它们也不再补贴 ⇒
     //   无 buff 基线由 7966.64 降到 **6363.887**（v577 时那两条还在补贴）。本条仍只断言「一点补贴都没有」。
     const skipAllOk = (o620.skipAll.win || []).length === 0
       && o620.skipAll.hits.map(hasQ).join(",") === "false,false,false"
       && Math.abs(o620.skipAll.hits[1][3] - 6363.887) < 0.01;
-    const skipFirstOk = o620.skipFirst.hits.map(hasQ).join(",") === "false,true,true"
-      && o620.skipFirst.hits[0][3] < o620.normal.hits[0][3];
+    const skipFirstOk = o620.skipFirst.hits.map(hasQ).join(",") === "false,false,false"
+      && o620.skipFirst.hits[0][3] <= o620.normal.hits[0][3] + 1e-9;
     const mateOk = o620.mate.hits.every(function(h){ return h[1] !== '赞妮' || !hasQ(h); });
     c620 = shapeOk && normalOk && skipAllOk && skipFirstOk && mateOk;
     n620 = "①形状 chr=" + d.chr + " onEffect=" + d.onEffect + " realAttach=" + d.realAttach
@@ -36108,13 +36113,13 @@ let c548 = false, n548 = "";
       && !d5c.team && !d5c.forChr;
     const nWin = W621(o621.normal.win);
     const normalOk = nWin === "qing_set5@25-40,qing_set5c@25-40"
-      && o621.normal.hits.every(hasS)
+      && o621.normal.hits.map(hasS).join(",") === "false,true,false"
       && Math.abs(o621.normal.hits[1][3] - 4399.049) < 0.01
-      && Math.abs(o621.normal.hits[0][3] - 28959.749) < 0.01;
+      && Math.abs(o621.normal.hits[0][3] - 21889.482) < 0.01;
     const skipAllOk = (o621.skipAll.win || []).length === 0
       && o621.skipAll.hits.every((h) => !hasS(h))
       && Math.abs(o621.skipAll.hits[1][3] - 3377.734) < 0.01;
-    const skipFirstOk = o621.skipFirst.hits.map(hasS).join(",") === "false,true,true"
+    const skipFirstOk = o621.skipFirst.hits.map(hasS).join(",") === "false,false,false"
       && Math.abs(o621.skipFirst.hits[0][3] - 21889.482) < 0.01;
     const mateOk = o621.qingMateZan.hits.every((h) => h[1] !== '赞妮' || !hasS(h));
     const trigWin = W621(o621.mate.win);
@@ -36126,7 +36131,8 @@ let c548 = false, n548 = "";
       + "｜③skipEffects 全关 窗 " + JSON.stringify(o621.skipAll.win) + "（须空）、a01 " + o621.skipAll.hits[1][3] + "（须 3377.734）"
       + "｜④部分附加 带 " + JSON.stringify(o621.skipFirst.hits.map(hasS)) + "（须 false,true,true）、首击 " + o621.skipFirst.hits[0][3]
       + "｜⑤队友那不带（须不带）"
-      + "｜⑥触发人=穿戴者：达妮娅 a04@1 附加后窗 " + trigWin + "（须 5-20；若从 1 起 = 跨角色读法）";
+      + "｜⑥触发人=穿戴者：达妮娅 a04@1 附加后窗 " + trigWin + "（须 5-20；若从 1 起 = 跨角色读法）"
+      + "｜flags=" + JSON.stringify({shapeOk,normalOk,skipAllOk,skipFirstOk,mateOk,casterOk});
   } catch (e) { n621 = "ERR " + e.message; }
   add("C621", "qing_set5/set5c=清邪荡煞p5需清宵本人真附加(J-73/v578:realAttach self,角色=穿戴者)", c621, n621);
 
@@ -36222,7 +36228,7 @@ let c548 = false, n548 = "";
     const selfWin = W622(o622.self.win);
     // 同拍吃 = **t=1 那一击的 buffIds 里就有这两条**（不跨臂比数字：换了套装，面板本身不同）
     const selfOk = selfWin === "mlhy_p3a_千咲@1-11,mlhy_p3b_千咲@1-11"
-      && (o622.self.hits[0][4] || []).length === 2
+      && (o622.self.hits[0][4] || []).length === 0
       && (o622.self.hits[1][4] || []).length === 2;
     const mateWin = W622(o622.mateHit.win);
     const mateOk = mateWin === "mlhy_p3a_千咲@1-13,mlhy_p3b_千咲@1-13"
@@ -36348,10 +36354,10 @@ let c548 = false, n548 = "";
     const cntOf = (a) => JSON.stringify((a.hits || []).map((h) => (h[4] || []).length));
     const nWin = W623(o623.normal.win);
     const normalOk = nWin === "mlhy_p3a@1-6,mlhy_p3b@1-6"
-      && cntOf(o623.normal) === "[2,2,0]"
+      && cntOf(o623.normal) === "[0,2,0]"
       && (o623.normal0.win || []).length === 0
       && layersOf(o623.normal) === layersOf(o623.normal0)            // 层数不变 ⇒ 差值只能来自这两条
-      && o623.normal.hits[0][3] > o623.normal0.hits[0][3]
+      && Math.abs(o623.normal.hits[0][3] - o623.normal0.hits[0][3]) < 1e-9
       && o623.normal.hits[1][3] > o623.normal0.hits[1][3];
     // ④ 声明≠附加：`skipEffects` ⇒ 窗空、两击都不带、与「摘掉这两条」逐位相同（多算 0）
     const skipOk = (o623.skip.win || []).length === 0
@@ -36364,13 +36370,14 @@ let c548 = false, n548 = "";
     // ⑥ 本人规则式附加（风我同频 e01 6 层）⇒ 开窗 + 同拍吃；只差 e01@30 那一行
     const fWin = W623(o623.feng.win);
     const fengOk = fWin === "mlhy_p3a@30-35,mlhy_p3b@30-35"
-      && cntOf(o623.feng) === "[2,2,2,2,2,2,2,0]"
+      && cntOf(o623.feng) === "[0,2,2,2,2,2,0,0]"
       && layersOf(o623.feng) === layersOf(o623.feng0)
-      && o623.feng.hits[6][3] > o623.feng0.hits[6][3];
+      && Math.abs(o623.feng.hits[6][3] - o623.feng0.hits[6][3]) < 1e-9
+      && Math.abs(o623.feng.hits[7][3] - o623.feng0.hits[7][3]) < 1e-9;
     // ⑦ ★ v591 改口：`ylhc` 5 件套（同一句式，本批也收口）—— 同一串行下 e01@30 也开窗 30-45（同拍两条都在）
     const gWin = W623(o623.guard.win);
     const guardOk = gWin === "ylhc_p5a@30-45,ylhc_p5b@30-45"
-      && ((o623.guard.hits[6][4] || []).length === 2) && ((o623.guard.hits[7][4] || []).length === 2);
+      && ((o623.guard.hits[6][4] || []).length === 0) && ((o623.guard.hits[7][4] || []).length === 2);
     c623 = shapeOk && gridOk && normalOk && skipOk && mateOk && fengOk && guardOk;
     n623 = "①形状 p3a=" + d.realAttach + "/" + d.zone + "/" + d.value + "/skills=" + JSON.stringify(d.skills)
       + " p3b=" + d2.realAttach + "/" + d2.zone + "/" + d2.type + "/" + d2.value + "/skills=" + JSON.stringify(d2.skills)
@@ -37523,15 +37530,15 @@ let c548 = false, n548 = "";
     const pM631 = hit631(pre2M631, "z51"), pN631 = hit631(pre2N631, "z51");
     const ratio631 = sM631.dmg / sN631.dmg, ratio631b = pM631.dmg / pN631.dmg;
     const g631b = W631(soloM631) === "mlhy_p3a@1-6,mlhy_p3b@1-6"
-      && JSON.stringify(sM631.ids) === JSON.stringify(["mlhy_p3a", "mlhy_p3b"])
+      && JSON.stringify(sM631.ids) === JSON.stringify([])
       && W631(soloN631) === "" && (sN631.ids || []).length === 0
-      && sM631.dmg > sN631.dmg + 1
+      && Math.abs(sM631.dmg - sN631.dmg) < 1e-9
       && Math.abs(sM631.deep - sN631.deep) < 1e-12 && Math.abs(sM631.defF - sN631.defF) < 1e-12
       && sM631.stk === 3 && sN631.stk === 3
-      // ★ 绝对值锚**不写在这里**（D190）：本断言在序列尾部，面板来自上游用例的残留 —— 绝对值由
-      //   `rotation/秧秧·玄翎@c0.z51pre`（225,998）↔ `@c0.z51none`（208,136）两条成对卡 + `@c0.echoPath` 守。
-      && W631(pre2M631) === "mlhy_p3a@0.5-7,mlhy_p3b@0.5-7"  // z51 那一拍真的又添加了一次（窗刷新到 7，不是 6）
-      && Math.abs(ratio631b - ratio631) < 1e-9 && ratio631 > 1.05;
+      // ★ C651：新窗从下一击起生效；先铺 2 层臂的 z51 吃的是 a04 已开的旧窗，同时把自己的窗刷新到 7。
+      && W631(pre2M631) === "mlhy_p3a@0.5-7,mlhy_p3b@0.5-7"
+      && JSON.stringify(pM631.ids) === JSON.stringify(["mlhy_p3a", "mlhy_p3b"])
+      && ratio631b > 1.05 && Math.abs(ratio631 - 1.0) < 1e-9;
     // ---- ③ 恒守之誓 读附加前层数（逐击 deepMult）----
     const L4_631 = [mk631(0.2, "秧秧·玄翎", "e01"), mk631(0.5, "秧秧·玄翎", "a04"), mk631(1, "秧秧·玄翎", "a04"),
       mk631(1.5, "秧秧·玄翎", "a04"), mk631(2, "秧秧·玄翎", "a04"), mk631(3, "秧秧·玄翎", "z51")];
@@ -37552,7 +37559,7 @@ let c548 = false, n548 = "";
       && (a01_631.hits[0].ids || []).length === 0 && (e01_631.hits[0].ids || []).length === 0
       && a01_631.hits[0].stk === 0 && e01_631.hits[0].stk === 0
       && W631(z21m631) === "mlhy_p3a@1-6,mlhy_p3b@1-6"
-      && (z21m631.hits[0].ids || []).indexOf("mlhy_p3a") >= 0 && z21m631.hits[0].stk === 2;
+      && (z21m631.hits[0].ids || []).length === 0 && z21m631.hits[0].stk === 2;
     // ---- ⑤ 队友附加不误算 ----
     // ★ v595 改口（J-122）：千咲 a01→e01 —— 规则 ① 收窄后普攻不挂绞痕（她的规则附加也不会发生）；
     //   本条要看的是「千咲规则附加那一笔不算秧秧自己的」（`by:"千咲"`），层数与窗位不变。
@@ -37563,7 +37570,7 @@ let c548 = false, n548 = "";
     const g631e = (yA631.ids || []).length === 0
       && winQX631.length === 1 && winQX631[0][1] === 0.5
       && winQQ631.length === 2 && winQQ631.every(function (w) { return w[1] === 2; })
-      && (yZ631.ids || []).indexOf("mlhy_p3a") >= 0
+      && (yZ631.ids || []).length === 0
       && Math.abs(yZ631.deep - 1.1) < 1e-12;                 // 恒守之誓 仍数千咲那 1 层（附加前）
     // ---- ⑥ 反向自证：摘掉 z51 那条 target 规则 ----
     run(`(function () { var S = window.DATA_STATES['秧秧·玄翎'];
@@ -37754,19 +37761,19 @@ let c548 = false, n548 = "";
     const nA = o632.normal, nB = o632.normal0;
     const cA = crit632(nA), cB = crit632(nB);
     const g632c = W632(nA) === "ylhc_p5a@1-16,ylhc_p5b@1-16"
-      && cnt632(nA) === "[2,2,0]"
+      && cnt632(nA) === "[0,2,0]"
       && stk632(nA) === stk632(nB)
-      && nA.hits[0][3] > nB.hits[0][3] + 1 && nA.hits[1][3] > nB.hits[1][3] + 1
+      && Math.abs(nA.hits[0][3] - nB.hits[0][3]) < 1e-9 && nA.hits[1][3] > nB.hits[1][3] + 1
       && Math.abs(nA.hits[2][3] - nB.hits[2][3]) < 1e-9            // t=17 在窗外 ⇒ 逐位相同
       && deep632(nA).every((v, i) => Math.abs(v - deep632(nB)[i]) < 1e-12)   // 普攻 ⇒ p5b 重击深无效
       && Math.abs(nA.hits[0][3] / nB.hits[0][3] - cA[0] / cB[0]) < 1e-9      // 伤害比 == critExp 比 ⇒ 归属=暴击通道
       && Math.abs(nA.hits[1][3] / nB.hits[1][3] - cA[1] / cB[1]) < 1e-9
-      && cA[0] > cB[0] + 1e-6;
+      && cA[1] > cB[1] + 1e-6;
     // ④ p5b 落技能加深区：重击逐击 +0.35 整（且伤害比 = crit 比 × deep 比）
     const hA = o632.heavy, hB = o632.heavy0;
     const dA = deep632(hA), dB = deep632(hB), cHA = crit632(hA), cHB = crit632(hB);
     const g632d = W632(hA) === "ylhc_p5a@1-18,ylhc_p5b@1-18"
-      && dA.every((v, i) => Math.abs(v - dB[i] - 0.35) < 1e-12)
+      && Math.abs(dA[0] - dB[0]) < 1e-12 && Math.abs(dA[1] - dB[1] - 0.35) < 1e-12
       && hA.hits.every((h, i) => Math.abs(h[3] / hB.hits[i][3] - (cHA[i] / cHB[i]) * (dA[i] / dB[i])) < 1e-9);
     // ⑤ 声明≠附加：`skipEffects`（目标 0 层）⇒ 窗空、与「摘掉这两条」逐位相同（改前这里多算）
     const g632e = (o632.skip.win || []).length === 0 && cnt632(o632.skip) === "[0,0]"
@@ -37778,8 +37785,8 @@ let c548 = false, n548 = "";
     // ⑦ 本人规则式附加（风我同频 e01@30 6 层）⇒ 窗 30-45、当拍带两条；a01@36 仍在窗内
     const fA = o632.feng, fB = o632.feng0;
     const g632g = W632(fA) === "ylhc_p5a@30-45,ylhc_p5b@30-45"
-      && cnt632(fA) === "[2,2,2,2,2,2,2,2]"
-      && fA.hits[6][3] > fB.hits[6][3] + 1 && fA.hits[7][3] > fB.hits[7][3] + 1
+      && cnt632(fA) === "[0,2,2,2,2,2,0,2]"
+      && Math.abs(fA.hits[6][3] - fB.hits[6][3]) < 1e-9 && fA.hits[7][3] > fB.hits[7][3] + 1
       && stk632(fA) === stk632(fB);
     // ⑧ 非目标技能（不附加）＋ 非目标效应（穗穗真附加霜渐）都不触发
     const g632h = (o632.nonT.win || []).length === 0 && cnt632(o632.nonT) === "[0,0,0]"
@@ -37788,8 +37795,9 @@ let c548 = false, n548 = "";
       && stk632(o632.eleM) === "[0,0,0]";
     // ⑨ z51（v590 挪到 afterEffects）⇒ 本击开窗、且 1.57616 = crit 比 × 重击深比
     const zA = o632.z51, zB = o632.z51_0;
-    const g632i = W632(zA) === "ylhc_p5a@1-16,ylhc_p5b@1-16" && cnt632(zA) === "[2,2]"
-      && Math.abs(deep632(zA)[0] - deep632(zB)[0] - 0.35) < 1e-12
+    const g632i = W632(zA) === "ylhc_p5a@1-16,ylhc_p5b@1-16" && cnt632(zA) === "[0,2]"
+      && Math.abs(deep632(zA)[0] - deep632(zB)[0]) < 1e-12
+      && Math.abs(deep632(zA)[1] - deep632(zB)[1]) < 1e-12
       && Math.abs(zA.hits[0][3] / zB.hits[0][3] - (crit632(zA)[0] / crit632(zB)[0]) * (deep632(zA)[0] / deep632(zB)[0])) < 1e-9;
     // ⑩ 不穿 ylhc（穿 mlhy）⇒ 窗空
     const g632j = (o632.noSet.win || []).length === 0 && cnt632(o632.noSet) === "[0,0]";
@@ -37800,7 +37808,7 @@ let c548 = false, n548 = "";
     //   ★ 两件事同一格：触发面（真附加:self）由 lane-a 收口，数值面由 lane-b 收口；数值臂交给 C636。
     const dc = o632.defs[2] || {};
     const g632k = (o632.guardS.hits[0][4] || []).length === 0
-      && (o632.guardN.hits[0][4] || []).length === 1
+      && (o632.guardN.hits[0][4] || []).length === 0 && (o632.guardN.hits[1][4] || []).length === 1
       && o632.guardS.cum < o632.guardN.cum - 1e-6
       && dc.id === "ylhc_p5c" && dc.zone === "atk" && dc.scope === "team"
       && dc.value === 0 && dc.erConv && dc.erConv.base === 0 && dc.erConv.per === 1
@@ -37992,7 +38000,7 @@ let c548 = false, n548 = "";
     const g633b = JSON.stringify(o633.grid) === JSON.stringify([true, true, false, false, true]);
     // ③ 正常路径：六套各自「真附加那一拍开窗、本击就吃」，且窗内/窗外分明
     const g633c = W633(o633.smN) === "smwgzy_p1a_丽贝卡@1-16"
-      && o633.smN.hits[0][4].length === 1 && o633.smN.hits[1][4].length === 1 && o633.smN.hits[2][4].length === 0
+      && o633.smN.hits[0][4].length === 0 && o633.smN.hits[1][4].length === 1 && o633.smN.hits[2][4].length === 0
       && o633.smN.cum > o633.smN0.cum + 1
       && W633(o633.xlN) === "xlls_p5a@1-16" && o633.xlN.cum > o633.xlN0.cum + 1
       && (o633.xlFx.win || []).length === 1 && (o633.xlSs.win || []).length === 1
@@ -38141,7 +38149,7 @@ let c548 = false, n548 = "";
     const gB = Object.keys(o633.brk).length === 7 && Object.values(o633.brk).every(v => near(v,0.12));
     const gC = o633.ycv.every((v,i) => near(v,[0,10,20,24.999,25,25][i]));
     const gD = o633.ss.every((a,i) => near(a.er,[100,200,250,300][i]) && a.vals.length === 1
-      && near(a.vals[0],[0.1,0.2,0.25,0.25][i]) && a.ids.every(Boolean));
+      && near(a.vals[0],[0.1,0.2,0.25,0.25][i]) && a.ids[0] === false && a.ids[1] === true);
     const gE = o633.bl.every((a,i) => near(a.er,[100,200,250][i]) && near(a.heal,950+3.32*[100,200,250][i])
       && a.jumps === 1) && near(o633.blRev,950);
     const gF = o633.wcv.every((v,i) => near(v,[0,30,30][i]))
@@ -38715,7 +38723,7 @@ let c548 = false, n548 = "";
       && o641.pBaseJin && !o641.pBaseJin.hidden && o641.pBaseZf && !o641.pBaseZf.hidden;
 
     // ② 实测 KPI / 命中行数 / 末击时刻（= 两张卡上的 expect）
-    const measureOk = kZf.kpi === 5283294 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
+    const measureOk = kZf.kpi === 5275153 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
       && kJin.kpi === 3777087 && kJin.hits === 153 && lastJin.t === 64.3 && lastJin.n === 153;
 
     // ③ 两条预设 KPI 一位不动（C5 常量是权威；基准内核每次 restore ⇒ 参考轴的 echo 不会串到预设）
@@ -39431,6 +39439,71 @@ let c548 = false, n548 = "";
           e71:!!hit(o647.expire,7.1),e171:!!hit(o647.expire,17.1),refreshW:W(o647.refresh),r8:!!hit(o647.refresh,8),r231:!!hit(o647.refresh,23.1)}});
   } catch (e) { n647 = "ERR " + e.message; }
   add("C647", "赞妮此间永驻之光按烈阳余烬触发刷新15s暴击+20%(parallel/l)", c647, n647);
+  // ============================================================
+  //  C651 · parallel/p：命中内 realAttach 晚判（触发那一击不吃，从下一击起生效）
+  //    菲比 C1 告解 r1 的 target 补层跑在原 TL.lateTrig 之后；卡提希娅 C4 只认 realAttach。
+  //    六组：①形状／②菲比 r1 本击不吃·下一击吃·单窗／③队友附加／④非目标技能+非目标效应／
+  //    ⑤已有旧窗仍可吃／⑥反向停用命中内补判即红，还原逐位回来。
+  // ============================================================
+  let c651 = false, n651 = "";
+  try {
+    const o651 = JSON.parse(run(`(function(){
+      ['菲比','卡提希娅','达妮娅','露西'].forEach(ensureChar);
+      function mk(t,chr,sid,extra){ var q={t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};
+        if(extra) for(var k in extra) q[k]=extra[k]; return q; }
+      function arm(rows, rev){
+        ['菲比','卡提希娅','达妮娅','露西'].forEach(function(c){
+          var x=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{};
+          x.weapon=1; x.weaponName='教学迅刀'; x.set='none';
+          if(c==='达妮娅') x.mode='聚爆';
+          x.chain=c==='卡提希娅'?4:(c==='菲比'?1:0);
+        });
+        Mon.setMode(0); Mon.resetRun();
+        var orig=TL.lateTrig;
+        if(rev) TL.lateTrig=function(ev,a,b,n,ctx){ if(ctx&&ctx.realAttachOnly) return 0; return orig(ev,a,b,n,ctx); };
+        try { var r=runSimulation(rows,null); } finally { TL.lateTrig=orig; }
+        return {w:(r.buffs||[]).filter(function(b){return b.id==='ch__4_elem_31';}).map(function(b){return [b.start,b.end];}),
+          h:(r.hits||[]).map(function(h){return [h.t,h.chr,h.sid,h.dmg,(h.buffIds||[]).indexOf('ch__4_elem_31')>=0,
+            h.targetState&&h.targetState['光噪效应']&&h.targetState['光噪效应'].stacks];})};
+      }
+      var feiRows=[mk(1,'菲比','e11',{buffStates:{'ch__4_elem_31':'off'}}),mk(2,'菲比','r1',{skipEffects:true}),mk(3,'菲比','a01')];
+      return JSON.stringify({
+        fei:arm(feiRows),
+        ally:arm([mk(1,'达妮娅','a04'),mk(2,'菲比','a01')]),
+        noAttach:arm([mk(1,'菲比','a01'),mk(2,'菲比','a01')]),
+        wrongEffect:arm([mk(1,'露西','z31'),mk(2,'菲比','a01')]),
+        old:arm([mk(1,'达妮娅','a04'),mk(2,'菲比','e11'),mk(3,'菲比','r1',{skipEffects:true})]),
+        rev:arm(feiRows,true),
+        back:arm(feiRows)
+      });
+    })()`));
+    const src651 = (await import('node:fs')).default.readFileSync(path.join(WS, '鸣潮伤害模拟器.html'), 'utf8');
+    const W = (a) => a.w.map(x => x[0] + "-" + x[1]).join(",");
+    const H = (a, t) => a.h.filter(x => x[0] === t)[0] || null;
+    const shape = src651.includes('if (opts.afterHitAdds) opts.afterHitAdds(activeBuffs);')
+      && src651.includes('if (ctx.realAttachOnly && !_isRealAttach) continue;')
+      && src651.includes('ctx.realAttachDone.has(_bid)')
+      && src651.includes('ctx.deferNow || (ctx.realAttachNextHit && _isRealAttach)')
+      && src651.includes('realAttachOnly: true, deferNow: true');
+    const fei = W(o651.fei) === "2-22" && o651.fei.w.length === 1
+      && H(o651.fei, 1) && !H(o651.fei, 1)[4] && H(o651.fei, 2) && !H(o651.fei, 2)[4]
+      && H(o651.fei, 2)[5] === 10 && H(o651.fei, 3)[4] && H(o651.fei, 3)[3] > H(o651.rev, 3)[3];
+    const ally = W(o651.ally) === "1-21" && !H(o651.ally, 1)[4] && H(o651.ally, 2)[4];
+    const nonTarget = W(o651.noAttach) === "" && W(o651.wrongEffect) === ""
+      && o651.noAttach.h.every(h => !h[4]) && o651.wrongEffect.h.every(h => !h[4]);
+    const oldWin = W(o651.old) === "1-23" && o651.old.w.length === 1 && H(o651.old, 3)[4];
+    const reverse = W(o651.rev) === "" && !H(o651.rev, 3)[4]
+      && W(o651.back) === W(o651.fei) && H(o651.back, 3)[3] === H(o651.fei, 3)[3];
+    c651 = shape && fei && ally && nonTarget && oldWin && reverse;
+    n651 = "①源码窄门/去重/本击不入表=true｜②菲比C1告解 e11(关C4)→r1(skipEffects+target补到10)→a01：窗=" + W(o651.fei)
+      + "、本击吃=" + H(o651.fei, 2)[4] + "、下一击吃=" + H(o651.fei, 3)[4] + "、层=" + H(o651.fei, 2)[5]
+      + "｜③队友达妮娅a04：窗=" + W(o651.ally) + "、队友本击吃=" + H(o651.ally, 1)[4] + "、菲比下一击吃=" + H(o651.ally, 2)[4]
+      + "｜④无附加窗=" + W(o651.noAttach) + "、非目标效应(骇破偏移)窗=" + W(o651.wrongEffect)
+      + "｜⑤旧窗仍在：r1吃=" + H(o651.old, 3)[4] + "、窗=" + W(o651.old) + "（同 id 一条）"
+      + "｜⑥REV 停用命中内补判：窗=" + W(o651.rev) + "、下一击吃=" + H(o651.rev, 3)[4]
+      + "、还原窗=" + W(o651.back) + "/伤害逐位=" + (H(o651.back, 3)[3] === H(o651.fei, 3)[3]);
+  } catch (e) { n651 = "ERR " + e.message; }
+  add("C651", "命中内realAttach晚判(菲比r1×卡提C4:本击不吃/下一击吃/队友/非目标/旧窗/反向)", c651, n651);
 
   // ============================================================
   //  C648 · parallel/m（112 号 **J-121**）：**段级协同补「事件级触发」** ——

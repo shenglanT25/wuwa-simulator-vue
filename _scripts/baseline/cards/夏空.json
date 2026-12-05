@@ -5,14 +5,14 @@
  "canonKey": "夏空",
  "elem": "气动",
  "role": "副C/辅助（",
- "generatedAt": "2026-12-04T21:22:26.951Z",
+ "generatedAt": "2026-12-05T05:48:17.711Z",
  "engine": {
-  "git": "fabd2e5",
+  "git": "3004b0b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8d160c4262bb7b689fbb175ec25028b37ab223027cd998d38cc1af1cd4b09ecd",
+  "htmlSha": "2fb73cbb5c84a8da9b546aa790f622569afcdcc666b35ac845ad0bdf4f8f9a4e",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2294977
+   "plan_zanfei": 2288638
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -245,19 +245,17 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 51754.685,
+     "dmg": 46929.823,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 628.13,
-       "dmg": 51754.685,
+       "dmg": 46929.823,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -266,19 +264,17 @@
     },
     {
      "chain": 1,
-     "dmg": 51754.685,
+     "dmg": 46929.823,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 628.13,
-       "dmg": 51754.685,
+       "dmg": 46929.823,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -287,19 +283,17 @@
     },
     {
      "chain": 2,
-     "dmg": 51754.685,
+     "dmg": 46929.823,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 628.13,
-       "dmg": 51754.685,
+       "dmg": 46929.823,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -308,19 +302,17 @@
     },
     {
      "chain": 3,
-     "dmg": 51754.685,
+     "dmg": 46929.823,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 628.13,
-       "dmg": 51754.685,
+       "dmg": 46929.823,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -329,19 +321,17 @@
     },
     {
      "chain": 4,
-     "dmg": 67231.834,
+     "dmg": 60964.105,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 628.13,
-       "dmg": 67231.834,
+       "dmg": 60964.105,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -351,20 +341,18 @@
     },
     {
      "chain": 5,
-     "dmg": 67231.834,
+     "dmg": 60964.105,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 628.13,
-       "dmg": 67231.834,
+       "dmg": 60964.105,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_29",
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -374,20 +362,18 @@
     },
     {
      "chain": 6,
-     "dmg": 67231.834,
+     "dmg": 60964.105,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 628.13,
-       "dmg": 67231.834,
+       "dmg": 60964.105,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_29",
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -399,7 +385,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=67231.834（共 2 档）"
+   "verifyNote": "链敏感：断点 c4=60964.105（共 2 档）"
   },
   {
    "id": "case/夏空/r01",
@@ -584,19 +570,17 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7396.181,
+     "dmg": 6455.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 122.4,
-       "dmg": 7396.181,
+       "dmg": 6455.988,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -604,19 +588,17 @@
     },
     {
      "chain": 1,
-     "dmg": 7396.181,
+     "dmg": 6455.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 122.4,
-       "dmg": 7396.181,
+       "dmg": 6455.988,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -624,19 +606,17 @@
     },
     {
      "chain": 2,
-     "dmg": 7396.181,
+     "dmg": 6455.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 122.4,
-       "dmg": 7396.181,
+       "dmg": 6455.988,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -644,19 +624,17 @@
     },
     {
      "chain": 3,
-     "dmg": 7396.181,
+     "dmg": 6455.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 122.4,
-       "dmg": 7396.181,
+       "dmg": 6455.988,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -664,19 +642,17 @@
     },
     {
      "chain": 4,
-     "dmg": 9607.996,
+     "dmg": 8386.64,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 122.4,
-       "dmg": 9607.996,
+       "dmg": 8386.64,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -685,20 +661,18 @@
     },
     {
      "chain": 5,
-     "dmg": 11236.47,
+     "dmg": 10015.114,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 122.4,
-       "dmg": 11236.47,
+       "dmg": 10015.114,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_29",
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -707,20 +681,18 @@
     },
     {
      "chain": 6,
-     "dmg": 11236.47,
+     "dmg": 10015.114,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 122.4,
-       "dmg": 11236.47,
+       "dmg": 10015.114,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_29",
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -731,7 +703,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=9607.996 / c5=11236.470（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=8386.640 / c5=10015.114（共 3 档）"
   },
   {
    "id": "case/夏空/e1",
@@ -751,19 +723,17 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 10089.27,
+     "dmg": 8848.277,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 161.56,
-       "dmg": 10089.27,
+       "dmg": 8848.277,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -771,19 +741,17 @@
     },
     {
      "chain": 1,
-     "dmg": 10089.27,
+     "dmg": 8848.277,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 161.56,
-       "dmg": 10089.27,
+       "dmg": 8848.277,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -791,19 +759,17 @@
     },
     {
      "chain": 2,
-     "dmg": 10089.27,
+     "dmg": 8848.277,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 161.56,
-       "dmg": 10089.27,
+       "dmg": 8848.277,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -811,19 +777,17 @@
     },
     {
      "chain": 3,
-     "dmg": 10089.27,
+     "dmg": 8848.277,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 161.56,
-       "dmg": 10089.27,
+       "dmg": 8848.277,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -831,19 +795,17 @@
     },
     {
      "chain": 4,
-     "dmg": 10089.27,
+     "dmg": 8848.277,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 161.56,
-       "dmg": 10089.27,
+       "dmg": 8848.277,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -851,20 +813,18 @@
     },
     {
      "chain": 5,
-     "dmg": 10089.27,
+     "dmg": 8848.277,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 161.56,
-       "dmg": 10089.27,
+       "dmg": 8848.277,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_29",
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -872,20 +832,18 @@
     },
     {
      "chain": 6,
-     "dmg": 10089.27,
+     "dmg": 8848.277,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 161.56,
-       "dmg": 10089.27,
+       "dmg": 8848.277,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_29",
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk"
@@ -895,7 +853,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 10089.270）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 8848.277）——按口径只存 1 条断言"
   },
   {
    "id": "case/夏空/a4",
@@ -915,19 +873,17 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 16280.692,
+     "dmg": 14402.151,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 244.56,
-       "dmg": 16280.692,
+       "dmg": 14402.151,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -936,19 +892,17 @@
     },
     {
      "chain": 1,
-     "dmg": 18551.555,
+     "dmg": 16410.991,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 244.56,
-       "dmg": 18551.555,
+       "dmg": 16410.991,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -958,19 +912,17 @@
     },
     {
      "chain": 2,
-     "dmg": 18551.555,
+     "dmg": 16410.991,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 244.56,
-       "dmg": 18551.555,
+       "dmg": 16410.991,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -980,19 +932,17 @@
     },
     {
      "chain": 3,
-     "dmg": 18551.555,
+     "dmg": 16410.991,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 244.56,
-       "dmg": 18551.555,
+       "dmg": 16410.991,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -1002,19 +952,17 @@
     },
     {
      "chain": 4,
-     "dmg": 18551.555,
+     "dmg": 16410.991,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 244.56,
-       "dmg": 18551.555,
+       "dmg": 16410.991,
        "auto": 0
       }
      ],
      "buffIds": [
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -1024,20 +972,18 @@
     },
     {
      "chain": 5,
-     "dmg": 18551.555,
+     "dmg": 16410.991,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 244.56,
-       "dmg": 18551.555,
+       "dmg": 16410.991,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_29",
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -1047,20 +993,18 @@
     },
     {
      "chain": 6,
-     "dmg": 18551.555,
+     "dmg": 16410.991,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 244.56,
-       "dmg": 18551.555,
+       "dmg": 16410.991,
        "auto": 0
       }
      ],
      "buffIds": [
       "ch__5_skill_29",
-      "lyjs_p5a",
-      "lyjs_p5b",
       "wp:夏空:0",
       "wp:夏空:1",
       "wp:夏空:top:atk",
@@ -1072,7 +1016,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=18551.555（共 2 档）"
+   "verifyNote": "链敏感：断点 c1=16410.991（共 2 档）"
   }
  ],
  "comps": [

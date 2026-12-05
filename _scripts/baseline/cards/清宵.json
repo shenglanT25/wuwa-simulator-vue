@@ -5,14 +5,14 @@
  "canonKey": "qing",
  "elem": "气动",
  "role": "主力输出",
- "generatedAt": "2026-12-04T21:22:26.288Z",
+ "generatedAt": "2026-12-05T05:48:16.988Z",
  "engine": {
-  "git": "fabd2e5",
+  "git": "3004b0b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "8d160c4262bb7b689fbb175ec25028b37ab223027cd998d38cc1af1cd4b09ecd",
+  "htmlSha": "2fb73cbb5c84a8da9b546aa790f622569afcdcc666b35ac845ad0bdf4f8f9a4e",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2294977
+   "plan_zanfei": 2288638
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -268,155 +268,131 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 105603.453,
+     "dmg": 74490.808,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1670.11,
-       "dmg": 105603.453,
+       "dmg": 74490.808,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 1,
-     "dmg": 118602.506,
+     "dmg": 83341.545,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1670.11,
-       "dmg": 118602.506,
+       "dmg": 83341.545,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 2,
-     "dmg": 118602.506,
+     "dmg": 83341.545,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1670.11,
-       "dmg": 118602.506,
+       "dmg": 83341.545,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 3,
-     "dmg": 156004.735,
+     "dmg": 111393.217,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1670.11,
-       "dmg": 156004.735,
+       "dmg": 111393.217,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
       "qing_c3_cdm",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 4,
-     "dmg": 166167.876,
+     "dmg": 111393.217,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1670.11,
-       "dmg": 166167.876,
+       "dmg": 111393.217,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
       "qing_c3_cdm",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 5,
-     "dmg": 166167.876,
+     "dmg": 111393.217,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1670.11,
-       "dmg": 166167.876,
+       "dmg": 111393.217,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
       "qing_c3_cdm",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 6,
-     "dmg": 279162.032,
+     "dmg": 187140.605,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1670.11,
-       "dmg": 279162.032,
+       "dmg": 187140.605,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
       "qing_c3_cdm",
-      "qing_c4_atk_清宵",
       "qing_c6_deep",
       "qing_c6_vuln",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
@@ -425,7 +401,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=118602.506 / c3=156004.735 / c4=166167.876 / c6=279162.032（共 5 档）"
+   "verifyNote": "链敏感：断点 c1=83341.545 / c3=111393.217 / c6=187140.605（共 4 档）"
   },
   {
    "id": "case/清宵/延1",
@@ -445,150 +421,126 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 50585.149,
+     "dmg": 35681.869,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 800,
-       "dmg": 50585.149,
+       "dmg": 35681.869,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 1,
-     "dmg": 56811.83,
+     "dmg": 39921.464,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 800,
-       "dmg": 56811.83,
+       "dmg": 39921.464,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 2,
-     "dmg": 56811.83,
+     "dmg": 39921.464,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 800,
-       "dmg": 56811.83,
+       "dmg": 39921.464,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 3,
-     "dmg": 56811.83,
+     "dmg": 39921.464,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 800,
-       "dmg": 56811.83,
+       "dmg": 39921.464,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 4,
-     "dmg": 60512.914,
+     "dmg": 39921.464,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 800,
-       "dmg": 60512.914,
+       "dmg": 39921.464,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 5,
-     "dmg": 60512.914,
+     "dmg": 39921.464,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 800,
-       "dmg": 60512.914,
+       "dmg": 39921.464,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 6,
-     "dmg": 72615.496,
+     "dmg": 47905.757,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 800,
-       "dmg": 72615.496,
+       "dmg": 47905.757,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk_清宵",
       "qing_c6_deep",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
@@ -597,7 +549,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=56811.830 / c4=60512.914 / c6=72615.496（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=39921.464 / c6=47905.757（共 3 档）"
   },
   {
    "id": "case/清宵/z11",
@@ -617,151 +569,127 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 56048.511,
+     "dmg": 42367.915,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 695.9,
-       "dmg": 56048.511,
+       "dmg": 42367.915,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 1,
-     "dmg": 62947.694,
+     "dmg": 47401.923,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 695.9,
-       "dmg": 62947.694,
+       "dmg": 47401.923,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 2,
-     "dmg": 62947.694,
+     "dmg": 47401.923,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 695.9,
-       "dmg": 62947.694,
+       "dmg": 47401.923,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 3,
-     "dmg": 62947.694,
+     "dmg": 47401.923,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 695.9,
-       "dmg": 62947.694,
+       "dmg": 47401.923,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 4,
-     "dmg": 67048.507,
+     "dmg": 47401.923,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 695.9,
-       "dmg": 67048.507,
+       "dmg": 47401.923,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 5,
-     "dmg": 67048.507,
+     "dmg": 47401.923,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 695.9,
-       "dmg": 67048.507,
+       "dmg": 47401.923,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 6,
-     "dmg": 112641.491,
+     "dmg": 79635.231,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 695.9,
-       "dmg": 112641.491,
+       "dmg": 79635.231,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk_清宵",
       "qing_c6_deep",
       "qing_c6_vuln",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
@@ -770,7 +698,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=62947.694 / c4=67048.507 / c6=112641.491（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=47401.923 / c6=79635.231（共 3 档）"
   },
   {
    "id": "case/清宵/z01",
@@ -790,156 +718,132 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 35309.998,
+     "dmg": 26691.36,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 438.41,
-       "dmg": 35309.998,
+       "dmg": 26691.36,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 1,
-     "dmg": 39656.414,
+     "dmg": 29862.735,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 438.41,
-       "dmg": 39656.414,
+       "dmg": 29862.735,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 2,
-     "dmg": 55518.979,
+     "dmg": 41807.829,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 613.774,
-       "dmg": 55518.979,
+       "dmg": 41807.829,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
       "qing_c2_mult",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 3,
-     "dmg": 55518.979,
+     "dmg": 41807.829,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 613.774,
-       "dmg": 55518.979,
+       "dmg": 41807.829,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
       "qing_c2_mult",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 4,
-     "dmg": 59135.839,
+     "dmg": 41807.829,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 613.774,
-       "dmg": 59135.839,
+       "dmg": 41807.829,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
       "qing_c2_mult",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 5,
-     "dmg": 59135.839,
+     "dmg": 41807.829,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 613.774,
-       "dmg": 59135.839,
+       "dmg": 41807.829,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
       "qing_c2_mult",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 6,
-     "dmg": 99348.209,
+     "dmg": 70237.152,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 613.774,
-       "dmg": 99348.209,
+       "dmg": 70237.152,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
       "qing_c2_mult",
-      "qing_c4_atk_清宵",
       "qing_c6_deep",
       "qing_c6_vuln",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
@@ -948,7 +852,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=39656.414 / c2=55518.979 / c4=59135.839 / c6=99348.209（共 5 档）"
+   "verifyNote": "链敏感：断点 c1=29862.735 / c2=41807.829 / c6=70237.152（共 4 档）"
   },
   {
    "id": "case/清宵/a9",
@@ -968,151 +872,127 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 27189.517,
+     "dmg": 19625.028,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 400,
-       "dmg": 27189.517,
+       "dmg": 19625.028,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 1,
-     "dmg": 30536.358,
+     "dmg": 21956.805,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 400,
-       "dmg": 30536.358,
+       "dmg": 21956.805,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 2,
-     "dmg": 30536.358,
+     "dmg": 21956.805,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 400,
-       "dmg": 30536.358,
+       "dmg": 21956.805,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 3,
-     "dmg": 30536.358,
+     "dmg": 21956.805,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 400,
-       "dmg": 30536.358,
+       "dmg": 21956.805,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 4,
-     "dmg": 32525.691,
+     "dmg": 21956.805,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 400,
-       "dmg": 32525.691,
+       "dmg": 21956.805,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 5,
-     "dmg": 32525.691,
+     "dmg": 21956.805,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 400,
-       "dmg": 32525.691,
+       "dmg": 21956.805,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk_清宵",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
     },
     {
      "chain": 6,
-     "dmg": 54643.161,
+     "dmg": 36887.433,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 400,
-       "dmg": 54643.161,
+       "dmg": 36887.433,
        "auto": 0
       }
      ],
      "buffIds": [
-      "qing_4c_trig",
       "qing_c1_crit",
-      "qing_c4_atk_清宵",
       "qing_c6_deep",
       "qing_c6_vuln",
-      "qing_set5",
-      "qing_set5c",
       "wp:qing:top:atk",
       "wp:qing:top:def"
      ]
@@ -1121,7 +1001,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=30536.358 / c4=32525.691 / c6=54643.161（共 4 档）"
+   "verifyNote": "链敏感：断点 c1=21956.805 / c6=36887.433（共 3 档）"
   }
  ],
  "comps": [
@@ -2603,13 +2483,13 @@
       "auto": 0
      }
     ],
-    "soloDmg": 56048.511,
+    "soloDmg": 42367.915,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 695.9,
-      "dmg": 56048.511,
+      "dmg": 42367.915,
       "auto": 0
      }
     ],
@@ -2622,21 +2502,18 @@
      "wp:qing:top:def"
     ],
     "soloBuffIds": [
-     "qing_4c_trig",
-     "qing_set5",
-     "qing_set5c",
      "wp:qing:top:atk",
      "wp:qing:top:def"
     ],
-    "ratio": 1.364013738,
+    "ratio": 1.804453653,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.28,
-     1.42
+     1.78,
+     1.83
     ]
    },
-   "note": "维度③：清宵 r1（共鸣解放）前置 → z11 吃到集谐偏移/套装窗口 + 【凝识】首击的 1 层心识锁定（v519），观测量级",
+   "note": "维度③：清宵 r1（共鸣解放）前置 → z11 吃到 r1 附加后新开的 qing_4c_trig/qing_set5/qing_set5c 三窗 + 【凝识】首击 1 层心识锁定；C651 后比值 1.804453653",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }

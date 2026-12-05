@@ -195,16 +195,14 @@
  "monMode": 0,
  "why": "J-71 有限血多怪·转火臂：A=75738（同面板校准，两次 a04 后仍活、z51 单发击杀）→ B=1e9。z51 后必须记录 1 次 kill、1 次 switch、1 次 clear；B 的 a04 因目标层数已清而回到单层伤害。mlhy 本击窗与羽誓层数仍走生产规则；expect.mon 同时守队列、击杀、转火和清层。",
  "expect": {
-  "cum": 236125,
-  "cumRaw": 236125.423,
+  "cum": 235325,
+  "cumRaw": 235324.98,
   "hits": [
    {
     "sid": "a04",
     "idx": 1,
-    "dmg": 10127.58,
+    "dmg": 9327.137,
     "buffIds": [
-     "mlhy_p3a",
-     "mlhy_p3b",
      "wp:秧秧·玄翎:top:elem:ALL"
     ]
    },
