@@ -185,7 +185,29 @@ node _scripts\verify-all.mjs --tag yytake-final --vs-archive _backup\yytake\post
 
 ## 10. 受限令牌档（子会话串行四闸 ＋ 受测件哈希）
 
-<!-- SANDBOX-RESULT -->
+**子会话 `ecb549501cc859e5c7`**（`workspace-write`，工作区 = 项目根）：**HEAD `68f8996` 跑前 = 跑后**，`git status --short` 跑前/跑后**逐字相同**（只有两个既有未跟踪项）；全程未申请提权、未被沙箱拒绝、**未修改任何生产文件**。
+
+| # | 命令 | 原始末行（照抄） | 退出码 |
+|---|---|---|---|
+| 1 | `node _scripts\test-engine.mjs` | `全部通过 (689 项)`（`^  FAIL` **0 行**，`PASS` **689 行**） | **0** |
+| 2 | `node _scripts\baseline-run.mjs` | `结论：✓ 全绿（退出码 0）`；`汇总：1237/1237 通过 ｜ 权威(verified) 漂移 0 条 ｜ 未核(pending) 漂移 0 条 ｜ 不适用(exempt) 1 条 ｜ 用时 6369 ms` | **0** |
+| 3 | `node _scripts\schema-check.mjs` | `结论：结构契约通过`（`S3：H 0 ｜ W 72`、`S4：H 0 ｜ W 1`） | **0** |
+| 4 | `node _scripts\migrate-fingerprint.mjs --vs-archive _backup\yytake\post\fp-archive-yytake.json` | `合计：命中 4233 行（阈值 \|Δ\| < 1e-9）｜差异 0 行`；`结论：逐位等价 ✅` | **0** |
+
+闸0（照抄）：`【闸0 · 装载完整性】✓ 60 角色卡 / 411 轴卡（其中输出轴 407 / 预设方案 4） / 单技能 296 / 对比 181 / 注入 288 / exempt 1 —— 与 manifest.counts 六项逐项相等；文件面 471 个全部在位、全部可解析；角色名 60 个与 manifest.roles 一致`；闸1b `✓ 三处逐字相等`；闸1c `verified 140 张`；闸2 `19 类`。
+
+**受测件哈希**（`sha256` + 字节，跑前 / 跑后各算一遍）：
+
+| 项 | 值 |
+|---|---|
+| 件数 | **629**（html 1 / `data\` 19 / `_scripts\` 顶层 mjs 125 / `_scripts\baseline\` 480 / `_scripts\fingerprint\` 3 / archive 1） |
+| 总字节 | **18,174,006**（跑前 = 跑后） |
+| changed / missing / added | **0 / 0 / 0** |
+
+**3 条 EPERM 子判据跳过**（`spawnSync EPERM`，**跳过 ≠ 通过**，同一判据在完全访问档已真跑）：`C454`（CLI 退出码这一层；函数级三条拒绝路径判据照旧硬判）｜`C672` ④ 旧轴（牙齿探针 `true`）｜`C678` ④ 指纹（牙齿探针 `true`）。除这 3 条外日志无其它 `EPERM`/`spawnSync`/`SKIP`。
+副作用仅闸2 重写 `.gitignore` 内的 `_scripts\baseline\report\latest.json`（180,025 B，已排除在受测件外）。
+
+日志：`.jxai\tmp\yytake-sandbox\{test-engine,baseline-run,schema-check,fingerprint}.log`、`hash-before.json` / `hash-after.json`（`test-engine.log` 是 UTF-16LE —— PowerShell `*>` 重定向的默认编码）。
 
 ---
 
