@@ -5,6 +5,7 @@ import './buffLaneOverlay.css'
 const props = defineProps({
   lanes: { type: Array, default: () => [] },
   offsetOf: Function,
+  offsetAtTime: Function,
   totalHeight: { type: Number, default: 0 },
   duration: { type: Number, default: 0 },
   sourceNames: { type: [Object, Map], default: () => ({}) },
@@ -21,9 +22,8 @@ const desktop = ref(globalThis.matchMedia?.(mediaQuery).matches ?? true)
 let media
 
 const laneWidth = computed(() => props.expanded ? EXPANDED_WIDTH : COMPACT_WIDTH)
-const trackWidth = computed(() => laneWidth.value - TRACK_PADDING * 2)
-const windowHeight = computed(() => props.expanded ? 14 : 8)
-const stackStep = computed(() => props.expanded ? 20 : 12)
+const lineWidth = computed(() => props.expanded ? 14 : 8)
+const subTrackGap = computed(() => props.expanded ? 6 : 4)
 
 function sourceName(rowIdx, fallback) {
   const names = props.sourceNames
@@ -50,8 +50,7 @@ function windowsOf(lane) {
   return []
 }
 
-// core 可以已分列，也可以给同名来源多条 lane；这里按来源技能名再合并一次，
-// 保证“同名同列、异名右排”，且不丢失窗口各自精确的来源行。
+// 一个来源技能一列；core 已分列或同名来源多条 lane 都会在这里合并。
 const columns = computed(() => {
   const byName = new Map()
   for (const [laneIndex, lane] of props.lanes.entries()) {
@@ -67,7 +66,7 @@ const columns = computed(() => {
     const column = byName.get(key)
     for (const [windowIndex, window] of windowsOf(lane).entries()) {
       const start = Math.max(0, number(window.start ?? window.from ?? window.startTime))
-      const end = Math.min(Math.max(0, number(props.duration)), number(window.end ?? window.to ?? window.endTime, start))
+      const end = number(window.end ?? window.to ?? window.endTime, start)
       if (end <= start) continue
       column.windows.push({
         buffId: window.buffId ?? window.id ?? lane.buffId ?? lane.id ?? '',
@@ -79,32 +78,53 @@ const columns = computed(() => {
       })
     }
   }
-  return [...byName.values()].map(column => ({
-    ...column,
-    windows: column.windows.sort((a, b) => a.start - b.start || a.sourceRowIdx - b.sourceRowIdx || a.order - b.order),
-  }))
+  return [...byName.values()]
 })
 
 const layout = computed(() => {
-  const duration = Math.max(0, number(props.duration))
-  const height = windowHeight.value
-  const step = stackStep.value
+  const total = Math.max(0, number(props.totalHeight))
+  const width = lineWidth.value
+  const gap = subTrackGap.value
+  const timeOffset = time => {
+    const mapped = props.offsetAtTime?.(time)
+    if (mapped != null && Number.isFinite(Number(mapped))) return Math.min(total, Math.max(0, Number(mapped)))
+    const duration = number(props.duration)
+    return Math.min(total, duration > 0 ? number(time) / duration * total : total)
+  }
   return columns.value.map(column => {
-    const placed = []
-    for (const window of column.windows) {
-      const left = duration > 0 ? window.start / duration * trackWidth.value : 0
-      const width = duration > 0 ? Math.max(2, (window.end - window.start) / duration * trackWidth.value) : trackWidth.value
-      let top = Math.max(0, number(props.offsetOf?.(window.sourceRowIdx)) - HEADER_HEIGHT)
-      let guard = 0
-      const overlaps = other => left < other.left + other.width && left + width > other.left
-        && top < other.top + other.height && top + height > other.top
-      while (placed.some(overlaps) && guard++ <= placed.length) top += step
-      const item = { ...window, left, width, top, height }
-      placed.push(item)
+    const subTrackEnds = []
+    const items = [...column.windows].sort((a, b) => {
+      const aRow = props.offsetOf?.(a.sourceRowIdx)
+      const bRow = props.offsetOf?.(b.sourceRowIdx)
+      const aY = aRow != null && Number.isFinite(Number(aRow)) ? Number(aRow) : timeOffset(a.start)
+      const bY = bRow != null && Number.isFinite(Number(bRow)) ? Number(bRow) : timeOffset(b.start)
+      return aY - bY || a.start - b.start || a.end - b.end || a.order - b.order
+    }).map(window => {
+      const rowOffset = props.offsetOf?.(window.sourceRowIdx)
+      const startY = rowOffset != null && Number.isFinite(Number(rowOffset)) ? Number(rowOffset) : timeOffset(window.start)
+      const endY = Math.min(total, Math.max(startY + 2, timeOffset(window.end)))
+      let subTrack = subTrackEnds.findIndex(end => end <= window.start)
+      if (subTrack < 0) subTrack = subTrackEnds.length
+      subTrackEnds[subTrack] = window.end
+      return {
+        ...window,
+        subTrack,
+        left: TRACK_PADDING + subTrack * (width + gap),
+        top: Math.max(0, startY - HEADER_HEIGHT),
+        width,
+        height: Math.max(2, endY - startY),
+      }
+    })
+    const count = Math.max(1, subTrackEnds.length)
+    return {
+      ...column,
+      items,
+      width: Math.max(laneWidth.value, TRACK_PADDING * 2 + count * (width + gap) - gap),
     }
-    return { ...column, items: placed }
   })
 })
+
+const overlayWidth = computed(() => layout.value.reduce((sum, column) => sum + column.width, 0))
 
 function selectWindow(column, window) {
   emit('select', {
@@ -132,18 +152,19 @@ onUnmounted(() => media?.removeEventListener?.('change', changeDesktop))
 
 <template>
   <div v-if="desktop && layout.length" class="buff-lane-overlay" role="region" aria-label="Buff 时间泳道"
-    :class="{ 'is-expanded': expanded }" :style="{ width: `${layout.length * laneWidth}px`, height: `${totalHeight}px` }">
+    :class="{ 'is-expanded': expanded }" :style="{ width: `${overlayWidth}px`, height: `${totalHeight}px` }">
     <div v-for="(column, index) in layout" :key="column.key" class="buff-lane-column" :data-lane-key="column.key"
-      :style="{ width: `${laneWidth}px`, '--lane-index': index, '--lane-width': `${laneWidth}px`, '--lane-color': column.color }">
+      :style="{ width: `${column.width}px`, '--lane-index': index, '--lane-width': `${column.width}px`, '--lane-color': column.color }">
       <button type="button" class="buff-lane-toggle" :aria-expanded="expanded"
         :aria-label="`${expanded ? '收起' : '展开'}来源：${column.sourceName}`" @click.stop="emit('toggle', !expanded, column.key)">
         <span class="buff-lane-title">{{ expanded ? column.sourceName : column.sourceName.slice(0, 1) }}</span>
         <span aria-hidden="true">{{ expanded ? '⇔' : '↔' }}</span>
       </button>
-      <div class="buff-lane-track" :style="{ width: `${trackWidth}px` }">
+      <div class="buff-lane-track">
         <button v-for="window in column.items" :key="`${window.sourceRowIdx}-${window.buffId}-${window.start}-${window.end}`"
           type="button" class="buff-window" :data-source-row-index="window.sourceRowIdx" :data-buff-id="window.buffId"
-          :data-start="window.start" :data-end="window.end" :aria-label="`${column.sourceName} · ${window.buffName} · ${window.start}–${window.end} 秒`"
+          :data-subtrack="window.subTrack" :data-start="window.start" :data-end="window.end"
+          :aria-label="`${column.sourceName} · ${window.buffName} · ${window.start}–${window.end} 秒`"
           :style="{ left: `${window.left}px`, top: `${window.top}px`, width: `${window.width}px`, height: `${window.height}px` }"
           @click.stop="selectWindow(column, window)">
           <span class="buff-window-dot" aria-hidden="true"></span>

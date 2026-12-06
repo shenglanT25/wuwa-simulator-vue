@@ -1,6 +1,8 @@
-# parallel/buff-ui：桌面 Buff 像素时间泳道
+# parallel/buff-ui：桌面 Buff 像素时间泳道（纵向布局）
 
 基线 `5221e89`，分支 `parallel/buff-ui`。本批只实现 ui-v2 展示层、测试与接入补丁；不改核心观测模型、引擎、`data/`、`_scripts/`，不构建 `dist`，不推送。
+
+> 2026-12-06 21:57 按 Wu 原话返工：Buff 线是**从上到下延伸的竖直线**，不是横向时间条。列 = 来源技能；列内子轨 = 同来源重叠 Buff。
 
 ## 1. 界面入口 → 输入 → 输出
 
@@ -8,7 +10,7 @@
 
 - 桌面：应用 `_work/RotationView.buff-lane.patch` 后，Buff 时间泳道出现在输出轴表格右侧，与表格共用同一个纵向滚动视口。
 - 手机：`<1024px` 时组件不渲染像素列，CSS 同时提供 `display:none` 兜底；继续使用现有 Buff 窗口列表。
-- 每个来源列顶部有宽度切换按钮；紧凑态显示来源首字，展开态显示完整来源技能名。
+- 每个来源技能一列；列头按钮切换紧凑/展开宽度。展开后显示完整来源技能名，并加粗竖线点击区域。
 
 ### 输入
 
@@ -18,8 +20,9 @@
 |---|---|---|
 | `lanes` | `Array` | core lane 生成的来源列；每列可含多个 Buff 窗口 |
 | `offsetOf` | `Function` | `useRotationWindow()` 的轴行偏移读取函数，参数为 `sourceRowIdx` |
+| `offsetAtTime` | `Function` | `useRotationWindow()` 的时间→像素读取函数，参数为秒 |
 | `totalHeight` | `Number` | `useRotationWindow()` 返回的展示列表总高度，含手动行与派生小行 |
-| `duration` | `Number` | 当前输出轴总时长，用于把秒映射为横向像素 |
+| `duration` | `Number` | 当前输出轴总时长，仅作为 `offsetAtTime` 缺失时的兜底 |
 | `sourceNames` | `Object` / `Map` | `sourceRowIdx → 来源技能名` |
 | `expanded` | `Boolean` | 紧凑/展开宽度状态，由父组件控制 |
 
@@ -41,11 +44,12 @@
 
 ### 输出
 
-- 横向：窗口起点 `start / duration × 轨道宽度`，宽度 `(end - start) / duration × 轨道宽度`，全部落为像素样式。
-- 纵向：窗口顶边复用 `offsetOf(sourceRowIdx)`，扣除列头高度后与来源轴行对齐。
-- 同列窗口在时间与纵向点击区域同时重叠时，按 `12px`（紧凑）或 `20px`（展开）向下错层；不重叠窗口保持原对齐位置。
-- 每条窗口绘制起点圆点、结束端线和来源颜色。
-- 点击窗口 emit `select`，载荷为：
+- **列**：同一个来源技能名固定一列；不同来源技能按输入顺序向右排。
+- **竖线起点**：`offsetOf(sourceRowIdx)`，即触发该 Buff 的来源轴行。
+- **竖线终点**：`offsetAtTime(end)`；结束时间超过最后一行时钳制到 `totalHeight`。
+- **列内子轨**：同一来源技能的多个 Buff 时间重叠时，按子轨左右错开；时间不重叠复用子轨，不创建新的来源列。
+- **样式**：竖线带起点圆点、结束端线和来源颜色。
+- **点击**：emit `select`，载荷为：
 
 ```js
 {
@@ -58,15 +62,23 @@
 }
 ```
 
-- 点击列头 emit `toggle(nextExpanded, laneKey)`；接入补丁把它接到父级 `buffExpanded`。
+- **列头**：emit `toggle(nextExpanded, laneKey)`；接入补丁把它接到父级 `buffExpanded`。
 
 ## 2. `useRotationWindow.js` 改动
 
-仅新增返回：
+新增两个返回，均读取既有 `metrics`，不改滚动补偿逻辑：
 
 ```js
 totalHeight: computed(() => metrics.value.total)
+offsetAtTime: time => { /* 按展示列表时间插值 */ }
 ```
+
+`offsetAtTime(t)` 规则：
+
+1. `t <= 首行时间` → `0`；
+2. `t >= 末行时间` → `totalHeight`；
+3. 中间时间 → 在上方、下方展示节点的实测偏移间线性插值；
+4. 手动行、派生小行、未知小行都参与同一套时间排序与偏移累计。
 
 未改动以下既有逻辑：
 
@@ -84,16 +96,16 @@ totalHeight: computed(() => metrics.value.total)
 补丁内容：
 
 1. 导入 `BuffLaneOverlay.vue` 与 core lane 的 `buildBuffLanes`；
-2. 从 `useRotationWindow()` 读取 `totalHeight`；
+2. 从 `useRotationWindow()` 读取 `totalHeight / offsetOf / offsetAtTime`；
 3. 用 `rowSkill(row)?.name` 生成 `sourceRowIdx → 来源技能名`；
 4. 将 `result.buffWindowHistory` 交给 `buildBuffLanes(history, rows, sourceNames)`；
 5. 桌面表格外包 `.rotation-desktop-lanes`，表格右侧挂载覆盖层；
-6. 点击 Buff 窗口按精确 `sourceRowIdx` 打开对应轴行检查器。
+6. 点击竖线按精确 `sourceRowIdx` 打开对应轴行检查器。
 
 本批**没有直接修改** `RotationView.vue`。已执行：
 
 ```text
-git apply --check ../_work/RotationView.buff-lane.patch
+git apply --check _work/RotationView.buff-lane.patch
 git diff --exit-code -- ui-v2/src/rotation/RotationView.vue
 ```
 
@@ -105,16 +117,19 @@ git diff --exit-code -- ui-v2/src/rotation/RotationView.vue
 
 ```text
 node --test tests/buffLaneOverlay.test.js tests/axisScrollAnchor.test.js
-8/8 通过，0 失败，0 跳过
+9/9 通过，0 失败，0 跳过
 ```
 
 覆盖：
 
 - 同名来源技能同列；
-- 不同来源右排；
-- 同列重叠窗口向下错层，非重叠窗口不错位；
-- 列头按钮切换 144px/240px 宽度与 8px/14px 点击高度；
+- 不同来源技能右排；
+- 竖线从来源行开始，到结束时间映射像素结束；
+- 结束超末行钳制到 `totalHeight`；
+- 同来源重叠 Buff 只在列内左右分配子轨；
+- 列头切换 144px/240px 列宽与 8px/14px 竖线点击宽度；
 - 点击携带精确 `sourceRowIdx` 与 `buffId`；
+- `offsetAtTime` 负值、行间插值、派生小行时刻、超末行钳制；
 - `totalHeight` 与滚动窗口共用同一 metrics；
 - 112 步长轴向上慢滑最大跳变 `<0.2px`；
 - 390px 不渲染像素列，CSS 移动端隐藏兜底存在。
@@ -123,14 +138,14 @@ ui-v2 全量：
 
 ```text
 npm test
-tests 160
-pass 160
+tests 161
+pass 161
 fail 0
 cancelled 0
 skipped 0
 ```
 
-日志：`.jxai/tmp/buff-ui/full-test-final.log`；定向日志：`.jxai/tmp/buff-ui/targeted-final.log`。测试期间有 Vite HMR `24678` 端口占用提示，非失败项，退出码为 0。
+日志：`.jxai/tmp/buff-ui/full-test-vertical.log`。测试期间有 Vite HMR `24678` 端口占用提示，非失败项，退出码为 0。
 
 ## 5. 边界与未做项
 

@@ -116,6 +116,31 @@ export function useRotationWindow(items) {
 
   const offsetOf = index => metrics.value.offsets[index] ?? 0
 
+  // Buff 泳道需要把“结束秒数”映射到展示列表像素。先按时间找到上方/下方节点，
+  // 再在两者实测偏移间插值；超过末行时钳制到完整滚动高度。
+  const offsetAtTime = time => {
+    const target = Number(time)
+    if (!Number.isFinite(target) || !items.value.length) return 0
+    if (target <= items.value[0].t) return 0
+    const lastIndex = items.value.length - 1
+    if (target >= items.value[lastIndex].t) return metrics.value.total
+    let low = 0
+    let high = items.value.length
+    while (low < high) {
+      const mid = (low + high) >> 1
+      if (items.value[mid].t < target) low = mid + 1
+      else high = mid
+    }
+    const nextIndex = Math.max(1, low)
+    const previous = items.value[nextIndex - 1]
+    const next = items.value[nextIndex]
+    const span = next.t - previous.t
+    if (!(span > 0)) return metrics.value.offsets[nextIndex]
+    const ratio = (target - previous.t) / span
+    return metrics.value.offsets[nextIndex - 1]
+      + (metrics.value.offsets[nextIndex] - metrics.value.offsets[nextIndex - 1]) * ratio
+  }
+
   async function changeLayout() {
     if (desktop.value === media.matches) return
     const index = Math.max(0, lowerBound(metrics.value.offsets, scrollTop.value) - 1)
@@ -156,6 +181,6 @@ export function useRotationWindow(items) {
   return {
     desktop, viewport, rowHeight, followHeight, virtual, visible, before, after,
     totalHeight: computed(() => metrics.value.total),
-    measure, queueMeasure, offsetOf, syncHeights,
+    measure, queueMeasure, offsetOf, offsetAtTime, syncHeights,
   }
 }

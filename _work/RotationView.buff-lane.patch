@@ -15,7 +15,7 @@ diff --git a/ui-v2/src/rotation/RotationView.vue b/ui-v2/src/rotation/RotationVi
  const orderGroupCount = computed(() => new Set(displayItems.value
    .filter(item => item.orderCount > 1).map(item => item.orderGroup)).size)
 -const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, queueMeasure, offsetOf } = useRotationWindow(displayItems)
-+const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, totalHeight, measure, queueMeasure, offsetOf } = useRotationWindow(displayItems)
++const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, totalHeight, measure, queueMeasure, offsetOf, offsetAtTime } = useRotationWindow(displayItems)
 +const buffExpanded = ref(false)
 +const buffSourceNames = computed(() => new Map(props.rows.map(row => [
 +  row.rowIndex, rowSkill(row)?.name ?? row.skill ?? `第 ${row.rowIndex + 1} 步`,
@@ -50,8 +50,8 @@ diff --git a/ui-v2/src/rotation/RotationView.vue b/ui-v2/src/rotation/RotationVi
 +          :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
 +          :derived-title="followUpTitle" :highlighted-key="highlightedKey" :last-edited-key="lastEditedKey" @inspect="inspect" @edit-event="openEvent"
 +          @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp" />
-+        <BuffLaneOverlay v-if="buffLanes.length" :lanes="buffLanes" :offset-of="offsetOf" :total-height="totalHeight"
-+          :duration="result.duration" :source-names="buffSourceNames" :expanded="buffExpanded"
++        <BuffLaneOverlay v-if="buffLanes.length" :lanes="buffLanes" :offset-of="offsetOf" :offset-at-time="offsetAtTime"
++          :total-height="totalHeight" :duration="result.duration" :source-names="buffSourceNames" :expanded="buffExpanded"
 +          @toggle="buffExpanded = $event" @select="selectBuff" />
 +      </div>
        <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">

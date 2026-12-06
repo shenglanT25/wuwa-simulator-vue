@@ -21,8 +21,9 @@ async function component(t) {
 }
 
 const baseProps = {
-  offsetOf: rowIdx => 48 + rowIdx * 48,
-  totalHeight: 960,
+  offsetOf: rowIdx => rowIdx * 48,
+  offsetAtTime: time => time * 48,
+  totalHeight: 480,
   duration: 10,
   sourceNames: {},
 }
@@ -55,7 +56,7 @@ test('同名来源技能合并同列，点击保留每个窗口精确 sourceRowI
   }])
 })
 
-test('不同来源按输入顺序右排，列头保留可识别身份', async t => {
+test('不同来源技能按输入顺序右排，竖线有颜色、起点圆点和结束端线', async t => {
   media(t, true)
   const { default: Overlay } = await component(t)
   const lanes = [
@@ -74,38 +75,58 @@ test('不同来源按输入顺序右排，列头保留可识别身份', async t 
   assert.match(html, /class="buff-window-line"/)
 })
 
-test('同列重叠窗口向下错层，时间不重叠的窗口仍对齐来源行', async t => {
+test('Buff 窗口从来源行竖直延伸到结束时间，超末行钳制到 totalHeight', async t => {
+  media(t, true)
+  const { default: Overlay } = await component(t)
+  const lanes = [{
+    key: 'one', sourceName: '来源技能', windows: [
+      { start: 1, end: 3, sourceRowIdx: 1, buffId: 'normal' },
+      { start: 1, end: 99, sourceRowIdx: 1, buffId: 'clamped' },
+    ],
+  }]
+  const find = mountComponent(t, Overlay, { ...baseProps, lanes })
+  const normal = find(node => node.props['data-buff-id'] === 'normal')
+  assert.equal(normal.props.style.top, '18px', '起点=来源行 48px − 列头 30px')
+  assert.equal(normal.props.style.height, '96px', '终点=结束时间 3s 映射的 144px')
+  assert.equal(normal.props.style.width, '8px')
+  const clamped = find(node => node.props['data-buff-id'] === 'clamped')
+  assert.equal(clamped.props.style.height, '432px', '结束超过末行时必须钳制到 480px')
+})
+
+test('同来源重叠 Buff 只在列内左右分配子轨，不新增来源列', async t => {
   media(t, true)
   const { default: Overlay } = await component(t)
   const lanes = [{
     key: 'one', sourceName: '同源', windows: [
-      { start: 1, end: 3, buffId: 'first' },
-      { start: 2, end: 4, buffId: 'overlap' },
-      { start: 6, end: 7, buffId: 'separate' },
+      { start: 0, end: 5, sourceRowIdx: 0, buffId: 'first' },
+      { start: 2, end: 6, sourceRowIdx: 2, buffId: 'overlap' },
+      { start: 6, end: 7, sourceRowIdx: 6, buffId: 'separate' },
     ],
   }]
+  const html = await renderToString(createSSRApp(Overlay, { ...baseProps, lanes }))
+  assert.equal((html.match(/class="buff-lane-column"/g) ?? []).length, 1)
   const find = mountComponent(t, Overlay, { ...baseProps, lanes })
-  const first = find(node => node.props['data-buff-id'] === 'first')
-  assert.equal(first.props.style.left, '12px')
-  assert.equal(first.props.style.width, '24px')
-  const topOf = id => find(node => node.props['data-buff-id'] === id).props.style.top
-  assert.equal(topOf('first'), '18px')
-  assert.equal(topOf('overlap'), '30px', '重叠窗口必须让出点击区域')
-  assert.equal(topOf('separate'), '18px', '不重叠窗口不能无故错位')
+  const line = id => find(node => node.props['data-buff-id'] === id)
+  assert.equal(line('first').props.style.left, '12px')
+  assert.equal(line('first').props['data-subtrack'], 0)
+  assert.equal(line('overlap').props.style.left, '24px')
+  assert.equal(line('overlap').props['data-subtrack'], 1)
+  assert.equal(line('separate').props.style.left, '12px', '时间不重叠可复用子轨')
+  assert.equal(line('separate').props['data-subtrack'], 0)
 })
 
-test('列头按钮切换紧凑/展开宽度，并同步窗口点击高度', async t => {
+test('列头按钮切换紧凑/展开宽度，并同步竖线点击宽度', async t => {
   media(t, true)
   const { default: Overlay } = await component(t)
-  const lanes = [{ key: 'one', sourceName: '来源技能', windows: [{ start: 1, end: 2, buffId: 'buff' }] }]
+  const lanes = [{ key: 'one', sourceName: '来源技能', windows: [{ start: 1, end: 2, sourceRowIdx: 1, buffId: 'buff' }] }]
   const compact = await renderToString(createSSRApp(Overlay, { ...baseProps, lanes, expanded: false }))
   const expanded = await renderToString(createSSRApp(Overlay, { ...baseProps, lanes, expanded: true }))
   assert.match(compact, /width:144px/)
-  assert.match(compact, /height:8px/)
+  assert.match(compact, /width:8px/)
   assert.doesNotMatch(compact, /class="[^"]*is-expanded/)
   assert.match(expanded, /class="[^"]*is-expanded/)
   assert.match(expanded, /width:240px/)
-  assert.match(expanded, /height:14px/)
+  assert.match(expanded, /width:14px/)
   assert.match(expanded, /来源技能/)
 
   const toggles = []
