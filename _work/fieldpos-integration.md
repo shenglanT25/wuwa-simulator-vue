@@ -97,7 +97,7 @@ git diff e94c866 HEAD -- 鸣潮伤害模拟器.html data/机制-状态.js _scrip
 
 * 命令：`node _scripts\baseline-gen.mjs --relock=verified --reason="fieldpos 集成：C695 离穗C2第三句离场语义（逐击挂起 buffSuspend），默认 ssC2Pos=0 = v694 旧口径 ⇒ 60 卡数值 0 变动、仅戳记重生；新增成对轴 ssFieldOutOn/Off"`（**等号形式**，一次到位）
 * 计数：**60 角色 / 296 单技能 / 181 对比 / 288 注入 / 413 轴**（输出轴 409 ＋ 预设 4）
-* 变更面：**62 文件 +251 −1228** = **60 张角色卡仅戳记**（`generatedAt` / `engine.git 73dabde` / `engine.htmlSha 3f3576ae…`）＋ `manifest.json` ＋ `report\manual-checklist.md`（抬头 `引擎 4c5d065` → 重生成后 `73dabde`）
+* 变更面：**62 文件 +251 −1228** = **60 张角色卡仅戳记**（`generatedAt` / `engine.git 4c5d065` / `engine.htmlSha 3f3576ae…`）＋ `manifest.json` ＋ `report\manual-checklist.md`（抬头随重生成刷新为「基准生成时间 `2026-12-06T02:50:55.571Z` ｜ 引擎 `4c5d065`」）
 * **核验（三项，脚本实测）**：
   - **60 卡去戳记 0 内容差异**（剥 `generatedAt` ＋ `engine` 整块后逐卡比 JSON）
   - **413 张轴卡（含两张新卡）逐字节不变**（`git status` 里 rotations **0 项**）
