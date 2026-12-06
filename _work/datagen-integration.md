@@ -189,7 +189,15 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="datagen 集成…"
 
 ### 7.3 交付 HEAD 收尾复跑
 
-`_work` 报告补写提交（`bbd9945`）后，受测件哈希再与受限档 `hash-sandbox-final` 对拍：**947 件、25,630,392 B、双向差集各 0 行** ⇒ docs 提交**没有动任何受测件**。随后在最终 HEAD 复跑九闸：`verify-all --tag datagen-final-delivery --vs-archive <同一档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 80.2s**（指纹 4233/差 0｜vs-archive 差 0｜baseline 1244/1244｜test-engine 696｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9），跑后只剩两个既有未跟踪项；明细 `_work\verify\datagen-final-delivery\*.log`。
+`_work` 报告补写提交（`bbd9945`）后，受测件哈希再与受限档 `hash-sandbox-final` 对拍：**947 件、25,630,392 B、双向差集各 0 行** ⇒ docs 提交**没有动任何受测件**。随后在最终 HEAD 复跑九闸两次：
+
+| 复跑标签 | HEAD | 结果 |
+|---|---|---|
+| `datagen-final-delivery` | `bbd9945` | **9 通过 / 0 失败 / 0 跳过 · 80.2s** |
+| `datagen-final-f58fa6f` | `f58fa6f`（本报告订正后的最终 HEAD） | **9 通过 / 0 失败 / 0 跳过 · 81.1s** |
+
+两次逐项读数与 §4 表**逐字相同**（指纹 4233/差 0｜vs-archive 差 0｜baseline 1244/1244｜test-engine 696｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9），跑后都只剩两个既有未跟踪项。明细 `_work\verify\datagen-final-delivery\*`、`_work\verify\datagen-final-f58fa6f\*`。
+最终 HEAD `f58fa6f` 的受测件哈希与受限档 `hash-sandbox-final` 逐行比：**只有 `_scripts/baseline/report/latest.json`（gitignore 生成物）一行不同，其余 946 件逐行相同**。
 
 ## 8. 登记 / 边界
 
