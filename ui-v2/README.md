@@ -137,6 +137,8 @@
 
 在 `C:\002START\鸣潮伤害模拟器2\ui-v2` 执行 `npm ci`、`npm test`、`npm run build`。开发入口为 `npm run dev`。构建结果可直接用浏览器打开。
 
+三批 UI（多怪队列／转火、同刻顺序可视化、外观强调色）已于 2026-12-06 串行合入主库并重建最终离线 HTML：`npm test` 154/154（含 420 张轴卡／3,793 条命中对拍）、`npm run build` 无需外部 `WEAPON_WIKI_JSON`（项目内快照 `_scripts/data/武器_Weapons.json` 兜底）、Edge 桌面 1280×900 与 390×844 功能验收通过（控制台异常 0、横向溢出 0）。集成读数与 dist 指纹见 `_work/ui-three-lanes-integration.md`。
+
 ## 手机使用与局域网同步
 
 `npm run build` 产出的 `dist/index.html` 是单文件成品，可以直接传到手机，用手机浏览器打开离线使用。此时方案存在该浏览器本地，与电脑互不连通。
