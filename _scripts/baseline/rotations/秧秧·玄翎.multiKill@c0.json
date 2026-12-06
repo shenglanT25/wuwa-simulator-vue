@@ -276,6 +276,9 @@
    ]
   }
  },
- "verified": "pending",
- "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
+ "verified": "verified",
+ "verifyNote": "J-71 四卡人工核验：穗穗1链不吃/3链吃C2；多怪击杀转火与不转火kill/switch/clear及层数reset均正确；反向自证还原逐位一致",
+ "verifiedBy": "小星（数字助理）",
+ "verifiedAt": "2026-12-06T08:17:46.560Z",
+ "verifiedRef": "J-71：C637/C638 + 生产件探针 .jxai/tmp/j71/probe.json；112 §7.108 P3-3"
 }

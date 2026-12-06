@@ -7,7 +7,7 @@
 > —— 必须留 `verifiedBy`/`verifiedAt`/`verifiedRef` 三个字段，缺任一项闸1c 判红；`--undo` 撤销同样要写 by/ref。
 > 生成器（baseline-gen.mjs）从此一律落 `pending`，不再有任何「默认升 verified」的分支。
 > 数字变了先 `node _scripts\baseline-gen.mjs --relock=verified --reason="…"` 并把人话理由写进报告。
-> 现存 verified 140 张中，有登记的 0 张，v443 前生成器默认升的 140 张（无登记，按派单口径不降级 —— 待人工核 10 张见 _work\v443-F2待人工核清单.md）。
+> 现存 verified 144 张中，有登记的 4 张，v443 前生成器默认升的 140 张（无登记，按派单口径不降级 —— 待人工核 10 张见 _work\v443-F2待人工核清单.md）。
 
 ## 丹瑾（湮灭 · 主C（重击/）
 
@@ -1408,8 +1408,8 @@
 - `rotation/秧秧·玄翎@c0.c1`（输出轴 3 步 / 链 0）：整轴 11197，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c1.c1`（输出轴 3 步 / 链 1）：整轴 51025，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c0.echoPath`（输出轴 3 步 / 链 0）：整轴 22245，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/秧秧·玄翎@c0.multiKill`（输出轴 4 步 / 链 0）：整轴 235325，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/秧秧·玄翎@c0.multiNoKill`（输出轴 4 步 / 链 0）：整轴 237419，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/秧秧·玄翎@c0.multiKill`（输出轴 4 步 / 链 0）：整轴 235325，verified —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/秧秧·玄翎@c0.multiNoKill`（输出轴 4 步 / 链 0）：整轴 237419，verified —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c0.yyTakeOff`（输出轴 6 步 / 链 0）：整轴 36432，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c0.yyTakeOn`（输出轴 6 步 / 链 0）：整轴 37379，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c0.z51none`（输出轴 3 步 / 链 0）：整轴 208136，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1418,8 +1418,8 @@
 - `rotation/秧秧·玄翎@c1`（输出轴 3 步 / 链 1）：整轴 141176，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c3`（输出轴 3 步 / 链 3）：整轴 352665，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/秧秧·玄翎@c6`（输出轴 3 步 / 链 6）：整轴 486243，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/穗穗@c1.feiC2`（输出轴 4 步 / 链 1）：整轴 38822，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/穗穗@c3.feiC2`（输出轴 4 步 / 链 3）：整轴 39035，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/穗穗@c1.feiC2`（输出轴 4 步 / 链 1）：整轴 38822，verified —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/穗穗@c3.feiC2`（输出轴 4 步 / 链 3）：整轴 39035，verified —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/穗穗@c0.nstgIcd`（输出轴 4 步 / 链 0）：整轴 54439，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/穗穗@c6.nstgIcd`（输出轴 4 步 / 链 6）：整轴 162776，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/穗穗@c0.nstgReset`（输出轴 4 步 / 链 0）：整轴 87994，pending —— 核「这条轴是不是这个角色的正常打法」

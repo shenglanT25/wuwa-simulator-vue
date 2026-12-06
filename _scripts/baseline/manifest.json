@@ -1438,11 +1438,11 @@
   },
   {
    "path": "_scripts/baseline/rotations/秧秧·玄翎.multiKill@c0.json",
-   "sha256": "1405e7145114099ce8452a700e529cb88a9e62cffbf0093ebaca97eb0ebade54"
+   "sha256": "57eb5a6a681a8a765767e7b334c70a1f56e2cdf1bf084b5caf1f33763a015604"
   },
   {
    "path": "_scripts/baseline/rotations/秧秧·玄翎.multiNoKill@c0.json",
-   "sha256": "55af1576db3d1bf2f521480b7b5b5487e7ed25168501afa960786d128aed5aa8"
+   "sha256": "bcf75dd2da0cb68ff63782b74e6a6aa0497070ee389f6743b7a53b40714482e5"
   },
   {
    "path": "_scripts/baseline/rotations/秧秧·玄翎.yyTakeOff@c0.json",
@@ -1478,11 +1478,11 @@
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.feiC2@c1.json",
-   "sha256": "1d6b042770c4ef161817b096ecf0db9e57a21011f4c313ce4560e5c0c7e9ff58"
+   "sha256": "75331c071b10096471d9b2644fac9583b559d1ca5e6be814dbf2f6d997f253b5"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.feiC2@c3.json",
-   "sha256": "847d170d9467dca9a27fbaf12847cad59ba6420eba7d54fb195e685d43d13034"
+   "sha256": "be039243eaa09e4e0bd76fa68e27efd5917fffe129d799235fb6b3791a1fe0d0"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.nstgIcd@c0.json",

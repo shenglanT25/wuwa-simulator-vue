@@ -44806,10 +44806,11 @@ let c548 = false, n548 = "";
   try {
     const mode = await import(pathToFileURL(path.join(WS, "ui-v2", "src", "rotation", "modeTimeline.js")).href);
     const read680 = file => fs.readFile(path.join(WS, file), "utf8");
-    const [timelineSrc, rowFieldsSrc, viewSrc, quickSrc, storeSrc, appSrc, cssSrc, panelSrc, rawLs] = await Promise.all([
+    const [timelineSrc, rowFieldsSrc, viewSrc, rowCardSrc, quickSrc, storeSrc, appSrc, cssSrc, panelSrc, rawLs] = await Promise.all([
       read680("ui-v2/src/rotation/modeTimeline.js"),
       read680("ui-v2/src/rotation/AxisRowFields.vue"),
       read680("ui-v2/src/rotation/RotationView.vue"),
+      read680("ui-v2/src/rotation/AxisRowCard.vue"),
       read680("ui-v2/src/rotation/QuickAxisBar.vue"),
       read680("ui-v2/src/rotation/rotationStore.js"),
       read680("ui-v2/src/App.vue"),
@@ -44866,7 +44867,7 @@ let c548 = false, n548 = "";
       && timelineSrc.includes("export function skillsForMode")
       && rowFieldsSrc.includes("skillsForMode(member.value, props.mode)") && rowFieldsSrc.includes("axis-mode-tag")
       && viewSrc.includes(':mode="rowMode(item.row)"') && viewSrc.includes(":skills=\"rowSkills(item.row)\"")
-      && viewSrc.includes("card-mode-tag")
+      && rowCardSrc.includes("card-mode-tag")
       && quickSrc.includes("nextRowTime(props.rows)") && quickSrc.includes("skillsForMode(member.value, mode.value)")
       && storeSrc.includes("isSkillAvailable(member, mode, skill)") && storeSrc.includes("modeAtTime(member, input.rows, row.t)")
       && appSrc.includes(':members="current.members" :rows="rows" :latest="latest"')
