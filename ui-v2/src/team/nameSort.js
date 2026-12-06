@@ -1,6 +1,7 @@
 import { NAME_PINYIN } from './namePinyin.js'
 
-const ELEMENT_ORDER = ['衍射', '气动', '雷', '火', '冰', '水', '风', '未知']
+// 角色属性分组顺序与数据同源：`CHARS[key].elem` / `DATA_CHAR_DB[].elem` 的取值就是这六个（无「水/风」）。
+const ELEMENT_ORDER = ['衍射', '气动', '导电', '热熔', '冷凝', '湮灭', '未知']
 const MONSTER_COSTS = [1, 3, 4, null]
 
 const nameOf = value => typeof value === 'string' ? value : value?.name ?? ''

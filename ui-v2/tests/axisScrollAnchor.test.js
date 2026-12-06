@@ -127,6 +127,33 @@ test('Buff 泳道共用 totalHeight，112 步长轴向上慢滑仍不跳变', as
   assert.ok(worst.drift < 0.2, `112 步长轴慢滑最大跳变 ${worst.drift.toFixed(3)}px`)
 })
 
+test('Buff 泳道补表格表头高度：<thead> 实测多少就整体下移多少', t => {
+  desktopMedia(t)
+  const items = ref([{ kind: 'row', key: 'r0', t: 0, order: 0 }, { kind: 'row', key: 'r1', t: 1, order: 1 }])
+  const win = useRotationWindow(items)
+  const thead = { getBoundingClientRect: () => ({ height: 36.08 }) }
+  win.viewport.value = {
+    scrollTop: 0, clientHeight: 400,
+    querySelectorAll: () => win.visible.value.map(() => ({ getBoundingClientRect: () => ({ height: 48 }) })),
+    querySelector: selector => selector === '.rotation-table thead' ? thead : null,
+  }
+  win.measure()
+  assert.equal(win.headerHeight.value, 36.08, '泳道坐标原点是表格顶部，必须带上表头高度')
+  // 手机卡片没有 thead：实测 0，不能凭常量猜。
+  thead.getBoundingClientRect = () => ({ height: 0 })
+  win.measure()
+  assert.equal(win.headerHeight.value, 0)
+  // 泳道桥接把表头高度加进 offsetOf / offsetAtTime / totalHeight（三处同源），RotationView 只接不重算。
+  const lanes = read('useBuffLanes.js')
+  assert.match(lanes, /const offsetOfRow = rowIndex => headerHeight\.value \+ offsetOf\(/)
+  assert.match(lanes, /const offsetAt = time => headerHeight\.value \+ offsetAtTime\(time\)/)
+  assert.match(lanes, /const height = computed\(\(\) => headerHeight\.value \+ totalHeight\.value\)/)
+  const view = read('RotationView.vue')
+  assert.match(view, /useBuffLanes\(props, \{ displayItems, offsetOf, offsetAtTime, totalHeight, headerHeight/)
+  assert.match(view, /:total-height="buffTotalHeight"/)
+  assert.match(view, /:offset-at-time="buffOffsetAtTime"/)
+})
+
 test('添加行浮窗按触发按钮夹进视口，窄屏不被左侧截断', () => {
   // 390px 实测：轴头换行后「添加行」按钮右缘 70.4，浮窗宽 320 → 左缘 −249.6（Wu 的截图）。
   assert.equal(popoverShift(70.4, 320, 390), 265.6)

@@ -177,6 +177,41 @@ test('null 来源保持 null，按时间画线且点击不产生伪行号', asyn
   assert.deepEqual(offsetCalls, [], 'null 来源不得调用 offsetOf 伪造轴行')
 })
 
+test('RotationView 把来源行下标换成展示下标：有派生小行时竖线仍从来源行起画', async t => {
+  media(t, true)
+  const server = await componentServer(t)
+  const { default: View } = await server.ssrLoadModule('/src/rotation/RotationView.vue')
+  const member = { key: 'fei', name: '菲比', skills: [{ id: 'a01', name: '普攻', group: '普攻' }] }
+  const rows = [
+    { key: 'r0', rowIndex: 0, t: 0, chr: 'fei', skill: 'a01', direct: 10, hitCount: 1 },
+    { key: 'r1', rowIndex: 1, t: 1, chr: 'fei', skill: 'a01', direct: 20, hitCount: 1 },
+  ]
+  const result = {
+    rows: [{ hitIndexes: [0] }, { hitIndexes: [2] }], direct: 30, effect: 0, total: 30, duration: 10,
+    hits: [
+      { idx: 0, t: 0, dmg: 10, rowIdx: 0 },
+      { idx: 1, t: 0, dmg: 0.5 },
+      { idx: 2, t: 1, dmg: 20, rowIdx: 1 },
+    ],
+    // 派生小行挂在第 1 行（rowIndex 0）⇒ 展示列表 = 行0 / 派生 / 行1
+    autoSources: [[1, 0, 'auto']],
+    buffWindowHistory: [{
+      id: 'b1', name: '增益甲', start: 1, end: 5, sourceRowIdx: 1, sourceKind: 'skill',
+      sourceChr: '菲比', sourceChrKey: 'fei', sourceSkillId: 'a01', sequence: 1,
+    }],
+  }
+  const html = await renderToString(createSSRApp(View, {
+    rows, names: new Map([['fei', '菲比']]), members: [member], result, rotation: {},
+    timing: {}, timerDisplay: at => at, timerToActual: at => at,
+  }))
+  const win = html.match(/<button[^>]*class="buff-window"[^>]*>/)?.[0]
+  assert.ok(win, '泳道竖线必须渲染')
+  assert.match(win, /data-source-row-index="1"/)
+  // 展示偏移：行0 48 + 派生 30 + 行1 ⇒ 78；列头 30 ⇒ top 48。裸传行号会算成 48−30＝18（画到上一行）。
+  assert.match(win, /top:\s*48px/)
+  assert.doesNotMatch(win, /top:\s*18px/)
+})
+
 test('390px 不渲染像素列，CSS 同时保证手机默认隐藏', async t => {
   media(t, false)
   const { default: Overlay } = await component(t)

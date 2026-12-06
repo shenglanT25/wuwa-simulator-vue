@@ -34,6 +34,11 @@ const team = createTeamStore(rules.value)
 const timingSummary = computed(() => team.current.value?.input.axisTiming
   ? selectTimingSummary(team.current.value.result, team.current.value.input.axisTiming) : null)
 function applyTiming(timing) { return team.applyAxisTiming(normalizeAxisTiming(timing)) }
+// 行时间显示/回填必须吃当前轴的 timing：timerDisplay/timerToActual 原本是双参数，
+// 只传时间就会退回默认 120 秒窗口（倒计时永远不出现负数）。
+const axisTiming = computed(() => current.value?.input.axisTiming ?? null)
+const displayTime = actualT => timerDisplay(actualT, axisTiming.value ?? undefined)
+const actualTime = displayT => timerToActual(displayT, axisTiming.value ?? undefined)
 function copyLoop(timing) {
   if (!applyTiming(timing)) return
   try { team.replaceRows(copyLoopSegment(team.current.value.input.rows, timing, timing.copies, timing.gap)) }
@@ -123,7 +128,7 @@ function queueSwitch(target) {
           @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout" />
         <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" :target-options="targetOptions"
-          :timing="current.input.axisTiming" :timer-display="timerDisplay" :timer-to-actual="timerToActual" @apply-timing="applyTiming" @copy-loop="copyLoop" />
+          :timing="current.input.axisTiming" :timer-display="displayTime" :timer-to-actual="actualTime" @apply-timing="applyTiming" @copy-loop="copyLoop" />
       </main>
     </div>
     <QuickAxisBar v-if="current" :members="current.members" :rows="rows" :latest="latest" :has-rows="rows.length > 0" @append="append"

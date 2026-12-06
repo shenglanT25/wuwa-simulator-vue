@@ -120,6 +120,20 @@ test('RotationView 桌面与手机都显示倒计时，编辑转换函数接到�
   }
 })
 
+test('App 把当前轴 timing 绑进行时间显示/回填（倒计时不再退回默认 120 秒）', () => {
+  const source = readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8')
+  // 绑定必须是带 timing 的包装：timerDisplay/timerToActual 是双参数函数，裸传会退回默认 120 秒窗口。
+  assert.match(source, /const displayTime = actualT => timerDisplay\(actualT, axisTiming\.value/)
+  assert.match(source, /const actualTime = displayT => timerToActual\(displayT, axisTiming\.value/)
+  assert.match(source, /:timer-display="displayTime"/)
+  assert.match(source, /:timer-to-actual="actualTime"/)
+  assert.doesNotMatch(source, /:timer-display="timerDisplay"/)
+  assert.doesNotMatch(source, /:timer-to-actual="timerToActual"/)
+  const timing = { mode: 'countdown', practicalDuration: 15, startupStart: 0 }
+  assert.equal(timerDisplay(20, timing), -5, '同一份 timing 下超时区必须是负数')
+  assert.equal(timerToActual(-5, timing), 20)
+})
+
 test('TopSummaryBar 兼容旧 result，并展示三窗口伤害与三 DPS', async t => {
   const server = await serverFor(t)
   const { default: TopSummaryBar } = await server.ssrLoadModule('/src/layout/TopSummaryBar.vue')

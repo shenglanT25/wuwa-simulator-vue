@@ -65,6 +65,7 @@ export function useRotationWindow(items) {
   function measure() {
     scrollTop.value = viewport.value?.scrollTop ?? 0
     viewportHeight.value = viewport.value?.clientHeight ?? 0
+    measureHeader()
   }
 
   // 把已挂载行的真实外高并入 metrics。回填发生在渲染后的同一帧微任务里：
@@ -115,6 +116,15 @@ export function useRotationWindow(items) {
   }
 
   const offsetOf = index => metrics.value.offsets[index] ?? 0
+
+  // 表格有 <thead>，而 Buff 泳道是表格的兄弟节点、从表格顶部（含表头）起画。
+  // 不补这个高度，所有竖线都会整体上移一个表头（实测 36.08px）。
+  const headerHeight = ref(0)
+  function measureHeader() {
+    const head = viewport.value?.querySelector?.('.rotation-table thead')
+    const height = head?.getBoundingClientRect?.().height ?? 0
+    if (Math.abs(height - headerHeight.value) > 0.01) headerHeight.value = height
+  }
 
   // Buff 泳道需要把“结束秒数”映射到展示列表像素。先按时间找到上方/下方节点，
   // 再在两者实测偏移间插值；超过末行时钳制到完整滚动高度。
@@ -181,6 +191,7 @@ export function useRotationWindow(items) {
   return {
     desktop, viewport, rowHeight, followHeight, virtual, visible, before, after,
     totalHeight: computed(() => metrics.value.total),
+    headerHeight,
     measure, queueMeasure, offsetOf, offsetAtTime, syncHeights,
   }
 }

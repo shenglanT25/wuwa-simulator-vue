@@ -112,7 +112,13 @@ export function factorySource({ data, body }) {
         monsterTiers: window.DATA_MONSTER_META?.危险等级档 ?? [],
         critModeDefault: CRIT_MODE,
         conditionTerms: Engine.Cond.terms(),
-        characters: [...new Set(CHAR_DB.map(char => canonKey(char.k)))].map(key => ({ key, name: chrCN(key) })),
+        // element 供 UI 角色下拉按属性分组：优先引擎面板（CHARS[key].elem），
+        // 但 catalog 阶段多数角色还没经 ensureChar 注册 ⇒ 回落到同一份 DATA_CHAR_DB（ensureChar 建角色时也读它）。
+        characters: [...new Set(CHAR_DB.map(char => canonKey(char.k)))].map(key => ({
+          key,
+          name: chrCN(key),
+          element: CHARS[key]?.elem || CHAR_DB.find(char => canonKey(char.k) === key)?.elem || '',
+        })),
         sets: ECHOES.map(({id, name}) => ({id, name})),
         echo: echoOptions()
       }),

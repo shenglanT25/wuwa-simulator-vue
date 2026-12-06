@@ -1,6 +1,8 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import AxisRotationTable from './AxisRotationTable.vue'
+import BuffLaneOverlay from './BuffLaneOverlay.vue'
+import { useBuffLanes } from './useBuffLanes.js'
 import AxisRowCard from './AxisRowCard.vue'
 import AxisPanelHeading from './AxisPanelHeading.vue'
 import AxisFollowUpCard from './AxisFollowUpCard.vue'
@@ -37,7 +39,8 @@ const displayItems = computed(() => {
 })
 const orderGroupCount = computed(() => new Set(displayItems.value
   .filter(item => item.orderCount > 1).map(item => item.orderGroup)).size)
-const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, queueMeasure, offsetOf } = useRotationWindow(displayItems)
+const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, totalHeight, headerHeight, measure, queueMeasure, offsetOf, offsetAtTime } = useRotationWindow(displayItems)
+const { expanded: buffExpanded, sourceNames: buffSourceNames, lanes: buffLanes, offsetOfRow: buffOffsetOf, offsetAt: buffOffsetAtTime, height: buffTotalHeight, select: selectBuff } = useBuffLanes(props, { displayItems, offsetOf, offsetAtTime, totalHeight, headerHeight, rowSkill, openRow, openEvent })
 const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
 const drawer = ref(null)
 const eventDialog = ref(null)
@@ -154,11 +157,15 @@ function sort() {
     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
       :style="{ '--rotation-row': `${rowHeight}px`, '--rotation-followup': `${followHeight}px` }" :tabindex="virtual ? 0 : undefined"
       :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="queueMeasure">
-      <AxisRotationTable v-if="desktop && rows.length" :rows="rows" :visible="visible" :before="before" :after="after"
-        :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
-        :derived-title="followUpTitle" :highlighted-key="highlightedKey" :last-edited-key="lastEditedKey"
-        :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown" @inspect="inspect" @edit-event="openEvent"
-        @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp" />
+      <div v-if="desktop && rows.length" class="rotation-desktop-lanes">
+        <AxisRotationTable :rows="rows" :visible="visible" :before="before" :after="after"
+          :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
+          :derived-title="followUpTitle" :highlighted-key="highlightedKey" :last-edited-key="lastEditedKey"
+          :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown" @inspect="inspect" @edit-event="openEvent"
+          @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp" />
+        <BuffLaneOverlay v-if="buffLanes.length" :lanes="buffLanes" :offset-of="buffOffsetOf" :offset-at-time="buffOffsetAtTime"
+          :total-height="buffTotalHeight" :duration="result.duration" :source-names="buffSourceNames" :expanded="buffExpanded" @toggle="buffExpanded = $event" @select="selectBuff" />
+      </div>
       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
         <template v-for="item in visible" :key="item.key">

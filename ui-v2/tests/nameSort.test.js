@@ -42,15 +42,27 @@ test('groupByInitial 的组顺序与组内顺序都稳定', () => {
 test('角色先按指定属性顺序分组，组内按拼音且未知属性最后', () => {
   const characters = [
     { name: '赞妮', element: '衍射' }, { name: '菲比', element: '衍射' },
-    { name: '气动角色', element: '气动' }, { name: '雷角色', element: '雷' },
-    { name: '火角色', element: '火' }, { name: '冰角色', element: '冰' },
-    { name: '水角色', element: '水' }, { name: '风角色', element: '风' },
+    { name: '气动角色', element: '气动' }, { name: '导电角色', element: '导电' },
+    { name: '热熔角色', element: '热熔' }, { name: '冷凝角色', element: '冷凝' },
+    { name: '湮灭角色', element: '湮灭' },
     { name: '无属性', element: '' }, { name: '怪属性', element: '未登记属性' },
   ]
   const groups = groupCharacters(characters)
-  assert.deepEqual(groups.map(group => group.element), ['衍射', '气动', '雷', '火', '冰', '水', '风', '未知'])
+  assert.deepEqual(groups.map(group => group.element), ['衍射', '气动', '导电', '热熔', '冷凝', '湮灭', '未知'])
   assert.deepEqual(names(groups[0].items), ['菲比', '赞妮'])
   assert.deepEqual(names(groups.at(-1).items), ['无属性', '怪属性'])
+})
+
+test('生产 catalog 的角色属性全部落进真实六属性，未知 0 条', t => {
+  const { catalog } = createTeamStore()
+  const groups = groupCharacters(catalog.characters)
+  assert.deepEqual(groups.map(group => group.element), ['衍射', '气动', '导电', '热熔', '冷凝', '湮灭'])
+  assert.equal(groups.reduce((total, group) => total + group.items.length, 0), catalog.characters.length)
+  for (const group of groups) {
+    const ordered = [...group.items].sort(compareByName)
+    assert.deepEqual(names(group.items), names(ordered), `${group.element} 组内必须按拼音 A-Z`)
+  }
+  t.diagnostic(`角色 ${catalog.characters.length} 人按属性分组：${groups.map(group => `${group.element} ${group.items.length}`).join(' / ')}`)
 })
 
 test('怪物先按 1C/3C/4C/未知分组，同 Cost 内按拼音', () => {
