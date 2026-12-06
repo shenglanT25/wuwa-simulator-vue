@@ -142,6 +142,8 @@
 
 跑后 `git status --short` 只多 `_scripts/baseline/report/manual-checklist.md`（抬头时间戳，已单独提交 `9020b21`），其余只剩两个既有未跟踪项 ⇒ **受测件 0 变动**。
 
+**交付 HEAD 复跑**（docs 提交 `51b4c1d` 之后）：`verify-all --tag suisiui-final-head --vs-archive <同一新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 70.7s**，逐项读数与上表**逐字相同**（指纹 4233/差 0｜vs-archive 差 0｜baseline **1244**·闸0 ✓·闸2 19/19｜test-engine **693**｜schema **H=0 W73**｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9）；跑后 `git status` 只剩两个既有未跟踪项 ⇒ **受测件 0 变动**；明细 `_work\verify\suisiui-final-head\*`。相对受测件 HEAD（`9020b21`）只多 **Markdown**（`AGENTS.md` / `MEMORY` / `WORKLOG` / 98 / 112 ＋ 本报告）⇒ 受限令牌档四闸与九闸指向**同一份生产件**。
+
 ## 9. 受限令牌档（`workspace-write` 子会话 · 串行四闸 ＋ 受测件哈希）
 
 - 子会话 **`10bb1971bb79b07e60`**（权限档 `workspace-write`，工作区 = 项目根，**未申请提权、无 git 写操作**）
