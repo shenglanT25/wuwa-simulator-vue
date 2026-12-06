@@ -126,7 +126,7 @@ node _scripts\verify-all.mjs --tag dotowner-final --vs-archive _backup\dotowner\
 
 **合计：9 通过 / 0 失败 / 0 跳过 · 60.9s**；明细 `_work\verify\dotowner-final\*`；跑后 `git status` 只剩两个既有未跟踪项（`_export/`、`ui-v2.zip`）⇒ **受测件 0 变动**。
 
-**交付 HEAD `427f613` 复跑**（`--tag dotowner-final-head --vs-archive <新档>`）⇒ **9 通过 / 0 失败 / 0 跳过 · 61.5s**，逐项读数逐字相同（指纹 4233/差 0、vs-archive 差 0、baseline 1237/闸0 ✓/闸2 19/19、test-engine 690、schema H=0 W73、⑥⑦ 0、真分支 0、踩点 0、domtest 9/9）；跑后 `git status` 仍只剩两个既有未跟踪项 ⇒ 受测件 0 变动；明细 `_work\verify\dotowner-final-head\*`。
+**交付 HEAD `427f613` 复跑**（`--tag dotowner-final-head --vs-archive <新档>`）⇒ **9 通过 / 0 失败 / 0 跳过 · 61.5s**，逐项读数逐字相同（指纹 4233/差 0、vs-archive 差 0、baseline 1237/闸0 ✓/闸2 19/19、test-engine 690、schema H=0 W73、⑥⑦ 0、真分支 0、踩点 0、domtest 9/9）；跑后 `git status` 仍只剩两个既有未跟踪项 ⇒ 受测件 0 变动；明细 `_work\verify\dotowner-final-head\*`。**其后仅 Markdown 提交**（`fa02121` 回填、`7cc1ca4` 报告补句），受测件 0 变动 ⇒ **不另复跑**。
 
 ---
 
