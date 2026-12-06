@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { groupSkillOptions, skillOptionLabel } from './skillOptions.js'
 import { modeAtTime, nextRowTime, skillsForMode } from './modeTimeline.js'
+import { popoverShift } from './popoverPlacement.js'
 
 const props = defineProps({ rows: Array, members: Array, appendSkill: Function })
 const emit = defineEmits(['addEvent'])
@@ -15,6 +16,25 @@ const mode = computed(() => modeAtTime(member.value, props.rows, time.value))
 const skills = computed(() => skillsForMode(member.value, mode.value))
 const groups = computed(() => [...groupSkillOptions(skills.value)])
 watch([memberKey, mode], () => { skill.value = '' })
+
+// 浮窗默认右缘对齐按钮，窄屏轴头换行时按钮偏左，浮窗左缘会越界被截断
+// （390px 实测按钮右缘 70、浮窗 320 → 左缘 −250）。展开时按按钮位置夹进视口，
+// 下方放不下时向上展开；技能下拉与事件继续按钮因此始终可点。
+const shift = ref(0)
+const up = ref(false)
+function place() {
+  shift.value = 0
+  up.value = false
+  if (!menu.value?.open) return
+  const summary = menu.value.querySelector('summary')
+  const box = menu.value.querySelector('.add-row-popover')
+  if (!summary || !box) return
+  const rect = summary.getBoundingClientRect()
+  const popover = box.getBoundingClientRect()
+  shift.value = popoverShift(rect.right, popover.width, document.documentElement.clientWidth)
+  const spaceBelow = window.innerHeight - rect.bottom
+  up.value = spaceBelow < popover.height + 8 && rect.top > spaceBelow
+}
 
 function close() {
   if (menu.value) menu.value.open = false
@@ -31,9 +51,9 @@ function submit() {
 </script>
 
 <template>
-  <details ref="menu" class="add-row-menu">
+  <details ref="menu" class="add-row-menu" @toggle="place">
     <summary class="add-row-trigger">添加行</summary>
-    <div class="add-row-popover">
+    <div class="add-row-popover" :class="{ 'is-up': up }" :style="{ insetInlineEnd: `${-shift}px` }">
       <label>添加类型
         <select v-model="type" aria-label="添加行类型">
           <option value="skill">技能</option>

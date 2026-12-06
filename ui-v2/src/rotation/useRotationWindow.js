@@ -1,6 +1,13 @@
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 
-// 展示列表混排手动轴行与只读的自动派生小行，各自有固定高度。
+// 展示列表混排手动轴行与只读的自动派生小行。常量只是初始估算：
+// 桌面表格的技能列允许换行、派生小结占第二行，真实行高随窗口宽度与字体变化
+// （实测 1024×800 下 38 行是 55.891px、1280×800 下派生行是 48.813px，常量 48 偏小），
+// 手机卡片虽然是固定 96px，也按同一通路实测。占位若按常量累计，向上慢滑跨过
+// 这些行时上方占位少退一截，可见行整体下退——这就是长轴慢滑跳变。
+const ITEM_SELECTOR = '[data-row-key], [data-followup], [data-unknown]'
+const HEIGHT_EPSILON = 0.05
+
 function lowerBound(list, value) {
   let low = 0
   let high = list.length
@@ -24,6 +31,10 @@ export function useRotationWindow(items) {
   const rowHeight = computed(() => desktop.value ? 48 : 96)
   const followHeight = computed(() => desktop.value ? 30 : 44)
   const virtual = computed(() => items.value.length > 50)
+  // key → 实测外高。未实测的行仍走常量估算。
+  const heights = reactive(new Map())
+  const estimate = item => item.kind === 'row' ? rowHeight.value : followHeight.value
+  const heightOf = item => heights.get(item.key) ?? estimate(item)
 
   const metrics = computed(() => {
     const offsets = new Array(items.value.length)
@@ -32,7 +43,7 @@ export function useRotationWindow(items) {
       offsets[index] = total
       // 展示列表里派生小行的 kind 是 auto/attach/unknown（不是 followUp），
       // 只有手动轴行按行高累计；否则占位与真实高度错位，慢滑跨边界时可见行跳变。
-      total += item.kind === 'row' ? rowHeight.value : followHeight.value
+      total += heightOf(item)
     }
     return { offsets, total }
   })
@@ -56,6 +67,45 @@ export function useRotationWindow(items) {
     viewportHeight.value = viewport.value?.clientHeight ?? 0
   }
 
+  // 把已挂载行的真实外高并入 metrics。回填发生在渲染后的同一帧微任务里：
+  // 新插入的行按真实高度占位，而 before 仍按估算累计，可见行会被顶动
+  // （1024px 下每跨一行 7.891px），所以要把锚点行以上的高度差补给 scrollTop。
+  // Blink 的 scrollTop 只收整数像素，差值按整像素累加、零头留到下一次，避免每次跨界
+  // 被截断而慢慢漂移。
+  let stale = true
+  let pendingShift = 0
+  function syncHeights() {
+    const box = viewport.value
+    if (!box || !virtual.value) return
+    const nodes = box.querySelectorAll?.(ITEM_SELECTOR)
+    const shown = visible.value
+    if (!nodes?.length || nodes.length !== shown.length) return
+    const refresh = stale
+    stale = false
+    const base = start.value
+    const anchor = Math.max(0, lowerBound(metrics.value.offsets, scrollTop.value) - 1)
+    let shift = 0
+    for (const [index, node] of nodes.entries()) {
+      const item = shown[index]
+      const known = heights.get(item.key)
+      if (!refresh && known != null) continue
+      const height = node.getBoundingClientRect?.().height ?? 0
+      if (!(height > 0)) continue
+      if (known != null && Math.abs(known - height) < HEIGHT_EPSILON) continue
+      heights.set(item.key, height)
+      if (base + index < anchor) shift += height - (known ?? estimate(item))
+    }
+    if (Math.abs(shift) > 0.01) {
+      const target = box.scrollTop + shift + pendingShift
+      box.scrollTop = target
+      // 整数像素环境（DPR 1 的 Blink）只吃整数 scrollTop：先试精确值，被截断就取最近整数，
+      // 没被接受的零头留到下一次，避免逐次截断越滑越偏。
+      if (Math.abs(box.scrollTop - target) > 0.01) box.scrollTop = Math.round(target)
+      pendingShift = target - box.scrollTop
+      scrollTop.value = box.scrollTop
+    }
+  }
+
   // 滚动事件按帧合并：一帧内多次 scroll 只读一次几何，减少响应式刷新。
   let frame = 0
   function queueMeasure() {
@@ -70,6 +120,9 @@ export function useRotationWindow(items) {
     if (desktop.value === media.matches) return
     const index = Math.max(0, lowerBound(metrics.value.offsets, scrollTop.value) - 1)
     desktop.value = media.matches
+    // 卡片与表格是两套 DOM 与行高，换布局后全部重新实测。
+    heights.clear()
+    stale = true
     await nextTick()
     if (virtual.value && viewport.value) viewport.value.scrollTop = offsetOf(index)
     measure()
@@ -82,12 +135,17 @@ export function useRotationWindow(items) {
     doc.addEventListener('visibilitychange', changeLayout)
     observer = new ResizeObserver(() => {
       changeLayout()
+      // 窗口宽度变化会改变表格换行，行高需要重新实测。
+      stale = true
       measure()
     })
     observer.observe(viewport.value)
     measure()
+    syncHeights()
   })
   watch([virtual, () => items.value.length], measure, { flush: 'post' })
+  watch(visible, syncHeights, { flush: 'post' })
+  watch(items, () => { stale = true; syncHeights() }, { flush: 'post' })
   onUnmounted(() => {
     media.removeEventListener('change', changeLayout)
     win.removeEventListener('resize', changeLayout)
@@ -95,5 +153,8 @@ export function useRotationWindow(items) {
     globalThis.cancelAnimationFrame?.(frame)
     observer?.disconnect()
   })
-  return { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, queueMeasure, offsetOf }
+  return {
+    desktop, viewport, rowHeight, followHeight, virtual, visible, before, after,
+    measure, queueMeasure, offsetOf, syncHeights,
+  }
 }

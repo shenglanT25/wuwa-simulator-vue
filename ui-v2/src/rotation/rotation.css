@@ -16,6 +16,7 @@
 .add-row-trigger { padding: .25rem .55rem; font-size: .82rem; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: .35rem; cursor: pointer; list-style: none; }
 .add-row-trigger::-webkit-details-marker { display: none; }
 .add-row-popover { position: absolute; z-index: 12; inset-inline-end: 0; top: calc(100% + .35rem); width: min(20rem, calc(100vw - 2rem)); padding: .65rem; display: grid; gap: .45rem; background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; box-shadow: 0 6px 20px rgb(0 0 0 / 22%); }
+.add-row-popover.is-up { top: auto; bottom: calc(100% + .35rem); }
 .add-row-popover label { display: grid; gap: .2rem; color: var(--muted); font-size: .82rem; }
 .add-row-popover select { width: 100%; min-width: 0; padding: .35rem; color: var(--text); background: var(--background); border: 1px solid var(--line); border-radius: .3rem; }
 .add-row-popover p { margin: 0; color: var(--muted); font-size: .78rem; }
