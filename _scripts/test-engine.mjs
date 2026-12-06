@@ -6026,7 +6026,9 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1352 && o.withCast === 1342   // v386 B10：1343→1347、440→448；v537 心「转相」+1；J-117 坎特蕾拉 a23c +1（castTypes 留空）；★ v601 治理 +891=1342；★ parallel/suisiui（C697）穗穗 xw1【翾舞】+1（castTypes 留空 ⇒ withCast 不动） && o.bad.length === 0 && o.frozenBad.length === 0;    n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
+    c224 = o.n === 1352 && o.withCast === 1342
+      && o.bad.length === 0 && o.frozenBad.length === 0;   // v386 B10：1343→1347、440→448；v537 心「转相」+1；J-117 坎特蕾拉 a23c +1（castTypes 留空）；★ v601 治理 +891=1342；★ parallel/suisiui（C697）穗穗 xw1【翾舞】+1（castTypes 留空 ⇒ withCast 不动）
+    n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
       + "（全库同类分叉共 " + o.nDiverge + " 条）"
