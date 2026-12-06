@@ -16335,7 +16335,9 @@ export async function runAll() {
       const id = pair.slice(0, cut), nm = pair.slice(cut + 1);
       if (md.indexOf(nm) < 0) mdMissing.push(id + ':' + nm);
     }
-    c401 = o.n >= 28 && o.badShape.length === 0 && o.notInRow.length === 0
+    //   ★ parallel/fieldpos（C695）：`suisui_field` 移出（改为轴级输入 + 逐击挂起）⇒ 28→**27**；本条判据是
+      //     「条数只许增不许被悄悄改小」的下界，跟着清单走（与 C434 同一批同一条理由）。
+      c401 = o.n >= 27 && o.badShape.length === 0 && o.notInRow.length === 0
       && mdMissing.length === 0
       && o.on.stacks === 10 && o.off.stacks === 5                  // 关掉 → 层数不再涨
       && Math.abs(o.on.deep - 0.40) < 1e-9 && Math.abs(o.off.deep - 0.20) < 1e-9
@@ -17352,7 +17354,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17394,7 +17396,7 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,hpInit,hpCap"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,hpInit,hpCap"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
       // ★ parallel/ssrest（C690）：`ssEffDmg` 默认 **1**（按原文接入「造成异常效应伤害后 → 上限+3」）、
@@ -17405,6 +17407,9 @@ export async function runAll() {
       // ★ parallel/ssc2（C692）：`ssC2Src` 默认 **1**（按原文接入 C2 的「造成效应伤害 / 消耗虚湮」两源；
       //   填 0 = 回到 v599 之前「C2 只认附加」的旧口径）。
       && o.defs.ssC2Src === 1
+      // ★ parallel/fieldpos（C695）：C2 第三句「离界暂时失效」的三个入口 ——
+      //   `ssC2Pos` 默认 **0**（不判位置 = 旧口径，既有卡一位不动）、离谱时段默认 **-1/-1**（本轴不离界）。
+      && o.defs.ssC2Pos === 0 && o.defs.ssOutFrom === -1 && o.defs.ssOutTo === -1
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -17417,6 +17422,8 @@ export async function runAll() {
       + "（`sxbazm` 失序彼岸之梦 3 件套「共鸣能量为 0 时」的判据；默认 0 的依据见 `data\机制-状态.js` 的 `_axis.resEnergy`）；"
       + "第 3 项 `qingDown` 是 v596（J-89）加的（清宵「失去意识 ⇒ 不再获得凝识且已有失效」，引擎无倒地事件）；"
       + "`fllCmdAt` 是 parallel/j130（C685）加的（弗洛洛【指挥状态】开始时刻，**默认 -1 = 不建模** ⇒ 旧轴一位不动）"
+      + "；`ssC2Pos`/`ssOutFrom`/`ssOutTo` 是 parallel/fieldpos（C695）加的（C2 第三句「登场角色不处于山河水境内 ⇒"
+      + " 爆伤暂时失效」：开关默认 0 = 不判位置（旧口径）、离界时段默认 -1/-1 = 本轴不离界 ⇒ 旧轴一位不动）"
       + "）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
@@ -18326,7 +18333,10 @@ export async function runAll() {
       //   与 `scope:"onfield"`，守门人 = C664（在场/离场/后台/队友/四条反向）。
       // ★ lane-ac（C665）：`feixue_onfield` 的「编入队伍 / 恢复意识 2 秒后 +1」改成轴级时间戳 + 一次性补层并移出
       //   （**登记项、非 wired**）⇒ 总条数 −1、wired 不变 —— 与上式合并后 **33−4−1 = 28**、wired **16−3 = 13**。
-      && o.n === 28 && o.wired === 13
+      // ★ parallel/fieldpos（C695）：`suisui_field`（C2 第三句「登场角色离场 ⇒ 爆伤暂时失效」）改成
+      //   **轴级输入 + 逐击挂起**（`ssC2Pos` / `ssOutFrom` / `ssOutTo` + `buff[].suspendIf`）并移出
+      //   （同为**登记项、非 wired**）⇒ 总条数 28→**27**、wired 13 不变。与 C665 同一处置（换成真判据就移出）。
+      && o.n === 27 && o.wired === 13
       // ★ v480（112 号 J-36）：洛瑟菈的 `stack` 多了 `落雪`（xlls 状态机）⇒ 判据从「恰好等于 juan,jiao」
       //   改成「juan/jiao 必须在位且形态不变」（本条真正守的是 `luosela_film` 移出时那两个 stack 没被丢掉，
       //   不是「stack 里只能有两个键」—— 后者会把以后任何新状态机判红，属 D10 的「名字写 A、体里判 B」）。
@@ -47101,6 +47111,190 @@ let c548 = false, n548 = "";
       + "、窗 " + J694([b694.both.c2[0] && b694.both.c2[0].start, b694.both.c2[0] && b694.both.c2[0].end]);
   } catch (e) { n694 = "ERR " + (e && e.stack); }
   add("C694", "异常效应伤害逐角色归属账(单来源DOT/多来源/无账本/部分消耗/转化/转火/到期·刷新/不误归当前事件角色/反向)", c694, n694);
+
+  // ============================================================
+  //  C695（parallel/fieldpos · 2026-12-06）：穗穗 C2 **第三句**「队伍中登场角色不处于山河水境内时，
+  //  该暴击伤害提升效果**暂时失效**」—— `buff[].suspendIf`（逐击挂起）＋ 三个轴级输入
+  //  （`ssC2Pos` 开关 / `ssOutFrom`·`ssOutTo` 离界时段，默认 = 旧口径）。
+  //  ① 形状/源码锚：三条 C2 规则（附加 / 效应伤害 / 消耗虚湮）的 `ss_c2_cdm` **各自**带同一份判据表达式；
+  //     三个轴级输入的 type/def 逐一核对；引擎四处锚（`buffSuspend` 定义、`_mkBuff` 透传、`nowActive` 与
+  //     `thisHit` 补表两处调用、`Mech` 导出）。
+  //  ② 离场：`[3,10)` 内那一击**不吃** +50%（与「整条 buff 摘掉」的同一击**逐位相同**）。
+  //  ③ 恢复：同一臂回到 `t=12 / 20`（仍在 30 秒窗内）⇒ 与「不判位置」臂**逐位相同**（窗口没被缩短）。
+  //  ④ 刷新：离界窗内再触发一次 ⇒ 窗口照旧被刷新（两臂 `start/end` **逐位相同**），回场后照吃；
+  //     场地到期（`t=31`）⇒ 暂停；再展开一次场地（`r1@35`）⇒ **自动恢复**（`t=36/41`）；窗口真到期（`t=48`）⇒ 不吃。
+  //  ⑤ 多角色：两个不同的 C2 受益者（夏空 / 菲比）—— 归属口径一字未动（`forChr` 两臂相同），
+  //     挂起对「当前那个受益者」生效；离界窗里菲比那一击停、回界后恢复。
+  //  ⑥ 反向三发（内存改，逐项还原）：摘三条 `suspendIf` ⇒ 两臂逐位相同；摘 `Mech.buffSuspend` ⇒ 同上；
+  //     摘 `ss_c2_cdm` ⇒ 被挂起那一击的数字恰好等于「压根没这条 buff」。
+  //  ⑦ 旧口径 0 漂移：默认（`ssC2Pos=0`）与「把所有 `suspendIf` 摘掉」两条臂**逐位相同**（含 `[30,35)` 场地空档）。
+  // ============================================================
+  let c695 = false, n695 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng695 = await openEngine();
+    const HTML695 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const b695 = JSON.parse(eng695.run(`(function(){
+      ['穗穗','夏空','菲比','千咲'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function setc(c,o){ var e=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{}; Object.keys(o).forEach(function(k){ if(o[k]===undefined) delete e[k]; else e[k]=o[k]; }); }
+      function mk(t,c,s){ return {t:t,chr:c,skill:s,mult:null,times:1,res:0,note:''}; }
+      setc('穗穗',{set:'none',chain:2,slots:[],er:130});
+      setc('夏空',{set:'none',chain:0,slots:[]});
+      setc('菲比',{set:'none',chain:0,slots:[]});
+      setc('千咲',{set:'none',chain:0,slots:[]});
+      function arm(rows, ai){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        if (window.AxisIn) { AxisIn.reset(); if (ai) Object.keys(ai).forEach(function(k){ AxisIn.set(k, ai[k]); }); }
+        var r = runSimulation(rows);
+        var hs = (r.hits||[]).map(function(h){ return { t:h.t, chr:h.chr, skill:h.skill, dmg:+(h.dmg||0).toFixed(9),
+          has: ((h.buffIds)||[]).indexOf('ss_c2_cdm') >= 0 }; });
+        var b = (r.buffs||[]).filter(function(x){ return x.id==='ss_c2_cdm'; })[0] || null;
+        if (window.AxisIn) AxisIn.reset();
+        return { rows: hs, cum: +(hs.reduce(function(s,h){ return s+h.dmg; },0)).toFixed(9),
+                 c2: b ? { start:b.start, end:b.end, forChr:(b.forChr||[]).join('/'), susp:!!b.suspendIf } : null,
+                 nC2: (r.buffs||[]).filter(function(x){ return x.id==='ss_c2_cdm'; }).length };
+      }
+      var o = {};
+      // 主臂：r1@0 展开场地 30 秒 → 夏空 e1@1 附加风蚀（C2 落夏空）→ 三击（5 在离界窗、12/20 已回场）
+      var ROWS = [ mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(5,'夏空','z01'), mk(12,'夏空','z01'), mk(20,'夏空','z01') ];
+      o.off = arm(ROWS, {});                                                        // 默认 = ssC2Pos 0（旧口径）
+      o.out = arm(ROWS, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10 });                    // 离界 [3,10)
+      o.noOut = arm(ROWS, { ssC2Pos:1 });                                           // 判位置但不离界
+      // 边界臂：起 = 含（t=3 停）、止 = 不含（t=10 已回场）
+      var EDGE = [ mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(2.9,'夏空','z01'), mk(3,'夏空','z01'),
+                   mk(10,'夏空','z01'), mk(10.5,'夏空','z01') ];
+      o.edgeOff = arm(EDGE, {});
+      o.edge = arm(EDGE, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10 });
+      // 刷新 / 场地到期 / 再展开：离界 [10,20)、e1@12 在离界窗内复触发、t=31 落在两段场地之间的空档、r1@35 再展开
+      var ROWS_R = [ mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(12,'夏空','e1'), mk(21,'夏空','z01'),
+                     mk(31,'夏空','z01'), mk(35,'穗穗','r1'), mk(36,'夏空','z01'), mk(41,'夏空','z01'), mk(48,'夏空','z01'),
+                     mk(80,'夏空','z01') ];
+      o.refOff = arm(ROWS_R, {});
+      o.ref = arm(ROWS_R, { ssC2Pos:1, ssOutFrom:10, ssOutTo:20 });
+      // 多角色：夏空附风蚀（受益者=夏空）→ 菲比 z11 附光噪（受益者改记菲比）→ 离界 [8,11) 内菲比那一击
+      var ROWS_M = [ mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(5,'夏空','z01'), mk(6,'菲比','z11'),
+                     mk(9,'夏空','z01'), mk(9.5,'菲比','z11'), mk(12,'菲比','z11') ];
+      o.multiOff = arm(ROWS_M, {});
+      o.multi = arm(ROWS_M, { ssC2Pos:1, ssOutFrom:8, ssOutTo:11 });
+      // 形状（数据侧）
+      var def = window.DATA_STATES['穗穗'];
+      var rs = def.rules || [];
+      var isC2 = function(r){ return (r.buff||[]).some(function(b){ return b.id==='ss_c2_cdm'; }); };
+      o.shape = {
+        nC2Rules: rs.filter(isC2).length,
+        susp: rs.filter(isC2).map(function(r){
+          var b = (r.buff||[]).filter(function(x){ return x.id==='ss_c2_cdm'; })[0];
+          return [r.on, String(b.suspendIf||'')];
+        }),
+        constText: String(window.SS_C2_SUSPEND || ''),
+        axis: ((window.DATA_AXIS_FIELDS||{})._axis||{}).fields.filter(function(f){ return ['ssC2Pos','ssOutFrom','ssOutTo'].indexOf(f.key)>=0; })
+          .map(function(f){ return [f.key, f.type, f.def, (f.opts||[]).length]; }),
+        aproxHasField: ((window.DATA_APPROX||{}).items||[]).some(function(it){ return it.id==='suisui_field'; }),
+      };
+      // 反向 A：摘三条 suspendIf ⇒ 判位置臂必须与旧口径臂逐位相同
+      var bak = [];
+      rs.forEach(function(r){ (r.buff||[]).forEach(function(b){ if (b.id==='ss_c2_cdm') { bak.push([b, b.suspendIf]); delete b.suspendIf; } }); });
+      o.revNoSuspend = arm(ROWS, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10 });
+      o.revNoSuspendRef = arm(ROWS_R, { ssC2Pos:1, ssOutFrom:10, ssOutTo:20 });     // 场空档也不再停
+      bak.forEach(function(p){ p[0].suspendIf = p[1]; });
+      // 反向 B：摘引擎读口 ⇒ 同上
+      var bakFn = window.Mech.buffSuspend;
+      window.Mech.buffSuspend = function(){ return false; };
+      o.revNoFn = arm(ROWS, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10 });
+      window.Mech.buffSuspend = bakFn;
+      // 反向 C：摘掉 ss_c2_cdm ⇒ 被挂起那一击的数字必须恰好等于「压根没这条 buff」
+      var bakBuff = [];
+      rs.forEach(function(r){ var i = (r.buff||[]).findIndex(function(b){ return b.id==='ss_c2_cdm'; });
+        if (i >= 0) { bakBuff.push([r, i, r.buff[i]]); r.buff.splice(i,1); } });
+      o.noBuff = arm(ROWS, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10 });
+      o.noBuffOld = arm(ROWS, {});
+      bakBuff.sort(function(a,b){ return b[1]-a[1]; }).forEach(function(p){ p[0].buff.splice(p[1], 0, p[2]); });
+      // 旧口径 0 漂移：默认（不设任何输入）vs 「把 suspendIf 全摘掉」
+      var bak2 = [];
+      rs.forEach(function(r){ (r.buff||[]).forEach(function(b){ if (b.id==='ss_c2_cdm') { bak2.push([b, b.suspendIf]); delete b.suspendIf; } }); });
+      o.driftRef = arm(ROWS_R, {});
+      o.driftRefB = arm(ROWS, {});
+      bak2.forEach(function(p){ p[0].suspendIf = p[1]; });
+      o.back = arm(ROWS, {});
+      o.shapeBack = rs.filter(isC2).every(function(r){ return (r.buff||[]).every(function(b){ return b.id!=='ss_c2_cdm' || !!b.suspendIf; }); });
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); if (window.AxisIn) AxisIn.reset();
+      return JSON.stringify(o);
+    })()`));
+    const J695 = (x) => JSON.stringify(x);
+    const R695 = (a, i) => (a.rows[i] || {});
+    const SUS695 = "axisVal('ssC2Pos') > 0 && (!field.山河水境.open || (axisVal('ssOutFrom') >= 0 && t >= axisVal('ssOutFrom') && t < axisVal('ssOutTo')))";
+    const sh695 = b695.shape;
+    // ---- ① 形状 / 源码锚 ----
+    const shapeOk695 = sh695.nC2Rules === 3
+      && sh695.susp.length === 3
+      && sh695.susp.map((p) => p[1]).every((s) => s === SUS695)
+      && J695(sh695.susp.map((p) => p[0]).sort()) === J695(["effectConsume", "effectDamage", "hit"])
+      && sh695.constText === SUS695
+      && J695(sh695.axis) === J695([["ssC2Pos", "select", 0, 2], ["ssOutFrom", "number", -1, 0], ["ssOutTo", "number", -1, 0]])
+      && sh695.aproxHasField === false;
+    const srcOk695 = /function buffSuspend\(b, t, map\)/.test(HTML695)
+      && /if \(bf\.suspendIf\) o\.suspendIf = String\(bf\.suspendIf\)/.test(HTML695)
+      && (HTML695.match(/Mech\.buffSuspend\(b, ev\.t, _mech\)/g) || []).length === 1
+      && (HTML695.match(/Mech\.buffSuspend\(_thB, ev\.t, _mech\)/g) || []).length === 1
+      && /buffSuspend: buffSuspend,/.test(HTML695)
+      && (HTML695.match(/\.suspendIf && Mech\.buffSuspend/g) || []).length === 2;
+    // ---- ② 离场 ----
+    const leaveOk695 = R695(b695.off, 2).has === true && R695(b695.off, 3).has === true && R695(b695.off, 4).has === true
+      && R695(b695.out, 2).has === false                      // t=5 在 [3,10) 内 ⇒ 暂停
+      && R695(b695.out, 2).dmg === R695(b695.noBuff, 2).dmg   // 与「摘掉整条 buff」逐位相同
+      && R695(b695.noOut, 2).has === true                     // 判位置但不离界 ⇒ 照吃
+      // 边界：起含（t=3 停）、止不含（t=10 已回场）
+      && R695(b695.edge, 2).has === true && R695(b695.edge, 3).has === false
+      && R695(b695.edge, 4).has === true && R695(b695.edge, 5).has === true
+      && R695(b695.edgeOff, 2).has === true && R695(b695.edgeOff, 3).has === true;
+    // ---- ③ 恢复 ----
+    const resumeOk695 = R695(b695.out, 3).has === true && R695(b695.out, 4).has === true
+      && R695(b695.out, 3).dmg === R695(b695.off, 3).dmg
+      && R695(b695.out, 4).dmg === R695(b695.off, 4).dmg
+      && J695(b695.out.c2) === J695(b695.off.c2);            // 窗口一字未动（挂起不是删除）
+    // ---- ④ 刷新 / 场地到期 / 再展开 ----
+    const refreshOk695 = J695(b695.ref.c2) === J695(b695.refOff.c2)   // 离界窗内复触发 ⇒ 两臂窗口逐位相同
+      && R695(b695.ref, 3).has === true                               // t=21 回场照吃
+      && R695(b695.ref, 4).has === false && R695(b695.refOff, 4).has === true   // t=31 两段场地空档 ⇒ 停
+      && R695(b695.ref, 5).has === false
+      && R695(b695.ref, 6).has === true && R695(b695.ref, 7).has === true       // r1@35 再展开 ⇒ 自动恢复
+      && R695(b695.ref, 8).has === true && R695(b695.refOff, 8).has === true   // t=48 仍在窗内（窗被 DOT 刷到 51）⇒ 两臂都吃
+      && R695(b695.ref, 9).has === false && R695(b695.refOff, 9).has === false; // t=80 场地与窗口都过了 ⇒ 两臂都不吃
+    // ---- ⑤ 多角色 ----
+    const multiOk695 = R695(b695.multiOff, 2).has === true      // 夏空（当时的受益者）t=5 吃
+      && R695(b695.multiOff, 4).has === false                   // 受益者改记菲比后夏空不吃（既有单实例口径，两臂相同）
+      && R695(b695.multi, 4).has === false
+      && R695(b695.multiOff, 5).has === true                    // 菲比 t=9.5（旧口径）吃
+      && R695(b695.multi, 5).has === false                      // 同一击在 [8,11) 内 ⇒ 停
+      && R695(b695.multi, 6).has === true                       // t=12 回场 ⇒ 恢复
+      && (b695.multi.c2 || {}).forChr === (b695.multiOff.c2 || {}).forChr;   // 归属口径一字未动（两臂同一受益者）
+    // ---- ⑥ 反向 ----
+    const revOk695 = J695(b695.revNoSuspend.rows) === J695(b695.off.rows)      // 摘 suspendIf ⇒ 停不下来
+      && J695(b695.revNoSuspendRef.rows) === J695(b695.refOff.rows)            // 场地空档也不再停
+      && J695(b695.revNoFn.rows) === J695(b695.off.rows)                       // 摘引擎读口 ⇒ 同上
+      && R695(b695.noBuff, 2).dmg === R695(b695.out, 2).dmg                    // 停 = 压根没有
+      && R695(b695.noBuff, 3).dmg < R695(b695.out, 3).dmg                      // 但回场那一击确实靠这条 buff
+      && b695.shapeBack === true;
+    // ---- ⑦ 旧口径 0 漂移 ----
+    const driftOk695 = J695(b695.driftRef.rows) === J695(b695.refOff.rows)
+      && J695(b695.driftRefB.rows) === J695(b695.off.rows)
+      && b695.back.c2 && b695.back.c2.susp === true;
+    c695 = shapeOk695 && srcOk695 && leaveOk695 && resumeOk695 && refreshOk695 && multiOk695 && revOk695 && driftOk695;
+    n695 = "分组[形状·源码锚/离场/恢复/刷新·场地到期·再展开/多角色/反向/旧口径0漂移]="
+      + J695([shapeOk695, srcOk695, leaveOk695, resumeOk695, refreshOk695, multiOk695, revOk695, driftOk695])
+      + "｜②t=5 离界 " + R695(b695.out, 2).has + " dmg " + R695(b695.out, 2).dmg + "（摘 buff " + R695(b695.noBuff, 2).dmg + "）"
+      + "／t=12 回场 " + R695(b695.out, 3).has + " dmg " + R695(b695.out, 3).dmg
+      + "／边界 2.9/3/10/10.5 → " + [2,3,4,5].map((i) => R695(b695.edge, i).has).join("/")
+      + "｜③窗口 " + J695(b695.out.c2) + " ≡ " + J695(b695.off.c2)
+      + "｜④t=21/31/36/41/48/80 → " + [3,4,6,7,8,9].map((i) => R695(b695.ref, i).has).join("/")
+      + "（旧口径 " + [3,4,6,7,8,9].map((i) => R695(b695.refOff, i).has).join("/") + "）、窗 " + J695([(b695.ref.c2 || {}).start, (b695.ref.c2 || {}).end])
+      + "｜⑤夏空/菲比 → " + [2,4,5,6].map((i) => R695(b695.multi, i).has).join("/")
+      + "（旧 " + [2,4,5,6].map((i) => R695(b695.multiOff, i).has).join("/") + "）、forChr " + ((b695.multi.c2 || {}).forChr)
+      + "｜⑥摘 suspendIf 逐位相同 " + (J695(b695.revNoSuspend.rows) === J695(b695.off.rows))
+      + "、摘读口 " + (J695(b695.revNoFn.rows) === J695(b695.off.rows))
+      + "｜⑦默认 vs 摘 suspendIf 逐位相同 " + (J695(b695.driftRefB.rows) === J695(b695.off.rows));
+  } catch (e) { n695 = "ERR " + (e && e.stack); }
+  add("C695", "穗穗C2第三句离界暂时失效(逐击挂起/离场/恢复/刷新/场地到期/多角色/反向/旧口径0漂移)", c695, n695);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

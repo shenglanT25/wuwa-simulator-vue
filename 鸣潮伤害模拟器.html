@@ -5161,6 +5161,24 @@
         const c = ECHO_CONFIG[chr] || {};
         return (c.harmBoost !== undefined && c.harmBoost !== null) ? Number(c.harmBoost) : 10;
       }
+      // ★ parallel/fieldpos（C695）：**buff「逐击挂起」的唯一读口** —— 原文「…暂时失效」的落地判据。
+      // ------------------------------------------------------------------
+      //  与 `buff[].if` 的分工（两个问题，别混）：
+      //    · `if`        = **写窗那一刻**判一次（`_writeBuffs`），不成立就整条窗口不开；
+      //    · `suspendIf` = 窗口**已经开着**，在**本击**判一次：成立 ⇒ 本击不吃这条（窗口、账本、`end` 都不动）。
+      //  判据本身完全由**数据**给出（表达式），引擎只负责：按受益者取状态 → 建 env → 求值 → 返回布尔。
+      //  env = 受益者自己的声明环境（`res` / `chain` / `mode` / `t` / `axisVal()` / `field.<场地>` 全都在，
+      //  与规则档同一份），所以「场地是否开着」这种事不需要新原语（`field.山河水境.open` 本来就能读）。
+      //  受益者判据与 `scope` 同源：`forChr[0]` → 否则 `chr` → 否则 `who`（没有就退化成空 st，只为求值不炸）。
+      function buffSuspend(b, t, map) {
+        if (!b || !b.suspendIf) return false;
+        const who = (b.forChr && b.forChr.length) ? String(b.forChr[0]) : String(b.chr || b.who || "");
+        const st = (map && who) ? map.get(chrCN(who)) : null;
+        const env = st
+          ? _env(st.res, null, t || 0, { chain: st.chain, mode: _modeOf(st), chr: st.cn, t: t || 0 }, st)
+          : _env({}, null, t || 0, { chain: 0, mode: "", chr: "", t: t || 0 }, { key: "" });
+        return !!_num(b.suspendIf, env);
+      }
       // ★ parallel/ssrest（C690）：声明侧 `buff[].erConv` 的**第一遍换算**（与 `TL.triggerBuffs` 那条静态路径同源）。
       //   命中遍 `zoneValOf()` 仍是**唯一读数口**（它按受益者现算，与这里同一份 `erConvValue`）；
       //   这里补这一遍只是让 `buffMap` / 账本 / 诊断面板里的 `value` 与真实读数一致 —— 否则面板永远显示 0，
@@ -5311,6 +5329,11 @@
         if (bf.presence) o.presence = String(bf.presence);
         // ★ parallel/cons3（C670）：事件固定伤害的收件目标。普通 buff 不写 ⇒ 旧行为不变。
         if (bf.target != null) o.target = String(_tpl(bf.target, envX));
+        // ★ parallel/fieldpos（C695）：`buff[].suspendIf` 透传 —— 「赢得的窗口不变、但某一刻暂时失效」。
+        //   与 `if`（**写窗那一刻**判一次）是两个问题：`if` 决定「这条窗口要不要开」，`suspendIf` 决定
+        //   「已经开着的窗口在**这一击**算不算数」（判据唯一读口 = `buffSuspend`，逐击、窗口不动）。
+        //   白名单式拷贝漏字段 = 数据写了引擎读不到（v585 同一条注记）。
+        if (bf.suspendIf) o.suspendIf = String(bf.suspendIf);
         // ★ parallel/u（C656）：轴级在场/离场生命周期标记；由 runSimulation 在每事件命中前统一执行。
         if (bf.offOnLeave) o.offOnLeave = true;
         if (bf.team) o.team = true;
@@ -8539,6 +8562,9 @@
         // ★ v432 未建模批 3：**自己身上的层数**（`DATA_STATES[x].stack`）的每事件推进入口 ——
         //   衰减过期层 + 按当前层数重写「每层 buff」。位置在 `nowActive` 快照之前（见 stackStep 上方注释）。
         stackStep: stackStep,
+        // ★ parallel/fieldpos（C695）：buff「逐击挂起」判据（原文「…暂时失效」）—— `runSimulation` 的
+        //   `nowActive` 快照与 `thisHit` 补表两处**同一份**实现（`buff[].suspendIf` 的唯一读口）。
+        buffSuspend: buffSuspend,
         // ★ v480（112 号 J-36）：静态条目 `resGate` 的**只读**状态读值口 ——
         //   `Mech.stackLive(map, chr, 资源名, t)` → 该角色该资源在 t 的**有效**层数（衰减已计入）；
         //   `null` = 该角色没声明过这条状态（调用方记 `window.__RESGATE_MISS`）。
@@ -12119,7 +12145,10 @@
         }
         const nowActive = [...buffMap.values()].filter(b => ev.t >= b.start && ev.t <= b.end
           && !(b.target && String(b.target) !== currentTargetKey())
-          && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) && !b.gated);
+          && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) && !b.gated
+          // ★ parallel/fieldpos（C695）：**逐击挂起**（`buff[].suspendIf`，如「登场角色不处于山河水境内时
+          //   ⇒ 该爆伤暂时失效」）。窗口与账本一字不动，只把这一击从生效表里拿掉 ⇒ 回到场内自然恢复。
+          && !(b.suspendIf && Mech.buffSuspend && Mech.buffSuspend(b, ev.t, _mech)));
         // ★ v527（J-94-b）：`buff[].thisHit:true` 的**唯一补表口** —— 把「本事件要求作用于本击」的 buff
         //   补进 `nowActive`（判据：窗口覆盖本击 + 还没进表）。v410 起它只在 pre/beforeHit 之后跑一次；
         //   v527 让 `phase:"afterEffects"` 档也能写 `thisHit`（套装 p5 的「附加当刻开窗、本击就吃」），
@@ -12131,6 +12160,9 @@
             if (!_thB) continue;
             if (_thB.target && String(_thB.target) !== currentTargetKey()) continue;
             if (_thB.start > (ev.t || 0) || _thB.end < (ev.t || 0)) continue;
+            // ★ parallel/fieldpos（C695）：挂起判据与 `nowActive` 的过滤**同一份**（`thisHit` 不许绕过
+            //   「暂时失效」—— 否则标了 `thisHit` 的条目会在挂起窗里照样生效，两条路就成了两把尺子）。
+            if (_thB.suspendIf && Mech.buffSuspend && Mech.buffSuspend(_thB, ev.t, _mech)) continue;
             if (nowActive.some(function (b) { return b.id === _thId; })) continue;
             nowActive.push(_thB);
           }

@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-06T01:34:49.425Z",
+ "generatedAt": "2026-12-06T02:03:51.210Z",
  "engine": {
-  "git": "8879b10",
+  "git": "2ad660a",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "a96e3d2a09af0fb268f70d6be46d958c125e53c917d8465be910420dcd76e77d",
+  "htmlSha": "3f3576aed7decbc32a84332c43e94a5e6eaa75ff7ade2f8db0102bf42f89e684",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 411
+  "rotations": 413
  },
  "files": [
   {
@@ -262,7 +262,7 @@
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "50e2807802b13a4f0540c18d5261eda0c03df66f2ec6eda4f694043f9c12d7db"
+   "sha256": "5ddd7559a1fcaec95b29245479be6759c2290f5dcd111cf96ec6f74610259765"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "ff877f875942dd4f2e9a2047ff045df861caa76d8fbf23b1408d5630f7197620"
+   "sha256": "894ff5e0a0a89188a81de7c6b7331799eadff5904781b23483fe907bfbf2d978"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1529,6 +1529,14 @@
    "sha256": "9865c741ce301c16192a139d5483d2a34c7ecf73ea8207819ddee03278a53417"
   },
   {
+   "path": "_scripts/baseline/rotations/穗穗.ssFieldOutOff@c3.json",
+   "sha256": "c70b677e84672ac43622f6a4b3637485107c462703125c4a3812d9566dc5eba7"
+  },
+  {
+   "path": "_scripts/baseline/rotations/穗穗.ssFieldOutOn@c3.json",
+   "sha256": "f0a0f1b2d12a0a74c69c82a6e19e3a4a946dc26c903c9eab172c025bd9d302ed"
+  },
+  {
    "path": "_scripts/baseline/rotations/穗穗.ssFieldRefresh@c3.json",
    "sha256": "711054a19f969735312f7f3239ba0919ddd83d51dcf8134264a1a69f0e498863"
   },
@@ -1974,11 +1982,17 @@
   }
  ],
  "relock": {
-  "mode": "verified",
-  "reason": "dotowner 集成：C694 own 归属账（伤害数值 0 变动，仅戳记重生成）",
-  "at": "2026-12-06T01:34:49.537Z",
+  "mode": "pending",
+  "reason": "parallel/fieldpos（C695）：新增 ssFieldOutOn/Off 两张轴卡（C2 第三句离界暂时失效）",
+  "at": "2026-12-06T02:03:51.324Z",
   "oldValues": [],
   "history": [
+   {
+    "at": "2026-12-06T02:03:51.327Z",
+    "mode": "pending",
+    "reason": "parallel/fieldpos（C695）：新增 ssFieldOutOn/Off 两张轴卡（C2 第三句离界暂时失效）",
+    "oldValues": []
+   },
    {
     "at": "2026-12-06T01:34:49.605Z",
     "mode": "verified",
@@ -3054,12 +3068,6 @@
       ]
      }
     ]
-   },
-   {
-    "at": "2026-12-05T18:14:48.038Z",
-    "mode": "verified",
-    "reason": "wave7 集成（j129 C684 handOutro + j130 C685 弗洛洛指挥状态）合入后全量重生成：旧轴数值 0 漂移，仅戳记",
-    "oldValues": []
    }
   ]
  }
