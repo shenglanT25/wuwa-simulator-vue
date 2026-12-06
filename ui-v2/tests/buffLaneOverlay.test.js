@@ -63,7 +63,8 @@ test('不同来源技能按输入顺序右排，竖线有颜色、起点圆点�
     { key: 'alpha', sourceName: '阿尔法', color: '#f00', windows: [{ start: 0, end: 2, buffId: 'a' }] },
     { key: 'beta', sourceName: '贝塔', color: '#0f0', windows: [{ start: 3, end: 5, buffId: 'b' }] },
   ]
-  const html = await renderToString(createSSRApp(Overlay, { ...baseProps, lanes }))
+  const sourceNames = new Map([[0, '映射名甲'], [1, '映射名乙']])
+  const html = await renderToString(createSSRApp(Overlay, { ...baseProps, lanes, sourceNames }))
   const columns = [...html.matchAll(/data-lane-key="([^"]+)"/g)].map(match => match[1])
   assert.deepEqual(columns, ['alpha', 'beta'])
   assert.match(html, /--lane-index:0/)
@@ -134,6 +135,46 @@ test('列头按钮切换紧凑/展开宽度，并同步竖线点击宽度', asyn
   const button = find(node => node.props['aria-label'] === '展开来源：来源技能')
   button.props.onClick({ stopPropagation() {} })
   assert.deepEqual(toggles, [[true, 'one']])
+})
+
+test('null 来源保持 null，按时间画线且点击不产生伪行号', async t => {
+  media(t, true)
+  const { default: Overlay } = await component(t)
+  const lanes = [{
+    key: 'unknown',
+    sourceRowIdx: null,
+    windows: [{ start: 2, end: 4, sourceRowIdx: null, buffId: 'unknown-buff', buffName: '未知增益' }],
+  }]
+  const offsetCalls = []
+  const props = {
+    ...baseProps,
+    lanes,
+    offsetOf: rowIdx => {
+      offsetCalls.push(rowIdx)
+      return rowIdx * 48
+    },
+  }
+  const html = await renderToString(createSSRApp(Overlay, props))
+  assert.match(html, /来源不明/)
+  assert.doesNotMatch(html, /data-source-row-index=/, 'null 来源不能落成任何数字行号')
+
+  const selected = []
+  const find = mountComponent(t, Overlay, { ...props, onSelect: value => selected.push(value) })
+  const line = find(node => node.props['data-buff-id'] === 'unknown-buff')
+  assert.ok(line)
+  assert.equal(line.props['data-source-row-index'] == null, true)
+  assert.equal(line.props.style.top, '66px', 'null 来源起点回退到 offsetAtTime(2)')
+  assert.equal(line.props.style.height, '96px', '终点仍按 offsetAtTime(4) 绘制')
+  line.props.onClick({ stopPropagation() {} })
+  assert.deepEqual(selected, [{
+    sourceRowIdx: null,
+    buffId: 'unknown-buff',
+    buffName: '未知增益',
+    sourceName: '来源不明',
+    start: 2,
+    end: 4,
+  }])
+  assert.deepEqual(offsetCalls, [], 'null 来源不得调用 offsetOf 伪造轴行')
 })
 
 test('390px 不渲染像素列，CSS 同时保证手机默认隐藏', async t => {

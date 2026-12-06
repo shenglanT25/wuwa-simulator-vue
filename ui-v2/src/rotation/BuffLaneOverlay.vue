@@ -29,7 +29,7 @@ function sourceName(rowIdx, fallback) {
   const names = props.sourceNames
   const raw = names instanceof Map ? names.get(rowIdx) ?? names.get(String(rowIdx)) : names?.[rowIdx]
   const value = typeof raw === 'string' ? raw : raw?.name
-  return value || fallback || `来源 ${Number(rowIdx) + 1}`
+  return value || fallback || '来源不明'
 }
 
 function colorFor(name) {
@@ -43,6 +43,16 @@ function number(value, fallback = 0) {
   return Number.isFinite(next) ? next : fallback
 }
 
+function sourceRowIndexOf(lane, window = {}) {
+  const raw = window.sourceRowIdx !== undefined ? window.sourceRowIdx
+    : window.rowIndex !== undefined ? window.rowIndex
+      : lane.sourceRowIdx !== undefined ? lane.sourceRowIdx
+        : lane.rowIndex
+  if (raw == null) return null
+  const value = Number(raw)
+  return Number.isFinite(value) ? value : null
+}
+
 function windowsOf(lane) {
   if (Array.isArray(lane.windows)) return lane.windows
   if (Array.isArray(lane.items)) return lane.items
@@ -54,8 +64,8 @@ function windowsOf(lane) {
 const columns = computed(() => {
   const byName = new Map()
   for (const [laneIndex, lane] of props.lanes.entries()) {
-    const rowIdx = lane.sourceRowIdx ?? lane.rowIndex ?? laneIndex
-    const name = sourceName(rowIdx, lane.sourceName ?? lane.name)
+    const rowIdx = sourceRowIndexOf(lane)
+    const name = lane.sourceName || sourceName(rowIdx, lane.name)
     const key = name || `lane-${laneIndex}`
     if (!byName.has(key)) byName.set(key, {
       key: lane.key ?? lane.id ?? key,
@@ -71,7 +81,7 @@ const columns = computed(() => {
       column.windows.push({
         buffId: window.buffId ?? window.id ?? lane.buffId ?? lane.id ?? '',
         buffName: window.buffName ?? window.name ?? lane.buffName ?? lane.name ?? name,
-        sourceRowIdx: number(window.sourceRowIdx ?? window.rowIndex ?? lane.sourceRowIdx ?? lane.rowIndex, rowIdx),
+        sourceRowIdx: sourceRowIndexOf(lane, window),
         start,
         end,
         order: number(window.order, windowIndex),
@@ -94,13 +104,13 @@ const layout = computed(() => {
   return columns.value.map(column => {
     const subTrackEnds = []
     const items = [...column.windows].sort((a, b) => {
-      const aRow = props.offsetOf?.(a.sourceRowIdx)
-      const bRow = props.offsetOf?.(b.sourceRowIdx)
+      const aRow = a.sourceRowIdx == null ? null : props.offsetOf?.(a.sourceRowIdx)
+      const bRow = b.sourceRowIdx == null ? null : props.offsetOf?.(b.sourceRowIdx)
       const aY = aRow != null && Number.isFinite(Number(aRow)) ? Number(aRow) : timeOffset(a.start)
       const bY = bRow != null && Number.isFinite(Number(bRow)) ? Number(bRow) : timeOffset(b.start)
       return aY - bY || a.start - b.start || a.end - b.end || a.order - b.order
     }).map(window => {
-      const rowOffset = props.offsetOf?.(window.sourceRowIdx)
+      const rowOffset = window.sourceRowIdx == null ? null : props.offsetOf?.(window.sourceRowIdx)
       const startY = rowOffset != null && Number.isFinite(Number(rowOffset)) ? Number(rowOffset) : timeOffset(window.start)
       const endY = Math.min(total, Math.max(startY + 2, timeOffset(window.end)))
       let subTrack = subTrackEnds.findIndex(end => end <= window.start)

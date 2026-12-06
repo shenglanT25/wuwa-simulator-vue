@@ -40,16 +40,16 @@
 }
 ```
 
-兼容别名：`rowIndex`、`from/to`、`startTime/endTime`、`id/name`。同名 `sourceName` 会合并为一列，但每个窗口保留自己的 `sourceRowIdx`，不会把同名来源误合并成同一个点击目标。
+兼容别名：`rowIndex`、`from/to`、`startTime/endTime`、`id/name`。同名 `sourceName` 会合并为一列，但每个窗口保留自己的 `sourceRowIdx`，不会把同名来源误合并成同一个点击目标。`sourceRowIdx` 为 `null` 时始终保持 `null`，不使用 `laneIndex` 兜底；无来源名时显示“来源不明”。
 
 ### 输出
 
-- **列**：同一个来源技能名固定一列；不同来源技能按输入顺序向右排。
-- **竖线起点**：`offsetOf(sourceRowIdx)`，即触发该 Buff 的来源轴行。
+- **列**：同一个来源技能名固定一列；不同来源技能按输入顺序向右排；未知来源显示“来源不明”。
+- **竖线起点**：优先 `offsetOf(sourceRowIdx)`；`sourceRowIdx` 为 `null` 时回退到 `offsetAtTime(start)`，不调用 `offsetOf(null)`。
 - **竖线终点**：`offsetAtTime(end)`；结束时间超过最后一行时钳制到 `totalHeight`。
 - **列内子轨**：同一来源技能的多个 Buff 时间重叠时，按子轨左右错开；时间不重叠复用子轨，不创建新的来源列。
 - **样式**：竖线带起点圆点、结束端线和来源颜色。
-- **点击**：emit `select`，载荷为：
+- **点击**：emit `select`，载荷为（未知来源的 `sourceRowIdx` 保持 `null`，接入侧不会跳转轴行）：
 
 ```js
 {
@@ -117,7 +117,7 @@ git diff --exit-code -- ui-v2/src/rotation/RotationView.vue
 
 ```text
 node --test tests/buffLaneOverlay.test.js tests/axisScrollAnchor.test.js
-9/9 通过，0 失败，0 跳过
+10/10 通过，0 失败，0 跳过
 ```
 
 覆盖：
@@ -129,6 +129,7 @@ node --test tests/buffLaneOverlay.test.js tests/axisScrollAnchor.test.js
 - 同来源重叠 Buff 只在列内左右分配子轨；
 - 列头切换 144px/240px 列宽与 8px/14px 竖线点击宽度；
 - 点击携带精确 `sourceRowIdx` 与 `buffId`；
+- `sourceRowIdx = null` 时不调用 `offsetOf`、不生成伪行号，按 `offsetAtTime(start/end)` 画线，点击载荷仍为 `null`；
 - `offsetAtTime` 负值、行间插值、派生小行时刻、超末行钳制；
 - `totalHeight` 与滚动窗口共用同一 metrics；
 - 112 步长轴向上慢滑最大跳变 `<0.2px`；
@@ -138,14 +139,14 @@ ui-v2 全量：
 
 ```text
 npm test
-tests 161
-pass 161
+tests 162
+pass 162
 fail 0
 cancelled 0
 skipped 0
 ```
 
-日志：`.jxai/tmp/buff-ui/full-test-vertical.log`。测试期间有 Vite HMR `24678` 端口占用提示，非失败项，退出码为 0。
+日志：`.jxai/tmp/buff-ui/full-test-null-source.log`。测试期间有 Vite HMR `24678` 端口占用提示，非失败项，退出码为 0。
 
 ## 5. 边界与未做项
 
