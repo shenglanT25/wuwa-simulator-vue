@@ -29,7 +29,7 @@
 2. `f7542eb` — cherry-pick `5d04054`，当前轴独立看板。
 3. `77d9b35` — cherry-pick `e32bec7`，390px 看板筛选区修复。
 4. `f1b7954` — cherry-pick `a6a2825`，带入 `_work/shared-entry.patch` 与 lane 结果报告。
-5. 本轮收尾提交 — 共享入口、README、记忆与集成报告。
+5. `0b04aef` — 共享入口、README、记忆与集成报告。
 
 `git merge-base --is-ancestor` 对 `1f30cfe` 与 `7b75d17` 均返回非零，确认两笔初始化／交接提交未被带入。
 
