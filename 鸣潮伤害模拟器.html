@@ -4649,6 +4649,13 @@
             //   为什么数据侧要看得见它：DOT 是**挂在目标身上的环境量**，引擎没有「这个 DOT 是谁附加的」账
             //   （98 号 §33.1 登记「按谁算都会错」）⇒ 需要按归属用它的规则必须能把这一支排除掉（穗穗 C2）。
             + "effSrc=env.effSrc||'',"
+            // ★ parallel/dotowner（C694）：`effOwner` = **这一笔效应伤害的归属人**（逐角色归属账的读口）——
+            //   · DOT 跳伤（`src:"dotStep"`）：账本 `targetState[效应].own` 说「全部层数都是他附加的」⇒ 就是他；
+            //     多来源 / 没账本 / 账本与层数对不上 ⇒ **空串**（= 归属不明，消费者必须当作「不触发」并登记）。
+            //   · 其余来源（附加即结算 / 主动结算 / 引爆 / 震谐响应）⇒ 结构性归属 = 本事件施放者（既有口径）。
+            //   为什么数据侧要它：穗穗 C2 的「造成对应异常效应伤害后 → 收益给**触发效果的角色**」，
+            //   用 `evChr` 会把 DOT 误发给**当前事件**的施放者（C692 当年只能整支排除 DOT，98 号 §33.1）。
+            + "effOwner=env.effOwner||'',"
             // ★ v405 迁移批 2a-2：`evChr` = **本次事件是谁施放的**（轴行 chr 原样，可能是拼音键）。
             //   与「声明者自己」刻意分开：`forChr` / 名字模板里可以写 `{evChr}`，用来表达
             //   「把这条 buff 给**触发者**」——事件驱动语义，不认角色名。
@@ -5677,9 +5684,11 @@
             if (!(add > 0)) continue;
             const teff = (hooks && hooks.teff) || null;
             if (typeof stackAdd === "function") {
-              stackAdd(targetState, nm, add, t || 0, teff ? !!teff.hasQX : false, teff ? teff.cap : null);
+              // ★ parallel/dotowner（C694）：归属 = **声明者**（`cnx`）—— 与 v541「补层归属写声明者」同一口径
+              stackAdd(targetState, nm, add, t || 0, teff ? !!teff.hasQX : false, teff ? teff.cap : null, null, cnx);
             } else {
               targetState[nm] = { stacks: cur + add, until: (t || 0) + 15 };
+              _effOwnNote(targetState, nm, cnx, cur);
             }
             _evAttach.push(nm);
             _evAttachBy.push(cnx);
@@ -6549,6 +6558,16 @@
         const name = spec.name;
         const cur = (targetState[name] && targetState[name].stacks) || 0;
         const add = Number(_num(spec.add == null ? 0 : spec.add, env)) || 0;
+        // ★ parallel/dotowner（C694）：这一笔**目标状态写入的归属者**（`own` 账本用；与 `_evAttachBy` 的 `by`
+        //   是两件事：后者空串 = 「本次事件的施放者」，账本必须落到**具体的人名**上才不会随事件漂）。
+        //   判据顺序（与 v541 的归属语义同源）：
+        //     ① 声明侧写了 `spec.by` ⇒ 用它（环境补层的 `floor` 就是这么写声明者的）；
+        //     ② 没写 ⇒ **声明者自己**（`selfCN`）—— 关键：`anyChr`/`preAny` 的规则会在**别人的事件**里跑，
+        //        用事件施放者会把「卜灵的阵补的电磁」「千咲的机制补的虚湮」记到队友头上（98 号 §33.1 的误发根源）；
+        //     ③ 没有声明者上下文（引擎侧一次性动作）⇒ 退回事件施放者；都没有 ⇒ 空串（= 归属不明，fail-closed）。
+        const _ownBy = (spec.by != null)
+          ? String(_tpl(spec.by, env))
+          : String((env && env.selfCN) || (env && env.evChr) || "");
         // ============================================================
         //  ★ parallel/yytake（C693）：**通用「取走 N 层」原语**（`target:{ name, take:N }`）
         // ------------------------------------------------------------
@@ -6585,6 +6604,9 @@
           targetState[name] = _keepT
             ? Object.assign({}, _keepT, { stacks: (Number(cur) || 0) - taken })
             : { stacks: (Number(cur) || 0) - taken, until: (_prevT && _prevT.until) || (t || 0) };
+          // ★ parallel/dotowner（C694）：**部分消耗搬着归属账走** —— 单一来源时被拿走的层数只可能来自他，
+          //   剩余层数仍是他的（多来源 `split` 保持不明、清到 0 则作废）；不搬的话「消耗一次就丢归属」= 白丢覆盖。
+          _effOwnCarry(_prevT, targetState[name]);
           // `by` = **消耗者**（原文「消耗」的主语）。缺省 = 声明者自己（与 `_writeDo` 的 targetClear 同口径）。
           const _byT = (spec.by == null)
             ? String((env && env.selfCN) || (env && env.self) || "")
@@ -6630,9 +6652,10 @@
           if (typeof stackAdd === "function") {
             r = stackAdd(targetState, name, add, t || 0,
               teff ? !!teff.hasQX : false, teff ? teff.cap : null,
-              spec.dur == null ? null : Number(_num(spec.dur, env)));
+              spec.dur == null ? null : Number(_num(spec.dur, env)), _ownBy);
           } else {
             targetState[name] = { stacks: cur + add, until: (t || 0) + 15 };
+            _effOwnNote(targetState, name, _ownBy, cur);     // ★ C694：兜底分支也要记账（否则归属凭空丢）
           }
           // 与旧内联一致：记进 appliedEffects（buffs 的 onEffect 门槛要用）
           if (hooks && hooks.applied && hooks.applied.add) hooks.applied.add(name);
@@ -6676,6 +6699,9 @@
         targetState[name] = _keep
           ? Object.assign({}, _keep, { stacks: nv, until: (t || 0) + (spec.dur || 30) })
           : { stacks: nv, until: (t || 0) + (spec.dur || 30) };
+        // ★ parallel/dotowner（C694）：非 `effect` 的目标状态写入（偏移 / 计数器 / 潜在层数）也记归属 ——
+        //   今天这些名字里没有 DOT（`kind:"dot"`），但账本要一致：将来谁把某条改成 DOT，归属不能凭空缺。
+        _effOwnNote(targetState, name, _ownBy, cur);
         if (spec.log && hooks && hooks.effLog) {
           hooks.effLog.push({
             t: t || 0, name: name, stacks: nv, ticks: 0, dmg: 0,
@@ -8264,10 +8290,19 @@
       //    而命中还没算 ⇒ 「消耗后攻击提升」对本拍命中生效，与原文「…后」一致）。
       // ============================================================
       let _EV_EFF = { dmg: [], consume: [] };   // 本事件的两本账（`effEventClear` 每事件清空）
-      function _noteEffDamage(effect, dmg, by, src) {
+      // ★ parallel/dotowner（C694）：**「归属不明」登记簿**（只读旁路账，不碰任何数字、不进账本/指纹）。
+      //   触发面 = `Mech.effectDamage` 收到 `src:"dotStep"` 而 `own` 空（多来源 / 没账本 / 账本与层数对不上）
+      //   ⇒ 保守**不触发**并在这里留一条证据（`effect` / `dmg` / `why` / `t`）；每场模拟开头清零。
+      let _EFF_OWN_MISS = [];
+      function _effOwnMiss(effect, dmg, why, t) {
+        _EFF_OWN_MISS.push({ effect: String(effect || ""), dmg: Number(dmg) || 0, why: String(why || ""), t: Number(t) || 0 });
+        if (_EFF_OWN_MISS.length > 200) _EFF_OWN_MISS.shift();
+      }
+      function _noteEffDamage(effect, dmg, by, src, own, ownWhy) {
         const nm = String(effect || "");
         const d = Number(dmg) || 0;
         const sc = String(src || "");
+        const ow = String(own || "");
         if (!nm || !(d > 0)) return;
         for (let i = 0; i < _EV_EFF.dmg.length; i++) {
           const rec = _EV_EFF.dmg[i];
@@ -8277,9 +8312,15 @@
           if (rec.effect !== nm || rec.src !== sc) continue;
           rec.dmg += d;
           if (by && rec.by !== String(by)) rec.by = rec.by ? (rec.by + "/" + String(by)) : String(by);
+          // ★ parallel/dotowner（C694）：同一 (效应, 来源) 的两笔**归属不同** ⇒ 合并后不可归属（不猜）
+          if (String(rec.own || "") !== ow) { rec.own = ""; rec.ownWhy = "merge"; }
+          else if (!ow && ownWhy) rec.ownWhy = String(ownWhy);
           return;
         }
-        _EV_EFF.dmg.push({ effect: nm, dmg: d, by: String(by || ""), src: sc });
+        _EV_EFF.dmg.push({
+          effect: nm, dmg: d, by: String(by || ""), src: sc,
+          own: ow, ownWhy: ow ? "" : String(ownWhy || ""),
+        });
       }
       function _noteEffConsume(effect, stacks, by, src) {
         const nm = String(effect || "");
@@ -8302,6 +8343,13 @@
           const rec = list[ri] || {};
           const eff = String(rec.effect || "");
           if (!eff) continue;
+          // ★ parallel/dotowner（C694）：**归属不明 ⇒ 保守不触发并登记**（判据唯一出处就在这一处）。
+          //   `src:"dotStep"` 是周期 DOT 跳伤；`own` 空 = 多来源叠层 / 没有账本 / 账本与层数对不上。
+          //   登记进 `_EFF_OWN_MISS`（只读旁路账）：本跳照常进 `effTotal` / `effDetail`（**数字一位不动**），
+          //   只是「造成对应异常效应伤害后 → 收益给触发者」这类规则拿不到归属人（`effOwner` 为空）。
+          if (String(rec.src || "") === "dotStep" && !String(rec.own || "")) {
+            _effOwnMiss(eff, rec.dmg, String(rec.ownWhy || "none"), t || 0);
+          }
           for (const st of map.values()) {
             const rules = st.def.rules || [];
             for (let i = 0; i < rules.length; i++) {
@@ -8315,6 +8363,10 @@
               if (rule.chainMin && st.chain < rule.chainMin) continue;
               const env = _env(st.res, targetState, t || 0, {
                 chain: st.chain, effName: eff, effDmg: rec.dmg, effStacks: 0, effSrc: String(rec.src || ""),
+                // ★ parallel/dotowner（C694）：**这一笔效应伤害的归属人**（消费者读 `effOwner`）——
+                //   ① DOT 跳伤（`src:"dotStep"`）⇒ 只认逐角色归属账（`rec.own`）；空 = 归属不明（不猜）
+                //   ② 其余来源（附加即结算 / 主动结算 / 引爆 / 震谐响应）⇒ 结构性归属 = 本事件施放者（既有口径）
+                effOwner: String(rec.own || "") || (String(rec.src || "") !== "dotStep" ? String((ev2 && ev2.chr) || "") : ""),
                 evChr: String((ev2 && ev2.chr) || ""), hasBuff: _buffHas(hooks),
                 onfield: (hooks && hooks.onfieldChr) || "",
                 offIds: (ev2 && ev2._offBuffIds && ev2._offBuffIds.length) ? ev2._offBuffIds.slice() : [],
@@ -8542,6 +8594,11 @@
         isAnomEffect: _isAnomEffect,
         effEventClear: function () { _EV_EFF = { dmg: [], consume: [] }; },
         effEvent: function () { return { dmg: _EV_EFF.dmg.slice(), consume: _EV_EFF.consume.slice() }; },
+        // ★ parallel/dotowner（C694）：**「归属不明」登记簿的只读口 + 清零口**（每场模拟开头由 `runSimulation` 清）。
+        //   形态：`[{t, effect, dmg, why}]`；`why` = `split`（多来源叠加）/ `none`（没有账本）/
+        //   `drift`（账本与层数对不上）/ `merge`（同拍两笔归属不同被并成一条）。
+        effOwnMiss: function () { return _EFF_OWN_MISS.slice(); },
+        effOwnMissClear: function () { _EFF_OWN_MISS = []; },
         attachClear: attachClear,   // ★ v505（J-72）：本事件「实际附加」记账的清零口（runSimulation 每个事件开头调）
         syncTargetScoped: syncTargetScoped,   // ★ parallel/cons3（C670）：把目标作用域资源同步成当前目标镜像
         // ★ v543（J-109）：本事件「实际附加」账的**当前长度**——给 `Mech.trail` 的分档游标用
@@ -9978,15 +10035,24 @@
     };
     // 效应 DOT 结算：返回本步结算的伤害与明细（层数变化由 dotTicks 内部处理）
     TL.dotStep = function (ev, targetState, nowActive, opts) {
-      var dmgSum = 0, details = [];
+      var dmgSum = 0, details = [], ownMap = null;
+      // ★ parallel/dotowner（C694）：**每一跳的逐角色归属**从这里交给账本（`pushEff` 的第 6 参）——
+      //   只在「这一个效应的当前层数全部由同一名角色附加」时可归属（`_effOwnOf` 的唯一读口）；
+      //   多来源 / 没账本 / 账本与层数对不上 ⇒ `by` 空 = 归属不明 ⇒ 消费者（穗穗 C2）不触发，
+      //   由 `Mech.effectDamage` 把这一笔登记进「归属不明」簿（**不猜**，98 号 §33.1 的原话）。
       // ★ v418 迁移批 4-4（26 号 §4.28 D101）：`opts.mods` = 声明式**效应结算修饰**（`Mech.settleMods`）
       //   `{ <效应名>: { noDecay, crit } }` —— 每个效应各用自己那一份（旧的 `opts.noDecay` 是全局开关，
       //   会把「不扣层」误给到别的效应上；`opts.noDecay` 仍保留以兼容旧调用）。
       var _mods = (opts && opts.mods) || null;
       for (var n in targetState) {
         var _mod = _mods ? (_mods[n] || null) : null;
+        // ★ parallel/dotowner（C694）：归属必须在 `dotTicks` **之前**读 —— 它会在循环里扣层（光噪 −1 / 电磁减半）
+        //   甚至把层数清零（`own` 随之作废），之后再读会把「单一来源的最后一跳」误判成归属不明。
+        var _ownD = _effOwnOf(targetState[n]);
         var ticks = dotTicks(targetState, n, ev.t || 0, _mods ? { noDecay: !!(_mod && _mod.noDecay) } : opts);
         if (!ticks.length) continue;
+        if (!ownMap) ownMap = {};
+        ownMap[n] = _ownD;
         var lv = (CHARS[ev.chr] && CHARS[ev.chr].lv) || 90;
         var boost = effBoostOf(nowActive, n);
         // ★ v371【电磁爆发】官方原文：「【电磁爆发】可提升下一次【电磁效应】触发的伤害，触发后移除【电磁爆发】」
@@ -10014,7 +10080,7 @@
           if (window.Mech && Mech.noteEffConsume) Mech.noteEffConsume("电磁爆发", _bN, (ev && ev.chr) || "", "dotTick");
         }
       }
-      return { dmg: dmgSum, details: details };
+      return { dmg: dmgSum, details: details, own: ownMap };
     };
 
     // 偏谐：处决 -> 偏移转干涉 -> 震谐/骇破响应（8s CD）
@@ -10317,7 +10383,9 @@
         //   立即结算一次【风蚀效应】」
         var _preSt = (targetState[eff] && targetState[eff].stacks) || 0;
         var _settleWin = settleWindowOf(nowActive, eff);
-        var rr = stackAdd(targetState, eff, n, ev.t || 0, teamHasQX, effCap);
+        var rr = stackAdd(targetState, eff, n, ev.t || 0, teamHasQX, effCap, null, String(ev.chr || ""));
+        //   ★ parallel/dotowner（C694）：技能自带的附加（含绯雪改写后的【霜冻效应】、洛瑟菈【胶卷】的追加）
+        //     归属 = **本次事件的施放者**（`ev.chr`）—— 与 `_attachByEff` / `appliedNow` 的既有归属口径逐字一致。
         // ★ v393（B12-D）【霜渐效应】本体：「【霜渐效应】附加时，会对目标造成冷凝伤害」（官方原文）
         //   口径：**每附加 1 层就结算 1 次「当前层数」的伤害**（一次附加 N 层 = 结算 N 次），
         //   满层那一次按达成的层数结算后冰冻清零（官方「达到最大层数时被冰冻并移除层数」）。
@@ -10752,6 +10820,8 @@
       //   放在这里（与其他累计器清零同一处）而不是 `recalc()`：一场模拟 = 一次战斗，
       //   同一只怪的血量必须从上限开始扣；血量无限（默认态）时这里是空操作。
       if (window.Mon && Mon.resetRun) Mon.resetRun();
+      // ★ parallel/dotowner（C694）：**「归属不明」登记簿每场模拟清零**（旁路账，不是数字）。
+      if (window.Mech && Mech.effOwnMissClear) Mech.effOwnMissClear();
       // 武器谐振 buff（按当前配装动态生成），与常驻 BUFFS 合并
       // ★ v366：带 `pair`（双条件窗口）的武器条目**不进** _allBuffs —— 它们不是「某技能触发 → 生效 dur 秒」，
       //   而是「两个标记各自还剩多久」的状态窗口，由下面的 _wpPairList 在每次事件按时间判活。
@@ -10982,7 +11052,7 @@
                为什么必须有第 3/4 参：`Mon.absorb` 要「这一下打在哪一刻、算谁的」——
                时刻进旁路账与 `defeat` 事件、角色进「队伍中的角色击败…」类判据。
                默认态（`hp = Infinity`）`Mon.absorb` 直接 return ⇒ 本函数行为与批 1 逐字相同。 */
-      function pushEff(dmg, details, t, chr, src) {
+      function pushEff(dmg, details, t, chr, src, ownMap) {
         effTotal += dmg;
         if (window.Mon && Mon.absorb) Mon.absorb(dmg, t, "eff", chr);
         // ★ parallel/ssc2（C692）：第 5 参 `src` = **这一笔效应伤害的记账来源**（缺省 `"pushEff"`）。
@@ -10997,9 +11067,16 @@
             //   只认 `dmg > 0` 的**异常效应**明细 —— 零伤明细（电磁爆发溢出 / 霆心域 logEff）不记；
             //   普通直伤走 `TL.record`、**根本不进本函数** ⇒ 结构性不可能被误算（C690 的「非效应负向」组守着）。
             if (_pe && _pe.dmg > 0 && window.Mech && Mech.noteEffDamage && Mech.isAnomEffect && Mech.isAnomEffect(_pe.name)) {
-              Mech.noteEffDamage(_pe.name, _pe.dmg, chr, src || "pushEff");
+              // ★ parallel/dotowner（C694）：第 6 参 `ownMap` = **逐角色归属账**（只有 `TL.dotStep` 那一路会给）：
+              //   `ownMap[效应名] = { by, why }` —— `by` 非空 = 这一跳全部层数由他附加（可归属）；
+              //   空 = 归属不明（多来源 / 没账本 / 账本与层数对不上）⇒ 账本照记、`effOwner` 留空 ⇒ 消费者不触发。
+              const _ow = (ownMap && ownMap[_pe.name]) || null;
+              Mech.noteEffDamage(_pe.name, _pe.dmg, chr, src || "pushEff",
+                _ow ? _ow.by : "", _ow ? _ow.why : "");
               // 原文（1108.json 共鸣回路【万世霜天】逐字）「【霜冻效应】伤害**可同时视为**【霜渐效应】伤害」
               //   ⇒ 再记一笔霜渐（与 `effectMaxStacks` / `effBoostOf` 两处既有同源口径一致；反向不成立）。
+              //   ★ C694：别名那一笔**不搬**归属 —— 霜冻不是 DOT（没有跳伤），它的伤害来自 `pushEff` 的
+              //     附加即结算（归属 = 本事件施放者），与 DOT 账本无关。
               if (String(_pe.name) === "霜冻效应") Mech.noteEffDamage("霜渐效应", _pe.dmg, chr, (src || "pushEff") + ":alias");
             }
           }
@@ -12078,7 +12155,9 @@
           ? Mech.settleMods(_mech, ev, sd, (ev.t || 0), targetState, { buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0 })
           : null;
         const _dot = TL.dotStep(ev, targetState, nowActive, _effMods ? { mods: _effMods } : null);   // P3c
-        if (_dot.dmg) pushEff(_dot.dmg, _dot.details, (ev.t || 0), ev.chr, "dotStep");
+        // ★ parallel/dotowner（C694）：第 6 参 = **逐角色归属账**（`{效应名:{by,why}}`）——
+        //   只影响「造成对应异常效应伤害后」这一类消费者拿到的 `effOwner`，一个数字都不碰。
+        if (_dot.dmg) pushEff(_dot.dmg, _dot.details, (ev.t || 0), ev.chr, "dotStep", _dot.own);
         const _effCap = effCapOf(nowActive);            // 效应层数上限提升（zone:"effCap"）
         // 爱弥斯【同步率】/【共鸣率】推进（二段蓄力 +100 / 光翼共奏与终结消耗 / r31 清零）
         //   ★ v402 迁移批 2-5：整段旧内联已物理删除 —— 现由 data\机制-状态.js 的
@@ -12871,7 +12950,8 @@
           // ① 先消费（上一击布防的）
           if (_pend && _tEv > _pend.t && r && r.dmgVal > 0 && !_isHarm) {
             const _pre2 = (targetState[_pend.effect] && targetState[_pend.effect].stacks) || 0;
-            stackAdd(targetState, _pend.effect, _pend.stacks, _tEv, teamHasQX, _effCap);
+            stackAdd(targetState, _pend.effect, _pend.stacks, _tEv, teamHasQX, _effCap, null, String(ev.chr || ""));
+            //   ★ parallel/dotowner（C694）：这一笔的归属 = 本次事件施放者（原文「**自身**技能下一次直接造成伤害后…附加」）。
             const _st2 = (targetState[_pend.effect] && targetState[_pend.effect].stacks) || 0;
             appliedEffects.add(_pend.effect);
             // ★ v564（J-73 案例 C）：这一笔 `stacks` 层**也是**「队伍中的角色为目标附加【X效应】」——
@@ -16476,12 +16556,89 @@
     //  目标状态表（异常效应层数 + 剩余时间）
     //    targetState = { "光噪效应": { stacks:3, until:12.5 }, ... }
     // ============================================================
+    // ============================================================
+    //  ★ parallel/dotowner（C694）：**异常效应伤害的逐角色归属账**
+    // ------------------------------------------------------------
+    //  要解决的问题：DOT 跳伤 / 附加即结算 / 引爆这些效应伤害在 `pushEff` 里只带「**本事件的施放者**」，
+    //    而 DOT 是挂在**目标**身上的环境量（98 号 §33.1）—— 「造成对应异常效应伤害后 → 收益给触发者」
+    //    这类原文（穗穗 C2）按事件施放者归属就是**误发**（C692 当年只能把 DOT 整支排除在外）。
+    //  账本形态：`targetState[<效应名>].own = { by:<角色中文名>, n:<层数>, split:<bool> }`（**非枚举**属性）
+    //    · `by`    = 唯一施加者（当前**全部**层数都由他附加）⇒ 这一跳可归属
+    //    · `split` = **多来源**（≥2 名角色附加过）⇒ 这一跳是合层层数的函数，份额分不出来 ⇒ 归属不明
+    //    · `n`     = 记账时刻的层数 —— **读侧还要校验**：`n !== stacks` ⇒ 归属不明
+    //      （层数被任何没接线的路径改过 ⇒ fail-closed：不猜、不触发，只把这一笔登记进「归属不明」簿）
+    //  生命周期：随条目一起生灭 —— 转火 / `write.targetClear` / 引爆清零 / 到期 ⇒ 层数归 0 ⇒ 账本作废；
+    //    `take`（**部分**消耗）搬着账本走：单一来源时被拿走的层数只可能来自他，剩余层数仍是他的。
+    //  唯一写入口（三处，别处不许再写 `own`）：
+    //    ① `_effOwnNote`（附加：`stackAdd` / `_applyTargetStep` / `floorPass`）
+    //    ② `_effOwnSync`（层数原地变化：`stateTick` 衰减 / `dotTicks` 扣层）
+    //    ③ `_effOwnCarry`（`take` 那条重建条目的路）
+    //  读口：`_effOwnOf(ent)` → `{ by, why }`；`by` 空 = 归属不明（`why` 说明原因，供登记/取证）。
+    //  ⚠ 这是**只读旁路账**：一个乘区都不碰、一条账本明细字段都不加（`effDetail` / `stateSnap` / 指纹一位不动）。
+    // ============================================================
+    function _effOwnGet(ent) {
+      return (ent && ent.own && typeof ent.own === "object") ? ent.own : null;
+    }
+    function _effOwnPut(ent, o) {
+      if (!ent) return;
+      if (Object.prototype.hasOwnProperty.call(ent, "own")) { ent.own = o; return; }
+      Object.defineProperty(ent, "own", { value: o, enumerable: false, writable: true, configurable: true });
+    }
+    // 附加之后记一笔：`pre` = 本次变化**之前**的层数（调用方在同一处读出，免得两次读状态）
+    function _effOwnNote(state, name, by, pre) {
+      const ent = state && state[name];
+      if (!ent) return;
+      const stacks = Number(ent.stacks) || 0;
+      if (!(stacks > 0)) { _effOwnPut(ent, null); return; }        // 层数归 0 ⇒ 账本作废（下次附加重开）
+      const who = String(by || "");
+      const prev = Number(pre) || 0;
+      const cur = _effOwnGet(ent);
+      // ① 从 0 起算（新挂上 / 清空后重挂）⇒ 开新账本
+      if (!(prev > 0)) { _effOwnPut(ent, { by: who, n: stacks, split: !who }); return; }
+      // ② 之前有层数却没有账本 / 账本与层数对不上 / 已经多来源 ⇒ 永久「归属不明」
+      if (!cur || cur.split || !cur.by || Number(cur.n) !== prev) {
+        _effOwnPut(ent, { by: "", n: stacks, split: true });
+        return;
+      }
+      // ③ 同一人继续加/减 ⇒ 全部仍是他的；换人 ⇒ 多来源
+      if (String(cur.by) === who) _effOwnPut(ent, { by: who, n: stacks, split: false });
+      else _effOwnPut(ent, { by: "", n: stacks, split: true });
+    }
+    // 层数原地变化（衰减 / DOT 扣层）之后同步 `n` —— 不改归属，只在账本存在时把层数对上
+    function _effOwnSync(state, name) {
+      const ent = state && state[name];
+      if (!ent) return;
+      const o = _effOwnGet(ent);
+      if (!o) return;
+      const stacks = Number(ent.stacks) || 0;
+      if (!(stacks > 0)) { _effOwnPut(ent, null); return; }
+      o.n = stacks;
+    }
+    // 条目被重建（`take`）时把账本搬过去（净层数归 0 则作废）
+    function _effOwnCarry(prevEnt, nextEnt) {
+      if (!nextEnt) return;
+      const o = _effOwnGet(prevEnt);
+      const stacks = Number(nextEnt.stacks) || 0;
+      if (!o || !(stacks > 0)) { _effOwnPut(nextEnt, null); return; }
+      _effOwnPut(nextEnt, { by: String(o.by || ""), n: stacks, split: !!o.split });
+    }
+    // 读口：这一条目标状态**当前**能不能可靠归属
+    function _effOwnOf(ent) {
+      const o = _effOwnGet(ent);
+      if (!o) return { by: "", why: "none" };
+      if (o.split) return { by: "", why: "split" };
+      if (!o.by) return { by: "", why: "none" };
+      if (Number(o.n) !== (Number(ent.stacks) || 0)) return { by: "", why: "drift" };
+      return { by: String(o.by), why: "" };
+    }
     // 叠加（命中时调用）。返回 {full:bool} —— full=true 表示叠满触发了引爆/清零
-    function stackAdd(state, name, n, now, hasQianxiao, extraMap, dur) {
+    //   ★ parallel/dotowner（C694）：第 8 参 `by` = 这一笔附加的**归属者**（缺省空 = 不知道 / 不记名）。
+    function stackAdd(state, name, n, now, hasQianxiao, extraMap, dur, by) {
       if (!name) return {};
       const m = EFFECT_MECH[name] || {};
       const cur = state[name] || { stacks: 0, until: now };
       const cap = effectMaxStacks(name, hasQianxiao, extraMap);
+      const _preSt = Number(cur.stacks) || 0;            // ★ C694：附加**前**的层数（归属账要用）
       const wasZero = !cur.stacks;
       const wasFull = cur.stacks >= cap;                 // ★ v371：附加**前**是否已满层（【电磁爆发】只认这种情形）
       cur.stacks = Math.min(cap, cur.stacks + (n || 1));
@@ -16501,6 +16658,9 @@
       if (wasFull && !full && n > 0 && burstNameOf(name)) {
         burst = burstAdd(state, name, n, now, hasQianxiao, extraMap);
       }
+      // ★ parallel/dotowner（C694）：归属账 —— 位置在「满层清零」**之后**（清零 ⇒ 账本作废）；
+      //   位置在 `burstAdd` **之后**也无妨：爆发是另一个条目（`电磁爆发` 无 DOT），本调用只写 `name` 这一条。
+      _effOwnNote(state, name, by, _preSt);
       return { full, cap, burst };
     }
     // 按时间推进做衰减/超时清零（DOT 的层数变化由 dotTicks 在结算时处理）
@@ -16511,6 +16671,8 @@
           state[name].stacks = Math.max(0, state[name].stacks - 1);
         }
         if (state[name].until && now > state[name].until) { state[name].stacks = 0; }  // 超时清零
+        // ★ parallel/dotowner（C694）：层数在原地变了 ⇒ 账本的 `n` 跟上（归 0 ⇒ 账本作废）
+        _effOwnSync(state, name);
       }
     }
     // DOT 结算：从 state[name].nextTick 起，每到点结算一次；返回 [{stacks, times}]
@@ -16533,6 +16695,9 @@
         st.nextTick += m.interval;
         if (!st.stacks) break;
       }
+      // ★ parallel/dotowner（C694）：DOT 扣层（`tickDelta` / `halveOnTick`）是层数的**原地**变化 ——
+      //   同步账本的 `n`，否则「单一来源」会在第二跳起被判成 `drift`（归属不明）= 白丢覆盖。
+      _effOwnSync(state, name);
       return out;
     }
     // 读层数（供响应类 buff 用）

@@ -46393,14 +46393,17 @@ let c548 = false, n548 = "";
   //  八组（判据一律不抄今天的实测值；能推的都由原文/引擎口径推）：
   //    ① 形状/源码锚：effectDamage 2 条（上限 1 ＋ C2 1）、effectConsume 3 条（穿透 1 ＋ 烟岚 1 ＋ C2 1）；
   //       C2 三条规则**同 id/同 zone/同 value/同 dur/同 scope/同 name**＋`chainMin:2`＋`anyChr`；
-  //       两条新规则的 `forChr` 模板（`{evChr}` / `{consumeBy}`）与 `if`（场地门＋`ssC2Src`＋`effSrc` 判据）；
+  //       两条新规则的 `forChr` 模板（`{effOwner}` / `{consumeBy}`）与 `if`（场地门＋`ssC2Src`＋`effOwner !== ''` 判据）；
   //       **不带 `thisHit`**（触发那一拍自己不吃，与「附加」那条实测同构）；开关 `ssC2Src` = select def 1；
   //       引擎四件：`pushEff` 第 5 参 src / `dotStep` 调用点传 "dotStep" / `effSrc` 进表达式 / 账本归并键带 src
+  //       （★ C694 起 `pushEff` 还带第 6 参 `ownMap`、第二条新规则改读 `effOwner` —— 见 C694）
   //    ② 效应伤害路（**真实、非 DOT**）：摘掉 C2「附加」那条规则后，穗穗 a14（附加即结算霜渐）仍开窗
   //       ⇒ 窗 [t, t+30]、归属 = 事件主体；触发那一拍自己的命中**不带**、下一击带（「…后」的时序）
-  //    ③ DOT 负向（**本批的归属取舍**）：夏空 e1 的风蚀 DOT 逐跳都进 `Mech.effectDamage`，但 `effSrc = "dotStep"`
-  //       ⇒ C2 **不认**（98 号 §33.1：DOT 没有逐角色归属账，按谁算都会错）⇒ 一条 buff 都没有；
-  //       反向：把 `effSrc` 判据摘掉 ⇒ DOT 立刻把 buff 发给**当前事件角色**（守岸人）—— 证明这个判据有牙
+  //    ③ DOT 归属（**parallel/dotowner · C694 改判**）：夏空 e1 的风蚀 DOT 逐跳都进 `Mech.effectDamage`；
+  //       C694 起 DOT 有**逐角色归属账** ⇒ C2 归**施加者夏空**（窗由末跳那一拍的事件时刻开、+30 秒），
+  //       而**当前事件角色守岸人一行都不带**（这正是「不得把 DOT 误归给当前事件角色」的判据）；
+  //       反向：把 `forChr` 改回 `{evChr}` ⇒ 立刻发给守岸人（误发）—— 证明归属判据有牙
+  //       （多来源 / 没账本 / 部分消耗 / 转化 / 转火 的完整矩阵见 **C694**）
   //    ④ 消耗虚湮路（**用生产原语造真实消耗**）：千咲 e01 的 `afterEffects` 夹具写 `write:{targetClear:"虚湮效应"}`
   //       ⇒ 窗 [t, t+30]、归属 = 消耗者千咲、同刻别的角色不带
   //    ⑤ 非效应 / 非虚湮负向：纯直伤轴（a01/a02）⇒ 无 buff；消耗**光噪**（不是虚湮）⇒ 无 C2（用烟岚当探测器证明
@@ -46456,14 +46459,16 @@ let c548 = false, n548 = "";
       o.dmgOn  = arm([ mk(0,'穗穗','r1'), mk(1,'穗穗','a14'), mk(2,'穗穗','a11') ], { ssC2Src: 1 });
       o.dmgOff = arm([ mk(0,'穗穗','r1'), mk(1,'穗穗','a14'), mk(2,'穗穗','a11') ], { ssC2Src: 0 });
       o.plain  = arm([ mk(0,'穗穗','r1'), mk(1,'穗穗','a01'), mk(2,'穗穗','a02') ], { ssC2Src: 1 });
-      // ---- ③ DOT 负向 + 反向（摘 effSrc 判据）----
+      // ---- ③ DOT：**归属改判**（parallel/dotowner · C694 把 DOT 接上逐角色归属账 ⇒ 本组从「负向」改为「归属」）----
+      //   原文「造成对应异常效应伤害…使**触发效果的角色**爆伤 +50%」：DOT 的触发者 = 把这些层数加上去的人（夏空），
+      //   而每一跳都发生在**别人的**事件里（守岸人）⇒ 判据必须钉住「归属 夏空、守岸人一行都不带」。
       var WIND = [ mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(5,'守岸人','a01'), mk(11,'守岸人','a01'), mk(14,'守岸人','a01'), mk(20,'守岸人','a01') ];
       o.dot = arm(WIND, { ssC2Src: 1 });
       o.dotOff = arm(WIND, { ssC2Src: 0 });
-      var bakIf = dmgRule.if;
-      dmgRule.if = "field.山河水境.open && axisVal('ssC2Src') > 0";
+      var bakFor2 = dmgRule.buff[0].forChr;
+      dmgRule.buff[0].forChr = ['{evChr}'];                 // 反向：改回「当前事件角色」
       o.dotNoGate = arm(WIND, { ssC2Src: 1 });
-      dmgRule.if = bakIf;
+      dmgRule.buff[0].forChr = bakFor2;
       // ---- ④ 消耗虚湮路 ----
       var CONS = [ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','e01'), mk(3,'千咲','a01'), mk(4,'守岸人','a01') ];
       o.consume = arm(CONS, { ssC2Src: 1 });
@@ -46491,11 +46496,11 @@ let c548 = false, n548 = "";
       o.revNoRule = arm(WIND, { ssC2Src: 1 });
       defX.rules = bakRules;
       var bakDmgIf = dmgRule.if, bakConIf = conRule.if;
-      dmgRule.if = "axisVal('ssC2Src') > 0 && effSrc !== 'dotStep'";
+      dmgRule.if = "axisVal('ssC2Src') > 0 && effOwner !== ''";
       conRule.if = "axisVal('ssC2Src') > 0";
       o.revNoField = arm([ mk(1,'穗穗','a14'), mk(2,'穗穗','a11') ], { ssC2Src: 1 });
       dmgRule.if = bakDmgIf; conRule.if = bakConIf;
-      // ---- 全规则 + DOT 轴（账本不该被 DOT 改动：buff 仍是「附加」那一拍的夏空）----
+      // ---- 全规则 + DOT 轴（窗仍归**施加者**夏空：附加那条开窗、DOT 跳伤按归属刷新到末跳 +30）----
       defX.rules = RS;
       o.withAdd = arm(WIND, { ssC2Src: 1 });
       o.back = arm([ mk(0,'穗穗','r1'), mk(1,'穗穗','a14'), mk(2,'穗穗','a11') ], { ssC2Src: 1 });
@@ -46527,10 +46532,10 @@ let c548 = false, n548 = "";
     const sameIdOk = rAdd.id === "ss_c2_cdm" && J692([rDmg.id, rCon.id]) === J692(["ss_c2_cdm", "ss_c2_cdm"])
       && [rAdd, rDmg, rCon].every((r) => r.zone === "cdm" && r.v === 0.5 && r.dur === 30
         && r.scope === "team" && r.who === "穗穗" && r.name === rAdd.name && r.chainMin === 2 && r.anyChr === true);
-    const forOk = J692(rAdd.forChr) === J692(["{effRecips}"]) && J692(rDmg.forChr) === J692(["{evChr}"])
+    const forOk = J692(rAdd.forChr) === J692(["{effRecips}"]) && J692(rDmg.forChr) === J692(["{effOwner}"])
       && J692(rCon.forChr) === J692(["{consumeBy}"]);
     const ifOk = rAdd.ifText === "field.山河水境.open"
-      && rDmg.ifText === "field.山河水境.open && axisVal('ssC2Src') > 0 && effSrc !== 'dotStep'"
+      && rDmg.ifText === "field.山河水境.open && axisVal('ssC2Src') > 0 && effOwner !== ''"
       && rCon.ifText === "field.山河水境.open && axisVal('ssC2Src') > 0";
     const whenOk = J692(rDmg.when.effect) === J692(["光噪效应", "聚爆效应", "霜渐效应", "霜冻效应", "风蚀效应", "电磁效应"])
       && J692(rCon.when.effect) === J692(["虚湮效应"]);
@@ -46539,11 +46544,12 @@ let c548 = false, n548 = "";
       && rAdd.thisHit === false && rDmg.thisHit === false && rCon.thisHit === false
       && J692(sh.axis) === J692([["ssC2Src", "select", 1, 2]])
       && sh.noticeId.indexOf("sui_effcap_dyn") >= 0;
-    const srcOk692 = /function\s+pushEff\(dmg, details, t, chr, src\)/.test(HTML692)
-      && (HTML692.match(/, "dotStep"\)/g) || []).length === 1
-      && /Mech\.noteEffDamage\(_pe\.name, _pe\.dmg, chr, src \|\| "pushEff"\)/.test(HTML692)
-      && /effSrc=env\.effSrc\|\|''/.test(HTML692)
+    const srcOk692 = /function\s+pushEff\(dmg, details, t, chr, src, ownMap\)/.test(HTML692)
+      && (HTML692.match(/, "dotStep", _dot\.own\)/g) || []).length === 1
+      && /Mech\.noteEffDamage\(_pe\.name, _pe\.dmg, chr, src \|\| "pushEff",/.test(HTML692)
+      && /effSrc=env\.effSrc\|\|''/.test(HTML692) && /effOwner=env\.effOwner\|\|''/.test(HTML692)
       && /effSrc: String\(rec\.src \|\| ""\)/.test(HTML692)
+      && /effOwner: String\(rec\.own \|\| ""\)/.test(HTML692)
       && /rec\.src !== sc/.test(HTML692);
     // ---- ② 效应伤害路（非 DOT）----
     const d692 = b692.dmgOn, dOff692 = b692.dmgOff;
@@ -46554,9 +46560,11 @@ let c548 = false, n548 = "";
       && dOff692.nC2 === 0
       && d692.eff > 0;                                               // 效应伤害本身照旧
     // ---- ③ DOT 负向 + 反向 ----
-    const dotOk692 = b692.dot.nC2 === 0
-      && b692.dotNoGate.nC2 === 1 && b692.dotNoGate.c2[0].forChr === "守岸人"   // 摘判据 ⇒ 发给当前事件角色
-      && b692.dot.rows.some((r) => r.has) === false;
+    const dotOk692 = b692.dot.nC2 === 1 && !!b692.dot.c2[0] && b692.dot.c2[0].forChr === "夏空"
+      && near692(b692.dot.c2[0].start, 14) && near692(b692.dot.c2[0].end, 44)     // 归**施加者**、末跳到 +30
+      && b692.dot.rows.some((r) => r.has) === false                              // 守岸人一行都不带
+      && b692.dotOff.nC2 === 0
+      && b692.dotNoGate.nC2 === 1 && b692.dotNoGate.c2[0].forChr === "守岸人"    // 反向：改回 {evChr} ⇒ 误发
     // ---- ④ 消耗虚湮路 ----
     const c692a = b692.consume;
     const consOk692 = c692a.nC2 === 1 && near692(c692a.c2[0].start, 2) && near692(c692a.c2[0].end, 32)
@@ -46586,12 +46594,12 @@ let c548 = false, n548 = "";
     const revOk692 = b692.revNoRule.nC2 === 0
       && J692(b692.revNoRule.rows) === J692(b692.dotOff.rows) && b692.dotOff.nC2 === 0
       && b692.revNoField.nC2 === 1 && b692.revNoField.c2[0].forChr === "穗穗"   // 摘场地门 ⇒ 没山河水境也给
-      && b692.withAdd.nC2 === 1 && b692.withAdd.c2[0].forChr === "夏空"          // 全规则 + DOT 轴：账本仍归附加者
-      && near692(b692.withAdd.c2[0].start, 1) && near692(b692.withAdd.c2[0].end, 31)
+      && b692.withAdd.nC2 === 1 && b692.withAdd.c2[0].forChr === "夏空"          // 全规则 + DOT 轴：窗仍归施加者
+      && b692.withAdd.c2[0].end > 31                                             // DOT 跳伤按归属顶到末跳 +30
       && J692(b692.back) === J692(b692.dmgOn);                       // 还原后逐位回到基线臂
     c692 = shapeOk692 && srcOk692 && dmgOk692 && dotOk692 && consOk692 && negOk692
       && winOk692 && refreshOk692 && ownOk692 && revOk692;
-    n692 = "分组[形状/源码锚/效应伤害/DOT负向/消耗虚湮/负向/含等/刷新/归属/反向]="
+    n692 = "分组[形状/源码锚/效应伤害/DOT归属/消耗虚湮/负向/含等/刷新/归属/反向]="
       + J692([shapeOk692, srcOk692, dmgOk692, dotOk692, consOk692, negOk692, winOk692, refreshOk692, ownOk692, revOk692])
       + "｜①effectDamage " + sh.edTotal + " 条（上限 " + sh.edCap + "）/ effectConsume " + sh.ecTotal + " 条；三条 C2 规则 "
       + J692(sh.cdmRules.map((r) => [r.on + "/" + r.phase, r.chainMin, r.forChr, r.thisHit]))
@@ -46599,7 +46607,10 @@ let c548 = false, n548 = "";
       + "｜②摘掉附加规则后 a14（附加即结算霜渐）⇒ 窗 " + J692([d692.c2[0] && d692.c2[0].start, d692.c2[0] && d692.c2[0].end])
       + " 归属 " + (d692.c2[0] || {}).forChr + "、触发拍带 " + (d692.rows[1] || {}).has + " / 下一击带 " + (d692.rows[2] || {}).has
       + "；ssC2Src=0 ⇒ " + dOff692.nC2 + " 条；效应伤害 " + d692.eff.toFixed(6)
-      + "｜③风蚀 DOT ⇒ " + b692.dot.nC2 + " 条（排除）；摘 effSrc 判据 ⇒ " + b692.dotNoGate.nC2 + " 条、归属 " + ((b692.dotNoGate.c2[0] || {}).forChr)
+      + "｜③风蚀 DOT（事件全是守岸人）⇒ " + b692.dot.nC2 + " 条、归属 " + ((b692.dot.c2[0] || {}).forChr)
+      + "、窗 " + J692([b692.dot.c2[0] && b692.dot.c2[0].start, b692.dot.c2[0] && b692.dot.c2[0].end])
+      + "、守岸人带窗行 " + b692.dot.rows.filter((r) => r.has).length
+      + "（改回 {evChr} ⇒ " + b692.dotNoGate.nC2 + " 条、归属 " + ((b692.dotNoGate.c2[0] || {}).forChr) + "）"
       + "｜④消耗虚湮@2 ⇒ 窗 " + J692([c692a.c2[0] && c692a.c2[0].start, c692a.c2[0] && c692a.c2[0].end]) + " 归属 " + (c692a.c2[0] || {}).forChr
       + "、触发拍带 " + (c692a.rows[2] || {}).has + " / 下一击带 " + (c692a.rows[3] || {}).has + " / 同刻旁人带 " + (c692a.rows[4] || {}).has
       + "；开关关 " + b692.consumeOff.nC2 + " 条、无场地 " + b692.consumeNoField.nC2 + " 条"
@@ -46847,6 +46858,249 @@ let c548 = false, n548 = "";
       + "、还原逐位 " + (J693(b693.back) === J693(b693.take1));
   } catch (e) { n693 = "ERR " + (e && e.stack); }
   add("C693", "秧秧玄翎e01命中取走1层虚湮(通用take原语/0层·超量/effectConsume归属/e01真通路/穗穗穿透联动/旧轴/反向)", c693, n693);
+
+  //  C694（parallel/dotowner · 2026-12-06）**异常效应伤害的逐角色归属账**
+  //        ＋ 穗穗 C2「造成对应异常效应伤害后」覆盖 **DOT 周期跳伤**（且不得把 DOT 误归给当前事件角色）
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1110.json` mingzuo[1] · 穗穗 C2，逐字）：
+  //    「山河水境内附近队伍中所有角色触发以下效果后，使**触发效果的角色**暴击伤害提升50%，持续30秒：
+  //      ·为目标附加【光噪效应】…，**或造成对应异常效应伤害**。·消耗目标【虚湮效应】层数。」
+  //  为什么这是新账：DOT 是挂在**目标**身上的环境量（98 号 §33.1）—— `TL.dotStep` 的伤害在 `pushEff` 里
+  //  只带「本事件的施放者」，不是「这个效应的施加者」⇒ C692 只能把 DOT 整支排除（`effSrc !== 'dotStep'`）。
+  //  本批把**归属**写进目标状态（`targetState[效应].own`，非枚举），DOT 跳伤按它读 `effOwner`。
+  //  九组判据（全部打在生产件上；能推的都由原文/引擎口径推，不抄今天的实测值）：
+  //    ① 单来源 DOT（夏空风蚀）：跳伤归属 = **夏空**，而它落在**守岸人**的事件里（每事件都会结算 DOT）
+  //       ⇒ 爆伤窗 `forChr = 夏空`、`start` = 首跳时刻；**守岸人一行都吃不到**（正是「不能误归给当前事件角色」）；
+  //       同一轴 `ssC2Src=0` 两臂的 `effTotal` / 直伤 `cum` **逐位相同**（= 只多出一扇窗，不改伤害数值）
+  //    ② 归属真的落到施加者身上：把夏空自己的命中排到跳伤之后 ⇒ 那一击带 `ss_c2_cdm`（Off 臂不带）
+  //    ③ 多来源叠层（夏空 + 千咲各加 1 层）⇒ 份额分不出来 ⇒ **不触发** 且 `Mech.effOwnMiss()` 登记
+  //       `why:"split"`；DOT 照常进 `effTotal`（数字不变、只是没有归属人）
+  //    ④ 没有账本（`seed.targetState` 直接写层，模拟「未接线的写层路径」）⇒ 不触发 + 登记 `why:"none"`；
+  //       先 seed 再由夏空附加 ⇒ 账本看到「原有层数无主」⇒ 同样判多来源（**不猜**）
+  //    ⑤ **部分消耗**（`target:{take:1}`，单一来源 2 层 → 1 层）⇒ 账本搬着走、剩余层数仍是夏空的 ⇒ 照常触发；
+  //       对照：多来源臂消耗前后都不触发（⑤ 与 ③ 成对）
+  //    ⑥ **转化**（赞妮在队：菲比 z11 光噪 → 立刻结算并转烈阳余烬）：转化那一笔归属 = 施加者（菲比，非 DOT 路），
+  //       转化**清空账本**（之后千咲重挂 2 层光噪 ⇒ 新账本是千咲，不是「菲比/千咲 多来源」）
+  //    ⑦ **目标切换**（A 上夏空风蚀 → `switchTarget` 到 B → 千咲在 B 上附加）⇒ 账本重建、不串台；
+  //       对照：同一套轴**去掉事件行** ⇒ A/B 同名效应叠成多来源 ⇒ 不触发（这条差异只能来自「条目随转火清掉」）
+  //    ⑧ 负向 / 到期 / 刷新：纯直伤轴 0 条且 `effTotal=0`；风蚀到期后（t=17 / t=25）不再结算 ⇒ 0 条 0 效应伤害；
+  //       同一人再挂（刷新）⇒ 仍 1 条、账本**不变成多来源**、`effOwnMiss` 0 条
+  //    ⑨ 反向 + 还原：`forChr` 改回 `{evChr}` ⇒ 跳伤立刻把爆伤发给**当前事件角色（守岸人）**（误发，正是本批要避免的）；
+  //       摘掉 `if` 里的 `effOwner !== ''` ⇒ 多来源臂照样开窗（保守不触发的判据有牙）；还原后与基线臂**逐位相同**；
+  //       引擎源码锚 10 条（own 非枚举 / 三处写入口 / dotStep 带 own / pushEff 第 6 参 / noteEffDamage 五参 /
+  //       `effOwner` 进表达式 / 归属不明簿两件 / take 搬账本）
+  //  ⚠ 边界（登记）：① 引爆后的**剩余层数**（`_doBurst.remove` 重建条目）与 `stackAdd` 之外的写层路径没有账本 ⇒
+  //    剩余部分按「归属不明」处理（conservative，不猜）；② 同一目标同一效应「多人各叠一部分」永远不触发
+  //    （原文没给份额口径）；③ DOT 那一跳的**数值**仍按合层层数算（本批只改归属，不改伤害）。
+  let c694 = false, n694 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng694 = await openEngine();
+    const HTML694 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const b694 = JSON.parse(eng694.run(`(function(){
+      ['穗穗','夏空','千咲','菲比','赞妮','守岸人'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
+      function setc(c,o2){ var e=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
+      ['穗穗','夏空','千咲','菲比','赞妮','守岸人'].forEach(function(c){ setc(c,{set:'none',chain:0,slots:[],weaponName:''}); });
+      setc('穗穗',{chain:3});
+      function mk(t,c,s){ return {t:t,chr:c,skill:s,mult:null,times:1,res:0,note:''}; }
+      function ev(t,c,k,extra){ var r={t:t,chr:c,event:k}; if(extra) for(var q in extra) r[q]=extra[q]; return r; }
+      var KS = window.DATA_STATES['千咲'];
+      var F_WIND = { on:'hit', phase:'afterEffects', when:{ skill:'a01' },
+                     target:{ name:'风蚀效应', add:1, effect:true },
+                     why:'C694 夹具：千咲 a01 附加 1 层【风蚀效应】（第二来源 / 转火后重挂）' };
+      var F_TAKE = { on:'hit', phase:'afterEffects', when:{ skill:'e01' },
+                     target:{ name:'风蚀效应', take:1 },
+                     why:'C694 夹具：千咲 e01 取走 1 层【风蚀效应】（部分消耗）' };
+      var F_NOISE = { on:'hit', phase:'afterEffects', when:{ skill:'z21' },
+                      target:{ name:'光噪效应', add:2, effect:true },
+                      why:'C694 夹具：千咲 z21 附加 2 层【光噪效应】（转化清空后重挂）' };
+      KS.rules.push(F_WIND); KS.rules.push(F_TAKE); KS.rules.push(F_NOISE);
+      function arm(rows, ai, seed, queue){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        if (queue) Mon.setQueue(queue);
+        if (window.AxisIn) { AxisIn.reset(); Object.keys(ai||{}).forEach(function(k){ AxisIn.set(k, ai[k]); }); }
+        var r = runSimulation(rows, seed || null);
+        var c2 = (r.buffs||[]).filter(function(b){ return b.id === 'ss_c2_cdm'; });
+        var ts = r.targetState || {};
+        var w = ts['风蚀效应'] || {};
+        var out = {
+          cum: (r.hits||[]).reduce(function(s,h){ return s+(h.dmg||0); },0), eff: r.effTotal,
+          nC2: c2.length,
+          c2: c2.map(function(b){ return { start:b.start, end:b.end, forChr:(b.forChr||[]).join('/') }; }),
+          miss: (window.Mech && Mech.effOwnMiss) ? Mech.effOwnMiss().map(function(m){ return [m.effect, m.why]; }) : [],
+          windStacks: (w.stacks == null ? null : w.stacks),
+          windKeys: Object.keys(w),
+          rows: (r.hits||[]).map(function(h){ return { t:+(h.t||0).toFixed(4), chr:h.chr, sid:h.sid, dmg:+(h.dmg||0),
+            has:((h.buffIds||[]).indexOf('ss_c2_cdm')>=0) }; })
+        };
+        if (window.AxisIn) AxisIn.reset();
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        return out;
+      }
+      var o = {};
+      // ★ 隔离：本组只测「效应伤害路」（把 C2 的**附加**那条摘掉）—— 否则每个臂都会有一条来自
+      //   「附加【风蚀效应】后」的窗，ssC2Src=0 的对照臂就不再是「没有窗」了（C692 ② 同一手法）。
+      var RS0 = window.DATA_STATES['穗穗'];
+      var addRule = RS0.rules.filter(function(r){ return r.on === 'hit' && r.phase === 'pre'
+        && (r.buff||[]).some(function(b){ return b.id === 'ss_c2_cdm'; }); })[0];
+      var rulesAll = RS0.rules.slice();
+      RS0.rules = rulesAll.filter(function(r){ return r !== addRule; });
+      // ① 单来源 DOT：夏空挂风蚀、守岸人跑事件（每一跳都发生在**别人的**事件里）
+      var DOT = [mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(5,'守岸人','a01'), mk(11,'守岸人','a01'), mk(20,'守岸人','a01')];
+      o.dotOn  = arm(DOT, { ssC2Src: 1 });
+      o.dotOff = arm(DOT, { ssC2Src: 0 });
+      // ② 归属真的落到施加者：夏空自己在跳伤之后出手（跳伤在事件 11 那一拍结算 ⇒ 窗 [11,41]，12 秒那一击带）
+      var SELF = [mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(14,'夏空','a01'), mk(15,'夏空','e1')];
+      o.selfOn  = arm(SELF, { ssC2Src: 1 });
+      o.selfOff = arm(SELF, { ssC2Src: 0 });
+      // ③ 多来源叠层（夏空 + 千咲）
+      var MULTI = [mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(2,'千咲','a01'), mk(5,'守岸人','a01'), mk(11,'守岸人','a01')];
+      o.multi = arm(MULTI, { ssC2Src: 1 });
+      // ④ 没有账本 / 先有层数再由别人补
+      o.seedOnly = arm([mk(0,'穗穗','r1'), mk(5,'守岸人','a01'), mk(11,'守岸人','a01')], { ssC2Src: 1 },
+                       { targetState: { '风蚀效应': { stacks: 2, until: 999 } } });
+      o.seedAdd  = arm([mk(0,'穗穗','r1'), mk(2,'夏空','e1'), mk(5,'守岸人','a01'), mk(11,'守岸人','a01')], { ssC2Src: 1 },
+                       { targetState: { '风蚀效应': { stacks: 1, until: 999 } } });
+      // ⑤ 部分消耗（单一来源 2 层 → take 1 → 1 层）
+      o.take    = arm([mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(2,'夏空','e1'), mk(3,'千咲','e01'),
+                       mk(5,'守岸人','a01'), mk(11,'守岸人','a01')], { ssC2Src: 1 });
+      o.takeBase = arm([mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(2,'夏空','e1'),
+                        mk(5,'守岸人','a01'), mk(11,'守岸人','a01')], { ssC2Src: 1 });
+      // ⑥ 转化（赞妮在队：菲比 z11 光噪 → 立刻结算并转烈阳余烬）→ 之后千咲重挂
+      o.conv = arm([mk(0.5,'赞妮','a01'), mk(0,'穗穗','r1'), mk(1,'菲比','z11'), mk(5,'菲比','a01'),
+                    mk(8,'千咲','z21'), mk(11,'千咲','a01')], { ssC2Src: 1 });
+      // ⑦ 目标切换（A 上夏空风蚀 → 切到 B → 千咲在 B 上附加）
+      var Q = [{ name:'A', monId:'A' }, { name:'B', monId:'B' }];
+      var SW = [mk(0,'穗穗','r1'), mk(1,'夏空','e1'), ev(2,'穗穗','switchTarget',{ target:'B' }),
+                mk(3,'千咲','a01'), mk(11,'千咲','a01'), mk(12,'千咲','a01')];
+      o.sw = arm(SW, { ssC2Src: 1 }, null, Q);
+      o.swNoEv = arm([mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(3,'千咲','a01'), mk(11,'千咲','a01'), mk(12,'千咲','a01')],
+                     { ssC2Src: 1 }, null, Q);
+      // ⑧ 负向 / 到期 / 刷新
+      o.plain   = arm([mk(0,'穗穗','r1'), mk(1,'穗穗','a01'), mk(2,'穗穗','a02')], { ssC2Src: 1 });
+      o.expire  = arm([mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(17,'守岸人','a01'), mk(25,'守岸人','a01')], { ssC2Src: 1 });
+      o.refresh = arm([mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(10,'夏空','e1'),
+                       mk(5,'守岸人','a01'), mk(11,'守岸人','a01'), mk(20,'守岸人','a01')], { ssC2Src: 1 });
+      // ⑨ 反向（消费者判据；引擎侧的反向在报告里按文件级做）
+      var RS = window.DATA_STATES['穗穗'];
+      var dmgRule = RS.rules.filter(function(r){ return r.on === 'effectDamage' && (r.buff||[]).some(function(b){ return b.id === 'ss_c2_cdm'; }); })[0];
+      var bakFor = dmgRule.buff[0].forChr, bakIf = dmgRule.if;
+      dmgRule.buff[0].forChr = ['{evChr}'];
+      o.revFor = arm(DOT, { ssC2Src: 1 });
+      dmgRule.buff[0].forChr = bakFor;
+      dmgRule.if = "field.山河水境.open && axisVal('ssC2Src') > 0";
+      o.revIf = arm(MULTI, { ssC2Src: 1 });
+      dmgRule.if = bakIf;
+      o.back = arm(DOT, { ssC2Src: 1 });
+      // ⑩ 两条路都在（全规则 + DOT 轴）：窗仍归**施加者**夏空（附加那条开窗、DOT 跳伤按归属刷新）
+      RS0.rules = rulesAll;
+      o.both = arm(DOT, { ssC2Src: 1 });
+      RS0.rules = rulesAll.filter(function(r){ return r !== addRule; });
+      o.shape = {
+        forChr: dmgRule.buff[0].forChr, ifText: String(dmgRule.if),
+        forChrBack: JSON.stringify(dmgRule.buff[0].forChr) === JSON.stringify(bakFor),
+        ifBack: String(dmgRule.if) === String(bakIf)
+      };
+      RS0.rules = rulesAll;
+      KS.rules.pop(); KS.rules.pop(); KS.rules.pop();
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); if (window.AxisIn) AxisIn.reset();
+      return JSON.stringify(o);
+    })()`));
+    const J694 = (x) => JSON.stringify(x);
+    const near694 = (a, b, tol) => Math.abs(Number(a) - Number(b)) <= (tol == null ? 1e-9 : tol);
+    // ---- ① 单来源 DOT：归属 = 施加者，且不改伤害数值 ----
+    const dOn = b694.dotOn, dOff = b694.dotOff;
+    const dotOk694 = dOn.nC2 === 1 && !!dOn.c2[0] && dOn.c2[0].forChr === "夏空"
+      && near694(dOn.c2[0].start, 11) && near694(dOn.c2[0].end, 41)   // 窗开在**结算那一拍的事件时刻**（末跳 10 → 事件 11）
+      && dOn.rows.every((r) => r.has === false)                  // 守岸人一行都不吃（不误归当前事件角色）
+      && dOff.nC2 === 0
+      && near694(dOn.eff, dOff.eff) && near694(dOn.cum, dOff.cum)  // 伤害数值一位不变（effTotal / 直伤累计）
+      && dOn.eff > 0
+      && dOn.windKeys.indexOf("own") < 0;                         // 账本**非枚举**：不进目标状态快照
+    // ---- ② 归属真的落到施加者身上 ----
+    const selfOk694 = b694.selfOn.nC2 === 1 && b694.selfOn.c2[0].forChr === "夏空"
+      && b694.selfOn.rows[2].has === false && b694.selfOn.rows[3].has === true
+      && b694.selfOff.rows[3].has === false
+      && b694.selfOn.rows[3].dmg > b694.selfOff.rows[3].dmg;
+    // ---- ③ 多来源叠层 ⇒ 保守不触发 + 登记 ----
+    const multiOk694 = b694.multi.nC2 === 0 && b694.multi.eff > 0
+      && b694.multi.miss.length >= 1 && b694.multi.miss.some((m) => m[1] === "split")
+      && b694.multi.rows.every((r) => r.has === false);
+    // ---- ④ 没有账本 / 无主层数 ⇒ 不触发 + 登记（none / split 各一）----
+    const seedOk694 = b694.seedOnly.nC2 === 0 && b694.seedOnly.eff > 0
+      && b694.seedOnly.miss.some((m) => m[1] === "none")
+      && b694.seedAdd.nC2 === 0 && b694.seedAdd.miss.some((m) => m[1] === "split");
+    // ---- ⑤ 部分消耗：单一来源照常归属；对照臂（多来源）不触发 ----
+    const takeOk694 = b694.take.nC2 === 1 && b694.take.c2[0].forChr === "夏空"
+      && b694.take.miss.length === 0
+      && b694.take.windStacks < b694.takeBase.windStacks      // 真的少了一层
+      && b694.takeBase.nC2 === 1;
+    // ---- ⑥ 转化：结算那一笔归施加者；账本被清空（重挂后是新人）----
+    const convOk694 = b694.conv.nC2 === 1 && b694.conv.c2[0].forChr === "千咲"
+      && b694.conv.rows[3].has === true                        // 转化后（菲比 a01@5）已带窗 = 转化那一笔开过窗
+      && b694.conv.miss.length === 0;
+    // ---- ⑦ 目标切换：账本重建；去掉事件行 ⇒ 叠成多来源 ----
+    const swOk694 = b694.sw.nC2 === 1 && b694.sw.c2[0].forChr === "千咲"
+      && b694.sw.miss.length === 0 && b694.sw.rows[3].has === false && b694.sw.rows[4].has === true
+      && b694.sw.rows[2].has === false
+      && b694.swNoEv.nC2 === 0 && b694.swNoEv.miss.some((m) => m[1] === "split");
+    // ---- ⑧ 负向 / 到期 / 刷新 ----
+    const negOk694 = b694.plain.nC2 === 0 && b694.plain.eff === 0
+      && b694.expire.nC2 === 0 && b694.expire.eff === 0
+      && b694.refresh.nC2 === 1 && b694.refresh.c2[0].forChr === "夏空"
+      && b694.refresh.miss.length === 0
+      && near694(b694.refresh.c2[0].end - b694.refresh.c2[0].start, 30);
+    // ---- ⑨ 反向 + 还原 ----
+    const revOk694 = b694.revFor.nC2 === 1 && b694.revFor.c2[0].forChr === "守岸人"   // 改回 {evChr} ⇒ 误发
+      && b694.revIf.nC2 === 1                                                        // 摘 effOwner 判据 ⇒ 多来源也开窗
+      && b694.shape.forChrBack && b694.shape.ifBack
+      && J694(b694.back.rows) === J694(b694.dotOn.rows) && near694(b694.back.cum, b694.dotOn.cum)
+      // ⑩ 两条路都在：窗仍归施加者（附加那条开窗 start=1，DOT 跳伤把 end 顶到 11+30）
+      && b694.both.nC2 === 1 && b694.both.c2[0].forChr === "夏空"
+      && b694.both.c2[0].end >= 41 - 1e-9;
+    // ---- 源码锚 ----
+    const srcOk694 = /function _effOwnOf\(/.test(HTML694)
+      && /function _effOwnNote\(/.test(HTML694)
+      && /Object\.defineProperty\(ent, "own"/.test(HTML694)
+      && (HTML694.match(/_effOwnSync\(state, name\)/g) || []).length >= 2
+      && /_effOwnCarry\(_prevT, targetState\[name\]\)/.test(HTML694)
+      && /function stackAdd\(state, name, n, now, hasQianxiao, extraMap, dur, by\)/.test(HTML694)
+      && /function pushEff\(dmg, details, t, chr, src, ownMap\)/.test(HTML694)
+      && (HTML694.match(/, "dotStep", _dot\.own\)/g) || []).length === 1
+      && /Mech\.noteEffDamage\(_pe\.name, _pe\.dmg, chr, src \|\| "pushEff",/.test(HTML694)
+      && /effOwner=env\.effOwner\|\|''/.test(HTML694)
+      && /effOwnMiss: function/.test(HTML694) && /effOwnMissClear: function/.test(HTML694)
+      && /if \(String\(rec\.src \|\| ""\) === "dotStep" && !String\(rec\.own \|\| ""\)\)/.test(HTML694)
+      && b694.shape.forChr[0] === "{effOwner}" && /effOwner !== ''/.test(b694.shape.ifText);
+    c694 = dotOk694 && selfOk694 && multiOk694 && seedOk694 && takeOk694 && convOk694
+      && swOk694 && negOk694 && revOk694 && srcOk694;
+    n694 = "分组[单来源DOT/归属落施加者/多来源/无账本/部分消耗/转化/目标切换/负向·到期·刷新/反向/源码锚]="
+      + J694([dotOk694, selfOk694, multiOk694, seedOk694, takeOk694, convOk694, swOk694, negOk694, revOk694, srcOk694])
+      + "｜①风蚀 DOT（事件全是守岸人）⇒ 窗 " + J694([dOn.c2[0] && dOn.c2[0].start, dOn.c2[0] && dOn.c2[0].end])
+      + " 归属 " + ((dOn.c2[0] || {}).forChr) + "；守岸人带窗行 " + dOn.rows.filter((r) => r.has).length
+      + "；开关关 " + dOff.nC2 + " 条；eff " + dOn.eff.toFixed(6) + " / " + dOff.eff.toFixed(6)
+      + "、cum " + dOn.cum.toFixed(6) + " / " + dOff.cum.toFixed(6)
+      + "｜②夏空自击带窗 " + b694.selfOn.rows[3].has + "（off " + b694.selfOff.rows[3].has + "）、dmg "
+      + b694.selfOn.rows[3].dmg.toFixed(3) + " > " + b694.selfOff.rows[3].dmg.toFixed(3)
+      + "｜③多来源 ⇒ " + b694.multi.nC2 + " 条、登记 " + J694(b694.multi.miss) + "、eff " + b694.multi.eff.toFixed(3)
+      + "｜④无账本 ⇒ " + b694.seedOnly.nC2 + " 条 " + J694(b694.seedOnly.miss)
+      + "；seed+补挂 ⇒ " + b694.seedAdd.nC2 + " 条 " + J694(b694.seedAdd.miss)
+      + "｜⑤take 1（" + b694.takeBase.windStacks + " → " + b694.take.windStacks + " 层）⇒ " + b694.take.nC2
+      + " 条 归属 " + ((b694.take.c2[0] || {}).forChr) + "、登记 " + b694.take.miss.length
+      + "｜⑥转化 ⇒ 窗 " + J694([b694.conv.c2[0] && b694.conv.c2[0].start, b694.conv.c2[0] && b694.conv.c2[0].end])
+      + " 归属 " + ((b694.conv.c2[0] || {}).forChr) + "、菲比@5 带窗 " + b694.conv.rows[3].has + "、登记 " + b694.conv.miss.length
+      + "｜⑦转火 ⇒ " + b694.sw.nC2 + " 条 归属 " + ((b694.sw.c2[0] || {}).forChr) + "、登记 " + b694.sw.miss.length
+      + "；去掉事件行 ⇒ " + b694.swNoEv.nC2 + " 条 " + J694(b694.swNoEv.miss)
+      + "｜⑧纯直伤 " + b694.plain.nC2 + " 条/eff " + b694.plain.eff + "；到期后 " + b694.expire.nC2 + " 条/eff " + b694.expire.eff
+      + "；刷新 ⇒ " + b694.refresh.nC2 + " 条 归属 " + ((b694.refresh.c2[0] || {}).forChr) + " 宽 "
+      + (b694.refresh.c2[0] ? (b694.refresh.c2[0].end - b694.refresh.c2[0].start) : "-") + "、登记 " + b694.refresh.miss.length
+      + "｜⑨forChr→{evChr} ⇒ 归属 " + ((b694.revFor.c2[0] || {}).forChr) + "（误发）；摘 effOwner 判据 ⇒ 多来源 "
+      + b694.revIf.nC2 + " 条；还原逐位 " + (J694(b694.back.rows) === J694(b694.dotOn.rows))
+      + "、规则还原 " + J694([b694.shape.forChrBack, b694.shape.ifBack])
+      + "｜⑩全规则（附加+DOT）⇒ " + b694.both.nC2 + " 条 归属 " + ((b694.both.c2[0] || {}).forChr)
+      + "、窗 " + J694([b694.both.c2[0] && b694.both.c2[0].start, b694.both.c2[0] && b694.both.c2[0].end]);
+  } catch (e) { n694 = "ERR " + (e && e.stack); }
+  add("C694", "异常效应伤害逐角色归属账(单来源DOT/多来源/无账本/部分消耗/转化/转火/到期·刷新/不误归当前事件角色/反向)", c694, n694);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
