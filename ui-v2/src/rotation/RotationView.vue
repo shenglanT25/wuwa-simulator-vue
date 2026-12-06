@@ -16,6 +16,7 @@ import { useMobileTimeFocus } from './useMobileTimeFocus.js'
 import { useAxisRowDisplay } from './useAxisRowDisplay.js'
 import { useAxisInsertion } from './useAxisInsertion.js'
 import { useRowFocus } from './useRowFocus.js'
+import { annotateAxisOrder, sortNoticeMessage } from './axisOrder.js'
 import './rotation.css'
 import './axisRowClarity.css'
 
@@ -30,8 +31,10 @@ const displayItems = computed(() => {
     for (const group of followUps.value.unknownSeconds) list.push({ kind: 'unknown', key: `unk-${group.second}`, group, t: group.second, order: 0 })
   }
   const rank = { row: 0, auto: 1, attach: 1, unknown: 2 }
-  return list.sort((a, b) => a.t - b.t || rank[a.kind] - rank[b.kind] || a.order - b.order)
+  return annotateAxisOrder(list.sort((a, b) => a.t - b.t || rank[a.kind] - rank[b.kind] || a.order - b.order))
 })
+const orderGroupCount = computed(() => new Set(displayItems.value
+  .filter(item => item.orderCount > 1).map(item => item.orderGroup)).size)
 const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, queueMeasure, offsetOf } = useRotationWindow(displayItems)
 const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
 const drawer = ref(null)
@@ -39,6 +42,7 @@ const eventDialog = ref(null)
 const inspectedKey = ref(null)
 const { lastEditedKey, markEdited, updateRow, applyOverrides, saveResources } = useRowFocus(props, inspectedKey)
 const focusedKey = ref(null)
+const sortNotice = ref('')
 const selectedHit = ref(null)
 const selectedFollowUp = ref(null)
 const selectedFollowUpKind = ref(null)
@@ -47,14 +51,12 @@ watch(() => props.result, () => { selectedHit.value = null })
 defineExpose({ focusRow, inspectHit })
 const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
-
 const inspectedSkill = computed(() => rowSkill(inspected.value))
 const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
 function inspect(row) {
   if (row.event) openEvent(row)
   else openRow(row)
 }
-
 function openEvent(row = null) {
   if (row) {
     markEdited(row.key); eventDialog.value.open(row)
@@ -132,7 +134,9 @@ function onEdit(action, row) {
 }
 
 function sort() {
-  if (props.rotation.sortByTime() && focusedKey.value !== null) focusRow(focusedKey.value)
+  if (!props.rotation.sortByTime()) return
+  sortNotice.value = sortNoticeMessage(props.rotation.getSortMoved())
+  if (focusedKey.value !== null) focusRow(focusedKey.value)
 }
 </script>
 
@@ -140,10 +144,11 @@ function sort() {
   <section class="axis-panel" aria-labelledby="rotation-title" :class="{ 'is-time-keyboard-open': keyboardSpace > 0 }"
     :style="keyboardSpace ? { paddingBottom: `${keyboardSpace}px` } : undefined">
     <AxisPanelHeading :count="rows.length" :direct="result.direct" :effect="result.effect" :rows="rows" :members="members"
-      :append-skill="rotation?.appendSkill" :follow-up-count="followUps.items.length"
+      :append-skill="rotation?.appendSkill" :follow-up-count="followUps.items.length" :order-group-count="orderGroupCount"
       :unknown-count="followUps.unknownSeconds.reduce((total, group) => total + group.hits.length, 0)"
       :show-follow-ups="showFollowUps" @add-event="openEvent(null)" @toggle-follow-ups="showFollowUps = !showFollowUps" />
     <p v-if="insertionNotice" class="insertion-notice" role="status" aria-live="polite">{{ insertionNotice }}</p>
+    <p v-if="sortNotice" class="sort-notice" role="status" aria-live="polite">{{ sortNotice }}</p>
     <AxisToolbar v-if="desktop" :count="rows.length" @sort="sort"
       @marker="insert(true, null)" @copy-segment="(from, to, count, gap) => rotation.copySegment(from, to, count, gap)" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
@@ -160,6 +165,7 @@ function sort() {
           <AxisRowCard v-if="item.kind === 'row'" :row="item.row" :names="names" :skills="rowSkills(item.row)"
             :mode="rowMode(item.row)" :description="rowCardDescription(item.row)" :derived="followUpSummary(item.row)" :row-count="rows.length"
             :highlighted="highlightedKey === item.key" :last-edited="lastEditedKey === item.key"
+            :order-group="item.orderGroup" :order-count="item.orderCount" :order-position="item.orderPosition" :order-edge="item.orderEdge" :order-title="item.orderTitle"
             @inspect="openRow(item.row)" @edit-event="openEvent(item.row)"
             @update="(field, value) => updateRow(item.key, field, value)" @action="action => onEdit(action, item.row)" />
           <AxisFollowUpCard v-else :item="item" :names="names" @open="openFollowUp" />

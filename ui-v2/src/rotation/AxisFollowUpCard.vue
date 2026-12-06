@@ -6,7 +6,8 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 
 <template>
   <li class="rotation-followup" :class="{ 'is-unknown': item.kind === 'unknown' }"
-    :data-followup="item.hit?.idx" :data-unknown="item.group?.second">
+    :data-followup="item.hit?.idx" :data-unknown="item.group?.second"
+    :data-order-group="item.orderGroup" :data-order-edge="item.orderEdge">
     <button type="button" class="followup-open" @click="emit('open', item)">
       <span class="followup-time">{{ format.format(item.kind === 'unknown' ? item.group.second : item.hit.t) }} 秒</span>
       <span class="followup-name">

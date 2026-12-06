@@ -19,7 +19,27 @@
 .card-skill.marker-card::after, .card-skill.event-card::after { display: none; }
 .card-skill.marker-card select { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .card-title .axis-kind { margin-inline-end: .15rem; }
-.insertion-notice { margin: 0 0 .5rem; padding: .35rem .55rem; color: var(--accent); background: var(--surface); border-inline-start: 3px solid var(--accent); border-radius: .3rem; font-size: .82rem; }
+.insertion-notice, .sort-notice { margin: 0 0 .5rem; padding: .35rem .55rem; color: var(--accent); background: var(--surface); border-inline-start: 3px solid var(--accent); border-radius: .3rem; font-size: .82rem; }
+.axis-order-key { color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.axis-step-cell, .card-step-cell { display: flex; align-items: center; gap: .2rem; min-width: 0; }
+.card-step-cell { flex: none; }
+.axis-order-badge { flex: none; padding: 0 .22rem; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 999px; font-size: .66rem; font-variant-numeric: tabular-nums; line-height: 1.35; white-space: nowrap; cursor: help; }
+/* 同刻连接线只占绝对定位像素，不参与行高或虚拟滚动测量。 */
+.rotation-table tr[data-order-edge] td:first-child { position: relative; }
+.rotation-table tr[data-order-edge] td:first-child::before,
+.rotation-cards li[data-order-edge]::before {
+  content: ''; position: absolute; width: 2px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 55%, transparent); pointer-events: none;
+}
+.rotation-table tr[data-order-edge] td:first-child::before { left: .06rem; }
+.rotation-table tr[data-order-edge="start"] td:first-child::before { top: 50%; bottom: 0; }
+.rotation-table tr[data-order-edge="middle"] td:first-child::before { top: 0; bottom: 0; }
+.rotation-table tr[data-order-edge="end"] td:first-child::before { top: 0; bottom: 50%; }
+.rotation-cards li[data-order-edge] { position: relative; }
+.rotation-cards li[data-order-edge]::before { left: 0; z-index: 2; }
+.rotation-cards li[data-order-edge="start"]::before { top: 50%; bottom: 0; }
+.rotation-cards li[data-order-edge="middle"]::before { top: 0; bottom: 0; }
+.rotation-cards li[data-order-edge="end"]::before { top: 0; bottom: 50%; }
 .rotation-table th:nth-child(7), .rotation-table td:nth-child(7) { width: 7rem; }
 .rotation-table .row-status { white-space: normal; }
 .rotation-table .row-status .row-badges { flex-wrap: wrap; }

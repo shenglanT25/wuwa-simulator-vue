@@ -21,9 +21,15 @@ function inspect(row, event) {
       <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td colspan="8" :style="{ height: `${before}px` }"></td></tr>
       <template v-for="item in visible" :key="item.key">
         <tr v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :data-event="item.row.event"
+          :data-order-group="item.orderGroup" :data-order-edge="item.orderEdge"
           :class="{ 'is-inserted': highlightedKey === item.key, 'is-last-edited': lastEditedKey === item.key }"
           :aria-rowindex="item.row.rowIndex + 2" @click="inspect(item.row, $event)">
-          <td><button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`检查第 ${item.row.rowIndex + 1} 步`" @click="emit('inspect', item.row)">{{ item.row.rowIndex + 1 }}</button></td>
+          <td>
+            <div class="axis-step-cell">
+              <button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`检查第 ${item.row.rowIndex + 1} 步`" @click="emit('inspect', item.row)">{{ item.row.rowIndex + 1 }}</button>
+              <span v-if="item.orderCount > 1" class="axis-order-badge" role="note" :title="item.orderTitle" :aria-label="item.orderTitle">{{ item.orderPosition }}/{{ item.orderCount }}</span>
+            </div>
+          </td>
           <AxisRowFields :row="item.row" :members="members" :names="names" :mode="rowMode(item.row)"
             @commit="(field, value) => emit('update', item.key, field, value)" @event="emit('editEvent', item.row)" />
           <td>{{ item.row.event ? '—' : item.row.hitCount }}</td>

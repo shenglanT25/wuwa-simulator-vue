@@ -6,7 +6,8 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 
 <template>
   <tr class="rotation-followup" :class="{ 'is-unknown': item.kind === 'unknown' }"
-    :data-followup="item.hit?.idx" :data-unknown="item.group?.second" @click="emit('open', item)">
+    :data-followup="item.hit?.idx" :data-unknown="item.group?.second"
+    :data-order-group="item.orderGroup" :data-order-edge="item.orderEdge" @click="emit('open', item)">
     <td></td>
     <td>{{ format.format(item.kind === 'unknown' ? item.group.second : item.hit.t) }}</td>
     <td colspan="3">

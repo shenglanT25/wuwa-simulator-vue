@@ -6,12 +6,14 @@ import { normalizeEventRow } from './axisEvent.js'
 import { withRowBadgeFields } from './axisRowBadges.js'
 import { copySegmentRows, sortRowsByTime } from './rotationSegments.js'
 import { isSkillAvailable, modeAtTime, nextRowTime, skillsForMode } from './modeTimeline.js'
+import { countMovedRows } from './axisOrder.js'
 
 const enterSkill = '进战'
 const freshRow = (t, chr, skill) => ({ t, chr, skill, mult: null, times: 1, res: 0 })
 
 export function createRotationStore({ current, replaceRows, error }) {
   const keys = new WeakMap()
+  let sortMoved = 0
   let nextKey = 0
 
   function keyOf(row) {
@@ -27,7 +29,6 @@ export function createRotationStore({ current, replaceRows, error }) {
       return { ...withRowBadgeFields(row, source), key: keyOf(source) }
     })
   })
-
   function edit(action, key) {
     const source = current.value?.input.rows ?? []
     const index = source.findIndex(row => keyOf(row) === key)
@@ -50,7 +51,6 @@ export function createRotationStore({ current, replaceRows, error }) {
     }
     return replaceRows(next)
   }
-
   function appendSkill(chr, skill) {
     const state = current.value
     const member = state?.members.find(member => member.key === chr)
@@ -64,7 +64,6 @@ export function createRotationStore({ current, replaceRows, error }) {
     const actor = source.findLast(row => row.chr === chr || row.chr === member.name)?.chr ?? chr
     return replaceRows([...source, { t, chr: actor, skill, mult: null, times: 1, res: 0 }])
   }
-
   function appendEvent(draft) {
     const state = current.value
     let row
@@ -76,7 +75,6 @@ export function createRotationStore({ current, replaceRows, error }) {
     if (!replaceRows(sortRowsByTime([...state.input.rows, row]))) return null
     return keyOf(row)
   }
-
   function updateEvent(key, draft) {
     const { input, members } = current.value
     const index = input.rows.findIndex(row => keyOf(row) === key)
@@ -89,7 +87,6 @@ export function createRotationStore({ current, replaceRows, error }) {
     keys.set(row, key)
     return replaceRows(input.rows.map((item, i) => i === index ? row : item))
   }
-
   function fail(message) {
     error.value = message
     return false
@@ -129,7 +126,6 @@ export function createRotationStore({ current, replaceRows, error }) {
     keys.set(updated, key)
     return replaceRows(input.rows.map((row, i) => i === index ? updated : row))
   }
-
   function inspectSettings(index) {
     const { input, result } = current.value
     const row = input.rows[index]
@@ -186,13 +182,18 @@ export function createRotationStore({ current, replaceRows, error }) {
     return replaceRows(next) ? keyOf(row) : null
   }
   function sortByTime() {
-    // ECMAScript 稳定排序，同刻动作保留当前顺序。
-    return replaceRows(sortRowsByTime(current.value.input.rows))
+    // ECMAScript 稳定排序，同刻动作保留当前顺序；位置变化只用于展示层轻提示。
+    const before = current.value.input.rows
+    const next = sortRowsByTime(before)
+    const moved = countMovedRows(before, next)
+    if (!replaceRows(next)) { sortMoved = 0; return false }
+    sortMoved = moved
+    return true
   }
   function copySegment(from, to, count, gap) {
     try { return replaceRows(copySegmentRows(current.value.input.rows, from, to, count, gap)) }
     catch (cause) { return fail(cause.message) }
   }
 
-  return { rows, error, edit, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment }
+  return { rows, error, getSortMoved: () => sortMoved, edit, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment }
 }

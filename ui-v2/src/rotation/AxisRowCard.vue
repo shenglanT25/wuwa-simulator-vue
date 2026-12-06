@@ -8,7 +8,8 @@ import { eventLabel, eventSummary } from './axisEvent.js'
 import { menuFitsAbove } from './popoverPlacement.js'
 
 const props = defineProps({ row: Object, names: Map, skills: Array, mode: String, description: String,
-  derived: Object, rowCount: Number, highlighted: Boolean, lastEdited: Boolean })
+  derived: Object, rowCount: Number, highlighted: Boolean, lastEdited: Boolean,
+  orderGroup: Number, orderCount: Number, orderPosition: Number, orderEdge: String, orderTitle: String })
 const emit = defineEmits(['inspect', 'editEvent', 'update', 'action'])
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(event) {
@@ -36,10 +37,14 @@ function placeMenu(event) {
 
 <template>
   <li :data-step="row.rowIndex + 1" :data-row-key="row.key" :data-event="row.event"
+    :data-order-group="orderGroup" :data-order-edge="orderEdge"
     :class="{ 'is-inserted': highlighted, 'is-last-edited': lastEdited }" :aria-posinset="row.rowIndex + 1" :aria-setsize="rowCount">
     <article @click="inspect">
       <div class="card-main">
-        <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`" @click="emit('inspect')">第 {{ row.rowIndex + 1 }} 步</button>
+        <div class="card-step-cell">
+          <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`" @click="emit('inspect')">第 {{ row.rowIndex + 1 }} 步</button>
+          <span v-if="orderCount > 1" class="axis-order-badge" role="note" :title="orderTitle" :aria-label="orderTitle">{{ orderPosition }}/{{ orderCount }}</span>
+        </div>
         <div v-if="row.event" class="card-skill event-card">
           <span class="card-title" :title="eventSummary(row)">
             <strong><span class="axis-kind is-event">事件</span> · {{ eventLabel(row) }}</strong><small v-if="eventSummary(row)">{{ eventSummary(row) }}</small>

@@ -37,7 +37,7 @@
   scrollbar-gutter: stable;
   overflow-anchor: none;
 }
-.rotation-table th:first-child { width: 3rem; }
+.rotation-table th:first-child { width: 4.5rem; }
 .rotation-table th:nth-child(2) { width: 6rem; }
 .rotation-table th:nth-child(5) { width: 3.5rem; }
 .axis-field { width: 100%; min-width: 0; padding: .2rem .3rem; font: inherit; text-overflow: ellipsis; }
