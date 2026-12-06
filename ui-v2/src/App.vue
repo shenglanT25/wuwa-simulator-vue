@@ -9,6 +9,7 @@ import { createRotationStore } from './rotation/rotationStore.js'
 import TopSummaryBar from './layout/TopSummaryBar.vue'
 import MobileNavDrawer from './layout/MobileNavDrawer.vue'
 import MobileTargetDrawer from './layout/MobileTargetDrawer.vue'
+import AppearanceControls from './layout/AppearanceControls.vue'
 import TeamPanel from './team/TeamPanel.vue'
 import CalculationSettings from './calculation/CalculationSettings.vue'
 import { createTeamStore } from './team/teamStore.js'
@@ -97,6 +98,7 @@ function queueSwitch(target) {
       <h1>鸣潮伤害模拟器</h1>
       <PlanControls :workspace="workspace" :options="options" @error="error = $event" />
       <AxisRankingView :catalog="catalog" :workspace="workspace" :team="team" :resource-rules="rules" @load="loadRankingAxis" />
+      <AppearanceControls />
       <button type="button" @click="exportRules">导出含生成规则的 HTML</button>
     </header>
     <p v-if="error" role="alert" class="app-error">{{ error }}</p>
