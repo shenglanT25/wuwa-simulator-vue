@@ -17,7 +17,7 @@
 | `test-engine` | **696 项全绿**（`全部通过 (696 项)`）：C680／C696／C697／C224 完整判据 ＋ datagen C698/C699/C700 |
 | `baseline-run` | **1244/1244 通过 · 权威漂移 0 · 未核漂移 0 · exempt 1**（闸0 60/**418（414＋4）**/296/181/288/1、文件面 478、闸1b 三处逐字、闸1c 144＝4＋140、闸2 19/19） |
 | 指纹归因 | suisiui 档 → datagen 档：**236 段中 122 段变化 / 31 个角色**，**非预期变化 0**、29 映射**无一人漏**、**Σ逐行 = Δ累计**（最大偏差 2.7e-9 = 浮点尾数） |
-| 两档 | 受限令牌档子会话四闸全 exit 0 ＋ 受测件哈希 0 变动；完全访问档无 EPERM 项需补跑（本批 `test-engine` 在完全访问档 **696/696** 真跑，无限令牌失败） |
+| 两档 | 受限令牌档子会话四闸全 exit 0 ＋ 受测件 947 件仅 `latest.json`（gitignore 生成物）1 件变动、946 件 0 变动、3 条 EPERM 子判据已在完全访问档真跑；完全访问档 `test-engine` 696 真跑、无 EPERM、无跳过 ⇒ 无需补跑 |
 
 ## 1. 提交与冲突
 
@@ -185,7 +185,11 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="datagen 集成…"
   - `C672 ④ 旧轴` —— `子判据=跳过（…EPERM…；牙齿探针=true）`。
   - `C678 ④ 指纹` —— `子判据=跳过（…EPERM…；牙齿探针=true）`。
   - **这三条在完全访问档已真跑并有具体读数**（§7.1）⇒ 无需另补。
-- 跑后 `git status --short` 与跑前之差**只有**父会话本轮写报告产生的 ` M _work/datagen-integration.md`（不在受测件集合内）；`_export/`、`ui-v2.zip` 两个既有未跟踪项前后一致。
+- 跑后 `git status --short` 与跑前之差**只有**父会话本轮写报告产生的 ` M _work/datagen-integration.md`（不在受测件集合内）；`_export/`、`ui-v2.zip` 两个既有未跟踪项前后一致。★ 子会话独立核到这一行并**主动质询**「是不是父会话自己刚写的」；父会话确认：是（时间戳 17:34:02、内容为本报告 §3.1 归因表与 §5 交叉对账），`_scripts/**` 全树对 `_work` 只有注释级提及、无任何写路径 ⇒ **四闸不写它，不构成越界**。
+
+### 7.3 交付 HEAD 收尾复跑
+
+`_work` 报告补写提交（`bbd9945`）后，受测件哈希再与受限档 `hash-sandbox-final` 对拍：**947 件、25,630,392 B、双向差集各 0 行** ⇒ docs 提交**没有动任何受测件**。随后在最终 HEAD 复跑九闸：`verify-all --tag datagen-final-delivery --vs-archive <同一档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 80.2s**（指纹 4233/差 0｜vs-archive 差 0｜baseline 1244/1244｜test-engine 696｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9），跑后只剩两个既有未跟踪项；明细 `_work\verify\datagen-final-delivery\*.log`。
 
 ## 8. 登记 / 边界
 
