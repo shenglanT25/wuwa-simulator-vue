@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import RotationView from './rotation/RotationView.vue'
 import AxisAnalysis from './analysis/AxisAnalysis.vue'
+import AxisDashboard from './analysis/AxisDashboard.vue'
+import AxisRankingView from './ranking/AxisRankingView.vue'
 import QuickAxisBar from './rotation/QuickAxisBar.vue'
 import { createRotationStore } from './rotation/rotationStore.js'
 import TopSummaryBar from './layout/TopSummaryBar.vue'
@@ -35,6 +37,11 @@ function applyRules(next) {
     try { localStorage.setItem(storageKey, JSON.stringify(next)) } catch { return '已重算，请导出 HTML 保存规则' }
     return '已确认并保存'
   } catch (cause) { return cause.message }
+}
+function loadRankingAxis(candidate) {
+  if (candidate.load.type === 'preset') return workspace.selectPreset(candidate.load.id)
+  if (candidate.load.type === 'plan') return workspace.open(candidate.load.name)
+  return true
 }
 function exportRules() {
   try {
@@ -77,6 +84,7 @@ const zoneLabels = createZoneLabels(getZoneCatalog())
     <header class="app-heading">
       <h1>鸣潮伤害模拟器</h1>
       <PlanControls :workspace="workspace" :options="options" @error="error = $event" />
+      <AxisRankingView :catalog="catalog" :workspace="workspace" :team="team" :resource-rules="rules" @load="loadRankingAxis" />
       <button type="button" @click="exportRules">导出含生成规则的 HTML</button>
     </header>
     <p v-if="error" role="alert" class="app-error">{{ error }}</p>
@@ -86,6 +94,7 @@ const zoneLabels = createZoneLabels(getZoneCatalog())
       </TeamPanel>
       <main>
         <TopSummaryBar :result="current.result" :members="current.members" />
+        <AxisDashboard :result="current.result" :members="current.members" :names="names" @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
         <MobileTargetDrawer :snapshot="current" :catalog="catalog" :apply-settings="team.applyCalculationSettings" :error="error" />
         <AxisAnalysis :result="current.result" :members="current.members" :names="names"
           @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
