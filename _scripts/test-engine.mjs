@@ -17395,7 +17395,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17437,7 +17437,7 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,hpInit,hpCap,ssXwFfx,ssXwIv"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,hpInit,hpCap,ssXwFfx,ssXwIv"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
       // ★ parallel/ssrest（C690）：`ssEffDmg` 默认 **1**（按原文接入「造成异常效应伤害后 → 上限+3」）、
@@ -17448,9 +17448,13 @@ export async function runAll() {
       // ★ parallel/ssc2（C692）：`ssC2Src` 默认 **1**（按原文接入 C2 的「造成效应伤害 / 消耗虚湮」两源；
       //   填 0 = 回到 v599 之前「C2 只认附加」的旧口径）。
       && o.defs.ssC2Src === 1
-      // ★ parallel/fieldpos（C695）：C2 第三句「离界暂时失效」的三个入口 ——
-      //   `ssC2Pos` 默认 **0**（不判位置 = 旧口径，既有卡一位不动）、离谱时段默认 **-1/-1**（本轴不离界）。
+      // ★ parallel/fieldpos（C695）：C2 第三句「离界暂时失效」的入口 ——
+      //   `ssC2Pos` 默认 **0**（不判位置 = 旧口径，既有卡一位不动）、离界时段默认 **-1/-1**（本轴不离界）。
       && o.defs.ssC2Pos === 0 && o.defs.ssOutFrom === -1 && o.defs.ssOutTo === -1
+      // ★ parallel/fieldpos-multi（C695 扩展）：第 2/3 段离界的四个输入默认**全 -1**（= 该段不用）
+      //   ⇒ 既有的单段输入（`ssOutFrom`/`ssOutTo`）与不写任何时段的旧轴**一位不动**。
+      && o.defs.ssOut2From === -1 && o.defs.ssOut2To === -1
+      && o.defs.ssOut3From === -1 && o.defs.ssOut3To === -1
       // ★ parallel/suisiui（C697）：穗穗【翾舞】的两个输入 —— `ssXwFfx` 默认 **0**（延奏消耗的【芳菲信】0 点
       //   ⇒ 三档一个都不命中 ⇒ 一次【翾舞】都不派生 = 旧轴一位不动）、`ssXwIv` 默认 **6** 秒（Wu 口径；
       //   原文只写「飞仙演舞一定时间后」，没给数 ⇒ 缺外参 ⇒ 轴级输入 + 固定默认）。
@@ -17469,6 +17473,8 @@ export async function runAll() {
       + "`fllCmdAt` 是 parallel/j130（C685）加的（弗洛洛【指挥状态】开始时刻，**默认 -1 = 不建模** ⇒ 旧轴一位不动）"
       + "；`ssC2Pos`/`ssOutFrom`/`ssOutTo` 是 parallel/fieldpos（C695）加的（C2 第三句「登场角色不处于山河水境内 ⇒"
       + " 爆伤暂时失效」：开关默认 0 = 不判位置（旧口径）、离界时段默认 -1/-1 = 本轴不离界 ⇒ 旧轴一位不动）"
+      + "；`ssOut2From`·`ssOut2To`·`ssOut3From`·`ssOut3To` 是 parallel/fieldpos-multi（C695 扩展）加的第 2/3 段离界"
+      + "（每段半开 `[起, 止)`，默认 -1/-1 = 该段不用 ⇒ 单段与旧轴一位不动）"
       + "）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
@@ -47229,6 +47235,33 @@ let c548 = false, n548 = "";
                      mk(9,'夏空','z01'), mk(9.5,'菲比','z11'), mk(12,'菲比','z11') ];
       o.multiOff = arm(ROWS_M, {});
       o.multi = arm(ROWS_M, { ssC2Pos:1, ssOutFrom:8, ssOutTo:11 });
+      // ---- ★ parallel/fieldpos-multi：**多段离界**（第 1 段 = 老的两格，第 2/3 段是新加的两对）----
+      // ⑧ 两段：seg1 [3,6) + seg2 [10,14) ⇒ t=5（段1内）停、t=7（段间）吃、t=12（段2内）停、t=16（段后）吃；
+      //    与「只有第 1 段」逐行比较只能差 seg2 那两行。
+      var ROWS_M2 = [ mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(5,'夏空','z01'), mk(7,'夏空','z01'),
+                      mk(12,'夏空','z01'), mk(16,'夏空','z01') ];
+      o.m2Off = arm(ROWS_M2, {});
+      o.m2One = arm(ROWS_M2, { ssC2Pos:1, ssOutFrom:3, ssOutTo:6 });
+      o.m2Two = arm(ROWS_M2, { ssC2Pos:1, ssOutFrom:3, ssOutTo:6, ssOut2From:10, ssOut2To:14 });
+      o.m2YjudgeNoSeg = arm(ROWS_M2, { ssC2Pos:1 });                       // 判位置但一段都不写 ⇒ 与旧口径逐位相同
+      o.m2TwoNo2 = arm(ROWS_M2, { ssC2Pos:1, ssOutFrom:3, ssOutTo:6, ssOut2From:-1, ssOut2To:14 });  // 第2段起 = -1 ⇒ 该段不启用
+      // ⑨ 重叠：seg1 [3,10) + seg2 [6,14)（重叠 [6,10)）vs 合并一段 [3,14) ⇒ **逐位相同**（并集幂等）
+      var ROWS_OV = [ mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(2,'夏空','z01'), mk(4,'夏空','z01'),
+                      mk(8,'夏空','z01'), mk(12,'夏空','z01'), mk(14,'夏空','z01'), mk(16,'夏空','z01') ];
+      o.ovTwo = arm(ROWS_OV, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10, ssOut2From:6, ssOut2To:14 });
+      o.ovOne = arm(ROWS_OV, { ssC2Pos:1, ssOutFrom:3, ssOutTo:14 });
+      // ⑩ 空段：「止 = 起」（[8,8)）与「止 = -1」（起写了但段不成立）都必须等于「这个段不存在」
+      o.seg1Only = arm(ROWS_OV, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10 });
+      o.emptySame = arm(ROWS_OV, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10, ssOut2From:8, ssOut2To:8 });
+      o.emptyNeg = arm(ROWS_OV, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10, ssOut3From:8, ssOut3To:-1 });
+      o.emptyReversed = arm(ROWS_OV, { ssC2Pos:1, ssOutFrom:3, ssOutTo:10, ssOut2From:9, ssOut2To:4 });
+      // ⑪ 段边界（起含 / 止不含）＋ 只用第 3 段：seg1 [3,6) + seg2 [10,14)
+      var ROWS_B = [ mk(0,'穗穗','r1'), mk(1,'夏空','e1'), mk(2.9,'夏空','z01'), mk(3,'夏空','z01'),
+                     mk(5.9,'夏空','z01'), mk(6,'夏空','z01'), mk(10,'夏空','z01'), mk(13.9,'夏空','z01'),
+                     mk(14,'夏空','z01') ];
+      o.segEdge = arm(ROWS_B, { ssC2Pos:1, ssOutFrom:3, ssOutTo:6, ssOut2From:10, ssOut2To:14 });
+      o.segEdgeOff = arm(ROWS_B, {});
+      o.seg3 = arm(ROWS_B, { ssC2Pos:1, ssOut3From:10, ssOut3To:14 });     // 第 1/2 段全默认 -1 ⇒ 只有第 3 段生效
       // 形状（数据侧）
       var def = window.DATA_STATES['穗穗'];
       var rs = def.rules || [];
@@ -47240,7 +47273,7 @@ let c548 = false, n548 = "";
           return [r.on, String(b.suspendIf||'')];
         }),
         constText: String(window.SS_C2_SUSPEND || ''),
-        axis: ((window.DATA_AXIS_FIELDS||{})._axis||{}).fields.filter(function(f){ return ['ssC2Pos','ssOutFrom','ssOutTo'].indexOf(f.key)>=0; })
+        axis: ((window.DATA_AXIS_FIELDS||{})._axis||{}).fields.filter(function(f){ return ['ssC2Pos','ssOutFrom','ssOutTo','ssOut2From','ssOut2To','ssOut3From','ssOut3To'].indexOf(f.key)>=0; })
           .map(function(f){ return [f.key, f.type, f.def, (f.opts||[]).length]; }),
         aproxHasField: ((window.DATA_APPROX||{}).items||[]).some(function(it){ return it.id==='suisui_field'; }),
       };
@@ -47275,7 +47308,10 @@ let c548 = false, n548 = "";
     })()`));
     const J695 = (x) => JSON.stringify(x);
     const R695 = (a, i) => (a.rows[i] || {});
-    const SUS695 = "axisVal('ssC2Pos') > 0 && (!field.山河水境.open || (axisVal('ssOutFrom') >= 0 && t >= axisVal('ssOutFrom') && t < axisVal('ssOutTo')))";
+    const SUS695 = "axisVal('ssC2Pos') > 0 && (!field.山河水境.open"
+      + " || (axisVal('ssOutFrom') >= 0 && t >= axisVal('ssOutFrom') && t < axisVal('ssOutTo'))"
+      + " || (axisVal('ssOut2From') >= 0 && t >= axisVal('ssOut2From') && t < axisVal('ssOut2To'))"
+      + " || (axisVal('ssOut3From') >= 0 && t >= axisVal('ssOut3From') && t < axisVal('ssOut3To')))";
     const sh695 = b695.shape;
     // ---- ① 形状 / 源码锚 ----
     const shapeOk695 = sh695.nC2Rules === 3
@@ -47283,7 +47319,10 @@ let c548 = false, n548 = "";
       && sh695.susp.map((p) => p[1]).every((s) => s === SUS695)
       && J695(sh695.susp.map((p) => p[0]).sort()) === J695(["effectConsume", "effectDamage", "hit"])
       && sh695.constText === SUS695
-      && J695(sh695.axis) === J695([["ssC2Pos", "select", 0, 2], ["ssOutFrom", "number", -1, 0], ["ssOutTo", "number", -1, 0]])
+      && J695(sh695.axis) === J695([["ssC2Pos", "select", 0, 2],
+        ["ssOutFrom", "number", -1, 0], ["ssOutTo", "number", -1, 0],
+        ["ssOut2From", "number", -1, 0], ["ssOut2To", "number", -1, 0],
+        ["ssOut3From", "number", -1, 0], ["ssOut3To", "number", -1, 0]])
       && sh695.aproxHasField === false;
     const srcOk695 = /function buffSuspend\(b, t, map\)/.test(HTML695)
       && /if \(bf\.suspendIf\) o\.suspendIf = String\(bf\.suspendIf\)/.test(HTML695)
@@ -47332,9 +47371,36 @@ let c548 = false, n548 = "";
     const driftOk695 = J695(b695.driftRef.rows) === J695(b695.refOff.rows)
       && J695(b695.driftRefB.rows) === J695(b695.off.rows)
       && b695.back.c2 && b695.back.c2.susp === true;
-    c695 = shapeOk695 && srcOk695 && leaveOk695 && resumeOk695 && refreshOk695 && multiOk695 && revOk695 && driftOk695;
-    n695 = "分组[形状·源码锚/离场/恢复/刷新·场地到期·再展开/多角色/反向/旧口径0漂移]="
-      + J695([shapeOk695, srcOk695, leaveOk695, resumeOk695, refreshOk695, multiOk695, revOk695, driftOk695])
+    // ---- ⑧ 多段离界（parallel/fieldpos-multi）：两段各管自己那一段，段间与段后照吃 ----
+    const H695 = (a, i) => R695(a, i).has;
+    const seg2Ok695 = H695(b695.m2Off, 2) === true && H695(b695.m2Off, 3) === true
+      && H695(b695.m2Off, 4) === true && H695(b695.m2Off, 5) === true
+      && H695(b695.m2One, 2) === false && H695(b695.m2One, 4) === true    // 只有第 1 段 ⇒ 段2 那一击照吃
+      && J695([2, 3, 4, 5].map((i) => H695(b695.m2Two, i))) === J695([false, true, false, true])
+      && J695(b695.m2TwoNo2.rows) === J695(b695.m2One.rows)               // 第2段「起」=-1 ⇒ 该段不启用（逐位）
+      && J695(b695.m2YjudgeNoSeg.rows) === J695(b695.m2Off.rows)          // 判位置但一段不写 ⇒ 旧口径（逐位）
+      && J695(b695.m2Two.c2) === J695(b695.m2One.c2);                     // 窗口一字未动（挂起不是删窗）
+    // ---- ⑨ 重叠段：两段重叠 = 合并一段（并集，逐位相同；不会扣两下）----
+    const overlapOk695 = J695(b695.ovTwo.rows) === J695(b695.ovOne.rows)
+      && J695([2, 3, 4, 5, 6, 7].map((i) => H695(b695.ovTwo, i))) === J695([true, false, false, false, true, true]);
+    // ---- ⑩ 空段：`止 = 起` / `止 = -1` / `止 < 起` 三种写法都必须等于「这段不存在」----
+    const emptyOk695 = J695(b695.emptySame.rows) === J695(b695.seg1Only.rows)
+      && J695(b695.emptyNeg.rows) === J695(b695.seg1Only.rows)
+      && J695(b695.emptyReversed.rows) === J695(b695.seg1Only.rows)
+      // 而 seg1Only 本身必须真有挂起（否则「三段都空」也能让上面三条变绿 = 假闸）
+      && H695(b695.seg1Only, 3) === false && H695(b695.seg1Only, 4) === false
+      && H695(b695.seg1Only, 5) === true && H695(b695.seg1Only, 2) === true;
+    // ---- ⑪ 段边界（每段都是起含止不含）＋ 只用第 3 段 ----
+    const edgeSegOk695 = J695([2, 3, 4, 5, 6, 7, 8].map((i) => H695(b695.segEdgeOff, i))) === J695([true, true, true, true, true, true, true])
+      // seg1 [3,6)：2.9 吃 / 3 停 / 5.9 停 / 6 已回场；seg2 [10,14)：10 停 / 13.9 停 / 14 已回场
+      && J695([2, 3, 4, 5, 6, 7, 8].map((i) => H695(b695.segEdge, i))) === J695([true, false, false, true, false, false, true])
+      // 第 3 段单独生效（第 1/2 段全默认 -1）：只有 [10,14) 那两击停
+      && J695([2, 3, 4, 5, 6, 7, 8].map((i) => H695(b695.seg3, i))) === J695([true, true, true, true, false, false, true]);
+    c695 = shapeOk695 && srcOk695 && leaveOk695 && resumeOk695 && refreshOk695 && multiOk695 && revOk695 && driftOk695
+      && seg2Ok695 && overlapOk695 && emptyOk695 && edgeSegOk695;
+    n695 = "分组[形状·源码锚/离场/恢复/刷新·场地到期·再展开/多角色/反向/旧口径0漂移/多段·两段/重叠·并集/空段/段边界·第3段]="
+      + J695([shapeOk695, srcOk695, leaveOk695, resumeOk695, refreshOk695, multiOk695, revOk695, driftOk695,
+        seg2Ok695, overlapOk695, emptyOk695, edgeSegOk695])
       + "｜②t=5 离界 " + R695(b695.out, 2).has + " dmg " + R695(b695.out, 2).dmg + "（摘 buff " + R695(b695.noBuff, 2).dmg + "）"
       + "／t=12 回场 " + R695(b695.out, 3).has + " dmg " + R695(b695.out, 3).dmg
       + "／边界 2.9/3/10/10.5 → " + [2,3,4,5].map((i) => R695(b695.edge, i).has).join("/")
@@ -47345,9 +47411,15 @@ let c548 = false, n548 = "";
       + "（旧 " + [2,4,5,6].map((i) => R695(b695.multiOff, i).has).join("/") + "）、forChr " + ((b695.multi.c2 || {}).forChr)
       + "｜⑥摘 suspendIf 逐位相同 " + (J695(b695.revNoSuspend.rows) === J695(b695.off.rows))
       + "、摘读口 " + (J695(b695.revNoFn.rows) === J695(b695.off.rows))
+      + "｜⑨重叠 [3,10)+[6,14) ≡ [3,14) 逐位相同 " + (J695(b695.ovTwo.rows) === J695(b695.ovOne.rows))
+      + "、4/8/12 挂起 " + [3,4,5].map((i) => R695(b695.ovTwo, i).has).join("/")
+      + "｜⑩空段（止=起 / 止=-1 / 止<起）≡ 该段不存在 " + [b695.emptySame, b695.emptyNeg, b695.emptyReversed].map((a) => J695(a.rows) === J695(b695.seg1Only.rows)).join("/")
+      + "｜⑪段边界 2.9/3/5.9/6/10/13.9/14 → " + [2,3,4,5,6,7,8].map((i) => R695(b695.segEdge, i).has).join("/")
+      + "（旧口径全吃 " + [2,3,4,5,6,7,8].map((i) => R695(b695.segEdgeOff, i).has).every((x) => x) + "）"
+      + "、只用第3段 → " + [2,3,4,5,6,7,8].map((i) => R695(b695.seg3, i).has).join("/")
       + "｜⑦默认 vs 摘 suspendIf 逐位相同 " + (J695(b695.driftRefB.rows) === J695(b695.off.rows));
   } catch (e) { n695 = "ERR " + (e && e.stack); }
-  add("C695", "穗穗C2第三句离界暂时失效(逐击挂起/离场/恢复/刷新/场地到期/多角色/反向/旧口径0漂移)", c695, n695);
+  add("C695", "穗穗C2第三句离界暂时失效(逐击挂起/离场/恢复/刷新/场地到期/多角色/反向/旧口径0漂移/多段两段·重叠·空段·段边界)", c695, n695);
 
   // ============================================================
   //  C696 · parallel/casttypes（112 号 §3.1 / 98 号 §71）：castTypes 数据治理批守卫
