@@ -6,6 +6,7 @@ import { normalizeEventRow } from './axisEvent.js'
 import { withRowBadgeFields } from './axisRowBadges.js'
 import { copySegmentRows, sortRowsByTime } from './rotationSegments.js'
 import { copyLoopAtomically, deleteManyRows, editRow } from './axisRowActions.js'
+import { deleteCopySegment, deleteOpenStepRange } from './axisStructure.js'
 import { isSkillAvailable, modeAtTime, nextRowTime, skillsForMode } from './modeTimeline.js'
 import { countMovedRows } from './axisOrder.js'
 
@@ -32,6 +33,16 @@ export function createRotationStore({ current, replaceRows, replaceAxis, error }
   })
   const edit = (action, key) => editRow(current.value?.input.rows ?? [], action, key, keys, keyOf, replaceRows)
   const deleteMany = rowKeys => deleteManyRows(current.value?.input.rows ?? [], rowKeys, keyOf, replaceRows)
+  const deleteStepRange = (start, end) => {
+    const result = deleteOpenStepRange(current.value?.input, start, end)
+    if (!result.ok) return fail(result.error)
+    return replaceRows(result.rows, result.label)
+  }
+  const deleteSegment = segmentIndex => {
+    const result = deleteCopySegment(current.value?.input, segmentIndex)
+    if (!result.ok) return fail(result.error)
+    return replaceAxis(result, result.label)
+  }
   function appendSkill(chr, skill) {
     const state = current.value
     const member = state?.members.find(member => member.key === chr)
@@ -183,5 +194,5 @@ export function createRotationStore({ current, replaceRows, replaceAxis, error }
     return { ...rest, firstKey: keyOf(firstRow) }
   }
 
-  return { rows, error, getSortMoved: () => sortMoved, edit, deleteMany, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment, copyLoop }
+  return { rows, error, getSortMoved: () => sortMoved, edit, deleteMany, deleteStepRange, deleteSegment, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment, copyLoop }
 }

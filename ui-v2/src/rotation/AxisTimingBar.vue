@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { normalizeAxisTiming, previewLoopCopy } from './axisTiming.js'
+import { deriveCopySegments } from './axisStructure.js'
 
 const props = defineProps({
   timing: { type: Object, default: () => ({}) },
@@ -8,7 +9,7 @@ const props = defineProps({
   rows: { type: Array, default: () => [] },
   copying: Boolean,
 })
-const emit = defineEmits(['apply', 'copyLoop'])
+const emit = defineEmits(['apply', 'copyLoop', 'deleteSegment'])
 const draft = ref({})
 
 function numberOr(value, fallback) {
@@ -37,7 +38,11 @@ const domainEnd = computed(() => Math.max(practicalEnd.value, draft.value.loopEn
 const loopValid = computed(() => draft.value.loopEnd > draft.value.loopStart)
 const hasOvertime = computed(() => domainEnd.value > practicalEnd.value)
 const canCopy = computed(() => preview.value.valid && !props.copying)
-const currentCopySegments = computed(() => Array.isArray(props.timing?.loopSegments) ? props.timing.loopSegments : [])
+const currentCopySegments = computed(() => deriveCopySegments(props.rows, props.timing))
+function segmentTitle(item, index) {
+  return `复制${index + 1}：${fixed(item.start)}–${fixed(item.end)} 秒，剩余 ${item.rowCount} 行；点击删除整段`
+}
+function deleteSegment(index) { emit('deleteSegment', index) }
 function percent(value) { return Math.max(0, Math.min(100, value / domainEnd.value * 100)) }
 function band(start, end) {
   const left = percent(start)
@@ -100,10 +105,18 @@ function copyLoop() {
         <div class="axis-timing-rail" aria-label="启动段、原循环段与各复制段">
           <i v-if="draft.startupEnd > draft.startupStart" class="is-startup" data-band="startup" :style="band(draft.startupStart, draft.startupEnd)" title="启动段"><em>启动</em></i>
           <i v-if="loopValid" class="is-loop" data-band="loop-original" :style="band(draft.loopStart, draft.loopEnd)" title="原循环段"><em>原循环</em></i>
-          <i v-for="(item, index) in currentCopySegments" :key="`${item.start}-${item.end}-${index}`" class="is-copy" :class="`copy-${index % 4}`" :data-band="`copy-${index + 1}`" :style="band(item.start, item.end)" :title="`复制段 ${index + 1}`"><em>复制{{ index + 1 }}</em></i>
+          <button v-for="(item, index) in currentCopySegments" :key="`${item.start}-${item.end}-${index}`" type="button" class="is-copy" :class="`copy-${index % 4}`" :data-band="`copy-${index + 1}`" :style="band(item.start, item.end)" :title="segmentTitle(item, index)" :aria-label="segmentTitle(item, index)" @click="deleteSegment(index)"><em>复制{{ index + 1 }}</em></button>
         </div>
       </div>
       <div class="axis-timing-scale"><span>0s</span><span>{{ practicalEnd.toFixed(1) }}s</span><span>{{ domainEnd.toFixed(1) }}s</span></div>
+    </div>
+    <div v-if="currentCopySegments.length" class="axis-copy-segments" aria-label="复制段列表" data-copy-segments>
+      <div class="axis-copy-segment-head" aria-hidden="true"><span>复制段</span><span>实际时间范围</span><span>行数</span><span></span></div>
+      <div v-for="(item, index) in currentCopySegments" :key="`list-${item.start}-${item.end}-${index}`" class="axis-copy-segment" :data-copy-segment="index + 1">
+        <button type="button" class="is-copy-name" :title="segmentTitle(item, index)" @click="deleteSegment(index)">复制{{ index + 1 }}</button>
+        <span>{{ fixed(item.start) }}–{{ fixed(item.end) }} 秒</span><span>{{ item.rowCount }} 行</span>
+        <button type="button" :data-delete-segment="index + 1" :aria-label="`删除复制段 ${index + 1}`" @click="deleteSegment(index)">删除</button>
+      </div>
     </div>
   </section>
 </template>
@@ -122,7 +135,8 @@ function copyLoop() {
 .axis-timing-track { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); align-items: center; gap: .4rem; }
 .axis-timing-label { color: var(--muted); font-size: .72rem; white-space: nowrap; }
 .axis-timing-rail { position: relative; height: 1rem; overflow: hidden; background: var(--background); border: 1px solid var(--line); border-radius: 999px; }
-.axis-timing-rail i { position: absolute; inset-block: 0; display: block; overflow: hidden; font-style: normal; text-align: center; white-space: nowrap; }
+.axis-timing-rail i, .axis-timing-rail button { position: absolute; inset-block: 0; display: block; overflow: hidden; padding: 0; border: 0; font-style: normal; text-align: center; white-space: nowrap; }
+.axis-timing-rail button { cursor: pointer; }
 .axis-timing-rail em { color: rgb(0 0 0 / 72%); font-size: .62rem; font-style: normal; line-height: 1rem; }
 .is-practical { background: #81c9c6; }
 .is-overtime { background: #e7a4c5; }
@@ -133,6 +147,13 @@ function copyLoop() {
 .is-copy.copy-1 { background: #c4a7e8; }
 .is-copy.copy-2 { background: #83cfa0; }
 .is-copy.copy-3 { background: #e58f9f; }
+.axis-copy-segments { display: grid; gap: .25rem; margin-top: .5rem; font-size: .76rem; }
+.axis-copy-segment-head, .axis-copy-segment { display: grid; grid-template-columns: minmax(4.5rem, .8fr) minmax(0, 1.4fr) minmax(3rem, .5fr) auto; align-items: center; gap: .35rem; min-width: 0; }
+.axis-copy-segment-head { color: var(--muted); }
+.axis-copy-segment { padding: .3rem .35rem; background: var(--background); border: 1px solid var(--line); border-radius: .3rem; }
+.axis-copy-segment > span { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.axis-copy-segment button { padding: .2rem .4rem; color: var(--accent); background: transparent; border: 1px solid var(--line); border-radius: .25rem; cursor: pointer; }
+.axis-copy-segment .is-copy-name { text-align: left; }
 .axis-timing-scale { display: flex; justify-content: space-between; margin-left: 5.9rem; color: var(--muted); font-size: .68rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 720px) {
   .axis-timing { padding: .45rem; }
@@ -140,5 +161,8 @@ function copyLoop() {
   .axis-timing-track { grid-template-columns: 4.6rem minmax(0, 1fr); gap: .3rem; }
   .axis-timing-scale { margin-left: 4.9rem; }
   .axis-timing-rail em { font-size: .56rem; }
+  .axis-copy-segment-head, .axis-copy-segment { grid-template-columns: minmax(3.8rem, .8fr) minmax(0, 1.2fr) minmax(2.6rem, .5fr) auto; gap: .25rem; }
+  .axis-copy-segment { padding: .3rem .25rem; }
+  .axis-copy-segment button { padding: .2rem .3rem; }
 }
 </style>

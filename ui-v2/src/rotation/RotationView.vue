@@ -134,7 +134,7 @@ async function focusRow(key) {
   else button?.closest('li')?.scrollIntoView({ block: 'center', inline: 'nearest' })
 }
 const copyFeedback = useAxisCopyFeedback(focusRow)
-const { undo, redo, undoCopy, copyLoop, toggleAll, removeSelected, onEdit, sort } = useAxisEditActions({
+const { undo, redo, undoCopy, copyLoop, deleteSegment, removeStepRange, toggleAll, removeSelected, onEdit, sort } = useAxisEditActions({
   props, batch, copyFeedback, focusRow, sortNotice, focusedKey, markEdited,
 })
 const { notice: insertionNotice, highlightedKey, insert } = useAxisInsertion(props, drawer, focusRow, () => inspectedKey.value)
@@ -157,7 +157,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
       :batch-mode="batch.batchMode.value" :selected-count="batch.selectedCount.value" :all-selected="batch.allSelected.value"
       :has-selection="batch.hasSelection.value" :copying="copyFeedback.copying.value"
       @sort="sort" @undo="undo" @redo="redo" @enter-batch="batch.enter" @exit-batch="batch.exit"
-      @select-all="toggleAll" @invert="batch.invert" @remove-selected="removeSelected"
+      @select-all="toggleAll" @invert="batch.invert" @remove-selected="removeSelected" @remove-range="removeStepRange" @delete-segment="deleteSegment"
       @marker="insert(true, null)" @copy-segment="(from, to, count, gap) => rotation.copySegment(from, to, count, gap)"
       @apply-timing="emit('applyTiming', $event)" @copy-loop="copyLoop" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>

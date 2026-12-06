@@ -28,6 +28,12 @@ export function useAxisEditActions({ props, batch, copyFeedback, focusRow, sortN
     batch.exit()
     if (fallback) focusRow(fallback.key)
   }
+  function removeStepRange(start, end) {
+    props.rotation.deleteStepRange?.(start, end)
+  }
+  function deleteSegment(index) {
+    props.rotation.deleteSegment?.(index)
+  }
   function onEdit(action, row) {
     const fallback = props.rows[row.rowIndex + 1]?.key ?? props.rows[row.rowIndex - 1]?.key
     if (props.rotation.edit(action, row.key)) focusRow(markEdited(action === 'delete' ? fallback : row.key))
@@ -37,5 +43,5 @@ export function useAxisEditActions({ props, batch, copyFeedback, focusRow, sortN
     sortNotice.value = sortNoticeMessage(props.rotation.getSortMoved())
     if (focusedKey.value !== null) focusRow(focusedKey.value)
   }
-  return { undo, redo, undoCopy, copyLoop, toggleAll, removeSelected, onEdit, sort }
+  return { undo, redo, undoCopy, copyLoop, deleteSegment, removeStepRange, toggleAll, removeSelected, onEdit, sort }
 }

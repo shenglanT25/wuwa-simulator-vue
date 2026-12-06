@@ -3,6 +3,7 @@ import { echoFields, validateEchoLoadout } from './echoLoadout.js'
 import { importAxisCard } from '../rotation/importAxisCard.js'
 import { getCatalog, getPresetInput, getTeamAxis, getTeamView, simulateAxis } from '../engine/bridge.js'
 import { clonePlain } from '../utils/clonePlain.js'
+import { syncAxisStructure } from '../rotation/axisStructure.js'
 
 export function createTeamStore(initialRules = null) {
   let resourceRules = initialRules
@@ -69,14 +70,16 @@ export function createTeamStore(initialRules = null) {
 
   function replaceRows(rows, label = '编辑输出轴') {
     const before = current.value
-    if (!update(() => ({ ...current.value.input, rows }), true)) return false
+    const next = syncAxisStructure(current.value?.input, rows)
+    if (!update(() => ({ ...current.value.input, ...next }), true)) return false
     record(before, label)
     return true
   }
 
   function replaceAxis({ rows, axisTiming }, label = '编辑输出轴') {
     const before = current.value
-    if (!update(() => ({ ...current.value.input, rows, ...(axisTiming === undefined ? {} : { axisTiming }) }), true)) return false
+    const next = syncAxisStructure({ ...current.value.input, axisTiming }, rows)
+    if (!update(() => ({ ...current.value.input, ...next }), true)) return false
     record(before, label)
     return true
   }
