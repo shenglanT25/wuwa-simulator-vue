@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-06T10:57:05.760Z ｜ 引擎 b1b817c
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-06T11:19:30.464Z ｜ 引擎 000f46b
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
 > `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
@@ -1433,6 +1433,8 @@
 - `rotation/穗穗@c3.ssFieldOn`（输出轴 4 步 / 链 3）：整轴 5343，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/穗穗@c3.ssFieldOutOff`（输出轴 5 步 / 链 3）：整轴 6502，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/穗穗@c3.ssFieldOutOn`（输出轴 5 步 / 链 3）：整轴 6355，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/穗穗@c3.ssFieldOutSeg2Off`（输出轴 6 步 / 链 3）：整轴 8710，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/穗穗@c3.ssFieldOutSeg2On`（输出轴 6 步 / 链 3）：整轴 8412，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/穗穗@c3.ssFieldRefresh`（输出轴 4 步 / 链 3）：整轴 2989，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/穗穗@c0.ssXwExpire`（输出轴 3 步 / 链 0）：整轴 3608，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/穗穗@c0.ssXwOff`（输出轴 4 步 / 链 0）：整轴 3608，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1554,4 +1556,4 @@
 - `rotation/plan_zanfei`（预设方案镜像 2319469）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_zanfei_50s_ref`（参考轴 5495161）：**本卡实测即权威**（不是 C5 双基线）—— 核「这条长轴是不是 Wu 校准的那一版」
 
-**合计待人工核 1244 条**
+**合计待人工核 1246 条**
