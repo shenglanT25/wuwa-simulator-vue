@@ -96,6 +96,7 @@ function abortError() {
 export async function computeRanking(candidates, options = {}) {
   const {
     simulateAxisFn = simulateAxis,
+    selectTimingSummaryFn,
     resourceRules,
     cache = new Map(),
     schedule = defaultSchedule,
@@ -124,6 +125,11 @@ export async function computeRanking(candidates, options = {}) {
             duration,
             dps: duration > 0 ? result.total / duration : null,
           }
+          const timing = result.timingSummary ?? result.axisTimingSummary
+            ?? (selectTimingSummaryFn ? selectTimingSummaryFn(result, item.input) : null)
+          if (timing) for (const key of ['practicalDps', 'loopDps', 'idealDps']) {
+            if (Number.isFinite(timing[key])) metrics[key] = timing[key]
+          }
           cache.set(key, metrics)
           row = { ...row, ...metrics, status: 'ready', error: '' }
         } catch (cause) {
@@ -144,14 +150,19 @@ export function filterAndSortRanking(rows, options = {}) {
   const factor = direction || (sort === 'name' ? 1 : -1)
   const filtered = rows.filter(row => (source === 'all' || row.source === source)
     && (!query || String(row.name).toLocaleLowerCase('zh-CN').includes(query)))
+  const sortValue = (row, key) => ['practicalDps', 'loopDps', 'idealDps'].includes(key) && row[key] == null ? row.dps : row[key]
   return filtered.sort((left, right) => {
     if (left.status !== right.status) return left.status === 'ready' ? -1 : 1
     let compared = 0
     if (sort === 'name') compared = String(left.name).localeCompare(String(right.name), 'zh-CN')
-    else if (left[sort] == null && right[sort] == null) compared = 0
-    else if (left[sort] == null) compared = 1
-    else if (right[sort] == null) compared = -1
-    else compared = left[sort] - right[sort]
+    else {
+      const a = sortValue(left, sort)
+      const b = sortValue(right, sort)
+      if (a == null && b == null) compared = 0
+      else if (a == null) compared = 1
+      else if (b == null) compared = -1
+      else compared = a - b
+    }
     if (!compared) compared = String(left.name).localeCompare(String(right.name), 'zh-CN')
     return compared * factor
   }).map((row, index) => ({ ...row, rank: row.status === 'ready' ? index + 1 : null }))

@@ -1,8 +1,9 @@
 <script setup>
 import { ref } from 'vue'
+import AxisTimingBar from './AxisTimingBar.vue'
 
-defineProps({ count: Number })
-const emit = defineEmits(['sort', 'marker', 'copySegment'])
+defineProps({ count: Number, timing: Object, idealEnd: Number })
+const emit = defineEmits(['sort', 'marker', 'copySegment', 'applyTiming', 'copyLoop'])
 const from = ref(1)
 const to = ref(1)
 const copies = ref(2)
@@ -22,6 +23,7 @@ const gap = ref(0.2)
         <label>间隔（秒）<input v-model.number="gap" type="number" min="0" step="any" required></label>
         <button type="submit">复制</button>
       </form>
+      <AxisTimingBar :timing="timing" :ideal-end="idealEnd" @apply="emit('applyTiming', $event)" @copy-loop="emit('copyLoop', $event)" />
     </details>
   </div>
 </template>

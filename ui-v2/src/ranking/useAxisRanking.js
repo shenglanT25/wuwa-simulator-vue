@@ -42,6 +42,7 @@ export function useAxisRanking(options = {}) {
       const result = await computeRanking(list, {
         ...runtime,
         resourceRules: context.resourceRules,
+        selectTimingSummaryFn: context.selectTimingSummaryFn,
         cache,
         signal: controller.signal,
         onProgress: next => { if (token === runToken) progress.value = next },

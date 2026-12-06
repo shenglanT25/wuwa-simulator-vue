@@ -7,7 +7,7 @@ import BuffWindows from './BuffWindows.vue'
 import CumulativeChart from './CumulativeChart.vue'
 import './axisDashboard.css'
 
-const props = defineProps({ result: Object, members: Array, names: Map })
+const props = defineProps({ result: Object, members: Array, names: Map, timingSummary: Object })
 const emit = defineEmits(['inspect'])
 const dialog = ref(null)
 const opener = ref(null)
@@ -24,7 +24,7 @@ const fullRange = computed(() => analysisRange(props.result))
 const range = computed(() => ({ start: rangeStart.value === '' ? fullRange.value.start : Number(rangeStart.value),
   end: rangeEnd.value === '' ? fullRange.value.end : Number(rangeEnd.value) }))
 const rangeError = computed(() => !Number.isFinite(range.value.start) || !Number.isFinite(range.value.end) || range.value.start > range.value.end)
-const kpis = computed(() => selectDashboardKpis(props.result, props.members))
+const kpis = computed(() => selectDashboardKpis(props.result, props.members, props.timingSummary))
 const seconds = computed(() => selectDamageBySecond(props.result, { ...range.value, members: props.members, character: character.value }))
 const topHits = computed(() => selectTopHits(props.result, { ...range.value, members: props.members, character: character.value, limit: topLimit.value }))
 const buffUsage = computed(() => selectBuffUsage(props.result, { ...range.value, members: props.members, character: character.value, query: buffQuery.value }))
@@ -81,6 +81,12 @@ watch(() => props.result, resetFilters)
             <div><dt>时长</dt><dd>{{ kpis.duration == null ? '未知' : `${kpis.duration.toFixed(2)} 秒` }}</dd></div>
             <div><dt>直伤</dt><dd>{{ format(kpis.direct) }}</dd></div><div><dt>效应</dt><dd>{{ format(kpis.effect) }}</dd></div>
             <div><dt>命中 / 轴步</dt><dd>{{ kpis.hitCount ?? '未知' }} / {{ kpis.stepCount ?? '未知' }}</dd></div>
+            <template v-if="timingSummary">
+              <div><dt>实战窗口伤害</dt><dd>{{ format(kpis.practicalDamage) }}</dd></div><div><dt>超时伤害</dt><dd>{{ format(kpis.overtimeDamage) }}</dd></div>
+              <div><dt>启动段伤害</dt><dd>{{ format(kpis.startupDamage) }}</dd></div><div><dt>单轮循环伤害</dt><dd>{{ format(kpis.loopDamage) }}</dd></div>
+              <div><dt>实战 DPS</dt><dd>{{ format(kpis.practicalDps) }}</dd></div><div><dt>循环 DPS</dt><dd>{{ format(kpis.loopDps) }}</dd></div>
+              <div><dt>理想 DPS</dt><dd>{{ format(kpis.idealDps) }}</dd></div>
+            </template>
           </dl>
           <h3>角色伤害占比</h3>
           <div class="share-bar" aria-hidden="true"><span v-for="(part, index) in kpis.shares" :key="part.name" :class="`share-${index}`" :style="{ flex: part.share }"></span></div>

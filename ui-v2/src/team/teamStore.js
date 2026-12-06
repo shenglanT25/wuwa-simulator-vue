@@ -56,6 +56,10 @@ export function createTeamStore(initialRules = null) {
     }, true)
   }
 
+  function applyAxisTiming(timing) {
+    return update(() => ({ ...current.value.input, axisTiming: timing }), true)
+  }
+
   function selectPreset(id) {
     return update(() => getPresetInput(id))
   }
@@ -108,5 +112,5 @@ export function createTeamStore(initialRules = null) {
 
   selectPreset(catalog.presets[0].id)
   return { catalog, current, error, applyResourceRules, selectPreset, changeCharacter, changeLoadout, applyEchoLoadout,
-    replaceRows, importCard, restoreInput, applyCalculationSettings }
+    replaceRows, importCard, restoreInput, applyCalculationSettings, applyAxisTiming }
 }

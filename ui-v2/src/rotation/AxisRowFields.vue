@@ -6,7 +6,8 @@ import { eventLabel, eventSummary } from './axisEvent.js'
 import { skillsForMode } from './modeTimeline.js'
 import { skillOptionLabel } from './skillOptions.js'
 
-const props = defineProps({ row: Object, members: Array, names: Map, mode: String })
+const props = defineProps({ row: Object, members: Array, names: Map, mode: String,
+  timerDisplay: Function, timerToActual: Function, countdown: Boolean })
 const emit = defineEmits(['commit', 'event'])
 const member = computed(() => props.members.find(item => [item.key, item.name].includes(props.row.chr)))
 const actor = computed(() => member.value?.key ?? props.row.chr)
@@ -26,7 +27,8 @@ function changeActor(event) {
 </script>
 
 <template>
-  <td><AxisTimeInput :time="row.t" :step="row.rowIndex + 1" @commit="emit('commit', 't', $event)" /></td>
+  <td><AxisTimeInput :time="row.t" :display-time="timerDisplay ? timerDisplay(row.t) : row.t"
+    :countdown="countdown" :to-actual="timerToActual" :step="row.rowIndex + 1" @commit="emit('commit', 't', $event)" /></td>
   <td>
     <div class="axis-actor">
       <select class="axis-field" :aria-label="`第 ${row.rowIndex + 1} 步角色`" :value="actor"

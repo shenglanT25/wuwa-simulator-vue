@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import test from 'node:test'
+import { createSSRApp } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { parse } from 'postcss'
+import { createServer } from 'vite'
+import { mountComponent, componentServer } from './helpers/componentHost.js'
+import { copyLoopSegment, normalizeAxisTiming, selectTimingSummary, timerDisplay, timerToActual } from '../src/rotation/axisTiming.js'
+import { createPlanStore } from '../src/plans/planStore.js'
+import { createTeamStore } from '../src/team/teamStore.js'
+import { selectDashboardKpis } from '../src/analysis/axisDashboard.js'
+import { computeRanking, filterAndSortRanking } from '../src/ranking/axisRanking.js'
+
+const timing = { mode: 'countdown', startupStart: 0, startupEnd: 5, practicalDuration: 120, loopStart: 5, loopEnd: 15, copies: 2, gap: 0.2 }
+const result = { total: 150, direct: 120, effect: 30, duration: 20, hits: [{ t: 2, dmg: 40 }, { t: 8, dmg: 80 }], effectDetails: [{ t: 12, dmg: 30 }] }
+const summary = selectTimingSummary(result, timing)
+
+async function serverFor(t) {
+  const server = await createServer({
+    root: fileURLToPath(new URL('../', import.meta.url)),
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { middlewareMode: true, hmr: false, watch: null },
+  })
+  t.after(() => server.close())
+  return server
+}
+
+function memory() {
+  const values = new Map()
+  return { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) }
+}
+
+test('计时适配覆盖默认 120 秒、倒计时负数与显示值反向转换', () => {
+  const normalized = normalizeAxisTiming()
+  assert.equal(normalized.practicalDuration, 120)
+  assert.equal(timerDisplay(0, normalized), 120)
+  assert.equal(timerDisplay(10, normalized), 110)
+  assert.equal(timerDisplay(125, normalized), -5)
+  assert.equal(timerToActual(110, normalized), 10)
+  assert.equal(timerToActual(-5, normalized), 125)
+  assert.equal(timerDisplay(12.5, { mode: 'countup' }), 12.5)
+  assert.equal(timerToActual(12.5, { mode: 'countup' }), 12.5)
+})
+
+test('三窗口摘要区分启动、实战、超时与循环，总伤害不重复相加', () => {
+  assert.equal(summary.startupDamage, 40)
+  assert.equal(summary.practicalDamage, 150)
+  assert.equal(summary.overtimeDamage, 0)
+  assert.equal(summary.totalDamage, summary.practicalDamage + summary.overtimeDamage)
+  assert.equal(summary.loopDamage, 110)
+  assert.equal(summary.outputDamage, 110)
+  assert.equal(summary.practicalDps, 1.25)
+  assert.equal(summary.loopDps, 11)
+  assert.equal(summary.idealDps, 7.5)
+  const overtime = selectTimingSummary({ ...result, hits: [...result.hits, { t: 121, dmg: 10 }], total: 160 }, timing)
+  assert.equal(overtime.overtimeDamage, 10)
+  assert.equal(overtime.totalDamage, 160)
+  const noLoop = selectTimingSummary(result, { startupStart: 0, startupEnd: 5 })
+  assert.equal(noLoop.loopStart, null)
+  assert.equal(noLoop.loopEnd, null)
+  assert.equal(noLoop.loopDps, null)
+})
+
+test('循环复制保留事件与标记相对间隔，无效或空区间安全回落', () => {
+  const rows = [{ t: 5, chr: 'a', skill: 'a01' }, { t: 6, chr: 'a', event: 'fieldEnter' }, { t: 8, chr: 'a', skill: '进战' }, { t: 20, chr: 'a', skill: 'a02' }]
+  const copied = copyLoopSegment(rows, timing, 3, 1)
+  assert.equal(copied.length, 10)
+  assert.deepEqual(copied.filter(row => row.t >= 21 && row.t <= 24).map(row => row.t), [21, 22, 24])
+  assert.equal(copied.find(row => row.t === 22).event, 'fieldEnter')
+  assert.equal(copied.find(row => row.t === 24).skill, '进战')
+  assert.deepEqual(copyLoopSegment(rows, { loopStart: 8, loopEnd: 8 }).map(row => row.t), [5, 6, 8, 20])
+  assert.equal(copyLoopSegment(rows, { loopStart: 30, loopEnd: 40 }).length, rows.length)
+})
+
+test('AxisTimingBar 渲染全部输入、按钮和四条时间带，并发出应用/复制事件', async t => {
+  const server = await serverFor(t)
+  const { default: AxisTimingBar } = await server.ssrLoadModule('/src/rotation/AxisTimingBar.vue')
+  const html = await renderToString(createSSRApp(AxisTimingBar, { timing, idealEnd: 130 }))
+  for (const label of ['启动段起点', '启动段终点', '循环段起点', '循环段终点', '计时方式', '实战窗口（秒）', '复制份数', '循环间隔（秒）']) assert.match(html, new RegExp(label))
+  assert.match(html, /复制循环段到末尾/)
+  for (const band of ['practical', 'overtime', 'ideal', 'loop']) assert.match(html, new RegExp(`data-band="${band}"`))
+  const clientServer = await componentServer(t)
+  const { default: ClientAxisTimingBar } = await clientServer.ssrLoadModule('/src/rotation/AxisTimingBar.vue.test-client.js')
+  const applied = []
+  const copied = []
+  const find = mountComponent(t, ClientAxisTimingBar, { timing, idealEnd: 130, onApply: value => applied.push(value), onCopyLoop: value => copied.push(value) })
+  const button = find(node => node.tag === 'button' && node.text === '复制循环段到末尾')
+  assert.ok(button)
+  button.props.onClick()
+  assert.equal(applied.length, 1)
+  assert.equal(copied.length, 1)
+  assert.equal(copied[0].loopStart, 5)
+})
+
+test('RotationView 桌面与手机都显示倒计时，编辑转换函数接到行输入', async t => {
+  const server = await serverFor(t)
+  const { default: RotationView } = await server.ssrLoadModule('/src/rotation/RotationView.vue')
+  const props = {
+    rows: [{ key: 'row-1', rowIndex: 0, t: 10, chr: 'fei', skill: 'r1', direct: 0, hitCount: 0 },
+      { key: 'row-2', rowIndex: 1, t: 125, chr: 'fei', skill: 'r1', direct: 0, hitCount: 0 }],
+    names: new Map(), members: [{ key: 'fei', name: '菲比', skills: [{ id: 'r1', name: '解放伤害', group: '解放分支' }] }],
+    result: { rows: [], direct: 0, effect: 0 }, rotation: {}, timing,
+    timerDisplay: actual => timerDisplay(actual, timing), timerToActual: display => timerToActual(display, timing),
+  }
+  let desktop = false
+  const previous = globalThis.matchMedia
+  globalThis.matchMedia = () => ({ matches: desktop })
+  t.after(() => { if (previous === undefined) delete globalThis.matchMedia; else globalThis.matchMedia = previous })
+  for (desktop of [false, true]) {
+    const html = await renderToString(createSSRApp(RotationView, props))
+    const input = html.match(/<input\b[^>]*aria-label="第 1 步剩余时间（秒）"[^>]*>/)?.[0]
+    assert.ok(input, desktop ? '桌面倒计时输入' : '手机倒计时输入')
+    assert.match(input, /value="110"/)
+    const overtime = html.match(/<input\b[^>]*aria-label="第 2 步剩余时间（秒）"[^>]*>/)?.[0]
+    assert.ok(overtime)
+    assert.match(overtime, /value="-5"/)
+    assert.match(html, /data-axis-timing/)
+  }
+})
+
+test('TopSummaryBar 兼容旧 result，并展示三窗口伤害与三 DPS', async t => {
+  const server = await serverFor(t)
+  const { default: TopSummaryBar } = await server.ssrLoadModule('/src/layout/TopSummaryBar.vue')
+  const base = { result: { ...result, hits: [], effectDetails: [], rows: [] }, members: [] }
+  const oldHtml = await renderToString(createSSRApp(TopSummaryBar, base))
+  assert.match(oldHtml, /总伤害/)
+  assert.doesNotMatch(oldHtml, /实战 DPS/)
+  const html = await renderToString(createSSRApp(TopSummaryBar, { ...base, timingSummary: summary }))
+  for (const label of ['实战窗口伤害', '超时伤害', '启动段伤害', '单轮循环伤害', '实战 DPS', '循环 DPS', '理想 DPS']) assert.match(html, new RegExp(label))
+})
+
+test('看板与排行保留五页签、旧 DPS 回落及三 DPS 排序', async () => {
+  const kpis = selectDashboardKpis(result, [], summary)
+  assert.equal(kpis.practicalDps, summary.practicalDps)
+  assert.equal(kpis.loopDps, summary.loopDps)
+  assert.equal(kpis.idealDps, summary.idealDps)
+  assert.equal(selectDashboardKpis(result).practicalDps, undefined)
+  const source = readFileSync(new URL('../src/analysis/AxisDashboard.vue', import.meta.url), 'utf8')
+  assert.equal((source.match(/id: '(overview|timeline|hits|buffs|effects)'/g) ?? []).length, 5)
+  const rows = [
+    { key: 'a', name: 'A', source: 'preset', status: 'ready', dps: 100, practicalDps: 10 },
+    { key: 'b', name: 'B', source: 'plan', status: 'ready', dps: 50, practicalDps: 20 },
+    { key: 'c', name: 'C', source: 'draft', status: 'ready', dps: 75 },
+  ]
+  assert.deepEqual(filterAndSortRanking(rows, { sort: 'practicalDps' }).map(row => row.key), ['c', 'b', 'a'])
+  assert.deepEqual(filterAndSortRanking(rows, { sort: 'loopDps' }).map(row => row.key), ['a', 'c', 'b'])
+})
+
+test('排行计算接入可选摘要选择器，缓存仍包含 timing 输入', async () => {
+  const candidate = { key: 'a', name: 'A', source: 'draft', status: 'pending', input: { axisTiming: timing }, error: '' }
+  const computed = await computeRanking([candidate], {
+    schedule: async () => {}, simulateAxisFn: () => result,
+    selectTimingSummaryFn: (value, input) => selectTimingSummary(value, input.axisTiming),
+  })
+  assert.equal(computed[0].practicalDps, summary.practicalDps)
+  assert.equal(computed[0].loopDps, summary.loopDps)
+  assert.equal(computed[0].idealDps, summary.idealDps)
+})
+
+test('applyAxisTiming 只更新 axisTiming，保存刷新后完整恢复', () => {
+  const storage = memory()
+  const team = createTeamStore()
+  const workspace = createPlanStore(team, () => storage)
+  const before = structuredClone(team.current.value.input)
+  assert.ok(team.applyAxisTiming(timing), team.error.value)
+  const after = structuredClone(team.current.value.input)
+  assert.deepEqual(after.axisTiming, timing)
+  const { axisTiming, ...rest } = after
+  assert.deepEqual(rest, before)
+  workspace.saveAs('三窗口方案')
+  const restored = createTeamStore()
+  const restoredWorkspace = createPlanStore(restored, () => storage)
+  assert.deepEqual(restored.current.value.input.axisTiming, timing)
+  assert.equal(restoredWorkspace.active.value, '三窗口方案')
+})
+
+test('390px 紧凑布局无固定宽度溢出，输入与时间带均允许收缩', async t => {
+  const server = await serverFor(t)
+  await server.ssrLoadModule('/src/rotation/AxisTimingBar.vue')
+  const source = readFileSync(new URL('../src/rotation/AxisTimingBar.vue', import.meta.url), 'utf8')
+  const css = parse(source.match(/<style scoped>([\s\S]*?)<\/style>/)[1])
+  const declarations = []
+  css.walkDecls(decl => declarations.push([decl.prop, decl.value, decl.parent.parent.params]))
+  assert.ok(declarations.some(([prop, value, media]) => prop === 'grid-template-columns'
+    && value.includes('repeat(2, minmax(0, 1fr))') && media?.includes('max-width: 720px')))
+  assert.ok(declarations.some(([prop, value]) => prop === 'min-width' && value === '0'))
+  assert.ok(declarations.some(([prop, value]) => prop === 'width' && value === '100%'))
+  assert.doesNotMatch(source, /(?:^|[;{]\s*)width:\s*[3-9]\d{2,}px/m)
+})

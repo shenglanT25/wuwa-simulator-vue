@@ -15,7 +15,7 @@ function matchesCharacter(value, character, members, team = false) {
   return !character || character === 'all' || team || memberKey(value, members) === character
 }
 
-export function selectDashboardKpis(result, members = []) {
+export function selectDashboardKpis(result, members = [], timingSummary = null) {
   const summary = selectSummary(result, members)
   const values = {
     total: finite(result.total), direct: finite(result.direct), effect: finite(result.effect),
@@ -23,6 +23,11 @@ export function selectDashboardKpis(result, members = []) {
     hitCount: Array.isArray(result.hits) ? result.hits.length : null,
     stepCount: Array.isArray(result.rows) ? result.rows.length : null,
   }
+  if (timingSummary) Object.assign(values, {
+    practicalDamage: finite(timingSummary.practicalDamage), overtimeDamage: finite(timingSummary.overtimeDamage),
+    startupDamage: finite(timingSummary.startupDamage), loopDamage: finite(timingSummary.loopDamage),
+    practicalDps: finite(timingSummary.practicalDps), loopDps: finite(timingSummary.loopDps), idealDps: finite(timingSummary.idealDps),
+  })
   return {
     ...values,
     shares: summary.shares.map(part => ({ ...part, damage: finite(part.damage), share: finite(part.share) })),

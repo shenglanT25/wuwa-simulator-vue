@@ -26,7 +26,8 @@ test('手机能打开行检查器的本行设置，秒数输入适配数字键�
   assert.match(read('AxisRowCard.vue'), /aria-haspopup="dialog"/)
   const time = read('AxisTimeInput.vue')
   assert.match(time, /inputmode="decimal"/, '手机数字键盘')
-  assert.match(time, /aria-label="`第 \$\{step\} 步时间（秒）`"/)
+  assert.match(time, /:aria-label="label"/)
+  assert.match(time, /第 \$\{props\.step\} 步\$\{props\.countdown \? '剩余时间' : '时间'\}（秒）/)
 })
 
 test('手机轴行压缩行高，但给触控目标留出空间', () => {

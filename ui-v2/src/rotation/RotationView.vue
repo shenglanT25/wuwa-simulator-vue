@@ -19,8 +19,10 @@ import { useRowFocus } from './useRowFocus.js'
 import { annotateAxisOrder, sortNoticeMessage } from './axisOrder.js'
 import './rotation.css'
 import './axisRowClarity.css'
-
-const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] } })
+const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] }, timing: Object, timerDisplay: Function, timerToActual: Function })
+const emit = defineEmits(['applyTiming', 'copyLoop'])
+const countdown = computed(() => props.timing?.mode === 'countdown')
+const idealEnd = computed(() => Math.max(0, ...props.rows.map(row => Number(row.t) || 0)))
 // 展示列表混排手动轴行与只读的派生小行；派生行不进入可编辑输入。
 const showFollowUps = ref(true)
 const { memberByActor, rowMode, rowSkills, rowSkill, rowCardDescription, followUps, followUpSummary, followUpTitle } = useAxisRowDisplay(props)
@@ -43,10 +45,7 @@ const inspectedKey = ref(null)
 const { lastEditedKey, markEdited, updateRow, applyOverrides, saveResources } = useRowFocus(props, inspectedKey)
 const focusedKey = ref(null)
 const sortNotice = ref('')
-const selectedHit = ref(null)
-const selectedFollowUp = ref(null)
-const selectedFollowUpKind = ref(null)
-const selectedUnknown = ref(null)
+const selectedHit = ref(null), selectedFollowUp = ref(null), selectedFollowUpKind = ref(null), selectedUnknown = ref(null)
 watch(() => props.result, () => { selectedHit.value = null })
 defineExpose({ focusRow, inspectHit })
 const inspected = computed(() => selectRowBreakdown(props.result,
@@ -139,7 +138,6 @@ function sort() {
   if (focusedKey.value !== null) focusRow(focusedKey.value)
 }
 </script>
-
 <template>
   <section class="axis-panel" aria-labelledby="rotation-title" :class="{ 'is-time-keyboard-open': keyboardSpace > 0 }"
     :style="keyboardSpace ? { paddingBottom: `${keyboardSpace}px` } : undefined">
@@ -149,15 +147,17 @@ function sort() {
       :show-follow-ups="showFollowUps" @add-event="openEvent(null)" @toggle-follow-ups="showFollowUps = !showFollowUps" />
     <p v-if="insertionNotice" class="insertion-notice" role="status" aria-live="polite">{{ insertionNotice }}</p>
     <p v-if="sortNotice" class="sort-notice" role="status" aria-live="polite">{{ sortNotice }}</p>
-    <AxisToolbar v-if="desktop" :count="rows.length" @sort="sort"
-      @marker="insert(true, null)" @copy-segment="(from, to, count, gap) => rotation.copySegment(from, to, count, gap)" />
+    <AxisToolbar :count="rows.length" :timing="timing" :ideal-end="idealEnd" @sort="sort"
+      @marker="insert(true, null)" @copy-segment="(from, to, count, gap) => rotation.copySegment(from, to, count, gap)"
+      @apply-timing="emit('applyTiming', $event)" @copy-loop="emit('copyLoop', $event)" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
       :style="{ '--rotation-row': `${rowHeight}px`, '--rotation-followup': `${followHeight}px` }" :tabindex="virtual ? 0 : undefined"
       :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="queueMeasure">
       <AxisRotationTable v-if="desktop && rows.length" :rows="rows" :visible="visible" :before="before" :after="after"
         :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
-        :derived-title="followUpTitle" :highlighted-key="highlightedKey" :last-edited-key="lastEditedKey" @inspect="inspect" @edit-event="openEvent"
+        :derived-title="followUpTitle" :highlighted-key="highlightedKey" :last-edited-key="lastEditedKey"
+        :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown" @inspect="inspect" @edit-event="openEvent"
         @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp" />
       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
@@ -166,6 +166,7 @@ function sort() {
             :mode="rowMode(item.row)" :description="rowCardDescription(item.row)" :derived="followUpSummary(item.row)" :row-count="rows.length"
             :highlighted="highlightedKey === item.key" :last-edited="lastEditedKey === item.key"
             :order-group="item.orderGroup" :order-count="item.orderCount" :order-position="item.orderPosition" :order-edge="item.orderEdge" :order-title="item.orderTitle"
+            :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown"
             @inspect="openRow(item.row)" @edit-event="openEvent(item.row)"
             @update="(field, value) => updateRow(item.key, field, value)" @action="action => onEdit(action, item.row)" />
           <AxisFollowUpCard v-else :item="item" :names="names" @open="openFollowUp" />

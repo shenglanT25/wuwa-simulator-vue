@@ -5,7 +5,8 @@ import AxisFollowUpRow from './AxisFollowUpRow.vue'
 import RowActions from './RowActions.vue'
 
 defineProps({ rows: Array, visible: Array, before: Number, after: Number, members: Array, names: Map,
-  rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function, highlightedKey: String, lastEditedKey: String })
+  rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function, highlightedKey: String, lastEditedKey: String,
+  timerDisplay: Function, timerToActual: Function, countdown: Boolean })
 const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'openFollowUp'])
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(row, event) {
@@ -31,6 +32,7 @@ function inspect(row, event) {
             </div>
           </td>
           <AxisRowFields :row="item.row" :members="members" :names="names" :mode="rowMode(item.row)"
+            :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown"
             @commit="(field, value) => emit('update', item.key, field, value)" @event="emit('editEvent', item.row)" />
           <td>{{ item.row.event ? '—' : item.row.hitCount }}</td>
           <td class="row-direct">

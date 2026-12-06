@@ -9,7 +9,8 @@ import { menuFitsAbove } from './popoverPlacement.js'
 
 const props = defineProps({ row: Object, names: Map, skills: Array, mode: String, description: String,
   derived: Object, rowCount: Number, highlighted: Boolean, lastEdited: Boolean,
-  orderGroup: Number, orderCount: Number, orderPosition: Number, orderEdge: String, orderTitle: String })
+  orderGroup: Number, orderCount: Number, orderPosition: Number, orderEdge: String, orderTitle: String,
+  timerDisplay: Function, timerToActual: Function, countdown: Boolean })
 const emit = defineEmits(['inspect', 'editEvent', 'update', 'action'])
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(event) {
@@ -68,8 +69,9 @@ function placeMenu(event) {
         <strong v-else class="card-damage">{{ format.format(row.direct) }}</strong>
       </div>
       <div class="card-edit">
-        <label class="card-time">秒
-          <AxisTimeInput :time="row.t" :step="row.rowIndex + 1" @commit="value => emit('update', 't', value)" />
+        <label class="card-time">{{ countdown ? '剩余' : '秒' }}
+          <AxisTimeInput :time="row.t" :display-time="timerDisplay ? timerDisplay(row.t) : row.t"
+            :countdown="countdown" :to-actual="timerToActual" :step="row.rowIndex + 1" @commit="value => emit('update', 't', value)" />
         </label>
         <span class="card-meta" :title="derivedTitle()">
           <template v-if="row.event">事件行 · 无命中</template>
