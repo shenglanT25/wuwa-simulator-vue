@@ -52,7 +52,8 @@ details ul { list-style: none; padding: .35rem 0 0; margin: 0; display: grid; ga
   .dashboard-header { align-items: flex-start; }
   .dashboard-body section { padding: .6rem; }
   .dashboard-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dashboard-filters label, .dashboard-filters input, .dashboard-filters select { width: 100%; }
+  .dashboard-filters label { min-width: 0; width: 100%; grid-template-columns: minmax(0, 1fr); }
+  .dashboard-filters input, .dashboard-filters select { min-width: 0; max-width: 100%; width: 100%; }
   .dashboard-filters button { grid-column: 1 / -1; }
   .dashboard-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .25rem; }
   .dashboard-tabs button { min-width: 0; padding: .38rem .2rem; font-size: .78rem; }
