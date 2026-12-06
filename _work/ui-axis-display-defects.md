@@ -1,0 +1,80 @@
+# ui-axis-display-defects · 输出轴显示截断／浮窗裁剪／长轴滚动／最新编辑聚焦修复
+
+- **派单**：数字助理 2026-12-06 14:48（Wu 手机端 3 缺陷 + 3 项改进，四张截图圈选）。
+- **起点 HEAD**：`847785789994f4bdaac448d4be86c2d0b27ba791`（已核实，窗口独占）。
+- **范围**：只改 `ui-v2` 展示与交互；不改原版引擎、`data/`、`_scripts/`，不重生成或重锁基准卡，不碰 `_export/` 与 `ui-v2.zip`，不推送。
+- **截图定位**（OCR 逐张核读，非凭文字猜）：
+  - 图 1（14:35:31）：手机轴行主信息单行 nowrap，「技能 · 守岸人 · e01 · 混沌理论 · 黯星·…」说明被省略号裁掉。
+  - 图 2（14:36:07）：「徽标说明」浮窗锚在触发按钮右缘、宽 320px，越出屏幕左缘——dd 文案只剩右半（「…数、前置或条件等行设」），且遮住轴行左侧。
+  - 图 3（14:36:20）：首行「更多」菜单向上弹出，首行上方无空间，只剩「复制／删除」可见，上移／下移被视口上沿裁掉。
+  - 图 4（桌面 PNG）：桌面「技能／事件」列 nowrap+ellipsis，长技能名被裁。
+
+## 1. 修复清单（按 Wu 的 UI 汇报规范：入口／输入／交互输出／纯展示）
+
+### 1.1 手机轴行主信息两行（图 1）
+- **入口**：输出轴手机卡片第一行主信息（纯展示，无需输入）。
+- **显示**：第一行「类型标签 · 角色 · 技能代码」（事件行为「事件 · 事件名」），第二行完整技能说明／事件摘要；两行各自省略、不互相挤占。行槽 84 → **96px**（测试契约 72–96 内）。第二行元信息只留「N 命中 · 派生 M 击」，派生合计移入 title（顺带修了 `:title="derivedTitle"` 绑函数本身而非调用结果的既有 bug）。
+- **实现**：`AxisRowCard.vue`（small 独立行、meta 精简、title 调用）、`rotation.css`（`.card-title` 两行网格）、`useRotationWindow.js`（行高 96）。
+- **实测**：390px 首行两行「技能 · 守岸人 · e01」／「混沌理论 · 黯星·蝶伤害」**完整无省略**，直伤 178.94 可见；前 6 行 line2Clipped 全 false。
+
+### 1.2 徽标说明窄屏就地展开（图 2）
+- **入口**：轴头「徽标说明」（点击展开，无需输入）。
+- **显示**：≤720px 展开时 details 占整行、dl `position:static` 就地排在按钮下方，四种徽标解释全文可见；桌面浮窗行为不变。
+- **实现**：`axisRowClarity.css` 媒体查询。
+- **实测**：390px 展开后 dl left 15 / right 375，**完全在屏内**，position static。
+
+### 1.3 首行「更多」菜单方向自适应（图 3）
+- **入口**：手机卡片第二行行尾「更多」（点击展开；菜单内上移／下移／复制／删除为交互按钮，点击后轴行重排并定位、总览重算）。
+- **显示**：展开时按 summary 相对滚动视口的上方空间判定（`popoverPlacement.js` 纯函数，阈值 120px）；不足则 `.is-down` 向下展开。首行不再被裁剪，桌面行内操作不受影响。
+- **实现**：`AxisRowCard.vue`（@toggle 判定）、`popoverPlacement.js`、`rotation.css`。
+- **实测**：390px 首行菜单 is-down=true，菜单 top 635 / bottom 723 完整落在视口 547–1057 内，up/down/copy/delete 四按钮齐全。
+
+### 1.4 桌面技能／事件列完整显示（图 4）
+- **入口**：桌面表格「技能／事件」列（点击单元格仍打开原技能下拉换技能——下拉改为透明编辑层，交互不变；事件行点击仍开事件编辑器）。
+- **显示**：完整技能名（子分支 · 名称（代码））以可换行文本直接显示在单元格，**不依赖 hover**；事件摘要同样换行。列宽重排（秒 6rem／角色 11rem／直伤 9rem／状态 7rem／操作 170px），技能列拿剩余宽度；主区过窄时表格 min-width 60rem 横向滚动兜底。
+- **实现**：`AxisRowFields.vue`（`.axis-skill-cell` + `.axis-skill-name` + 透明 select）、`rotation.css`（含 specificity 压过基础 nowrap）、`axisRowClarity.css`（event-field 换行）。
+- **实测**：1280px 导入 112 步轴，前 12 行技能名与下拉选中项**逐字相同**、两行换行、name/td 裁剪 0；长事件摘要（含 50 字备注）换行完整、td 不裁剪。
+
+### 1.5 长轴滚动顺畅（80–90 步以上）
+- **入口**：输出轴滚动（>50 步虚拟列表；无需输入）。
+- **病灶**：`visible` 计算属性直接依赖 scrollTop，每个 scroll 事件都返回新数组 ⇒ 每像素触发整段可见行（含每行技能下拉）重渲染。
+- **修法**：窗口区间单独缓存（未跨行边界 visible 保持同一引用）＋ scroll 事件按 rAF 帧合并（`queueMeasure`）。不减功能、不改行结构。
+- **实测**（112 步 + 41 派生 = 153 展示项，rAF 扫全程 90 帧）：桌面全程 6870px 平均帧 **4.7ms**、末步 112 可挂载；窄屏全程 14178px 平均 **5.5ms** / p95 4.4ms、末步 112 可挂载。单测钉住「同窗口内滚动 visible 引用不变」。
+
+### 1.6 最新编辑／打开行视觉聚焦（桌面 + 手机）
+- **入口**：点开行检查器、编辑事件、成功修改时间/角色/技能/覆盖/资源、行操作（无需额外输入，随既有编辑动作产生）。
+- **显示**：桌面该行强调色底 + 首格左侧 3px 标记；手机该行强调色边框 + 浅底。切到下一行焦点跟随；失败提交不移动焦点；**不新增任何持久化格式**。
+- **实现**：`useRowFocus.js`（lastEditedKey + 包装 updateRow/applyOverrides/saveResources）、`RotationView.vue` 接线、两组件 class、`axisRowClarity.css`。
+- **实测**：桌面点第 5 步 → row5 聚焦，点第 9 步 → row5 消失 row9 聚焦；手机编辑第 2 步 → 点第 4 步主信息，焦点同样跟随。单测覆盖成功/失败/资源保存/null 不抢焦点。
+
+## 2. 测试与构建读数
+
+| 项 | 读数 |
+|---|---|
+| Vue 全量（最终源复跑） | **118/118 · 0 失败 · 0 跳过 · 11.18s**，含 **413 张轴卡 / 3,750 条命中**对拍 |
+| 新增定向测试 | `tests/axisDisplayDefects.test.js` 6 条（两行主信息／菜单方向／徽标就地／技能名可见／聚焦跟随／滚动引用稳定+帧合并） |
+| 既有契约语义更新 | rotationRender（说明独立行）、followUpView（合计移 title）、modeSkillFilter（模态标签去前导 ·）——均非放宽 |
+| baseline-run | **1239/1239 · 权威漂移 0 · 未核漂移 0 · exempt 1**；闸0 60 角色 / 413 轴（输出轴 409＋预设 4）/ 296 / 181 / 288 / 1、文件面 473；闸1b 三处逐字 |
+| 四条 KPI | **1,091,341 / 2,319,469 / 5,495,161 / 3,761,131** 一位未动 |
+| 正式 build | exit 0 · 1.28s |
+| dist | **2,666,497 B** · SHA-256 **`1043257d85e76b5d4d4f44f490918fd2566dce18af4afd1705923b51ee7b410f`** · 外链 JS/CSS **0/0** · 内联 2/1 · 远程属性 0 |
+| 原版受保护件 | 引擎 html + data + _scripts 源文件 **940 件** SHA-256 开工前后 **0 差异**（latest.json 为 gitignore 运行时报告，不计） |
+| 手写源文件行数 | RotationView 192 / rotationStore 198 / AxisRowCard 84 / AxisRowFields 58 / useRotationWindow 97 / 新模块 6–25，均 <200 |
+
+## 3. Edge file:// 实测方式与读数
+
+内嵌浏览器面板视口异常固定 43px、headed 启动失败（与上一轮 ui-axis-row-minimal 相同环境问题）；改用 windows-mcp 启动本机 Edge（独立 profile、--remote-debugging-port=9222），经 CDP 驱动正式 dist，**未向成品注入测试钩子**。窄屏首轮滚动均值 566ms 系窗口在后台被 rAF 节流，`Page.bringToFront` 后复测 5.5ms，如实记录。
+
+- **桌面 1280×900**：默认 48 步 1,091,341；「导入 JSON」实际导入 `plan_jin_60s_ref.json` ⇒ **112 步 / 3,761,131 / 58,493 / 64.3 秒**（与 Wu 截图逐字一致）。技能列、滚动、聚焦、事件行读数见 §1。加受击事件后 113 步、总伤不变（事件零伤）。
+- **窄屏 390×852**：行槽 96、两行主信息、首行更多向下、徽标就地、聚焦跟随、长轴滚动读数见 §1。
+- 截图留档：`.jxai/tmp/ui-axis-display-defects/{desktop-table,desktop-bottom,desktop-event,mobile-top,mobile-menu,mobile-legend,mobile-bottom}.png`。
+
+## 4. 边界与未完成项
+
+- 计算口径、事件结构、保存/导入导出格式、413 张轴卡与四条 KPI 均未变；dist 不提交、作为成品交付。
+- 取舍：主区很窄的桌面（<约 1000px）表格出现横向滚动（min-width 60rem），为保技能列宽的兜底；极长技能名超两行时仍按 48px 行高裁剪（title 保留全文），实测 112 步轴前 12 行均两行内。
+- **未完成项：无**。
+
+## 5. 提交
+
+显式路径：`ui-v2/src/rotation/{RotationView.vue,AxisRowCard.vue,AxisRowFields.vue,AxisRotationTable.vue,useRotationWindow.js,rotation.css,axisRowClarity.css,popoverPlacement.js,useRowFocus.js}`、`ui-v2/tests/{axisDisplayDefects.test.js,rotationRender.test.js,followUpView.test.js,modeSkillFilter.test.js}`、`ui-v2/README.md`、`_memory/WORKLOG.md`、本报告。未夹带 `_export/`、`ui-v2.zip`，未推送。
