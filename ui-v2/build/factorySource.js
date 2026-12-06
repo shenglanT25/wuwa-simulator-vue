@@ -2,6 +2,7 @@ import { sliceEngine } from './legacySource.js'
 import { blazeRowSource, observeBlaze } from './blazeTraceSource.js'
 import { observeAutoSource } from './autoSourceTrace.js'
 import { observeBuffTrace } from './buffTraceSource.js'
+import { buffWindowTraceSource, observeBuffWindowTrace } from './buffWindowTraceSource.js'
 import { engineObservation } from './engineObservation.js'
 import { resourceLedgerSource, observeResourceLedger } from './resourceLedgerSource.js'
 import { observeSpectro } from './spectroTraceSource.js'
@@ -16,6 +17,7 @@ export function factorySource({ data, body }) {
   observeBlaze(observation)
   observeAutoSource(observation)
   observeBuffTrace(observation)
+  observeBuffWindowTrace(observation)
   observeSpectro(observation)
   observeResourceLedger(observation)
   return `function createLegacy() {
@@ -85,6 +87,7 @@ export function factorySource({ data, body }) {
     ${rowOverridesSource}
     ${echoLoadoutSource}
     ${targetQueueSource}
+    ${buffWindowTraceSource}
     return {
       rowSettings, parseRowOverrides,
       // 乘区词表与中文名取自原版（DATA_ZONES / ZONE_LABEL），UI 只补原版没登记的键。
@@ -154,10 +157,11 @@ export function factorySource({ data, body }) {
         // 角色卡保留原始回放字段。显式设置全轴条件时，只借用原版的条件合并结果。
         const hasGlobalConditions = Object.keys(COND_GLOBAL).length > 0;
         const mergedAxis = !input.cardPanels || hasGlobalConditions ? currentAxis() : null;
-        const axis = input.cardPanels ? axisState.map((row, _rowIdx) => ({
+        // 每一行走引擎时都带轴行下标：自动派生行 / 事件行 / 手写行都需要它做「来源行」定位。
+        const axis = (input.cardPanels ? axisState.map((row, _rowIdx) => ({
           ...row, _rowIdx, ...(row.offBuffs && !row.buffStates ? { buffStates: rowBuffStates(row) } : {}),
           ...(hasGlobalConditions ? { cond: mergedAxis[_rowIdx].cond } : {})
-        })) : mergedAxis;
+        })) : mergedAxis).map((row, rowIdx) => (row._rowIdx === rowIdx ? row : { ...row, _rowIdx: rowIdx }));
         for (const ev of axis) {
           const row = input.rows[ev._rowIdx];
           ev.resourceOverrides = row?.resourceOverrides;
@@ -182,6 +186,8 @@ export function factorySource({ data, body }) {
           effect,
           hits: res.hits,
           buffs: res.buffs,
+          // 全程窗口历史：每次 buffMap.set/delete 一条（终态快照 buffs 看不到刷新/覆盖/多次触发）
+          buffWindowHistory: res.buffWindowHistory ?? [],
           autoSources: res.autoSources,
           effectDetails: res.effDetail ?? [],
           spectroApplications: res.spectroApplications,
