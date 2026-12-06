@@ -1,6 +1,6 @@
 // data\方案-配装.js —— 【配装源表】ECHO_CONFIG_SRC（v421 迁移批 4-7 · 从 HTML 搬出）
 //
-// 这张表是什么：**11 个已接入角色的默认配装** —— 声骸 5 槽（星级/主词条/副词条或档位）、套装 `set`、
+// 这张表是什么：**60 个角色的默认配装**（11 个已接入角色手写 + 49 个物化引擎默认〔2026-12-06 datagen〕）—— 声骸 5 槽（星级/主词条/副词条或档位）、套装 `set`、
 //   首位 `first4c`、专武选择 `weaponName`/`weapon`（= 精炼等级）、是否吃掉 4C 的 `echo4c`、
 //   **默认共鸣链 `chain`**、副词条档位 `subTier`、偏谐槽人工字段 `harmBoost` 等。
 // 谁读它：引擎 `const ECHO_CONFIG_SRC = window.DATA_ECHO_CONFIG || {}`，外面再由
@@ -197,7 +197,62 @@ window.DATA_ECHO_CONFIG = {
       { star: 4, main: "暴击率", subs: ["暴击伤害"] }
     ],
     fixedAtk: true, weapon: 1, echo4c: true, chain: 0, subTier: 7
-  }
+  },
+  // ★ 2026-12-06（parallel/datagen）：补齐 49 人默认配装 —— 【物化引擎自身默认 buildDefaultEchoConfig】，
+  //   与运行时 ensureChar 现造的空壳逐字段相同（set=SET_BY_ELEM 效应体系优先套装 / slots=defaultSlots：
+  //   1★攻击%×2 + 3★本属性增伤×2 + 4★暴击伤害 / 副词条 subs:[] = 未知·默认档，由用户自行配 / weaponName:""
+  //   = 不覆盖，专武走 DATA_DEFAULT_WEAPON / weapon:1 精炼 / echo4c:true / chain:0 / autoConfig:true）。
+  //   ⇒ 配装侧 0 漂移（物化前后引擎读数逐位相同）；官方推荐仍只读展示（DATA_SET_RECOMMEND，D130/97 不动）。
+  //   未知项明确标注：副词条无实锤证据 ⇒ 留空（不猜、不用近似冒充实锤）；套装/主词条 = 引擎既定默认，非官方毕业装。
+  "丹瑾": { set:"mlhy", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "丽贝卡": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "仇远": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "凌阳": { set:"xlls", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "千咲": { set:"mlhy", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "卜灵": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "卡卡罗": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "卡提希娅": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "吟霖": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "嘉贝莉娜": { set:"bbfs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "坎特蕾拉": { set:"mlhy", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "夏空": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "奥古斯塔": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "安可": { set:"bbfs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "尤诺": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "布兰特": { set:"bbfs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "弗洛洛": { set:"mlhy", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "忌炎": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "散华": { set:"xlls", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "桃祈": { set:"mlhy", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "洛瑟菈": { set:"xlls", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "渊武": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "灯灯": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "炽霞": { set:"bbfs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "爱弥斯": { set:"bbfs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "珂莱塔": { set:"xlls", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "琳奈": { set:"yongzhu", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"衍射增伤",subs:[]},{star:3,main:"衍射增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "白芷": { set:"xlls", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "相里要": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "秋水": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "秧秧": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "绯雪": { set:"xlls", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "维里奈": { set:"yongzhu", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"衍射增伤",subs:[]},{star:3,main:"衍射增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "莫特斐": { set:"bbfs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "西格莉卡": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "釉瑚": { set:"xlls", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "鉴心": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "长离": { set:"bbfs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "陆·赫斯": { set:"yongzhu", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"衍射增伤",subs:[]},{star:3,main:"衍射增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "露帕": { set:"bbfs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "露西": { set:"yongzhu", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"衍射增伤",subs:[]},{star:3,main:"衍射增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "景燃": { set:"bbfs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "秧秧·玄翎": { set:"mlhy", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "穗穗": { set:"xlls", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:3,main:"冷凝增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "漂泊者-导电": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "漂泊者-气动": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "漂泊者-湮灭": { set:"mlhy", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "心": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "锁暝": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true }
 };
 
 // ============================================================

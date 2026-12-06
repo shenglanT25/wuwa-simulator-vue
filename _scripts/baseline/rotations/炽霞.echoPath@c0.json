@@ -113,38 +113,48 @@
  ],
  "why": "配装通路覆盖轴（链 0，与 rotation/炽霞@c0 **同一条轴**）—— 唯一差别是面板：它取引擎自己的配装通路（配装源表手写行 → 否则 buildDefaultEchoConfig / SET_BY_ELEM 自动配置），而不是官方推荐 spec。v447 查明此前 862 张卡全走官方 spec，这条通路的账本变化一张卡都看不见。",
  "expect": {
-  "cum": 18789,
-  "cumRaw": 18788.944,
+  "cum": 47931,
+  "cumRaw": 47931.164,
   "hits": [
    {
     "sid": "s1",
     "idx": 1,
-    "dmg": 2410.216,
-    "buffIds": []
+    "dmg": 6148.535,
+    "buffIds": [
+     "wp:炽霞:top:er"
+    ]
    },
    {
     "sid": "z2",
     "idx": 2,
-    "dmg": 606.156,
-    "buffIds": []
+    "dmg": 1546.323,
+    "buffIds": [
+     "wp:炽霞:top:er"
+    ]
    },
    {
     "sid": "e21",
     "idx": 3,
-    "dmg": 3100.875,
-    "buffIds": []
+    "dmg": 7910.426,
+    "buffIds": [
+     "wp:炽霞:top:er"
+    ]
    },
    {
     "sid": "r1",
     "idx": 4,
-    "dmg": 11276.058,
-    "buffIds": []
+    "dmg": 28765.564,
+    "buffIds": [
+     "wp:炽霞:top:er"
+    ]
    },
    {
     "sid": "变1",
     "idx": 5,
-    "dmg": 1395.638,
-    "buffIds": []
+    "dmg": 3560.316,
+    "buffIds": [
+     "wp:炽霞:top:er"
+    ]
    }
   ],
   "hitCount": 5,

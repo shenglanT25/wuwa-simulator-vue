@@ -124,23 +124,28 @@
  ],
  "why": "J-37 ④「**每0.5秒可触发1次**」：2.4 被挡、2.5 放行；17.0 是判别格（有 ICD ⇒ 15.5 之外不吃；无 ICD ⇒ 19.5 之内照吃）。2.5−2.0 恰好 0.5 用的是引擎既有 `(t - last) < icd` 判据、不加 epsilon。",
  "expect": {
-  "cum": 44344,
-  "cumRaw": 44343.592,
+  "cum": 138714,
+  "cumRaw": 138713.804,
   "hits": [
    {
     "sid": "e21",
     "idx": 1,
-    "dmg": 4857.098,
+    "dmg": 13694.413,
     "buffIds": [
-     "ls_gy_res"
+     "ls_gy_res",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk"
     ]
    },
    {
     "sid": "a41",
     "idx": 2,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -148,9 +153,12 @@
    {
     "sid": "a41",
     "idx": 3,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -158,9 +166,12 @@
    {
     "sid": "a41",
     "idx": 4,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -168,9 +179,12 @@
    {
     "sid": "a41",
     "idx": 5,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -178,9 +192,12 @@
    {
     "sid": "a01",
     "idx": 6,
-    "dmg": 669.276,
+    "dmg": 2117.951,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -188,9 +205,12 @@
    {
     "sid": "a01",
     "idx": 7,
-    "dmg": 524.568,
+    "dmg": 1722.792,
     "buffIds": [
-     "ls_gy_res"
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk"
     ]
    }
   ],

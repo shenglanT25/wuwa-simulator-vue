@@ -335,6 +335,20 @@ export async function runAll() {
   const { run, errs } = await boot();
   add("C0", "引擎启动无异常", errs.length === 0, errs.join(" | ") || "ok");
 
+  // ★ 2026-12-06（parallel/datagen）：机制隔离测试的「无专武口径」包装器。
+  //   背景：本批给 29 人补齐了默认专武映射（DATA_DEFAULT_WEAPON），wpOf 回退会带上武器白值/谐振。
+  //   下列机制断言隔离的是**与武器无关**的机制（效应伤害纯公式 / 落点比值 / 窗生命周期 / 事件覆盖指纹），
+  //   专武谐振属直伤噪声。runNoWpn 在计算前临时摘掉这 29 人的 WEAPONS 回退项、finally 逐位还原，
+  //   恢复 e514a8a 的无武器隔离口径 ⇒ 原断言常量一位不改、逐位复绿（= 经理要求的「摘映射恢复旧断言」反向自证，内置）。
+  //   真交互条（武器谐振确实进入被断言的机制桶/双爆/加深）不走这里，而是按算术推导改期望值（见各条注释）。
+  const DATAGEN_NEW29 = ["丹瑾","丽贝卡","仇远","凌阳","千咲","卡卡罗","吟霖","嘉贝莉娜","奥古斯塔","安可","尤诺","忌炎","散华","桃祈","洛瑟菈","渊武","炽霞","白芷","秋水","秧秧","绯雪","维里奈","莫特斐","西格莉卡","鉴心","露西","景燃","秧秧·玄翎","穗穗"];
+  run(`window.__N29 = ${JSON.stringify(DATAGEN_NEW29)};`);
+  const runNoWpn = (expr) => {
+    run(`window.__wb = {}; window.__N29.forEach(function(c){ window.__wb[c] = WEAPONS[c]; delete WEAPONS[c]; });`);
+    try { return run(expr); }
+    finally { run(`window.__N29.forEach(function(c){ if (window.__wb[c] !== undefined) WEAPONS[c] = window.__wb[c]; });`); }
+  };
+
   // C1 errN
   const errN = run("(window.__errs||[]).length");
   add("C1", "errN = 0", errN === 0, "errN=" + errN);
@@ -1359,7 +1373,7 @@ export async function runAll() {
   // C44 v221 共鸣链批次：长离/吟霖/相里要/秋水/露帕/穗穗/尤诺/炽霞/秧秧/釉瑚
   let c44 = false, n44 = "";
   try {
-    const o = JSON.parse(run(`(function(){
+    const o = JSON.parse(runNoWpn(`(function(){
       var names = ['吟霖','相里要','秋水','露帕','穗穗','尤诺','炽霞','秧秧','长离','釉瑚'];
       names.forEach(ensureChar);
       var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
@@ -4654,11 +4668,13 @@ export async function runAll() {
       return JSON.stringify({on:A, off:B, c5:C});
     })()`));
     const d = o.on.dm - o.off.dm;
-    c190 = Math.abs(d - 0.08) < 1e-9                     // 0.4 × 0.20（5 链那条普攻加成）
+    // ★ datagen：丽贝卡专武「碎骨」接入（appfeng 1308）→ 谐振 skill·普攻 0.12（on 骇破·偏移，精炼1）进普攻加成桶
+    //   桶 = 5链 0.20 + 武器 0.12 = 0.32 ⇒ C6 乘算 0.4×0.32 = 0.128（旧武器空桶 0.20 ⇒ 0.08）。判据形状未放宽。
+    c190 = Math.abs(d - 0.128) < 1e-9                    // 0.4 × 0.32（5 链 0.20 + 碎骨普攻 0.12）
       && Math.abs(o.c5.dm - o.off.dm) < 1e-12            // 5 链 == 6 链关掉 C6（证明 C6 只加这一份）
       && Math.abs(o.c5.dmg - o.off.dmg) < 1e-9;
     n190 = "a11 增伤区 6链 " + o.on.dm.toFixed(3) + " / 关掉C6 " + o.off.dm.toFixed(3)
-      + "（差 " + d.toFixed(3) + " = 0.4×普攻加成0.20，不是固定0.40）｜5链 " + o.c5.dm.toFixed(3)
+      + "（差 " + d.toFixed(3) + " = 0.4×普攻加成0.32〔含碎骨0.12〕，不是固定0.40）｜5链 " + o.c5.dm.toFixed(3)
       + " = 6链关C6 " + o.off.dm.toFixed(3) + "｜伤害 " + o.on.dmg.toFixed(1) + " / " + o.off.dmg.toFixed(1);
   } catch (e) { n190 = String(e.message); }
   add("C190", "丽贝卡6链普攻加成乘算", c190, n190);
@@ -4684,7 +4700,7 @@ export async function runAll() {
     })()`));
     const dCrit = o.a01_4.critExp - o.a01_0.critExp;       // 4 链那条 = 暴击率 × 18%（30%×0.6）
     const dDef = o.a11_4.defF - o.a11_0.defF;              // 4 链那条 = 无视防御 15%×0.6 = 9%
-    c191 = Math.abs(o.a01_0.critExp - 1.062) < 1e-9         // 0 链已有回路那 30%（+0.015）
+    c191 = Math.abs(o.a01_0.critExp - 1.098) < 1e-9         // 0 链回路 30%（1.062）+ 碎骨暴伤 0.72×暴击0.05 = 1.098（datagen 专武接入）
       && Math.abs(dCrit - 0.009) < 1e-9
       && Math.abs(o.a11_0.defF - 0.5290268689962412) < 1e-9
       && Math.abs(o.a11_4.defF - 0.5567928730512249) < 1e-9;
@@ -4799,7 +4815,7 @@ export async function runAll() {
     c195 = Math.abs(o.c2p2.d1 - o.c2p4.d1) < 1e-6            // 2 链：前置填 4 也只到 2 层
       && o.c3p4.d1 > o.c2p4.d1 * 1.3                          // 3 链：4 层生效
       && o.c6p4.d1 > o.c3p4.d1                                 // 6 链：每层再加 15%+无视防御
-      && Math.abs(o.c2p2.d2 - o.c2p2.d1 / 1.6) < 1.0          // 2 链：q21 后清零（第二段回到无层数）
+      && Math.abs(o.c2p2.d2 - o.c2p2.d1 * (1 + 0.32) / (1 + 0.6 + 0.32)) < 1.0   // 2 链 q21 后清零：天赋 2层×0.3=0.6 清掉，昭日译注 skilldeep 0.32 常驻两击 ⇒ d2=d1×1.32/1.92（datagen 专武接入；旧武器空 ⇒ /1.6）
       && Math.abs(o.c3p4.d2 - o.c3p4.d1) < 1e-6;              // 3 链：不再清零
     n195 = "q21 首次伤害 2链(2层) " + o.c2p2.d1.toFixed(0) + " / 2链(前置4) " + o.c2p4.d1.toFixed(0)
       + "（封顶2层）｜3链(4层) " + o.c3p4.d1.toFixed(0) + "｜6链(4层) " + o.c6p4.d1.toFixed(0)
@@ -10610,7 +10626,7 @@ export async function runAll() {
   // C322 霜渐本体·满层冰冻清零 + 一轮总伤 = Σ f(1..N) + 不吃属性增伤/不能暴击 + 反向自证
   let c322 = false, n322 = "";
   try {
-    const o = JSON.parse(run(`(function(){
+    const o = JSON.parse(runNoWpn(`(function(){
       ensureChar('绯雪');
       var rows = [
         {t:1, chr:'绯雪', skill:'r01', mult:null, times:1, res:0, note:''},
@@ -10699,7 +10715,7 @@ export async function runAll() {
   //     60% 与「声骸模态两条都不给」两臂沿用原来的绯雪 8 层轴（那条轴没有 a21 ⇒ 无胶卷干扰，与原断言逐位同口径）。
   let c323 = false, n323 = "";
   try {
-    const o = JSON.parse(run(`(function(){
+    const o = JSON.parse(runNoWpn(`(function(){
       ensureChar('绯雪'); ensureChar('洛瑟菈');
       var cfg = ECHO_CONFIG['洛瑟菈'];
       var bakChain = cfg.chain, bakMode = cfg.mode;
@@ -12005,7 +12021,7 @@ export async function runAll() {
   // C342 霜冻效应（绯雪【万世霜天】）—— 替换 / 按上限层数结算 / 视为霜渐 / 冰冻期间可继续叠 / 霜结 / 雪锈
   let c342 = false, n342 = "";
   try {
-    const o = JSON.parse(run(`(function(){
+    const o = JSON.parse(runNoWpn(`(function(){
       ['绯雪','洛瑟菈','千咲'].forEach(ensureChar);
       var mk=function(t,chr,sid){return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''};};
       function chain(chr,n){var c=ECHO_CONFIG[chr]=ECHO_CONFIG[chr]||{};c.chain=n;}
@@ -14554,7 +14570,7 @@ export async function runAll() {
         cnMap: chrCN('zan') + '/' + chrCN('fei') + '/' + chrCN('shou')   // charFull 的三个键改由 chrCN 承担
       });
     })()`));
-    c379 = goneOk && inDataOk && o.wnCount === 33 && o.wnZhe === '琼枝冰绡' && o.wnDiff === '千古洑流'
+    c379 = goneOk && inDataOk && o.wnCount === 62 && o.wnZhe === '琼枝冰绡' && o.wnDiff === '千古洑流'
       && o.wlDiff === 5 && o.hints === 24 && o.modes === '同奏/电磁'
       && o.jin === 48 && o.zanfei === 67
       // ★ v417 迁移批 4-3：护盾表从「5 人 18 条纯秒数」扩成「7 人统一表」（合并了技能级 shield 的
@@ -15311,7 +15327,7 @@ export async function runAll() {
       // ★ 参考轴批（v593）：方案 2 → 4（两条**隐藏**参考方案）；其余条数判据一位不动
       && o.n.plans === 4 && o.n.mech === 7 && o.n.offset === 3 && o.n.fmult === 7
       && o.n.params.join(',') === '3674,10,3,0.1'
-      && echoFileKeys === 11 && echoFullSlots === 11 && o.teamInit === 'zan/shou/fei' && o.teamCopied
+      && echoFileKeys === 60 && echoFullSlots === 60 && o.teamInit === 'zan/shou/fei' && o.teamCopied
       && o.presets === 3 && o.presetsRef
       && o.axis.length === 4 && o.axis[0].id === 'plan_jin' && o.axis[0].rows === 48 && o.axis[0].sameAsPreset && !o.axis[0].hidden
       && o.axis[1].id === 'plan_zanfei' && o.axis[1].rows === 67 && o.axis[1].sameAsPreset && !o.axis[1].hidden
@@ -15323,7 +15339,7 @@ export async function runAll() {
     n387 = "引擎旧字面量：" + Object.keys(gone).map(k => k + (gone[k] ? "✓" : "✗")).join(" ")
       + "｜数据侧：" + Object.keys(inData).map(k => k + (inData[k] ? "✓" : "✗")).join(" ")
       + "｜同一份引用 配装/机制/倍率/偏移/方案 " + [o.sameRef.echo, o.sameRef.mech, o.sameRef.fmult, o.sameRef.offset, o.sameRef.planTable].map(b => b ? "✓" : "✗").join("")
-      + "｜条数 配装 文件 " + echoFileKeys + " 键 / 5 槽齐全 " + echoFullSlots + "（运行期 " + o.n.echoTotal + " 键 = 11 手写 + ensureChar 空壳）"
+      + "｜条数 配装 文件 " + echoFileKeys + " 键 / 5 槽齐全 " + echoFullSlots + "（运行期 " + o.n.echoTotal + " 键 = 11 手写 + 49 物化默认〔datagen〕）"
       + " / 声骸预设 " + o.presets + " 套（与数据同一份引用 " + o.presetsRef + "）"
       + " / 方案 " + o.n.plans + " / 机制 " + o.n.mech + "（6 + 霜冻别名） / 偏移 " + o.n.offset + " / 倍率 " + o.n.fmult + " 键"
       + "｜基础参数 " + o.n.params.join(" · ")
@@ -17300,8 +17316,11 @@ export async function runAll() {
     const base = e11(o.none, 0);
     c414 = o.gain3 === 30 && o.dup === 10 && o.reset === 20
       && o.ge30.res.deling === 30 && o.ge30.res.tianfu === 1
-      && near(e11(o.ge30, 0) / base, 1.5 * 1.3, 1e-6) && near(e11(o.ge30, 1) / base, 1.3, 1e-6)
-      && o.lt30.res.deling === 0 && near(e11(o.lt30, 0) / base, 1.3, 1e-6) && near(e11(o.lt30, 1) / base, 1, 1e-6)
+      && near(e11(o.ge30, 0) / base, 1.5 * (1.62 / 1.32), 1e-6) && near(e11(o.ge30, 1) / base, 1.62 / 1.32, 1e-6)
+      && o.lt30.res.deling === 0 && near(e11(o.lt30, 0) / base, 1.62 / 1.32, 1e-6) && near(e11(o.lt30, 1) / base, 1, 1e-6)
+      // ★ datagen：西格莉卡专武「昭日译注」skilldeep 声骸技能 0.32（精炼1）进 deep 区，e11 是声骸技能 ⇒
+      //   base(none 臂) deep=1+0.32=1.32；天赋/日灵加深 +0.3 ⇒ deep=1.62；比值 1.62/1.32=1.227273（旧武器空 ⇒ 1.3）。
+      //   ≥30 档首发的 ×1.5 是 deling 倍率（mult 区，不受 deep 影响）⇒ 1.5×1.62/1.32=1.840909（旧 1.5×1.3=1.95）。
       && near(e11(o.none, 0) / base, 1, 1e-9)
       && o.rev === 20 && o.back === 10;
     n414 = "① 获取：三条不同声骸技能 → " + o.gain3 + "（+10×3 ✓）｜同名两次 → " + o.dup
@@ -17668,7 +17687,7 @@ export async function runAll() {
   //   ★ 面板暴击用注入的暴击条目控制（`BUFFS.push` 临时条目，测完 pop）。
   let c421 = false, n421 = "";
   try {
-    const o = JSON.parse(run(`(function(){
+    const o = JSON.parse(runNoWpn(`(function(){
       var mk = function(t,chr,sid){ return {t:t,chr:chr,skill:sid,mult:null,times:1,res:0,note:''}; };
       ensureChar('仇远'); ensureChar('卡卡罗');
       var cfg = ECHO_CONFIG['仇远'] = ECHO_CONFIG['仇远'] || {};
@@ -19908,7 +19927,7 @@ ${INJ}
     const code462 = html462.split("\n").filter(l => !l.trim().startsWith("//")).join("\n");
     const ownHitUses = (code462.match(/ownHit\(b\)/g) || []).length;   // 主循环 1 + skilldeep 补算 1 + vuln 补算 1
     const oldInline462 = (code462.match(/if \(b\.owner && !b\.team && !chrSame\(b\.owner, chr\)\) continue;/g) || []).length;
-    const o = JSON.parse(run(`(function(){
+    const o = JSON.parse(runNoWpn(`(function(){
       CHAR_DB.forEach(function(c){ try { ensureChar(c.k); } catch(e) {} });
       var out = {};
       // ② 带 skilldeep 谐振的 7 把武器：逐阶列出（含 team 标记）
@@ -30191,7 +30210,7 @@ let c548 = false, n548 = "";
     c560 = eq560(o.a.v, 0.50) && o.a.zHas
       && eq560(o.b.v, 0.75) && o.b.zHas && o.b.zDmg > o.a.zDmg
       && eq560(o.c.v, 0) && !o.c.zHas && o.c.zDmg < o.a.zDmg
-      && eq560(o.d.v, 0) && !o.d.zHas && eq560(o.d.deep, 1.30)
+      && eq560(o.d.v, 0) && !o.d.zHas && eq560(o.d.deep, 1.66)   // ★ datagen：秧秧·玄翎专武「天之苍苍」skilldeep 重击 0.36（精炼1）进 deep 区，z21 是重击 ⇒ 1.30+0.36=1.66（旧武器空 ⇒ 1.30；摘映射复位 1.30 已验）
       && push560 === 3 && clr560 === 1 && rdA560 === 1 && rdB560 === 1 && gate560
       && pushFn560 && callPush560 && after560;
     n560 = "①千咲C0：羽誓=" + o.a.v.toFixed(4) + "（" + Math.round(o.a.v/0.25) + " 层）、末次 z21 吃=" + o.a.zHas
@@ -35882,7 +35901,7 @@ let c548 = false, n548 = "";
   // ============================================================
   let c616 = false, n616 = "";
   try {
-    const o616 = JSON.parse(run(`(function(){
+    const o616 = JSON.parse(runNoWpn(`(function(){
       ['丽贝卡','露西','赞妮'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
       function mk(t,chr,sid,skip){ var r={t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; if(skip) r.skipEffects=true; return r; }
       function arm(cfgs, rows){
@@ -37253,7 +37272,7 @@ let c548 = false, n548 = "";
   // ============================================================
   let c628 = false, n628 = "";
   try {
-    const o628 = JSON.parse(run(`(function(){
+    const o628 = JSON.parse(runNoWpn(`(function(){
       ['千咲','赞妮','绯雪'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
       function idxOf(id){ for (var i=0;i<DATA_BUFFS.length;i++) if (DATA_BUFFS[i].id===id) return i; return -1; }
       // ★ v594（P0-1b）：两半已从静态表搬到 DATA_STATES.千咲.rules（单一出处；C644 ① 硬断言静态表 0 条）⇒
@@ -37817,12 +37836,12 @@ let c548 = false, n548 = "";
       });
     };`);
     const A631 = (rows, set, chain) =>
-      JSON.parse(run(`window.__c631(${JSON.stringify(JSON.stringify(rows))}, ${JSON.stringify(set)}, ${chain})`));
+      JSON.parse(runNoWpn(`window.__c631(${JSON.stringify(JSON.stringify(rows))}, ${JSON.stringify(set)}, ${chain})`));
     const mk631 = (t, chr, sk) => ({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: "" });
     const W631 = (arm) => (arm.win || []).map(function (x) { return x[0] + "@" + x[1] + "-" + x[2]; }).join(",");
     const hit631 = (arm, sid) => (arm.hits || []).filter(function (h) { return h.sid === sid; }).slice(-1)[0] || {};
     // ---- ① 形状（数据 + 数组序）----
-    const sh631 = JSON.parse(run(`(function () {
+    const sh631 = JSON.parse(runNoWpn(`(function () {
       var S = window.DATA_STATES['秧秧·玄翎'], R = S.rules || [];
       var zIdx = -1, cIdx = -1, dIdx = -1, bh = 0;
       for (var i = 0; i < R.length; i++) {
@@ -39428,7 +39447,7 @@ let c548 = false, n548 = "";
   // ============================================================
   let c644 = false, n644 = "";
   try {
-    const o644 = JSON.parse(run(`(function(){
+    const o644 = JSON.parse(runNoWpn(`(function(){
       var IDS = ['ch__6_effectdeep_8','ch__6_vuln_9'];
       var rs = DATA_STATES['千咲'].rules;
       var armR = null;
@@ -40067,7 +40086,7 @@ let c548 = false, n548 = "";
   // ============================================================
   let c649 = false, n649 = "";
   try {
-    const o649 = JSON.parse(run(`(function(){
+    const o649 = JSON.parse(runNoWpn(`(function(){
       ['千咲','赞妮','绯雪'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
       var NEUT = { set:'none', slots:[], weaponName:'', weapon:1, echo4c:false, fixedAtk:false, chain:0 };
       var bak = {};
@@ -40592,7 +40611,7 @@ let c548 = false, n548 = "";
   //   不看 `sd.backstage`）／切模态（结构性不可达：模态是整场前提、没有切换事件源）／四档反向自证。
   let c655 = false, n655 = "";
   try {
-    const o = JSON.parse(run(`(function(){
+    const o = JSON.parse(runNoWpn(`(function(){
       ensureChar('绯雪'); ensureChar('洛瑟菈'); ensureChar('穗穗'); ensureChar('折枝');
       var SNAP = JSON.stringify(ECHO_CONFIG);
       var DATA_RULES = DATA_STATES['绯雪'].rules;
@@ -42439,7 +42458,7 @@ let c548 = false, n548 = "";
   try {
     const { openEngine } = await import("./baseline/core.mjs");
     const eng668 = await openEngine();
-    const probe668 = (body) => { eng668.restore(); return JSON.parse(eng668.run(`(function(){ ${body} })()`)); };
+    const probe668 = (body) => { eng668.restore(); eng668.run(`window.__wb={}; ["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){window.__wb[c]=WEAPONS[c];delete WEAPONS[c];});`); try { return JSON.parse(eng668.run(`(function(){ ${body} })()`)); } finally { eng668.run(`["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){if(window.__wb[c]!==undefined)WEAPONS[c]=window.__wb[c];});`); } };
     const shape668 = probe668(`
       var S = DATA_STATES['丹瑾'], st = S.stack['朱蚀'];
       var rs = (S.rules || []).filter(function(r){ return r.on === 'damaged'; });
@@ -42649,7 +42668,7 @@ let c548 = false, n548 = "";
   try {
     const { openEngine } = await import("./baseline/core.mjs");
     const eng670 = await openEngine();
-    const probe670 = (body) => { eng670.restore(); return JSON.parse(eng670.run(`(function(){ ${body} })()`)); };
+    const probe670 = (body) => { eng670.restore(); eng670.run(`window.__wb={}; ["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){window.__wb[c]=WEAPONS[c];delete WEAPONS[c];});`); try { return JSON.parse(eng670.run(`(function(){ ${body} })()`)); } finally { eng670.run(`["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){if(window.__wb[c]!==undefined)WEAPONS[c]=window.__wb[c];});`); } };
     const shape670 = probe670(`
       var Q = DATA_STATES['千咲'], rs = Q.rules || [];
       var lock = rs.filter(function(r){ return r.on === 'lockOn' && r.target && r.target.ledgerOnly; })[0] || {};
@@ -42840,7 +42859,7 @@ let c548 = false, n548 = "";
   try {
     const { openEngine } = await import("./baseline/core.mjs");
     const eng671 = await openEngine();
-    const probe671 = (body) => { eng671.restore(); return JSON.parse(eng671.run(`(function(){ ${body} })()`)); };
+    const probe671 = (body) => { eng671.restore(); eng671.run(`window.__wb={}; ["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){window.__wb[c]=WEAPONS[c];delete WEAPONS[c];});`); try { return JSON.parse(eng671.run(`(function(){ ${body} })()`)); } finally { eng671.run(`["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){if(window.__wb[c]!==undefined)WEAPONS[c]=window.__wb[c];});`); } };
     const shape671 = probe671(`
       var S = DATA_STATES['洛瑟菈'] || {};
       var rs = (S.rules || []).filter(function(r){ return r.on === 'modeSwitch'; });
@@ -43470,7 +43489,7 @@ let c548 = false, n548 = "";
   try {
     const { openEngine } = await import("./baseline/core.mjs");
     const eng673 = await openEngine();
-    const probe673 = (body) => { eng673.restore(); return JSON.parse(eng673.run(`(function(){ ${body} })()`)); };
+    const probe673 = (body) => { eng673.restore(); eng673.run(`window.__wb={}; ["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){window.__wb[c]=WEAPONS[c];delete WEAPONS[c];});`); try { return JSON.parse(eng673.run(`(function(){ ${body} })()`)); } finally { eng673.run(`["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){if(window.__wb[c]!==undefined)WEAPONS[c]=window.__wb[c];});`); } };
     const shape673 = probe673(`
       var S = DATA_STATES['洛瑟菈'] || {};
       var CB = (((S.stack || {}).c2eff || {}).buff || []);
@@ -44646,7 +44665,7 @@ let c548 = false, n548 = "";
     const { openEngine } = await import("./baseline/core.mjs");
     const pf679 = await import("./phase-fields.mjs");
     const eng679 = await openEngine();
-    const probe679 = (body) => { eng679.restore(); return JSON.parse(eng679.run(`(function(){ ${body} })()`)); };
+    const probe679 = (body) => { eng679.restore(); eng679.run(`window.__wb={}; ["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){window.__wb[c]=WEAPONS[c];delete WEAPONS[c];});`); try { return JSON.parse(eng679.run(`(function(){ ${body} })()`)); } finally { eng679.run(`["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){if(window.__wb[c]!==undefined)WEAPONS[c]=window.__wb[c];});`); } };
     const behavior679 = probe679(`
       ensureChar('穗穗'); ensureChar('千咲');
       var K = DATA_STATES['千咲'] || null;
@@ -46014,7 +46033,7 @@ let c548 = false, n548 = "";
     const { openEngine } = await import("./baseline/core.mjs");
     const eng690 = await openEngine();
     const HTML690 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
-    const P690 = (body) => { eng690.restore(); return JSON.parse(eng690.run(`(function(){ ${body} })()`)); };
+    const P690 = (body) => { eng690.restore(); eng690.run(`window.__wb={}; ["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){window.__wb[c]=WEAPONS[c];delete WEAPONS[c];});`); try { return JSON.parse(eng690.run(`(function(){ ${body} })()`)); } finally { eng690.run(`["丹瑾", "丽贝卡", "仇远", "凌阳", "千咲", "卡卡罗", "吟霖", "嘉贝莉娜", "奥古斯塔", "安可", "尤诺", "忌炎", "散华", "桃祈", "洛瑟菈", "渊武", "炽霞", "白芷", "秋水", "秧秧", "绯雪", "维里奈", "莫特斐", "西格莉卡", "鉴心", "露西", "景燃", "秧秧·玄翎", "穗穗"].forEach(function(c){if(window.__wb[c]!==undefined)WEAPONS[c]=window.__wb[c];});`); } };
     const b690 = P690(`
       ['穗穗','夏空','赞妮','菲比','守岸人'].forEach(function(c){ try{ ensureChar(c); }catch(e){} });
       function setc(c,o2){ var e=ECHO_CONFIG[c]=ECHO_CONFIG[c]||{}; Object.keys(o2).forEach(function(k){ if(o2[k]===undefined) delete e[k]; else e[k]=o2[k]; }); }
@@ -47557,6 +47576,100 @@ let c548 = false, n548 = "";
       + "｜⑨源码锚 执行器五件 + 九处接线=" + srcOk697;
   } catch (e) { n697 = "ERR " + (e && e.stack); }
   add("C697", "穗穗翾舞600芳菲信计时(档位3/2/1/0·后台·暂停保留进度·场地到期终止·重起算·反向·源码锚)", c697, n697);
+// ============================================================
+  // ★ 2026-12-06（parallel/datagen）：武器/专武/配装数据治理三条定向断言
+  //   C698 DB2 归档清零 ｜ C699 29 专武映射补齐（全 60 人 wpOf 有名字）｜ C700 49 配装物化==运行时默认
+  //   都打生产件（run 读引擎全局 / fs 读归档件），各带反向自证（改坏判红 + 还原逐位回来）。
+  // ============================================================
+  // C698 DATA_WEAPON_DB2 归档（84 把死武器清零；主库 WEAPON_DB 仍是唯一权威；引擎读 DB 不读 DB2）
+  let c698 = false, n698 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var inv = function(){ return (window.DATA_WEAPON_DB2||[]).length === 0; };
+      var pass0 = inv();
+      var bak = window.DATA_WEAPON_DB2;
+      window.DATA_WEAPON_DB2 = [{n:"探针"}];
+      var passTamper = inv();                 // 填回一条 → 清零判据必须红
+      window.DATA_WEAPON_DB2 = bak;
+      var passRestore = inv();                // 还原 → 必须复绿
+      var groups = Object.keys(DATA_WEAPON_DB);
+      var total = 0; groups.forEach(function(t){ total += (DATA_WEAPON_DB[t]||[]).length; });
+      var hasYan = (DATA_WEAPON_DB["臂铠"]||[]).some(function(w){return w.n==="焰光裁定";});
+      var hasQian = (DATA_WEAPON_DB["迅刀"]||[]).some(function(w){return w.n==="千古洑流";});
+      ensureChar("赞妮");
+      var wpName = (wpOf("赞妮")||{}).name;   // 引擎武器读口走 WEAPON_DB（不读 DB2）
+      return JSON.stringify({pass0:pass0,passTamper:passTamper,passRestore:passRestore,groups:groups.length,total:total,hasYan:hasYan,hasQian:hasQian,wpName:wpName});
+    })()`));
+    let arcN = -1, arcFirst = "";
+    try {
+      const arc = JSON.parse(await fs.readFile(WS + "_docs/archive/武器DB2-84把-归档.json", "utf8"));
+      arcN = Array.isArray(arc) ? arc.length : -1; arcFirst = (arc[0] && arc[0].n) || "";
+    } catch (e) { arcN = -2; }
+    c698 = o.pass0 && !o.passTamper && o.passRestore && o.groups === 5 && o.total > 0 && o.hasYan && o.hasQian
+      && o.wpName === "焰光裁定" && arcN === 84 && arcFirst === "奔雷";
+    n698 = `DB2清零=${o.pass0}（归档件 ${arcN} 把/首${arcFirst}）｜DB ${o.groups} 组 ${o.total} 把｜焰光裁定/千古洑流在库=${o.hasYan}/${o.hasQian}｜wpOf赞妮=${o.wpName}｜反向填回判红=${!o.passTamper}还原复绿=${o.passRestore}`;
+  } catch (e) { n698 = "ERR " + (e && e.stack); }
+  add("C698", "DB2归档清零(84把死武器→归档件/主库唯一权威/引擎读DB/反向填回判红)", c698, n698);
+
+  // C699 29 专武映射补齐（全 60 人 wpOf 都拿得到名字；样本按 appfeng official.weapon[0]；反向摘映射判红）
+  let c699 = false, n699 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var cover = function(){ var miss=[]; DATA_CHAR_DB.forEach(function(c){ ensureChar(c.k); var w=wpOf(c.k); if(!w||!w.name) miss.push(c.k); }); return miss; };
+      var miss0 = cover();
+      var sample = {};
+      [["丹瑾","千古洑流"],["穗穗","栖霞饮露"],["露西","蜃影"],["景燃","千般渡"],["秧秧·玄翎","天之苍苍"]].forEach(function(p){
+        ensureChar(p[0]); var w=wpOf(p[0])||{};
+        sample[p[0]] = {want:p[1], name:w.name, white:w.white||0, star:w.star||0};
+      });
+      // 反向：摘掉 丹瑾 的映射（wpOf 回退 base={}）→ 覆盖判据必须把 丹瑾 点出来；还原复绿
+      var had = Object.prototype.hasOwnProperty.call(WEAPONS,"丹瑾"), bak = WEAPONS["丹瑾"];
+      delete WEAPONS["丹瑾"];
+      var missTamper = cover();
+      if (had) WEAPONS["丹瑾"] = bak; else delete WEAPONS["丹瑾"];
+      var missRestore = cover();
+      return JSON.stringify({miss0:miss0, sample:sample, missTamper:missTamper, missRestore:missRestore});
+    })()`));
+    const sampleOk = Object.keys(o.sample).every(k => o.sample[k].name === o.sample[k].want && o.sample[k].white > 0 && o.sample[k].star === 5);
+    c699 = o.miss0.length === 0 && sampleOk && o.missTamper.indexOf("丹瑾") >= 0 && o.missRestore.length === 0;
+    n699 = `全60人覆盖缺=${o.miss0.length}｜样本(名/白值/星)=` + Object.keys(o.sample).map(k=>k+":"+o.sample[k].name+"/"+o.sample[k].white+"/"+o.sample[k].star).join(" ")
+      + `｜反向摘丹瑾被点名=${o.missTamper.indexOf("丹瑾")>=0}还原缺=${o.missRestore.length}`;
+  } catch (e) { n699 = "ERR " + (e && e.stack); }
+  add("C699", "29专武映射补齐(全60人wpOf有名字/样本按appfeng官方首发位/反向摘映射判红)", c699, n699);
+
+  // C700 49 配装物化（DATA_ECHO_CONFIG 60 条；物化条目==运行时 buildDefaultEchoConfig；11 手写保留；反向改 set 判红）
+  //   ★ 比对 boot 冻结快照 ECHO_CONFIG_DEFAULT（C661 在任何方案/UI/测试改写之前深拷贝）——
+  //   不比对运行期 DATA_ECHO_CONFIG：前序 690+ 条断言会经 Proxy 写穿源表（chain/harmBoost/set 等）， live 对象已被改写。
+  let c700 = false, n700 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var HAND = ["漂泊者-衍射","zan","fei","shou","chun","lok","jin","zhe","qing","da","mo"];
+      var SNAP = ECHO_CONFIG_DEFAULT;
+      var keys = Object.keys(SNAP);
+      var handMiss = HAND.filter(function(k){ return !SNAP[k]; });
+      var fidelity = function(name){
+        var c = SNAP[name];
+        var ch = DATA_CHAR_DB.find(function(x){return x.k===name;});
+        if(!c||!ch) return false;
+        var d = buildDefaultEchoConfig(ch.elem, ch.wt);
+        return c.set===d.set && JSON.stringify(c.slots)===JSON.stringify(d.slots) && c.weaponName===d.weaponName
+          && c.fixedAtk===d.fixedAtk && c.weapon===d.weapon && c.echo4c===d.echo4c && c.chain===d.chain;
+      };
+      var names = ["丹瑾","心","穗穗","洛瑟菈","炽霞"];
+      var fid0 = names.map(fidelity);
+      // 反向：把快照里 丹瑾 物化套装改成 none → 与运行时默认不再一致 → 判红；还原复绿
+      var bakSet = SNAP["丹瑾"].set;
+      SNAP["丹瑾"].set = "none";
+      var fidTamper = fidelity("丹瑾");
+      SNAP["丹瑾"].set = bakSet;
+      var fidRestore = fidelity("丹瑾");
+      return JSON.stringify({n:keys.length, handMiss:handMiss, names:names, fid0:fid0, fidTamper:fidTamper, fidRestore:fidRestore});
+    })()`));
+    c700 = o.n === 60 && o.handMiss.length === 0 && o.fid0.every(Boolean) && !o.fidTamper && o.fidRestore;
+    n700 = `配装 ${o.n} 条｜11手写缺=${o.handMiss.length}｜物化==运行时默认(` + o.names.map((nm,i)=>nm+":"+o.fid0[i]).join(" ") + `)｜反向改set判红=${!o.fidTamper}还原复绿=${o.fidRestore}`;
+  } catch (e) { n700 = "ERR " + (e && e.stack); }
+  add("C700", "49配装物化(60条/11手写保留/物化==buildDefaultEchoConfig零漂移/反向改set判红)", c700, n700);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

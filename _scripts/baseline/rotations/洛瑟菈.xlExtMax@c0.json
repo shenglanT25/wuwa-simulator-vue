@@ -139,23 +139,28 @@
  ],
  "why": "J-37 ③「**至多 6 次**」：6 次延长 ⇒ 上限 6+24=30 秒（边界 31.5）；20.0 那击在窗内、额度已满 ⇒ 窗口不动；32.0 因此不吃。反向证据 = 摘掉 `max` 后 20.0 会把它顶到 35.5、32.0 立刻吃到（v482 §5）。",
  "expect": {
-  "cum": 81426,
-  "cumRaw": 81425.542,
+  "cum": 256269,
+  "cumRaw": 256269.242,
   "hits": [
    {
     "sid": "e21",
     "idx": 1,
-    "dmg": 4857.098,
+    "dmg": 13694.413,
     "buffIds": [
-     "ls_gy_res"
+     "ls_gy_res",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk"
     ]
    },
    {
     "sid": "a41",
     "idx": 2,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -163,9 +168,12 @@
    {
     "sid": "a41",
     "idx": 3,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -173,9 +181,12 @@
    {
     "sid": "a41",
     "idx": 4,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -183,9 +194,12 @@
    {
     "sid": "a41",
     "idx": 5,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -193,9 +207,12 @@
    {
     "sid": "a41",
     "idx": 6,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -203,9 +220,12 @@
    {
     "sid": "a41",
     "idx": 7,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -213,9 +233,12 @@
    {
     "sid": "a41",
     "idx": 8,
-    "dmg": 9573.163,
+    "dmg": 30294.662,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5a",
      "xlls_p5b_洛瑟菈"
     ]
@@ -223,17 +246,24 @@
    {
     "sid": "a41",
     "idx": 9,
-    "dmg": 9074.56,
+    "dmg": 28930.038,
     "buffIds": [
      "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
      "xlls_p5b_洛瑟菈"
     ]
    },
    {
     "sid": "a01",
     "idx": 10,
-    "dmg": 481.746,
-    "buffIds": []
+    "dmg": 1582.156,
+    "buffIds": [
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk"
+    ]
    }
   ],
   "hitCount": 10,

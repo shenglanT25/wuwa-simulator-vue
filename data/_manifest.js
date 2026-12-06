@@ -34,7 +34,7 @@ window.DATA_MANIFEST = {
     //     `_vendor\domtest\check-data-list.mjs` 的 ⑤ 同样盯这一条（v439 起本目录 KNOWN_GAPS 已清空）。
     { file: "角色-官方面板.js", vars: ["OFFICIAL_CHAR_PANEL"], layer: "char", status: "draft", note: "官方角色面板（库街区 wiki 90 级 tab 权威值，实测 58 个角色 / 11 字段）。**只读比对源，两头都不留**：页面不加载它（0 个运行时读者）、v439 起也不再登记进引擎 `DATA_FILES` → 「保存源数据」永不写它，更新数值走 `_scripts\\gen_official_panel.py`（它同时把官方值同步进 `DATA_CHAR_DB`，那才是页面读的那份）" },
     { file: "增益-BUFFS.js", vars: ["DATA_BUFFS"], layer: "buff", status: "live", note: "445 条静态增伤/触发条目（field 名沿用历史写法，不改名）" },
-    { file: "武器-数据.js", vars: ["DATA_WEAPON_DB", "DATA_WEAPON_DB2", "DATA_WEAPONS"], layer: "weapon", status: "live", note: "124 把武器 + 5 阶谐振（eff.trig/dur/ly 多层）" },
+    { file: "武器-数据.js", vars: ["DATA_WEAPON_DB", "DATA_WEAPON_DB2", "DATA_WEAPONS"], layer: "weapon", status: "live", note: "124 把武器 + 5 阶谐振（eff.trig/dur/ly 多层）；DATA_WEAPON_DB2 已归档清空（84 把死数据→_docs/archive，2026-12-06 datagen）" },
     { file: "声骸-套装.js", vars: ["DATA_ECHOES"], layer: "echo", status: "live", note: "36 套 + 无套装" },
     { file: "声骸-首位.js", vars: ["DATA_ECHO_4C", "DATA_ECHO_4C_DB", "DATA_ECHO_3C_DB", "DATA_SET_4C", "DATA_SET_3C"], layer: "echo", status: "live", note: "首位声骸（4C/3C）" },
     { file: "枚举-声骸.js", vars: ["DATA_ECHO_MAIN", "DATA_ECHO_SUB", "DATA_SUB_TIERS", "DATA_SUB_ATK_FLAT", "DATA_SUB_DEFAULT_TIER", "DATA_SUB_FIX_ATK", "DATA_ECHO_FIX_ATK", "DATA_CFG_COLS", "DATA_ROLE_LABEL", "DATA_CHAR_TAG"], layer: "enum", status: "live", note: "主副词条池与档位" },
@@ -44,7 +44,7 @@ window.DATA_MANIFEST = {
     { file: "机制-修正.js", vars: ["DATA_MODS"], layer: "mech", status: "live", note: "条件乘区修正声明（v362 接线；把 Engine.Damage.hit 里的内联角色分支搬走，同样只对 legacy 已关的角色生效）" },
     // ★ v416 迁移批 4-2：两张新登记 / 新搬入的表
     { file: "方案-预设.js", vars: ["DATA_PRESET_AXES", "DATA_PLANS", "DATA_TEAM"], layer: "meta", status: "live", note: "预设轴：今折守 48 行 / 赞菲光 67 行（v416 从 HTML 搬出，行键与存档口径一致）；★ v421 起还含**方案表** DATA_PLANS（2 个方案，axisFrom 指向预设轴键）+ DATA_TEAM（启动默认队伍）；★ v593 起再含**两条参考轴** `zanfei50_ref`（139 行 / 末行 54.49 秒）/ `jin60_ref`（112 行 / 末行 61.3 秒，来源 `ui-v2\\.workspace\\workspace.json` v417 的 input.rows，逐行原样）与两条 `hidden:true` 的参考方案（`plan_zanfei_50s_ref` / `plan_jin_60s_ref`，echo=存档配装快照）—— hidden 只挡界面下拉与 Vue presets，引擎/基准体系照常按 id 调用；预设两条与其 KPI 一位不动" },
-    { file: "方案-配装.js", vars: ["DATA_ECHO_CONFIG", "DATA_ECHO_PRESETS"], layer: "char", status: "live", note: "★ v421：配装源表（11 角色 × 声骸 5 槽 / 套装 / 首位 / 专武与精炼 / 默认共鸣链 / subTier）+ 声骸预设模板 DATA_ECHO_PRESETS（3 套）。**P9 源数据写回的目标** → 必须登记在引擎 DATA_FILES 且每个全局都进 vars()，否则保存丢数据；已登记（含预设）" },
+    { file: "方案-配装.js", vars: ["DATA_ECHO_CONFIG", "DATA_ECHO_PRESETS"], layer: "char", status: "live", note: "★ v421：配装源表（60 角色 = 11 手写 + 49 物化默认〔2026-12-06 datagen〕 × 声骸 5 槽 / 套装 / 首位 / 专武与精炼 / 默认共鸣链 / subTier）+ 声骸预设模板 DATA_ECHO_PRESETS（3 套）。**P9 源数据写回的目标** → 必须登记在引擎 DATA_FILES 且每个全局都进 vars()，否则保存丢数据；已登记（含预设）" },
     { file: "效应-倍率.js", vars: ["DATA_EFFECT_F_MULT"], layer: "enum", status: "live", note: "★ v421：异常效应倍率表（6 条 f(n[,m]) + 霜冻别名）。**刻意不进 DATA_FILES**：表里是函数，JSON 化会丢（保存一次 = 效应伤害全 0），按 88 号 §6 先例当只读声明文件" },
     { file: "声骸-推荐.js", vars: ["DATA_SET_RECOMMEND"], layer: "echo", status: "live", note: "★ v424 批 5-2（D1）：**官方推荐配装只读展示表**（65 角色 = official 63 + manual 2；含 COST 分配/主词条/推荐副词条原文，来源 机制交流\\38 号）。只做展示：不参与计算、不改 `DATA_ECHO_CONFIG`、**刻意不进 DATA_FILES**（只读 + 注释密集，JSON 化会冲掉注释；schema-check S5 拦「出现在 DATA_FILES 里」）。重新生成：`_scripts\\gen_set_recommend.py`" },
     // ★ v457（第三件）：`怪物-数据.js` 登记为 **draft**（并行会话 2026-11-23 新建，310 只怪 / Lv100）。
