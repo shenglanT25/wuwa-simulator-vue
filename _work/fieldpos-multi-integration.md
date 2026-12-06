@@ -131,6 +131,8 @@ manifest：_scripts\baseline\manifest.json（60 角色 / 296 单技能 / 181 对
 | **`verify-all --tag fieldpos-multi-final --vs-archive <当前主库档>`（九闸）** | **9 通过 / 0 失败 / 0 跳过 · 71.9s**（`fingerprint` 4233/差 0｜`vs-archive` 差 0｜`baseline-run` 1246/1246·闸0 ✓·闸2 19/19｜`test-engine` 696｜`[SKIP] test-engine@sandbox`（另档补跑）｜`schema-check` H=0 W73｜⑥=0 ⑦=0｜真分支 0｜踩点 0｜`domtest` 9/9） | 0 |
 
 明细：`_work\verify\fieldpos-multi-final\*.log` ＋ `summary.json`；终端日志 `.jxai\tmp\fieldpos-multi\{te,br,schema,phase,fp,verify-all}.txt`。
+
+**交付 HEAD 复跑**：文档提交（Markdown-only：报告 + AGENTS/MEMORY/WORKLOG/112/98，**受测件 0 行**）后在交付 HEAD 上连跑三次九闸（`--tag fieldpos-multi-final-head` / `-head2` / `-head3` / `-head4`）⇒ **每次 9 通过 / 0 失败 / 0 跳过 · 72.0s**，逐项读数与上表那一轮**逐字相同**（指纹 4233/差 0｜vs-archive 差 0｜baseline 1246/1246·闸0 ✓·闸2 19/19｜test-engine 696｜schema H=0 W73｜⑥=0 ⑦=0｜真分支 0｜踩点 0｜`domtest` 9/9）；明细 `_work\verify\fieldpos-multi-final-head\*`。
 跑完 `git status --porcelain` **只剩两个既有未跟踪项**（`_export/`、`ui-v2.zip`）⇒ **受测件 0 变动**。
 
 ### 4.1 指纹归因（vs 当前主库指纹档 = `_backup\datagen\post\fp-archive-datagen.json`）
@@ -154,6 +156,8 @@ manifest：_scripts\baseline\manifest.json（60 角色 / 296 单技能 / 181 对
 
 日志：`.jxai\tmp\fieldpos-multi\{revA-te,revA-br,revB-te,revB-br,te-green,br-green}.txt`。
 
+★ **D203 合规（改坏窗口不污染并行验收）**：两发反向自证都在**派发受限令牌档子会话之前**完成（改坏窗口 19:19–19:23，`git checkout` 还原后 19:24 提交 `ce271c3`，子会话 19:26 才派、19:27 起闸）⇒ 子会话起跑时现场是**已修态**（`data\机制-状态.js` = `B9864092…` / 871,589 B）。窗口内无其他会话在读同一棵树。
+
 ---
 
 ## 6. 两档：受限令牌档（子会话）＋ 受测件哈希
@@ -171,7 +175,7 @@ manifest：_scripts\baseline\manifest.json（60 角色 / 296 单技能 / 181 对
 | `migrate-fingerprint --vs-archive _backup\datagen\post\fp-archive-datagen.json` | **`合计：命中 4233 行（阈值 |Δ| < 1e-9）｜差异 0 行`**、`结论：逐位等价 ✅` | 0 |
 
 - **两档末行项数一致**：`696 = 696`、`1246 = 1246`、`4233 = 4233`。
-- **3 条 EPERM 子判据（跳过 ≠ 通过）**：`C454` 的 **CLI 层**（`EPERM spawnSync C:\Program Files\nodejs\node.exe EPERM`，三条拒绝路径的**函数级**判据照旧硬判）、`C672` **④ 旧轴**（牙齿探针 = `true`）、`C678` **④ 指纹**（牙齿探针 = `true`）—— 三处正文都写明「环境不支持 → 跳过、跳过 ≠ 通过」。**完全访问档（§4 那一轮）`test-engine` 696 项里 `EPERM` 出现 0 次** ⇒ 三条子判据已在完全访问档**真跑**。
+- **3 条 EPERM 子判据（日志里 `EPERM` 共出现 6 次 = 3 行 × 每行 2 处；跳过 ≠ 通过）**：`C454` 的 **CLI 层**（`EPERM spawnSync C:\Program Files\nodejs\node.exe EPERM`，三条拒绝路径的**函数级**判据照旧硬判）、`C672` **④ 旧轴**（牙齿探针 = `true`）、`C678` **④ 指纹**（牙齿探针 = `true`）—— 三处正文都写明「环境不支持 → 跳过、跳过 ≠ 通过」。**完全访问档（§4 那一轮）`test-engine` 696 项里 `EPERM` 出现 0 次** ⇒ 三条子判据已在完全访问档**真跑**。
 
 ### 6.2 受测件哈希（`git ls-files` 去掉 109 项排除：`ui-v2/dist/`、`_export/`、`_backup/`、`_work/`、`.jxai/`、`node_modules`、`ui-v2.zip` 等）
 
@@ -182,6 +186,7 @@ manifest：_scripts\baseline\manifest.json（60 角色 / 296 单技能 / 181 对
 | **changed 4 件** | `AGENTS.md`、`_memory/MEMORY.md`、`机制交流/112-…`、`机制交流/98-…` —— **全部是父会话（本会话）在 19:27:48–19:28:23 写的四份 Markdown 文档**（起闸窗口内回写末位文档），字节变化 = 本轮新增的集成记录本身 |
 | 受测输入（html / `data/` / `_scripts/**` / 基准卡 / `manifest`） | **sha256 + 字节 0 变动**（1261/1261 逐位相同；`manual-checklist.md` 被本档 `baseline-run` 重写后与跑前**逐字节相同**，故未进 changed 列表） |
 
+★ 子会话独立归因（原文摘）：四闸脚本的**写盘点**只有 `baseline-run.mjs:319 → manual-checklist.md` 与 `migrate-fingerprint.mjs:1418 → 存档 JSON`，四份 Markdown 在四闸里出现 0 次写、`test-engine` 里 5 处全是**读**（`fs.readFile`／`docHas470`）⇒ 那 4 个 ` M` 是父会话记账，不是闸造成的；`ce271c3..79d899bf` 的文件面 = **6 个文档、无任何受测件**（时间线：4 件 mtime 19:27:48–19:28:23，`WORKLOG`/报告落在 19:30:08 采样之后）。
 ★ **如实记时间窗重叠（与 maint 批同型）**：这四份文档**不在任何一道闸的读入口径内**（`test-engine`/`baseline-run`/`schema-check`/`migrate-fingerprint` 只读引擎 html、`data/`、`_scripts/`），且它们的 mtime 早于本档最后一道闸产物（`fp.txt` 19:29:12）⇒ 结论不受影响；子会话按规矩**没有回退**父会话的文档改动。日志：`.jxai\tmp\fieldpos-multi-sandbox\{te,br,schema,fp}.txt`、`hashes-{before,after}.json`、`diff.txt`。
 
 ---
