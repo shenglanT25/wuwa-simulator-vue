@@ -30,7 +30,9 @@
 | **`89c991b`** | **全量重生成**（`baseline-gen --relock=verified` 后 `baseline-run` 刷 checklist 抬头） | **62 文件 +253 −253** |
 | docs | 本报告 ＋ AGENTS/MEMORY/WORKLOG/112/98（`427f613`，6 文件 **+223 −1**） | Markdown only |
 
-**合并树与 lane 的一致性**：`git diff --name-status 88bab2c HEAD` ⇒ 只有 `M _memory/WORKLOG.md`（认领/完成两行并排）＋ `A _work/ui-final-c2-yytake-dist.md`（主库侧既有、lane 没有的独立文件）。**C694 的 6 个实现/测试/数据/文档文件与 lane 逐字节相同**。
+**合并树与 lane 的一致性**（在 `8879b10` 上量）：`git diff --name-status 88bab2c HEAD` ⇒ 只有 `M _memory/WORKLOG.md`（认领/完成两行并排）＋ `A _work/ui-final-c2-yytake-dist.md`（主库侧既有、lane 没有的独立文件）。**C694 的 6 个实现/测试/数据/文档文件与 lane 逐字节相同**。
+
+**终态（`fa021216`）再量一次**：`鸣潮伤害模拟器.html`、`data\机制-状态.js`、`_scripts\test-engine.mjs`、`_work\parallel-lane-dotowner.md` 对 lane **仍然逐字节相同**（`git diff --stat` 空）；**60 张角色卡对 lane 只差戳记**（本会话重生成把 `engine.git` 刷成 `8879b10`、`htmlSha` 刷成 `a96e3d2a…`；剥 `generatedAt`/`engine` 后 **0 内容差异**）；`机制交流\98` 的差 = 本会话新增的 **§68**（17 行）。
 
 ---
 
