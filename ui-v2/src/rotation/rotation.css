@@ -47,6 +47,7 @@
 input.axis-field, .axis-range input {
   color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: .35rem;
 }
+.dashboard-return { margin-bottom: .5rem; border-color: var(--accent); color: var(--accent); }
 .axis-toolbar, .axis-range { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
 .axis-toolbar { margin-bottom: .5rem; font-size: .85rem; }
 .axis-toolbar details { flex-basis: 100%; }

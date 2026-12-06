@@ -192,7 +192,7 @@ test('伤害总览折叠规则仅作用于手机，桌面补充区与入口保�
     && selector === '.summary-toggle' && media?.includes('max-width: 720px')), '手机显示展开入口')
 })
 
-test('看板与排行保留五页签、旧 DPS 回落及三 DPS 排序', async () => {
+test('输出轴分析与排行保留五页签、旧 DPS 回落及三 DPS 排序', async () => {
   const kpis = selectDashboardKpis(result, [], summary)
   assert.equal(kpis.practicalDps, summary.practicalDps)
   assert.equal(kpis.loopDps, summary.loopDps)

@@ -26,7 +26,8 @@ import { annotateAxisOrder } from './axisOrder.js'
 import './rotation.css'
 import './axisRowClarity.css'
 const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] }, timing: Object, timerDisplay: Function, timerToActual: Function, history: Object, copyLoop: Function })
-const emit = defineEmits(['applyTiming'])
+const emit = defineEmits(['applyTiming', 'returnToDashboard'])
+const dashboardReturnVisible = ref(false)
 const countdown = computed(() => props.timing?.mode === 'countdown')
 const idealEnd = computed(() => Math.max(0, ...props.rows.map(row => Number(row.t) || 0)))
 // 展示列表混排手动轴行与只读的派生小行；派生行不进入可编辑输入。
@@ -55,7 +56,7 @@ const sortNotice = ref('')
 const batch = useAxisBatchSelection(computed(() => props.rows ?? []))
 const selectedHit = ref(null), selectedFollowUp = ref(null), selectedFollowUpKind = ref(null), selectedUnknown = ref(null)
 watch(() => props.result, () => { selectedHit.value = null })
-defineExpose({ focusRow, inspectHit })
+defineExpose({ focusRow, inspectHit, closeInspector: () => drawer.value?.close(), clearDashboardReturn: () => { dashboardReturnVisible.value = false } })
 const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
 const inspectedSkill = computed(() => rowSkill(inspected.value))
@@ -65,6 +66,7 @@ function inspect(row) {
   else openRow(row)
 }
 function openEvent(row = null) {
+  dashboardReturnVisible.value = false
   if (row) {
     markEdited(row.key); eventDialog.value.open(row)
     return
@@ -86,7 +88,8 @@ function saveEvent(draft, key) {
   focusRow(markEdited(key))
   return ''
 }
-function openRow(row, hitIndex = null) {
+function openRow(row, hitIndex = null, fromDashboard = false) {
+  dashboardReturnVisible.value = fromDashboard
   inspectedKey.value = markEdited(row.key)
   selectedHit.value = hitIndex
   selectedFollowUp.value = null
@@ -110,11 +113,11 @@ function openFollowUp(item) {
   selectedFollowUp.value = item.hit
   selectedFollowUpKind.value = item.kind
 }
-async function inspectHit(rowIndex, hitIndex) {
+async function inspectHit(rowIndex, hitIndex, fromDashboard = false) {
   const row = props.rows[rowIndex]
   if (!row || !props.result.rows[rowIndex]?.hitIndexes.includes(hitIndex)) return
   if (!drawer.value.isOpen()) await focusRow(row.key)
-  openRow(row, props.result.rows[rowIndex].hitIndexes.indexOf(hitIndex))
+  openRow(row, props.result.rows[rowIndex].hitIndexes.indexOf(hitIndex), fromDashboard)
 }
 async function focusRow(key) {
   await nextTick()
@@ -144,6 +147,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
 <template>
   <section class="axis-panel" aria-labelledby="rotation-title" :class="{ 'is-time-keyboard-open': keyboardSpace > 0 }"
     :style="keyboardSpace ? { paddingBottom: `${keyboardSpace}px` } : undefined">
+    <button v-if="dashboardReturnVisible" type="button" class="dashboard-return" @click="emit('returnToDashboard')">返回输出轴分析</button>
     <AxisPanelHeading :count="rows.length" :direct="result.direct" :effect="result.effect" :rows="rows" :members="members"
       :append-skill="rotation?.appendSkill" :follow-up-count="followUps.items.length" :order-group-count="orderGroupCount"
       :unknown-count="followUps.unknownSeconds.reduce((total, group) => total + group.hits.length, 0)"
@@ -207,7 +211,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
           <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>
         </template>
         <template v-else-if="editContext.settings.resource.shaoguang">
-          <ShaoguangLedger v-if="inspected.shaoguang" :ledger="inspected.shaoguang" :names="names" @jump="inspectHit" />
+          <ShaoguangLedger v-if="inspected.shaoguang" :ledger="inspected.shaoguang" :names="names" @jump="(rowIndex, hitIndex) => inspectHit(rowIndex, hitIndex, false)" />
           <p v-else>引擎未记录本行的韶光结算。</p>
         </template>
       </RowOverrideForm>

@@ -9,7 +9,7 @@ const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-7
 const sum = (rows, pick) => rows.reduce((total, row) => total + pick(row), 0)
 
 for (const preset of ['plan_jin', 'plan_zanfei']) {
-  test(`${preset} 看板 KPI 与当前总览共用同一份结果`, () => {
+  test(`${preset} 输出轴分析 KPI 与当前总览共用同一份结果`, () => {
     const team = createTeamStore()
     assert.ok(team.selectPreset(preset), team.error.value)
     const { result, members } = team.current.value
@@ -106,7 +106,7 @@ test('缺失字段明确标记未知，不生成近似 KPI 或空记录', () => 
   assert.deepEqual(selectEffectSummary(result).items, [])
 })
 
-test('看板组件复用既有分析组件，只发跳转事件且提供窄屏结构', () => {
+test('输出轴分析组件复用既有分析组件，只发跳转事件且提供窄屏结构', () => {
   const source = readFileSync(new URL('../src/analysis/AxisDashboard.vue', import.meta.url), 'utf8')
   const css = readFileSync(new URL('../src/analysis/axisDashboard.css', import.meta.url), 'utf8')
   assert.match(source, /defineEmits\(\['inspect'\]\)/)
@@ -114,7 +114,10 @@ test('看板组件复用既有分析组件，只发跳转事件且提供窄屏�
   assert.match(source, /<AnalysisEvents/)
   assert.match(source, /<BuffWindows/)
   assert.match(source, /role="tablist"/)
-  assert.match(source, /@click="inspect\(hit\)"/)
+  assert.match(source, />输出轴分析<\/button>/)
+  assert.match(source, /id="dashboard-title">输出轴分析<\/h2>/)
+  assert.match(source, /aria-label="打开输出轴分析"/)
+  assert.match(source, /@click="inspect\(hit, 'hits'\)"/)
   assert.doesNotMatch(source, /simulateAxis/)
   assert.match(css, /@media \(max-width: 720px\)/)
   assert.match(css, /data-label/)

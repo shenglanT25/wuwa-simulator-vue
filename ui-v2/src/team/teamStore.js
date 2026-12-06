@@ -16,6 +16,7 @@ export function createTeamStore(initialRules = null) {
   }
   const catalog = getCatalog()
   const current = shallowRef(null)
+  const schemeVersion = shallowRef(0)
   const error = shallowRef('')
   const undoStack = shallowRef([])
   const redoStack = shallowRef([])
@@ -113,18 +114,21 @@ export function createTeamStore(initialRules = null) {
 
   function selectPreset(id) {
     if (!update(() => getPresetInput(id))) return false
+    schemeVersion.value++
     clearHistory()
     return true
   }
 
   function restoreInput(input) {
     if (!update(() => input)) return false
+    schemeVersion.value++
     clearHistory()
     return true
   }
 
   function importCard(text) {
     if (!update(() => importAxisCard(text, catalog))) return false
+    schemeVersion.value++
     clearHistory()
     return true
   }
@@ -138,7 +142,7 @@ export function createTeamStore(initialRules = null) {
       const next = { ...input, team }
       return { ...next, rows: getTeamAxis(next) }
     })
-    if (changed) clearHistory()
+    if (changed) { schemeVersion.value++; clearHistory() }
   }
 
   function changeLoadout(key, field, value) {
@@ -169,7 +173,7 @@ export function createTeamStore(initialRules = null) {
   }
 
   selectPreset(catalog.presets[0].id)
-  return { catalog, current, error, applyResourceRules, selectPreset, changeCharacter, changeLoadout, applyEchoLoadout,
+  return { catalog, current, schemeVersion, error, applyResourceRules, selectPreset, changeCharacter, changeLoadout, applyEchoLoadout,
     replaceRows, replaceAxis, importCard, restoreInput, applyCalculationSettings, applyAxisTiming,
     canUndo, canRedo, undoLabel, redoLabel, undo, redo, clearHistory }
 }

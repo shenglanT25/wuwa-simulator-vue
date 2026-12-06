@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import RotationView from './rotation/RotationView.vue'
 import AxisAnalysis from './analysis/AxisAnalysis.vue'
 import AxisDashboard from './analysis/AxisDashboard.vue'
@@ -68,12 +68,29 @@ function exportRules() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   } catch (cause) { team.error.value = cause.message }
 }
-const { catalog, current, error, changeCharacter, changeLoadout } = team
+const { catalog, current, schemeVersion, error, changeCharacter, changeLoadout } = team
+const dashboardView = ref(null)
+let dashboardReturn = null
+function inspectDashboardHit(event) {
+  dashboardReturn = event.source === 'hits' ? dashboardView.value?.saveInspectionState(event) ?? null : null
+  rotationView.value?.inspectHit(event.rowIndex, event.hitIndex, event.source === 'hits')
+}
+function returnToDashboard() {
+  const saved = dashboardReturn
+  if (!saved) return
+  dashboardReturn = null
+  rotationView.value?.closeInspector()
+  dashboardView.value?.restoreInspectionState(saved)
+}
 const workspace = createPlanStore(team, undefined,
   globalThis.location?.protocol?.startsWith('http') ? createRemoteWorkspace() : null)
 const rotation = createRotationStore(team)
 const { rows, appendSkill } = rotation
 const rotationView = ref(null)
+watch(schemeVersion, () => {
+  dashboardReturn = null
+  rotationView.value?.clearDashboardReturn()
+})
 const lastAdded = ref(null)
 const latestRow = computed(() => rows.value.find(row => row.key === lastAdded.value))
 const latest = computed(() => {
@@ -122,13 +139,13 @@ function queueSwitch(target) {
       </TeamPanel>
       <main>
         <TopSummaryBar :result="current.result" :members="current.members" :timing-summary="timingSummary" />
-        <AxisDashboard :result="current.result" :members="current.members" :names="names" :timing-summary="timingSummary" @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
+        <AxisDashboard ref="dashboardView" :result="current.result" :members="current.members" :names="names" :timing-summary="timingSummary" @inspect="inspectDashboardHit" />
         <MobileTargetDrawer :snapshot="current" :catalog="catalog" :apply-settings="team.applyCalculationSettings" :error="error" @switch="queueSwitch" />
         <AxisAnalysis :result="current.result" :members="current.members" :names="names"
-          @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
+          @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex, false)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout" />
         <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :history="team" :copy-loop="copyLoop" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" :target-options="targetOptions"
-          :timing="current.input.axisTiming" :timer-display="displayTime" :timer-to-actual="actualTime" @apply-timing="applyTiming" />
+          :timing="current.input.axisTiming" :timer-display="displayTime" :timer-to-actual="actualTime" @apply-timing="applyTiming" @return-to-dashboard="returnToDashboard" />
       </main>
     </div>
     <QuickAxisBar v-if="current" :members="current.members" :rows="rows" :latest="latest" :has-rows="rows.length > 0" @append="append"

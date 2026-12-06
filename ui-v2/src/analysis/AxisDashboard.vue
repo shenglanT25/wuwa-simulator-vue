@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { captureDashboardReturn, findReturnHit, restoreDashboardReturn } from './dashboardNavigation.js'
 import { analysisRange, formatDamage, formatTime, selectAnalysisEvents } from './axisAnalysis.js'
 import { selectBuffUsage, selectDamageBySecond, selectDashboardKpis, selectEffectSummary, selectTopHits } from './axisDashboard.js'
 import AnalysisEvents from './AnalysisEvents.vue'
@@ -20,6 +21,8 @@ const topLimit = ref(10)
 const buffQuery = ref('')
 const selectedBuff = ref('')
 let pendingHit = null
+let pendingSource = null
+let pendingReturnHit = null
 const fullRange = computed(() => analysisRange(props.result))
 const range = computed(() => ({ start: rangeStart.value === '' ? fullRange.value.start : Number(rangeStart.value),
   end: rangeEnd.value === '' ? fullRange.value.end : Number(rangeEnd.value) }))
@@ -43,10 +46,48 @@ function resetFilters() {
   rangeStart.value = ''; rangeEnd.value = ''; character.value = 'all'; topLimit.value = 10
   buffQuery.value = ''; selectedBuff.value = ''
 }
+function saveInspectionState(event) {
+  return captureDashboardReturn({ tab: tab.value, rangeStart: rangeStart.value, rangeEnd: rangeEnd.value,
+    character: character.value, topLimit: topLimit.value, buffQuery: buffQuery.value, selectedBuff: selectedBuff.value },
+  event, 'hits', dialog.value?.scrollTop)
+}
+async function restoreInspectionState(saved) {
+  const state = restoreDashboardReturn(saved)
+  if (!state) return false
+  for (const key of ['rangeStart', 'rangeEnd', 'character', 'topLimit', 'buffQuery', 'selectedBuff']) {
+    if (key === 'topLimit' && ![10, 20].includes(state[key])) continue
+    if (key === 'character' && state[key] !== 'all' && !props.members.some(member => member.key === state[key])) continue
+    if (key === 'selectedBuff' && !buffUsage.value.some(group => group.key === state[key])) continue
+    if (key === 'rangeStart') rangeStart.value = state[key]
+    else if (key === 'rangeEnd') rangeEnd.value = state[key]
+    else if (key === 'character') character.value = state[key]
+    else if (key === 'topLimit') topLimit.value = state[key]
+    else if (key === 'buffQuery') buffQuery.value = state[key]
+    else if (key === 'selectedBuff') selectedBuff.value = state[key]
+  }
+  tab.value = 'hits'
+  pendingReturnHit = findReturnHit(state, topHits.value)
+  if (dialog.value.open) dialog.value.close()
+  dialog.value.showModal()
+  opened.value = true
+  await nextTick()
+  await nextTick()
+  dialog.value.scrollTop = state.scrollTop
+  const index = pendingReturnHit?.hitIndex
+  if (Number.isInteger(index)) {
+    const row = [...dialog.value.querySelectorAll('[data-hit-index]')]
+      .find(item => Number(item.dataset.hitIndex) === index)
+    row?.setAttribute('data-return-hit', '')
+    row?.querySelector('button')?.focus({ preventScroll: true })
+    dialog.value.scrollTop = state.scrollTop
+  }
+  pendingReturnHit = null
+  return true
+}
 function open() {
   dialog.value.showModal(); opened.value = true; dialog.value.scrollTop = 0; resetFilters()
 }
-function inspect(event) { pendingHit = event; dialog.value.close() }
+function inspect(event, source = null) { pendingHit = event; pendingSource = source; dialog.value.close() }
 function selectWindow(key) {
   const group = buffUsage.value.find(item => item.windows.some((window, index) => `${item.key}:${index}` === key))
   selectedBuff.value = selectedBuff.value === group?.key ? '' : group?.key ?? ''
@@ -54,16 +95,18 @@ function selectWindow(key) {
 function closed() {
   opened.value = false; selectedBuff.value = ''
   const hit = pendingHit; pendingHit = null
-  if (hit) emit('inspect', hit); else opener.value?.focus()
+  if (hit) emit('inspect', { ...hit, source: pendingSource }); else opener.value?.focus()
+  pendingSource = null
 }
 watch(() => props.result, resetFilters)
+defineExpose({ saveInspectionState, restoreInspectionState })
 </script>
 
 <template>
   <div class="axis-dashboard">
-    <button ref="opener" type="button" aria-haspopup="dialog" @click="open">轴看板</button>
+    <button ref="opener" type="button" aria-haspopup="dialog" aria-label="打开输出轴分析" @click="open">输出轴分析</button>
     <dialog ref="dialog" class="dashboard-dialog" aria-labelledby="dashboard-title" @close="closed" @click.self="dialog.close()">
-      <header class="dashboard-header"><h2 id="dashboard-title">当前轴独立看板</h2><button type="button" autofocus @click="dialog.close()">关闭</button></header>
+      <header class="dashboard-header"><h2 id="dashboard-title">输出轴分析</h2><button type="button" autofocus @click="dialog.close()">关闭</button></header>
       <div v-if="opened" class="dashboard-body">
         <div class="dashboard-filters">
           <label>起始秒<input v-model.number="rangeStart" type="number" min="0" step="0.1" placeholder="0"></label>
@@ -72,7 +115,7 @@ watch(() => props.result, resetFilters)
           <button type="button" @click="resetFilters">重置筛选</button>
         </div>
         <p v-if="rangeError" role="alert" class="dashboard-error">时间范围须为有限数字，且起始秒不能大于结束秒。</p>
-        <div class="dashboard-tabs" role="tablist" aria-label="看板页签">
+        <div class="dashboard-tabs" role="tablist" aria-label="输出轴分析页签">
           <button v-for="item in tabs" :key="item.id" type="button" role="tab" :aria-selected="tab === item.id" @click="tab = item.id">{{ item.label }}</button>
         </div>
         <section v-show="tab === 'overview'" role="tabpanel" aria-label="总览">
@@ -103,7 +146,7 @@ watch(() => props.result, resetFilters)
         <section v-show="tab === 'hits'" role="tabpanel" aria-label="命中">
           <label class="top-limit">显示数量<select v-model.number="topLimit"><option :value="10">Top 10</option><option :value="20">Top 20</option></select></label>
           <table v-if="topHits.length" class="hit-table"><thead><tr><th>时间</th><th>角色</th><th>技能</th><th>伤害</th><th>Buff</th><th>定位</th></tr></thead><tbody>
-            <tr v-for="hit in topHits" :key="hit.key"><td data-label="时间">{{ formatTime(hit.t) }}s</td><td data-label="角色">{{ characterName(hit.chr) }}</td><td data-label="技能">{{ hit.name }}<small>{{ hit.skill }}</small></td><td data-label="伤害">{{ format(hit.damage) }}</td><td data-label="Buff">{{ hit.buffNames.slice(0, 2).join('、') }}<small v-if="hit.buffNames.length > 2">等 {{ hit.buffNames.length }} 条</small></td><td data-label="定位"><button v-if="hit.rowIndex !== null" type="button" @click="inspect(hit)">第 {{ hit.rowIndex + 1 }} 步</button><span v-else>无归属</span></td></tr>
+            <tr v-for="hit in topHits" :key="hit.key" :data-hit-index="hit.hitIndex"><td data-label="时间">{{ formatTime(hit.t) }}s</td><td data-label="角色">{{ characterName(hit.chr) }}</td><td data-label="技能">{{ hit.name }}<small>{{ hit.skill }}</small></td><td data-label="伤害">{{ format(hit.damage) }}</td><td data-label="Buff">{{ hit.buffNames.slice(0, 2).join('、') }}<small v-if="hit.buffNames.length > 2">等 {{ hit.buffNames.length }} 条</small></td><td data-label="定位"><button v-if="hit.rowIndex !== null" type="button" @click="inspect(hit, 'hits')">第 {{ hit.rowIndex + 1 }} 步</button><span v-else>无归属</span></td></tr>
           </tbody></table><p v-else class="dashboard-muted">当前范围没有命中记录。</p>
         </section>
         <section v-show="tab === 'buffs'" role="tabpanel" aria-label="Buff">
