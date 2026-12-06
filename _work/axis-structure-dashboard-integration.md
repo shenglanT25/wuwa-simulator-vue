@@ -130,6 +130,7 @@
 | dist 静态检查 | Python 读 `ui-v2/dist/index.html` | 单文件（目录内仅 `index.html`）；外链 `<script src>` **0**、`<link rel=stylesheet>` **0**；内联 `<script` **2**、`<style` **1**；远程 `src|href|url()` **0**；大小 **2,830,103 B**；SHA-256 **`d28de63715af9c4a8bbda493e218596e40fff23f52d01da7a4cd3ea801cf99b7`** |
 | 保护面 | `git diff --stat 9678c361 HEAD -- 鸣潮伤害模拟器.html data _scripts` | **空**（0 行）⇒ 原版引擎、`data/**`、`_scripts/**`（含 420 张轴卡与 manifest）零改动 |
 | 工作树 | `git status --porcelain` | 只剩两个**既有未跟踪项** `?? _export/`、`?? ui-v2.zip`（本轮未碰、未提交） |
+| 交付 HEAD 复跑（Markdown-only 之后） | 同两条命令 | ui-v2 **246/246 · fail 0 · skipped 0**（`ℹ 420 张轴卡，3793 条命中`）｜`baseline-run` **1246/1246 · 权威 0 · 未核 0 · exempt 1 · 7373 ms**，`结论：✓ 全绿` —— 与上一轮逐项读数相同 |
 
 > 项数不做「预期值」声明：以上为末行实测；du / 卡数全部由测试与闸自己统计。
 
