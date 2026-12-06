@@ -185,6 +185,8 @@
 
 2026-12-07 `structured-clone-fix`：输出轴历史、复制行与段落复制统一使用 `src/utils/clonePlain.js` 的 JSON 安全深拷贝，兼容 Vue 响应式代理，不再调用原生 `structuredClone`；输入、存档与计算口径不变。`npm test` **230/230**（含 **420 张轴卡／3,793 命中**）、`baseline-run` **1246/1246·漂移 0**、build **165 modules**（未设 `WEAPON_WIKI_JSON`）；dist 单文件 **2,820,128 B**／SHA-256 `822c03edba346867edba56cd3daf50dc921f8ed2485e33c6e21c8e4fad5bbb53`，外链 JS/CSS **0/0**。按派单禁令未做桌面／浏览器自动化验收。详见 `_work/structured-clone-fix.md`。
 
+2026-12-07 `axis-structure` ＋ `dashboard-nav` 两批 UI 已串行合入并重建最终离线包（主库 HEAD `e8e6d86`，来源 `de9baf72`／`67ab1f29`，两批 merge-base 均为主库起点 `9678c361`）：① 输出轴复制段改为按**实际剩余行**动态派生（空段消失、部分删除收缩、按实际起点重编号，时间与行数同源），点像素条／段名／「删除」一次原子删整段并可撤回；批量条新增严格开区间「起始步（不含）／结束步（不含）」，只删 `start < step < end`，非法范围禁用并提示，label 写明实际删除步数。② 「轴看板／当前轴独立看板」统一改名「输出轴分析」（入口、标题、`aria-label`、页签同步）；从「命中」页签定位后输出轴面板保留「返回输出轴分析」，恢复原页签／筛选／Top 数量／滚动位置并按命中身份找回那一击；普通轴行、整轴分析与 Buff 关联命中不显示该按钮；`teamStore.schemeVersion` 在切预设／恢复／导入／换角色时递增，返回上下文随之清除，轴内编辑不清。集成读数：`npm test` **246/246**（含 **420 张轴卡／3,793 命中**，卡数动态读目录）、`baseline-run` **1246/1246·权威漂移 0·未核漂移 0·exempt 1**、build **167 modules**（未设 `WEAPON_WIKI_JSON`）；dist 单文件 **2,830,103 B**／SHA-256 `d28de63715af9c4a8bbda493e218596e40fff23f52d01da7a4cd3ea801cf99b7`，外链 JS/CSS **0/0**、内联 2/1、远程 0；引擎／`data/`／`_scripts/`（含 420 张轴卡）对起点 **0 行改动**。按派单禁令**未做 Edge／桌面浏览器验收**，不宣称控制台异常与横向溢出已实测。详见 `_work/axis-structure-dashboard-integration.md`。
+
 ## 手机使用与局域网同步
 
 `npm run build` 产出的 `dist/index.html` 是单文件成品，可以直接传到手机，用手机浏览器打开离线使用。此时方案存在该浏览器本地，与电脑互不连通。
