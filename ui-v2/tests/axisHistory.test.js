@@ -124,4 +124,14 @@ test('快捷键仅在非输入焦点撤回/重做，输入框保留原生文本�
   const redoShift = event('Z', {}, true)
   assert.equal(axisHistoryKeyHandler(history, redoShift), true)
   assert.equal(redone, 2)
+  // 复制（Ctrl+C）与不带 Ctrl 的按键不属于轴向历史，必须原样放行、不调用 preventDefault。
+  const copy = event('c')
+  assert.equal(axisHistoryKeyHandler(history, copy), false)
+  assert.equal(copy.prevented, false)
+  const copyShift = event('C', {}, true)
+  assert.equal(axisHistoryKeyHandler(history, copyShift), false)
+  assert.equal(copyShift.prevented, false)
+  const plainZ = { ...event('z'), ctrlKey: false }
+  assert.equal(axisHistoryKeyHandler(history, plainZ), false)
+  assert.equal(plainZ.prevented, false)
 })

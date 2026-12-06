@@ -151,6 +151,8 @@
 
 本轮组件级验收：`npm test` **223/223**（含 420 张轴卡／3,793 命中）、`baseline-run` **1246/1246·漂移 0**、build 单文件 **2,819,679 B**／SHA-256 `21ddf23715602a26e0c1fbc0f57ff8fa02cda1860e8ee7998cf803c225f66ebe`、外链 JS/CSS **0/0**。按本轮禁令**未做桌面浏览器验收**，不宣称 Edge 实际点击、控制台异常与横向溢出已实测。详见 `_work/lane-axis-undo.md`。
 
+集成复核（2026-12-07，主库 `b84d077c`，来源 `e95df4bf`）：`npm test` **223/223**（`ℹ pass 223 / fail 0`，含 **420 张轴卡／3793 条命中**，卡数动态读目录）、`baseline-run` **1246/1246·权威漂移 0·未核漂移 0·exempt 1**、build **164 modules**（**未设 `WEAPON_WIKI_JSON`**）、dist 单文件 **2,819,679 B**／SHA-256 `21ddf237…f66ebe`、外链 JS/CSS **0/0**；并新增常驻断言：`Ctrl+C`／`Ctrl+Shift+C` 必须放行（不 `preventDefault`），只有 `Ctrl+Z`／`Ctrl+Y`／`Ctrl+Shift+Z` 触发轴向历史。本轮同样**未做 Edge/桌面浏览器验收**，不宣称控制台异常与横向溢出已实测。详见 `_work/axis-undo-integration.md`。
+
 ## 节点 I · Buff 时间泳道（桌面）
 
 桌面输出轴表格右侧是 Buff 时间泳道：**一列 = 一个来源技能**，**一条竖线 = 一次 Buff 窗口**，线从来源轴行起、到结束秒数止（超出末行钳到轴末）。数据来自引擎旁路的全程窗口历史（`result.buffWindowHistory`，只读观测，不改任何数值）。
