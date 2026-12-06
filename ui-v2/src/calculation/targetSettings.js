@@ -1,5 +1,12 @@
-const numberFields = ['level', 'hp', 'defense', 'defenseUp', 'dmgReduction']
+export const numberFields = ['level', 'hp', 'defense', 'defenseUp', 'dmgReduction']
 export const targetAxisKeys = ['harmCost', 'targetTier']
+// 单目标与多怪队列共用的数值字段规格（hp 单独渲染：留空 = 不限制）。
+export const targetFieldSpecs = [
+  { key: 'level', label: '等级', min: 1, max: 200, step: 1 },
+  { key: 'defense', label: '基础防御（Lv100）', min: 1, step: 'any' },
+  { key: 'defenseUp', label: '防御提升（%）', min: -100, max: 500, step: 'any' },
+  { key: 'dmgReduction', label: '免伤（%）', min: 0, max: 100, step: 'any' },
+]
 
 export function targetDraft(target, axisInputs, catalog) {
   const defaults = Object.fromEntries(catalog.axisInputs.map(field => [field.key, field.def]))

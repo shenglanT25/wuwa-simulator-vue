@@ -36,7 +36,11 @@ test('所有存量轴卡与原版回放对拍', async t => {
       for (const panel of live) engine.useEchoConfig(panel.chr)
       engine.setChain(card.key, card.chain)
       for (const [mate, chain] of Object.entries(card.mateChains ?? {})) engine.setChain(mate, chain)
-      const expected = engine.runAxis(card.rows.map(r => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || '' })), card.axisIn ? { axisIn: card.axisIn } : {})
+      const expected = engine.runAxis(card.rows.map(r => ({ ...r, mult: null, times: 1, res: r.res || 0, note: r.note || '' })), {
+        ...(card.axisIn ? { axisIn: card.axisIn } : {}),
+        // 多怪卡（J-8/J-71）：期望侧同样装填队列，对拍真跑击杀/转火/溢出，而不是两边都忽略 monsters。
+        ...(Array.isArray(card.monsters) && card.monsters.length ? { monsters: card.monsters, monMode: card.monMode || 0 } : {}),
+      })
       assert.equal(result.direct, expected.cum, '直伤')
       assert.equal(result.effect, expected.effTotal || 0, '效应')
       assert.equal(result.total, expected.cum + (expected.effTotal || 0), '总伤')
@@ -45,6 +49,15 @@ test('所有存量轴卡与原版回放对拍', async t => {
       assert.equal(actualHits.length, expectedHits.length)
       for (const [i, hit] of actualHits.entries()) {
         assert.equal(JSON.stringify(hit), JSON.stringify(expectedHits[i]), `命中 ${i + 1}: ${JSON.stringify(hit)} vs ${JSON.stringify(expectedHits[i])}`)
+      }
+      if (expected.mon) {
+        const view = result.monQueue
+        assert.ok(view, '多怪卡必须返回队列终态视图')
+        assert.equal(view.idx, expected.mon.idx, '当前目标下标')
+        assert.deepEqual(view.queue.map(q => [q.hpMax, q.dead]), expected.mon.queue, '队列血量与死亡')
+        assert.deepEqual(view.kills.map(k => [k.t, k.src, k.name]), expected.mon.kills, '击败记录')
+        assert.deepEqual(view.switches.map(s => [s.from, s.to, s.t]), expected.mon.switches, '转火记录')
+        assert.deepEqual(view.clears.map(c => [c.t, c.stacks]), expected.mon.clears, '转火清层')
       }
     } catch (error) {
       failures.push(`${card.id} ${error.message.split('\n').filter(Boolean).slice(0, 2).join(' ')}`)

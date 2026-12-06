@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, ref } from 'vue'
 import CalculationSettings from '../calculation/CalculationSettings.vue'
 
 const props = defineProps({ snapshot: Object, catalog: Object, applySettings: Function, error: String })
+const emit = defineEmits(['switch'])
 const drawer = ref(null)
 const trigger = ref(null)
 const opened = ref(false)
@@ -42,7 +43,7 @@ onUnmounted(() => desktop?.removeEventListener('change', closeOnDesktop))
         <button type="button" autofocus @click="drawer.close()">关闭</button>
       </header>
       <p v-if="failed" class="app-error" role="alert">{{ error }}</p>
-      <CalculationSettings v-if="opened" :snapshot="snapshot" :catalog="catalog" expanded @apply="apply" />
+      <CalculationSettings v-if="opened" :snapshot="snapshot" :catalog="catalog" expanded @apply="apply" @switch="emit('switch', $event)" />
     </dialog>
   </div>
 </template>

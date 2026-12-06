@@ -1,16 +1,11 @@
 <script setup>
 import { computed } from 'vue'
-import { highTier, selectTarget } from './targetSettings.js'
+import { highTier, selectTarget, targetFieldSpecs } from './targetSettings.js'
 
 const props = defineProps({ draft: Object, catalog: Object })
 const emit = defineEmits(['update:draft'])
 const selected = computed(() => props.catalog.monsters.find(monster => monster.monId === props.draft.source))
-const fields = [
-  { key: 'level', label: '等级', min: 1, max: 200, step: 1 },
-  { key: 'defense', label: '基础防御（Lv100）', min: 1, step: 'any' },
-  { key: 'defenseUp', label: '防御提升（%）', min: -100, max: 500, step: 'any' },
-  { key: 'dmgReduction', label: '免伤（%）', min: 0, max: 100, step: 'any' },
-]
+const fields = targetFieldSpecs
 
 function patch(values) {
   emit('update:draft', { ...props.draft, ...values })

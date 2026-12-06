@@ -8,6 +8,7 @@ import { observeSpectro } from './spectroTraceSource.js'
 import { rowBuffCandidatesSource } from './rowBuffCandidatesSource.js'
 import { rowOverridesSource } from './rowOverridesSource.js'
 import { echoLoadoutSource } from './echoLoadoutSource.js'
+import { targetQueueSource } from './targetQueueSource.js'
 
 // 旧引擎使用可变全局。每场计算独立执行原始声明，外部只取得限定的读数接口。
 export function factorySource({ data, body }) {
@@ -83,6 +84,7 @@ export function factorySource({ data, body }) {
     ${blazeRowSource}
     ${rowOverridesSource}
     ${echoLoadoutSource}
+    ${targetQueueSource}
     return {
       rowSettings, parseRowOverrides,
       // 乘区词表与中文名取自原版（DATA_ZONES / ZONE_LABEL），UI 只补原版没登记的键。
@@ -145,11 +147,7 @@ export function factorySource({ data, body }) {
         axisState = input.rows;
         COND_GLOBAL = input.conditions ?? {};
         if (input.critMode !== undefined) CRIT_MODE = input.critMode;
-        if (input.target) {
-          const { resist, hp, ...other } = input.target;
-          Object.assign(TARGET_CFG, other, { resist: { ...TARGET_CFG.resist, ...resist } });
-          if (hp !== undefined) TARGET_CFG.hp = monHpNorm(hp);
-        }
+        applyTargets(input);
         for (const [key, value] of Object.entries(input.axisInputs ?? {})) {
           if (!AxisIn.set(key, value)) throw new RangeError('无效轴级输入：' + key);
         }
@@ -173,7 +171,7 @@ export function factorySource({ data, body }) {
           direct: res.cum,
           duration: res.duration,
           combat: res.combat,
-          mon: { max: res.mon.max, hp: res.mon.hp, dead: res.mon.dead },
+          mon: { max: res.mon.max, hp: res.mon.hp, dead: res.mon.dead }, ...monQueueView(input, res.mon),
           calculationSettings: {
             axisInputs: Object.fromEntries(AxisIn.fields().map(field => [field.key, AxisIn.val(field.key)])),
             conditionKeys: [...new Set([

@@ -77,6 +77,18 @@ function applyEcho(key, draft) {
 const options = selectPresetOptions(catalog)
 const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
 const zoneLabels = createZoneLabels(getZoneCatalog())
+// 多怪队列联动：事件编辑器的目标候选取引擎终态队列的真实身份（名字/id）。
+const targetOptions = computed(() => [...new Set((current.value?.result.monQueue?.queue ?? [])
+  .map(entry => entry.name || entry.monId).filter(Boolean))])
+// 「转火到此」= 在轴末追加一条 switchTarget 事件，走与手编事件相同的提交链路。
+function queueSwitch(target) {
+  const state = current.value
+  if (!state) return
+  const rows = state.input.rows
+  const t = rows.length ? Number((Math.max(...rows.map(row => row.t)) + 0.5).toFixed(2)) : 0
+  const chr = state.members[0]?.key ?? ''
+  rotation.appendEvent({ t, chr, event: 'switchTarget', target })
+}
 </script>
 
 <template>
@@ -90,16 +102,16 @@ const zoneLabels = createZoneLabels(getZoneCatalog())
     <p v-if="error" role="alert" class="app-error">{{ error }}</p>
     <div v-if="current" class="app-grid">
       <TeamPanel :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout">
-        <CalculationSettings :snapshot="current" :catalog="catalog" @apply="team.applyCalculationSettings" />
+        <CalculationSettings :snapshot="current" :catalog="catalog" @apply="team.applyCalculationSettings" @switch="queueSwitch" />
       </TeamPanel>
       <main>
         <TopSummaryBar :result="current.result" :members="current.members" />
         <AxisDashboard :result="current.result" :members="current.members" :names="names" @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
-        <MobileTargetDrawer :snapshot="current" :catalog="catalog" :apply-settings="team.applyCalculationSettings" :error="error" />
+        <MobileTargetDrawer :snapshot="current" :catalog="catalog" :apply-settings="team.applyCalculationSettings" :error="error" @switch="queueSwitch" />
         <AxisAnalysis :result="current.result" :members="current.members" :names="names"
           @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout" />
-        <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" />
+        <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" :target-options="targetOptions" />
       </main>
     </div>
     <QuickAxisBar v-if="current" :members="current.members" :rows="rows" :latest="latest" :has-rows="rows.length > 0" @append="append"

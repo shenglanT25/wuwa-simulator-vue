@@ -19,7 +19,7 @@ import { useRowFocus } from './useRowFocus.js'
 import './rotation.css'
 import './axisRowClarity.css'
 
-const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
+const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] } })
 // 展示列表混排手动轴行与只读的派生小行；派生行不进入可编辑输入。
 const showFollowUps = ref(true)
 const { memberByActor, rowMode, rowSkills, rowSkill, rowCardDescription, followUps, followUpSummary, followUpTitle } = useAxisRowDisplay(props)
@@ -187,6 +187,6 @@ function sort() {
         </template>
       </RowOverrideForm>
     </RowBreakdownDrawer>
-    <AxisEventDialog ref="eventDialog" :members="members" :apply="saveEvent" />
+    <AxisEventDialog ref="eventDialog" :members="members" :apply="saveEvent" :target-options="targetOptions" />
   </section>
 </template>

@@ -1,32 +1,76 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import SingleTargetSettings from './SingleTargetSettings.vue'
+import MonsterQueueSettings from './MonsterQueueSettings.vue'
 import { targetAxisKeys, targetDraft, targetPatch } from './targetSettings.js'
+import { gateDraft, queueDraft, queuePatch, selectEntry } from './monsterQueue.js'
 
 const props = defineProps({ snapshot: Object, catalog: Object, expanded: Boolean })
-const emit = defineEmits(['apply'])
+const emit = defineEmits(['apply', 'switch'])
 const formVersion = ref(0)
+const formError = ref('')
 const readTarget = () => targetDraft(props.snapshot.input.target, props.snapshot.result.calculationSettings.axisInputs, props.catalog)
 const draft = ref(readTarget())
+const mode = ref(props.snapshot.input.monsters?.length ? 'queue' : 'single')
+const queueDrafts = ref(queueDraft(props.snapshot.input))
+const gate = ref(gateDraft(props.snapshot.input, props.snapshot.result.calculationSettings.axisInputs))
 function resetDraft() {
   draft.value = readTarget()
+  mode.value = props.snapshot.input.monsters?.length ? 'queue' : 'single'
+  queueDrafts.value = queueDraft(props.snapshot.input)
+  gate.value = gateDraft(props.snapshot.input, props.snapshot.result.calculationSettings.axisInputs)
+  formError.value = ''
   formVersion.value++
 }
 watch(() => props.snapshot.input, resetDraft)
+watch(mode, value => {
+  if (value === 'queue' && !queueDrafts.value.length) queueDrafts.value = [selectEntry('', props.catalog)]
+})
 
 const axisFields = computed(() => props.catalog.axisInputs.filter(field => !targetAxisKeys.includes(field.key)))
 const settings = computed(() => props.snapshot.result.calculationSettings)
+// 字段增量在持有 ref 的这一层合并（同步、永远新值），子组件不基于旧 props 拼整份草稿。
+function patchEntry(index, values) {
+  queueDrafts.value = queueDrafts.value.map((entry, i) => i === index ? { ...entry, ...values } : entry)
+}
+function replaceEntry(index, draft) {
+  queueDrafts.value = queueDrafts.value.map((entry, i) => i === index ? draft : entry)
+}
+function addEntry() {
+  queueDrafts.value = [...queueDrafts.value, selectEntry('', props.catalog)]
+}
+function removeEntry(index) {
+  queueDrafts.value = queueDrafts.value.filter((_, i) => i !== index)
+}
+function frontEntry(index) {
+  const next = [...queueDrafts.value]
+  next.unshift(next.splice(index, 1)[0])
+  queueDrafts.value = next
+}
+function patchGate(values) {
+  gate.value = { ...gate.value, ...values }
+}
 
 function apply(event) {
+  formError.value = ''
   const data = new FormData(event.currentTarget)
   const number = key => Number(data.get(key))
-  const { target, axisInputs, replaceTarget } = targetPatch(draft.value)
+  let patch
+  try {
+    patch = mode.value === 'queue'
+      ? queuePatch(queueDrafts.value, gate.value)
+      : { ...targetPatch(draft.value), monsters: null }
+  } catch (cause) {
+    formError.value = cause.message
+    return
+  }
+  const { target, axisInputs, replaceTarget, monsters, monMode } = patch
   for (const { key } of axisFields.value) axisInputs[key] = number(`axis:${key}`)
   const conditions = Object.fromEntries(settings.value.conditionKeys.flatMap(key => {
     const value = data.get(`condition:${key}`)
     return value === '' ? [] : [[key, Number(value)]]
   }))
-  emit('apply', { target, replaceTarget, critMode: data.get('critMode'), axisInputs, conditions })
+  emit('apply', { target, replaceTarget, monsters, monMode, critMode: data.get('critMode'), axisInputs, conditions })
 }
 </script>
 
@@ -34,7 +78,17 @@ function apply(event) {
   <details class="calculation-settings" :open="expanded">
     <summary>目标与计算口径 · {{ (snapshot.input.critMode ?? catalog.critModeDefault) === 'crit' ? '全暴击' : '期望值' }}</summary>
     <form :key="formVersion" @submit.prevent="apply">
-      <SingleTargetSettings v-model:draft="draft" :catalog="catalog" />
+      <label class="target-mode">目标模式
+        <select v-model="mode" aria-label="目标模式">
+          <option value="single">单目标</option>
+          <option value="queue">多怪队列</option>
+        </select>
+      </label>
+      <SingleTargetSettings v-if="mode === 'single'" v-model:draft="draft" :catalog="catalog" />
+      <MonsterQueueSettings v-else :drafts="queueDrafts" :gate="gate" :catalog="catalog"
+        :view="snapshot.result.monQueue ?? null"
+        @replace="replaceEntry" @patch="patchEntry" @add="addEntry" @remove="removeEntry" @front="frontEntry"
+        @patch-gate="patchGate" @switch="emit('switch', $event)" />
       <fieldset>
         <legend>暴击</legend>
         <label>暴击口径
@@ -69,9 +123,10 @@ function apply(event) {
           <input :name="`condition:${key}`" type="number" step="any" placeholder="未填" :value="snapshot.input.conditions?.[key] ?? ''">
         </label>
       </fieldset>
+      <p v-if="formError" role="alert" class="app-error">{{ formError }}</p>
       <div class="calculation-actions">
         <button type="submit">应用并重算</button>
-        <button type="button" @click="resetDraft(); emit('apply', { replaceTarget: true })">恢复默认</button>
+        <button type="button" @click="resetDraft(); emit('apply', { replaceTarget: true, monsters: null })">恢复默认</button>
       </div>
     </form>
   </details>

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { EVENT_TYPES, eventLabel } from './axisEvent.js'
 import { eventFieldsFor } from './axisEventFields.js'
 
-const props = defineProps({ members: Array, apply: Function })
+const props = defineProps({ members: Array, apply: Function, targetOptions: { type: Array, default: () => [] } })
 const dialog = ref(null)
 const draft = ref(null)
 const editingKey = ref(null)
@@ -87,9 +87,14 @@ defineExpose({ open, close })
         <label v-if="fields.includes('target')">目标
           <input
             v-model="draft.target" type="text" aria-label="事件目标"
+            :list="targetOptions.length ? 'axis-event-targets' : undefined"
             :placeholder="draft.event === 'switchTarget' ? '必填：切到哪一只' : '可选目标标识'"
             :required="draft.event === 'switchTarget'"
           >
+          <datalist v-if="targetOptions.length" id="axis-event-targets">
+            <option v-for="option in targetOptions" :key="option" :value="option"></option>
+          </datalist>
+          <small v-if="targetOptions.length">候选来自当前多怪队列；也可手填名字／id／「怪」别名。</small>
         </label>
         <label v-if="fields.includes('hpAfter')">受击后血量
           <input v-model.number="draft.hpAfter" type="number" min="0" step="any" inputmode="decimal" aria-label="受击后血量" placeholder="可选">

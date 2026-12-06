@@ -55,6 +55,11 @@ export function simulateAxis(input) {
   for (const key of ['team', 'loadout', 'target', 'axisInputs', 'conditions']) {
     if (request[key] !== undefined && !isRecord(request[key])) throw new TypeError(`${key} 必须为对象`)
   }
+  // 多怪队列（parallel/multitarget）：每项与 target 同形；monMode 0 = 余量转移 / 1 = 全额转移。
+  if (request.monsters !== undefined && (!Array.isArray(request.monsters) || request.monsters.some(entry => !isRecord(entry)))) {
+    throw new TypeError('monsters 必须为对象数组')
+  }
+  if (request.monMode !== undefined && ![0, 1].includes(request.monMode)) throw new RangeError('monMode 须为 0 或 1')
   for (const [index, row] of request.rows.entries()) {
     if (!isRecord(row) || typeof row.chr !== 'string') {
       throw new TypeError(`第 ${index + 1} 步需要角色键`)

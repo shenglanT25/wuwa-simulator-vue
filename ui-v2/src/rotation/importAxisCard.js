@@ -57,5 +57,7 @@ export function importAxisCard(text, catalog) {
     version: 1, team, rows, cardPanels, cardChain: { key: main, value: card.chain },
     ...(card.axisIn !== undefined ? { axisInputs: card.axisIn } : {}),
     ...(card.mateChains !== undefined ? { mateChains: card.mateChains } : {}),
+    // 多怪卡（J-8/J-71）：队列与溢出模式随卡回放，缺省 = 单怪默认态。
+    ...(Array.isArray(card.monsters) && card.monsters.length ? { monsters: card.monsters, monMode: card.monMode === 1 ? 1 : 0 } : {}),
   }
 }
