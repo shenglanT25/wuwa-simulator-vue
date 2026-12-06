@@ -5785,7 +5785,10 @@ export async function runAll() {
       });
       return JSON.stringify({withCast:withCast,actBad:actBad,dualBad:dualBad,pendBad:pendBad,loopBad:loopBad,dupVal:dupVal,loopEmpty:loopEmpty});
     })()`));
-    c219 = o.withCast === 1342 && o.actBad.length === 0   // v386 B10：440→448；v537 +1=449；★ v601 治理 +891=1342 && o.dualBad.length === 0 && o.pendBad.length === 0
+    c219 = o.withCast === 1342 && o.actBad.length === 0   // v386 B10：440→448；v537 +1=449；★ v601 治理 +891=1342
+      // ★ v602（lane-maint）：这两条判据原来写在上一行的行尾 `//` 注释之后（JS 里等于被注释掉）⇒
+      //   「双施放类型 8 条含声骸」与「已裁定留空 6 条仍为空」长期没真跑。按 C224 同法拆行恢复（口径一字未放宽）。
+      && o.dualBad.length === 0 && o.pendBad.length === 0
       && o.loopBad.length === 0 && o.dupVal.length === 0 && o.loopEmpty === 0;
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"

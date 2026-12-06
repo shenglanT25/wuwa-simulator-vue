@@ -5,9 +5,9 @@
  "canonKey": "景燃",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-06T09:20:14.561Z",
+ "generatedAt": "2026-12-06T10:35:48.352Z",
  "engine": {
-  "git": "e00a7c9",
+  "git": "2fc3627",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "2019e41f90bf0f148f76642e6217340d0d899bc38d7948e8193e90d0d30f0a3f",
   "testBaseline": {
@@ -4783,9 +4783,11 @@
     "id": "bl_unit_elem"
    },
    "basis": {
-    "cr": 0.13,
+    "cr": 0.25,
     "cd": 1.5,
-    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "defIgn": 0.3,
+    "defIgnTotal": "0.3（引擎实测 defF 反解：面板 0 + 武器谐振/静态 0.3，空面板下 wpOf 武器 = 千般渡）",
+    "critTotal": "0.25（引擎实测 critRate：角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08 + 武器谐振/静态 0.12，空面板下 wpOf 武器 = 千般渡）",
     "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
@@ -4826,9 +4828,11 @@
     "id": "bl_unit_deep"
    },
    "basis": {
-    "cr": 0.13,
+    "cr": 0.25,
     "cd": 1.5,
-    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "defIgn": 0.3,
+    "defIgnTotal": "0.3（引擎实测 defF 反解：面板 0 + 武器谐振/静态 0.3，空面板下 wpOf 武器 = 千般渡）",
+    "critTotal": "0.25（引擎实测 critRate：角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08 + 武器谐振/静态 0.12，空面板下 wpOf 武器 = 千般渡）",
     "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
@@ -4871,7 +4875,9 @@
    "basis": {
     "cr": 0.25,
     "cd": 1.5,
-    "critTotal": "0.25（角色 90 级基础 0.05 + 千般渡谐振暴击 0.12〔重击·承天6层〕 + 突破 0.08）",
+    "defIgn": 0.3,
+    "defIgnTotal": "0.3（引擎实测 defF 反解：面板 0 + 武器谐振/静态 0.3，空面板下 wpOf 武器 = 千般渡）",
+    "critTotal": "0.25（引擎实测 critRate：角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08 + 武器谐振/静态 0.12，空面板下 wpOf 武器 = 千般渡）",
     "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
@@ -4880,7 +4886,7 @@
    },
    "expect": {
     "ratio": 1.044444444,
-    "formula": "critExp(0.25+0.1)/critExp(0.25)，critExp(cr)=1+min(1,cr)×(1.5−1)；0.25=基础0.05+千般渡谐振暴击0.12（重击·承天6层，精炼1）+突破0.08（datagen专武接入）",
+    "formula": "critExp(0.25+0.1)/critExp(0.25)，critExp(cr)=1+min(1,cr)×(1.5−1)",
     "formulaValue": 1.044444444,
     "applied": [
      "bl_unit_crit",
@@ -4898,7 +4904,7 @@
     "dmg": 8422.330233
    },
    "verified": "pending",
-   "verifyNote": "公式推导核对：critExp(0.13+0.1)/critExp(0.13)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+   "verifyNote": "公式推导核对：critExp(0.25+0.1)/critExp(0.25)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   },
   {
    "id": "unit/景燃/r1/cdm+0.2",
@@ -4914,7 +4920,9 @@
    "basis": {
     "cr": 0.25,
     "cd": 1.5,
-    "critTotal": "0.25（角色 90 级基础 0.05 + 千般渡谐振暴击 0.12〔重击·承天6层〕 + 突破 0.08）",
+    "defIgn": 0.3,
+    "defIgnTotal": "0.3（引擎实测 defF 反解：面板 0 + 武器谐振/静态 0.3，空面板下 wpOf 武器 = 千般渡）",
+    "critTotal": "0.25（引擎实测 critRate：角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08 + 武器谐振/静态 0.12，空面板下 wpOf 武器 = 千般渡）",
     "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
@@ -4923,7 +4931,7 @@
    },
    "expect": {
     "ratio": 1.044444444,
-    "formula": "critExp(1.5+0.2)/critExp(1.5)（cr=0.25 含千般渡谐振暴击0.12；datagen专武接入）",
+    "formula": "critExp(1.5+0.2)/critExp(1.5)",
     "formulaValue": 1.044444444,
     "applied": [
      "bl_unit_cdm",
@@ -4955,9 +4963,11 @@
     "id": "bl_unit_def"
    },
    "basis": {
-    "cr": 0.13,
+    "cr": 0.25,
     "cd": 1.5,
-    "critTotal": "0.13（角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08）",
+    "defIgn": 0.3,
+    "defIgnTotal": "0.3（引擎实测 defF 反解：面板 0 + 武器谐振/静态 0.3，空面板下 wpOf 武器 = 千般渡）",
+    "critTotal": "0.25（引擎实测 critRate：角色 90 级基础 0.05 + 空面板下 wpOf 仍带出的武器副词条 0 + 突破 0.08 + 武器谐振/静态 0.12，空面板下 wpOf 武器 = 千般渡）",
     "cdmTotal": "1.5（基础 1.5 + 武器副词条 0 + 突破 0）",
     "charTerm": 1520,
     "defTerm": 1592,
@@ -4966,7 +4976,7 @@
    },
    "expect": {
     "ratio": 1.064318035,
-    "formula": "defF(0.3+0.1)/defF(0.3)，defF(i)=1520/(1592×(1−i)+1520)；0.3=千般渡谐振无视防御（重击·消耗载物，精炼1，datagen专武接入）",
+    "formula": "defF(0.3+0.1)/defF(0.3)，defF(i)=1520/(1592×(1−i)+1520)",
     "formulaValue": 1.064318035,
     "applied": [
      "bl_unit_def",
@@ -4984,7 +4994,7 @@
     "dmg": 8582.589539
    },
    "verified": "pending",
-   "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
+   "verifyNote": "公式推导核对：defF(0.3+0.1)/defF(0.3)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
   }
  ],
  "exempt": []

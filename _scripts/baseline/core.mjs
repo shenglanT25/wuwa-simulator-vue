@@ -263,12 +263,15 @@ export async function openEngine() {
         }
         var h = (rs.hits || []).filter(function (x) { return String(x.sid) === String(sid); })[0] || {};
         var d = h.detail || {};
-        return JSON.stringify({ dmg: h.dmg, mult: h.mult, critExp: d.critExp, defF: d.defF,
+        return JSON.stringify({ dmg: h.dmg, mult: h.mult, critExp: d.critExp, critRate: d.critRate, defF: d.defF,
           dmgMult: d.dmgMult, deepMult: d.deepMult, finalMult: d.finalMult,
           applied: d.appliedBuffIds, types: d.types });
       }
       var r = Engine.Damage.hit(key, sid, buffs, 1000, null, 1, 0);
-      return JSON.stringify({ dmg: r.dmgVal, mult: r.mult, critExp: r.critExp, defF: r.defF,
+      // ★ v602（lane-maint）：补 critRate 读数（引擎里 critRate = min(1, 基础 + 暴击累加)）——
+      //   维度④ 的注入卡现在按**实测**反解双爆/穿防基座（见 baseline-gen 的 unitBasis），
+      //   而 critExp 一个数解不出 cr 与 cd 两个未知量。只加读数，不改命中算法。
+      return JSON.stringify({ dmg: r.dmgVal, mult: r.mult, critExp: r.critExp, critRate: r.critRate, defF: r.defF,
         dmgMult: r.dmgMult, deepMult: r.deepMult, finalMult: r.finalMult,
         applied: r.appliedBuffIds, types: r.types });
     })(${L(key)}, ${L(sid)}, ${L(buffs)})`));

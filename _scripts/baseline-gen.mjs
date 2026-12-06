@@ -7457,10 +7457,11 @@ for (const role of ALL_ROLES) {
   }
 
   // ---- 注入卡（维度④；纯乘区，期望比值是公式推导） ----
-  const uBasis = unitBasis(eng, cn, key);
+  //   ★ v602（lane-maint）：基座按**本卡实测基准伤害**反解（含武器谐振），所以从「每角色一次」挪进循环。
   for (const u of role.units) {
     eng.installBare([key]);
     const base = eng.hitDirect(key, u.skill, []);
+    const uBasis = unitBasis(eng, cn, key, base);
     const inj = eng.hitDirect(key, u.skill, [{ id: "bl_unit_" + u.zone, name: "注入·" + u.label, zone: u.zone, value: u.value }]);
     const ratio = +(inj.dmg / base.dmg).toFixed(9);
     const formula = unitFormula(u.zone, u.value, uBasis, base);
@@ -7743,8 +7744,19 @@ function detectedMainType(engine, cn, cases) {
  *  ★ v374 B4 修正：注入卡跑的是 installBare 的**空面板**（武器也清掉了），所以基数只能用角色自身
  *    的 crit/cdm；旧版把「默认专武副词条 wpCrit/wpCdm」加了进去 → 有专武暴击的角色（嘉贝莉娜/奥古斯塔/
  *    尤诺/千咲）公式比值必然对不上（实测 18 张 unit 卡报漂移，全是这个原因，不是引擎错）。
+ *  ★ v602（lane-maint）：基座改为**以本卡实测基准伤害为准**（`baseHit` = installBare 后那一击的 hit 读数）。
+ *    病灶：`installBare` 只清「面板」，**武器谐振的静态条目照样生效** —— 千般渡带 crit 0.12（重击·承天 6 层）、
+ *    驭冕铸雷之权带 defIgnore 0.072×5。旧版只复刻「CHARS 基础 + wpOf 副词条 + 突破」，漏掉谐振这一块 ⇒
+ *    公式比值与实测比值必然对不上（景燃 3 条 + 奥古斯塔 1 条只能人工改写，每次全量重生成就被打回）。
+ *    现在（数据驱动、不认角色名、不放宽任何闸）：
+ *      · `cr` = 实测 `critRate`（引擎已 `min(1, …)` 夹上限，与公式里的 `min(1, …)` 同口径）
+ *      · `cd` = 由 `critExp = 1 + min(1,cr)×(cd−1)` 反解 ⇒ 谐振爆伤自动进基座
+ *      · `defIgn` = 由 `defF = C/(D×(1−i)+C)` 反解 ⇒ 谐振穿防自动进基座（**只在非 0 时写进卡**，其余卡一字不动）
+ *    来源仍以「角色基础 + wpOf 副词条 + 突破」为底，差额单列成「武器谐振/静态」，可逐卡复核；
+ *    反解回代与实测 critExp/defF 对不上时把差异写进 `basisNote`（不静默改公式）。
+ *    牙齿仍在 `cmpUnit`：`ratio === formulaValue` 硬判 + 基座五项硬闸 —— 本函数只负责把基数算对。
  */
-function unitBasis(engine, cn, key) {
+function unitBasis(engine, cn, key, baseHit) {
   // ★ v374 B4：注入卡跑的是 installBare 的**空面板**，武器的 crit/cdm 是否还算进去由 wpOf() 决定，
   //   而 wpOf 读的就是 ECHO_CONFIG → **必须在 installBare 之后**取基数（否则会拿到装面板时的武器）。
   engine.installBare([key]);
@@ -7753,6 +7765,7 @@ function unitBasis(engine, cn, key) {
     var c = CHARS[key] || {};
     var b = (typeof brkOf === 'function') ? brkOf(key) : {crit:0, cdm:0};
     return JSON.stringify({ baseCrit: c.crit, baseCdm: c.cdm, wpCrit: wp.crit || 0, wpCdm: wp.cdm || 0,
+      wpName: wp.name || '',   // ★ v602：空面板下 wpOf 认定的武器 —— 写进基座文案供人工复核谐振来源
       brkCrit: b.crit || 0, brkCdm: b.cdm || 0,
       targetLevel: targetLevel(), targetDefUp: targetDefenseUp(), charTerm: 800 + 8 * 90,
       // ★ v496（D344）：防御项不再在本脚本里复刻「1592 × (等级+120)/220」，直接读引擎唯一出处
@@ -7760,14 +7773,52 @@ function unitBasis(engine, cn, key) {
   })(${JSON.stringify(key)})`));
   // ★ v390 B12：突破属性六项里的「暴击 8% / 爆伤 16%」也进 Engine.Damage.hit 的双爆累加器
   //   → 注入卡的公式基数必须跟着算进去（否则 critExp(cr+Δ)/critExp(cr) 与实测比值对不上，49 张卡报漂移）
-  const cr = +(o.baseCrit + o.wpCrit + o.brkCrit).toFixed(6);
-  const cd = +(o.baseCdm + o.wpCdm + o.brkCdm).toFixed(6);
+  const cr0 = +(o.baseCrit + o.wpCrit + o.brkCrit).toFixed(6);   // 旧口径（角色 + 副词条 + 突破）
+  const cd0 = +(o.baseCdm + o.wpCdm + o.brkCdm).toFixed(6);
+  const C = o.charTerm, D = +o.defTermNow.toFixed(6);
+  const h = baseHit || {};
+  const rate = Number.isFinite(h.critRate) ? h.critRate : null;
+  const exp = Number.isFinite(h.critExp) ? h.critExp : null;
+  const dF = Number.isFinite(h.defF) ? h.defF : null;
+  const notes = [];
+  // ── 双爆：cd 由 critExp 反解（cr 直接用引擎夹过上限的 critRate，与公式 min(1,·) 同口径）
+  let cr = cr0, cd = cd0;
+  if (rate != null && exp != null) {
+    if (rate > 0) {
+      cr = +rate.toFixed(6);
+      cd = +(1 + (exp - 1) / rate).toFixed(6);
+      const back = 1 + Math.min(1, cr) * (cd - 1);
+      if (Math.abs(back - exp) > 1e-9) notes.push(`双爆反解回代 ${back.toFixed(9)} ≠ 实测 critExp ${exp}（未采用，保留旧口径 ${cr0}/${cd0}）`);
+    } else {
+      notes.push(`实测 critRate=0 ⇒ 爆伤无法反解，退回「角色 + 副词条 + 突破」口径 ${cr0}/${cd0}`);
+    }
+  } else {
+    notes.push("调用方没给基准伤害读数 ⇒ 双爆退回「角色 + 副词条 + 突破」口径");
+  }
+  // ── 无视防御：defF = C/(D×(1−i)+C) ⇒ i = 1 − (C/defF − C)/D（引擎把 i 夹到 0.9 上限）
+  let defIgn = 0;
+  if (dF != null && dF > 0) {
+    const i6 = +(1 - (C / dF - C) / D).toFixed(6);
+    const back = C / (D * (1 - Math.min(0.9, i6)) + C);
+    if (Math.abs(back - dF) > 1e-9) notes.push(`defF 反解回代 ${back.toFixed(9)} ≠ 实测 ${dF}（取 ${i6}）`);
+    if (i6 > 1e-6) defIgn = i6;
+  }
+  const crExtra = +(cr - cr0).toFixed(6);   // 武器谐振 / 静态条目带出的那一块
+  const cdExtra = +(cd - cd0).toFixed(6);
+  const wpTag = o.wpName ? `，空面板下 wpOf 武器 = ${o.wpName}` : "";
   return {
     cr, cd,
-    critTotal: `${cr}（角色 90 级基础 ${o.baseCrit} + 空面板下 wpOf 仍带出的武器副词条 ${o.wpCrit} + 突破 ${o.brkCrit}）`,
-    cdmTotal: `${cd}（基础 ${o.baseCdm} + 武器副词条 ${o.wpCdm} + 突破 ${o.brkCdm}）`,
-    charTerm: o.charTerm,
-    defTerm: +o.defTermNow.toFixed(6),
+    // 只在非 0 时写字段：没吃谐振穿防的角色，卡与旧版逐字节相同
+    ...(defIgn ? { defIgn, defIgnTotal: `${defIgn}（引擎实测 defF 反解：面板 0 + 武器谐振/静态 ${defIgn}${wpTag}）` } : {}),
+    ...(notes.length ? { basisNote: notes.join("｜") } : {}),
+    critTotal: crExtra
+      ? `${cr}（引擎实测 critRate：角色 90 级基础 ${o.baseCrit} + 空面板下 wpOf 仍带出的武器副词条 ${o.wpCrit} + 突破 ${o.brkCrit} + 武器谐振/静态 ${crExtra}${wpTag}）`
+      : `${cr}（角色 90 级基础 ${o.baseCrit} + 空面板下 wpOf 仍带出的武器副词条 ${o.wpCrit} + 突破 ${o.brkCrit}）`,
+    cdmTotal: cdExtra
+      ? `${cd}（引擎实测反解：基础 ${o.baseCdm} + 武器副词条 ${o.wpCdm} + 突破 ${o.brkCdm} + 武器谐振/静态 ${cdExtra}）`
+      : `${cd}（基础 ${o.baseCdm} + 武器副词条 ${o.wpCdm} + 突破 ${o.brkCdm}）`,
+    charTerm: C,
+    defTerm: D,
     targetLevel: o.targetLevel,
     targetDefUp: o.targetDefUp
   };
@@ -7798,8 +7849,12 @@ function unitFormula(zone, value, b, base) {
   }
   if (zone === "def") {
     const C = b.charTerm, D = b.defTerm;
-    const f = (i) => C / (D * (1 - i) + C);
-    return { text: `defF(${value})/defF(0)，defF(i)=${C}/(${D}×(1−i)+${C})`, value: +(f(value) / f(0)).toFixed(9) };
+    // ★ v602（lane-maint）：基座里的「已有无视防御」也必须进公式（武器谐振会带出 0.3 / 0.36），
+    //   且引擎把 (defIgn + 虚湮层) 夹在 0.9 上限 —— 公式同一口径，否则谐振角色必然对不上。
+    const i0 = b.defIgn || 0;
+    const f = (i) => C / (D * (1 - Math.min(0.9, i)) + C);
+    const head = i0 ? `defF(${fmt(i0)}+${value})/defF(${fmt(i0)})` : `defF(${value})/defF(0)`;
+    return { text: `${head}，defF(i)=${C}/(${D}×(1−i)+${C})`, value: +(f(i0 + value) / f(i0)).toFixed(9) };
   }
   return { text: "未定义", value: null };
 }
