@@ -78,3 +78,38 @@
 ## 5. 提交
 
 显式路径：`ui-v2/src/rotation/{RotationView.vue,AxisRowCard.vue,AxisRowFields.vue,AxisRotationTable.vue,useRotationWindow.js,rotation.css,axisRowClarity.css,popoverPlacement.js,useRowFocus.js}`、`ui-v2/tests/{axisDisplayDefects.test.js,rotationRender.test.js,followUpView.test.js,modeSkillFilter.test.js}`、`ui-v2/README.md`、`_memory/WORKLOG.md`、本报告。未夹带 `_export/`、`ui-v2.zip`，未推送。
+
+## 6. 第二轮（Wu 反馈 2026-12-06 15:28 ＋ image-22.png）
+
+起点 HEAD `f3af85cfa8cc67fa8fcb7ccbc70425c615eddcc4`。两点反馈：① 徽标说明要悬浮、不要就地展开，且点开后内容被截断看不全（image-22.png）；② 长轴**向上慢滑**时行往下退一段距离，仅八九十行以上出现——不是性能问题，是占位补偿错位。
+
+### 6.1 徽标说明：恢复悬浮＋视口内自动定位
+
+- **入口**：轴头「徽标说明」（点击展开，无需输入）。**悬浮输出位置**：触发按钮下方的悬浮浮窗（`position:absolute; z-index:13`），水平按按钮位置夹在视口内，下方放不下时向上展开；四条说明（手改／资源／关Buff／派生）完整可见。桌面行为不变。
+- **实现**：`AxisBadgeLegend.vue` 展开时（`@toggle`）量触发按钮与浮窗几何，`popoverPlacement.js` 新增纯函数 `popoverShift(triggerRight, width, viewportWidth, margin=16)`：左缘越界右移、右缘越界左移；`inset-inline-end` 落偏移量，`.is-up` 改锚底边。删除上一轮的窄屏 `position:static` 就地展开规则。
+- **实测（390×852，正式 dist）**：浮窗 box left **16** / right **316**（≤390），四条 dd 全部 `inViewport:true` 且 `elementFromPoint` 命中浮窗自身（`onTop:true`，不被轴卡遮挡）；OCR 复核截图四条说明全文可读（含换行的「…等行设置。」）。桌面 1280 回归：仍 absolute 悬浮、在视口内。
+- 如实记录：向上翻转分支在本布局未触发——轴头下方总跟着轴视口，按钮不会贴近屏幕下沿，下方空间恒足够；该分支为布局变化保险，契约测试覆盖其 CSS 锚点。
+
+### 6.2 长轴向上慢滑跳变：派生小行占位高度修正
+
+- **入口**：输出轴滚动（>50 步虚拟列表），无需输入。**实际效果**：112 步轴向上慢滑（每帧 4px × 400 帧，派生小行全程在窗内）追踪行绝对偏移 **0 跳变**（修复前同法实测 −50.5px 跳变 2 次）。
+- **根因（实测定位，非猜）**：`useRotationWindow.js` 的 metrics 用 `item.kind === 'followUp'` 判派生小行，但展示列表里派生项的 kind 实为 `auto/attach/unknown`（`followUp` 永不命中）→ **全部派生行按 96px 行高累计**，DOM 实渲 44px。scrollH 实测 14688（=153×96）而非 12556（=112×96+41×44）。向上慢滑跨过派生行边界时 before 占位按 96 补偿、实际进入窗口的小行只有 44（+1.6 margin）→ 可见行整体下退 ≈50.5px。112 步轴的 41 笔派生集中在第 71 行后（t≥28s），故「只有八九十行以上才出现」。
+- **最小修复**：metrics 改 `item.kind === 'row' ? rowHeight : followHeight`（只有手动轴行按行高）；删 `.rotation-cards li.rotation-followup` 的 `margin-block:.05rem` 使外高精确 44。保留上一轮 rAF 帧合并与窗口区间缓存。scrollH 修正为 **12556**，`offsetOf`/focusRow 定位随之精确。
+- **定向测试**：`axisDisplayDefects.test.js` 新增「112 手动行＋41 派生集中后段」慢滑锚点不变量测试——跨边界时 before 补偿必须等于进入窗口的真实行高（旧实现派生按 96 补偿即红）；徽标测试改为悬浮定位契约（popoverShift 四组边界＋不再 static）。
+
+### 6.3 第二轮验收读数
+
+| 项 | 读数 |
+|---|---|
+| Vue 全量 | **119/119 · 0 失败 · 0 跳过 · 10.87s**（+1 新测试），含 **413 张轴卡 / 3,750 条命中**对拍 |
+| baseline-run | **1239/1239 · 漂移 0/0 · exempt 1**，全绿 exit 0 |
+| 四条 KPI | 1,091,341 / 2,319,469 / 5,495,161 / 3,761,131 一位未动（112 步导入实测 3,761,131 / 58,493 / 64.3 秒） |
+| 正式 build | exit 0 · 1.31s |
+| dist | **2,666,931 B** · SHA-256 **`f1186f08775036786cb0cb4bc8fa50f964df2e653c22536ad9246e8512bfb8e6`** · 外链 JS/CSS **0/0** · 内联 2/1 · 远程 0 |
+| 原版受保护件 | 940 件 SHA-256 **0 差异** |
+| 手写源文件行数 | useRotationWindow 99 / popoverPlacement 15 / AxisBadgeLegend 40 / rotation.css 136 / axisRowClarity.css 41 / axisDisplayDefects.test.js 187，均 <200 |
+| Edge 实测 | 同 §3 通道（本机 Edge＋CDP，未注入钩子）；截图 `r2-mobile-legend.png`、`r2-mobile-legend-up.png` |
+
+### 6.4 第二轮提交
+
+显式路径：`ui-v2/src/rotation/{useRotationWindow.js,popoverPlacement.js,AxisBadgeLegend.vue,rotation.css,axisRowClarity.css}`、`ui-v2/tests/axisDisplayDefects.test.js`、`ui-v2/README.md`、`_memory/WORKLOG.md`、本报告。dist 不提交、作为成品交付。未夹带 `_export/`、`ui-v2.zip`，未推送。**未完成项：无**。

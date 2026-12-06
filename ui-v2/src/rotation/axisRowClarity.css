@@ -5,6 +5,8 @@
 .badge-legend > summary::-webkit-details-marker { display: none; }
 .badge-legend dl { position: absolute; z-index: 13; inset-inline-end: 0; top: calc(100% + .35rem); width: min(20rem, calc(100vw - 2rem)); margin: 0; padding: .65rem; display: grid; gap: .45rem; background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; box-shadow: 0 6px 20px rgb(0 0 0 / 22%); }
 .badge-legend dl > div { display: grid; grid-template-columns: 3.2rem 1fr; align-items: start; gap: .45rem; }
+/* 下方空间不足时向上展开，配合 JS 水平夹位保证浮窗完整落在视口内。 */
+.badge-legend dl.is-up { top: auto; bottom: calc(100% + .35rem); }
 .badge-legend dt, .badge-legend dd { margin: 0; }
 .badge-legend dd { color: var(--muted); font-size: .78rem; line-height: 1.4; }
 .axis-kind { padding: .08rem .38rem; border-radius: .3rem; font-size: .75rem; font-weight: 650; line-height: 1.35; vertical-align: middle; }
@@ -36,7 +38,4 @@
   .event-field { gap: .2rem; padding: .15rem .25rem; }
   .event-edit-entry { display: none; }
   .rotation-table th:nth-child(7), .rotation-table td:nth-child(7) { width: 6.5rem; }
-  /* 徽标说明在窄屏改为就地展开：浮窗锚在触发按钮上会越出屏幕左缘并被裁掉。 */
-  .badge-legend[open] { flex-basis: 100%; }
-  .badge-legend[open] dl { position: static; width: auto; margin: .35rem 0 0; box-shadow: none; }
 }

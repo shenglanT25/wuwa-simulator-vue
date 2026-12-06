@@ -30,7 +30,9 @@ export function useRotationWindow(items) {
     let total = 0
     for (const [index, item] of items.value.entries()) {
       offsets[index] = total
-      total += item.kind === 'followUp' ? followHeight.value : rowHeight.value
+      // 展示列表里派生小行的 kind 是 auto/attach/unknown（不是 followUp），
+      // 只有手动轴行按行高累计；否则占位与真实高度错位，慢滑跨边界时可见行跳变。
+      total += item.kind === 'row' ? rowHeight.value : followHeight.value
     }
     return { offsets, total }
   })

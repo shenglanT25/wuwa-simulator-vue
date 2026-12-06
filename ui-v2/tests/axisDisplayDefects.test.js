@@ -6,7 +6,7 @@ import { ref } from 'vue'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { componentServer } from './helpers/componentHost.js'
-import { menuFitsAbove, MORE_MENU_SPACE } from '../src/rotation/popoverPlacement.js'
+import { menuFitsAbove, MORE_MENU_SPACE, popoverShift } from '../src/rotation/popoverPlacement.js'
 import { useRowFocus } from '../src/rotation/useRowFocus.js'
 import { useRotationWindow } from '../src/rotation/useRotationWindow.js'
 import { skillOptionLabel } from '../src/rotation/skillOptions.js'
@@ -47,15 +47,60 @@ test('更多菜单上方空间不足时向下展开，首行不被视口裁剪',
   assert.ok(has(down, 'bottom', 'auto') && has(down, 'top'), '向下展开时改锚顶边')
 })
 
-test('徽标说明窄屏就地展开，不再越出屏幕被裁掉', () => {
-  let found = false
-  css('axisRowClarity.css').walkAtRules('media', rule => {
-    if (rule.params !== '(max-width: 720px)') return
-    rule.walkRules(inner => {
-      if (inner.selector === '.badge-legend[open] dl') found = has(inner, 'position', 'static')
-    })
-  })
-  assert.ok(found, '窄屏徽标说明应就地展开，浮窗锚在触发按钮上会越出左缘')
+test('徽标说明保持悬浮，按触发位置夹在视口内，下方不足时向上展开', () => {
+  // 水平夹位：左缘越界右移、右缘越界左移、宽裕时不动（390px 触发右缘 203、浮窗 320 即 Wu 截图形状）
+  assert.equal(popoverShift(203, 320, 390), 133)
+  assert.equal(popoverShift(370, 320, 390), 0)
+  assert.equal(popoverShift(380, 320, 390), -6)
+  assert.equal(popoverShift(1200, 320, 1280), 0)
+  const legend = read('AxisBadgeLegend.vue')
+  assert.match(legend, /@toggle="place"/, '展开时按触发按钮位置定位')
+  assert.match(legend, /popoverShift\(rect\.right, box\.width, document\.documentElement\.clientWidth\)/)
+  assert.match(legend, /insetInlineEnd: `\$\{-shift\}px`/, '水平偏移落到浮窗样式')
+  assert.match(legend, /'is-up': up/)
+  const sheet = css('axisRowClarity.css')
+  assert.ok(has(ruleOf(sheet, '.badge-legend dl'), 'position', 'absolute'), '窄屏与桌面都保持悬浮')
+  assert.ok(has(ruleOf(sheet, '.badge-legend dl.is-up'), 'bottom'), '向上展开改锚底边')
+  let staticMobile = false
+  sheet.walkAtRules('media', rule => rule.walkRules(inner => {
+    if (inner.selector.includes('.badge-legend') && has(inner, 'position', 'static')) staticMobile = true
+  }))
+  assert.equal(staticMobile, false, '不再就地展开')
+})
+
+test('虚拟窗口按真实高度累计派生小行，112 步慢滑向上占位补偿不跳变', t => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia')
+  Object.defineProperty(globalThis, 'matchMedia', { configurable: true, value: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) })
+  t.after(() => previous ? Object.defineProperty(globalThis, 'matchMedia', previous) : delete globalThis.matchMedia)
+  // 112 手动行 + 41 派生小行集中在第 71 行后，复现「八九十行以上才跳」的长轴形状。
+  const items = []
+  let fu = 0
+  for (let i = 0; i < 112; i++) {
+    items.push({ kind: 'row', key: `r${i}`, t: i, order: i })
+    if (i >= 70 && fu < 41) { items.push({ kind: 'auto', key: `fu${fu}`, t: i + 0.5, order: fu }); fu++ }
+  }
+  const win = useRotationWindow(ref(items))
+  win.viewport.value = { scrollTop: 0, clientHeight: 510 }
+  win.measure()
+  assert.equal(win.offsetOf(items.length - 1) + 96, 112 * 96 + 41 * 44, '派生小行按 44px 累计，不再按行高')
+  win.viewport.value.scrollTop = 9000
+  win.measure()
+  let first = win.visible.value[0]
+  let before = win.before.value
+  let jumps = 0
+  for (let s = 9000; s > 7000; s -= 3) {
+    win.viewport.value.scrollTop = s
+    win.measure()
+    const nowFirst = win.visible.value[0]
+    const nowBefore = win.before.value
+    if (nowFirst.key !== first.key) {
+      const enteredHeight = nowFirst.kind === 'row' ? 96 : 44
+      if (before - nowBefore !== enteredHeight) jumps++
+      first = nowFirst
+      before = nowBefore
+    }
+  }
+  assert.equal(jumps, 0, '向上慢滑跨边界时占位补偿必须等于进入窗口的真实行高（旧实现派生行按 96 补偿会跳 52px）')
 })
 
 test('桌面技能名直接显示在单元格可换行，下拉只作透明编辑层', async t => {
