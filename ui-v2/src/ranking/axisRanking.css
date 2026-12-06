@@ -1,0 +1,48 @@
+.axis-ranking { display: contents; }
+.ranking-dialog {
+  width: min(76rem, calc(100% - 1rem)); max-height: calc(100dvh - 1rem); padding: 1rem;
+  color: var(--text); background: var(--background); border: 1px solid var(--line);
+  border-radius: .65rem; overflow: auto; overscroll-behavior: contain;
+}
+.ranking-dialog::backdrop { background: color-mix(in srgb, var(--background) 78%, transparent); }
+.ranking-header, .ranking-controls, .ranking-card-head { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+.ranking-header { margin-bottom: .65rem; }
+.ranking-body { display: grid; gap: .75rem; }
+.ranking-note, .ranking-empty { margin: 0; color: var(--muted); }
+.ranking-controls { flex-wrap: wrap; justify-content: flex-start; padding: .65rem; background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; }
+.ranking-controls label { display: grid; gap: .2rem; min-width: 0; color: var(--muted); font-size: .82rem; }
+.ranking-controls input, .ranking-controls select { min-width: 0; padding: .4rem .5rem; color: var(--text); background: var(--background); border: 1px solid var(--line); border-radius: .35rem; }
+.ranking-controls input { width: min(18rem, 70vw); }
+.ranking-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: .45rem; }
+.ranking-table { min-width: 68rem; font-size: .84rem; }
+.ranking-table th, .ranking-table td { padding: .5rem .45rem; vertical-align: middle; }
+.ranking-table th:first-child, .ranking-table td:first-child { width: 2.5rem; text-align: center; }
+.ranking-table th:nth-child(2), .ranking-table td:nth-child(2) { width: 12rem; }
+.ranking-table th:nth-child(4), .ranking-table td:nth-child(4) { width: 11rem; }
+.ranking-table th:last-child, .ranking-table td:last-child { width: 4.5rem; text-align: end; }
+.ranking-table td:nth-child(n+5):nth-child(-n+9) { text-align: end; font-variant-numeric: tabular-nums; }
+.ranking-name { font-weight: 650; overflow-wrap: anywhere; }
+.ranking-status { display: inline-block; padding: .1rem .38rem; border: 1px solid var(--line); border-radius: .3rem; color: var(--muted); font-size: .76rem; white-space: nowrap; }
+.ranking-status[data-state=ready] { color: var(--accent); border-color: var(--accent); }
+.ranking-status[data-state=error] { color: var(--danger); border-color: var(--danger); }
+.ranking-error { margin: 0; color: var(--danger); overflow-wrap: anywhere; }
+.ranking-cards { display: none; list-style: none; padding: 0; margin: 0; gap: .65rem; }
+.ranking-cards li { padding: .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; }
+.ranking-card-head { align-items: flex-start; }
+.ranking-card-head strong { overflow-wrap: anywhere; }
+.ranking-cards p { margin: .35rem 0; color: var(--muted); overflow-wrap: anywhere; }
+.ranking-cards dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin: .55rem 0; }
+.ranking-cards dl div { min-width: 0; }
+.ranking-cards dt { color: var(--muted); font-size: .76rem; }
+.ranking-cards dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ranking-card-detail { font-size: .82rem; }
+.ranking-cards button { width: 100%; margin-top: .35rem; }
+.ranking-cards button:disabled { cursor: not-allowed; opacity: .55; }
+@media (max-width: 720px) {
+  .ranking-dialog { width: calc(100% - .5rem); max-height: calc(100dvh - .5rem); padding: .75rem; }
+  .ranking-header { align-items: flex-start; }
+  .ranking-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .ranking-controls input, .ranking-controls select { width: 100%; }
+  .ranking-table-wrap { display: none; }
+  .ranking-cards { display: grid; }
+}
