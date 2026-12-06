@@ -39,7 +39,7 @@ test('手机卡片和桌面表格都渲染带实际秒数的可编辑输入框',
     assert.match(input, /\binputmode="decimal"/)
     assert.match(input, /\bvalue="0\.18"/)
     assert.doesNotMatch(input, /\s(?:readonly|disabled)\b/)
-    if (!desktop) assert.match(html, /<strong>fei · r1<\/strong><small> · 解放分支 · 解放伤害<\/small>/)
+    if (!desktop) assert.match(html, /<strong>技能 · fei · r1<\/strong><small> · 解放分支 · 解放伤害<\/small>/)
   }
 })
 

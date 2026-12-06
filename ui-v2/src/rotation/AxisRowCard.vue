@@ -1,0 +1,62 @@
+<script setup>
+import AxisTimeInput from './AxisTimeInput.vue'
+import AxisSkillSelect from './AxisSkillSelect.vue'
+import AxisRowBadges from './AxisRowBadges.vue'
+import RowActions from './RowActions.vue'
+import { eventLabel, eventSummary } from './axisEvent.js'
+
+const props = defineProps({ row: Object, names: Map, skills: Array, mode: String, description: String,
+  derived: Object, rowCount: Number })
+const emit = defineEmits(['inspect', 'editEvent', 'update', 'action'])
+const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
+function inspect(event) {
+  if (event.target.closest('.row-actions, .card-time, .card-skill, .card-more, button')) return
+  emit('inspect')
+}
+function derivedTitle() {
+  const item = props.derived
+  if (!item) return ''
+  return `派生 ${item.count} 击 · 合计 ${format.format(item.total)}`
+}
+</script>
+
+<template>
+  <li :data-step="row.rowIndex + 1" :data-row-key="row.key" :data-event="row.event"
+    :aria-posinset="row.rowIndex + 1" :aria-setsize="rowCount">
+    <article @click="inspect">
+      <div class="card-main">
+        <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`" @click="emit('inspect')">第 {{ row.rowIndex + 1 }} 步</button>
+        <div v-if="row.event" class="card-skill event-card" @click.stop>
+          <span class="card-title" :title="eventSummary(row)">
+            <strong>事件 · {{ eventLabel(row) }}</strong><small v-if="eventSummary(row)"> · {{ eventSummary(row) }}</small>
+          </span>
+        </div>
+        <div v-else class="card-skill" @click.stop>
+          <span class="card-title" :title="description">
+            <strong>技能 · {{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><small v-if="description" v-bind="mode ? { class: 'card-mode-tag' } : {}"> · {{ description }}</small>
+          </span>
+          <AxisSkillSelect :skill="row.skill" :skills="skills" :step="row.rowIndex + 1" @commit="value => emit('update', 'skill', value)" />
+        </div>
+        <strong v-if="row.event" class="card-event">不产生伤害</strong>
+        <strong v-else class="card-damage">{{ format.format(row.direct) }}</strong>
+      </div>
+      <div class="card-edit">
+        <label class="card-time">秒
+          <AxisTimeInput :time="row.t" :step="row.rowIndex + 1" @commit="value => emit('update', 't', value)" />
+        </label>
+        <span class="card-meta" :title="derivedTitle">
+          <template v-if="row.event">事件行 · 无命中</template>
+          <template v-else>{{ row.hitCount }} 命中<template v-if="derived"> · 派生 {{ derived.count }} 击 {{ format.format(derived.total) }}</template></template>
+        </span>
+        <AxisRowBadges :row="row" :derived-count="derived?.count ?? 0" />
+        <button type="button" class="card-edit-button" @click="emit(row.event ? 'editEvent' : 'inspect')">编辑</button>
+        <details class="card-more" @click.stop>
+          <summary aria-label="更多操作">更多</summary>
+          <div class="card-more-menu">
+            <RowActions :index="row.rowIndex" :count="rowCount" @edit="action => emit('action', action)" />
+          </div>
+        </details>
+      </div>
+    </article>
+  </li>
+</template>

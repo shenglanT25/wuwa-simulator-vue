@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { EVENT_TYPES, eventLabel } from './axisEvent.js'
+import { eventFieldsFor } from './axisEventFields.js'
 
 const props = defineProps({ members: Array, apply: Function })
 const dialog = ref(null)
@@ -9,6 +10,7 @@ const editingKey = ref(null)
 const message = ref('')
 const selectedMember = computed(() => props.members.find(member => [member.key, member.name].includes(draft.value?.chr)))
 const modes = computed(() => selectedMember.value?.echo?.modes ?? [])
+const fields = computed(() => eventFieldsFor(draft.value?.event))
 
 function open(row = null) {
   const member = props.members.find(item => [item.key, item.name].includes(row?.chr)) ?? props.members[0]
@@ -66,31 +68,31 @@ defineExpose({ open, close })
             <option v-for="(label, value) in EVENT_TYPES" :key="value" :value="value">{{ label }}</option>
           </select>
         </label>
-        <label>角色
+        <label v-if="fields.includes('chr')">角色
           <select :value="draft.chr" aria-label="事件角色" @change="changeCharacter($event.target.value)">
             <option v-for="member in members" :key="member.key" :value="member.key">{{ member.name }}</option>
           </select>
         </label>
-        <label>时间（秒）
+        <label v-if="fields.includes('t')">时间（秒）
           <input v-model.number="draft.t" type="number" min="0" step="any" inputmode="decimal" aria-label="事件时间（秒）" required>
         </label>
-        <label v-if="modes.length">模态
-          <select v-model="draft.mode" aria-label="事件模态">
+        <label v-if="fields.includes('mode')">目标模态
+          <select v-model="draft.mode" aria-label="事件目标模态">
             <option value="">不指定</option>
             <option v-for="mode in modes" :key="mode" :value="mode">{{ mode }}</option>
           </select>
         </label>
-        <label>目标
+        <label v-if="fields.includes('target')">目标
           <input
             v-model="draft.target" type="text" aria-label="事件目标"
             :placeholder="draft.event === 'switchTarget' ? '必填：切到哪一只' : '可选目标标识'"
             :required="draft.event === 'switchTarget'"
           >
         </label>
-        <label>受击后血量
+        <label v-if="fields.includes('hpAfter')">受击后血量
           <input v-model.number="draft.hpAfter" type="number" min="0" step="any" inputmode="decimal" aria-label="受击后血量" placeholder="可选">
         </label>
-        <label class="event-note">备注
+        <label v-if="fields.includes('note')" class="event-note">备注
           <input v-model="draft.note" type="text" aria-label="事件备注" placeholder="可选">
         </label>
       </div>

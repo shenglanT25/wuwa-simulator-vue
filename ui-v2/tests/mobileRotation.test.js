@@ -6,23 +6,24 @@ const read = name => readFileSync(new URL(`../src/rotation/${name}`, import.meta
 
 // 手机端结构契约：改动这些模板/CSS 时若破坏移动端能力，测试直接红。
 test('手机轴卡片带可编辑秒数，操作按钮右移', () => {
-  const view = read('RotationView.vue')
-  const cards = view.slice(view.indexOf('class="rotation-cards"'), view.indexOf('</ol>'))
-  assert.match(cards, /class="card-edit"/, '卡片应有第二行编辑区')
-  assert.match(cards, /<AxisTimeInput[^>]*@commit="value => rotation\.updateRow\((?:row|item)\.key, 't', value\)"/,
+  const card = read('AxisRowCard.vue')
+  assert.match(card, /class="card-edit"/, '卡片应有第二行编辑区')
+  assert.match(card, /<AxisTimeInput[^>]*@commit="value => emit\('update', 't', value\)"/,
     '秒数必须能就地编辑并提交到 updateRow')
-  const edit = cards.slice(cards.indexOf('class="card-edit"'))
-  assert.ok(edit.indexOf('<RowActions') > edit.indexOf('<AxisTimeInput'), '复制/删除应排在时间输入右侧')
-  assert.ok(edit.indexOf('card-meta') < edit.indexOf('<RowActions'), '操作按钮位于行尾，给时间输入让位')
-  assert.match(read('rotation.css'), /\.rotation-cards \.row-actions \{ margin-inline-start: auto;/)
+  const edit = card.slice(card.indexOf('class="card-edit"'))
+  assert.ok(edit.indexOf('<details class="card-more"') > edit.indexOf('<AxisTimeInput'), '更多菜单排在时间输入右侧')
+  assert.ok(edit.indexOf('card-meta') < edit.indexOf('<details class="card-more"'), '更多位于行尾，给时间输入让位')
+  assert.equal((edit.match(/data-action=/g) ?? []).length, 0, '行操作只能出现在更多菜单组件内')
+  assert.match(read('AxisRowCard.vue'), /<RowActions/)
 })
 
 test('手机能打开行检查器的本行设置，秒数输入适配数字键盘', () => {
   const view = read('RotationView.vue')
   assert.doesNotMatch(view, /v-if="desktop && editContext"/, '本行设置不应只在桌面渲染')
   assert.match(view, /v-if="editContext"/)
-  assert.match(view, /class="inspect-row card-step"/, '卡片需要明确的行检查器入口')
-  assert.match(view, /aria-haspopup="dialog"/)
+  assert.match(view, /<AxisRowCard/, '手机卡片需要独立组件入口')
+  assert.match(read('AxisRowCard.vue'), /class="inspect-row card-step"/, '卡片需要明确的行检查器入口')
+  assert.match(read('AxisRowCard.vue'), /aria-haspopup="dialog"/)
   const time = read('AxisTimeInput.vue')
   assert.match(time, /inputmode="decimal"/, '手机数字键盘')
   assert.match(time, /aria-label="`第 \$\{step\} 步时间（秒）`"/)

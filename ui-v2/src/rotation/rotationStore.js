@@ -3,11 +3,12 @@ import { selectDamageRows } from '../engine/selectors.js'
 import { getRowSettings, parseRowOverrides } from '../engine/bridge.js'
 import { mergeResourceDraft, parsedResourceFields, resourceDraft } from './resourceDraft.js'
 import { normalizeEventRow } from './axisEvent.js'
+import { withRowBadgeFields } from './axisRowBadges.js'
+import { copySegmentRows, sortRowsByTime } from './rotationSegments.js'
 import { isSkillAvailable, modeAtTime, nextRowTime, skillsForMode } from './modeTimeline.js'
 
 const enterSkill = '进战'
 const freshRow = (t, chr, skill) => ({ t, chr, skill, mult: null, times: 1, res: 0 })
-const sorted = rows => [...rows].sort((a, b) => a.t - b.t)
 
 export function createRotationStore({ current, replaceRows, error }) {
   const keys = new WeakMap()
@@ -21,9 +22,10 @@ export function createRotationStore({ current, replaceRows, error }) {
   const rows = computed(() => {
     const state = current.value
     if (!state) return []
-    return selectDamageRows(state.result).map((row, index) => ({
-      ...row, key: keyOf(state.input.rows[index]),
-    }))
+    return selectDamageRows(state.result).map((row, index) => {
+      const source = state.input.rows[index]
+      return { ...withRowBadgeFields(row, source), key: keyOf(source) }
+    })
   })
 
   function edit(action, key) {
@@ -71,7 +73,7 @@ export function createRotationStore({ current, replaceRows, error }) {
     if (!member) { fail('请选择队伍中的角色'); return null }
     const actor = state.input.rows.findLast(item => [member.key, member.name].includes(item.chr))?.chr ?? member.key
     row = { ...row, chr: actor }
-    if (!replaceRows(sorted([...state.input.rows, row]))) return null
+    if (!replaceRows(sortRowsByTime([...state.input.rows, row]))) return null
     return keyOf(row)
   }
 
@@ -92,7 +94,6 @@ export function createRotationStore({ current, replaceRows, error }) {
     error.value = message
     return false
   }
-
   function updateRow(key, field, value) {
     const { input, members } = current.value
     const index = input.rows.findIndex(row => keyOf(row) === key)
@@ -135,7 +136,6 @@ export function createRotationStore({ current, replaceRows, error }) {
     if (!row || row.skill === enterSkill || row.event) return null
     return { row, settings: getRowSettings(input, index, result) }
   }
-
   function applyOverrides(key, draft, resourceScope) {
     const state = current.value
     const input = state?.input
@@ -160,11 +160,9 @@ export function createRotationStore({ current, replaceRows, error }) {
       return { error: cause.message }
     }
   }
-
   function applyRowOverrides(key, draft) {
     return applyOverrides(key, draft).error ?? ''
   }
-
   function saveRowResources(key, draft, sameSkill) {
     return applyOverrides(key, resourceDraft(draft), sameSkill ? 'skill' : 'row')
   }
@@ -187,24 +185,13 @@ export function createRotationStore({ current, replaceRows, error }) {
     next.splice(index + 1, 0, row)
     return replaceRows(next) ? keyOf(row) : null
   }
-
   function sortByTime() {
     // ECMAScript 稳定排序，同刻动作保留当前顺序。
-    return replaceRows(sorted(current.value.input.rows))
+    return replaceRows(sortRowsByTime(current.value.input.rows))
   }
-
   function copySegment(from, to, count, gap) {
-    const source = current.value.input.rows
-    if (![from, to, count].every(Number.isInteger) || from < 1 || to < from || to > source.length ||
-      count < 2 || count > 50 || !Number.isFinite(gap) || gap < 0) return fail('请输入有效的段落、次数和间隔')
-    const segment = source.slice(from - 1, to)
-    const times = segment.map(row => row.t)
-    const span = Math.max(...times) - Math.min(...times) + gap
-    const next = [...source]
-    for (let i = 1; i < count; i++) {
-      for (const row of segment) next.push({ ...structuredClone(row), t: Number((row.t + span * i).toFixed(2)) })
-    }
-    return replaceRows(sorted(next))
+    try { return replaceRows(copySegmentRows(current.value.input.rows, from, to, count, gap)) }
+    catch (cause) { return fail(cause.message) }
   }
 
   return { rows, error, edit, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment }

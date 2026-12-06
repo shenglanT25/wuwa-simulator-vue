@@ -115,7 +115,8 @@ test('桌面表格与手机卡片共用事件入口，事件行显示参数且�
   for (desktop of [false, true]) {
     const html = await renderToString(createSSRApp(RotationView, props))
     assert.match(html, desktop ? /<table[^>]*class="rotation-table"/ : /<ol[^>]*class="rotation-cards"/)
-    assert.match(html, />添加事件<\/button>/)
+    assert.match(html, />添加行<\/summary>/)
+    assert.match(html, /aria-label="添加行类型"/)
     assert.match(html, /data-event="fieldEnter"/)
     assert.match(html, /登场/)
     assert.match(html, /模态 模态A · 目标 目标A · 备注A/)
@@ -124,7 +125,7 @@ test('桌面表格与手机卡片共用事件入口，事件行显示参数且�
   }
 })
 
-test('共用事件编辑器可选择七类事件、角色、时间、模态、目标、受击后血量和备注', async t => {
+test('共用事件编辑器按事件类型动态显示字段，隐藏载荷仍原样保存', async t => {
   const server = await componentServer(t)
   const { default: AxisEventDialog } = await server.ssrLoadModule('/src/rotation/AxisEventDialog.vue.test-client.js')
   const dialog = shallowRef(null)
@@ -138,10 +139,10 @@ test('共用事件编辑器可选择七类事件、角色、时间、模态、�
   assert.deepEqual(type.children.filter(node => node.tag === 'option').map(option => option.props.value), Object.keys(EVENT_TYPES))
   assert.ok(find(node => node.props['aria-label'] === '事件角色'))
   assert.ok(find(node => node.props['aria-label'] === '事件时间（秒）'))
-  assert.ok(find(node => node.props['aria-label'] === '事件模态'))
-  assert.ok(find(node => node.props['aria-label'] === '事件目标'))
-  assert.ok(find(node => node.props['aria-label'] === '受击后血量'))
-  assert.ok(find(node => node.props['aria-label'] === '事件备注'))
+  assert.ok(find(node => node.props['aria-label'] === '事件目标模态'))
+  assert.equal(find(node => node.props['aria-label'] === '事件目标'), undefined)
+  assert.equal(find(node => node.props['aria-label'] === '受击后血量'), undefined)
+  assert.equal(find(node => node.props['aria-label'] === '事件备注'), undefined)
   find(node => node.tag === 'form').props.onSubmit({ preventDefault() {} })
   assert.deepEqual(calls, [[
     { t: 2.5, chr: 'ams', event: 'modeSwitch', mode: '聚爆', target: '目标B', hpAfter: 0, note: '编辑器备注' },
