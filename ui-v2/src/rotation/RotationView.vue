@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import AxisRotationTable from './AxisRotationTable.vue'
 import AxisRowCard from './AxisRowCard.vue'
-import AxisAddRowMenu from './AxisAddRowMenu.vue'
+import AxisPanelHeading from './AxisPanelHeading.vue'
 import AxisFollowUpCard from './AxisFollowUpCard.vue'
 import AxisToolbar from './AxisToolbar.vue'
 import AxisEventDialog from './AxisEventDialog.vue'
@@ -14,7 +14,9 @@ import { selectRowBreakdown } from './rowBreakdown.js'
 import { useRotationWindow } from './useRotationWindow.js'
 import { useMobileTimeFocus } from './useMobileTimeFocus.js'
 import { useAxisRowDisplay } from './useAxisRowDisplay.js'
+import { useAxisInsertion } from './useAxisInsertion.js'
 import './rotation.css'
+import './axisRowClarity.css'
 
 const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
 // 展示列表混排手动轴行与只读的派生小行；派生行不进入可编辑输入。
@@ -31,7 +33,6 @@ const displayItems = computed(() => {
 })
 const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, offsetOf } = useRotationWindow(displayItems)
 const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
-const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const drawer = ref(null)
 const eventDialog = ref(null)
 const inspectedKey = ref(null)
@@ -121,12 +122,7 @@ async function focusRow(key) {
   if (desktop.value) button?.scrollIntoView?.({ block: 'nearest' })
   else button?.closest('li')?.scrollIntoView({ block: 'center', inline: 'nearest' })
 }
-function insert(marker, key = inspectedKey.value) {
-  const inserted = props.rotation.insertAfter(key, marker)
-  if (inserted == null) return
-  if (drawer.value.isOpen()) drawer.value.close(() => focusRow(inserted))
-  else focusRow(inserted)
-}
+const { notice: insertionNotice, highlightedKey, insert } = useAxisInsertion(props, drawer, focusRow, () => inspectedKey.value)
 
 function onEdit(action, row) {
   const fallback = props.rows[row.rowIndex + 1]?.key ?? props.rows[row.rowIndex - 1]?.key
@@ -141,15 +137,11 @@ function sort() {
 <template>
   <section class="axis-panel" aria-labelledby="rotation-title" :class="{ 'is-time-keyboard-open': keyboardSpace > 0 }"
     :style="keyboardSpace ? { paddingBottom: `${keyboardSpace}px` } : undefined">
-    <header class="rotation-heading">
-      <h2 id="rotation-title">输出轴 <small>{{ rows.length }} 步</small></h2>
-      <p>直伤 {{ format.format(result.direct) }} · 效应 {{ format.format(result.effect) }}</p>
-      <AxisAddRowMenu :rows="rows" :members="members" :append-skill="rotation?.appendSkill" @add-event="openEvent(null)" />
-      <button v-if="followUps.items.length || followUps.unknownSeconds.length" type="button" class="followup-toggle"
-        :aria-pressed="showFollowUps" @click="showFollowUps = !showFollowUps">
-        自动派生 {{ followUps.items.length }} 笔<template v-if="followUps.unknownSeconds.length"> · 未确认 {{ followUps.unknownSeconds.reduce((total, group) => total + group.hits.length, 0) }} 笔</template>
-      </button>
-    </header>
+    <AxisPanelHeading :count="rows.length" :direct="result.direct" :effect="result.effect" :rows="rows" :members="members"
+      :append-skill="rotation?.appendSkill" :follow-up-count="followUps.items.length"
+      :unknown-count="followUps.unknownSeconds.reduce((total, group) => total + group.hits.length, 0)"
+      :show-follow-ups="showFollowUps" @add-event="openEvent(null)" @toggle-follow-ups="showFollowUps = !showFollowUps" />
+    <p v-if="insertionNotice" class="insertion-notice" role="status" aria-live="polite">{{ insertionNotice }}</p>
     <AxisToolbar v-if="desktop" :count="rows.length" @sort="sort"
       @marker="insert(true, null)" @copy-segment="(from, to, count, gap) => rotation.copySegment(from, to, count, gap)" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
@@ -158,13 +150,14 @@ function sort() {
       :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="measure">
       <AxisRotationTable v-if="desktop && rows.length" :rows="rows" :visible="visible" :before="before" :after="after"
         :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
-        :derived-title="followUpTitle" @inspect="inspect" @edit-event="openEvent"
+        :derived-title="followUpTitle" :highlighted-key="highlightedKey" @inspect="inspect" @edit-event="openEvent"
         @update="(key, field, value) => rotation.updateRow(key, field, value)" @action="onEdit" @open-follow-up="openFollowUp" />
       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
         <template v-for="item in visible" :key="item.key">
           <AxisRowCard v-if="item.kind === 'row'" :row="item.row" :names="names" :skills="rowSkills(item.row)"
             :mode="rowMode(item.row)" :description="rowCardDescription(item.row)" :derived="followUpSummary(item.row)" :row-count="rows.length"
+            :highlighted="highlightedKey === item.key"
             @inspect="openRow(item.row)" @edit-event="openEvent(item.row)"
             @update="(field, value) => rotation.updateRow(item.key, field, value)" @action="action => onEdit(action, item.row)" />
           <AxisFollowUpCard v-else :item="item" :names="names" @open="openFollowUp" />

@@ -136,6 +136,7 @@ test('共用事件编辑器按事件类型动态显示字段，隐藏载荷仍�
   dialog.value.open({ key: 'event-7', t: 2.5, chr: 'ams', event: 'modeSwitch', mode: '聚爆', target: '目标B', hpAfter: 0, note: '编辑器备注' })
   await nextTick()
   const type = find(node => node.tag === 'select' && node.props['aria-label'] === '事件类型')
+  assert.equal(find(node => node.props.class === 'event-type-hint')?.text, '字段会随事件类型自动变化')
   assert.deepEqual(type.children.filter(node => node.tag === 'option').map(option => option.props.value), Object.keys(EVENT_TYPES))
   assert.ok(find(node => node.props['aria-label'] === '事件角色'))
   assert.ok(find(node => node.props['aria-label'] === '事件时间（秒）'))

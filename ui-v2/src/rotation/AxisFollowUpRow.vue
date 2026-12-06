@@ -16,6 +16,7 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
       </button>
     </td>
     <td>{{ format.format(item.kind === 'unknown' ? item.group.total : item.hit.dmg) }}</td>
+    <td></td>
     <td><small>{{ item.kind === 'auto' ? '自动' : item.kind === 'attach' ? '追加' : '未归属' }}</small></td>
   </tr>
 </template>

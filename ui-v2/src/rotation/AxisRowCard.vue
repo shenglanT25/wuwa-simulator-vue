@@ -6,12 +6,12 @@ import RowActions from './RowActions.vue'
 import { eventLabel, eventSummary } from './axisEvent.js'
 
 const props = defineProps({ row: Object, names: Map, skills: Array, mode: String, description: String,
-  derived: Object, rowCount: Number })
+  derived: Object, rowCount: Number, highlighted: Boolean })
 const emit = defineEmits(['inspect', 'editEvent', 'update', 'action'])
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(event) {
-  if (event.target.closest('.row-actions, .card-time, .card-skill, .card-more, button')) return
-  emit('inspect')
+  if (event.target.closest('.row-actions, .card-time, .card-more, button, select')) return
+  emit(props.row.event ? 'editEvent' : 'inspect')
 }
 function derivedTitle() {
   const item = props.derived
@@ -22,18 +22,26 @@ function derivedTitle() {
 
 <template>
   <li :data-step="row.rowIndex + 1" :data-row-key="row.key" :data-event="row.event"
-    :aria-posinset="row.rowIndex + 1" :aria-setsize="rowCount">
+    :class="{ 'is-inserted': highlighted }" :aria-posinset="row.rowIndex + 1" :aria-setsize="rowCount">
     <article @click="inspect">
       <div class="card-main">
         <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`" @click="emit('inspect')">第 {{ row.rowIndex + 1 }} 步</button>
-        <div v-if="row.event" class="card-skill event-card" @click.stop>
+        <div v-if="row.event" class="card-skill event-card">
           <span class="card-title" :title="eventSummary(row)">
-            <strong>事件 · {{ eventLabel(row) }}</strong><small v-if="eventSummary(row)"> · {{ eventSummary(row) }}</small>
+            <strong><span class="axis-kind is-event">事件</span> · {{ eventLabel(row) }}</strong><small v-if="eventSummary(row)"> · {{ eventSummary(row) }}</small>
           </span>
         </div>
-        <div v-else class="card-skill" @click.stop>
+        <div v-else-if="row.skill === '进战'" class="card-skill marker-card">
+          <span class="card-title"><strong><span class="axis-kind is-marker">标记</span> · 进战标记</strong></span>
+          <select :aria-label="`第 ${row.rowIndex + 1} 步进战标记`" :value="row.skill"
+            @change="emit('update', 'skill', $event.target.value)">
+            <option value="进战">进战标记</option>
+            <option v-for="item in skills" :key="item.id" :value="item.id">改为技能 · {{ item.name || item.id }}</option>
+          </select>
+        </div>
+        <div v-else class="card-skill">
           <span class="card-title" :title="description">
-            <strong>技能 · {{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><small v-if="description" v-bind="mode ? { class: 'card-mode-tag' } : {}"> · {{ description }}</small>
+            <strong><span class="axis-kind is-skill">技能</span> · {{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><small v-if="description" v-bind="mode ? { class: 'card-mode-tag' } : {}"> · {{ description }}</small>
           </span>
           <AxisSkillSelect :skill="row.skill" :skills="skills" :step="row.rowIndex + 1" @commit="value => emit('update', 'skill', value)" />
         </div>

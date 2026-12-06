@@ -4,9 +4,8 @@ import AxisSkillSelect from './AxisSkillSelect.vue'
 import AxisTimeInput from './AxisTimeInput.vue'
 import { eventLabel, eventSummary } from './axisEvent.js'
 import { skillsForMode } from './modeTimeline.js'
-import AxisRowBadges from './AxisRowBadges.vue'
 
-const props = defineProps({ row: Object, members: Array, names: Map, mode: String, derivedCount: { type: Number, default: 0 } })
+const props = defineProps({ row: Object, members: Array, names: Map, mode: String })
 const emit = defineEmits(['commit', 'event'])
 const member = computed(() => props.members.find(item => [item.key, item.name].includes(props.row.chr)))
 const actor = computed(() => member.value?.key ?? props.row.chr)
@@ -34,12 +33,19 @@ function changeActor(event) {
   </td>
   <td>
     <button v-if="row.event" type="button" class="axis-field event-field" :data-event="row.event"
-      :title="eventSummary(row)" @click.stop="emit('event')"><span class="axis-kind is-event">事件</span> · {{ eventLabel(row) }}<small v-if="eventSummary(row)"> · {{ eventSummary(row) }}</small></button>
+      :title="eventSummary(row)" @click.stop="emit('event')"><span class="axis-kind is-event">事件</span> · {{ eventLabel(row) }}<small v-if="eventSummary(row)"> · {{ eventSummary(row) }}</small><span class="event-edit-entry">编辑</span></button>
+    <template v-else-if="row.skill === '进战'">
+      <span class="axis-kind is-marker">标记</span>
+      <select class="axis-field marker-select" :aria-label="`第 ${row.rowIndex + 1} 步进战标记`" :value="row.skill"
+        @change="emit('commit', 'skill', $event.target.value)">
+        <option value="进战">进战标记</option>
+        <option v-for="item in skills" :key="item.id" :value="item.id">改为技能 · {{ item.name || item.id }}</option>
+      </select>
+    </template>
     <template v-else>
-      <span class="axis-kind">技能</span>
+      <span class="axis-kind is-skill">技能</span>
       <AxisSkillSelect :skill="row.skill" :skills="skills" :step="row.rowIndex + 1" allow-marker
         @commit="emit('commit', 'skill', $event)" />
-      <AxisRowBadges :row="row" :derived-count="derivedCount" />
     </template>
   </td>
 </template>

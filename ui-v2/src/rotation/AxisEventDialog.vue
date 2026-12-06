@@ -62,6 +62,7 @@ defineExpose({ open, close })
       <button type="button" autofocus @click="close">关闭</button>
     </header>
     <form v-if="draft" @submit.prevent="commit">
+      <p class="event-type-hint">字段会随事件类型自动变化</p>
       <div class="event-fields">
         <label>事件类型
           <select v-model="draft.event" aria-label="事件类型">
@@ -81,6 +82,7 @@ defineExpose({ open, close })
             <option value="">不指定</option>
             <option v-for="mode in modes" :key="mode" :value="mode">{{ mode }}</option>
           </select>
+          <small>仅「切换模态」事件显示。</small>
         </label>
         <label v-if="fields.includes('target')">目标
           <input
@@ -91,6 +93,7 @@ defineExpose({ open, close })
         </label>
         <label v-if="fields.includes('hpAfter')">受击后血量
           <input v-model.number="draft.hpAfter" type="number" min="0" step="any" inputmode="decimal" aria-label="受击后血量" placeholder="可选">
+          <small>仅「受击」事件显示，填写本次受击后的血量。</small>
         </label>
         <label v-if="fields.includes('note')" class="event-note">备注
           <input v-model="draft.note" type="text" aria-label="事件备注" placeholder="可选">
@@ -118,6 +121,8 @@ defineExpose({ open, close })
 .axis-event-dialog::backdrop { background: rgb(0 0 0 / 58%); }
 .event-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 .event-fields label { display: grid; gap: .2rem; color: var(--muted); font-size: .85rem; }
+.event-fields label small { color: var(--muted); font-size: .72rem; line-height: 1.3; }
+.event-type-hint { margin: 0 0 .55rem; padding: .35rem .5rem; color: var(--accent); background: var(--surface); border-inline-start: 3px solid var(--accent); border-radius: .3rem; font-size: .82rem; }
 .event-fields input, .event-fields select {
   width: 100%; min-width: 0; padding: .4rem .5rem; font: inherit; color: var(--text);
   background: var(--surface); border: 1px solid var(--line); border-radius: .35rem;
