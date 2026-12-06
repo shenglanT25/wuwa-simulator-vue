@@ -6,7 +6,7 @@ diff --git a/ui-v2/src/rotation/RotationView.vue b/ui-v2/src/rotation/RotationVi
  import { computed, nextTick, ref, watch } from 'vue'
  import AxisRotationTable from './AxisRotationTable.vue'
 +import BuffLaneOverlay from './BuffLaneOverlay.vue'
-+import { buildBuffLanes } from './buffLaneModel.js'
++import { buildBuffLanesFromRows } from './buffLaneModel.js'
  import AxisRowCard from './AxisRowCard.vue'
  import AxisPanelHeading from './AxisPanelHeading.vue'
  import AxisFollowUpCard from './AxisFollowUpCard.vue'
@@ -21,7 +21,7 @@ diff --git a/ui-v2/src/rotation/RotationView.vue b/ui-v2/src/rotation/RotationVi
 +  row.rowIndex, rowSkill(row)?.name ?? row.skill ?? `第 ${row.rowIndex + 1} 步`,
 +])))
 +const buffLanes = computed(() => props.result?.buffWindowHistory?.length
-+  ? buildBuffLanes(props.result.buffWindowHistory, props.rows, buffSourceNames.value)
++  ? buildBuffLanesFromRows(props.result.buffWindowHistory, props.rows, buffSourceNames.value, { duration: result.duration })
 +  : [])
  const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
  const drawer = ref(null)

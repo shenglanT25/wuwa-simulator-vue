@@ -95,10 +95,10 @@ offsetAtTime: time => { /* 按展示列表时间插值 */ }
 
 补丁内容：
 
-1. 导入 `BuffLaneOverlay.vue` 与 core lane 的 `buildBuffLanes`；
+1. 导入 `BuffLaneOverlay.vue` 与 core lane 的 `buildBuffLanesFromRows`；
 2. 从 `useRotationWindow()` 读取 `totalHeight / offsetOf / offsetAtTime`；
 3. 用 `rowSkill(row)?.name` 生成 `sourceRowIdx → 来源技能名`；
-4. 将 `result.buffWindowHistory` 交给 `buildBuffLanes(history, rows, sourceNames)`；
+4. 将 `result.buffWindowHistory` 交给 `buildBuffLanesFromRows(history, rows, sourceNames, { duration })`；
 5. 桌面表格外包 `.rotation-desktop-lanes`，表格右侧挂载覆盖层；
 6. 点击竖线按精确 `sourceRowIdx` 打开对应轴行检查器。
 
@@ -109,7 +109,7 @@ git apply --check _work/RotationView.buff-lane.patch
 git diff --exit-code -- ui-v2/src/rotation/RotationView.vue
 ```
 
-两条均通过。core lane 落地后需提供 `buffLaneModel.js` 的 `buildBuffLanes(history, rows, sourceNames)` 导出；若最终导出名不同，只需调整补丁中的一行 import 与调用名。
+两条均通过。core lane 的最终适配器导出为 `buffLaneModel.js` 的 `buildBuffLanesFromRows(history, rows, sourceNames, { duration })`。
 
 ## 4. 测试
 
