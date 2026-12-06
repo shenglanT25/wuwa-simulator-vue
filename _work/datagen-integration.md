@@ -13,7 +13,7 @@
 | 三项治理落地 | ① DB2 **84/84** 逐字归档、live 清空 `[]`（变量名保留）｜② 29 条 `DATA_DEFAULT_WEAPON` **全部** 有 `official.weapon[0]` 证据且武器在 `WEAPON_DB`(124) 内（0 猜测）｜③ 49 条 `DATA_ECHO_CONFIG` 与运行时 `buildDefaultEchoConfig` **逐字段相同**（60 = 11 手写 + 49 物化） |
 | 主库既有不丢 | `castTypes` **1342/1352**（`xw1` 不声明）、`xw1` 零伤承载行在、**5 张 `ssXw` 轴**在、**J-71 四卡** `verifyNote`/`verifiedBy/At/Ref` 逐字保留 |
 | 全量重生成 | **418 轴**（输出轴 414 ＋ 预设 4）｜60 卡中 **58 张仅换戳记**、**2 张保留 lane 人工推导值**（见 §6 已知限制）｜`plan` 卡与**四条 KPI 一位未动** |
-| 九闸 | `verify-all --tag datagen-final --vs-archive <新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 98.2s** |
+| 九闸 | `verify-all --tag datagen-final --vs-archive <新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 98.2s**；交付 HEAD `2bc72cd` 复跑 `datagen-final-head` ⇒ **9 通过 / 0 失败 / 0 跳过 · 89.9s**（逐项读数逐字相同、跑后只剩两个既有未跟踪项） |
 | `test-engine` | **696 项全绿**（`全部通过 (696 项)`）：C680／C696／C697／C224 完整判据 ＋ datagen C698/C699/C700 |
 | `baseline-run` | **1244/1244 通过 · 权威漂移 0 · 未核漂移 0 · exempt 1**（闸0 60/**418（414＋4）**/296/181/288/1、文件面 478、闸1b 三处逐字、闸1c 144＝4＋140、闸2 19/19） |
 | 指纹归因 | suisiui 档 → datagen 档：**236 段中 122 段变化 / 31 个角色**，**非预期变化 0**、29 映射**无一人漏**、**Σ逐行 = Δ累计**（最大偏差 2.7e-9 = 浮点尾数） |
@@ -90,6 +90,16 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="datagen 集成…"
 - **J-71 四卡**：重生成会把 `verifyNote` 刷成生成器默认文案（`verified/verifiedBy/verifiedAt/verifiedRef` 与数值全保留）⇒ 已**逐字恢复原文**（4 文件各 1 行），并同步 `manifest.files` 四项 `sha256`；恢复后这 4 个文件对 `e00a7c9` **逐字节相同**（`git diff` 空）。
 - **`manifest.relock`**：`history` 保留 lane 两条 datagen 记录 —— 08:34「29 专武映射补齐 → 134 卡重锁，`oldValues` **34 条**卡级明细」＋ 08:57「补漏 奥古斯塔/景燃 unit 注入卡」；本次新条目 `mode=verified`、**`oldValues=[]`（净变动 0）**，`reason` 写全并显式登记 §6 的已知限制。
 
+### 3.1 29 角色基准卡逐行归因（集成前 `d97215f` → lane 重锁后 `e00a7c9`，探针 `.jxai/tmp/datagen-card-attrib.mjs`）
+
+| 判据 | 实测 |
+|---|---|
+| 非戳记变化的卡 | **25 张**（全部是 29 人名下的角色卡）｜**非 29 人 0 张** |
+| 非戳记变化点数 | **729 处**，全部落在 `units[]` 上（`expect.base.dmg` 125、`expect.dmg` 125、`expect.base.critExp` 100、`basis.cr` 72、`basis.critTotal` 72、`expect.ratio`/`formulaValue` 各 43、`expect.applied[]` 30、`expect.formula` 29、`verifyNote` 25、`basis.cd`/`cdmTotal` 各 25、`expect.base.defF` 10、`expect.base.dmgMult` 5） |
+| 卡数与 lane 记录对账 | lane 记 **134 卡 = 125 unit ＋ 9 echoPath**；实测 **25 人 × 5 = 125 张 unit 卡** ＋ **9 张 rotation 卡**（`洛瑟菈.echoPath@c0`／`洛瑟菈.xlExt{Chain,Icd,Max,Self}@c0`／`洛瑟菈.xl{Ritual,Snow}@c0`／`炽霞.echoPath@c0`／`秧秧·玄翎.echoPath@c0`）＝ **134**，逐张对上 |
+| 另 4 人（穗穗／桃祈／渊武／白芷） | unit 卡**一行未变**（`expect.base.dmg` 与 `expect.applied` 逐字相同）。**不是漏项**：这 4 张卡在「有映射（本批 `1244/1244`）」与「无映射（suisiui `1244/1244`）」两态下**内容完全相同且两态都全绿** ⇒ 该 4 人的注入卡对本武器不敏感（武器副词条不进注入卡基数、谐振也不落在 `bl_unit_*` 那一拍） |
+| `plan` 卡 | **0 漂移**（`plan_jin` / `plan_zanfei` 及两张 50s/60s 参考轴的 KPI 四条一位未动） |
+
 ## 4. 九闸（`--tag datagen-final --vs-archive _backup\datagen\post\fp-archive-datagen.json`）
 
 | 闸 | 读数 |
@@ -105,6 +115,8 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="datagen 集成…"
 | `domtest` | **9/9 支 / 失败 0 / exit 0** |
 
 **汇总：9 通过 / 0 失败 / 0 跳过 · 98.2s**；明细 `_work\verify\datagen-final\*.log`。跑后 `git status --short` 只剩两个既有未跟踪项（`_export/`、`ui-v2.zip`）⇒ **受测件 0 变动**。
+
+**交付 HEAD 复跑**（docs 提交后 `2bc72cd`）：`verify-all --tag datagen-final-head --vs-archive <同一档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 89.9s**，逐项读数与上表**逐字相同**（指纹 4233/差 0｜vs-archive 差 0｜baseline 1244/1244｜test-engine 696｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9），跑后仍只剩那两个既有未跟踪项；明细 `_work\verify\datagen-final-head\*.log`。
 
 ## 5. 指纹归档与逐行归因
 
@@ -135,6 +147,7 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="datagen 集成…"
 | …（31 人全在探针输出里） | | | | | |
 
 - **归因口径**：变化**只**来自「29 人专武映射接入」——`installBare`/`useEchoConfig` 通路把 `DATA_DEFAULT_WEAPON` 的白值/副词条/谐振接进面板；`心`/`露帕` 是**队友行**（她们的轴里含 29 人之一）。**没有任何一行归因不明**。
+- **交叉对账（强证据）**：把 lane 侧独立拍的 post 档 `fp-archive-datagen-post.json` 复制到 `_backup\datagen\lane\`（lane 的档不入库，故本地留一份）后逐字段比：**本会话 post 档的 `axes` 与 lane post 档 `axes` **逐字节相同**，顶层只差 `tag`/`at`/`git`/`htmlSha` 四个元数据字段** ⇒ 在 418 轴的超集树上，集成复现出的数字与 lane 在 413 轴树上得到的**完全一致**，集成本身**没有引入任何 lane 之外的数字变化**。lane 的 pre 档也随档复制到 `_backup\datagen\pre\fp-archive-datagen-pre.json`，旧档与新档都在。
 
 ## 6. ★ 已知限制（如实登记）：2 张卡的 4 条人工推导值会被重生成回退
 
@@ -144,19 +157,35 @@ node _scripts\baseline-gen.mjs --relock=verified --reason="datagen 集成…"
 - 处置：按 lane 原值**逐字恢复**这 2 张卡（只保留新戳记三行），恢复后 `baseline-run` **1244/1244** 复绿；`manifest.relock.reason` 与 112 号 §7.165 都写明「**下次全量重生成必须复核这 4 条**」。
 - **安全网**：`baseline-run` 的 `cmpUnit` 硬校 `ratio === formulaValue`，回退必红 ⇒ **fail-closed，不会静默**。
 
-## 7. 两档
+## 7. 两档（串行：先完全访问档，再受限令牌档）
 
-### 7.1 受限令牌档（子会话，`workspace-write`）
+### 7.1 完全访问档（本会话）
 
-见 §7.1 实测回执（下同，正文由子会话回报补写）：
+- 九闸见 §4（`test-engine` **696 项真跑**、`baseline-run` 1244/1244、`domtest` 9/9 等全部 exit 0）。
+- **EPERM 项**：完全访问档日志里 `子判据=跳过` **0 处**、`EPERM` **0 处**；三条常被令牌限制的子判据都真跑出结果 —— `C454` CLI 层（`缺 --by / 空话 ref / 缺 --ref` 三次「退出码=2」）、`C672 ④ 旧轴`（234 段签名漂移 0、重录 10 段逐段列出）、`C678 ④ 指纹`（洛菈段 73 hit / 12 事件、旧轴漂移 0）。
 
-- 串行四闸：`test-engine` / `baseline-run` / `schema-check` / `migrate-fingerprint --vs-archive <新档>`，全部 exit 0；
-- 受测件 = `_scripts/**` ＋ `data/**` ＋ `serve.py` ＋ `鸣潮伤害模拟器.html`（与 suisiui 同口径），`sha256 + size` 跑前跑后 **changed 0 / missing 0 / added 0**；
-- 两档末行项数必须一致（696 = 696、1244 = 1244、4233 = 4233）。
+### 7.2 受限令牌档（子会话 `1853db86dba0da75f7`，`workspace-write`）
 
-### 7.2 完全访问档
+- 跑前 `/ 跑后 HEAD` 均为 `2bc72cd2dc3cf1493aa829c3140b2a82979d8fe1`；未申请提权、**无任何 git 写操作**；日志 `.jxai\tmp\datagen-sandbox\*`。
+- **四闸串行全 exit 0**：
 
-- 九闸已在完全访问档跑满（§4），`test-engine` **696 项真跑**，无 EPERM 子判据、无跳过项 ⇒ **本批无需补跑**。
+| 闸 | 退出码 | 关键末行 |
+|---|---|---|
+| `test-engine` | **0** | `全部通过 (696 项)`；行首 `FAIL ` **0 行** |
+| `baseline-run` | **0** | `汇总：1244/1244 通过 ｜ 权威(verified) 漂移 0 条 ｜ 未核(pending) 漂移 0 条 ｜ 不适用(exempt) 1 条 ｜ 用时 10350 ms`、`结论：✓ 全绿（退出码 0）` |
+| `schema-check` | **0** | `S3：H 0 ｜ W 72`、`S4：H 0 ｜ W 1`、`S5：H 0 ｜ W 0`、`结论：结构契约通过` |
+| `migrate-fingerprint --vs-archive` | **0** | `结果：60 角色 / 236 段轴 / 4233 行逐行比对 ｜ 事件 27 条 ｜ 差异行 0（登记 0 / 未登记 0） ｜ 硬失败 0`、`结论：✓ 与存档逐行等价` |
+
+- **两档末行项数一致**：`696 = 696`、`1244 = 1244`、`4233 = 4233`。
+- **受测件哈希**（口径 = `_scripts/**` ＋ `data/**` ＋ `serve.py` ＋ `鸣潮伤害模拟器.html`）：**947 件 / 25,630,392 B**；
+  - `hash-sandbox-pre` 与父会话跑前留的 `hash-parent-pre` **逐行相同（changed 0 / missing 0 / added 0）** ⇒ 受限档测的就是完全访问档验收过的那棵树；
+  - `hash-sandbox-pre → hash-sandbox-final`：**changed 1 / missing 0 / added 0**，唯一变动是 **`_scripts/baseline/report/latest.json`**（**字节数不变 181,029**，只有时间戳/耗时字段）—— 该文件在 `.gitignore` 内、每次 `baseline-run` 都会重写，属既有既定行为；**其余 946 件（含全部生产件）0 变动**。
+- **EPERM 子判据 3 条（跳过 ≠ 通过）**，逐条原文：
+  - `C454` CLI 层 —— `CLI 子判据＝跳过（环境不支持，起不到子进程：spawnSync 被拒：EPERM spawnSync C:\Program Files\nodejs\node.exe EPERM）`；**函数级三条拒绝路径（缺 --by / 缺 --ref / 空话 ref）照旧硬判、未放宽**。
+  - `C672 ④ 旧轴` —— `子判据=跳过（…EPERM…；牙齿探针=true）`。
+  - `C678 ④ 指纹` —— `子判据=跳过（…EPERM…；牙齿探针=true）`。
+  - **这三条在完全访问档已真跑并有具体读数**（§7.1）⇒ 无需另补。
+- 跑后 `git status --short` 与跑前之差**只有**父会话本轮写报告产生的 ` M _work/datagen-integration.md`（不在受测件集合内）；`_export/`、`ui-v2.zip` 两个既有未跟踪项前后一致。
 
 ## 8. 登记 / 边界
 
