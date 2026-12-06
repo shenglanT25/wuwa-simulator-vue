@@ -28,7 +28,7 @@
 | `991a187` | `chore(claim)` 认领（WORKLOG 表首一行） | 1 文件 +1 |
 | **`8879b10`** | **C694 合入**（cherry-pick `88bab2c`，**唯一冲突 = WORKLOG**：认领行 / lane 完成行 / ui-final 行**三行全留**） | 7 文件 **+780 −77** |
 | **`89c991b`** | **全量重生成**（`baseline-gen --relock=verified` 后 `baseline-run` 刷 checklist 抬头） | **62 文件 +253 −253** |
-| docs（后续一笔） | 本报告 ＋ AGENTS/MEMORY/WORKLOG/112/98 | Markdown only |
+| docs | 本报告 ＋ AGENTS/MEMORY/WORKLOG/112/98（`427f613`，6 文件 **+223 −1**） | Markdown only |
 
 **合并树与 lane 的一致性**：`git diff --name-status 88bab2c HEAD` ⇒ 只有 `M _memory/WORKLOG.md`（认领/完成两行并排）＋ `A _work/ui-final-c2-yytake-dist.md`（主库侧既有、lane 没有的独立文件）。**C694 的 6 个实现/测试/数据/文档文件与 lane 逐字节相同**。
 
@@ -123,6 +123,8 @@ node _scripts\verify-all.mjs --tag dotowner-final --vs-archive _backup\dotowner\
 | domtest | **9/9 支 / 失败 0** |
 
 **合计：9 通过 / 0 失败 / 0 跳过 · 60.9s**；明细 `_work\verify\dotowner-final\*`；跑后 `git status` 只剩两个既有未跟踪项（`_export/`、`ui-v2.zip`）⇒ **受测件 0 变动**。
+
+**交付 HEAD `427f613` 复跑**（`--tag dotowner-final-head --vs-archive <新档>`）⇒ **9 通过 / 0 失败 / 0 跳过 · 61.5s**，逐项读数逐字相同（指纹 4233/差 0、vs-archive 差 0、baseline 1237/闸0 ✓/闸2 19/19、test-engine 690、schema H=0 W73、⑥⑦ 0、真分支 0、踩点 0、domtest 9/9）；跑后 `git status` 仍只剩两个既有未跟踪项 ⇒ 受测件 0 变动；明细 `_work\verify\dotowner-final-head\*`。
 
 ---
 
