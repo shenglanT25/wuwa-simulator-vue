@@ -347,7 +347,7 @@ export async function runAll() {
     return JSON.stringify({chars:chars, skills:n});
   })()`);
   const s2 = JSON.parse(stats);
-  add("C2", "60 角色 / 1351 技能", s2.chars === 60 && s2.skills === 1351, `角色=${s2.chars} 技能=${s2.skills}`);   // parallel/sf（C687）：穗穗 +`r1`【康衢之谣】（零伤，展开山河水境）= 1351   // J-117：坎特蕾拉 a23c +1   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348
+  add("C2", "60 角色 / 1352 技能", s2.chars === 60 && s2.skills === 1352, `角色=${s2.chars} 技能=${s2.skills}`);   // parallel/sf（C687）：穗穗 +`r1`【康衢之谣】（零伤，展开山河水境）= 1351   // J-117：坎特蕾拉 a23c +1   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348
 
   // C3 分支覆盖
   const nob = run(`(function(){
@@ -5632,11 +5632,13 @@ export async function runAll() {
     // ★ v592（J-119）：折枝 +`a12`（C5 额外墨鹤；type=普攻、castTypes=[共鸣解放]）⇒ 普攻 619→**620**、总数 1348→1349。
     // ★ J-117：坎特蕾拉 +`a23c`（蛰幻协同；type=普攻、无独立施放动作故 castTypes 留空）⇒ 普攻 620→**621**、总数 1349→1350。
     //   其余八类一位未动（这一项守的正是「新增技能不许顺手改别的 type」）。
-    const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 621, '共鸣技能': 209, '共鸣解放': 127, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });   // ★ parallel/sf（C687）：+穗穗 r1（type=共鸣解放）⇒ 126→127
+    // ★ parallel/suisiui（C697）：+穗穗 `xw1`【翾舞】（零伤承载行，type=协奏、无 castTypes）⇒ 协奏 61→**62**、
+    //   总数 1351→**1352**；「覆盖 withCast 451」与其余八类**一位未动**（这条守的正是「新增技能不许顺手改别的
+    //   type / 不许顺手填施放类型」）。
+    const distOk = norm(o.dist) === norm({ '协奏': 62, '普攻': 621, '共鸣技能': 209, '共鸣解放': 127, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });   // ★ parallel/sf（C687）：+穗穗 r1（type=共鸣解放）⇒ 126→127
     // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
     // ★ v601 castTypes 治理：覆盖 451→1342（+891，只加 castTypes 字段；type 九类分布一位未动，下方 distOk 照旧守）
-    c216 = o.n === 1351 && distOk && o.withCast === 1342 && o.typesBad.length === 0
-      && o.pairBad.length === 0 && o.castBad.length === 0;
+    c216 = o.n === 1352 && distOk && o.withCast === 1342 && o.typesBad.length === 0      && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
       + "｜castTypes 混进伤害类型值 " + (o.castBad.join(",") || 0)
@@ -5772,7 +5774,7 @@ export async function runAll() {
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
       + "｜结构/去重问题 " + o.loopBad.length + "｜重复取值 " + o.dupVal.length
-      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1351";
+      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1352";
   } catch (e) { n219 = String(e.message); }
   add("C219", "施放类型批3·四类落地", c219, n219);
 
@@ -6024,8 +6026,7 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1351 && o.withCast === 1342   // v386 B10：1343→1347、440→448；v537 心「转相」+1；J-117 坎特蕾拉 a23c +1（castTypes 留空）；★ v601 治理 +891=1342 && o.bad.length === 0 && o.frozenBad.length === 0;
-    n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
+    c224 = o.n === 1352 && o.withCast === 1342   // v386 B10：1343→1347、440→448；v537 心「转相」+1；J-117 坎特蕾拉 a23c +1（castTypes 留空）；★ v601 治理 +891=1342；★ parallel/suisiui（C697）穗穗 xw1【翾舞】+1（castTypes 留空 ⇒ withCast 不动） && o.bad.length === 0 && o.frozenBad.length === 0;    n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
       + "（全库同类分叉共 " + o.nDiverge + " 条）"
@@ -17370,7 +17371,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17412,7 +17413,7 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,hpInit,hpCap"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,hpInit,hpCap,ssXwFfx,ssXwIv"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
       // ★ parallel/ssrest（C690）：`ssEffDmg` 默认 **1**（按原文接入「造成异常效应伤害后 → 上限+3」）、
@@ -17426,6 +17427,10 @@ export async function runAll() {
       // ★ parallel/fieldpos（C695）：C2 第三句「离界暂时失效」的三个入口 ——
       //   `ssC2Pos` 默认 **0**（不判位置 = 旧口径，既有卡一位不动）、离谱时段默认 **-1/-1**（本轴不离界）。
       && o.defs.ssC2Pos === 0 && o.defs.ssOutFrom === -1 && o.defs.ssOutTo === -1
+      // ★ parallel/suisiui（C697）：穗穗【翾舞】的两个输入 —— `ssXwFfx` 默认 **0**（延奏消耗的【芳菲信】0 点
+      //   ⇒ 三档一个都不命中 ⇒ 一次【翾舞】都不派生 = 旧轴一位不动）、`ssXwIv` 默认 **6** 秒（Wu 口径；
+      //   原文只写「飞仙演舞一定时间后」，没给数 ⇒ 缺外参 ⇒ 轴级输入 + 固定默认）。
+      && o.defs.ssXwFfx === 0 && o.defs.ssXwIv === 6
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -44037,7 +44042,9 @@ let c548 = false, n548 = "";
     const shapeOk = s.fields.length === 2
       && s.fields[0].key === "hpInit" && s.fields[0].def === 100 && s.fields[0].type === "int" && s.fields[0].min === 0
       && s.fields[1].key === "hpCap" && s.fields[1].def === 100 && s.fields[1].type === "int" && s.fields[1].min === 0
-      && s.keys.indexOf("hpInit") > s.keys.indexOf("resEnergy") && s.keys.indexOf("hpCap") === s.keys.length - 1
+      // ★ parallel/suisiui（C697）：`hpCap` 之后又追加了穗穗【翾舞】的两个输入 ⇒ 不再断言「它是最后一个」，
+      //   改判**相邻**（hpInit 紧跟 hpCap）—— 判据更严而不是放宽：两者必须成对且不许被别的字段插队。
+      && s.keys.indexOf("hpInit") > s.keys.indexOf("resEnergy") && s.keys.indexOf("hpCap") === s.keys.indexOf("hpInit") + 1
       && data677.indexOf('key: "hpInit"') >= 0 && data677.indexOf('key: "hpCap"') >= 0
       && html677.indexOf('axisVal("hpInit")') >= 0 && html677.indexOf('axisVal("hpCap")') >= 0
       && html677.indexOf("hpNow=env.hpNow||0,hpMax=env.hpMax||0,hpPct=env.hpPct||0,") >= 0
@@ -45499,14 +45506,16 @@ let c548 = false, n548 = "";
       return c.first === "r1" && c.firstT === 0 && c.firstDmg === 0
         && Math.round(c.cum) === PRE687[k] && c.hitCount === c.rows;
     });
-    // 源码锚（文件级）：零伤 r1 的形状 / DATA_FIELDS 条目 / 两条规则的场地门各 2 处
+    // 源码锚（文件级）：零伤 r1 的形状 / DATA_FIELDS 条目 / 场地门「按条数」——
+    //   ★ parallel/suisiui（C697）：**2 → 3** —— 多了一条「延奏【渌水盈盈】→ 入【仙游碧落】」的规则
+    //   （同一条原文分句「山河水境存在时…」的第三处门）。判据仍是「逐处点名、一处不少」，不放宽。
     const srcSk687 = await fs.readFile(path.join(WS, "data", "角色-技能.js"), "utf8");
     const srcSt687 = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
     const ifCount687 = (srcSt687.match(/if: "field\.山河水境\.open"/g) || []).length;
     const srcOk687 = srcSk687.includes('"code":"r1","castTypes":["共鸣解放"],"name":"康衢之谣"')
       && srcSt687.includes('id: "山河水境",')
       && srcSt687.includes("gate: { ss_shanhe_er_dmg: 1 }")
-      && ifCount687 === 2;
+      && ifCount687 === 3;
     const sh = o.shape;
     const shapeOk687 = !!sh.sk && sh.sk.mult === 0 && sh.sk.hits.length === 1 && sh.sk.hits[0] === 0
       && JSON.stringify(sh.sk.cast) === '["共鸣解放"]' && sh.sk.type === "共鸣解放"
@@ -45525,7 +45534,10 @@ let c548 = false, n548 = "";
       // ★ parallel/ssc2（C692）：**6 → 8** —— 再加 C2 的另两个触发源（效应伤害 / 消耗虚湮各 1 条）。
       //   本组只看「原有三条还在不在它原来的位置上」（`c2If` / `capIf` / `gateIf` 三个锚一字未动），
       //   条数跟着声明走 —— 判据不放宽，只是把新的声明计入形状。
-      && sh.nRules === 8;
+      // ★ parallel/suisiui（C697）：**8 → 9** —— 再加「延奏【渌水盈盈】→ 入【仙游碧落】」一条（写 `xwStart/xwUntil/xwGen/xwDone`）。
+      //   本组只看「原有三条还在不在它原来的位置上」（`c2If` / `capIf` / `gateIf` 三个锚一字未动）——
+      //   条数跟着声明走，判据不放宽。
+      && sh.nRules === 9;
     // ② 开关：两臂只差一条零伤 r1 ⇒ 数字与两条 buff 都要变
     const onOffOk687 = o.on.cum > o.off.cum + 1e-9
       && !!o.on.c2 && !!o.on.cap && !o.off.c2 && !o.off.cap
@@ -47315,12 +47327,12 @@ let c548 = false, n548 = "";
 
   // ============================================================
   //  C696 · parallel/casttypes（112 号 §3.1 / 98 号 §71）：castTypes 数据治理批守卫
-  //   背景：全库 1351 条技能，治理前 451 条显式 castTypes、900 条缺失（引擎回落 = 伤害类型 sd.type）。
+  //   背景：全库 1352 条技能（含 C697 的零伤承载行穗穗 `xw1`），治理前 451 条显式 castTypes、900 条缺失（引擎回落 = 伤害类型 sd.type）。
   //   本批按用户规则①②（原文技能名 sname/name 前缀 > desc 替换明文 > 动作词 v370 > 分支默认）补齐 891 条，
   //   留空 7 条（v372 冻结 6 + J-117 坎特蕾拉 a23c 协同无独立施放动作），待证据 2 条（丽贝卡 z31b / 露西 r11b：无分支、desc 仅行名、原作无对应行）。
   //   只加 castTypes 字段，type/types/name/branch 一字未动（C216 守）；旧轴 0 漂移、指纹 0 差异（报告 §4 逐行归因）。
   //   本测试守 C215/C216 够不到的三面：① 42 条「施放≠分支默认 / 双伤害类型→单施放词」的精确值（含唯一真分歧 维里奈 z02 施放重击/伤害普攻）；
-  //   ② 留空 7 + 待证据 2 的冻结（填值即 FAIL；a23c 是 C215/C219/C224 都没守的新增留空）；③ 覆盖不变量 1342/1351、缺失恰为那 9 条。
+  //   ② 留空 7 + 待证据 2 的冻结（填值即 FAIL；a23c 是 C215/C219/C224 都没守的新增留空）；③ 覆盖不变量 1342/1352、缺失恰为那 10 条（留空7 + 待证据2 + C697 的 `xw1`【翾舞】零伤承载行不声明施放类型）。
   //   反向自证四发（内存、逐项还原）：摘一条补值 / 填一条留空 / 填一条待证据 / 改一条精确值 → 各自判红、还原复绿。
   let c696 = false, n696 = "";
   try {
@@ -47356,8 +47368,8 @@ let c548 = false, n548 = "";
         return {exactBad:exactBad,blankBad:blankBad,pendBad:pendBad,n:n,withCast:withCast,missing:missing.sort()};
       }
       var base = scan();
-      var wantMissing = BLANK.concat(PENDING).sort();
-      var coverOk = base.n===1351 && base.withCast===1342 && JSON.stringify(base.missing)===JSON.stringify(wantMissing);
+      var wantMissing = BLANK.concat(PENDING).concat(['穗穗|xw1']).sort();   // ★ parallel/suisiui（C697）：xw1 是后台派生承载行，不是玩家施放动作 ⇒ 不声明 castTypes（与 a23c 同类）
+      var coverOk = base.n===1352 && base.withCast===1342 && JSON.stringify(base.missing)===JSON.stringify(wantMissing);
       // 唯一真分歧：维里奈 z02 施放=重击（sname=重击 / 原文「空中重击」）、伤害=普攻；type 不许被顺手改
       var wz=get('维里奈|z02'); var divergeOk = !!wz && wz.type==='普攻' && JSON.stringify(castOf(wz))==='["重击"]';
       // ⑥ 反向四发（内存、逐项还原）
@@ -47377,12 +47389,172 @@ let c548 = false, n548 = "";
     })()`));
     c696 = o.coverOk && o.divergeOk && o.exactBad.length===0 && o.blankBad.length===0 && o.pendBad.length===0
       && o.rev.dropFill && o.rev.fillBlank && o.rev.fillPending && o.rev.wrongVal && o.restoreOk;
-    n696 = "覆盖 " + o.withCast + "/" + o.n + "（缺失 " + o.missingN + " = 留空7+待证据2）｜42 条精确值不符 " + (o.exactBad.join(',')||0)
+    n696 = "覆盖 " + o.withCast + "/" + o.n + "（缺失 " + o.missingN + " = 留空7+待证据2+xw1）｜42 条精确值不符 " + (o.exactBad.join(',')||0)
       + "｜留空被填 " + (o.blankBad.join(',')||0) + "｜待证据被填 " + (o.pendBad.join(',')||0)
       + "｜维里奈z02 施放重击/伤害普攻=" + o.divergeOk + "｜反向[摘补值/填留空/填待证据/改精确值]=" + JSON.stringify(o.rev) + "｜还原=" + o.restoreOk;
   } catch (e) { n696 = String(e.message); }
   add("C696", "castTypes治理批(891补齐/7留空/2待证据/42精确值/覆盖不变量/反向四发)", c696, n696);
+  // ------------------------------------------------------------
+  //  C697 · parallel/suisiui：穗穗【翾舞】的 600【芳菲信】计时（`DATA_STATES.穗穗.autoSeq` ＋ 引擎定时派生）
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1110.json` skill[5] 延奏【渌水盈盈】/【仙游碧落】/【翾舞】，逐字）：
+  //    「施放时，若当前场上存在【山河水境】，则穗穗进入【仙游碧落】状态。」
+  //    「施放时…并**消耗所有【芳菲信】**，且**根据消耗的【芳菲信】**解锁以下效果：
+  //      消耗至少200点…飞仙演舞一定时间后会进行第1次【翾舞】；消耗至少400点…第2次；消耗至少600点…第3次。」
+  //    「【仙游碧落】持续30秒。…穗穗不是队伍中登场角色时…每隔一定时间进行一次【翾舞】。
+  //      穗穗为队伍中登场角色时，**暂停**飞仙演舞。山河水境不存在时，**退出**【仙游碧落】状态。」
+  //    「每次进行【翾舞】时…为山河水境内敌方目标附加一层【霜渐效应】…」
+  //  Wu 2026-12-06 口径：「满600芳菲信，后台不被打断，就是延奏起算 → 6s第一次 → 再6s第二次 → 再6s第三次；
+  //    次数上限由芳菲信消耗决定，不是无限每6s跳。附加约束：山河水境消失、穗穗切回前台，都会停止这套计时。」
+  //  本项九组：① 形状/契约 ② 三档次数 ③ 后台不被打断 ④ 暂停（回前台，保留进度）⑤ 场地到期（终止）
+  //    ⑥ 重新起算（再次延奏）⑦ 无场地 ⑧ 反向自证（内存，逐项还原）⑨ 源码锚（执行器五件 + 派生行标记 9 处接线）
+  let c697 = false, n697 = "";
+  try {
+    const o697 = JSON.parse(run(`(function(){
+      ensureChar('穗穗'); ensureChar('千咲');
+      var SS = window.DATA_STATES['穗穗'];
+      // ---- 跑一条轴：返回逐行（t / skill / dmg）+ 仙游碧落四项 ----
+      var sim = function(rows, axin){
+        if (window.AxisIn) AxisIn.reset();
+        var ai = axin || {};
+        Object.keys(ai).forEach(function(k){ if (window.AxisIn) AxisIn.set(k, ai[k]); });
+        var ax = rows.map(function(r){ return { t: Number(r[1]), chr: r[0], skill: r[2], mult: null, times: 1, res: 0, note: '' }; });
+        var R = runSimulation(ax);
+        var st = (R.mech && R.mech['穗穗']) || {};
+        var out = { rows: (R.hits||[]).map(function(h){ return { t: h.t, chr: h.chr, sid: h.sid, dmg: +(+h.dmg).toFixed(6) }; }),
+          eff: +(+R.effTotal||0).toFixed(6),
+          xw: { start: st.xwStart, until: st.xwUntil, gen: st.xwGen, done: st.xwDone },
+          xwRows: (R.hits||[]).filter(function(h){ return h.sid === 'xw1'; }).map(function(h){ return h.t; }),
+          gen: R.fields && R.fields['山河水境'] ? R.fields['山河水境'].opens : -1 };
+        if (window.AxisIn) AxisIn.reset();
+        Mon.resetRun && Mon.resetRun();
+        return out;
+      };
+      var A = [['穗穗','0','r1'], ['穗穗','1','延1']];   // r1 展开 30 秒场地 → 延1 入仙游碧落
+      var o = {};
+      // ---- ② 三档 + 0 ----
+      o.fx600 = sim(A, { ssXwFfx: 600 });
+      o.fx400 = sim(A, { ssXwFfx: 400 });
+      o.fx200 = sim(A, { ssXwFfx: 200 });
+      o.fx0   = sim(A, { ssXwFfx: 0 });
+      // ---- ③ 后台不被打断：队友/她自己的命中不推进也不打断 ----
+      o.bg = sim([['穗穗','0','r1'], ['穗穗','1','延1'], ['千咲','2','a11'], ['千咲','4','a12'], ['千咲','6','a13']], { ssXwFfx: 600 });
+      // ---- ④ 暂停（穗穗 4..10 在台上）----
+      o.pause = sim([['穗穗','0','r1'], ['穗穗','1','延1'], ['穗穗','4','a01'], ['千咲','10','a11']], { ssXwFfx: 600 });
+      // ---- ⑤ 场地到期（30 秒）终止：延1@22 ⇒ 28 一次，下一跳 34 落窗外 ----
+      o.expire = sim([['穗穗','0','r1'], ['穗穗','22','延1']], { ssXwFfx: 600 });
+      // ---- ⑥ 重新起算：延1@1 + 延1@8 ----
+      o.rearm = sim([['穗穗','0','r1'], ['穗穗','1','延1'], ['穗穗','8','延1']], { ssXwFfx: 600 });
+      // ---- ⑦ 无场地：不进入仙游碧落 ----
+      o.noField = sim([['穗穗','1','延1']], { ssXwFfx: 600 });
+      // ---- ⑧ 反向（内存改数据，逐项还原）----
+      var bakRules = SS.rules.slice(), bakSeq = JSON.stringify(SS.autoSeq);
+      var armRule = null;
+      SS.rules.forEach(function(r){ if (r && r.set && r.set.xwStart) armRule = r; });
+      SS.rules = SS.rules.filter(function(r){ return r !== armRule; });
+      o.revNoRule = sim(A, { ssXwFfx: 600 });
+      SS.rules = bakRules;
+      var seq0 = SS.autoSeq[0];
+      var bakTiers = JSON.stringify(seq0.countFrom.tiers);
+      seq0.countFrom.tiers = [];
+      o.revNoTiers = sim(A, { ssXwFfx: 600 });
+      seq0.countFrom.tiers = JSON.parse(bakTiers);
+      seq0.pauseOnField = false;
+      o.revNoPause = sim([['穗穗','0','r1'], ['穗穗','1','延1'], ['穗穗','4','a01'], ['千咲','10','a11']], { ssXwFfx: 600 });
+      seq0.pauseOnField = true;
+      var bakEmit = seq0.emit;
+      seq0.emit = 'xwX';
+      o.revBadEmit = sim(A, { ssXwFfx: 600 });
+      seq0.emit = bakEmit;
+      o.back = sim(A, { ssXwFfx: 600 });
+      o.restored = JSON.stringify(SS.autoSeq) === bakSeq;
+      // ---- ① 形状 ----
+      var sk = null;
+      (window.DATA_SKILLS_DB['穗穗']||[]).forEach(function(x){ if (x.code === 'xw1') sk = x; });
+      o.shape = {
+        sk: sk ? { code: sk.code, mult: sk.mult, hits: JSON.stringify(sk.hits), eff: sk.applyEffect, stacks: sk.applyStacks,
+          bs: !!sk.backstage, cast: JSON.stringify(sk.castTypes||null), type: sk.type } : null,
+        seq: SS.autoSeq.map(function(sp){ return { id: sp.id, trigger: sp.trigger, emit: sp.emit, field: sp.field,
+          pause: sp.pauseOnField, tiers: sp.countFrom && sp.countFrom.tiers, res: sp.res, note: sp.note }; }),
+        resKeys: Object.keys(SS.res),
+        rule: armRule ? { on: armRule.on, phase: armRule.phase, when: armRule.when, if: armRule.if, set: armRule.set } : null,
+        // 技能库里的 xw1 是否真被引擎装载（type !== '其他' ⇒ 不是 skillDef 的缺省桩）
+        loaded: (function(){ var d = skillDef('穗穗','xw1'); return d && d.type !== '其他'; })()
+      };
+      return JSON.stringify(o);
+    })()`));
 
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const TIMES = (x) => x.xwRows;
+    // ① 形状/契约
+    const sh = o697.shape;
+    const shapeOk697 = !!sh.sk && sh.sk.code === "xw1" && sh.sk.mult === 0 && sh.sk.hits === "[0]"
+      && sh.sk.eff === "霜渐效应" && sh.sk.stacks === 1 && sh.sk.bs === true && sh.sk.cast === "null" && sh.sk.type === "协奏"
+      && sh.seq.length === 1 && sh.seq[0].id === "xianyou" && sh.seq[0].trigger === "延1" && sh.seq[0].emit === "xw1"
+      && sh.seq[0].field === "山河水境" && sh.seq[0].pause === true
+      && eq(sh.seq[0].tiers, [[200, 1], [400, 2], [600, 3]])
+      && eq(sh.seq[0].res, { start: "xwStart", until: "xwUntil", gen: "xwGen", done: "xwDone" })
+      && ["xwStart", "xwUntil", "xwGen", "xwDone"].every((k) => sh.resKeys.indexOf(k) >= 0)
+      && sh.rule && sh.rule.on === "hit" && sh.rule.phase === "pre" && eq(sh.rule.when, { skills: ["延1"] })
+      && sh.rule.if === "field.山河水境.open" && sh.rule.set.xwStart === "t" && sh.rule.set.xwUntil === "t + 30"
+      && sh.rule.set.xwGen === "res.xwGen + 1" && sh.rule.set.xwDone === 0
+      && sh.loaded === true;
+    // ② 三档次数（时刻逐位 = 延奏 + 6k）
+    const tierOk697 = eq(TIMES(o697.fx600), [7, 13, 19]) && o697.fx600.xw.done === 3
+      && eq(TIMES(o697.fx400), [7, 13]) && o697.fx400.xw.done === 2
+      && eq(TIMES(o697.fx200), [7]) && o697.fx200.xw.done === 1
+      && eq(TIMES(o697.fx0), []) && o697.fx0.xw.done === 0 && o697.fx0.eff === 0
+      // 三层霜渐 = 逐层即时结算（f(1)+f(2)+f(3)），单调递增且 0 档为 0
+      && o697.fx600.eff > o697.fx400.eff + 1e-9 && o697.fx400.eff > o697.fx200.eff + 1e-9
+      && Math.abs(o697.fx600.xw.until - 31) < 1e-9 && o697.fx600.xw.start === 1 && o697.fx600.xw.gen === 1;
+    // ③ 后台不被打断（队友两行、她自己一行都不改时刻表）
+    const bgOk697 = eq(TIMES(o697.bg), [7, 13, 19]) && o697.bg.xw.done === 3;
+    // ④ 暂停（回前台 4..10）⇒ 每跳 +6 秒暂停量：13/19/25，且进度不丢（done 仍 3）
+    const pauseOk697 = eq(TIMES(o697.pause), [13, 19, 25]) && o697.pause.xw.done === 3
+      && Math.abs(o697.pause.xw.until - 31) < 1e-9;
+    // ⑤ 场地到期（终止，不是暂停）：只 1 跳，且**没有** 34 秒那行（不生成 0 伤幽灵行）
+    const expireOk697 = eq(TIMES(o697.expire), [28]) && o697.expire.xw.done === 1
+      && o697.expire.rows.filter((r) => r.sid === "xw1" && r.t > 31).length === 0;
+    // ⑥ 重新起算：旧链 13 作废（世代 2），新链 14/20/26
+    const rearmOk697 = eq(TIMES(o697.rearm), [7, 14, 20, 26]) && o697.rearm.xw.gen === 2 && o697.rearm.xw.done === 3;
+    // ⑦ 无场地 ⇒ 不进入仙游碧落、0 次
+    const noFieldOk697 = eq(TIMES(o697.noField), []) && o697.noField.xw.gen === 0 && o697.noField.xw.start === -1;
+    // ⑧ 反向：每一档都必须让数字/时刻变，且逐项还原后逐位回来
+    const revOk697 = eq(TIMES(o697.revNoRule), []) && o697.revNoRule.xw.start === -1
+      && eq(TIMES(o697.revNoTiers), [])
+      && eq(TIMES(o697.revNoPause), [7, 13, 19])          // 关掉暂停 ⇒ 回到「不暂停」的 7/13/19（≠ 13/19/25）
+      && eq(TIMES(o697.revBadEmit), [])                    // emit 拼错 ⇒ fail-closed（不派生）
+      && eq(TIMES(o697.back), [7, 13, 19]) && o697.back.xw.done === 3 && o697.restored === true;
+    // ⑨ 源码锚：执行器五件 + 派生行标记的 9 处接线
+    const html697 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const srcOk697 = html697.indexOf("const _seqWhen = function (sp, fromT, due, limit)") >= 0
+      && html697.indexOf("const _seqArm = function (ev, t)") >= 0
+      && html697.indexOf("const _seqTick = function (ev, t)") >= 0
+      && html697.indexOf("const _seqPush = function (sp, t, curEv, k)") >= 0
+      && html697.indexOf("if (ev.seqTick && !_seqTick(ev, Number(ev.t) || 0)) continue;") >= 0
+      && html697.indexOf("sp.spec.pauseOnField && pres && chrSame(pres, sp.key)") >= 0
+      && html697.indexOf("if (!_seqFieldOk(sp, t)) return false;") >= 0
+      // 派生行标记 `seqTick` 的九处接线（少一处 = 「翾舞被当成有人在场上」或「白开别人的窗」）
+      && ["!fullAxis[_j].seqTick", "row.seqTick", "|| _fe.seqTick", "|| ev.seqTick) continue;",
+          "(ev.auto || ev.consumeTick || ev.seqTick) ? _onfieldNow : ev.chr",
+          "!ev.consumeTick && !ev.seqTick) _onfieldNow", "!ev.seqTick && CHARS[ev.chr] && CHARS[ev.chr].shieldOnHit",
+          "!ev.seqTick && xlyLo.next", "duet && !ev.auto && !ev.consumeTick && !ev.seqTick"]
+        .every((k) => html697.indexOf(k) >= 0);
+    c697 = shapeOk697 && tierOk697 && bgOk697 && pauseOk697 && expireOk697 && rearmOk697 && noFieldOk697 && revOk697 && srcOk697;
+    n697 = "分组[形状·源码锚/三档/后台/暂停·保留进度/场地到期/重起算/无场地/反向]="
+      + JSON.stringify([shapeOk697, tierOk697, bgOk697, pauseOk697, expireOk697, rearmOk697, noFieldOk697, revOk697])
+      + "｜②600→" + JSON.stringify(TIMES(o697.fx600)) + "（done " + o697.fx600.xw.done + "、eff " + o697.fx600.eff + "）"
+      + "、400→" + JSON.stringify(TIMES(o697.fx400)) + "、200→" + JSON.stringify(TIMES(o697.fx200)) + "、0→" + JSON.stringify(TIMES(o697.fx0))
+      + "｜③后台 " + JSON.stringify(TIMES(o697.bg))
+      + "｜④回前台 4–10 ⇒ " + JSON.stringify(TIMES(o697.pause)) + "（关掉 pauseOnField 回到 " + JSON.stringify(TIMES(o697.revNoPause)) + "）"
+      + "｜⑤场地 30 秒 ⇒ " + JSON.stringify(TIMES(o697.expire)) + "（34 > 30 那行不存在）"
+      + "｜⑥再延奏 ⇒ " + JSON.stringify(TIMES(o697.rearm)) + "（gen " + o697.rearm.xw.gen + "、旧 13 作废）"
+      + "｜⑦无场地 ⇒ " + JSON.stringify(TIMES(o697.noField)) + "（xw " + JSON.stringify(o697.noField.xw) + "）"
+      + "｜⑧反向 摘规则/摘档位/关暂停/emit 拼错 = " + JSON.stringify([TIMES(o697.revNoRule), TIMES(o697.revNoTiers), TIMES(o697.revNoPause), TIMES(o697.revBadEmit)])
+      + "、还原逐位=" + o697.restored + "/" + eq(TIMES(o697.back), [7, 13, 19])
+      + "｜⑨源码锚 执行器五件 + 九处接线=" + srcOk697;
+  } catch (e) { n697 = "ERR " + (e && e.stack); }
+  add("C697", "穗穗翾舞600芳菲信计时(档位3/2/1/0·后台·暂停保留进度·场地到期终止·重起算·反向·源码锚)", c697, n697);
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

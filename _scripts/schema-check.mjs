@@ -1481,6 +1481,74 @@ for (const chr of Object.keys(STATES)) {
     if (ac.excludeSelf != null && typeof ac.excludeSelf !== "boolean") hard("S5", `${at}.excludeSelf 必须是布尔值`);
     if (!ac.why) warn("S5", `${at} 缺 why（写不出原文依据）`);
   }
+  // ---------------------------------------------------------------- S5 · autoSeq（★ parallel/suisiui · C697）
+  //  【仙游碧落】的「定时派生序列」**声明侧契约**：引擎执行器（`runSimulation` 的 `_seqSpecs` /
+  //  `_seqArm` / `_seqTick`）只读这张表，拼错一个键 = 整条机制静默失效（不报错、不警告、数字不动），
+  //  与 `autoConsume` 同族（D173/§4.46「写进去没人读」）。六条判据：
+  //    ① 键白名单（多写的没人读）；② `trigger` / `emit` 必须是该角色技能库里的 code；
+  //    ③ `countFrom.tiers` 必须是**升序**的 `[[消耗量, 次数], …]`（≥200→1 / ≥400→2 / ≥600→3），
+  //       写反/写重 = 档位静默取错；④ `res` 四个键必须都在 `DATA_STATES[x].res` 里声明过（引擎写不进去 =
+  //       世代票恒等 ⇒ 再次延奏作废不了旧排程 ⇒ 多跳）；⑤ `field` 必须是已登记的 `DATA_FIELDS` id
+  //       （拼错 = `_seqFieldOk` 恒 false ⇒ 一次都不派生）；⑥ 必须写 `why`（写不出原文依据 = 不许接）。
+  if (st.autoSeq) {
+    const at = `DATA_STATES.${chr}.autoSeq`;
+    if (!Array.isArray(st.autoSeq)) hard("S5", `${at} 必须是数组`);
+    const FIELD_IDS = (W.DATA_FIELDS || []).map((d) => String((d || {}).id || ""));
+    const SEQ_KEYS = ["id", "trigger", "emit", "field", "pauseOnField", "countFrom", "res", "note", "why"];
+    for (const [si, sp] of (Array.isArray(st.autoSeq) ? st.autoSeq : []).entries()) {
+      const s2 = `${at}[${si}]`;
+      if (!sp || typeof sp !== "object" || Array.isArray(sp)) { hard("S5", `${s2} 必须是对象`); continue; }
+      for (const k of Object.keys(sp)) {
+        if (SEQ_KEYS.indexOf(k) < 0) hard("S5", `${s2} 有未知参数 "${k}"（可用：${SEQ_KEYS.join(" / ")}；拼错 = 静默不派生）`);
+      }
+      if (!sp.id) hard("S5", `${s2} 缺 id`);
+      if (!sp.trigger) hard("S5", `${s2} 缺 trigger（起算技能）`);
+      else if (!codesOf(chr).includes(String(sp.trigger))) hard("S2", `${s2}.trigger="${sp.trigger}" 不在 ${chr} 的技能库里（永不排程）`);
+      if (!sp.emit) hard("S5", `${s2} 缺 emit（每次派生要施放哪条技能）`);
+      else if (!codesOf(chr).includes(String(sp.emit))) hard("S2", `${s2}.emit="${sp.emit}" 不在 ${chr} 的技能库里（每次派生都打到一条空技能）`);
+      if (sp.field != null && FIELD_IDS.indexOf(String(sp.field)) < 0) {
+        hard("S5", `${s2}.field="${sp.field}" 不是已登记的 DATA_FIELDS id（引擎按它判「场地不存在 ⇒ 退出状态」，拼错 = 一次都不派生）`);
+      }
+      if (sp.pauseOnField !== undefined && typeof sp.pauseOnField !== "boolean") {
+        hard("S5", `${s2}.pauseOnField 必须是布尔值`);
+      }
+      const cf = sp.countFrom;
+      if (!cf || typeof cf !== "object" || Array.isArray(cf)) hard("S5", `${s2}.countFrom 必须是对象 { tiers }`);
+      else {
+        for (const k of Object.keys(cf)) {
+          if (k !== "tiers") hard("S5", `${s2}.countFrom 有未知参数 "${k}"（只认 tiers）`);
+        }
+        const tiers = cf.tiers;
+        if (!Array.isArray(tiers) || !tiers.length) hard("S5", `${s2}.countFrom.tiers 必须是非空数组 [[消耗量, 次数], …]`);
+        else {
+          let prev = -Infinity, prevN = 0;
+          for (const [ti, tr] of tiers.entries()) {
+            const t3 = `${s2}.countFrom.tiers[${ti}]`;
+            if (!Array.isArray(tr) || tr.length !== 2) { hard("S5", `${t3} 必须是 [消耗量, 次数]`); continue; }
+            const mn = Number(tr[0]), cn2 = Number(tr[1]);
+            if (!(mn > 0)) hard("S5", `${t3}[0] 必须是正的消耗量`);
+            if (!(cn2 >= 1) || !Number.isInteger(cn2)) hard("S5", `${t3}[1] 必须是 ≥1 的整数（次数）`);
+            if (!(mn > prev)) hard("S5", `${t3} 的消耗量没有**严格升序**（档位会静默取错）`);
+            if (!(cn2 > prevN)) hard("S5", `${t3} 的次数没有随档位递增（原文 200/400/600 → 1/2/3）`);
+            prev = mn; prevN = cn2;
+          }
+        }
+      }
+      const R = sp.res;
+      if (!R || typeof R !== "object" || Array.isArray(R)) hard("S5", `${s2}.res 必须是对象 { start, until, gen, done }`);
+      else {
+        for (const k of Object.keys(R)) {
+          if (["start", "until", "gen", "done"].indexOf(k) < 0) hard("S5", `${s2}.res 有未知参数 "${k}"（只认 start / until / gen / done）`);
+        }
+        for (const k of ["start", "until", "gen", "done"]) {
+          if (!R[k] || !resIds.includes(String(R[k]))) {
+            hard("S5", `${s2}.res.${k}="${R[k]}" 不是 DATA_STATES.${chr}.res 里声明过的资源（引擎写不进去 ⇒ 排程票恒等/世代作废不了）`);
+          }
+        }
+      }
+      if (!sp.why) warn("S5", `${s2} 缺 why（写不出原文依据）`);
+    }
+  }
 }
 
 // ---------------------------------------------------------------- v418 迁移批 4-4：声明式效应结算契约

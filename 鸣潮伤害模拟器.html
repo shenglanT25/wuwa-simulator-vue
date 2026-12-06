@@ -10978,7 +10978,7 @@
       for (let _i = 0; _i < fullAxis.length; _i++) {
         for (let _j = _i + 1; _j < fullAxis.length; _j++) {
           // ★ parallel/heart（C688）：运行时派生的**飞阙 tick 行不算「登场」**（它不是有人上场，只是协同命中）
-          if (!fullAxis[_j].auto && !fullAxis[_j].consumeTick && !chrSame(fullAxis[_j].chr, fullAxis[_i].chr)) { nextChrMap.set(fullAxis[_i], fullAxis[_j].chr); break; }
+          if (!fullAxis[_j].auto && !fullAxis[_j].consumeTick && !fullAxis[_j].seqTick && !chrSame(fullAxis[_j].chr, fullAxis[_i].chr)) { nextChrMap.set(fullAxis[_i], fullAxis[_j].chr); break; }
         }
       }
       // ★ v598（J-129）：`auto` 派生的**唯一落地口** —— 按 t 把派生事件插回同一遍遍历的队列。
@@ -10989,7 +10989,7 @@
       const _autoSummonArm = function (curEv, chr, skillId, t0, notePrefix) {
         const _trigTs = [];
         for (const _fe of fullAxis) {
-          if (!_fe || _fe.auto || _fe.consumeTick) continue;   // ★ C688：飞阙 tick 不是触发源
+          if (!_fe || _fe.auto || _fe.consumeTick || _fe.seqTick) continue;   // ★ C688：飞阙 tick 不是触发源（★ C697：翾舞行同样不是）
           _trigTs.push(Number(_fe.t) || 0);
         }
         const _evs = planAutoSummons(chr, skillId, t0, _trigTs, notePrefix);
@@ -11003,7 +11003,7 @@
         const i = fullAxis.indexOf(ev);
         for (let j = i + 1; j >= 0 && j < fullAxis.length; j++) {
           const row = fullAxis[j];
-          if (!row || row.auto || row.consumeTick || chrSame(row.chr, ev.chr)) continue;
+          if (!row || row.auto || row.consumeTick || row.seqTick || chrSame(row.chr, ev.chr)) continue;
           if (skillCodeMatches(skillDef(row.chr, row.skill), row, requireSkill)) {
             return { chr: row.chr, t: Number(row.t) || 0, skill: row.skill };
           }
@@ -11432,7 +11432,7 @@
       const _consumeArm = function (ev, t) {
         let n = 0;
         for (const sp of _consumeSpecs) {
-          if (!ev || ev.auto || ev.consumeTick) continue;             // 派生命中 / tick 自己永不开窗
+          if (!ev || ev.auto || ev.consumeTick || ev.seqTick) continue;             // 派生命中 / tick 自己永不开窗
           if (sp.excludeSelf && _isEmitRow(sp, ev)) continue;     // 飞阙（含手写 r02）不开窗（原文第三条）
           const layers = _cres(sp, "chiling");
           if (!(layers > 0)) continue;                                // 0 层 ⇒ 不开窗（也不排程）
@@ -11491,6 +11491,181 @@
           _consumePush(sp, nt, ev);
         }
         _consumeLog.push({ t: t, chr: sp.cn, left: left });
+        return true;
+      };
+      // ============================================================
+      //  ★ parallel/suisiui（C697）：**「定时派生序列」执行器**（声明侧 = `DATA_STATES[x].autoSeq`）
+      // ------------------------------------------------------------
+      //  原文（`_scripts\_appfeng-cache\1110.json` skill[5] 延奏【渌水盈盈】/【仙游碧落】/【翾舞】，逐字）：
+      //    「施放时，若当前场上存在【山河水境】，则穗穗进入【仙游碧落】状态。」
+      //    「消耗至少200点【芳菲信】：·山河水境存在时，仙游碧落状态下，飞仙演舞一定时间后会进行第1次【翾舞】。」
+      //    「消耗至少400点…第2次【翾舞】。」「消耗至少600点…第3次【翾舞】。」
+      //    「【仙游碧落】持续30秒。…仙游碧落状态期间，穗穗不是队伍中登场角色时，会依附于山河水境之上
+      //      进行飞仙演舞，并根据施放延奏技能·渌水盈盈时消耗的【芳菲信】，每隔一定时间进行一次【翾舞】。
+      //      穗穗为队伍中登场角色时，暂停飞仙演舞。山河水境不存在时，退出【仙游碧落】状态。」
+      //    「每次进行【翾舞】时，使附近队伍中所有角色获得6秒的【重明照影】，为山河水境内敌方目标
+      //      附加一层【霜渐效应】，为山河水境内附近队伍中登场角色回复生命值。」
+      //  Wu 2026-12-06 口径（逐字）：「满600芳菲信，后台不被打断，就是延奏起算 → 6s第一次 →
+      //    再6s第二次 → 再6s第三次；次数上限由芳菲信消耗决定，不是无限每6s跳。附加约束：
+      //    山河水境消失、穗穗切回前台，都会停止这套计时。」
+      //  ① 次数上限 = **延奏那一刻消耗的【芳菲信】档位**（`countFrom.tiers`：≥200/≥400/≥600 → 1/2/3 次，
+      //    原文三档逐字）；不是「每 6 秒一跳无限进行」。每次【翾舞】**不再**消耗【芳菲信】。
+      //  ② 时钟只走「穗穗不是登场角色」的那段时间（`pauseOnField`，原文「穗穗为队伍中登场角色时，**暂停**
+      //    飞仙演舞」）—— 在场时间线取**手写轴行的施放者**（与主循环 `_onfieldNow` / `_hitOpts.onfieldChr`
+      //    同一口径：延奏之后 = 「无人」；派生行不推进在场者）⇒ 回场再离场**续上**（暂停 ≠ 清零），
+      //    清零只发生在「退出【仙游碧落】」。
+      //  ③ 停止三条：场地不在（原文「山河水境不存在时，退出【仙游碧落】状态」）/【仙游碧落】30 秒到期 /
+      //    再次延奏（新世代）—— 到点复检，票废就整行 `continue`（不生成 0 伤幽灵行，与 heart 的
+      //    `consumeTick` 同一处置）。
+      //  ④ 首次与后续间隔 = 轴级输入 `ssXwIv`（默认 **6 秒**）：原文只写「飞仙演舞**一定时间**后」，没给数 ⇒
+      //    按既定口径（缺外参 ⇒ 轴级输入 + 固定默认）接，不猜。
+      //  ★ 状态住声明侧 `res`（`xwStart/xwUntil/xwGen/xwDone`）：诊断 / 测试 / UI 读到的是同一份真身；
+      //    引擎只写 `xwDone`（已派生次数），其余三个由数据侧「入【仙游碧落】」规则写（一条规则一个出处）。
+      //  ★ 本执行器**不认角色名**：给谁排程只看「声明了 `autoSeq` 且 `res` 里有那四条」。
+      //    两个轴级输入是**字面读取**（`schema-check` 的双向对账要求有字面读取点）——将来第二个用户
+      //    要用不同的输入口，再把 key 下沉进声明。
+      const _seqSpecs = (function () {
+        const out = [];
+        if (!window.Mech || !Mech.stateSet) return out;
+        for (const st of _mech.values()) {
+          const list = st.def && st.def.autoSeq;
+          if (!Array.isArray(list)) continue;
+          for (const sp of list) {
+            if (!sp || !sp.emit || !sp.trigger || !sp.res) continue;
+            // 技能库里没有这条 ⇒ 不启用（`skillDef` 的缺省桩 `type:"其他"`）——「拼错 = 静默不派生」在
+            //   `schema-check` 是硬错误，这里只是运行时 fail-closed。
+            const _sd = skillDef(st.key, sp.emit);
+            if (!_sd || String(_sd.type) === "其他") continue;
+            const need = ["start", "until", "gen", "done"];
+            if (!need.every(function (k) { return sp.res[k] && st.res[sp.res[k]] !== undefined; })) continue;
+            out.push({ cn: st.cn, key: st.key, spec: sp, sid: String(sp.emit) });
+          }
+        }
+        return out;
+      })();
+      const _seqRes = function (sp, rid) {
+        const st = _mech.get(sp.cn);
+        return st ? (Number(st.res[rid]) || 0) : 0;
+      };
+      const _seqSetR = function (sp, rid, v, t) { return Mech.stateSet(_mech, sp.cn, rid, v, t); };
+      // 一条轴行的「之后」在场者（延奏之后 = ""「无人」；派生行不推进在场者）—— 与主循环逐字同源
+      const _seqPresenceOf = function (row) {
+        if (!row) return "";
+        return isOutroSkill(skillDef(row.chr, row.skill)) ? "" : String(row.chr == null ? "" : row.chr);
+      };
+      // 时刻 ≤ t 的最后一条**手写**轴行留下的在场者
+      const _seqPresenceUpto = function (t) {
+        let p = "";
+        for (const r of fullAxis) {
+          if ((Number(r.t) || 0) > t + 1e-9) break;
+          if (r.auto || r.consumeTick || r.seqTick) continue;
+          p = _seqPresenceOf(r);
+        }
+        return p;
+      };
+      // 「飞仙演舞」走表器：从 `fromT` 起**只累计「穗穗不是登场角色」的秒数**，返回累计到 `due` 秒的
+      //   绝对时刻；越过 `limit` 仍走不完（含「她一直挂在场上」）⇒ null
+      const _seqWhen = function (sp, fromT, due, limit) {
+        let cur = fromT, acc = 0, pres = _seqPresenceUpto(fromT);
+        // `pauseOnField:false` = 不暂停（只有「不是登场角色时才走表」这层语义时才判在场）
+        const _active = function () { return !(sp.spec.pauseOnField !== false && pres && chrSame(pres, sp.key)); };
+        const _walk = function (endT) {
+          if (!_active()) return null;
+          const need = due - acc;
+          if (cur + need <= endT + 1e-9) return +(cur + need).toFixed(6);
+          acc += (endT - cur);
+          return null;
+        };
+        for (const r of fullAxis) {
+          if (r.auto || r.consumeTick || r.seqTick) continue;
+          const rt = Number(r.t) || 0;
+          if (rt <= fromT + 1e-9) continue;
+          if (limit != null && rt > limit + 1e-9) break;
+          const got = _walk(rt);
+          if (got != null) return got;
+          cur = rt; pres = _seqPresenceOf(r);
+        }
+        return _walk(limit == null ? Infinity : limit);
+      };
+      // 次数上限 = 延奏那一刻消耗的【芳菲信】档位（原文「消耗至少200/400/600点 → 第1/2/3次【翾舞】」）
+      const _seqCap = function (sp) {
+        const v = Number(axisVal("ssXwFfx")) || 0;
+        let n = 0;
+        for (const tr of ((sp.spec.countFrom && sp.spec.countFrom.tiers) || [])) {
+          if (v >= Number(tr[0]) - 1e-9) n = Number(tr[1]);
+        }
+        return n;
+      };
+      const _seqIv = function () { return Number(axisVal("ssXwIv")) || 0; };
+      // 场地在 t 是否存在（原文「山河水境不存在时，退出【仙游碧落】状态」）
+      const _seqFieldOk = function (sp, t) {
+        const fid = String(sp.spec.field || "");
+        if (!fid) return true;
+        for (const f of _fields) {
+          if (f.id !== fid) continue;
+          // `Number(...)` 夹一道：轴行的 `t` 允许写成字符串（旧存档/手改卡），而 `f.until` 是
+          //   `t + dur` 算出来的 —— 字符串 t 会把它拼成 `"030"`，比较直接变 NaN ⇒ 场地被误判成不在。
+          return (Number(f.stage) > 0) && (t <= Number(f.until) + 1e-9);
+        }
+        return false;      // 场地没建（归属角色不在队 / 数据没声明）⇒ fail-closed
+      };
+      // 排一条【翾舞】行（唯一插入口）：带**排程世代**，到点验票
+      const _seqPush = function (sp, t, curEv, k) {
+        const row = {
+          t: t, chr: sp.key, skill: sp.sid, times: 1, mult: null, res: 0,
+          note: String(sp.spec.note || "【翾舞】").replace(/\{k\}/g, String(k)),
+          seqTick: true, seqGen: _seqRes(sp, sp.spec.res.gen),
+        };
+        spliceRuntimeEvents(fullAxis, curEv, [row], null);
+        return row;
+      };
+      // 起算（唯一入口）：本行是 trigger 技能，且**本行刚把 `res.start` 写成 t**（= 数据侧规则已判过场地门）
+      const _seqArm = function (ev, t) {
+        let n = 0;
+        for (const sp of _seqSpecs) {
+          if (ev.auto || ev.consumeTick || ev.seqTick) continue;
+          if (!chrSame(ev.chr, sp.key)) continue;
+          const _sd = skillDef(ev.chr, ev.skill);
+          if (!_sd || String(_sd.code || _sd.id) !== String(sp.spec.trigger)) continue;
+          if (Math.abs(_seqRes(sp, sp.spec.res.start) - t) > 1e-9) continue;   // 不是本行起算
+          const until = _seqRes(sp, sp.spec.res.until);
+          const cap = _seqCap(sp);
+          const iv = _seqIv();
+          if (!(cap > 0) || !(iv > 0) || !(until > t + 1e-9)) continue;
+          const t1 = _seqWhen(sp, t, iv, until);
+          if (t1 == null || t1 > until + 1e-9) continue;
+          _seqPush(sp, t1, ev, 1);
+          n++;
+        }
+        return n;
+      };
+      // 到点（唯一入口）：验票 → 场地 /【仙游碧落】/ 次数三道门 → 本行就是那一次【翾舞】；顺带排下一跳
+      const _seqTick = function (ev, t) {
+        let sp = null;
+        for (const x of _seqSpecs) { if (chrSame(x.key, ev.chr)) { sp = x; break; } }
+        if (!sp) return false;
+        const R = sp.spec.res;
+        if (Number(ev.seqGen) !== _seqRes(sp, R.gen)) return false;        // 再次延奏 ⇒ 票作废
+        const until = _seqRes(sp, R.until);
+        if (!(until > 0) || t > until + 1e-9) return false;                // 【仙游碧落】到期 ⇒ 退出状态
+        if (!_seqFieldOk(sp, t)) return false;                             // 山河水境不在 ⇒ 退出【仙游碧落】
+        const done = _seqRes(sp, R.done);
+        const cap = _seqCap(sp);
+        if (!(cap > done)) return false;                                   // 次数上限已到（不无限跳）
+        // 在场复核（防线）：正常路径下 `_seqWhen` 排程时就避开了在场段 —— 真不一致时按**同一张时刻表**
+        //   改期（不吞跳）；改期也排不出来（越过【仙游碧落】）才丢弃。
+        const pres = _seqPresenceUpto(t - 1e-6);
+        if (sp.spec.pauseOnField && pres && chrSame(pres, sp.key)) {
+          const due = _seqWhen(sp, _seqRes(sp, R.start), _seqIv() * (done + 1), until);
+          if (due != null && due > t + 1e-9) _seqPush(sp, due, ev, done + 1);
+          return false;
+        }
+        _seqSetR(sp, R.done, done + 1, t);
+        const k = done + 1;
+        if (k < cap) {
+          const t2 = _seqWhen(sp, _seqRes(sp, R.start), _seqIv() * (k + 1), until);
+          if (t2 != null && t2 <= until + 1e-9 && t2 > t + 1e-9) _seqPush(sp, t2, ev, k + 1);
+        }
         return true;
       };
       // ★ v420 迁移批 4-6（26 号 §4.30 D110）：**诊断只读视图的归属表**
@@ -11987,14 +12162,14 @@
         //   只有 `presence:"wearer"` 的条目读这个值（目前 = 琼枝冰绡 `reso.dyn` 的两半），
         //   其余全部条目照旧读 `sd.backstage`（v385 Q6），数字一位不变。更新放在**本行命中之前**：
         //   非自动行当场就是「刚刚登场的那位」，自动行沿用上一行留下的人。
-        _hitOpts.onfieldChr = (ev.auto || ev.consumeTick) ? _onfieldNow : ev.chr;
+        _hitOpts.onfieldChr = (ev.auto || ev.consumeTick || ev.seqTick) ? _onfieldNow : ev.chr;
         // ★ v596（J-126）：同一份在场者同步给 TL（效应伤害的加成/加深收集点要用；见 `TL._onfieldChr` 注释）。
         //   undefined = 没有该值 / null = 本拍明确无人（延奏离场之后）—— 三态语义原样保留。
         if (TL.setOnfield) TL.setOnfield(_hitOpts.onfieldChr);
         //   ★ 延奏技能的**那一行本人**也按「在场」算（她在施放），但**这一行之后她就不在场了** ——
         //     所以把「离场」记成 `null`（不是记成她），否则「延奏之后、下一位登场之前」那几拍
         //     协同（墨鹤）会被误判成「她在场」，两半武器 dyn 全落空（原文：延奏后「自身不在场时…」）。
-        if (!ev.auto && !ev.consumeTick) _onfieldNow = isOutroSkill(skillDef(ev.chr, ev.skill)) ? null : ev.chr;
+        if (!ev.auto && !ev.consumeTick && !ev.seqTick) _onfieldNow = isOutroSkill(skillDef(ev.chr, ev.skill)) ? null : ev.chr;
         // ★ parallel/u（C656）：切人即移除的电髓/加深窗。必须在本次命中与附加之前执行，
         //   否则下一位角色会先消耗旧电髓，或返回原持有人时旧加深窗复活。
         if (window.TL && TL.offOnLeaveStep) TL.offOnLeaveStep(buffMap, _onfieldNow);
@@ -12087,6 +12262,11 @@
         //     ① 窗口到期 → 段位归 0；② 归属角色施放 open.when → 回到 open.stage 并重新计时；
         //     ③ 任一队员施放 advance.when（谁施放都算）→ 段位 +advance.add；④ close 条件成立 → 段位归 0。
         if (_fields.length) Mech.fieldStep(_fields, ev);
+        // ★ parallel/suisiui（C697）：到点的【翾舞】行先验票 —— 票废（再次延奏 / 【仙游碧落】到期 /
+        //   山河水境不在 / 次数上限已到）就整行丢掉：不进命中、不进账本、不进曲线 ⇒
+        //   「不生成 0 伤幽灵行」是结构性的。位置 = `fieldStep` **之后**：场地在 t 的真实状态才是判据
+        //   （与 `_consumeTick` 放在事件循环最前不同 —— 那条不读场地）。
+        if (ev.seqTick && !_seqTick(ev, Number(ev.t) || 0)) continue;
         if (!ev.skipBuffs) TL.triggerBuffs(ev, _allBuffs, buffMap, { axisChrs: axisChrs, targetState: targetState, appliedEffects: appliedEffects, nextChr: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); }, cfg: function (c) { return ECHO_CONFIG[c] || {}; },
           // ★ v480（112 号 J-36）：静态条目 `resGate` 的**状态读值口** —— 全库唯一接线点。
           //   实参 = `Mech.stackLive(_mech, 角色, 资源名, t)`：只读、衰减已计入、不写簿记（`_liveN` 唯一出处）；
@@ -12747,7 +12927,7 @@
         //   ★ v397 迁移批 1：qxState 旧内联已物理删除 —— 千咲【虚无绞痕】窗口 + 虚湮效应 ICD
         //   全在 data\机制-状态.js 的 DATA_STATES.千咲（规则带 anyChr:true，走 Mech.preAny）。
         // 奥古斯塔：造成伤害时获得护盾（0.5s ICD）
-        const _soh = (!ev.auto && !ev.consumeTick && CHARS[ev.chr] && CHARS[ev.chr].shieldOnHit) ? CHARS[ev.chr].shieldOnHit : null;
+        const _soh = (!ev.auto && !ev.consumeTick && !ev.seqTick && CHARS[ev.chr] && CHARS[ev.chr].shieldOnHit) ? CHARS[ev.chr].shieldOnHit : null;
         if (_soh && _soh.requires && _soh.requires.indexOf(String(ev.skill)) >= 0) {
           sohWindow.set(ev.chr, (ev.t || 0) + 15);
         }
@@ -13296,7 +13476,7 @@
         //       5 链「延奏技能链式伤害倍率+222%」挂在 onlySkills:["延1"]，所以追击自动 ×3.22
         //       （走 overrideIsBase：把 237.63 当基础倍率，乘区照算）；
         //     · 8 秒窗 + 2 秒 ICD + 最多 3 次，全部由数据 `延1.chase` 给；协同/后台命中（ev.auto）不触发。
-        if (xlyLo && xlyLo.n < xlyLo.max && !ev.auto && !ev.consumeTick && xlyLo.next && chrSame(ev.chr, xlyLo.next)
+        if (xlyLo && xlyLo.n < xlyLo.max && !ev.auto && !ev.consumeTick && !ev.seqTick && xlyLo.next && chrSame(ev.chr, xlyLo.next)
           && _tEv <= xlyLo.until && (_tEv - xlyLo.last) >= xlyLo.icd) {
           const _ctsL = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : (sd.types || [sd.type]);
           if (_ctsL.indexOf(xlyLo.def.cast || "普攻") >= 0) {
@@ -13310,7 +13490,7 @@
           }
         }
         // ---- 【同奏】/【响应同奏】（官方原文见上方 DUET 注释）----
-        if (duet && !ev.auto && !ev.consumeTick) {
+        if (duet && !ev.auto && !ev.consumeTick && !ev.seqTick) {
           // ★ v598（112 号 J-129）：**本行是「切人后 0.3 秒内」的手写延1** —— 派发 `duetOnSwitch`
           //   交给它的「真实同奏」门票（`handOutro`）。为什么必须由这一行派：
           //     · 切换那一拍的**代施实例**已被 0.3 秒去重吃掉（否则同一次施放会算两遍）；
@@ -13440,6 +13620,11 @@
           _trailEv = (window.Mech && Mech.attachLen) ? Mech.attachLen() : 0;
           _trailAp = ((_ap && _ap.appliedNow) || []).length;
         }
+        // ★ parallel/suisiui（C697）：**本行结算完之后**才起算【飞仙演舞】的排程 ——
+        //   位置理由：延奏那一拍的 `Mech.pre` 规则已经写完 `res.xwStart/xwUntil/xwGen/xwDone`
+        //   （数据侧「入【仙游碧落】」规则），此刻读到的就是本行落定的状态；`spliceRuntimeEvents`
+        //   再把第一跳插回**同一遍**遍历的队列。
+        if (_seqSpecs.length) _seqArm(ev, Number(ev.t) || 0);
         /* ★ v497（J-8 批2 · 112 号 §1.8）：**`defeat` 事件的唯一派发点**
            ------------------------------------------------------------
            为什么挂在「每个事件末尾」而不是扣血那一刻：扣血发生在本事件里的任意一条伤害上
