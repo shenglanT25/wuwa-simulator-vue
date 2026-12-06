@@ -1,11 +1,12 @@
 import { copyLoopSegment, normalizeAxisTiming, previewLoopCopy } from './axisTiming.js'
+import { clonePlain } from '../utils/clonePlain.js'
 
 export function editRow(source, action, key, keys, keyOf, replaceRows) {
   const index = source.findIndex(row => keyOf(row) === key)
   if (index < 0) return false
   const next = [...source]
   if (action === 'copy') {
-    next.splice(index + 1, 0, structuredClone(source[index]))
+    next.splice(index + 1, 0, clonePlain(source[index]))
   } else if (action === 'delete') {
     next.splice(index, 1)
   } else if (action === 'up' || action === 'down') {

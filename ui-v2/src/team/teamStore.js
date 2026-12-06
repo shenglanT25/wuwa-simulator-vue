@@ -2,6 +2,7 @@ import { computed, shallowRef } from 'vue'
 import { echoFields, validateEchoLoadout } from './echoLoadout.js'
 import { importAxisCard } from '../rotation/importAxisCard.js'
 import { getCatalog, getPresetInput, getTeamAxis, getTeamView, simulateAxis } from '../engine/bridge.js'
+import { clonePlain } from '../utils/clonePlain.js'
 
 export function createTeamStore(initialRules = null) {
   let resourceRules = initialRules
@@ -28,25 +29,25 @@ export function createTeamStore(initialRules = null) {
   }
   function record(before, label) {
     if (!before) return
-    undoStack.value = [...undoStack.value, { input: structuredClone(before.input), label }].slice(-50)
+    undoStack.value = [...undoStack.value, { input: clonePlain(before.input), label }].slice(-50)
     redoStack.value = []
   }
   function undo() {
     const entry = undoStack.value.at(-1)
     if (!entry) return false
     const before = current.value
-    if (!update(() => structuredClone(entry.input), true)) return false
+    if (!update(() => clonePlain(entry.input), true)) return false
     undoStack.value = undoStack.value.slice(0, -1)
-    redoStack.value = [...redoStack.value, { input: structuredClone(before.input), label: entry.label }]
+    redoStack.value = [...redoStack.value, { input: clonePlain(before.input), label: entry.label }]
     return true
   }
   function redo() {
     const entry = redoStack.value.at(-1)
     if (!entry) return false
     const before = current.value
-    if (!update(() => structuredClone(entry.input), true)) return false
+    if (!update(() => clonePlain(entry.input), true)) return false
     redoStack.value = redoStack.value.slice(0, -1)
-    undoStack.value = [...undoStack.value, { input: structuredClone(before.input), label: entry.label }].slice(-50)
+    undoStack.value = [...undoStack.value, { input: clonePlain(before.input), label: entry.label }].slice(-50)
     return true
   }
 

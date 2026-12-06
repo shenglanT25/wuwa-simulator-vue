@@ -177,6 +177,8 @@
 
 四批 UI（下拉拼音／属性分组排序、时间轴三窗口、Buff 窗口历史模型、桌面 Buff 竖线泳道）已于 2026-12-06 合入并重建最终离线 HTML：`npm test` 206/206（含 420 张轴卡／3,793 条命中对拍）、`baseline-run` 1246/1246·漂移 0、`npm run build` 未设 `WEAPON_WIKI_JSON`、Edge 1280×900 与 390×844 共 35 项检查全过（控制台异常 0、横向溢出 0，112 步长轴向上慢滑桌面 1537 帧／手机 3013 帧跳变 0）。集成读数与 dist 指纹见 `_work/axis-timing-buff-sort-integration.md`。
 
+2026-12-07 `structured-clone-fix`：输出轴历史、复制行与段落复制统一使用 `src/utils/clonePlain.js` 的 JSON 安全深拷贝，兼容 Vue 响应式代理，不再调用原生 `structuredClone`；输入、存档与计算口径不变。`npm test` **230/230**（含 **420 张轴卡／3,793 命中**）、`baseline-run` **1246/1246·漂移 0**、build **165 modules**（未设 `WEAPON_WIKI_JSON`）；dist 单文件 **2,820,128 B**／SHA-256 `822c03edba346867edba56cd3daf50dc921f8ed2485e33c6e21c8e4fad5bbb53`，外链 JS/CSS **0/0**。按派单禁令未做桌面／浏览器自动化验收。详见 `_work/structured-clone-fix.md`。
+
 ## 手机使用与局域网同步
 
 `npm run build` 产出的 `dist/index.html` 是单文件成品，可以直接传到手机，用手机浏览器打开离线使用。此时方案存在该浏览器本地，与电脑互不连通。
