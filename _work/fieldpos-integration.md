@@ -151,6 +151,15 @@ node _scripts\verify-all.mjs --tag fieldpos-final --vs-archive _backup\fieldpos\
 
 跑后 `git status --short` 只剩两个既有未跟踪项（`_export/`、`ui-v2.zip`）⇒ **受测件 0 变动**（与受测 HEAD `73dabde` 一致）。
 
+**交付 HEAD 复跑**（docs 提交 `99b84a9` 之后；相对受测件只多 6 个 Markdown）：
+
+```
+node _scripts\verify-all.mjs --tag fieldpos-final-head --vs-archive _backup\fieldpos\post\fp-archive-fieldpos.json --json
+→ 9 项：9 通过 / 0 失败 / 0 跳过｜耗时 61.3s
+```
+
+逐项读数与上表**逐字相同**（指纹 4233/差 0｜vs-archive 差 0｜baseline **1239**·闸0 ✓·闸2 19/19｜test-engine **691**｜schema H=0 W73｜⑥⑦ 0｜真分支 0｜踩点 0｜domtest 9/9）；跑后 `git status` 仍只剩两个既有未跟踪项 ⇒ **受测件 0 变动**；明细 `_work\verify\fieldpos-final-head\*`。其后若再加 Markdown 提交（报告回填），**不另复跑**（受测件不变）。
+
 ---
 
 ## 8. 受限令牌档（`workspace-write` 子会话 · 串行四闸 ＋ 受测件哈希）
