@@ -5493,7 +5493,22 @@ export async function runAll() {
                  // ★ v386 B10：秋水的「瞄准伤害 / 瞄准完全蓄力伤害」(a6/a7) 与莫特斐同名两条——原文都写在
                  //   常态攻击的「重击」分支下（「重击：进入瞄准状态，可以进行更强力的射击；蓄力完成后攻击目标」），
                  //   施放输入是重击 → 施放类型=重击；而分支默认表把常态攻击族一律判「普攻」，故列此处例外。
-                 '秋水|a6':1,'秋水|a7':1,'莫特斐|a5':1,'莫特斐|a6':1};
+                 '秋水|a6':1,'秋水|a7':1,'莫特斐|a5':1,'莫特斐|a6':1,
+                 // ★ v601 castTypes 数据治理（parallel/casttypes，112 号 §3.1 / 98 号 §71）：本批补齐 891 条，
+                 //   其中 39 条的施放类型由「原文技能名(sname)前缀 / 动作词 / desc 替换明文」判出，与「分支默认」不同，
+                 //   按用户规则①（「•」前词即施放类型）/ 规则②（文本特别说明）/ v370 拍板（空中·下落·闪避反击→普攻）列例外。
+                 //   判据本身未放宽：name 前缀检查照旧，这 39 条只是 name 无前缀时不拿分支默认硬套。逐条证据见报告 §3。
+                 //   (a) sname 原文前缀 24 条（重击·X / 共鸣技能·X 写在原文技能名里，分支默认却是普攻/共鸣解放）：
+                 '漂泊者-气动|z11':1,'漂泊者-衍射|z11':1,'漂泊者-衍射|z21':1,'千咲|z11':1,
+                 '卡卡罗|a11':1,'卡卡罗|a12':1,'卡卡罗|a13':1,'卡卡罗|a14':1,'卡卡罗|a15':1,'坎特蕾拉|z11':1,
+                 '安可|a21':1,'安可|a22':1,'安可|a23':1,'安可|a24':1,'安可|e21':1,
+                 '忌炎|z11':1,'忌炎|z21':1,'忌炎|z31':1,'忌炎|z32':1,'忌炎|z33':1,
+                 '珂莱塔|z11':1,'秧秧|z11':1,'维里奈|z02':1,'露帕|e31':1,
+                 //   (b) 动作词 v370 拍板 3 条（闪避反击/空中攻击 → 普攻，分支默认却是共鸣解放）：
+                 '卡卡罗|s1':1,'洛瑟菈|空11':1,'洛瑟菈|s11':1,
+                 //   (c) desc 替换明文 12 条（「普攻/重击/变奏技能替换为 X」→ 施放输入跟随被替换的动作）：
+                 '卡卡罗|变02':1,'安可|z11':1,'椿|a21':1,'椿|a22':1,'椿|a23':1,'椿|a24':1,'椿|a25':1,'椿|a27':1,'椿|a28':1,
+                 '菲比|a12':1,'菲比|a13':1,'菲比|a14':1};
       function prefixOf(name){ for (var i=0;i<PRE.length;i++){ if (name.indexOf(PRE[i])===0) return PRE[i]; } return null; }
       var db = window.DATA_SKILLS_DB||{}, br = window.DATA_SKILL_BRANCH||{};
       var illegal=[], nameBad=[], branchBad=[], outroBad=[], outroN=0, byName=0, byBranch=0, withCast=0;
@@ -5548,7 +5563,7 @@ export async function runAll() {
       return JSON.stringify({withCast:withCast,byName:byName,byBranch:byBranch,outroN:outroN,
         illegal:illegal,nameBad:nameBad,branchBad:branchBad,outroBad:outroBad,pickBad:pickBad,pendingBad:pendingBad});
     })()`));
-    c215 = o.withCast === 451 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0   // v386 B10：440→448；★ v537 心「转相」+1=449
+    c215 = o.withCast === 1342 && o.outroN === 62 && o.illegal.length === 0 && o.nameBad.length === 0   // v386 B10：440→448；v537 心「转相」+1=449；★ v601 castTypes 治理 +891=1342（余 9 = 留空 7 + 待证据 2）
       && o.branchBad.length === 0 && o.outroBad.length === 0 && o.pickBad.length === 0 && o.pendingBad.length === 0;
     n215 = "有 castTypes " + o.withCast + " 条（名字前缀判 " + o.byName + " / 分支默认判 " + o.byBranch
       + "）｜延奏分支 " + o.outroN + " 条全为「延奏」｜非法取值 " + o.illegal.length
@@ -5619,7 +5634,8 @@ export async function runAll() {
     //   其余八类一位未动（这一项守的正是「新增技能不许顺手改别的 type」）。
     const distOk = norm(o.dist) === norm({ '协奏': 61, '普攻': 621, '共鸣技能': 209, '共鸣解放': 127, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });   // ★ parallel/sf（C687）：+穗穗 r1（type=共鸣解放）⇒ 126→127
     // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
-    c216 = o.n === 1351 && distOk && o.withCast === 451 && o.typesBad.length === 0
+    // ★ v601 castTypes 治理：覆盖 451→1342（+891，只加 castTypes 字段；type 九类分布一位未动，下方 distOk 照旧守）
+    c216 = o.n === 1351 && distOk && o.withCast === 1342 && o.typesBad.length === 0
       && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
@@ -5751,7 +5767,7 @@ export async function runAll() {
       });
       return JSON.stringify({withCast:withCast,actBad:actBad,dualBad:dualBad,pendBad:pendBad,loopBad:loopBad,dupVal:dupVal,loopEmpty:loopEmpty});
     })()`));
-    c219 = o.withCast === 451 && o.actBad.length === 0   // v386 B10：440→448；★ v537 +1=449 && o.dualBad.length === 0 && o.pendBad.length === 0
+    c219 = o.withCast === 1342 && o.actBad.length === 0   // v386 B10：440→448；v537 +1=449；★ v601 治理 +891=1342 && o.dualBad.length === 0 && o.pendBad.length === 0
       && o.loopBad.length === 0 && o.dupVal.length === 0 && o.loopEmpty === 0;
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
@@ -6008,7 +6024,7 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1351 && o.withCast === 451   // v386 B10：1343→1347、440→448；★ v537 心「转相」+1；★ J-117 坎特蕾拉 a23c +1（castTypes 留空） && o.bad.length === 0 && o.frozenBad.length === 0;
+    c224 = o.n === 1351 && o.withCast === 1342   // v386 B10：1343→1347、440→448；v537 心「转相」+1；J-117 坎特蕾拉 a23c +1（castTypes 留空）；★ v601 治理 +891=1342 && o.bad.length === 0 && o.frozenBad.length === 0;
     n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
@@ -47296,6 +47312,76 @@ let c548 = false, n548 = "";
       + "｜⑦默认 vs 摘 suspendIf 逐位相同 " + (J695(b695.driftRefB.rows) === J695(b695.off.rows));
   } catch (e) { n695 = "ERR " + (e && e.stack); }
   add("C695", "穗穗C2第三句离界暂时失效(逐击挂起/离场/恢复/刷新/场地到期/多角色/反向/旧口径0漂移)", c695, n695);
+
+  // ============================================================
+  //  C696 · parallel/casttypes（112 号 §3.1 / 98 号 §71）：castTypes 数据治理批守卫
+  //   背景：全库 1351 条技能，治理前 451 条显式 castTypes、900 条缺失（引擎回落 = 伤害类型 sd.type）。
+  //   本批按用户规则①②（原文技能名 sname/name 前缀 > desc 替换明文 > 动作词 v370 > 分支默认）补齐 891 条，
+  //   留空 7 条（v372 冻结 6 + J-117 坎特蕾拉 a23c 协同无独立施放动作），待证据 2 条（丽贝卡 z31b / 露西 r11b：无分支、desc 仅行名、原作无对应行）。
+  //   只加 castTypes 字段，type/types/name/branch 一字未动（C216 守）；旧轴 0 漂移、指纹 0 差异（报告 §4 逐行归因）。
+  //   本测试守 C215/C216 够不到的三面：① 42 条「施放≠分支默认 / 双伤害类型→单施放词」的精确值（含唯一真分歧 维里奈 z02 施放重击/伤害普攻）；
+  //   ② 留空 7 + 待证据 2 的冻结（填值即 FAIL；a23c 是 C215/C219/C224 都没守的新增留空）；③ 覆盖不变量 1342/1351、缺失恰为那 9 条。
+  //   反向自证四发（内存、逐项还原）：摘一条补值 / 填一条留空 / 填一条待证据 / 改一条精确值 → 各自判红、还原复绿。
+  let c696 = false, n696 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var db = window.DATA_SKILLS_DB||{};
+      function get(k){ var a=k.split('|'); return (((db[a[0]]||[]).filter(function(s){return s.code===a[1];}))[0])||null; }
+      function castOf(s){ return (s && s.castTypes && s.castTypes.length) ? s.castTypes : null; }
+      // ① 42 条精确值：39 条施放≠分支默认（sname 原文前缀 24 / 动作词 3 / desc 替换明文 12）+ 赞妮 e11/e12、卡提希娅 空01（双伤害类型→单施放词）
+      var EXACT = {
+                 '漂泊者-气动|z11':["重击"],'漂泊者-衍射|z11':["重击"],'漂泊者-衍射|z21':["重击"],'千咲|z11':["重击"],
+                 '卡卡罗|s1':["普攻"],'卡卡罗|变02':["变奏"],'卡卡罗|a11':["普攻"],'卡卡罗|a12':["普攻"],
+                 '卡卡罗|a13':["普攻"],'卡卡罗|a14':["普攻"],'卡卡罗|a15':["普攻"],'坎特蕾拉|z11':["重击"],
+                 '安可|a21':["普攻"],'安可|a22':["普攻"],'安可|a23':["普攻"],'安可|a24':["普攻"],
+                 '安可|z11':["重击"],'安可|e21':["共鸣技能"],'忌炎|z11':["重击"],'忌炎|z21':["重击"],
+                 '忌炎|z31':["重击"],'忌炎|z32':["重击"],'忌炎|z33':["重击"],'椿|a21':["普攻"],
+                 '椿|a22':["普攻"],'椿|a23':["普攻"],'椿|a24':["普攻"],'椿|a25':["普攻"],
+                 '椿|a27':["普攻"],'椿|a28':["普攻"],'洛瑟菈|空11':["普攻"],'洛瑟菈|s11':["普攻"],
+                 '珂莱塔|z11':["重击"],'秧秧|z11':["重击"],'维里奈|z02':["重击"],'菲比|a12':["普攻"],
+                 '菲比|a13':["普攻"],'菲比|a14':["普攻"],'露帕|e31':["共鸣技能"],'赞妮|e11':["共鸣技能"],
+                 '赞妮|e12':["共鸣技能"],'卡提希娅|空01':["普攻"]
+      };
+      // ② 留空 7（v372 冻结 6 + J-117 a23c）③ 待证据 2（无分支无原文，不猜）
+      var BLANK = ['吟霖|e41','坎特蕾拉|a23c','爱弥斯|e21','琳奈|e21','白芷|c01','莫宁|e21','露帕|e23'];
+      var PENDING = ['丽贝卡|z31b','露西|r11b'];
+      function scan(){
+        var exactBad=[], blankBad=[], pendBad=[], n=0, withCast=0, missing=[];
+        Object.keys(EXACT).forEach(function(k){ var c=castOf(get(k));
+          if (JSON.stringify(c)!==JSON.stringify(EXACT[k])) exactBad.push(k+'='+JSON.stringify(c)); });
+        BLANK.forEach(function(k){ var c=castOf(get(k)); if (c) blankBad.push(k+'='+JSON.stringify(c)); });
+        PENDING.forEach(function(k){ var c=castOf(get(k)); if (c) pendBad.push(k+'='+JSON.stringify(c)); });
+        Object.keys(db).forEach(function(chr){ (db[chr]||[]).forEach(function(s){ n++;
+          if (castOf(s)) withCast++; else missing.push(chr+'|'+s.code); }); });
+        return {exactBad:exactBad,blankBad:blankBad,pendBad:pendBad,n:n,withCast:withCast,missing:missing.sort()};
+      }
+      var base = scan();
+      var wantMissing = BLANK.concat(PENDING).sort();
+      var coverOk = base.n===1351 && base.withCast===1342 && JSON.stringify(base.missing)===JSON.stringify(wantMissing);
+      // 唯一真分歧：维里奈 z02 施放=重击（sname=重击 / 原文「空中重击」）、伤害=普攻；type 不许被顺手改
+      var wz=get('维里奈|z02'); var divergeOk = !!wz && wz.type==='普攻' && JSON.stringify(castOf(wz))==='["重击"]';
+      // ⑥ 反向四发（内存、逐项还原）
+      var rev={};
+      var s1=get('漂泊者-气动|z11'), save1=s1.castTypes; delete s1.castTypes;
+      rev.dropFill = scan().withCast===1341; s1.castTypes=save1;
+      var s2=get('坎特蕾拉|a23c'), save2=s2.castTypes; s2.castTypes=['普攻'];
+      rev.fillBlank = scan().blankBad.indexOf('坎特蕾拉|a23c=["普攻"]')>=0; if(save2===undefined)delete s2.castTypes;else s2.castTypes=save2;
+      var s3=get('丽贝卡|z31b'), save3=s3.castTypes; s3.castTypes=['共鸣技能'];
+      rev.fillPending = scan().pendBad.length===1; if(save3===undefined)delete s3.castTypes;else s3.castTypes=save3;
+      var s4=get('维里奈|z02'), save4=s4.castTypes; s4.castTypes=['普攻'];
+      rev.wrongVal = scan().exactBad.indexOf('维里奈|z02=["普攻"]')>=0; s4.castTypes=save4;
+      var restored = scan();
+      var restoreOk = restored.withCast===1342 && restored.exactBad.length===0 && restored.blankBad.length===0 && restored.pendBad.length===0;
+      return JSON.stringify({coverOk:coverOk,divergeOk:divergeOk,exactBad:base.exactBad,blankBad:base.blankBad,pendBad:base.pendBad,
+        n:base.n,withCast:base.withCast,missingN:base.missing.length,rev:rev,restoreOk:restoreOk});
+    })()`));
+    c696 = o.coverOk && o.divergeOk && o.exactBad.length===0 && o.blankBad.length===0 && o.pendBad.length===0
+      && o.rev.dropFill && o.rev.fillBlank && o.rev.fillPending && o.rev.wrongVal && o.restoreOk;
+    n696 = "覆盖 " + o.withCast + "/" + o.n + "（缺失 " + o.missingN + " = 留空7+待证据2）｜42 条精确值不符 " + (o.exactBad.join(',')||0)
+      + "｜留空被填 " + (o.blankBad.join(',')||0) + "｜待证据被填 " + (o.pendBad.join(',')||0)
+      + "｜维里奈z02 施放重击/伤害普攻=" + o.divergeOk + "｜反向[摘补值/填留空/填待证据/改精确值]=" + JSON.stringify(o.rev) + "｜还原=" + o.restoreOk;
+  } catch (e) { n696 = String(e.message); }
+  add("C696", "castTypes治理批(891补齐/7留空/2待证据/42精确值/覆盖不变量/反向四发)", c696, n696);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
