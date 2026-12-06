@@ -5,13 +5,14 @@ import { mergeResourceDraft, parsedResourceFields, resourceDraft } from './resou
 import { normalizeEventRow } from './axisEvent.js'
 import { withRowBadgeFields } from './axisRowBadges.js'
 import { copySegmentRows, sortRowsByTime } from './rotationSegments.js'
+import { copyLoopAtomically, deleteManyRows, editRow } from './axisRowActions.js'
 import { isSkillAvailable, modeAtTime, nextRowTime, skillsForMode } from './modeTimeline.js'
 import { countMovedRows } from './axisOrder.js'
 
 const enterSkill = '进战'
 const freshRow = (t, chr, skill) => ({ t, chr, skill, mult: null, times: 1, res: 0 })
 
-export function createRotationStore({ current, replaceRows, error }) {
+export function createRotationStore({ current, replaceRows, replaceAxis, error }) {
   const keys = new WeakMap()
   let sortMoved = 0
   let nextKey = 0
@@ -29,28 +30,8 @@ export function createRotationStore({ current, replaceRows, error }) {
       return { ...withRowBadgeFields(row, source), key: keyOf(source) }
     })
   })
-  function edit(action, key) {
-    const source = current.value?.input.rows ?? []
-    const index = source.findIndex(row => keyOf(row) === key)
-    if (index < 0) return false
-    const next = [...source]
-    if (action === 'copy') {
-      next.splice(index + 1, 0, structuredClone(source[index]))
-    } else if (action === 'delete') {
-      next.splice(index, 1)
-    } else if (action === 'up' || action === 'down') {
-      const target = index + (action === 'up' ? -1 : 1)
-      if (target < 0 || target >= next.length) return false
-      // 引擎按时刻排事件。交换两步所在的时刻，调序才会进入计算。
-      next[index] = { ...source[target], t: source[index].t }
-      next[target] = { ...source[index], t: source[target].t }
-      keys.set(next[index], keyOf(source[target]))
-      keys.set(next[target], key)
-    } else {
-      return false
-    }
-    return replaceRows(next)
-  }
+  const edit = (action, key) => editRow(current.value?.input.rows ?? [], action, key, keys, keyOf, replaceRows)
+  const deleteMany = rowKeys => deleteManyRows(current.value?.input.rows ?? [], rowKeys, keyOf, replaceRows)
   function appendSkill(chr, skill) {
     const state = current.value
     const member = state?.members.find(member => member.key === chr)
@@ -62,7 +43,7 @@ export function createRotationStore({ current, replaceRows, error }) {
     if (!isSkillAvailable(member, mode, skill)) return fail(`当前模态「${mode}」不能施放该技能`)
     // 导入轴沿用同一角色原有的键，避免动态 Buff 标识因别名变化。
     const actor = source.findLast(row => row.chr === chr || row.chr === member.name)?.chr ?? chr
-    return replaceRows([...source, { t, chr: actor, skill, mult: null, times: 1, res: 0 }])
+    return replaceRows([...source, { t, chr: actor, skill, mult: null, times: 1, res: 0 }], `追加第 ${source.length + 1} 步`)
   }
   function appendEvent(draft) {
     const state = current.value
@@ -72,7 +53,7 @@ export function createRotationStore({ current, replaceRows, error }) {
     if (!member) { fail('请选择队伍中的角色'); return null }
     const actor = state.input.rows.findLast(item => [member.key, member.name].includes(item.chr))?.chr ?? member.key
     row = { ...row, chr: actor }
-    if (!replaceRows(sortRowsByTime([...state.input.rows, row]))) return null
+    if (!replaceRows(sortRowsByTime([...state.input.rows, row]), `追加第 ${state.input.rows.length + 1} 步`)) return null
     return keyOf(row)
   }
   function updateEvent(key, draft) {
@@ -85,7 +66,7 @@ export function createRotationStore({ current, replaceRows, error }) {
     if (!member) return fail('请选择队伍中的角色')
     row = { ...row, chr: input.rows.find(item => [member.key, member.name].includes(item.chr))?.chr ?? member.key }
     keys.set(row, key)
-    return replaceRows(input.rows.map((item, i) => i === index ? row : item))
+    return replaceRows(input.rows.map((item, i) => i === index ? row : item), `修改第 ${index + 1} 步`)
   }
   function fail(message) {
     error.value = message
@@ -124,7 +105,7 @@ export function createRotationStore({ current, replaceRows, error }) {
       try { updated = normalizeEventRow({ ...row, [field]: value }) } catch (cause) { return fail(cause.message) }
     } else return false
     keys.set(updated, key)
-    return replaceRows(input.rows.map((row, i) => i === index ? updated : row))
+    return replaceRows(input.rows.map((row, i) => i === index ? updated : row), `修改第 ${index + 1} 步`)
   }
   function inspectSettings(index) {
     const { input, result } = current.value
@@ -151,7 +132,8 @@ export function createRotationStore({ current, replaceRows, error }) {
         count++
         return updated
       })
-      return replaceRows(rows) ? { count } : { error: error.value }
+      const label = resourceScope === 'skill' ? `应用第 ${index + 1} 步资源到同技能` : `修改第 ${index + 1} 步设置`
+      return replaceRows(rows, label) ? { count } : { error: error.value }
     } catch (cause) {
       return { error: cause.message }
     }
@@ -179,21 +161,27 @@ export function createRotationStore({ current, replaceRows, error }) {
     const row = freshRow(t, chr, skill)
     const next = [...input.rows]
     next.splice(index + 1, 0, row)
-    return replaceRows(next) ? keyOf(row) : null
+    return replaceRows(next, `插入第 ${index + 2} 步`) ? keyOf(row) : null
   }
   function sortByTime() {
     // ECMAScript 稳定排序，同刻动作保留当前顺序；位置变化只用于展示层轻提示。
     const before = current.value.input.rows
     const next = sortRowsByTime(before)
     const moved = countMovedRows(before, next)
-    if (!replaceRows(next)) { sortMoved = 0; return false }
+    if (!replaceRows(next, moved ? '按时间排序' : '按时间排序（无变化）')) { sortMoved = 0; return false }
     sortMoved = moved
     return true
   }
   function copySegment(from, to, count, gap) {
-    try { return replaceRows(copySegmentRows(current.value.input.rows, from, to, count, gap)) }
+    try { return replaceRows(copySegmentRows(current.value.input.rows, from, to, count, gap), `复制第 ${from}–${to} 步`) }
     catch (cause) { return fail(cause.message) }
   }
+  function copyLoop(timing) {
+    const result = copyLoopAtomically(current.value?.input, timing, replaceAxis, error)
+    if (!result.firstRow) return result
+    const { firstRow, ...rest } = result
+    return { ...rest, firstKey: keyOf(firstRow) }
+  }
 
-  return { rows, error, getSortMoved: () => sortMoved, edit, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment }
+  return { rows, error, getSortMoved: () => sortMoved, edit, deleteMany, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment, copyLoop }
 }

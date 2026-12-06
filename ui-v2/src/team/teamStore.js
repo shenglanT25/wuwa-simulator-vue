@@ -1,4 +1,4 @@
-import { shallowRef } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { echoFields, validateEchoLoadout } from './echoLoadout.js'
 import { importAxisCard } from '../rotation/importAxisCard.js'
 import { getCatalog, getPresetInput, getTeamAxis, getTeamView, simulateAxis } from '../engine/bridge.js'
@@ -15,6 +15,40 @@ export function createTeamStore(initialRules = null) {
   const catalog = getCatalog()
   const current = shallowRef(null)
   const error = shallowRef('')
+  const undoStack = shallowRef([])
+  const redoStack = shallowRef([])
+  const canUndo = computed(() => undoStack.value.length > 0)
+  const canRedo = computed(() => redoStack.value.length > 0)
+  const undoLabel = computed(() => undoStack.value.at(-1)?.label ?? '')
+  const redoLabel = computed(() => redoStack.value.at(-1)?.label ?? '')
+
+  function clearHistory() {
+    undoStack.value = []
+    redoStack.value = []
+  }
+  function record(before, label) {
+    if (!before) return
+    undoStack.value = [...undoStack.value, { input: structuredClone(before.input), label }].slice(-50)
+    redoStack.value = []
+  }
+  function undo() {
+    const entry = undoStack.value.at(-1)
+    if (!entry) return false
+    const before = current.value
+    if (!update(() => structuredClone(entry.input), true)) return false
+    undoStack.value = undoStack.value.slice(0, -1)
+    redoStack.value = [...redoStack.value, { input: structuredClone(before.input), label: entry.label }]
+    return true
+  }
+  function redo() {
+    const entry = redoStack.value.at(-1)
+    if (!entry) return false
+    const before = current.value
+    if (!update(() => structuredClone(entry.input), true)) return false
+    redoStack.value = redoStack.value.slice(0, -1)
+    undoStack.value = [...undoStack.value, { input: structuredClone(before.input), label: entry.label }].slice(-50)
+    return true
+  }
 
   // 配置、轴和结果一并提交，计算失败时保留上一次完整结果。
   function update(buildInput, reuseMembers = false) {
@@ -32,8 +66,18 @@ export function createTeamStore(initialRules = null) {
     }
   }
 
-  function replaceRows(rows) {
-    return update(() => ({ ...current.value.input, rows }), true)
+  function replaceRows(rows, label = '编辑输出轴') {
+    const before = current.value
+    if (!update(() => ({ ...current.value.input, rows }), true)) return false
+    record(before, label)
+    return true
+  }
+
+  function replaceAxis({ rows, axisTiming }, label = '编辑输出轴') {
+    const before = current.value
+    if (!update(() => ({ ...current.value.input, rows, ...(axisTiming === undefined ? {} : { axisTiming }) }), true)) return false
+    record(before, label)
+    return true
   }
 
   function applyCalculationSettings(settings) {
@@ -56,20 +100,29 @@ export function createTeamStore(initialRules = null) {
     }, true)
   }
 
-  function applyAxisTiming(timing) {
-    return update(() => ({ ...current.value.input, axisTiming: timing }), true)
+  function applyAxisTiming(timing, label = '时间轴设置') {
+    const before = current.value
+    if (!update(() => ({ ...current.value.input, axisTiming: timing }), true)) return false
+    record(before, label)
+    return true
   }
 
   function selectPreset(id) {
-    return update(() => getPresetInput(id))
+    if (!update(() => getPresetInput(id))) return false
+    clearHistory()
+    return true
   }
 
   function restoreInput(input) {
-    return update(() => input)
+    if (!update(() => input)) return false
+    clearHistory()
+    return true
   }
 
   function importCard(text) {
-    return update(() => importAxisCard(text, catalog))
+    if (!update(() => importAxisCard(text, catalog))) return false
+    clearHistory()
+    return true
   }
 
   function changeCharacter(slot, key) {
@@ -77,10 +130,11 @@ export function createTeamStore(initialRules = null) {
     if (members.some(member => member.key === key)) return
     const team = { ...input.team, ...Object.fromEntries(members.map(member => [member.slot, member.key])) }
     team[slot] = key
-    update(() => {
+    const changed = update(() => {
       const next = { ...input, team }
       return { ...next, rows: getTeamAxis(next) }
     })
+    if (changed) clearHistory()
   }
 
   function changeLoadout(key, field, value) {
@@ -112,5 +166,6 @@ export function createTeamStore(initialRules = null) {
 
   selectPreset(catalog.presets[0].id)
   return { catalog, current, error, applyResourceRules, selectPreset, changeCharacter, changeLoadout, applyEchoLoadout,
-    replaceRows, importCard, restoreInput, applyCalculationSettings, applyAxisTiming }
+    replaceRows, replaceAxis, importCard, restoreInput, applyCalculationSettings, applyAxisTiming,
+    canUndo, canRedo, undoLabel, redoLabel, undo, redo, clearHistory }
 }

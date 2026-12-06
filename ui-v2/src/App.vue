@@ -16,7 +16,8 @@ import { createTeamStore } from './team/teamStore.js'
 import { selectPresetOptions } from './engine/selectors.js'
 import { getZoneCatalog } from './engine/bridge.js'
 import { createZoneLabels } from './rotation/zoneLabels.js'
-import { copyLoopSegment, normalizeAxisTiming, selectTimingSummary, timerDisplay, timerToActual } from './rotation/axisTiming.js'
+import { normalizeAxisTiming, selectTimingSummary, timerDisplay, timerToActual } from './rotation/axisTiming.js'
+import { useAxisHistoryShortcuts } from './rotation/useAxisHistoryShortcuts.js'
 import PlanControls from './plans/PlanControls.vue'
 import { createPlanStore } from './plans/planStore.js'
 import { createRemoteWorkspace } from './plans/remoteWorkspace.js'
@@ -31,6 +32,7 @@ try {
 } catch { /* embedded rules remain usable */ }
 const rules = ref(initialRules)
 const team = createTeamStore(rules.value)
+useAxisHistoryShortcuts(team)
 const timingSummary = computed(() => team.current.value?.input.axisTiming
   ? selectTimingSummary(team.current.value.result, team.current.value.input.axisTiming) : null)
 function applyTiming(timing) { return team.applyAxisTiming(normalizeAxisTiming(timing)) }
@@ -40,9 +42,7 @@ const axisTiming = computed(() => current.value?.input.axisTiming ?? null)
 const displayTime = actualT => timerDisplay(actualT, axisTiming.value ?? undefined)
 const actualTime = displayT => timerToActual(displayT, axisTiming.value ?? undefined)
 function copyLoop(timing) {
-  if (!applyTiming(timing)) return
-  try { team.replaceRows(copyLoopSegment(team.current.value.input.rows, timing, timing.copies, timing.gap)) }
-  catch (cause) { error.value = cause.message }
+  return rotation.copyLoop(timing)
 }
 function applyRules(next) {
   try {
@@ -127,8 +127,8 @@ function queueSwitch(target) {
         <AxisAnalysis :result="current.result" :members="current.members" :names="names"
           @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout" />
-        <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" :target-options="targetOptions"
-          :timing="current.input.axisTiming" :timer-display="displayTime" :timer-to-actual="actualTime" @apply-timing="applyTiming" @copy-loop="copyLoop" />
+        <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :history="team" :copy-loop="copyLoop" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" :target-options="targetOptions"
+          :timing="current.input.axisTiming" :timer-display="displayTime" :timer-to-actual="actualTime" @apply-timing="applyTiming" />
       </main>
     </div>
     <QuickAxisBar v-if="current" :members="current.members" :rows="rows" :latest="latest" :has-rows="rows.length > 0" @append="append"

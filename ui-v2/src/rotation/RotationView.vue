@@ -7,6 +7,10 @@ import AxisRowCard from './AxisRowCard.vue'
 import AxisPanelHeading from './AxisPanelHeading.vue'
 import AxisFollowUpCard from './AxisFollowUpCard.vue'
 import AxisToolbar from './AxisToolbar.vue'
+import AxisCopyNotice from './AxisCopyNotice.vue'
+import { useAxisBatchSelection } from './useAxisBatchSelection.js'
+import { useAxisCopyFeedback } from './useAxisCopyFeedback.js'
+import { useAxisEditActions } from './useAxisEditActions.js'
 import AxisEventDialog from './AxisEventDialog.vue'
 import RowBreakdownDrawer from './RowBreakdownDrawer.vue'
 import RowOverrideForm from './RowOverrideForm.vue'
@@ -18,11 +22,11 @@ import { useMobileTimeFocus } from './useMobileTimeFocus.js'
 import { useAxisRowDisplay } from './useAxisRowDisplay.js'
 import { useAxisInsertion } from './useAxisInsertion.js'
 import { useRowFocus } from './useRowFocus.js'
-import { annotateAxisOrder, sortNoticeMessage } from './axisOrder.js'
+import { annotateAxisOrder } from './axisOrder.js'
 import './rotation.css'
 import './axisRowClarity.css'
-const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] }, timing: Object, timerDisplay: Function, timerToActual: Function })
-const emit = defineEmits(['applyTiming', 'copyLoop'])
+const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] }, timing: Object, timerDisplay: Function, timerToActual: Function, history: Object, copyLoop: Function })
+const emit = defineEmits(['applyTiming'])
 const countdown = computed(() => props.timing?.mode === 'countdown')
 const idealEnd = computed(() => Math.max(0, ...props.rows.map(row => Number(row.t) || 0)))
 // 展示列表混排手动轴行与只读的派生小行；派生行不进入可编辑输入。
@@ -48,6 +52,7 @@ const inspectedKey = ref(null)
 const { lastEditedKey, markEdited, updateRow, applyOverrides, saveResources } = useRowFocus(props, inspectedKey)
 const focusedKey = ref(null)
 const sortNotice = ref('')
+const batch = useAxisBatchSelection(computed(() => props.rows ?? []))
 const selectedHit = ref(null), selectedFollowUp = ref(null), selectedFollowUpKind = ref(null), selectedUnknown = ref(null)
 watch(() => props.result, () => { selectedHit.value = null })
 defineExpose({ focusRow, inspectHit })
@@ -128,18 +133,13 @@ async function focusRow(key) {
   if (desktop.value) button?.scrollIntoView?.({ block: 'nearest' })
   else button?.closest('li')?.scrollIntoView({ block: 'center', inline: 'nearest' })
 }
+const copyFeedback = useAxisCopyFeedback(focusRow)
+const { undo, redo, undoCopy, copyLoop, toggleAll, removeSelected, onEdit, sort } = useAxisEditActions({
+  props, batch, copyFeedback, focusRow, sortNotice, focusedKey, markEdited,
+})
 const { notice: insertionNotice, highlightedKey, insert } = useAxisInsertion(props, drawer, focusRow, () => inspectedKey.value)
+const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback.highlightedKey.value)
 
-function onEdit(action, row) {
-  const fallback = props.rows[row.rowIndex + 1]?.key ?? props.rows[row.rowIndex - 1]?.key
-  if (props.rotation.edit(action, row.key)) focusRow(markEdited(action === 'delete' ? fallback : row.key))
-}
-
-function sort() {
-  if (!props.rotation.sortByTime()) return
-  sortNotice.value = sortNoticeMessage(props.rotation.getSortMoved())
-  if (focusedKey.value !== null) focusRow(focusedKey.value)
-}
 </script>
 <template>
   <section class="axis-panel" aria-labelledby="rotation-title" :class="{ 'is-time-keyboard-open': keyboardSpace > 0 }"
@@ -150,9 +150,16 @@ function sort() {
       :show-follow-ups="showFollowUps" @add-event="openEvent(null)" @toggle-follow-ups="showFollowUps = !showFollowUps" />
     <p v-if="insertionNotice" class="insertion-notice" role="status" aria-live="polite">{{ insertionNotice }}</p>
     <p v-if="sortNotice" class="sort-notice" role="status" aria-live="polite">{{ sortNotice }}</p>
-    <AxisToolbar :count="rows.length" :timing="timing" :ideal-end="idealEnd" @sort="sort"
+    <AxisCopyNotice :notice="copyFeedback.notice.value" @undo="undoCopy" />
+    <AxisToolbar :count="rows.length" :timing="timing" :ideal-end="idealEnd" :current-rows="rows"
+      :can-undo="history?.canUndo?.value ?? false" :can-redo="history?.canRedo?.value ?? false"
+      :undo-label="history?.undoLabel?.value ?? ''" :redo-label="history?.redoLabel?.value ?? ''"
+      :batch-mode="batch.batchMode.value" :selected-count="batch.selectedCount.value" :all-selected="batch.allSelected.value"
+      :has-selection="batch.hasSelection.value" :copying="copyFeedback.copying.value"
+      @sort="sort" @undo="undo" @redo="redo" @enter-batch="batch.enter" @exit-batch="batch.exit"
+      @select-all="toggleAll" @invert="batch.invert" @remove-selected="removeSelected"
       @marker="insert(true, null)" @copy-segment="(from, to, count, gap) => rotation.copySegment(from, to, count, gap)"
-      @apply-timing="emit('applyTiming', $event)" @copy-loop="emit('copyLoop', $event)" />
+      @apply-timing="emit('applyTiming', $event)" @copy-loop="copyLoop" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
       :style="{ '--rotation-row': `${rowHeight}px`, '--rotation-followup': `${followHeight}px` }" :tabindex="virtual ? 0 : undefined"
@@ -160,9 +167,11 @@ function sort() {
       <div v-if="desktop && rows.length" class="rotation-desktop-lanes">
         <AxisRotationTable :rows="rows" :visible="visible" :before="before" :after="after"
           :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
-          :derived-title="followUpTitle" :highlighted-key="highlightedKey" :last-edited-key="lastEditedKey"
+          :derived-title="followUpTitle" :highlighted-key="activeHighlightedKey" :last-edited-key="lastEditedKey"
+          :batch-mode="batch.batchMode.value" :selected-keys="batch.selectedKeys.value" :all-selected="batch.allSelected.value"
           :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown" @inspect="inspect" @edit-event="openEvent"
-          @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp" />
+          @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp"
+          @toggle-select="(key, checked, shift) => batch.toggle(key, checked, shift)" @toggle-all="toggleAll" />
         <BuffLaneOverlay v-if="buffLanes.length" :lanes="buffLanes" :offset-of="buffOffsetOf" :offset-at-time="buffOffsetAtTime"
           :total-height="buffTotalHeight" :duration="result.duration" :source-names="buffSourceNames" :expanded="buffExpanded" @toggle="buffExpanded = $event" @select="selectBuff" />
       </div>
@@ -171,11 +180,13 @@ function sort() {
         <template v-for="item in visible" :key="item.key">
           <AxisRowCard v-if="item.kind === 'row'" :row="item.row" :names="names" :skills="rowSkills(item.row)"
             :mode="rowMode(item.row)" :description="rowCardDescription(item.row)" :derived="followUpSummary(item.row)" :row-count="rows.length"
-            :highlighted="highlightedKey === item.key" :last-edited="lastEditedKey === item.key"
+            :highlighted="activeHighlightedKey === item.key" :last-edited="lastEditedKey === item.key"
+            :batch-mode="batch.batchMode.value" :selected="batch.selectedKeys.value.has(item.key)"
             :order-group="item.orderGroup" :order-count="item.orderCount" :order-position="item.orderPosition" :order-edge="item.orderEdge" :order-title="item.orderTitle"
             :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown"
             @inspect="openRow(item.row)" @edit-event="openEvent(item.row)"
-            @update="(field, value) => updateRow(item.key, field, value)" @action="action => onEdit(action, item.row)" />
+            @update="(field, value) => updateRow(item.key, field, value)" @action="action => onEdit(action, item.row)"
+            @toggle-select="(key, checked, shift) => batch.toggle(key, checked, shift)" />
           <AxisFollowUpCard v-else :item="item" :names="names" @open="openFollowUp" />
         </template>
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>

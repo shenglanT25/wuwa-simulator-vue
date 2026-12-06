@@ -1,5 +1,5 @@
 <script setup>
-defineProps({ item: Object, names: Map })
+defineProps({ item: Object, names: Map, batchMode: Boolean })
 const emit = defineEmits(['open'])
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 </script>
@@ -8,6 +8,7 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
   <tr class="rotation-followup" :class="{ 'is-unknown': item.kind === 'unknown' }"
     :data-followup="item.hit?.idx" :data-unknown="item.group?.second"
     :data-order-group="item.orderGroup" :data-order-edge="item.orderEdge" @click="emit('open', item)">
+    <td v-if="batchMode" class="batch-select" aria-label="派生行不可选择"></td>
     <td></td>
     <td>{{ format.format(item.kind === 'unknown' ? item.group.second : item.hit.t) }}</td>
     <td colspan="3">

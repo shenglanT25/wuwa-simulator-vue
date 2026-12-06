@@ -90,6 +90,12 @@ export function normalizeAxisTiming(input) {
   const copiesValue = finiteNumber(source.copies ?? source.loopCopies ?? source.count)
   const copies = Number.isInteger(copiesValue) && copiesValue >= 1 && copiesValue <= 50 ? copiesValue : DEFAULT_COPIES
   const gapValue = finiteNumber(source.gap ?? source.loopGap)
+  const loopSegments = Array.isArray(source.loopSegments) ? source.loopSegments.flatMap(range => {
+    if (!range || typeof range !== 'object') return []
+    const start = nonNegative(range.start)
+    const end = nonNegative(range.end)
+    return start !== null && end !== null && end > start ? [{ start, end }] : []
+  }) : null
   return {
     mode: normalizeMode(source.mode ?? source.direction ?? source.timerMode),
     practicalStart,
@@ -104,6 +110,7 @@ export function normalizeAxisTiming(input) {
     loopDuration: loop ? loop.end - loop.start : null,
     copies,
     gap: gapValue !== null && gapValue >= 0 ? gapValue : DEFAULT_GAP,
+    ...(loopSegments === null ? {} : { loopSegments }),
   }
 }
 
@@ -174,6 +181,44 @@ export function selectTimingSummary(result, input) {
     loopFallback: timing.loop === null,
     engineTotal,
     residualDamage: engineTotal === null ? 0 : totalDamage - engineTotal,
+  }
+}
+
+// 循环复制预览：与 copyLoopSegment 使用同一区间、锚点和份数口径，供 UI 在提交前展示。
+export function previewLoopCopy(rows, timing, copies, gap) {
+  const list = Array.isArray(rows) ? rows : []
+  const source = timingSource(timing)
+  const plan = normalizeAxisTiming(source)
+  const countInput = copies === undefined ? (source.copies ?? source.loopCopies ?? source.count) : copies
+  const gapInput = gap === undefined ? (source.gap ?? source.loopGap) : gap
+  const count = countInput === undefined ? plan.copies : Number(countInput)
+  const gapValue = gapInput === undefined ? plan.gap : Number(gapInput)
+  const times = list.map(row => finiteNumber(row?.t)).filter(time => time !== null)
+  const axisEnd = times.length ? Math.max(...times) : 0
+  const segment = plan.loop ? list.filter(row => {
+    const time = finiteNumber(row?.t)
+    return time !== null && time >= plan.loop.start && time < plan.loop.end
+  }) : []
+  const offsets = segment.map(row => finiteNumber(row.t) - plan.loop.start)
+  const minOffset = offsets.length ? Math.min(...offsets) : 0
+  const maxOffset = offsets.length ? Math.max(...offsets) : 0
+  const addedCopies = Number.isInteger(count) ? Math.max(0, Math.min(50, count) - 1) : 0
+  const anchor = plan.loop ? Math.max(axisEnd, plan.loop.end) + gapValue : axisEnd
+  const duration = plan.loop ? plan.loop.end - plan.loop.start : 0
+  const appendStart = segment.length && addedCopies ? anchor + minOffset : null
+  const appendEnd = segment.length && addedCopies ? anchor + (addedCopies - 1) * (duration + gapValue) + maxOffset : null
+  return {
+    valid: Boolean(plan.loop && segment.length && Number.isInteger(count) && count >= 2 && count <= 50 && Number.isFinite(gapValue) && gapValue >= 0),
+    loopStart: plan.loop?.start ?? null,
+    loopEnd: plan.loop?.end ?? null,
+    loopRowCount: segment.length,
+    copies: Number.isInteger(count) ? count : plan.copies,
+    addedCopies,
+    addedRows: segment.length * addedCopies,
+    anchor,
+    appendStart,
+    appendEnd,
+    afterEnd: appendEnd === null ? axisEnd : Math.max(axisEnd, appendEnd),
   }
 }
 

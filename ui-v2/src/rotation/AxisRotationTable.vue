@@ -4,27 +4,30 @@ import AxisRowBadges from './AxisRowBadges.vue'
 import AxisFollowUpRow from './AxisFollowUpRow.vue'
 import RowActions from './RowActions.vue'
 
-defineProps({ rows: Array, visible: Array, before: Number, after: Number, members: Array, names: Map,
+const props = defineProps({ rows: Array, visible: Array, before: Number, after: Number, members: Array, names: Map,
   rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function, highlightedKey: String, lastEditedKey: String,
-  timerDisplay: Function, timerToActual: Function, countdown: Boolean })
-const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'openFollowUp'])
+  timerDisplay: Function, timerToActual: Function, countdown: Boolean,
+  batchMode: Boolean, selectedKeys: Object, allSelected: Boolean })
+const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'openFollowUp', 'toggleSelect', 'toggleAll'])
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(row, event) {
-  if (event.target.closest('.row-actions, .axis-field, button')) return
+  if (event.target.closest('.row-actions, .axis-field, button, .batch-select')) return
   emit('inspect', row)
 }
+function isSelected(key) { return Boolean(props.selectedKeys?.has?.(key)) }
 </script>
 
 <template>
-  <table class="rotation-table" :aria-rowcount="visible.length + 1" aria-label="输出轴">
-    <thead><tr><th>步</th><th>秒</th><th>角色</th><th>技能／事件</th><th>命中</th><th>直伤</th><th>状态</th><th>操作</th></tr></thead>
+  <table class="rotation-table" :class="{ 'is-batch': batchMode }" :aria-rowcount="visible.length + 1" aria-label="输出轴">
+    <thead><tr><th v-if="batchMode" class="batch-select"><input type="checkbox" aria-label="全选输出轴" :checked="allSelected" @change="emit('toggleAll', $event.target.checked)"></th><th>步</th><th>秒</th><th>角色</th><th>技能／事件</th><th>命中</th><th>直伤</th><th>状态</th><th>操作</th></tr></thead>
     <tbody>
-      <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td colspan="8" :style="{ height: `${before}px` }"></td></tr>
+      <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td :colspan="batchMode ? 9 : 8" :style="{ height: `${before}px` }"></td></tr>
       <template v-for="item in visible" :key="item.key">
         <tr v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :data-event="item.row.event"
           :data-order-group="item.orderGroup" :data-order-edge="item.orderEdge"
-          :class="{ 'is-inserted': highlightedKey === item.key, 'is-last-edited': lastEditedKey === item.key }"
+          :class="{ 'is-inserted': highlightedKey === item.key, 'is-last-edited': lastEditedKey === item.key, 'is-selected': batchMode && isSelected(item.key) }"
           :aria-rowindex="item.row.rowIndex + 2" @click="inspect(item.row, $event)">
+          <td v-if="batchMode" class="batch-select"><input type="checkbox" :aria-label="`选择第 ${item.row.rowIndex + 1} 步`" :checked="isSelected(item.key)" @click.stop @change="emit('toggleSelect', item.key, $event.target.checked, $event.shiftKey)"></td>
           <td>
             <div class="axis-step-cell">
               <button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`检查第 ${item.row.rowIndex + 1} 步`" @click="emit('inspect', item.row)">{{ item.row.rowIndex + 1 }}</button>
@@ -51,9 +54,9 @@ function inspect(row, event) {
             <RowActions :index="item.row.rowIndex" :count="rows.length" @edit="action => emit('action', action, item.row)" />
           </td>
         </tr>
-        <AxisFollowUpRow v-else :item="item" :names="names" @open="emit('openFollowUp', $event)" />
+        <AxisFollowUpRow v-else :item="item" :names="names" :batch-mode="batchMode" @open="emit('openFollowUp', $event)" />
       </template>
-      <tr v-if="after" aria-hidden="true" class="rotation-spacer"><td colspan="8" :style="{ height: `${after}px` }"></td></tr>
+      <tr v-if="after" aria-hidden="true" class="rotation-spacer"><td :colspan="batchMode ? 9 : 8" :style="{ height: `${after}px` }"></td></tr>
     </tbody>
   </table>
 </template>

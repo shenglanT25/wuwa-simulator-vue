@@ -9,12 +9,13 @@ import { menuFitsAbove } from './popoverPlacement.js'
 
 const props = defineProps({ row: Object, names: Map, skills: Array, mode: String, description: String,
   derived: Object, rowCount: Number, highlighted: Boolean, lastEdited: Boolean,
+  batchMode: Boolean, selected: Boolean,
   orderGroup: Number, orderCount: Number, orderPosition: Number, orderEdge: String, orderTitle: String,
   timerDisplay: Function, timerToActual: Function, countdown: Boolean })
-const emit = defineEmits(['inspect', 'editEvent', 'update', 'action'])
+const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'toggleSelect'])
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(event) {
-  if (event.target.closest('.row-actions, .card-time, .card-more, button, select')) return
+  if (event.target.closest('.row-actions, .card-time, .card-more, button, select, .batch-select')) return
   emit(props.row.event ? 'editEvent' : 'inspect')
 }
 function derivedTitle() {
@@ -39,10 +40,13 @@ function placeMenu(event) {
 <template>
   <li :data-step="row.rowIndex + 1" :data-row-key="row.key" :data-event="row.event"
     :data-order-group="orderGroup" :data-order-edge="orderEdge"
-    :class="{ 'is-inserted': highlighted, 'is-last-edited': lastEdited }" :aria-posinset="row.rowIndex + 1" :aria-setsize="rowCount">
+    :class="{ 'is-inserted': highlighted, 'is-last-edited': lastEdited, 'is-selected': batchMode && selected }" :aria-posinset="row.rowIndex + 1" :aria-setsize="rowCount">
     <article @click="inspect">
       <div class="card-main">
         <div class="card-step-cell">
+          <label v-if="batchMode" class="batch-select" @click.stop @change.stop="emit('toggleSelect', row.key, $event.target.checked, $event.shiftKey)">
+            <input type="checkbox" :aria-label="`选择第 ${row.rowIndex + 1} 步`" :checked="selected">
+          </label>
           <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`" @click="emit('inspect')">第 {{ row.rowIndex + 1 }} 步</button>
           <span v-if="orderCount > 1" class="axis-order-badge" role="note" :title="orderTitle" :aria-label="orderTitle">{{ orderPosition }}/{{ orderCount }}</span>
         </div>
