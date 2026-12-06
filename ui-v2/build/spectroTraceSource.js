@@ -6,7 +6,7 @@ export function observeSpectro({ before, after, replace }) {
     'TL.convertEffectNow = function (eff, ev, targetState, nowActive, mechMap, hooksExt, _spectro) {')
   replace('TL.convertEffectNow(eff, ev, targetState, nowActive, mechMap, hooksExt)',
     'TL.convertEffectNow(eff, ev, targetState, nowActive, mechMap, hooksExt, _spectro)')
-  after('var rr = stackAdd(targetState, eff, n, ev.t || 0, teamHasQX, effCap);', `
+  after('var rr = stackAdd(targetState, eff, n, ev.t || 0, teamHasQX, effCap, null, String(ev.chr || ""));', `
     const _spectro = eff === '光噪效应' && hooksExt?.spectroApplications && Number.isInteger(ev._rowIdx)
       ? { rowIndex: ev._rowIdx, effect: eff, before: _preSt, afterApply: targetState[eff].stacks } : null;
     if (_spectro) hooksExt.spectroApplications.push(_spectro);`)
