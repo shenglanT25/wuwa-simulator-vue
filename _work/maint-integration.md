@@ -165,6 +165,12 @@ manifest：_scripts\baseline\manifest.json（60 角色 / 296 单技能 / 181 对
 | `migrate-fingerprint --vs-archive _backup\datagen\post\fp-archive-datagen.json` | **命中 4233 行 ｜ 差异 0 行**、`结论：逐位等价` | 0 |
 | **`verify-all --tag maint-final --vs-archive`（九闸）** | **9 项：9 通过 / 0 失败 / 0 跳过 ｜ 73.5s** —— `fingerprint` 4233 行/差 0 ｜ `vs-archive` 差 0 ｜ `baseline-run` 1244/1244·闸0 ✓·闸2 19/19 ｜ `test-engine` 696 ｜ `[SKIP] test-engine@sandbox`（另档补跑）｜ `schema-check` H=0 W73（S3 72 / S4 1）｜ `audit-duplicates` ⑥=0 ⑦=0 ｜ `audit-role-branches` 真分支 0 ｜ `phase-fields` 踩点 0 ｜ `domtest` 9/9 | 0 |
 
+
+
+### 5.2 交付 HEAD 复跑
+
+文档提交 `7fef99f8`（Markdown-only：报告 + AGENTS/MEMORY/WORKLOG/112/98，**受测件 0 行**）后再跑一次九闸：`verify-all --tag maint-final-head --vs-archive <当前主库档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 72.4s**，逐项读数与 §5 那一轮**逐字相同**（`fingerprint` 4233/差 0｜`vs-archive` 差 0｜`baseline-run` 1244/1244·闸0 ✓·闸2 19/19｜`test-engine` 696｜`schema-check` H=0 W73（S3 72 / S4 1）｜⑥=0 ⑦=0｜真分支 0｜踩点 0｜`domtest` 9/9）；明细 `_work\verify\maint-final-head\*`；跑后 `git status` 只剩两个既有未跟踪项 ⇒ **受测件 0 变动**。**最终 HEAD `7fef99f8`**（Markdown-only）。
+
 明细：`_work\verify\maint-final\*.log`；终端日志 `.jxai\tmp\maint\{te-pre,br,schema,phase,fp-vs,verify-all}.txt`。
 
 跑完九闸后 `git status --porcelain` 只剩两个既有未跟踪项（`_export/`、`ui-v2.zip`）⇒ **受测件 0 变动**。
