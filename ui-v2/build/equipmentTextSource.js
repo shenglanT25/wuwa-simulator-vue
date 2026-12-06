@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
@@ -6,6 +6,30 @@ import { runInNewContext } from 'node:vm'
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url))
 const moduleId = 'virtual:equipment-texts'
 const resolvedId = `\0${moduleId}`
+
+/**
+ * 武器 Wiki JSON 兜底顺序：
+ *   1. 环境变量 WEAPON_WIKI_JSON（外部权威快照，最高优先）
+ *   2. 项目内快照 _scripts/data/武器_Weapons.json（可复现基线）
+ *   3. 外部默认路径 ../../001-game-ww/鸣潮Wiki数据/武器_Weapons.json
+ * 三者都不存在时抛错，不静默。
+ */
+function resolveWeaponWikiFile() {
+  const candidates = [
+    { path: process.env.WEAPON_WIKI_JSON || '', source: 'WEAPON_WIKI_JSON' },
+    { path: resolve(projectRoot, '_scripts/data/武器_Weapons.json'), source: '项目内快照' },
+    { path: resolve(projectRoot, '../../001-game-ww/鸣潮Wiki数据/武器_Weapons.json'), source: '外部默认路径' },
+  ]
+  for (const { path, source } of candidates) {
+    if (path && existsSync(path)) return { path, source }
+  }
+  throw new Error(
+    '[equipment-texts] 武器 Wiki JSON 缺失。请按以下任一方式提供：\n' +
+    '  1. 设置环境变量 WEAPON_WIKI_JSON 指向武器 Wiki JSON 文件\n' +
+    '  2. 放置项目内快照 _scripts/data/武器_Weapons.json\n' +
+    '  3. 放置外部默认路径 001-game-ww/鸣潮Wiki数据/武器_Weapons.json'
+  )
+}
 
 function readWindowData(relativePath) {
   const file = resolve(projectRoot, relativePath)
@@ -60,10 +84,9 @@ export function equipmentTextSource() {
     resolveId: id => id === moduleId ? resolvedId : undefined,
     load(id) {
       if (id !== resolvedId) return
+      const { path: weaponFile, source: weaponSource } = resolveWeaponWikiFile()
       const echoSetFile = resolve(projectRoot, 'data/声骸-套装.js')
       const firstEchoFile = resolve(projectRoot, 'data/声骸-首位.js')
-      const weaponFile = process.env.WEAPON_WIKI_JSON
-        || resolve(projectRoot, '../../001-game-ww/鸣潮Wiki数据/武器_Weapons.json')
       for (const file of [echoSetFile, firstEchoFile, weaponFile]) this.addWatchFile(file)
 
       const { DATA_ECHOES } = readWindowData('data/声骸-套装.js')
