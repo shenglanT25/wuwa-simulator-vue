@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-import { createSSRApp } from 'vue'
+import { createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { parse } from 'postcss'
 import { createServer } from 'vite'
@@ -144,6 +144,52 @@ test('TopSummaryBar 兼容旧 result，并展示三窗口伤害与三 DPS', asyn
   assert.doesNotMatch(oldHtml, /实战 DPS/)
   const html = await renderToString(createSSRApp(TopSummaryBar, { ...base, timingSummary: summary }))
   for (const label of ['实战窗口伤害', '超时伤害', '启动段伤害', '单轮循环伤害', '实战 DPS', '循环 DPS', '理想 DPS']) assert.match(html, new RegExp(label))
+})
+
+test('手机伤害总览默认只展示前三项，展开/收起只切换补充区', async t => {
+  const server = await componentServer(t)
+  const { default: TopSummaryBar } = await server.ssrLoadModule('/src/layout/TopSummaryBar.vue')
+  const props = { result: { ...result, hits: [], effectDetails: [], rows: [] }, members: [], timingSummary: summary }
+  const html = await renderToString(createSSRApp(TopSummaryBar, props))
+  assert.match(html, /<div id="summary-details"[^>]*class="[^"]*\bcollapsed\b[^"]*"/)
+  assert.match(html, /class="summary-toggle"[^>]*aria-expanded="false"[^>]*aria-controls="summary-details"[^>]*>展开更多<\/button>/)
+
+  const { default: ClientSummary } = await server.ssrLoadModule('/src/layout/TopSummaryBar.vue.test-client.js')
+  const find = mountComponent(t, ClientSummary, props)
+  const primary = find(node => node.props.class === 'summary-values')
+  assert.equal(primary.children.filter(child => child.tag === 'div').length, 3, '常驻项恰好为总伤害、平均 DPS、耗时')
+  const details = find(node => node.props.class?.split(' ').includes('summary-details'))
+  const toggle = find(node => node.props.class === 'summary-toggle')
+  assert.equal(toggle.props['aria-expanded'], false)
+  assert.ok(details.props.class.split(' ').includes('collapsed'))
+
+  toggle.props.onClick()
+  await nextTick()
+  assert.equal(toggle.props['aria-expanded'], true)
+  assert.equal(details.props.class, 'summary-details')
+  assert.equal(toggle.text, '收起')
+
+  toggle.props.onClick()
+  await nextTick()
+  assert.equal(toggle.props['aria-expanded'], false)
+  assert.ok(details.props.class.split(' ').includes('collapsed'))
+  assert.equal(toggle.text, '展开更多')
+})
+
+test('伤害总览折叠规则仅作用于手机，桌面补充区与入口保持原行为', async t => {
+  const server = await serverFor(t)
+  await server.ssrLoadModule('/src/layout/TopSummaryBar.vue')
+  const source = readFileSync(new URL('../src/layout/TopSummaryBar.vue', import.meta.url), 'utf8')
+  const css = parse(source.match(/style scoped>([\s\S]*?)<\/style>/)[1])
+  const declarations = []
+  css.walkDecls(decl => declarations.push([decl.prop, decl.value, decl.parent.selector, decl.parent.parent.params]))
+  const hidden = declarations.filter(([prop, value, selector]) => prop === 'display' && value === 'none' && selector === '.summary-details.collapsed')
+  assert.equal(hidden.length, 1, '补充区只有一条折叠规则')
+  assert.match(hidden[0][3], /max-width:\s*720px/, '折叠只能发生在手机断点')
+  assert.ok(declarations.some(([prop, value, selector, media]) => prop === 'display' && value === 'none'
+    && selector === '.summary-toggle' && !media), '桌面隐藏展开入口')
+  assert.ok(declarations.some(([prop, value, selector, media]) => prop === 'display' && value === 'block'
+    && selector === '.summary-toggle' && media?.includes('max-width: 720px')), '手机显示展开入口')
 })
 
 test('看板与排行保留五页签、旧 DPS 回落及三 DPS 排序', async () => {
