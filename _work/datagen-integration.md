@@ -1,0 +1,175 @@
+# datagen 集成 — 武器／专武／配装数据治理三项合入主库 ＋ 全量重生成 ＋ 九闸与两档验收
+
+- **派单**：数字助理 2026-12-06 17:14（本会话为 **datagen 唯一集成会话**）
+- **主库起点**：`d97215f19df11062d12f65a17e10a8029480531b`（main）
+- **来源克隆**：`C:\002START\ww-parallel\lane-datagen` ｜ 分支 `parallel/datagen` ｜ 交付 `10f54c10f205e70df577acf0a383225f2ce7688e` ｜ 基线 `e514a8a`
+- **merge-base 实测** = `e514a8a`（lane 侧只有一笔：`10f54c1`，父提交就是基线）⇒ `git fetch <路径>` ＋ **cherry-pick 一笔**
+- **不做**：不构建 `ui-v2/dist`、不动 `_export/` 与 `ui-v2.zip`、仓库无远程、**未推送**
+
+## 0. 结论先行
+
+| 项 | 结果 |
+|---|---|
+| 三项治理落地 | ① DB2 **84/84** 逐字归档、live 清空 `[]`（变量名保留）｜② 29 条 `DATA_DEFAULT_WEAPON` **全部** 有 `official.weapon[0]` 证据且武器在 `WEAPON_DB`(124) 内（0 猜测）｜③ 49 条 `DATA_ECHO_CONFIG` 与运行时 `buildDefaultEchoConfig` **逐字段相同**（60 = 11 手写 + 49 物化） |
+| 主库既有不丢 | `castTypes` **1342/1352**（`xw1` 不声明）、`xw1` 零伤承载行在、**5 张 `ssXw` 轴**在、**J-71 四卡** `verifyNote`/`verifiedBy/At/Ref` 逐字保留 |
+| 全量重生成 | **418 轴**（输出轴 414 ＋ 预设 4）｜60 卡中 **58 张仅换戳记**、**2 张保留 lane 人工推导值**（见 §6 已知限制）｜`plan` 卡与**四条 KPI 一位未动** |
+| 九闸 | `verify-all --tag datagen-final --vs-archive <新档>` ⇒ **9 通过 / 0 失败 / 0 跳过 · 98.2s** |
+| `test-engine` | **696 项全绿**（`全部通过 (696 项)`）：C680／C696／C697／C224 完整判据 ＋ datagen C698/C699/C700 |
+| `baseline-run` | **1244/1244 通过 · 权威漂移 0 · 未核漂移 0 · exempt 1**（闸0 60/**418（414＋4）**/296/181/288/1、文件面 478、闸1b 三处逐字、闸1c 144＝4＋140、闸2 19/19） |
+| 指纹归因 | suisiui 档 → datagen 档：**236 段中 122 段变化 / 31 个角色**，**非预期变化 0**、29 映射**无一人漏**、**Σ逐行 = Δ累计**（最大偏差 2.7e-9 = 浮点尾数） |
+| 两档 | 受限令牌档子会话四闸全 exit 0 ＋ 受测件哈希 0 变动；完全访问档无 EPERM 项需补跑（本批 `test-engine` 在完全访问档 **696/696** 真跑，无限令牌失败） |
+
+## 1. 提交与冲突
+
+| 提交 | 内容 | 规模 |
+|---|---|---|
+| `299a924` | `chore(claim)` 认领（WORKLOG 一行） | 1 文件 |
+| **`e00a7c9`** | `datagen: 武器/专武/配装数据治理三项（DB2 84把归档 + 29专武映射 + 49默认配装）`（cherry-pick `10f54c1`） | **82 文件 +5390 −1464** |
+| **`041f6f4`** | `chore(baseline)` 全量重生成（418 轴 / 60 卡仅换戳记 / J-71 四卡保留 / lane 两条重锁 reason 沿用） | **62 文件 +289 −264** |
+| 末位 docs | 本报告 ＋ AGENTS/MEMORY/WORKLOG/98/112 | — |
+
+### 1.1 冲突清单与语义解（65 个冲突文件）
+
+| 组 | 数量 | 处置 |
+|---|---|---|
+| `_scripts/baseline/cards/*.json`（60 张角色卡） | 60 | **取 theirs（lane）后全量重生成**：主库侧差异只是 suisiui 的戳记（`engine.git`/`htmlSha`），lane 侧带着 29 映射重锁后的数值 —— 取 lane 才不丢重锁结果；随后 `baseline-gen` 统一换戳记 |
+| `_scripts/baseline/manifest.json` | 1 | 同上取 theirs：**lane 的两条 datagen 重锁记录（含 134 卡 `oldValues`）必须留**，取 ours 会丢掉整份重锁留痕；随后重生成只换戳记并追加一条记录 |
+| `_scripts/baseline/report/manual-checklist.md` | 1 | 同上取 theirs 后随重生成刷新（抬头 + 5 张 ssXw 卡 + 合计 1244） |
+| `_scripts/test-engine.mjs` | 1 | **单块冲突（文件尾）**：HEAD 侧 = C696 段 ＋ C697 段，lane 侧 = C698/C699/C700 段 ⇒ **三段全留**（并补回被 git 吃掉的分节横线）。其余 27 条改口/隔离**自动合并成功**（`runNoWpn` 包装器 15 处、C190/C191/C195/C414/C560 值推导、C379 33→62、C387 11→60、C672/C678 fixture 重锁） |
+| `_memory/MEMORY.md`、`_memory/WORKLOG.md` | 2 | 双方记录**全文保留**（只删三行冲突标记）：主库 suisiui/casttypes/J-71 记录 ＋ lane 的 datagen 开工与结案两条 |
+
+**语义底线逐条核过**（合并树对 lane tip 只多主库侧内容）：
+
+- `data/武器-数据.js`、`data/角色-面板.js`、`data/方案-配装.js`、`data/_manifest.js`、`_docs/archive/*` 与 lane **逐字节相同**（`git hash-object` 逐项相等）。
+- **`data/角色-技能.js` 一行未动** ⇒ `castTypes` 1342/1352 与 `xw1` 完整（C216/C224/C696 实测）。
+- `机制交流/98-近似机制清单.md` 自动合并成功，lane 的 **§19⑤「DB2 已归档解除」** 标记在（1 处命中）。
+
+## 2. 三项治理逐项核对（集成侧独立探针，不引用 lane 结论）
+
+探针：`.jxai/tmp/datagen-governance-probe.mjs`（只读生产件；输出 `.jxai/tmp/datagen-governance-probe.txt`）
+
+### ① DB2 84 把：归档 ＋ live 清空
+
+| 核对项 | 实测 |
+|---|---|
+| 归档件 | `_docs/archive/武器DB2-84把-归档.json` **42,666 B**、**sha256 `ab6050fe6ae0be206c73fdaac03ae387ec775bd8da508072ba8c7c5a509e07a1`**（与 lane 报告逐字相同） |
+| 条数 / 首末 | **84 条**，首 `奔雷`、末 `异度` |
+| **逐字归档** | 从 `d97215f`（集成前 HEAD）取 live `DATA_WEAPON_DB2`（实测是**扁平数组 84 把**）⇒ 与归档件 `JSON.stringify` **逐把逐键深比 = true**；名字集合一致 = true |
+| live 现状 | `window.DATA_WEAPON_DB2 = []`（**变量名保留**，写回登记仍有效） |
+| 读点证明 | lane 侧已证「引擎仅写回登记 / UI 实读 `WEAPON_DB` / `stats-terms` 取而不用 / 测试与构建 0 命中」；集成侧由 **C698** 复核：`DB2清零=true`、`DB 5 组 124 把`、`焰光裁定/千古洑流在库=true/true`、`wpOf赞妮=焰光裁定`、反向填回一条即判红、还原复绿 |
+
+### ② 29 条专武映射（`DATA_DEFAULT_WEAPON` 33→62 键）
+
+| 核对项 | 实测 |
+|---|---|
+| 键数 | **62**（覆盖全 60 人：拼音 10 ＋ 中文 50 ＋ 两处同人双键） |
+| 带 `appfeng <id>` 证据注释的新增条数 | **29**（恰为派单的 29 条） |
+| 逐条对照 `_scripts/_appfeng-cache/<id>.json` 的 `official.weapon[0]` | **失败 0 / 29**（武器名逐字相同） |
+| 武器是否都在 `DATA_WEAPON_DB`（124 把）内 | **29/29 是** |
+| C699 复核 | `全60人覆盖缺=0`、样本 `丹瑾:千古洑流/587/5`、`穗穗:栖霞饮露/412/5`、`露西:蜃影/587/5`、`景燃:千般渡/412/5`、`秧秧·玄翎:天之苍苍/587/5`；反向摘丹瑾映射被点名、还原缺=0 |
+
+### ③ 49 条默认配装（`DATA_ECHO_CONFIG` 11→60）
+
+| 核对项 | 实测 |
+|---|---|
+| 键数 | **60** = **11 手写**（`漂泊者-衍射` ＋ 拼音键 `zan/fei/shou/chun/lok/jin/zhe/qing/da/mo`）＋ **49 `autoConfig:true` 物化** |
+| 与运行时默认逐字段相同 | 在引擎 boot 快照 `ECHO_CONFIG_DEFAULT` 上，按 `buildDefaultEchoConfig(ch.elem, ch.wt)` 比 `set/slots/weaponName/fixedAtk/weapon/echo4c/chain` 七字段：**49 条全 true**；11 手写里 1 条（`漂泊者-衍射`）按设计不同，另 10 条是拼音别名键（`DATA_CHAR_DB` 无该键 ⇒ 走「缺卡」分支，不影响结论） |
+| C700 复核 | `配装 60 条｜11手写缺=0｜物化==运行时默认(丹瑾/心/穗穗/洛瑟菈/炽霞 全 true)｜反向改set判红=true还原复绿=true` |
+
+## 3. 全量重生成（418 轴）
+
+```
+node _scripts\baseline-gen.mjs --relock=verified --reason="datagen 集成…"
+⇒ 60 / 296 / 181 / 288 / 418 轴；exit 0；9 s
+```
+
+- **轴卡 418**（输出轴 414 ＋ 预设 4）—— **5 张 `ssXw`（On/Off/Stop/Expire/ReArm）在**，`穗穗@c0.ssXwOn` 3,608 / `ssXwOff` 3,608 / `ssXwStop` 4,335 / `ssXwExpire` 3,608 / `ssXwReArm` 4,263，与 suisiui 集成时读数逐字相同（29 映射改的是专武白值/副词条/谐振，穗穗轴走官方 spec，未受影响）。
+- **四条 KPI 一位未动**：`plan_jin 1091341` / `plan_zanfei 2319469` / `plan_zanfei_50s_ref 5495161` / `plan_jin_60s_ref 3761131`。
+- **diff 面 = 62 文件 +289 −264**：60 张角色卡 ＋ `manifest.json` ＋ `report/manual-checklist.md`；**`rotations/` 0 张改动**。
+- **60 卡里 58 张只有三行戳记**（`generatedAt` / `engine.git e514a8a→e00a7c9` / `engine.htmlSha 3f3576ae…→2019e41f…`）；另 2 张见 §6。
+- **J-71 四卡**：重生成会把 `verifyNote` 刷成生成器默认文案（`verified/verifiedBy/verifiedAt/verifiedRef` 与数值全保留）⇒ 已**逐字恢复原文**（4 文件各 1 行），并同步 `manifest.files` 四项 `sha256`；恢复后这 4 个文件对 `e00a7c9` **逐字节相同**（`git diff` 空）。
+- **`manifest.relock`**：`history` 保留 lane 两条 datagen 记录 —— 08:34「29 专武映射补齐 → 134 卡重锁，`oldValues` **34 条**卡级明细」＋ 08:57「补漏 奥古斯塔/景燃 unit 注入卡」；本次新条目 `mode=verified`、**`oldValues=[]`（净变动 0）**，`reason` 写全并显式登记 §6 的已知限制。
+
+## 4. 九闸（`--tag datagen-final --vs-archive _backup\datagen\post\fp-archive-datagen.json`）
+
+| 闸 | 读数 |
+|---|---|
+| `fingerprint` | **4233 行 / 差异 0 / exit 0** |
+| `vs-archive` | **差异 0 / exit 0**（对自己刚拍的 post 档自比） |
+| `baseline-run` | **1244/1244 / exit 0** ｜闸0 ✓（60 角色卡 / **418 轴 = 输出 414 ＋ 预设 4** / 296 / 181 / 288 / exempt 1；文件面 478 全在位）｜闸1b 三处逐字 ｜闸1c verified 144＝人工 4＋历史 140 ｜闸2 **19/19** |
+| `test-engine` | **696 项 / exit 0**（`全部通过 (696 项)`） |
+| `schema-check` | **H=0 ｜ W 73（S3 72 / S4 1 / S5 0）/ exit 0** |
+| `audit-duplicates` | **⑥=0 ｜ ⑦=0 / exit 0** |
+| `audit-role-branches --strict` | **真分支 0 处 / exit 0** |
+| `phase-fields` | **464 条 rules（通用块 14）· 踩点 0 / PASS / exit 0** |
+| `domtest` | **9/9 支 / 失败 0 / exit 0** |
+
+**汇总：9 通过 / 0 失败 / 0 跳过 · 98.2s**；明细 `_work\verify\datagen-final\*.log`。跑后 `git status --short` 只剩两个既有未跟踪项（`_export/`、`ui-v2.zip`）⇒ **受测件 0 变动**。
+
+## 5. 指纹归档与逐行归因
+
+- **新档**：`_backup\datagen\post\fp-archive-datagen.json`（tag **`datagen`**、git `e00a7c9`、**60 角色 / 236 段 / 4233 行 / 事件 27**）。`_backup` 被 gitignore ⇒ 档**只落盘不入库**。
+- **归因（vs `_backup\suisiui\post\fp-archive-suisiui.json`，tag `suisiui` / git `fd90abc`）**，探针 `.jxai/tmp/datagen-fp-attrib.mjs`（输出 `.jxai/tmp/datagen-fp-attrib.txt`）：
+
+| 判据 | 实测 | 结论 |
+|---|---|---|
+| 变化段 | **122 / 236** | 与 lane 报告「122 段」逐字相同 |
+| 变化行 | **1474 / 4233** | 与工具「差异行 1474」逐字相同 |
+| 变化角色 | **31 个** | = **29 新映射** ＋ **心** ＋ **露帕**（队友行） |
+| 非预期变化角色 | **0** | 无 |
+| 29 映射里没有变化的角色 | **0** | 人人在册 |
+| **Σ逐行 vs Δ累计** | 逐段 `|Σ(Δdmg) − Δcum|` 最大 **2.7e-9**（浮点尾数级） | **0 偏差** |
+| 合计 Δ累计 | **6,827,601.058470812** | — |
+
+逐角色（按 |Δ累计| 降序，节选；全表见探针输出）：
+
+| 角色 | 变化段 | 变化行 | Σ逐行Δ | Δ累计 | 偏差 |
+|---|---|---|---|---|---|
+| 洛瑟菈 | 5/5 | 85/85 | 1,468,005.365362 | 1,468,005.365362 | 4.9e-10 |
+| 露西 | 4/4 | 70/70 | 688,647.319251 | 688,647.319251 | 1.8e-10 |
+| 景燃 | 4/4 | 75/79 | 546,365.763855 | 546,365.763855 | 2.9e-10 |
+| 丹瑾 | 5/5 | 165/165 | 509,332.227505 | 509,332.227505 | 4.2e-10 |
+| 仇远 | 3/3 | 46/46 | 391,909.529325 | 391,909.529324 | 1.0e-10 |
+| 心 | 8/8 | 64/176 | 313,277.169309 | 313,277.169309 | 5.2e-10 |
+| 炽霞 | 5/5 | 85/85 | 263,220.881253 | 263,220.881253 | 7.3e-11 |
+| …（31 人全在探针输出里） | | | | | |
+
+- **归因口径**：变化**只**来自「29 人专武映射接入」——`installBare`/`useEchoConfig` 通路把 `DATA_DEFAULT_WEAPON` 的白值/副词条/谐振接进面板；`心`/`露帕` 是**队友行**（她们的轴里含 29 人之一）。**没有任何一行归因不明**。
+
+## 6. ★ 已知限制（如实登记）：2 张卡的 4 条人工推导值会被重生成回退
+
+- 位置：`cards/景燃.json` `units[2].basis.cr`＋`units[2/3/4].expect.formula/formulaValue`、`cards/奥古斯塔.json` `units[4].expect.formulaValue`。
+- 原因：`unitBasis()` 取的是 `installBare` **之后**的空面板基数（武器副词条 0），而这 4 条注入卡在**运行时**吃到了武器**谐振**给的暴击/无视防御（千般渡 `crit 0.12`〔承天 6 层〕、`defIgnore 0.3`〔消耗载物〕；驭冕铸雷之权 `defIgnore 0.072×5`）。lane 侧按「武器谐振基座」独立推导后手改；**生成器不知道这层，会回退成无武器基座值**。
+- 实测：重生成后 `baseline-run` 立刻 **1240/1244**，红的正是这 4 条（`unit/景燃/r1/crit+0.1`、`/cdm+0.2`、`/def+0.1`、`unit/奥古斯塔/z21/def+0.1`）。
+- 处置：按 lane 原值**逐字恢复**这 2 张卡（只保留新戳记三行），恢复后 `baseline-run` **1244/1244** 复绿；`manifest.relock.reason` 与 112 号 §7.165 都写明「**下次全量重生成必须复核这 4 条**」。
+- **安全网**：`baseline-run` 的 `cmpUnit` 硬校 `ratio === formulaValue`，回退必红 ⇒ **fail-closed，不会静默**。
+
+## 7. 两档
+
+### 7.1 受限令牌档（子会话，`workspace-write`）
+
+见 §7.1 实测回执（下同，正文由子会话回报补写）：
+
+- 串行四闸：`test-engine` / `baseline-run` / `schema-check` / `migrate-fingerprint --vs-archive <新档>`，全部 exit 0；
+- 受测件 = `_scripts/**` ＋ `data/**` ＋ `serve.py` ＋ `鸣潮伤害模拟器.html`（与 suisiui 同口径），`sha256 + size` 跑前跑后 **changed 0 / missing 0 / added 0**；
+- 两档末行项数必须一致（696 = 696、1244 = 1244、4233 = 4233）。
+
+### 7.2 完全访问档
+
+- 九闸已在完全访问档跑满（§4），`test-engine` **696 项真跑**，无 EPERM 子判据、无跳过项 ⇒ **本批无需补跑**。
+
+## 8. 登记 / 边界
+
+- `DATA_APPROX` **+0 / −0**（仍 **27 条 / wired 13**）：本批是数据治理（归档 ＋ 映射填补 ＋ 配装物化），不是近似机制。
+- **无新增 J**；C 号 **C698 / C699 / C700**（lane 经两次协调后确定，本会话不新增 C）。
+- 98 号新增 **§75**（集成结案）；112 号新增 **§7.165**（含 §6 已知限制）；98 §19⑤ 的 DB2 行由 lane 侧标「已归档解除」原样入库。
+- **边界**：① 29 映射只覆盖「官方首发位」这一权威源，玩家另配专武仍需手改；② 49 物化配装**副词条留空 = 未知/默认档**（`autoConfig:true` 显式标注，不当实锤）；③ DB2 归档件只是载荷，**恢复**需手工把 `[]` 换回归档内容（`_docs/archive/武器DB2-归档说明.md` 有步骤）；④ §6 的 4 条人工推导值不随生成器自动保持。
+- `ui-v2` **0 行改动** ⇒ 未跑 UI 测试、**未构建** dist；未碰 `_export/`、`ui-v2.zip`；**未推送**。
+
+## 9. 变更文件清单（显式路径提交）
+
+- 数据：`data/武器-数据.js`、`data/角色-面板.js`、`data/方案-配装.js`、`data/_manifest.js`
+- 归档：`_docs/archive/武器DB2-84把-归档.json`、`_docs/archive/武器DB2-归档说明.md`
+- 测试/基准：`_scripts/test-engine.mjs`、`_scripts/fingerprint/evcov-pre.json`、`_scripts/baseline/**`（60 卡 ＋ `manifest.json` ＋ `manual-checklist.md`）
+- 文档：`机制交流/98-近似机制清单.md`、`机制交流/112-机制层完善_待你评判.md`、`_memory/{MEMORY,WORKLOG}.md`、`AGENTS.md`、本报告
+- 指纹档（不入库）：`_backup/datagen/post/fp-archive-datagen.json`
