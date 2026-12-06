@@ -1,10 +1,12 @@
 <script setup>
 import { computed } from 'vue'
 import { highTier, selectTarget, targetFieldSpecs } from './targetSettings.js'
+import { groupMonsters, pinyinInitial } from '../team/nameSort.js'
 
 const props = defineProps({ draft: Object, catalog: Object })
 const emit = defineEmits(['update:draft'])
 const selected = computed(() => props.catalog.monsters.find(monster => monster.monId === props.draft.source))
+const monsterGroups = computed(() => groupMonsters(props.catalog.monsters))
 const fields = targetFieldSpecs
 
 function patch(values) {
@@ -23,9 +25,9 @@ function changeTier(tier) {
         <option value="">原单目标口径</option>
         <option value="custom">自建目标</option>
         <option v-if="draft.source && draft.source !== 'custom' && !selected" :value="draft.source">{{ draft.name || draft.source }}（不在当前怪物表）</option>
-        <optgroup label="怪物资料（非官方）">
-          <option v-for="monster in catalog.monsters" :key="monster.monId" :value="monster.monId">
-            {{ monster.name }} · {{ monster.cost ? `${monster.cost}C` : 'Cost 未知' }} · {{ monster.tier || '危险等级未知' }}
+        <optgroup v-for="group in monsterGroups" :key="group.label" :label="group.label">
+          <option v-for="monster in group.items" :key="monster.monId" :value="monster.monId">
+            {{ pinyinInitial(monster.name) }} · {{ monster.name }} · {{ monster.cost ? `${monster.cost}C` : 'Cost 未知' }} · {{ monster.tier || '危险等级未知' }}
           </option>
         </optgroup>
       </select>

@@ -1,9 +1,16 @@
 <script setup>
+import { computed } from 'vue'
 import EquipmentTextDialog from './EquipmentTextDialog.vue'
+import { groupByInitial, groupCharacters, pinyinInitial } from './nameSort.js'
 
 const props = defineProps({ member: Object, catalog: Object, members: Array })
 const emit = defineEmits(['character', 'loadout'])
 const roles = { main: '主C', sub1: '副C 1', sub2: '副C 2' }
+const characterGroups = computed(() => groupCharacters(props.catalog.characters))
+const weaponGroups = computed(() => {
+  const names = [...new Set([props.member.weaponName, ...(props.member.weapons ?? [])])].filter(Boolean)
+  return groupByInitial(names)
+})
 
 // 角色下拉排除已在其他队伍槽位的角色。
 function occupied(key) {
@@ -17,7 +24,9 @@ function occupied(key) {
     <div class="char-fields">
       <label>角色
         <select :value="member.key" @change="emit('character', member.slot, $event.target.value)">
-          <option v-for="char in catalog.characters" :key="char.key" :value="char.key" :disabled="occupied(char.key)">{{ char.name }}</option>
+          <optgroup v-for="group in characterGroups" :key="group.element" :label="group.element">
+            <option v-for="char in group.items" :key="char.key" :value="char.key" :disabled="occupied(char.key)">{{ pinyinInitial(char.name) }} · {{ char.name }}</option>
+          </optgroup>
         </select>
       </label>
       <label>共鸣链
@@ -27,7 +36,9 @@ function occupied(key) {
       </label>
       <label>武器
         <select :value="member.weaponName" @change="emit('loadout', member.key, 'weaponName', $event.target.value)">
-          <option v-for="name in member.weapons" :key="name">{{ name }}</option>
+          <optgroup v-for="group in weaponGroups" :key="group.initial" :label="group.initial">
+            <option v-for="name in group.items" :key="name" :value="name">{{ group.initial }} · {{ name }}</option>
+          </optgroup>
         </select>
       </label>
       <label>谐振

@@ -2,10 +2,12 @@
 import { computed } from 'vue'
 import { selectEntry } from './monsterQueue.js'
 import { highTier, targetFieldSpecs } from './targetSettings.js'
+import { groupMonsters, pinyinInitial } from '../team/nameSort.js'
 
 const props = defineProps({ draft: Object, catalog: Object, index: Number })
 const emit = defineEmits(['update:draft', 'patch', 'remove', 'front', 'sync'])
 const selected = computed(() => props.catalog.monsters.find(monster => monster.monId === props.draft.source))
+const monsterGroups = computed(() => groupMonsters(props.catalog.monsters))
 // 字段级编辑只交增量，由持有草稿 ref 的顶层合并，避免同 tick 连改两字段时旧 props 互相覆盖。
 function patch(values) {
   emit('patch', values)
@@ -25,9 +27,9 @@ function patch(values) {
         <option value="">默认怪（原单目标口径）</option>
         <option value="custom">自建目标</option>
         <option v-if="draft.source && draft.source !== 'custom' && !selected" :value="draft.source">{{ draft.name || draft.source }}（不在当前怪物表）</option>
-        <optgroup label="怪物资料（非官方）">
-          <option v-for="monster in catalog.monsters" :key="monster.monId" :value="monster.monId">
-            {{ monster.name }} · {{ monster.cost ? `${monster.cost}C` : 'Cost 未知' }} · {{ monster.tier || '危险等级未知' }}
+        <optgroup v-for="group in monsterGroups" :key="group.label" :label="group.label">
+          <option v-for="monster in group.items" :key="monster.monId" :value="monster.monId">
+            {{ pinyinInitial(monster.name) }} · {{ monster.name }} · {{ monster.cost ? `${monster.cost}C` : 'Cost 未知' }} · {{ monster.tier || '危险等级未知' }}
           </option>
         </optgroup>
       </select>

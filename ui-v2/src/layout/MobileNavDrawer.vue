@@ -44,6 +44,7 @@ function restoreFocus() {
       <header class="drawer-header">
         <h2 id="drawer-title">队员配置</h2>
         <button type="button" autofocus @click="drawer.close()">关闭</button>
+        <p class="drawer-sort-hint">角色按属性、武器按拼音分组；未知项排在最后。</p>
       </header>
       <CharSlotCard v-if="activeMember" :member="activeMember"
         v-bind="{ members, catalog }" @character="(...args) => emit('character', ...args)"
@@ -53,3 +54,7 @@ function restoreFocus() {
     </dialog>
   </div>
 </template>
+
+<style scoped>
+.drawer-sort-hint { margin: 0; color: var(--muted); font-size: .78rem; }
+</style>
