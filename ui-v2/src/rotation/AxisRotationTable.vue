@@ -5,7 +5,7 @@ import AxisFollowUpRow from './AxisFollowUpRow.vue'
 import RowActions from './RowActions.vue'
 
 defineProps({ rows: Array, visible: Array, before: Number, after: Number, members: Array, names: Map,
-  rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function, highlightedKey: String })
+  rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function, highlightedKey: String, lastEditedKey: String })
 const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'openFollowUp'])
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(row, event) {
@@ -21,7 +21,7 @@ function inspect(row, event) {
       <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td colspan="8" :style="{ height: `${before}px` }"></td></tr>
       <template v-for="item in visible" :key="item.key">
         <tr v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :data-event="item.row.event"
-          :class="{ 'is-inserted': highlightedKey === item.key }"
+          :class="{ 'is-inserted': highlightedKey === item.key, 'is-last-edited': lastEditedKey === item.key }"
           :aria-rowindex="item.row.rowIndex + 2" @click="inspect(item.row, $event)">
           <td><button type="button" class="inspect-row" aria-haspopup="dialog" :aria-label="`检查第 ${item.row.rowIndex + 1} 步`" @click="emit('inspect', item.row)">{{ item.row.rowIndex + 1 }}</button></td>
           <AxisRowFields :row="item.row" :members="members" :names="names" :mode="rowMode(item.row)"

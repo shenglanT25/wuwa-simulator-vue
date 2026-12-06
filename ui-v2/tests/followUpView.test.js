@@ -54,7 +54,10 @@ test('桌面与手机轴把只读派生小行穿插在手动行之间，原施�
     assert.match(html, /data-unknown="3"/, '无来源命中按秒列为来源未确认')
     assert.match(html, /来源未确认 · 1 笔/)
     if (desktop) assert.match(html, /data-followup-sum="0"[\s\S]{0,80}?派生 2 击 · 120/, '施放行显示派生汇总')
-    else assert.match(html, /1 命中<!--\[--> · 派生 2 击 120/, '手机卡片显示派生汇总')
+    else {
+      assert.match(html, /1 命中<!--\[--> · 派生 2 击(?! \d)/, '手机卡片显示派生笔数，合计移入 title 防截断')
+      assert.match(html, /title="派生 2 击 · 合计 120"/, '派生合计在 title 完整保留')
+    }
     assert.equal((html.match(/data-row-key=/g) ?? []).length, 2, '派生小行不写成轴行')
     assert.equal((html.match(/data-step=/g) ?? []).length, 2)
     const segment = html.slice(html.indexOf('data-followup="2"'), html.indexOf('data-followup="3"'))

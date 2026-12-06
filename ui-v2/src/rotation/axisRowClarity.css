@@ -11,18 +11,22 @@
 .axis-kind.is-skill { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .axis-kind.is-event { color: #e8c281; background: rgb(232 194 129 / 12%); border-color: rgb(232 194 129 / 48%); }
 .axis-kind.is-marker { color: #9ecbff; background: rgb(158 203 255 / 12%); border-color: rgb(158 203 255 / 48%); }
-.event-field { display: inline-flex; align-items: center; gap: .3rem; width: auto; max-width: 100%; padding: .2rem .35rem; border: 1px solid rgb(232 194 129 / 35%); border-radius: .35rem; background: rgb(232 194 129 / 7%); }
+.event-field { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3rem; width: auto; max-width: 100%; padding: .2rem .35rem; border: 1px solid rgb(232 194 129 / 35%); border-radius: .35rem; background: rgb(232 194 129 / 7%); font-size: .85rem; line-height: 1.2; white-space: normal; text-align: start; }
 .event-edit-entry { flex: none; padding: .05rem .3rem; color: #e8c281; border: 1px solid rgb(232 194 129 / 45%); border-radius: .25rem; font-size: .7rem; }
 .marker-select { color: #9ecbff; }
 .card-skill.marker-card::after, .card-skill.event-card::after { display: none; }
 .card-skill.marker-card select { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .card-title .axis-kind { margin-inline-end: .15rem; }
 .insertion-notice { margin: 0 0 .5rem; padding: .35rem .55rem; color: var(--accent); background: var(--surface); border-inline-start: 3px solid var(--accent); border-radius: .3rem; font-size: .82rem; }
-.rotation-table th:nth-child(7), .rotation-table td:nth-child(7) { width: 8.5rem; }
+.rotation-table th:nth-child(7), .rotation-table td:nth-child(7) { width: 7rem; }
 .rotation-table .row-status { white-space: normal; }
 .rotation-table .row-status .row-badges { flex-wrap: wrap; }
 .card-edit .row-badges { flex: 0 0 auto; }
 .rotation-table tr.is-inserted, .rotation-cards li.is-inserted article { animation: inserted-row 2.5s ease-out; }
+/* 最新编辑／打开行：明显但不过分的强调色底与左侧标记，切到下一行后焦点跟随，不持久化。 */
+.rotation-table tr.is-last-edited { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.rotation-table tr.is-last-edited td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.rotation-cards li.is-last-edited article { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
 @keyframes inserted-row {
   0%, 35% { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
   100% { background: var(--surface); }
@@ -32,4 +36,7 @@
   .event-field { gap: .2rem; padding: .15rem .25rem; }
   .event-edit-entry { display: none; }
   .rotation-table th:nth-child(7), .rotation-table td:nth-child(7) { width: 6.5rem; }
+  /* 徽标说明在窄屏改为就地展开：浮窗锚在触发按钮上会越出屏幕左缘并被裁掉。 */
+  .badge-legend[open] { flex-basis: 100%; }
+  .badge-legend[open] dl { position: static; width: auto; margin: .35rem 0 0; box-shadow: none; }
 }

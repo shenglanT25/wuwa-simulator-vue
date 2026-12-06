@@ -21,7 +21,7 @@ export function useRotationWindow(items) {
   const viewport = ref(null)
   const scrollTop = ref(0)
   const viewportHeight = ref(0)
-  const rowHeight = computed(() => desktop.value ? 48 : 84)
+  const rowHeight = computed(() => desktop.value ? 48 : 96)
   const followHeight = computed(() => desktop.value ? 30 : 44)
   const virtual = computed(() => items.value.length > 50)
 
@@ -41,7 +41,10 @@ export function useRotationWindow(items) {
   const end = computed(() => virtual.value
     ? Math.min(items.value.length, lowerBound(metrics.value.offsets, scrollTop.value + viewportHeight.value) + 4)
     : items.value.length)
-  const visible = computed(() => items.value.slice(start.value, end.value))
+  // 窗口区间单独缓存：滚动像素未跨过行边界时 visible 保持同一数组引用，
+  // 避免每个 scroll 事件都触发整段可见行重渲染（长轴滚动卡顿的主因）。
+  const range = computed(() => [start.value, end.value])
+  const visible = computed(() => items.value.slice(range.value[0], range.value[1]))
   const before = computed(() => start.value ? metrics.value.offsets[start.value] : 0)
   const after = computed(() => start.value || end.value < items.value.length
     ? metrics.value.total - (end.value < items.value.length ? metrics.value.offsets[end.value] : metrics.value.total) : 0)
@@ -49,6 +52,14 @@ export function useRotationWindow(items) {
   function measure() {
     scrollTop.value = viewport.value?.scrollTop ?? 0
     viewportHeight.value = viewport.value?.clientHeight ?? 0
+  }
+
+  // 滚动事件按帧合并：一帧内多次 scroll 只读一次几何，减少响应式刷新。
+  let frame = 0
+  function queueMeasure() {
+    if (!globalThis.requestAnimationFrame) return measure()
+    if (frame) return
+    frame = globalThis.requestAnimationFrame(() => { frame = 0; measure() })
   }
 
   const offsetOf = index => metrics.value.offsets[index] ?? 0
@@ -79,7 +90,8 @@ export function useRotationWindow(items) {
     media.removeEventListener('change', changeLayout)
     win.removeEventListener('resize', changeLayout)
     doc.removeEventListener('visibilitychange', changeLayout)
+    globalThis.cancelAnimationFrame?.(frame)
     observer?.disconnect()
   })
-  return { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, offsetOf }
+  return { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, queueMeasure, offsetOf }
 }

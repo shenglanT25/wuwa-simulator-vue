@@ -37,7 +37,7 @@
   overflow-anchor: none;
 }
 .rotation-table th:first-child { width: 3rem; }
-.rotation-table th:nth-child(2) { width: 12%; }
+.rotation-table th:nth-child(2) { width: 6rem; }
 .rotation-table th:nth-child(5) { width: 3.5rem; }
 .axis-field { width: 100%; min-width: 0; padding: .2rem .3rem; font: inherit; text-overflow: ellipsis; }
 .axis-actor { display: flex; align-items: center; gap: .25rem; min-width: 0; }
@@ -53,14 +53,24 @@ input.axis-field, .axis-range input {
 .axis-range { margin-top: .35rem; }
 .axis-range input { width: 4.5rem; padding: .2rem; margin-inline-start: .25rem; }
 .rotation-table tr:focus-within { background: var(--surface); }
-.rotation-table th:nth-child(3) { width: 17%; }
+.rotation-table th:nth-child(3) { width: 11rem; }
 .rotation-table th:nth-child(6), .rotation-table td:nth-child(6) { text-align: end; }
-.rotation-table th:nth-child(6) { width: 17%; }
-.rotation-table th:last-child { width: 190px; }
+.rotation-table th:nth-child(6) { width: 9rem; }
+.rotation-table th:last-child { width: 170px; }
 .rotation-table td:last-child, .rotation-table th:last-child { text-align: start; padding-inline-start: .7rem; }
 .rotation-table thead { position: sticky; top: 0; z-index: 1; background: var(--background); }
 .rotation-table tr[data-step] { height: var(--rotation-row); }
 .rotation-table tr[data-step] td:not(:last-child) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* 技能／事件列：名称以可换行文本直接显示，下拉只作透明编辑层，长技能名不再被裁掉。 */
+.rotation-table tr[data-step] td.axis-skill-td { white-space: normal; padding-block: .3rem; }
+.axis-skill-cell { position: relative; display: flex; align-items: center; gap: .3rem; min-height: 32px; }
+.axis-skill-cell:focus-within { outline: 2px solid var(--accent); border-radius: .25rem; }
+.axis-skill-name { min-width: 0; font-size: .85rem; line-height: 1.2; overflow-wrap: anywhere; }
+.axis-skill-cell select.axis-field { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+@media (min-width: 1024px) {
+  .rotation-viewport { overflow-x: auto; }
+  .rotation-table { min-width: 60rem; }
+}
 .rotation-table .rotation-spacer td { padding: 0; border: 0; }
 .row-actions { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
 .row-actions button { padding: .22rem .45rem; font-size: .82rem; }
@@ -83,7 +93,9 @@ input.axis-field, .axis-range input {
 .card-skill::after { content: ''; flex: none; border: .25rem solid transparent; border-top-color: var(--muted); transform: translateY(.125rem); }
 .card-skill:focus-within { outline: 2px solid var(--accent); border-radius: .25rem; }
 .card-skill select { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
-.card-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 主信息两行：第一行类型·角色·技能代码，第二行完整技能说明／事件摘要，各自省略不互相挤占。 */
+.card-title { min-width: 0; display: grid; gap: .05rem; align-content: center; }
+.card-title strong, .card-title small { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card-title small { font-size: .75rem; font-weight: normal; color: var(--muted); }
 .card-damage { flex: none; color: var(--accent); font-variant-numeric: tabular-nums; }
 .card-edit { display: flex; align-items: center; gap: .35rem; min-width: 0; }
@@ -96,6 +108,8 @@ input.axis-field, .axis-range input {
 .card-more > summary { cursor: pointer; list-style: none; }
 .card-more > summary::-webkit-details-marker { display: none; }
 .card-more-menu { position: absolute; z-index: 11; inset-inline-end: 0; bottom: calc(100% + .2rem); min-width: 10rem; padding: .35rem; background: var(--surface); border: 1px solid var(--line); border-radius: .4rem; box-shadow: 0 6px 20px rgb(0 0 0 / 22%); }
+/* 首行等上方空间不足时向下展开，避免被滚动视口上沿裁剪。 */
+.card-more-menu.is-down { bottom: auto; top: calc(100% + .2rem); }
 .rotation-cards .row-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
 .rotation-cards .row-actions button { min-height: 36px; padding: .15rem .4rem; }
 .card-edit .row-badges { flex: 1 1 auto; }

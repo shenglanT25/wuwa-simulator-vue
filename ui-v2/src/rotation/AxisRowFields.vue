@@ -4,12 +4,18 @@ import AxisSkillSelect from './AxisSkillSelect.vue'
 import AxisTimeInput from './AxisTimeInput.vue'
 import { eventLabel, eventSummary } from './axisEvent.js'
 import { skillsForMode } from './modeTimeline.js'
+import { skillOptionLabel } from './skillOptions.js'
 
 const props = defineProps({ row: Object, members: Array, names: Map, mode: String })
 const emit = defineEmits(['commit', 'event'])
 const member = computed(() => props.members.find(item => [item.key, item.name].includes(props.row.chr)))
 const actor = computed(() => member.value?.key ?? props.row.chr)
 const skills = computed(() => skillsForMode(member.value, props.mode))
+// 技能名直接显示在单元格文本里（可换行），下拉只作透明编辑层，长名不再被裁掉。
+const skillLabel = computed(() => {
+  const skill = skills.value.find(item => item.id === props.row.skill)
+  return skill ? skillOptionLabel(skill) : props.row.skill
+})
 // 计算失败时仍显示最后一次提交成功的角色。
 function changeActor(event) {
   const select = event.currentTarget
@@ -31,7 +37,7 @@ function changeActor(event) {
       <span v-if="mode" class="axis-mode-tag" :title="`当前模态 · ${mode}`">模态 · {{ mode }}</span>
     </div>
   </td>
-  <td>
+  <td class="axis-skill-td">
     <button v-if="row.event" type="button" class="axis-field event-field" :data-event="row.event"
       :title="eventSummary(row)" @click.stop="emit('event')"><span class="axis-kind is-event">事件</span> · {{ eventLabel(row) }}<small v-if="eventSummary(row)"> · {{ eventSummary(row) }}</small><span class="event-edit-entry">编辑</span></button>
     <template v-else-if="row.skill === '进战'">
@@ -42,10 +48,11 @@ function changeActor(event) {
         <option v-for="item in skills" :key="item.id" :value="item.id">改为技能 · {{ item.name || item.id }}</option>
       </select>
     </template>
-    <template v-else>
+    <div v-else class="axis-skill-cell" :title="skillLabel">
       <span class="axis-kind is-skill">技能</span>
+      <span class="axis-skill-name">{{ skillLabel }}</span>
       <AxisSkillSelect :skill="row.skill" :skills="skills" :step="row.rowIndex + 1" allow-marker
         @commit="emit('commit', 'skill', $event)" />
-    </template>
+    </div>
   </td>
 </template>

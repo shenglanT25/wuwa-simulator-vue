@@ -103,8 +103,8 @@ test('桌面表格与手机卡片按各自行时刻筛选技能，并显示当�
     assert.ok(first.includes('变1') && first.includes('变4') && !first.includes('变2'))
     assert.ok(third.includes('变2') && !third.includes('变1'))
     assert.ok(legacy.includes('变1') && legacy.includes('变2'), '旧轴当前技能必须作为保留项显示')
-    assert.match(html, desktop ? /class="axis-mode-tag"[^>]*>模态 · 电磁</ : /class="card-mode-tag"[^>]*> · 模态 · 电磁</)
-    assert.match(html, desktop ? /class="axis-mode-tag"[^>]*>模态 · 同奏</ : /class="card-mode-tag"[^>]*> · 模态 · 同奏</)
+    assert.match(html, desktop ? /class="axis-mode-tag"[^>]*>模态 · 电磁</ : /class="card-mode-tag"[^>]*>模态 · 电磁</)
+    assert.match(html, desktop ? /class="axis-mode-tag"[^>]*>模态 · 同奏</ : /class="card-mode-tag"[^>]*>模态 · 同奏</)
   }
 })
 

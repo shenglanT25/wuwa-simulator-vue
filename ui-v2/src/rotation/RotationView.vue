@@ -15,6 +15,7 @@ import { useRotationWindow } from './useRotationWindow.js'
 import { useMobileTimeFocus } from './useMobileTimeFocus.js'
 import { useAxisRowDisplay } from './useAxisRowDisplay.js'
 import { useAxisInsertion } from './useAxisInsertion.js'
+import { useRowFocus } from './useRowFocus.js'
 import './rotation.css'
 import './axisRowClarity.css'
 
@@ -31,11 +32,12 @@ const displayItems = computed(() => {
   const rank = { row: 0, auto: 1, attach: 1, unknown: 2 }
   return list.sort((a, b) => a.t - b.t || rank[a.kind] - rank[b.kind] || a.order - b.order)
 })
-const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, offsetOf } = useRotationWindow(displayItems)
+const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, queueMeasure, offsetOf } = useRotationWindow(displayItems)
 const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
 const drawer = ref(null)
 const eventDialog = ref(null)
 const inspectedKey = ref(null)
+const { lastEditedKey, markEdited, updateRow, applyOverrides, saveResources } = useRowFocus(props, inspectedKey)
 const focusedKey = ref(null)
 const selectedHit = ref(null)
 const selectedFollowUp = ref(null)
@@ -55,7 +57,7 @@ function inspect(row) {
 
 function openEvent(row = null) {
   if (row) {
-    eventDialog.value.open(row)
+    markEdited(row.key); eventDialog.value.open(row)
     return
   }
   const last = props.rows.at(-1)
@@ -67,16 +69,16 @@ function saveEvent(draft, key) {
     const added = props.rotation.appendEvent(draft)
     if (added == null) return props.rotation.error.value
     eventDialog.value.close()
-    focusRow(added)
+    focusRow(markEdited(added))
     return ''
   }
   if (!props.rotation.updateEvent(key, draft)) return props.rotation.error.value
   eventDialog.value.close()
-  focusRow(key)
+  focusRow(markEdited(key))
   return ''
 }
 function openRow(row, hitIndex = null) {
-  inspectedKey.value = row.key
+  inspectedKey.value = markEdited(row.key)
   selectedHit.value = hitIndex
   selectedFollowUp.value = null
   selectedFollowUpKind.value = null
@@ -126,7 +128,7 @@ const { notice: insertionNotice, highlightedKey, insert } = useAxisInsertion(pro
 
 function onEdit(action, row) {
   const fallback = props.rows[row.rowIndex + 1]?.key ?? props.rows[row.rowIndex - 1]?.key
-  if (props.rotation.edit(action, row.key)) focusRow(action === 'delete' ? fallback : row.key)
+  if (props.rotation.edit(action, row.key)) focusRow(markEdited(action === 'delete' ? fallback : row.key))
 }
 
 function sort() {
@@ -147,19 +149,19 @@ function sort() {
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
       :style="{ '--rotation-row': `${rowHeight}px`, '--rotation-followup': `${followHeight}px` }" :tabindex="virtual ? 0 : undefined"
-      :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="measure">
+      :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="queueMeasure">
       <AxisRotationTable v-if="desktop && rows.length" :rows="rows" :visible="visible" :before="before" :after="after"
         :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
-        :derived-title="followUpTitle" :highlighted-key="highlightedKey" @inspect="inspect" @edit-event="openEvent"
-        @update="(key, field, value) => rotation.updateRow(key, field, value)" @action="onEdit" @open-follow-up="openFollowUp" />
+        :derived-title="followUpTitle" :highlighted-key="highlightedKey" :last-edited-key="lastEditedKey" @inspect="inspect" @edit-event="openEvent"
+        @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp" />
       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
         <template v-for="item in visible" :key="item.key">
           <AxisRowCard v-if="item.kind === 'row'" :row="item.row" :names="names" :skills="rowSkills(item.row)"
             :mode="rowMode(item.row)" :description="rowCardDescription(item.row)" :derived="followUpSummary(item.row)" :row-count="rows.length"
-            :highlighted="highlightedKey === item.key"
+            :highlighted="highlightedKey === item.key" :last-edited="lastEditedKey === item.key"
             @inspect="openRow(item.row)" @edit-event="openEvent(item.row)"
-            @update="(field, value) => rotation.updateRow(item.key, field, value)" @action="action => onEdit(action, item.row)" />
+            @update="(field, value) => updateRow(item.key, field, value)" @action="action => onEdit(action, item.row)" />
           <AxisFollowUpCard v-else :item="item" :names="names" @open="openFollowUp" />
         </template>
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
@@ -174,8 +176,7 @@ function sort() {
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
       <RowOverrideForm v-if="editContext" :key="inspectedKey" v-bind="editContext" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
-        :zone-labels="zoneLabels" :apply="draft => rotation.applyRowOverrides(inspectedKey, draft)"
-        :save-resources="(draft, sameSkill) => rotation.saveRowResources(inspectedKey, draft, sameSkill)">
+        :zone-labels="zoneLabels" :apply="applyOverrides" :save-resources="saveResources">
         <template v-if="editContext.settings.resource.blaze">
           <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" :can-spend="editContext.settings.blazeRule.canSpend" />
           <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>

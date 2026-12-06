@@ -1,12 +1,14 @@
 <script setup>
+import { ref } from 'vue'
 import AxisTimeInput from './AxisTimeInput.vue'
 import AxisSkillSelect from './AxisSkillSelect.vue'
 import AxisRowBadges from './AxisRowBadges.vue'
 import RowActions from './RowActions.vue'
 import { eventLabel, eventSummary } from './axisEvent.js'
+import { menuFitsAbove } from './popoverPlacement.js'
 
 const props = defineProps({ row: Object, names: Map, skills: Array, mode: String, description: String,
-  derived: Object, rowCount: Number, highlighted: Boolean })
+  derived: Object, rowCount: Number, highlighted: Boolean, lastEdited: Boolean })
 const emit = defineEmits(['inspect', 'editEvent', 'update', 'action'])
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(event) {
@@ -18,17 +20,29 @@ function derivedTitle() {
   if (!item) return ''
   return `派生 ${item.count} 击 · 合计 ${format.format(item.total)}`
 }
+// 首行上方没有空间时「更多」改为向下展开，避免被滚动视口上沿裁剪。
+const menuDown = ref(false)
+function placeMenu(event) {
+  const details = event.currentTarget
+  menuDown.value = false
+  if (!details.open) return
+  const viewport = details.closest('.rotation-viewport')
+  const summary = details.querySelector('summary')
+  if (!viewport || !summary) return
+  const spaceAbove = summary.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+  menuDown.value = !menuFitsAbove(spaceAbove)
+}
 </script>
 
 <template>
   <li :data-step="row.rowIndex + 1" :data-row-key="row.key" :data-event="row.event"
-    :class="{ 'is-inserted': highlighted }" :aria-posinset="row.rowIndex + 1" :aria-setsize="rowCount">
+    :class="{ 'is-inserted': highlighted, 'is-last-edited': lastEdited }" :aria-posinset="row.rowIndex + 1" :aria-setsize="rowCount">
     <article @click="inspect">
       <div class="card-main">
         <button type="button" class="inspect-row card-step" aria-haspopup="dialog" :aria-label="`打开第 ${row.rowIndex + 1} 步行检查器`" @click="emit('inspect')">第 {{ row.rowIndex + 1 }} 步</button>
         <div v-if="row.event" class="card-skill event-card">
           <span class="card-title" :title="eventSummary(row)">
-            <strong><span class="axis-kind is-event">事件</span> · {{ eventLabel(row) }}</strong><small v-if="eventSummary(row)"> · {{ eventSummary(row) }}</small>
+            <strong><span class="axis-kind is-event">事件</span> · {{ eventLabel(row) }}</strong><small v-if="eventSummary(row)">{{ eventSummary(row) }}</small>
           </span>
         </div>
         <div v-else-if="row.skill === '进战'" class="card-skill marker-card">
@@ -41,7 +55,7 @@ function derivedTitle() {
         </div>
         <div v-else class="card-skill">
           <span class="card-title" :title="description">
-            <strong><span class="axis-kind is-skill">技能</span> · {{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><small v-if="description" v-bind="mode ? { class: 'card-mode-tag' } : {}"> · {{ description }}</small>
+            <strong><span class="axis-kind is-skill">技能</span> · {{ names.get(row.chr) ?? row.chr }} · {{ row.skill }}</strong><small v-if="description" v-bind="mode ? { class: 'card-mode-tag' } : {}">{{ description }}</small>
           </span>
           <AxisSkillSelect :skill="row.skill" :skills="skills" :step="row.rowIndex + 1" @commit="value => emit('update', 'skill', value)" />
         </div>
@@ -52,15 +66,15 @@ function derivedTitle() {
         <label class="card-time">秒
           <AxisTimeInput :time="row.t" :step="row.rowIndex + 1" @commit="value => emit('update', 't', value)" />
         </label>
-        <span class="card-meta" :title="derivedTitle">
+        <span class="card-meta" :title="derivedTitle()">
           <template v-if="row.event">事件行 · 无命中</template>
-          <template v-else>{{ row.hitCount }} 命中<template v-if="derived"> · 派生 {{ derived.count }} 击 {{ format.format(derived.total) }}</template></template>
+          <template v-else>{{ row.hitCount }} 命中<template v-if="derived"> · 派生 {{ derived.count }} 击</template></template>
         </span>
         <AxisRowBadges :row="row" :derived-count="derived?.count ?? 0" />
         <button type="button" class="card-edit-button" @click="emit(row.event ? 'editEvent' : 'inspect')">编辑</button>
-        <details class="card-more" @click.stop>
+        <details class="card-more" @click.stop @toggle="placeMenu">
           <summary aria-label="更多操作">更多</summary>
-          <div class="card-more-menu">
+          <div class="card-more-menu" :class="{ 'is-down': menuDown }">
             <RowActions :index="row.rowIndex" :count="rowCount" @edit="action => emit('action', action)" />
           </div>
         </details>
