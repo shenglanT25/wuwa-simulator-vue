@@ -1,0 +1,59 @@
+diff --git a/ui-v2/src/rotation/RotationView.vue b/ui-v2/src/rotation/RotationView.vue
+--- a/ui-v2/src/rotation/RotationView.vue
++++ b/ui-v2/src/rotation/RotationView.vue
+@@ -1,6 +1,8 @@
+ <script setup>
+ import { computed, nextTick, ref, watch } from 'vue'
+ import AxisRotationTable from './AxisRotationTable.vue'
++import BuffLaneOverlay from './BuffLaneOverlay.vue'
++import { buildBuffLanes } from './buffLaneModel.js'
+ import AxisRowCard from './AxisRowCard.vue'
+ import AxisPanelHeading from './AxisPanelHeading.vue'
+ import AxisFollowUpCard from './AxisFollowUpCard.vue'
+@@ -35,7 +37,14 @@
+ })
+ const orderGroupCount = computed(() => new Set(displayItems.value
+   .filter(item => item.orderCount > 1).map(item => item.orderGroup)).size)
+-const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, queueMeasure, offsetOf } = useRotationWindow(displayItems)
++const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, totalHeight, measure, queueMeasure, offsetOf } = useRotationWindow(displayItems)
++const buffExpanded = ref(false)
++const buffSourceNames = computed(() => new Map(props.rows.map(row => [
++  row.rowIndex, rowSkill(row)?.name ?? row.skill ?? `第 ${row.rowIndex + 1} 步`,
++])))
++const buffLanes = computed(() => props.result?.buffWindowHistory?.length
++  ? buildBuffLanes(props.result.buffWindowHistory, props.rows, buffSourceNames.value)
++  : [])
+ const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
+ const drawer = ref(null)
+ const eventDialog = ref(null)
+@@ -53,6 +62,10 @@
+   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
+ const inspectedSkill = computed(() => rowSkill(inspected.value))
+ const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
++function selectBuff({ sourceRowIdx }) {
++  const row = props.rows[sourceRowIdx]
++  if (row) openRow(row)
++}
+ function inspect(row) {
+   if (row.event) openEvent(row)
+   else openRow(row)
+@@ -155,10 +168,15 @@
+     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
+       :style="{ '--rotation-row': `${rowHeight}px`, '--rotation-followup': `${followHeight}px` }" :tabindex="virtual ? 0 : undefined"
+       :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="queueMeasure">
+-      <AxisRotationTable v-if="desktop && rows.length" :rows="rows" :visible="visible" :before="before" :after="after"
+-        :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
+-        :derived-title="followUpTitle" :highlighted-key="highlightedKey" :last-edited-key="lastEditedKey" @inspect="inspect" @edit-event="openEvent"
+-        @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp" />
++      <div v-if="desktop && rows.length" class="rotation-desktop-lanes">
++        <AxisRotationTable :rows="rows" :visible="visible" :before="before" :after="after"
++          :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
++          :derived-title="followUpTitle" :highlighted-key="highlightedKey" :last-edited-key="lastEditedKey" @inspect="inspect" @edit-event="openEvent"
++          @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp" />
++        <BuffLaneOverlay v-if="buffLanes.length" :lanes="buffLanes" :offset-of="offsetOf" :total-height="totalHeight"
++          :duration="result.duration" :source-names="buffSourceNames" :expanded="buffExpanded"
++          @toggle="buffExpanded = $event" @select="selectBuff" />
++      </div>
+       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">
+         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
+         <template v-for="item in visible" :key="item.key">

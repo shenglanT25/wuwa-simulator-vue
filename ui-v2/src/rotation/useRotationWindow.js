@@ -155,6 +155,7 @@ export function useRotationWindow(items) {
   })
   return {
     desktop, viewport, rowHeight, followHeight, virtual, visible, before, after,
+    totalHeight: computed(() => metrics.value.total),
     measure, queueMeasure, offsetOf, syncHeights,
   }
 }

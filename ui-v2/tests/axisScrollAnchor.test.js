@@ -108,6 +108,19 @@ test('慢滑锚点：桌面换行行按实测高度补偿，112 步向上慢滑�
   assert.ok(derived.drift < 0.2, `派生行段向上慢滑最大跳变 ${derived.drift.toFixed(3)}px（scrollTop ${derived.st}）`)
 })
 
+test('Buff 泳道共用 totalHeight，112 步长轴向上慢滑仍不跳变', async t => {
+  desktopMedia(t)
+  const real = realHeightTable()
+  const mounted = mountWindow(real)
+  const last = axisItems().at(-1)
+  const heightOf = item => real.get(item.key) ?? (item.kind === 'row' ? 48 : 30)
+  assert.equal(mounted.win.totalHeight.value, 112 * 48 + 41 * 30, '初始占位高度必须包含手动行与派生小行')
+  assert.equal(mounted.win.totalHeight.value, mounted.win.offsetOf(axisItems().length - 1) + heightOf(last), '覆盖层与滚动窗口必须读取同一 metrics')
+  const worst = await sweepUp(mounted, 4600, 4200, 3)
+  assert.equal(mounted.win.totalHeight.value, mounted.win.offsetOf(axisItems().length - 1) + heightOf(last), '实测高度回填后仍保持同一累计口径')
+  assert.ok(worst.drift < 0.2, `112 步长轴慢滑最大跳变 ${worst.drift.toFixed(3)}px`)
+})
+
 test('添加行浮窗按触发按钮夹进视口，窄屏不被左侧截断', () => {
   // 390px 实测：轴头换行后「添加行」按钮右缘 70.4，浮窗宽 320 → 左缘 −249.6（Wu 的截图）。
   assert.equal(popoverShift(70.4, 320, 390), 265.6)

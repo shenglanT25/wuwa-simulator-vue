@@ -1,0 +1,82 @@
+.rotation-desktop-lanes {
+  display: flex;
+  align-items: flex-start;
+  min-width: max-content;
+}
+.rotation-desktop-lanes > .rotation-table { flex: 0 0 auto; }
+.buff-lane-overlay {
+  --buff-lane-border: var(--line);
+  position: relative;
+  flex: 0 0 auto;
+  overflow: visible;
+  color: var(--text);
+  background: var(--background);
+  border-inline-start: 1px solid var(--buff-lane-border);
+  isolation: isolate;
+}
+.buff-lane-column {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--lane-index) * var(--lane-width));
+  border-inline-end: 1px solid var(--buff-lane-border);
+}
+.buff-lane-toggle {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem;
+  width: 100%;
+  min-height: 30px;
+  padding: .2rem .45rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-bottom: 1px solid var(--buff-lane-border);
+  cursor: pointer;
+  font: inherit;
+  font-size: .72rem;
+}
+.buff-lane-toggle:hover, .buff-lane-toggle:focus-visible { color: var(--accent); outline: 2px solid var(--accent); outline-offset: -2px; }
+.buff-lane-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.buff-lane-track { position: relative; height: calc(100% - 30px); margin-inline: 12px; }
+.buff-window {
+  position: absolute;
+  display: block;
+  min-width: 2px;
+  padding: 0;
+  color: var(--lane-color);
+  background: color-mix(in srgb, var(--lane-color) 24%, transparent);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.buff-window:hover, .buff-window:focus-visible { background: color-mix(in srgb, var(--lane-color) 48%, transparent); outline: 2px solid var(--lane-color); outline-offset: 1px; }
+.buff-window-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  background: var(--lane-color);
+  border: 1px solid var(--background);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.buff-window-line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 2px;
+  height: calc(100% + 4px);
+  background: var(--lane-color);
+  border-radius: 1px;
+  transform: translateY(-50%);
+}
+.buff-lane-overlay.is-expanded .buff-window-dot { width: 9px; height: 9px; }
+.buff-lane-overlay.is-expanded .buff-window-line { width: 3px; }
+@media (max-width: 1023px) {
+  .buff-lane-overlay, .rotation-desktop-lanes { display: none; }
+}
