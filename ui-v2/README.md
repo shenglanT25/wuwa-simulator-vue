@@ -44,6 +44,31 @@
 
 `npm test` 会用原版入口对拍目录中的全部轴卡。角色卡检查命中序号、时间、伤害、倍率、Buff 账本及直伤、效应和总伤，预设卡检查总伤和命中数。
 
+## 安装为 PWA 与 GitHub Pages 部署
+
+通过 **HTTPS**（或本机 `localhost`）打开时，页面会注册 Service Worker。支持安装的浏览器会在顶部显示「添加到桌面」；以独立窗口打开后，可像普通应用一样使用。`file://` 直接打开时保持原有离线计算，不注册 PWA、不显示安装入口。
+
+缓存按版本命名并预缓存页面、manifest 与图标：导航优先联网，断网回退到缓存页面；静态资源优先读缓存。发现等待激活的新版本时，顶部显示「发现新版本，立即更新」，点击后发送 `SKIP_WAITING`，接管页面后刷新。PWA 只读取浏览器能力，不进入方案、存档或伤害计算状态。构建时会用最终 `index.html` 的 SHA-256 前 12 位自动写入 `dist/sw.js` 的 `CACHE_VERSION`；页面变化会产生新 SW 字节并触发更新提示，无需手工维护版本号。
+
+`npm run build` 的 `dist/` 是**单文件 HTML 加 PWA 静态资源**：`index.html`、`manifest.webmanifest`、`sw.js`、`icons/icon-192.png`、`icons/icon-512.png`。所有资源均为相对路径，无需外部 JS/CSS 或运行时数据服务，可直接静态托管，也可继续双击 `index.html` 离线计算。图标为项目自绘的非官方抽象波浪图形，不使用游戏素材。
+
+### 方式一：手动上传
+
+将 `ui-v2/dist/` 内的**全部内容**上传到仓库根目录或 `docs/`，保持文件间的相对目录不变（不要只上传 `index.html`）。随后在 GitHub 仓库 **Settings → Pages** 选择对应来源：
+
+- 上传到根目录：`Deploy from a branch` → `main` → `/ (root)`；
+- 上传到 `docs/`：`Deploy from a branch` → `main` → `/docs`。
+
+此方式不会执行 Actions。若使用方式二，请勿同时保留 `docs/` 发布源，以免 Pages 仍从旧目录发布。
+
+### 方式二：推送到 GitHub 后 Actions 自动部署
+
+仓库已提供 `.github/workflows/deploy-pages.yml`：推送 `main` 或手动运行 workflow 时，用 Node 20 在 `ui-v2` 执行 `npm ci` 与 `npm run build`，上传 `ui-v2/dist` 并部署 Pages。首次使用需在 **Settings → Pages → Build and deployment** 将 **Source** 设为 **GitHub Actions**。无需额外域名、公网 IP 或运行时服务器；启用后页面地址为 `https://<user>.github.io/<repo>/`。
+
+> 本仓库本轮只准备部署配置与构建产物，不执行 `git push`，也不代替用户在 GitHub 上启用 Pages。
+
+2026-12-07 PWA 验收：`npm test` **256/256**（含 PWA 契约 10 项、**420 张轴卡／3793 命中**）、`baseline-run` **1246/1246·漂移 0**、`npm run build` **170 modules·exit 0**；dist **5 文件／2,850,893 B**，`index.html` **2,833,904 B**／SHA-256 `1736533feab595128907cfe5e6ad1b8422d3ed918ee83d6947c11e463fc814a4`，外链 JS/CSS **0/0**。按派单禁令未做真实浏览器/真机安装验收。详见 `_work/pwa-github-pages.md`。
+
 ## 节点 A · 方案保存与恢复
 
 输入方案名称并点击「另存方案」，即可从当前轴创建一份自建方案。可在下拉框切换自建方案，输入新名字后重命名，或用另存创建独立副本。当前工作区随有效编辑自动保存，刷新同一路径时重新计算并恢复。载入预设或基准轴卡后，可以另存为新的自建方案。

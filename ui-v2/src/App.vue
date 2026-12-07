@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import RotationView from './rotation/RotationView.vue'
 import AxisAnalysis from './analysis/AxisAnalysis.vue'
 import AxisDashboard from './analysis/AxisDashboard.vue'
@@ -10,6 +10,8 @@ import TopSummaryBar from './layout/TopSummaryBar.vue'
 import MobileNavDrawer from './layout/MobileNavDrawer.vue'
 import MobileTargetDrawer from './layout/MobileTargetDrawer.vue'
 import AppearanceControls from './layout/AppearanceControls.vue'
+import PwaControls from './pwa/PwaControls.vue'
+import { registerPwa } from './pwa.js'
 import TeamPanel from './team/TeamPanel.vue'
 import CalculationSettings from './calculation/CalculationSettings.vue'
 import { createTeamStore } from './team/teamStore.js'
@@ -25,6 +27,17 @@ import './styles/layout.css'
 
 import { readEmbeddedRules, validateResourceRules, shareResourceRules } from './rotation/resourceRules.js'
 let initialRules = readEmbeddedRules(document)
+const canInstallPwa = ref(false)
+const pwaUpdateReady = ref(false)
+const pwaError = ref('')
+let pwaController = null
+onMounted(async () => {
+  pwaController = await registerPwa({
+    onInstallPrompt: event => { canInstallPwa.value = Boolean(event) },
+    onUpdateReady: registration => { pwaUpdateReady.value = Boolean(registration) },
+    onError: () => { pwaError.value = 'PWA 注册失败，网页仍可正常使用；请检查 Service Worker 或网络。' },
+  })
+})
 const storageKey = 'ww-resource-rules/1/' + JSON.stringify(initialRules)
 try {
   const saved = localStorage.getItem(storageKey)
@@ -130,8 +143,11 @@ function queueSwitch(target) {
       <PlanControls :workspace="workspace" :options="options" @error="error = $event" />
       <AxisRankingView :catalog="catalog" :workspace="workspace" :team="team" :resource-rules="rules" :select-timing-summary="selectTimingSummary" @load="loadRankingAxis" />
       <AppearanceControls />
+      <PwaControls :can-install="canInstallPwa" :update-ready="pwaUpdateReady"
+        :install="() => pwaController?.install()" :update="() => pwaController?.update()" />
       <button type="button" @click="exportRules">导出含生成规则的 HTML</button>
     </header>
+    <p v-if="pwaError" role="alert" class="app-error">{{ pwaError }}</p>
     <p v-if="error" role="alert" class="app-error">{{ error }}</p>
     <div v-if="current" class="app-grid">
       <TeamPanel :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout">
