@@ -13,7 +13,9 @@ const emit = defineEmits(['select'])
 const margin = { left: 76, right: 24, top: 34, bottom: 62 }
 const height = 380
 const displaySeries = computed(() => props.series ?? [{ key: 'current', name: '当前队伍', variants: props.variants }])
-const seriesColors = ['var(--accent)', '#81c9c6', '#aeb1f0', '#e7a4c5', '#9daebc', '#efc582']
+// 多轴对比一次最多 10 条序列，配色扩到 10 组避免同色重叠（单队伍用法取第一组，与原来一致）。
+const seriesColors = ['var(--accent)', '#81c9c6', '#aeb1f0', '#e7a4c5', '#9daebc', '#efc582',
+  '#b7d38a', '#d79b7a', '#8fb8df', '#c9a6e0']
 const seriesItems = computed(() => displaySeries.value.map((series, index) => ({ ...series, color: seriesColors[index % seriesColors.length] })))
 const pointCount = computed(() => Math.max(1, ...seriesItems.value.map(series => series.variants.length)))
 const width = computed(() => Math.max(1120, margin.left + margin.right + (pointCount.value - 1) * 12))
@@ -30,15 +32,18 @@ const yOf = value => margin.top + plotHeight - (Math.max(0, Number(value) || 0) 
 const pointsOf = series => series.variants.map((row, index) => ({ ...row, x: xOf(index), y: yOf(row[props.metric]) }))
 const ticks = computed(() => Array.from({ length: 5 }, (_, index) => ({ value: yMax.value * index / 4, y: yOf(yMax.value * index / 4) })))
 const xTicks = computed(() => [...new Set([0, Math.floor((pointCount.value - 1) / 4), Math.floor((pointCount.value - 1) / 2), Math.floor((pointCount.value - 1) * 3 / 4), pointCount.value - 1])])
-const pointLabel = point => Object.values(point.values ?? {}).map(value => `${value.name} ${value.chain}链/${formatMatrixWeapon(value.weapon)}`).join('；')
+const pointLabel = point => [point.teamName, ...Object.values(point.values ?? {}).map(value => `${value.name} ${value.chain}链/${formatMatrixWeapon(value.weapon)}`)].filter(Boolean).join('；')
 const pointValue = point => Number(point[props.metric] ?? 0).toLocaleString('zh-CN', { maximumFractionDigits: 2 })
 </script>
 
 <template>
   <div class="team-matrix-chart-scroll">
+    <!-- 图例放到 SVG 外的横向滚动条：序列多（多轴对比最多 10 条队伍）时不被图表宽度裁掉 -->
+    <div class="chart-legend-bar" role="list" aria-label="图例">
+      <span v-for="series in seriesItems" :key="`legend:${series.key}`" class="chart-legend-item" role="listitem" :style="{ color: series.color }">{{ series.name }}</span>
+    </div>
     <svg class="team-matrix-chart" :width="width" :height="height" :viewBox="`0 0 ${width} ${height}`" role="img" :aria-label="`${metricLabel}，${seriesItems.length} 条序列，${pointCount} 个养成变体折线图`">
       <text x="16" y="20" class="chart-title">{{ metricLabel }}</text>
-      <g class="chart-legend"><text v-for="(series, index) in seriesItems" :key="series.key" :x="width - 540 + index * 90" y="20" :style="{ fill: series.color }">{{ series.name }}</text></g>
       <g v-for="tick in ticks" :key="tick.value" class="chart-grid">
         <line x1="76" :y1="tick.y" :x2="width - margin.right" :y2="tick.y" />
         <text x="68" :y="tick.y + 4" text-anchor="end">{{ Math.round(tick.value).toLocaleString('zh-CN') }}</text>
@@ -64,9 +69,10 @@ const pointValue = point => Number(point[props.metric] ?? 0).toLocaleString('zh-
 
 <style scoped>
 .team-matrix-chart-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.chart-legend-bar { display: flex; gap: .85rem; max-width: 100%; padding: .4rem .6rem; overflow-x: auto; border-bottom: 1px solid var(--line); font-size: 12px; white-space: nowrap; }
+.chart-legend-item { flex: 0 0 auto; }
 .team-matrix-chart { display: block; width: auto; min-width: 100%; height: 380px; }
 .chart-title { fill: var(--text); font-size: 14px; font-weight: 650; }
-.chart-legend text { font-size: 12px; }
 .chart-grid line, .chart-x-ticks line { stroke: var(--line); stroke-width: 1; }
 .chart-grid text, .chart-x-ticks text, .chart-axis-note { fill: var(--muted); font-size: 11px; }
 polyline { fill: none; stroke: var(--accent); stroke-width: 2; }

@@ -4,6 +4,7 @@ import RotationView from './rotation/RotationView.vue'
 import AxisAnalysis from './analysis/AxisAnalysis.vue'
 import AxisDashboard from './analysis/AxisDashboard.vue'
 import TeamMatrixView from './analysis/TeamMatrixView.vue'
+import TeamCompareView from './analysis/TeamCompareView.vue'
 import AxisRankingView from './ranking/AxisRankingView.vue'
 import QuickAxisBar from './rotation/QuickAxisBar.vue'
 import { createRotationStore } from './rotation/rotationStore.js'
@@ -144,6 +145,7 @@ function queueSwitch(target) {
       <PlanControls :workspace="workspace" :options="options" @error="error = $event" />
       <AxisRankingView :catalog="catalog" :workspace="workspace" :team="team" :resource-rules="rules" :select-timing-summary="selectTimingSummary" @load="loadRankingAxis" />
       <TeamMatrixView :snapshot="current" />
+      <TeamCompareView :catalog="catalog" :workspace="workspace" :team="team" :resource-rules="rules" :select-timing-summary="selectTimingSummary" />
       <AppearanceControls />
       <PwaControls :can-install="canInstallPwa" :update-ready="pwaUpdateReady"
         :install="() => pwaController?.install()" :update="() => pwaController?.update()" />

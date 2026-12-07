@@ -104,11 +104,13 @@ export function buildTeamMatrix(input, config = {}, options = {}) {
 
 const yieldFrame = () => new Promise(resolve => setTimeout(resolve, 0))
 
-export async function buildTeamMatrixAsync(input, config = {}, options = {}) {
+// 多轴对比需要「同一份口径」的基准值与变体行，因此把内部能力单独导出；
+// buildTeamMatrixAsync 只是取 rows 的薄包装，进度/取消语义与原来逐字相同。
+export async function buildTeamMatrixDetailAsync(input, config = {}, options = {}) {
   const { onProgress, signal, ...runtimeOptions } = options
   if (signal?.aborted) throw new DOMException('已取消计算', 'AbortError')
   const runtime = buildOptions(runtimeOptions)
-  const { baseline, variants } = prepare(input, config, runtime)
+  const { plan, baseline, variants } = prepare(input, config, runtime)
   const rows = []
   for (let index = 0; index < variants.length; index++) {
     if (signal?.aborted) throw new DOMException('已取消计算', 'AbortError')
@@ -119,5 +121,10 @@ export async function buildTeamMatrixAsync(input, config = {}, options = {}) {
     if ((index + 1) % 2 === 0) await yieldFrame()
   }
   if (signal?.aborted) throw new DOMException('已取消计算', 'AbortError')
+  return { plan, baseline, rows }
+}
+
+export async function buildTeamMatrixAsync(input, config = {}, options = {}) {
+  const { rows } = await buildTeamMatrixDetailAsync(input, config, options)
   return rows
 }
