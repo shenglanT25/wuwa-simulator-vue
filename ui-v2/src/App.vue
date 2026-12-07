@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import RotationView from './rotation/RotationView.vue'
 import AxisAnalysis from './analysis/AxisAnalysis.vue'
 import AxisDashboard from './analysis/AxisDashboard.vue'
+import TeamMatrixView from './analysis/TeamMatrixView.vue'
 import AxisRankingView from './ranking/AxisRankingView.vue'
 import QuickAxisBar from './rotation/QuickAxisBar.vue'
 import { createRotationStore } from './rotation/rotationStore.js'
@@ -142,6 +143,7 @@ function queueSwitch(target) {
       <h1>鸣潮伤害模拟器</h1>
       <PlanControls :workspace="workspace" :options="options" @error="error = $event" />
       <AxisRankingView :catalog="catalog" :workspace="workspace" :team="team" :resource-rules="rules" :select-timing-summary="selectTimingSummary" @load="loadRankingAxis" />
+      <TeamMatrixView :snapshot="current" />
       <AppearanceControls />
       <PwaControls :can-install="canInstallPwa" :update-ready="pwaUpdateReady"
         :install="() => pwaController?.install()" :update="() => pwaController?.update()" />
