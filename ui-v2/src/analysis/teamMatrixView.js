@@ -1,10 +1,15 @@
 import { TEAM_MATRIX_METRICS } from './teamMatrix.js'
+import { formatMatrixWeapon } from './teamMatrixConfig.js'
 
 export const TEAM_MATRIX_COLUMNS = [
   { key: 'rank', label: '排名', numeric: true },
-  { key: 'memberName', label: '角色' },
-  { key: 'chain', label: '链数', numeric: true },
-  { key: 'weapon', label: '武器阶', numeric: true },
+  { key: 'memberName', label: '变化角色' },
+  { key: 'mainChain', label: '主C链数', numeric: true },
+  { key: 'mainWeapon', label: '主C武器阶', numeric: true },
+  { key: 'sub1Chain', label: '1号副C链数', numeric: true },
+  { key: 'sub1Weapon', label: '1号副C武器阶', numeric: true },
+  { key: 'sub2Chain', label: '2号副C链数', numeric: true },
+  { key: 'sub2Weapon', label: '2号副C武器阶', numeric: true },
   ...TEAM_MATRIX_METRICS.map(metric => ({ ...metric, numeric: true })),
   { key: 'overtimeDamage', label: '超时总伤', numeric: true },
   { key: 'baselineDelta', label: '相对基准', numeric: true },
@@ -27,7 +32,7 @@ export function sortTeamMatrix(rows, column = 'rank', direction = 'asc') {
 }
 
 export function filterTeamMatrix(rows, memberKey = 'all') {
-  return memberKey === 'all' ? rows : rows.filter(row => row.memberKey === memberKey)
+  return memberKey === 'all' ? rows : rows.filter(row => row.memberKeys?.includes(memberKey))
 }
 
 const csvCell = value => {
@@ -43,6 +48,10 @@ export function teamMatrixCsv(rows) {
 
 export const formatMatrixNumber = value => Number.isFinite(value)
   ? new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(value) : '—'
+
+export const formatMatrixCell = (row, column) => column.key.endsWith('Weapon')
+  ? formatMatrixWeapon(row[column.key])
+  : column.numeric ? formatMatrixNumber(row[column.key]) : row[column.key]
 
 export const matrixPointSelector = key => `.team-matrix-chart [data-key="${key}"]`
 export const matrixRowSelector = (key, mobile = false) => `${mobile ? '.team-matrix-cards' : '.team-matrix-table'} [data-team-matrix-row="${key}"]`
