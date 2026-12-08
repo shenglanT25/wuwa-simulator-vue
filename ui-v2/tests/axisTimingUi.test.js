@@ -123,6 +123,24 @@ test('RotationView 桌面与手机都显示倒计时分秒，编辑转换函数�
   }
 })
 
+test('RotationView 未显式给 timing 时按默认倒计时格式化并允许超时负值', async t => {
+  const server = await serverFor(t)
+  const { default: RotationView } = await server.ssrLoadModule('/src/rotation/RotationView.vue')
+  const previous = globalThis.matchMedia
+  globalThis.matchMedia = () => ({ matches: false })
+  t.after(() => { if (previous === undefined) delete globalThis.matchMedia; else globalThis.matchMedia = previous })
+  const html = await renderToString(createSSRApp(RotationView, {
+    rows: [{ key: 'row-1', rowIndex: 0, t: 125, chr: 'fei', skill: 'r1', direct: 0, hitCount: 0 }],
+    names: new Map(), members: [{ key: 'fei', name: '菲比', skills: [{ id: 'r1', name: '解放伤害', group: '解放分支' }] }],
+    result: { rows: [], direct: 0, effect: 0 }, rotation: {},
+    timerDisplay: actual => timerDisplay(actual), timerToActual: display => timerToActual(display),
+  }))
+  const input = html.match(/<input\b[^>]*aria-label="第 1 步剩余时间（秒）"[^>]*>/)?.[0]
+  assert.ok(input)
+  assert.match(input, /inputmode="text"/)
+  assert.match(input, /value="-0:05\.0"/)
+})
+
 test('AxisTimeInput 文本编辑支持分秒/秒、Enter 提交、Esc 取消与非法回退', async t => {
   const server = await componentServer(t)
   const { default: AxisTimeInput } = await server.ssrLoadModule('/src/rotation/AxisTimeInput.vue.test-client.js')
@@ -180,14 +198,40 @@ test('AxisTimeInput 正计时显示一位小数秒，并允许 s 后缀', async 
   const input = find(node => node.tag === 'input')
   assert.equal(input.props.value, '12.3s')
   assert.equal(input.props.inputmode, 'decimal')
+  const unchanged = { value: '12.3s' }
+  const handlers = Array.isArray(input.props.onKeydown) ? input.props.onKeydown : [input.props.onKeydown]
+  for (const handler of handlers) handler?.({ key: 'Enter', isComposing: false, currentTarget: unchanged, preventDefault() {} })
+  assert.deepEqual(commits, [], '仅提交四舍五入后的原显示值不得改写内部 12.34 秒')
+  assert.equal(unchanged.value, '12.3s')
+  const equivalent = { value: '12.30' }
+  input.props.onChange({ currentTarget: equivalent })
+  assert.deepEqual(commits, [12.3], '等价但不同写法必须按用户输入提交精确数值')
+  assert.equal(equivalent.value, '12.3s')
   const target = { value: '15.6s' }
   input.props.onChange({ currentTarget: target })
-  assert.deepEqual(commits, [15.6])
+  assert.deepEqual(commits, [12.3, 15.6])
   assert.equal(target.value, '12.3s')
   const negative = { value: '-1s' }
   input.props.onChange({ currentTarget: negative })
-  assert.deepEqual(commits, [15.6], '正计时拒绝负输入')
+  assert.deepEqual(commits, [12.3, 15.6], '正计时拒绝负输入')
   assert.equal(negative.value, '12.3s')
+})
+
+test('AxisTimeInput 倒计时接受与四舍五入显示等价的秒数写法', async t => {
+  const server = await componentServer(t)
+  const { default: AxisTimeInput } = await server.ssrLoadModule('/src/rotation/AxisTimeInput.vue.test-client.js')
+  const commits = []
+  const timing = { mode: 'countdown', practicalDuration: 120 }
+  const find = mountComponent(t, AxisTimeInput, {
+    time: 10.04, displayTime: 109.96, countdown: true, toActual: value => timerToActual(value, timing),
+    onCommit: value => commits.push(value),
+  })
+  const input = find(node => node.tag === 'input')
+  assert.equal(input.props.value, '1:50.0')
+  const target = { value: '110' }
+  input.props.onChange({ currentTarget: target })
+  assert.deepEqual(commits, [10], '秒数写法必须覆盖内部 10.04 的精确值')
+  assert.equal(target.value, '1:50.0')
 })
 
 test('App 把当前轴 timing 绑进行时间显示/回填（倒计时不再退回默认 120 秒）', () => {

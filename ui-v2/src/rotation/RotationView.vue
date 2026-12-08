@@ -23,12 +23,13 @@ import { useAxisRowDisplay } from './useAxisRowDisplay.js'
 import { useAxisInsertion } from './useAxisInsertion.js'
 import { useRowFocus } from './useRowFocus.js'
 import { annotateAxisOrder } from './axisOrder.js'
+import { normalizeAxisTiming } from './axisTiming.js'
 import './rotation.css'
 import './axisRowClarity.css'
 const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] }, timing: Object, timerDisplay: Function, timerToActual: Function, history: Object, copyLoop: Function })
 const emit = defineEmits(['applyTiming', 'returnToDashboard'])
 const dashboardReturnVisible = ref(false)
-const countdown = computed(() => props.timing?.mode === 'countdown')
+const countdown = computed(() => normalizeAxisTiming(props.timing).mode === 'countdown')
 const idealEnd = computed(() => Math.max(0, ...props.rows.map(row => Number(row.t) || 0)))
 // 展示列表混排手动轴行与只读的派生小行；派生行不进入可编辑输入。
 const showFollowUps = ref(true)

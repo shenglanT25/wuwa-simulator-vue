@@ -248,11 +248,29 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
   }
 
   function newBlank() {
-    // 先用既有机制保存当前草稿/方案，再切换；不记住空白方案，也不覆盖任何已保存方案。
-    persist()
-    if (saveState.value === 'failed') throw new Error(lastError.value || '当前草稿保存失败，未新建空白方案')
+    // 草稿先按既有另存机制留一份可恢复副本；已激活方案只保存原方案。空白方案本身不记住。
+    const previousActive = active.value
+    const previousPlans = plans.value
+    if (active.value === null) {
+      let name = '草稿备份'
+      for (let index = 2; plans.value.some(plan => plan.name === name); index++) name = `草稿备份 ${index}`
+      saveAs(name)
+    } else {
+      persist()
+    }
+    if (saveState.value === 'failed') {
+      active.value = previousActive
+      plans.value = previousPlans
+      throw new Error(lastError.value || '当前草稿保存失败，未新建空白方案')
+    }
     const input = clonePlain(team.current.value.input)
-    const { rows, axisTiming, loopSegments, ...settings } = input
+    const settings = { ...input }
+    delete settings.rows
+    // 兼容历史扁平/嵌套时间别名，确保空白方案不会从旧输入继承任何时间轴设置。
+    for (const key of ['axisTiming', 'timing', 'axisTimer', 'practicalDuration', 'windowDuration', 'countdownDuration',
+      'practical', 'practicalStart', 'windowStart', 'startup', 'opening', '启动段', 'startupStart', 'startupFrom',
+      'openingStart', 'startupEnd', 'startupTo', 'openingEnd', 'loop', 'cycle', '循环段', 'loopStart', 'loopFrom',
+      'loopEnd', 'loopTo', 'copies', 'loopCopies', 'count', 'gap', 'loopGap', 'loopSegments', 'mode', 'direction', 'timerMode']) delete settings[key]
     return switchTo(() => team.restoreInput({ ...settings, rows: [] }), null, null)
   }
 

@@ -108,7 +108,7 @@ function copyLoop() {
           <i v-if="loopValid" class="is-loop" data-band="loop-original" :style="band(draft.loopStart, draft.loopEnd)" title="原循环段"><em>原循环</em></i>
           <template v-for="(item, index) in currentCopySegments" :key="`${item.start}-${item.end}-${index}`">
             <button v-if="showCopySegments" type="button" class="is-copy" :class="`copy-${index % 4}`" :data-band="`copy-${index + 1}`" :style="band(item.start, item.end)" :title="segmentTitle(item, index)" :aria-label="segmentTitle(item, index)" @click="deleteSegment(index)"><em>复制{{ index + 1 }}</em></button>
-            <i v-else class="is-copy" :class="`copy-${index % 4}`" :style="band(item.start, item.end)"><em>复制{{ index + 1 }}</em></i>
+            <i v-else class="is-copy" :class="`copy-${index % 4}`" :data-band="`copy-${index + 1}`" :style="band(item.start, item.end)"><em>复制{{ index + 1 }}</em></i>
           </template>
         </div>
       </div>

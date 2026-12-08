@@ -90,12 +90,17 @@ test('新建空白方案先保存当前草稿，保留全部非轴设置且不�
   const writesBefore = writes.length
   assert.ok(rows.length > 0)
   assert.equal(workspace.newBlank(), true)
-  assert.equal(writes.length, writesBefore + 2, '必须先按既有机制保存旧草稿，再保存空白草稿')
-  assert.ok(JSON.parse(writes[writesBefore]).draft.input.rows.length > 0, '第一次落盘必须包含旧轴')
+  assert.equal(writes.length, writesBefore + 2, '必须先另存旧草稿，再保存空白草稿')
+  const backupWrite = JSON.parse(writes[writesBefore])
+  assert.equal(backupWrite.active, '草稿备份')
+  assert.equal(backupWrite.plans.length, 1)
+  assert.ok(backupWrite.plans[0].input.rows.length > 0, '旧草稿必须作为可恢复自建方案落盘')
   assert.deepEqual(JSON.parse(writes[writesBefore + 1]).draft.input.rows, [])
   assert.equal(workspace.active.value, null)
   assert.equal(workspace.source.value, null)
-  assert.deepEqual(workspace.plans.value, [])
+  assert.equal(workspace.plans.value.length, 1)
+  assert.equal(workspace.plans.value[0].name, '草稿备份')
+  assert.deepEqual(workspace.plans.value[0].input.rows, rows)
   assert.deepEqual(team.current.value.input.rows, [])
   assert.deepEqual(team.current.value.input, { ...settings, rows: [] })
   assert.notEqual(team.current.value.input.loadout, before.input.loadout, '空白方案不得与原方案共享嵌套配装对象')
@@ -104,6 +109,28 @@ test('新建空白方案先保存当前草稿，保留全部非轴设置且不�
   const reopened = boot(disk)
   assert.equal(reopened.workspace.active.value, null)
   assert.deepEqual(reopened.team.current.value.input.rows, [])
+  assert.equal(reopened.workspace.plans.value.length, 1)
+  assert.equal(reopened.workspace.open('草稿备份'), true)
+  assert.deepEqual(reopened.team.current.value.input.rows, rows, '刷新后仍可恢复新建前的草稿')
+})
+
+test('新建空白方案同时清除历史扁平与嵌套时间别名', () => {
+  const { team, workspace } = boot(memory())
+  delete team.current.value.input.axisTiming
+  delete team.current.value.input.loopSegments
+  Object.assign(team.current.value.input, {
+    practicalDuration: 99,
+    timing: { practicalDuration: 99, mode: 'countup', startup: { start: 2, end: 4 }, loopSegments: [{ start: 3, end: 5 }] },
+    windowStart: 7,
+    loopGap: 1.5,
+  })
+  assert.equal(normalizeAxisTiming(team.current.value.input).practicalDuration, 99)
+  assert.equal(workspace.newBlank(), true)
+  const blank = team.current.value.input
+  for (const key of ['axisTiming', 'timing', 'practicalDuration', 'windowStart', 'loopGap']) assert.equal(key in blank, false, key)
+  assert.equal(normalizeAxisTiming(blank).practicalDuration, 120)
+  assert.equal(normalizeAxisTiming(blank).mode, 'countdown')
+  assert.deepEqual(normalizeAxisTiming(blank).loopSegments, undefined)
 })
 
 test('新建空白方案不修改已保存方案、source 或方案列表', () => {
@@ -135,7 +162,8 @@ test('方案文件菜单提供新建空白方案，失败走错误且不改变�
   assert.equal(find(node => node.tag === 'button' && node.text === '复制当前轴'), undefined)
   find(node => node.tag === 'button' && node.text === '新建空白方案').props.onClick()
   assert.deepEqual(errors, [])
-  assert.equal(workspace.status.value, '已新建空白方案，原方案已保留')
+  assert.equal(workspace.status.value, '已新建空白方案，原草稿已另存为自建方案')
+  assert.equal(workspace.plans.value[0].name, '草稿备份')
   assert.deepEqual(team.current.value.input.rows, [])
   const failing = { ...workspace, newBlank: () => { throw new Error('磁盘错误') } }
   const beforeFailure = team.current.value
@@ -163,6 +191,7 @@ test('载入方案合并为一个下拉，分组值带前缀且自建方案可�
   const controlsSource = readFileSync(new URL('../src/plans/PlanControls.vue', import.meta.url), 'utf8')
   assert.match(controlsSource, /:value="`preset:\$\{option\.value\}`"/)
   assert.match(controlsSource, /:value="`plan:\$\{plan\.name\}`"/)
+  assert.match(controlsSource, /@media \(max-width: 720px\) \{ \.plan-file-menu \{ flex-basis: 100%; \} \}/, '窄屏文件菜单固定从左边缘展开，避免右对齐越界')
   const presetTarget = { value: 'preset:plan_zanfei' }
   selects[0].props.onChange({ currentTarget: presetTarget })
   assert.equal(workspace.active.value, null, '同名时预设选项必须载入预设而非自建方案')

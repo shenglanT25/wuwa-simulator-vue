@@ -19,6 +19,7 @@ test('手机卡片和桌面表格都渲染带格式化时间的可编辑输入�
   const props = {
     rows: [{ key: 'row-1', rowIndex: 0, t: 0.18, chr: 'fei', skill: 'r1', direct: 0, hitCount: 0 }],
     names: new Map(), members: [{ key: 'fei', name: '菲比', skills: [{ id: 'r1', name: '解放伤害', group: '解放分支' }] }], result: { rows: [], direct: 0, effect: 0 },
+    timing: { mode: 'countup' },
   }
   let desktop = false
   const previousMatchMedia = globalThis.matchMedia

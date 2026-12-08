@@ -42,10 +42,11 @@ function save(action = saveAs) {
 }
 
 function createBlank() {
+  const wasDraft = active.value === null
   try {
     if (!newBlank()) throw new Error('新建空白方案失败，当前方案未改变')
     name.value = ''
-    props.workspace.status.value = '已新建空白方案，原方案已保留'
+    props.workspace.status.value = wasDraft ? '已新建空白方案，原草稿已另存为自建方案' : '已新建空白方案'
   } catch (cause) {
     emit('error', cause.message)
   }
@@ -148,7 +149,9 @@ function download() {
 }
 .plan-file-menu { position: relative; }
 .plan-file-menu summary { cursor: pointer; }
-.plan-file-actions { position: absolute; z-index: 20; right: 0; display: grid; gap: .4rem; min-width: 16rem; max-width: calc(100vw - 2rem); padding: .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / 22%); }
+.plan-file-actions { position: absolute; z-index: 20; left: 0; display: grid; gap: .4rem; min-width: 16rem; max-width: calc(100vw - 2rem); padding: .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / 22%); }
+@media (min-width: 721px) { .plan-file-actions { right: 0; left: auto; } }
+@media (max-width: 720px) { .plan-file-menu { flex-basis: 100%; } }
 .import-status { margin: .35rem 0 0; }
 .save-now[data-state=failed], .save-state[data-state=failed] { color: var(--danger, #ff9e95); }
 .save-state { font-size: .8rem; color: var(--muted); }

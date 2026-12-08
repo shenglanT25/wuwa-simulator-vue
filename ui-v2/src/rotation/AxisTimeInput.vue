@@ -18,9 +18,10 @@ function reset(input) {
 
 function commit(event) {
   const input = event.currentTarget
-  const value = parseTimerInput(input.value)
+  const raw = input.value
+  const value = parseTimerInput(raw)
   reset(input)
-  if (value === null || (!props.countdown && value < 0) || value === shownTime.value) return
+  if (value === null || (!props.countdown && value < 0) || raw.trim() === shownText.value) return
   const actual = props.toActual ? props.toActual(value) : value
   if (Number.isFinite(actual) && actual >= 0 && actual !== props.time) emit('commit', actual)
 }
