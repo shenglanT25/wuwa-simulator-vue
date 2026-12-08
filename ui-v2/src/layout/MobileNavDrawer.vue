@@ -49,7 +49,7 @@ function restoreFocus() {
       <CharSlotCard v-if="activeMember" :member="activeMember"
         v-bind="{ members, catalog }" @character="(...args) => emit('character', ...args)"
         @loadout="(...args) => emit('loadout', ...args)">
-        <EchoLoadoutDialog :key="activeMember.key" :member="activeMember" :options="catalog.echo" :apply="applyEcho" />
+        <EchoLoadoutDialog :key="activeMember.key" :member="activeMember" :catalog="catalog" :options="catalog.echo" :apply="applyEcho" />
       </CharSlotCard>
     </dialog>
   </div>

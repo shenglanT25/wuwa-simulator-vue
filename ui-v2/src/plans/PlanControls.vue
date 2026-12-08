@@ -5,7 +5,7 @@ import { maxFileBytes } from './planFile.js'
 const props = defineProps({ workspace: Object, options: Array })
 const emit = defineEmits(['error'])
 const { plans, active, source, status, saveState, savedAt, lastError, syncState, saveNow, retryRemote,
-  saveAs, rename, open, importFile, selectPreset, exportFile } = props.workspace
+  saveAs, rename, open, duplicateCurrent, importFile, selectPreset, exportFile } = props.workspace
 const name = ref('')
 const picker = ref(null)
 const busy = ref(false)
@@ -36,6 +36,16 @@ function save(action = saveAs) {
   try {
     action(name.value)
     name.value = ''
+  } catch (cause) {
+    emit('error', cause.message)
+  }
+}
+
+function duplicate() {
+  try {
+    const name = duplicateCurrent()
+    if (!name) throw new Error('复制失败，请检查当前方案；原方案未改变')
+    props.workspace.status.value = `已复制为：${name}`
   } catch (cause) {
     emit('error', cause.message)
   }
@@ -98,6 +108,7 @@ function download() {
           <option v-for="plan in plans" :key="plan.name" :value="plan.name">{{ plan.name }}</option>
         </select>
       </label>
+      <button type="button" :disabled="busy" @click="duplicate">复制当前轴</button>
       <form class="heading-controls" @submit.prevent="save()">
         <input v-model="name" placeholder="方案名称" aria-label="方案名称" maxlength="60" :disabled="busy" required>
         <button type="submit" :disabled="busy">另存方案</button>

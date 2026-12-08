@@ -1,5 +1,6 @@
 import { ref, shallowRef, watch } from 'vue'
 import { encodePlan, planName, readJson, readPlan, readWorkspace, storageKey } from './planFile.js'
+import { clonePlain } from '../utils/clonePlain.js'
 
 export function createPlanStore(team, getStorage = () => globalThis.localStorage, remote = null) {
   const plans = shallowRef([])
@@ -246,6 +247,20 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
     return plan && switchTo(() => team.restoreInput(plan.input), name, plan.source)
   }
 
+  function duplicateCurrent() {
+    const originalName = active.value ?? '当前轴'
+    const original = active.value === null ? snapshot() : plans.value.find(plan => plan.name === active.value)
+    if (!original) throw new Error('当前方案不存在，无法复制')
+    const baseName = planName(originalName).replace(/ 副本(?: \d+)?$/, '').slice(0, 60 - ' 副本'.length)
+    let name = `${baseName} 副本`
+    for (let index = 2; plans.value.some(plan => plan.name === name); index++) {
+      const suffix = ` 副本 ${index}`
+      name = baseName.slice(0, 60 - suffix.length) + suffix
+    }
+    const copied = clonePlain(original)
+    return switchTo(() => team.restoreInput(copied.input), name, copied.source) ? name : null
+  }
+
   function importFile(text, filename) {
     const data = readJson(text)
     if (data?.schema === 'ww-baseline/1') return switchTo(() => team.importCard(text), null, filename)
@@ -261,7 +276,7 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
 
   return {
     plans, active, source, status, saveState, savedAt, lastError, syncState, saveNow, retryRemote,
-    saveAs, rename, open, importFile,
+    saveAs, rename, open, duplicateCurrent, importFile,
     selectPreset: id => switchTo(() => team.selectPreset(id), null, null),
     exportFile: () => encodePlan(active.value ?? '当前方案', snapshot()),
   }

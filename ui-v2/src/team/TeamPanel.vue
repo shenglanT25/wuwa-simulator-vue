@@ -11,7 +11,7 @@ const emit = defineEmits(['character', 'loadout'])
     <slot />
     <CharSlotCard v-for="member in members" :key="member.slot" v-bind="{ member, members, catalog }"
       @character="(...args) => emit('character', ...args)" @loadout="(...args) => emit('loadout', ...args)">
-      <EchoLoadoutDialog :key="member.key" :member="member" :options="catalog.echo" :apply="applyEcho" />
+      <EchoLoadoutDialog :key="member.key" :member="member" :catalog="catalog" :options="catalog.echo" :apply="applyEcho" />
     </CharSlotCard>
   </aside>
 </template>
