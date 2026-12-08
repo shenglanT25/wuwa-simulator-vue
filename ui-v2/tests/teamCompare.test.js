@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { createSSRApp, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { buildTeamCompareAsync, buildTeamComparePreview, defaultTeamCompareConfig, describeTeams, teamCompareCacheKey, teamCompareConfigKey } from '../src/analysis/teamCompare.js'
+import { buildTeamCompareAsync, buildTeamComparePreview, defaultTeamCompareConfig, describeTeams, teamCompareCacheKey, teamCompareConfigKey, teamConfigForTeam } from '../src/analysis/teamCompare.js'
 import { TEAM_COMPARE_COLUMNS, filterTeamCompare, formatTeamCompareCell, rankTeamCompare, sortTeamCompare, teamCompareChartSeries, teamCompareCsv, teamComparePointSelector, teamCompareRowSelector } from '../src/analysis/teamCompareView.js'
 import { componentServer, mountComponent } from './helpers/componentHost.js'
+import { useTeamCompareConfigs } from '../src/analysis/useTeamCompareConfigs.js'
 
 const teamMembers = [
   { slot: 'main', key: 'a', name: '甲' },
@@ -216,6 +217,89 @@ test('图表序列：默认 Top 10 队伍、显示全部开关、按当前指标
   assert.equal(goodRows.length, 4, '单个无效队伍不影响其他队伍')
 })
 
+test('逐队配置状态：重新选择保留配置，复制互不引用，默认恢复只作用于选中队', () => {
+  const state = useTeamCompareConfigs()
+  state.ensureTeamConfig('A')
+  state.configTeamKey.value = 'A'
+  state.toggleFixed({ id: 'sub1.chain', type: 'chain', current: 3 })
+  const saved = JSON.stringify(state.configsByTeam.value.A)
+  state.configTeamKey.value = ''
+  state.ensureTeamConfig('A')
+  assert.equal(JSON.stringify(state.configsByTeam.value.A), saved, '重新选择不得重置该队配置')
+  state.configTeamKey.value = 'A'
+  state.ensureTeamConfig('B')
+  state.copyCurrentConfig(['A', 'B'])
+  assert.deepEqual(state.configsByTeam.value.A, state.configsByTeam.value.B)
+  state.toggleFixed({ id: 'main.chain', type: 'chain', current: 0 })
+  assert.notDeepEqual(state.configsByTeam.value.A, state.configsByTeam.value.B, '复制后各队仍可独立编辑')
+  state.resetAllConfigs(['A'])
+  assert.deepEqual(state.configsByTeam.value.A, defaultTeamCompareConfig())
+  assert.notDeepEqual(state.configsByTeam.value.B, defaultTeamCompareConfig(), '未选中的 B 队配置保留')
+})
+
+test('每队独立配置：不同变体数、预览求和、实际输入与旧单套 config 兼容', async () => {
+  const input = teamInput('')
+  const candidates = [candidatesOf([['A', input]])[0], candidatesOf([['B', input]])[0]]
+  const configsByTeam = { 'plan:A': config(), 'plan:B': allFixed() }
+  assert.deepEqual(teamConfigForTeam({ configsByTeam }, 'plan:A'), config())
+  assert.deepEqual(teamConfigForTeam(config(), '任意旧调用'), config())
+  const preview = buildTeamComparePreview(candidates, candidates.map(item => item.key), { configsByTeam }, mockRuntime())
+  assert.equal(preview.valid, true)
+  assert.deepEqual(preview.teamCounts.map(item => item.variantCount), [24, 1])
+  assert.equal(preview.total, 25)
+  assert.equal(preview.total, preview.teamCounts.reduce((sum, item) => sum + item.variantCount, 0))
+  const captured = []
+  const { rows, summaries } = await buildTeamCompareAsync(candidates, { configsByTeam }, mockRuntime(captured))
+  assert.equal(rows.length, 25)
+  assert.deepEqual(summaries.map(item => item.variantCount), [24, 1])
+  assert.equal(captured.filter(item => item.loadout.c.chain === 4).length, 26, 'A 队基准 + 24 变体，以及 B 队基准均使用 c=4')
+  assert.equal(captured.filter(item => item.loadout.c.chain === 0).length, 1, 'B 队唯一全固定变体使用自己的 c=0 配置')
+})
+
+test('逐队缓存隔离：同输入不同队配置不串缓存，换回原配置可复用', async () => {
+  const input = teamInput('')
+  const candidates = [candidatesOf([['A', input]])[0], candidatesOf([['B', input]])[0]]
+  const captured = []
+  const runtime = mockRuntime(captured)
+  const cache = new Map()
+  const configsByTeam = { 'plan:A': config(), 'plan:B': allFixed() }
+  const first = await buildTeamCompareAsync(candidates, { configsByTeam }, { ...runtime, cache })
+  assert.equal(captured.length, 27, '两队同输入但配置不同：25 + 1 个变体 + 2 次基准，不能误命中')
+  const keyA = teamCompareCacheKey(input, { configsByTeam }, 'plan:A')
+  const keyB = teamCompareCacheKey(input, { configsByTeam }, 'plan:B')
+  assert.notEqual(keyA, keyB)
+  const calls = captured.length
+  const second = await buildTeamCompareAsync(candidates, { configsByTeam }, { ...runtime, cache })
+  assert.equal(captured.length, calls)
+  assert.deepEqual(second.rows, first.rows)
+  await buildTeamCompareAsync(candidates, { configsByTeam: { ...configsByTeam, 'plan:B': config() } }, { ...runtime, cache })
+  assert.equal(captured.length, calls, 'B 队换成 A 队配置后，应命中 A 队已有同输入缓存')
+})
+
+test('图表序列勾选：隐藏不渲染 polyline/points 但保留图例，全选/清空与 visibleSeriesKeys', async t => {
+  const server = await componentServer(t)
+  const { default: Chart } = await server.ssrLoadModule('/src/analysis/TeamMatrixChart.vue.test-client.js')
+  const series = ['A', 'B', 'C'].map(key => ({ key, name: key, variants: [{ key: `${key}#1`, practicalDamage: 100, values: {} }] }))
+  const render = hiddenSeriesKeys => renderToString(createSSRApp(Chart, { series, hiddenSeriesKeys }))
+  const html = await render(['B'])
+  assert.equal((html.match(/data-series-toggle=/g) ?? []).length, 3, '隐藏序列仍保留图例 checkbox')
+  assert.equal((html.match(/<polyline/g) ?? []).length, 2)
+  assert.equal((html.match(/data-series="A"/g) ?? []).length, 1)
+  assert.equal((html.match(/data-series="B"/g) ?? []).length, 0, '隐藏序列不得渲染折线或点')
+  assert.equal((html.match(/data-series="C"/g) ?? []).length, 1)
+  assert.match(html, />全选</)
+  assert.match(html, />清空</)
+  assert.equal((await render([]).then(value => (value.match(/<polyline/g) ?? []).length)), 3)
+  assert.equal((await render(['A', 'B', 'C']).then(value => (value.match(/<polyline/g) ?? []).length)), 0)
+  const visible = await renderToString(createSSRApp(Chart, { series, visibleSeriesKeys: ['C'] }))
+  assert.equal((visible.match(/<polyline/g) ?? []).length, 1)
+  assert.match(visible, /data-series="C"/)
+  assert.doesNotMatch(visible, /data-series="A"/)
+  const chartSource = readFileSync(new URL('../src/analysis/TeamMatrixChart.vue', import.meta.url), 'utf8')
+  assert.match(chartSource, /v-for="series in visibleSeriesItems"/)
+  assert.match(chartSource, /@change="emit\('toggle-series', series.key\)"/)
+})
+
 test('手机卡片/汇总表/选择面板契约与顶部入口', async t => {
   const server = await componentServer(t)
   const rows = (await buildTeamCompareAsync([...candidatesOf([['A', teamInput('')]])], config(), mockRuntime())).rows
@@ -243,7 +327,8 @@ test('手机卡片/汇总表/选择面板契约与顶部入口', async t => {
   const chartSource = readFileSync(new URL('../src/analysis/TeamMatrixChart.vue', import.meta.url), 'utf8')
   assert.match(chartSource, /<div class="chart-legend-bar" role="list" aria-label="图例">/)
   assert.match(chartSource, /\.chart-legend-bar \{[^}]*overflow-x: auto/)
-  assert.match(chartSource, /\.chart-legend-item \{ flex: 0 0 auto; \}/)
+  assert.match(chartSource, /\.chart-legend-item \{[^}]*flex: 0 0 auto/)
+  assert.match(chartSource, /\.chart-legend-bar \{[^}]*overflow-x: auto/)
   const app = readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8')
   assert.match(app, /<TeamCompareView :catalog="catalog" :workspace="workspace" :team="team" :resource-rules="rules" :select-timing-summary="selectTimingSummary" \/>/)
   assert.match(app, /<TeamMatrixView :snapshot="current" \/>/, '养成对比入口并存')
@@ -251,10 +336,10 @@ test('手机卡片/汇总表/选择面板契约与顶部入口', async t => {
   assert.equal(teamCompareRowSelector('plan:A#3'), '.team-compare-table [data-team-compare-row="plan:A#3"]')
   assert.equal(teamCompareRowSelector('plan:A#3', true), '.team-compare-cards [data-team-compare-card="plan:A#3"]')
   const view = readFileSync(new URL('../src/analysis/TeamCompareView.vue', import.meta.url), 'utf8')
-  for (const text of ['多轴对比', 'TeamComparePicker', 'TeamMatrixConfig', '开始计算', '取消', '显示全部队伍', 'TeamCompareSummary', 'TeamCompareDetail', 'preview.warning', 'run.signal.aborted || controller !== run', 'watch([fixed, chainValues]']) assert.ok(view.includes(text), text)
+  for (const text of ['多轴对比', 'TeamComparePicker', 'TeamMatrixConfig', '开始计算', '取消', '显示全部队伍', 'TeamCompareSummary', 'TeamCompareDetail', 'preview.warning', 'run.signal.aborted || controller !== run', 'watch(configsByTeam']) assert.ok(view.includes(text), text)
 })
 
-test('面板客户端挂载：默认只选当前草稿、共享配置预览、开始/取消与配置变化清理', async t => {
+test('面板客户端挂载：默认只选当前草稿、逐队配置预览、开始/取消与配置变化清理', async t => {
   const server = await componentServer(t)
   const { default: TeamCompareView } = await server.ssrLoadModule('/src/analysis/TeamCompareView.vue.test-client.js')
   const workspace = { plans: ref([{ name: '自建A', input: teamInput('') }]) }
@@ -266,7 +351,7 @@ test('面板客户端挂载：默认只选当前草稿、共享配置预览、�
     const body = find(node => node.tag === 'tbody' && node.children.some(child => child.props['data-team-compare-row']))
     return body?.children.filter(child => child.props['data-team-compare-row']).length ?? 0
   }
-  const statusText = () => find(node => node.props.class === 'team-compare-status' && textOf(node).includes('条明细'))
+  const statusText = () => find(node => node.props.class === 'team-compare-preview' && textOf(node).includes('合计'))
   const clickButton = async text => {
     const button = find(node => node.tag === 'button' && textOf(node).trim() === text)
     assert.ok(button, `找不到按钮：${text}`)
@@ -277,7 +362,8 @@ test('面板客户端挂载：默认只选当前草稿、共享配置预览、�
   assert.ok(open, '找不到多轴对比入口')
   open.props.onClick()
   await nextTick()
-  assert.match(textOf(statusText()), /已选 1 支队伍 × 每队 49 个变体 = 49 条明细/, '默认只选当前草稿（4 定量 ⇒ 49 变体）')
+  assert.match(textOf(statusText()), /已选 1 队；合计 49 个变体/, '默认只选当前草稿（4 定量 ⇒ 49 变体）')
+  assert.match(textOf(find(node => node.props.class === 'team-compare-picker')), /每支队伍独立配置/)
   const findIn = (node, predicate) => {
     if (predicate(node)) return node
     for (const child of node.children) {
@@ -291,7 +377,8 @@ test('面板客户端挂载：默认只选当前草稿、共享配置预览、�
   assert.equal(Boolean(planCheckbox.props.checked), false, '默认不选预设/方案，只选当前草稿')
   planCheckbox.props.onChange()
   await nextTick()
-  assert.match(textOf(statusText()), /已选 2 支队伍 × 每队 49 个变体 = 98 条明细/)
+  assert.match(textOf(statusText()), /已选 2 队；合计 98 个变体/)
+  assert.match(textOf(find(node => node.props['data-config-status'] === 'plan:自建A')), /49 个变体 · 独立配置/)
   await clickButton('开始计算')
   assert.ok(captured.length >= 1, '开始计算后应已进入生产 simulate')
   await clickButton('取消')
@@ -307,8 +394,52 @@ test('面板客户端挂载：默认只选当前草稿、共享配置预览、�
     await new Promise(resolve => setTimeout(resolve, 10))
     await nextTick()
   }
-  await clickButton('恢复默认')
+  for (const label of ['1号副C · 共鸣链', '2号副C · 共鸣链']) {
+    let configRow = find(node => node.props['aria-label'] === `${label}定量值` || node.props['aria-label'] === `${label}变化链值`)
+    assert.ok(configRow, `应能定位当前队 ${label}`)
+    while (configRow && configRow.tag !== 'tr') configRow = configRow.parent
+    assert.ok(configRow, '定量值应属于配置行')
+    configRow.children[1].children[0].children[0].props.onChange()
+    await nextTick()
+  }
+  assert.match(textOf(statusText()), /已选 2 队；合计 50 个变体/, '只改当前队：49 + 1')
+  await clickButton('复制当前配置到所有选中队伍')
+  await nextTick()
+  assert.match(textOf(statusText()), /已选 2 队；合计 2 个变体/)
+  assert.match(textOf(find(node => node.props.class === 'team-compare-picker')), /1 个变体 · 独立配置/)
+  await clickButton('恢复所有默认配置')
   await nextTick()
   await nextTick()
   assert.equal(dataRowCount(), 0, '配置变化后旧结果必须清除')
+
+  await clickButton('开始计算')
+  const restarted = Date.now()
+  while (dataRowCount() !== 98) {
+    assert.ok(Date.now() - restarted < 8000, '恢复默认后重新计算超时')
+    await new Promise(resolve => setTimeout(resolve, 10))
+    await nextTick()
+  }
+  const beforeHide = captured.length
+  const chart = find(node => node.tag === 'svg' && node.props.class === 'team-matrix-chart')
+  assert.ok(chart, '计算后应渲染图表')
+  const firstLegend = find(node => node.tag === 'label' && node.props.class === 'chart-legend-item')
+  const seriesKey = firstLegend.children.find(child => child.tag === 'input').props['data-series-toggle']
+  firstLegend.children.find(child => child.tag === 'input').props.onChange()
+  await nextTick()
+  assert.equal(dataRowCount(), 98, '图例勾选不得影响明细表')
+  assert.equal(find(node => node.tag === 'svg' && node.props.class === 'team-matrix-chart').children.some(node => node.tag === 'g' && node.props['data-series'] === seriesKey), false)
+  assert.equal(captured.length, beforeHide, '勾选只影响图表，不触发重算')
+  const clickChartButton = async text => {
+    const actions = find(node => node.props.class === 'chart-legend-actions')
+    const button = actions.children.find(node => node.tag === 'button' && textOf(node).trim() === text)
+    assert.ok(button, `找不到图例按钮：${text}`)
+    button.props.onClick()
+    await nextTick()
+  }
+  await clickChartButton('清空')
+  assert.equal(find(node => node.tag === 'svg' && node.props.class === 'team-matrix-chart').children.filter(node => node.tag === 'g' && node.props['data-series']).length, 0)
+  assert.equal(dataRowCount(), 98)
+  await clickChartButton('全选')
+  await nextTick()
+  assert.equal(find(node => node.tag === 'svg' && node.props.class === 'team-matrix-chart').children.filter(node => node.tag === 'g' && node.props['data-series']).length, 2)
 })

@@ -6,7 +6,7 @@ import { getTeamMatrixPlan } from './teamMatrixConfig.js'
 
 const METRIC_KEYS = TEAM_MATRIX_METRICS.map(item => item.key)
 
-// 多轴对比只有「主C / 1号副C / 2号副C」三个槽位，不绑定具体角色名：同一套配置应用到所有选中队伍。
+// 多轴对比只有「主C / 1号副C / 2号副C」三个槽位，不绑定具体角色名；每支队伍使用自己的固定／变化配置。
 export const TEAM_COMPARE_SLOTS = [
   { slot: 'main', label: '主C' },
   { slot: 'sub1', label: '1号副C' },
@@ -34,8 +34,16 @@ export function teamCompareConfigKey(config = {}) {
   return stableRankingString({ fixed: config.fixed ?? {}, chainValues })
 }
 
-// 与 DPS 排行同一套输入指纹 + 配置签名：相同队伍 + 相同配置不重复算。
-export const teamCompareCacheKey = (input, config = {}) => `${rankingCacheKey(input)}|${teamCompareConfigKey(config)}`
+// 新调用传 { configsByTeam: { [teamKey]: config } }；未提供逐队配置时兼容旧单套 config。
+export function teamConfigForTeam(config = {}, teamKey = '') {
+  const configs = config?.configsByTeam
+  if (configs && typeof configs === 'object') return configs[teamKey] ?? defaultTeamCompareConfig()
+  return config ?? defaultTeamCompareConfig()
+}
+
+// 与 DPS 排行同一套输入指纹 + 该队配置签名：相同队伍 + 相同配置不重复算。
+export const teamCompareCacheKey = (input, config = {}, teamKey = '') =>
+  `${rankingCacheKey(input)}|${teamCompareConfigKey(teamConfigForTeam(config, teamKey))}`
 
 export function describeTeams(candidates = [], config = {}, runtime = {}) {
   const getTeamViewFn = runtime.getTeamViewFn ?? getTeamView
@@ -44,24 +52,26 @@ export function describeTeams(candidates = [], config = {}, runtime = {}) {
       team: candidate.team, input: candidate.input, order: index, plan: null, error: '' }
     if (!candidate.input) return { ...base, error: candidate.error || '无法读取计算输入' }
     try {
-      return { ...base, plan: getTeamMatrixPlan(candidate.input, config, getTeamViewFn) }
+      return { ...base, plan: getTeamMatrixPlan(candidate.input, teamConfigForTeam(config, candidate.key), getTeamViewFn) }
     } catch (cause) {
       return { ...base, error: cause?.message ?? String(cause) }
     }
   })
 }
 
-// 组合数预览 = 选中队伍数 × 每队变体数；超过 1000 条仍允许，但界面必须给出明确警告与取消入口。
+// 组合数预览 = 各队变体数之和；逐队数量可能不同，超过 1000 条仍允许，界面必须给出警告与取消入口。
 export function buildTeamComparePreview(candidates = [], selectedKeys = [], config = {}, runtime = {}) {
   const keys = new Set(selectedKeys)
   const selected = candidates.filter(candidate => keys.has(candidate.key))
-  if (!selected.length) return { valid: false, error: '请至少选择一支队伍', teams: 0, perTeam: 0, total: 0, warning: false, plan: null }
+  const empty = { valid: false, error: '请至少选择一支队伍', teams: 0, perTeam: 0, total: 0, warning: false, plan: null, teamCounts: [] }
+  if (!selected.length) return empty
   const described = describeTeams(selected, config, runtime)
   const broken = described.find(item => item.error)
-  if (broken) return { valid: false, error: `${broken.name}：${broken.error}`, teams: selected.length, perTeam: 0, total: 0, warning: false, plan: null }
-  const total = described.reduce((sum, item) => sum + item.plan.count, 0)
-  return { valid: true, error: '', teams: selected.length, perTeam: described[0].plan.count, total,
-    warning: total > TEAM_COMPARE_WARN_ROWS, plan: described[0].plan }
+  if (broken) return { ...empty, error: `${broken.name}：${broken.error}`, teams: selected.length }
+  const teamCounts = described.map(item => ({ teamKey: item.key, teamName: item.name, variantCount: item.plan.count }))
+  const total = teamCounts.reduce((sum, item) => sum + item.variantCount, 0)
+  return { valid: true, error: '', teams: selected.length, perTeam: teamCounts[0]?.variantCount ?? 0, total,
+    warning: total > TEAM_COMPARE_WARN_ROWS, plan: described[0]?.plan ?? null, teamCounts }
 }
 
 const chainAttributes = plan => plan.attributes.filter(attr => attr.type === 'chain')
@@ -117,12 +127,13 @@ export async function buildTeamCompareAsync(candidates = [], config = {}, option
   for (const team of usable) {
     if (signal?.aborted) throw abortError()
     report(team.name)
-    const cacheKey = teamCompareCacheKey(team.input, config)
+    const teamConfig = teamConfigForTeam(config, team.key)
+    const cacheKey = teamCompareCacheKey(team.input, teamConfig)
     let detail = cache.get(cacheKey)
     if (detail) {
       report(team.name, completed + detail.rows.length)
     } else {
-      detail = await buildTeamMatrixDetailAsync(team.input, config, { signal, getTeamViewFn, simulateAxisFn, selectTimingSummaryFn,
+      detail = await buildTeamMatrixDetailAsync(team.input, teamConfig, { signal, getTeamViewFn, simulateAxisFn, selectTimingSummaryFn,
         onProgress: value => report(team.name, completed + value.completed) })
       cache.set(cacheKey, detail)
     }
