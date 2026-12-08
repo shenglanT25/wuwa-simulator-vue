@@ -311,7 +311,12 @@ const RES_SKILLS = [
   ["千咲", "r21", 2.59, 100],
   // ★ v375 B5：弗洛洛 a01/a02/a03 的 `resPerPoint 82.55/resMax 10` 已迁到声明（原文那句「每层余响可使本次伤害倍率
   //   额外增加」写在**谱曲终末**底下，挂普攻是错的；上限原文是 24 层）→ 见下面 RES_DECLARED
-  ["绯雪", "r11", 795.24, 1],
+  // ★ 2026-12-08 核验（`_work\feixue-mult-verification.md`）：**上限从旧填的 1 改回原文的 3**。
+  //   原文（`_scripts\_appfeng-cache\1108.json` skill[3] 预求我身）：「【锻雪·归刃】上限3点」
+  //   ＋「短按…若当前拥有3点【锻雪·归刃】，则消耗所有【锻雪·归刃】」⇒ 单次至多消耗 3 点。
+  //   旧值 1 是 2026-12-08 修 `resMax`（数据 1→3，行内「资源」列被钳到 1）之前的旧口径 ——
+  //   那一批只跑了定向/ui-v2/baseline，没跑 `test-engine` ⇒ 本条一直红到本批（`期望 795.24/1 实际 795.24/3`）。
+  ["绯雪", "r11", 795.24, 3],
   ["赞妮", "z13", 9.95, 40],   // v213：官方「至多消耗40点焰光」，池上限 150 是另一回事
 ];
 // 已迁进 data\机制-状态.js 的技能级资源（从 RES_SKILLS 移出来，但要求一样：声明在位 + 上限正确）
@@ -468,6 +473,89 @@ export async function runAll() {
     if (o.left !== 0) declBad.push(`${chr} 技能上仍有 resPerPoint ${o.left} 条（应已迁声明）`);
   }
   add("C7", "已迁声明的资源（余响/上限24）", declBad.length === 0, declBad.join("; ") || "ok");
+  // C7c（同编号内）：**资源倍率读法** —— 基础倍率 / 每点加成 / 单次上限三件逐条对官方两行，外加引擎按层线性叠加。
+  //   ★ 2026-12-08 核验（`_work\feixue-mult-verification.md`）：绯雪 r11 的官方 `skillInfo` 是**两行**——
+  //     ① `预求我身·归刃基础伤害` = "198.81%+795.24%"（两段命中，合计 **994.05 = 0 点基础**，不含任何层数加成）
+  //     ② `每点【锻雪·归刃】共增加预求我身·归刃伤害` = **795.24%**（每点加成；「共」指加到归刃**总伤害**上，
+  //        不是「一共只有 795.24」——同族三行分别写作「每点【韶光】/【焰光】/【锯环残响】增加倍率」，同一条口径）
+  //   两条数值都是 795.24 属**巧合**（Lv1 都是 400.00%），不是「994.05 里已经含了 1 点」：
+  //     行名一个是「基础伤害」、一个是「每点…增加」；且 v357 起（提交 `596bda45`）数据形状从未变过
+  //     （mult 994.05 / hits [198.81, 795.24] / resPerPoint 795.24，逐提交可复验）。
+  //   本断言守**四件事**：① 数据三字段 == 官方行；② 引擎 mult 按层线性（0..cap）；③ 超过上限被夹住；④ 摘字段必须判红。
+  const RES_READING = [
+    // chr, code, 基础倍率（官方伤害行合计）, 每点（官方「每点…增加」行 Lv10）, 上限（原文至多/最多/消耗所有）, 依据
+    ["今汐", "e42", 347.92, 44.54, 50, "「惊龙破空·炳星伤害」347.92% +「每点【韶光】增加倍率」44.54%｜原文「至多50点」"],
+    ["千咲", "r21", 257.67, 2.59, 100, "「锯环·终结伤害」51.54%+206.13% +「每点【锯环残响】增加倍率」2.59%｜原文「最多计入100点」"],
+    ["赞妮", "z13", 397.63, 9.95, 40, "「重斩·终夜伤害」135.20%+262.43% +「每点【焰光】增加倍率」9.95%｜原文「至多40点」"],
+    ["绯雪", "r11", 994.05, 795.24, 3, "「预求我身·归刃基础伤害」198.81%+795.24%（两段合计 994.05 = 0 点）+「每点【锻雪·归刃】共增加预求我身·归刃伤害」795.24%｜原文「【锻雪·归刃】上限3点」"],
+  ];
+  const readBad = [];
+  for (const [chr, code, base, per, cap, why] of RES_READING) {
+    const o = JSON.parse(run(`(function(){
+      ensureChar(${JSON.stringify(chr)});
+      var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)===${JSON.stringify(chr)};})[0];
+      var s=(SKILLS[k]||[]).filter(function(y){return y.id===${JSON.stringify(code)};})[0];
+      return JSON.stringify(s?{m:s.mult,p:s.resPerPoint,c:s.resMax}:null);
+    })()`));
+    if (!o) { readBad.push(chr + "/" + code + " 缺失"); continue; }
+    if (Math.abs(o.m - base) > 0.005) readBad.push(`${chr}/${code} 基础 ${o.m} ≠ 官方 ${base}（${why}）`);
+    if (Math.abs(o.p - per) > 0.001) readBad.push(`${chr}/${code} 每点 ${o.p} ≠ 官方 ${per}（${why}）`);
+    if (o.c !== cap) readBad.push(`${chr}/${code} 上限 ${o.c} ≠ 原文 ${cap}（${why}）`);
+  }
+  // 引擎侧参数化：绯雪 r11 的 0/1/2/3/4 点。resMax=3 ⇒ 4 点必须被夹回 3 点（同一条轴、只改「资源」列）。
+  //   ⚠ **不要动 `ECHO_CONFIG`**：它是 Proxy，`set` 里有一条「带 autoConfig:true 的空壳不许覆盖真面板」的护栏
+  //     （html L2455~2461）⇒ 在探针里临时换面板再换回来会被静默忽略（实测 C26 会看到 `绯雪:槽数=0`）。
+  //     本条判据只读 `mult` 与「逐点增量」，与面板无关 ⇒ 面板保持原样即可（同一条轴 5 次调用是同一个 K）。
+  const r11At = (res) => JSON.parse(run(`(function(){
+    ensureChar('绯雪');
+    var r = runSimulation([{ t:1, chr:'绯雪', skill:'r11', mult:null, times:1, res:${res}, note:'' }]);
+    var h = (r.hits||[]).filter(function(x){ return x.sid==='r11'; })[0] || null;
+    return JSON.stringify(h ? { mult:h.mult, dmg:h.dmg } : null);
+  })()`));
+  const _r11set = (max, per) => run(`(function(){
+    var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='绯雪';})[0];
+    var s=(SKILLS[k]||[]).filter(function(y){return y.id==='r11';})[0];
+    window.__r11bak = window.__r11bak || { resMax: s.resMax, resPerPoint: s.resPerPoint };
+    s.resMax = ${max}; s.resPerPoint = ${per};
+    return 'ok';
+  })()`);
+  const _r11rst = () => run(`(function(){
+    var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='绯雪';})[0];
+    var s=(SKILLS[k]||[]).filter(function(y){return y.id==='r11';})[0];
+    if (window.__r11bak) { s.resMax = window.__r11bak.resMax; s.resPerPoint = window.__r11bak.resPerPoint; delete window.__r11bak; }
+    return 'ok';
+  })()`);
+  const RPP = 795.24;
+  const ladder = [0, 1, 2, 3, 4].map(r11At);        // 0..4 点
+  const linBad = [];
+  if (ladder.some(x => !x)) linBad.push("模拟未产出 r11 命中");
+  else {
+    ladder.forEach((x, i) => { if (i <= 3 && Math.abs(x.mult - (994.05 + i * RPP)) > 1e-6) linBad.push(`${i} 点 mult ${x.mult} ≠ ${(994.05 + i * RPP).toFixed(2)}`); });
+    const step = ladder[1].dmg - ladder[0].dmg;
+    if (!(step > 0)) linBad.push("1 点与 0 点伤害无差（resAdd 没生效？）");
+    if (Math.abs((ladder[3].dmg - ladder[0].dmg) - 3 * step) > 1e-6 * Math.abs(step)) linBad.push(`3 点增量 ${(ladder[3].dmg - ladder[0].dmg).toFixed(6)} ≠ 3×单点 ${(3 * step).toFixed(6)}`);
+    if (Math.abs(ladder[4].mult - ladder[3].mult) > 1e-9) linBad.push(`4 点未夹回 3 点（${ladder[4].mult} vs ${ladder[3].mult}）`);
+  }
+  // 反向自证（内存改坏 → 判红 → 逐位还原）：①摘上限 ②摘每点
+  let revBad = [];
+  try {
+    _r11set(99, RPP);   const noCap = r11At(4);
+    _r11set(3, 0);      const noPer = r11At(3);
+    _r11rst();          const back = r11At(3);
+    if (!noCap || Math.abs(noCap.mult - (994.05 + 4 * RPP)) > 1e-6) revBad.push(`摘上限后 4 点应 = ${(994.05 + 4 * RPP).toFixed(2)}，实际 ${noCap && noCap.mult}`);
+    if (!noPer || Math.abs(noPer.mult - 994.05) > 1e-9) revBad.push(`摘每点后 3 点应 = 994.05，实际 ${noPer && noPer.mult}`);
+    if (!back || Math.abs(back.mult - (994.05 + 3 * RPP)) > 1e-6) revBad.push(`还原后 3 点应 = ${(994.05 + 3 * RPP).toFixed(2)}，实际 ${back && back.mult}`);
+    if (revBad.length === 0) revBad = { ok: true, noCap: noCap.mult, noPer: noPer.mult, back: back.mult };
+  } finally {
+    _r11rst();          // 只还原技能对象上的 resMax / resPerPoint（不碰 ECHO_CONFIG）
+  }
+  const revOk = !Array.isArray(revBad);
+  add("C7", "资源倍率读法（基础=官方伤害行/每点=官方每点行/上限=原文；0–4 点参数化 + 反向）",
+    readBad.length === 0 && linBad.length === 0 && revOk,
+    `四技能字段不符 ${readBad.length}｜绯雪 r11 逐层 [${ladder.map(x => (x ? x.mult : "null")).join(" / ")}]`
+    + `（0–4 点，4 点应被夹回 3 点）｜反向 摘上限 ${revOk ? revBad.noCap : "?"} / 摘每点 ${revOk ? revBad.noPer : "?"} / 还原 ${revOk ? revBad.back : "?"}`
+    + (readBad.length ? "｜" + readBad.join("; ") : "") + (linBad.length ? "｜" + linBad.join("; ") : "")
+    + (revOk ? "" : "｜" + revBad.join("; ")));
 
   // C8 预设轴无未解析技能
   //   ★ 参考轴批（2026-12-05）：**隐藏参考方案也一并查**（它们同样是真实轴），但跑完必须把面板复位 ——
