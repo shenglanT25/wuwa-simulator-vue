@@ -23,3 +23,26 @@ export function findSkillOriginal(actor, skill) {
   }
   return null
 }
+
+export function skillOriginalLines(original, skill, code) {
+  const lines = (original?.text ?? '').split('\n').map(text => ({ text, current: false }))
+  if (!original || !skill) return lines
+  const names = [skill.name, skill.group].filter(Boolean)
+    .flatMap(name => [name, name.replace(/(?:基础)?伤害$/, '')])
+  const keys = [...new Set([...names, code, skill.code, skill.id, skill.sname]
+    .filter(key => typeof key === 'string' && key.trim()).map(key => key.trim()))]
+  const find = predicate => {
+    for (const key of keys) {
+      const index = lines.findIndex(line => predicate(line.text.trim(), key))
+      if (index >= 0) return index
+    }
+    return -1
+  }
+  // 先找任何键的整行精确命中，再找标题式前缀，最后才退化为包含命中。
+  // 例如 group 是分支名、sname 是子技能名时，精确标题优先于正文中的提及。
+  let current = find((text, key) => text === key)
+  if (current < 0) current = find((text, key) => text.startsWith(key) && /^[（(：:·\-—\s]*$/.test(text.slice(key.length)))
+  if (current < 0) current = find((text, key) => text.includes(key))
+  if (current >= 0) lines[current].current = true
+  return lines
+}

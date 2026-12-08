@@ -4,6 +4,7 @@ import { nextTick } from 'vue'
 import { createTeamStore } from '../src/team/teamStore.js'
 import { createPlanStore } from '../src/plans/planStore.js'
 import { createRotationStore } from '../src/rotation/rotationStore.js'
+import { getRowSettings, simulateAxis } from '../src/engine/bridge.js'
 import { componentServer, mountComponent } from './helpers/componentHost.js'
 
 test('保存资源按角色与技能匹配，每次只写提交的资源子字段并随方案恢复', () => {
@@ -80,4 +81,47 @@ test('资源区两个按钮提交各自范围，保留待提交的倍率', async
   find(node => node.tag === 'form').props.onSubmit({ preventDefault() {} })
   assert.deepEqual(saves, [[{ spend: '0' }, false], [{ spend: '-1' }, true], [{ spend: '10' }, true]])
   assert.deepEqual(applications, [{ mult: '70' }])
+})
+
+test('绯雪锻雪·归刃按原文上限 3 保存，4 钳到 3，0 与空值仍为 0', async t => {
+  const team = createTeamStore()
+  const input = { version: 1, team: { main: '绯雪', sub1: null, sub2: null }, rows: [
+    { t: 0, chr: '绯雪', skill: 'r11', mult: null, times: 1, res: 0 },
+    { t: 1, chr: '绯雪', skill: 'r11', mult: null, times: 1, res: 0 },
+  ] }
+  assert.ok(team.restoreInput(input), team.error.value)
+  const rotation = createRotationStore(team)
+  const keys = rotation.rows.value.map(row => row.key)
+  const settings = getRowSettings(input, 0, team.current.value.result)
+  assert.equal(settings.resource.label, '锻雪·归刃')
+  assert.equal(settings.resource.cap, 3)
+  assert.equal(settings.resource.auto, false)
+  const damageAt = res => simulateAxis({ ...input, rows: [{ ...input.rows[0], res }] }).hits[0].dmg
+  const baseDamage = damageAt(0)
+  assert.ok(Math.abs((damageAt(3) - baseDamage) / (damageAt(1) - baseDamage) - 3) < 1e-12, '引擎应按 3 点锻雪·归刃结算资源增量')
+  assert.equal(damageAt(4), damageAt(3), '越界 4 点应按真实上限 3 结算')
+
+  const server = await componentServer(t)
+  const { default: Form } = await server.ssrLoadModule('/src/rotation/RowOverrideForm.vue.test-client.js')
+  const find = mountComponent(t, Form, {
+    row: input.rows[0], settings,
+    saveResources: (draft, sameSkill) => rotation.saveRowResources(keys[0], draft, sameSkill),
+    apply: () => '', resourceRules: {}, applyResourceRules: () => {}, zoneLabels: {},
+  })
+  const resourceInput = find(node => node.tag === 'input' && node.props.max === 3)
+  assert.ok(resourceInput, '行编辑器资源上限应读取技能数据的 3')
+  const save = async (value, sameSkill) => {
+    resourceInput.props.onInput({ target: { value } })
+    await nextTick()
+    find(node => node.tag === 'button' && node.text === (sameSkill ? '保存资源到同技能行' : '保存资源到本行')).props.onClick()
+    await nextTick()
+  }
+  await save('3', false)
+  assert.deepEqual(team.current.value.input.rows.map(row => row.res), [3, 0])
+  await save('4', true)
+  assert.deepEqual(team.current.value.input.rows.map(row => row.res), [3, 3])
+  await save('0', true)
+  assert.deepEqual(team.current.value.input.rows.map(row => row.res), [0, 0])
+  await save('', true)
+  assert.deepEqual(team.current.value.input.rows.map(row => row.res), [0, 0])
 })
