@@ -212,6 +212,90 @@ test('旧草稿保存失败时拒绝新建空白方案，保留当前轴', () =>
   assert.equal(workspace.saveState.value, 'failed')
 })
 
+test('空白草稿第二次本地写入失败时拒绝切换，旧草稿备份仍可恢复', () => {
+  const values = new Map()
+  let writes = 0
+  let failAt = 0
+  const disk = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => {
+      writes++
+      if (writes === failAt) throw new Error('第二次写入失败')
+      values.set(key, value)
+    },
+  }
+  const { team, workspace, rotation } = boot(disk)
+  team.changeLoadout('jin', 'chain', 3)
+  rotation.appendSkill('jin', 'a1')
+  const before = team.current.value
+  failAt = writes + 2
+  assert.throws(() => workspace.newBlank(), /本地存储写入失败/)
+  assert.equal(team.current.value, before)
+  assert.equal(workspace.active.value, '草稿备份')
+  assert.equal(workspace.plans.value.length, 1)
+  assert.deepEqual(workspace.plans.value[0].input.rows, before.input.rows)
+  assert.equal(workspace.saveState.value, 'failed')
+  assert.equal(JSON.parse(values.get(storageKey)).active, '草稿备份')
+})
+
+test('已激活方案的空白草稿写入失败时拒绝切换并保留原方案', () => {
+  const values = new Map()
+  let writes = 0
+  let failAt = 0
+  const disk = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => {
+      writes++
+      if (writes === failAt) throw new Error('第二次写入失败')
+      values.set(key, value)
+    },
+  }
+  const { team, workspace, rotation } = boot(disk)
+  workspace.saveAs('原方案')
+  team.changeLoadout('jin', 'chain', 2)
+  rotation.appendSkill('jin', 'a1')
+  const before = team.current.value
+  const plansBefore = JSON.stringify(workspace.plans.value)
+  failAt = writes + 2
+  assert.throws(() => workspace.newBlank(), /本地存储写入失败/)
+  assert.equal(team.current.value, before)
+  assert.equal(workspace.active.value, '原方案')
+  assert.equal(JSON.stringify(workspace.plans.value), plansBefore)
+  assert.equal(workspace.saveState.value, 'failed')
+  assert.equal(JSON.parse(values.get(storageKey)).active, '原方案')
+})
+
+test('空白草稿本地写入失败时不上传未采用的空白状态', async () => {
+  const values = new Map()
+  let writes = 0
+  let failAt = 0
+  let remoteSaves = 0
+  const disk = {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => {
+      writes++
+      if (writes === failAt) throw new Error('第二次写入失败')
+      values.set(key, value)
+    },
+  }
+  const remote = {
+    connection: 'online',
+    load: async () => ({ data: null }),
+    save: async () => { remoteSaves++ },
+    pushNow: async () => true,
+    stop() {},
+    watch() {},
+  }
+  const team = createTeamStore()
+  const workspace = createPlanStore(team, () => disk, remote)
+  await new Promise(resolve => setImmediate(resolve))
+  remoteSaves = 0
+  failAt = writes + 2
+  assert.throws(() => workspace.newBlank(), /本地存储写入失败/)
+  assert.equal(remoteSaves, 1, '只允许上传已成功落盘的旧草稿备份，不上传失败的空白草稿')
+  assert.equal(workspace.active.value, '草稿备份')
+})
+
 test('坏存档保留原文，存储读取或写入失败后仍可导出', () => {
   const disk = memory()
   disk.setItem(storageKey, '{')

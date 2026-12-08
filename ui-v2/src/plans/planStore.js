@@ -47,8 +47,7 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
     lastError.value = ''
   }
 
-  function persist() {
-    const text = encode()
+  function persist(text = encode(), remoteOnLocalFailure = true) {
     const local = writeLocal(text)
     if (local.ok) markSaved()
     else {
@@ -60,6 +59,8 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
       else status.value = local.error
       return
     }
+    // 新建空白方案使用预写：本地失败时不能把未采用的空白状态上传到远端。
+    if (!local.ok && !remoteOnLocalFailure) return
     // 连不上服务端时拒绝上传，避免用本地旧档覆盖另一端的方案。
     if (remote.connection === 'offline') {
       syncState.value = 'offline'
@@ -271,7 +272,24 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
       'practical', 'practicalStart', 'windowStart', 'startup', 'opening', '启动段', 'startupStart', 'startupFrom',
       'openingStart', 'startupEnd', 'startupTo', 'openingEnd', 'loop', 'cycle', '循环段', 'loopStart', 'loopFrom',
       'loopEnd', 'loopTo', 'copies', 'loopCopies', 'count', 'gap', 'loopGap', 'loopSegments', 'mode', 'direction', 'timerMode']) delete settings[key]
-    return switchTo(() => team.restoreInput({ ...settings, rows: [] }), null, null)
+    const blankInput = { ...settings, rows: [] }
+    const previousText = encode()
+    const blankText = JSON.stringify({ version: 1, active: null, plans: plans.value, draft: { input: blankInput, source: null } })
+    // 空白草稿也必须先成功落盘再切换；本地写入失败时不改当前轴，也不上传未采用的空白状态。
+    persist(blankText, false)
+    if (saveState.value === 'failed') throw new Error(lastError.value || '空白方案保存失败，未新建空白方案')
+    switching = true
+    try {
+      if (!team.restoreInput(blankInput)) {
+        persist(previousText, false)
+        return false
+      }
+      active.value = null
+      source.value = null
+      return true
+    } finally {
+      switching = false
+    }
   }
 
   function importFile(text, filename) {
