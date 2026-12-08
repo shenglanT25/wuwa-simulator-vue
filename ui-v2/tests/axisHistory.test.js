@@ -25,7 +25,7 @@ test('轴向历史最多保留 50 步，撤回与重做恢复完整 input 快照
   assert.equal(team.current.value.input.rows.length, initialLength + 8)
 })
 
-test('增删改行、移动、复制、插入、排序、段落复制、时间轴与批量删除都记录明确 label', () => {
+test('增删改行、移动、复制、插入、排序、按行复制、时间轴与批量删除都记录明确 label', () => {
   const team = createTeamStore()
   const rotation = createRotationStore(team)
   const run = (label, action) => {

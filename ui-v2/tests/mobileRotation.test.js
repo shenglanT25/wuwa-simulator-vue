@@ -17,7 +17,7 @@ test('手机轴卡片带可编辑秒数，操作按钮右移', () => {
   assert.match(read('AxisRowCard.vue'), /<RowActions/)
 })
 
-test('手机能打开行检查器的本行设置，秒数输入适配数字键盘', () => {
+test('手机能打开行检查器的本行设置，计时输入按模式适配键盘', () => {
   const view = read('RotationView.vue')
   assert.doesNotMatch(view, /v-if="desktop && editContext"/, '本行设置不应只在桌面渲染')
   assert.match(view, /v-if="editContext"/)
@@ -25,8 +25,9 @@ test('手机能打开行检查器的本行设置，秒数输入适配数字键�
   assert.match(read('AxisRowCard.vue'), /class="inspect-row card-step"/, '卡片需要明确的行检查器入口')
   assert.match(read('AxisRowCard.vue'), /aria-haspopup="dialog"/)
   const time = read('AxisTimeInput.vue')
-  assert.match(time, /inputmode="decimal"/, '手机数字键盘')
+  assert.match(time, /countdown \? 'text' : 'decimal'/, '倒计时需要冒号键盘，正计时用数字键盘')
   assert.match(time, /:aria-label="label"/)
+  assert.match(time, /:aria-description="hint"/)
   assert.match(time, /第 \$\{props\.step\} 步\$\{props\.countdown \? '剩余时间' : '时间'\}（秒）/)
 })
 

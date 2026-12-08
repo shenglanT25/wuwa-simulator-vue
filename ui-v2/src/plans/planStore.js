@@ -247,18 +247,13 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
     return plan && switchTo(() => team.restoreInput(plan.input), name, plan.source)
   }
 
-  function duplicateCurrent() {
-    const originalName = active.value ?? '当前轴'
-    const original = active.value === null ? snapshot() : plans.value.find(plan => plan.name === active.value)
-    if (!original) throw new Error('当前方案不存在，无法复制')
-    const baseName = planName(originalName).replace(/ 副本(?: \d+)?$/, '').slice(0, 60 - ' 副本'.length)
-    let name = `${baseName} 副本`
-    for (let index = 2; plans.value.some(plan => plan.name === name); index++) {
-      const suffix = ` 副本 ${index}`
-      name = baseName.slice(0, 60 - suffix.length) + suffix
-    }
-    const copied = clonePlain(original)
-    return switchTo(() => team.restoreInput(copied.input), name, copied.source) ? name : null
+  function newBlank() {
+    // 先用既有机制保存当前草稿/方案，再切换；不记住空白方案，也不覆盖任何已保存方案。
+    persist()
+    if (saveState.value === 'failed') throw new Error(lastError.value || '当前草稿保存失败，未新建空白方案')
+    const input = clonePlain(team.current.value.input)
+    const { rows, axisTiming, loopSegments, ...settings } = input
+    return switchTo(() => team.restoreInput({ ...settings, rows: [] }), null, null)
   }
 
   function importFile(text, filename) {
@@ -276,7 +271,7 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
 
   return {
     plans, active, source, status, saveState, savedAt, lastError, syncState, saveNow, retryRemote,
-    saveAs, rename, open, duplicateCurrent, importFile,
+    saveAs, rename, open, newBlank, importFile,
     selectPreset: id => switchTo(() => team.selectPreset(id), null, null),
     exportFile: () => encodePlan(active.value ?? '当前方案', snapshot()),
   }

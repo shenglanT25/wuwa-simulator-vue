@@ -94,7 +94,7 @@ test('复制行兼容普通对象和 Vue 代理，副本与源行嵌套数据隔
   })
 })
 
-test('段落复制兼容普通对象和 Vue 代理，两种复制入口均不调用原生 structuredClone', () => {
+test('按行复制兼容普通对象和 Vue 代理，两种复制入口均不调用原生 structuredClone', () => {
   withoutNativeClone(() => {
     for (const [name, mode] of inputModes) {
       const source = rowsFixture(mode)

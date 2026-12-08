@@ -95,7 +95,7 @@ test('AxisTimingBar 渲染全部输入、按钮和四条时间带，并发出应
   assert.equal(copied[0].loopStart, 5)
 })
 
-test('RotationView 桌面与手机都显示倒计时，编辑转换函数接到行输入', async t => {
+test('RotationView 桌面与手机都显示倒计时分秒，编辑转换函数接到行输入', async t => {
   const server = await serverFor(t)
   const { default: RotationView } = await server.ssrLoadModule('/src/rotation/RotationView.vue')
   const props = {
@@ -113,12 +113,81 @@ test('RotationView 桌面与手机都显示倒计时，编辑转换函数接到�
     const html = await renderToString(createSSRApp(RotationView, props))
     const input = html.match(/<input\b[^>]*aria-label="第 1 步剩余时间（秒）"[^>]*>/)?.[0]
     assert.ok(input, desktop ? '桌面倒计时输入' : '手机倒计时输入')
-    assert.match(input, /value="110"/)
+    assert.match(input, /type="text"/)
+    assert.match(input, /inputmode="text"/)
+    assert.match(input, /value="1:50.0"/)
     const overtime = html.match(/<input\b[^>]*aria-label="第 2 步剩余时间（秒）"[^>]*>/)?.[0]
     assert.ok(overtime)
-    assert.match(overtime, /value="-5"/)
+    assert.match(overtime, /value="-0:05.0"/)
     assert.match(html, /data-axis-timing/)
   }
+})
+
+test('AxisTimeInput 文本编辑支持分秒/秒、Enter 提交、Esc 取消与非法回退', async t => {
+  const server = await componentServer(t)
+  const { default: AxisTimeInput } = await server.ssrLoadModule('/src/rotation/AxisTimeInput.vue.test-client.js')
+  const commits = []
+  const timing = { mode: 'countdown', startupStart: 10, startupEnd: 20, practicalDuration: 120 }
+  const find = mountComponent(t, AxisTimeInput, {
+    time: 20, step: 1, displayTime: 110, countdown: true, toActual: value => timerToActual(value, timing),
+    onCommit: value => commits.push(value),
+  })
+  const input = find(node => node.tag === 'input')
+  assert.equal(input.props.type, 'text')
+  assert.equal(input.props.inputmode, 'text')
+  assert.equal(input.props.value, '1:50.0')
+  assert.equal(input.props['aria-label'], '第 1 步剩余时间（秒）')
+  assert.match(input.props['aria-description'], /2:00.0/)
+  const keydown = event => {
+    const handlers = Array.isArray(input.props.onKeydown) ? input.props.onKeydown : [input.props.onKeydown]
+    for (const handler of handlers) handler?.(event)
+  }
+
+  const submitTarget = { value: '2:00.0' }
+  let prevented = false
+  keydown({ key: 'Enter', isComposing: false, currentTarget: submitTarget, preventDefault() { prevented = true } })
+  assert.equal(prevented, true)
+  assert.deepEqual(commits, [10])
+  assert.equal(submitTarget.value, '1:50.0')
+
+  const secondsTarget = { value: '119.9 秒' }
+  input.props.onChange({ currentTarget: secondsTarget })
+  assert.equal(commits.length, 2)
+  assert.ok(Math.abs(commits[1] - 10.1) < 1e-9)
+  assert.equal(secondsTarget.value, '1:50.0')
+
+  const invalidTarget = { value: '-0:-01.2' }
+  input.props.onChange({ currentTarget: invalidTarget })
+  assert.equal(commits.length, 2, '非法输入不得提交')
+  assert.equal(invalidTarget.value, '1:50.0', '非法输入恢复原显示')
+
+  const cancelTarget = { value: '1:20.0' }
+  let stopped = false
+  keydown({ key: 'Escape', currentTarget: cancelTarget, stopPropagation() { stopped = true }, preventDefault() {} })
+  assert.equal(stopped, true)
+  assert.equal(cancelTarget.value, '1:50.0')
+  assert.equal(commits.length, 2, '取消不得提交')
+})
+
+test('AxisTimeInput 正计时显示一位小数秒，并允许 s 后缀', async t => {
+  const server = await componentServer(t)
+  const { default: AxisTimeInput } = await server.ssrLoadModule('/src/rotation/AxisTimeInput.vue.test-client.js')
+  const commits = []
+  const find = mountComponent(t, AxisTimeInput, {
+    time: 12.34, displayTime: 12.34, countdown: false, toActual: value => timerToActual(value, { mode: 'countup' }),
+    onCommit: value => commits.push(value),
+  })
+  const input = find(node => node.tag === 'input')
+  assert.equal(input.props.value, '12.3s')
+  assert.equal(input.props.inputmode, 'decimal')
+  const target = { value: '15.6s' }
+  input.props.onChange({ currentTarget: target })
+  assert.deepEqual(commits, [15.6])
+  assert.equal(target.value, '12.3s')
+  const negative = { value: '-1s' }
+  input.props.onChange({ currentTarget: negative })
+  assert.deepEqual(commits, [15.6], '正计时拒绝负输入')
+  assert.equal(negative.value, '12.3s')
 })
 
 test('App 把当前轴 timing 绑进行时间显示/回填（倒计时不再退回默认 120 秒）', () => {

@@ -3,7 +3,7 @@ import test from 'node:test'
 import { collectDamagePoints, sumDamage, untimedDamage } from '../src/rotation/damageWindow.js'
 import { copyRowsInTimeRange, copySegmentRows } from '../src/rotation/rotationSegments.js'
 import {
-  copyLoopSegment, normalizeAxisTiming, selectTimingSummary, timerDisplay, timerToActual,
+  copyLoopSegment, formatTimerDisplay, normalizeAxisTiming, parseTimerInput, selectTimingSummary, timerDisplay, timerToActual,
 } from '../src/rotation/axisTiming.js'
 import { getPresetInput, simulateAxis } from '../src/engine/bridge.js'
 
@@ -103,6 +103,53 @@ test('倒计时从启动段起点起算，过截止点继续为负；正计时�
   const naive = seconds => 120 - seconds
   assert.notEqual(naive(10), timerDisplay(10, timing))
   assert.notEqual(naive(130), timerDisplay(130, timing))
+})
+
+test('计时文本：正计时一位小数带 s，倒计时 n:m.k 且负号只在整体前', () => {
+  assert.equal(formatTimerDisplay(12.34, 'countup'), '12.3s')
+  assert.equal(formatTimerDisplay(12.35, 'countup'), '12.4s')
+  assert.equal(formatTimerDisplay(0, 'countup'), '0.0s')
+  assert.equal(formatTimerDisplay(-3, 'countup'), '0.0s', '正计时显示域不出现负实际时间')
+  assert.equal(formatTimerDisplay(120, 'countdown'), '2:00.0')
+  assert.equal(formatTimerDisplay(119.9, 'countdown'), '1:59.9')
+  assert.equal(formatTimerDisplay(0, 'countdown'), '0:00.0')
+  assert.equal(formatTimerDisplay(-1.2, 'countdown'), '-0:01.2')
+  assert.equal(formatTimerDisplay(120, { mode: 'countdown' }), '2:00.0')
+
+  // 四舍五入必须先进位再拆分钟；负零不保留负号。
+  assert.equal(formatTimerDisplay(59.96, 'countdown'), '1:00.0')
+  assert.equal(formatTimerDisplay(-59.96, 'countdown'), '-1:00.0')
+  assert.equal(formatTimerDisplay(119.95, 'countdown'), '2:00.0')
+  assert.equal(formatTimerDisplay(-0.05, 'countdown'), '-0:00.1')
+  assert.equal(formatTimerDisplay(-0.04, 'countdown'), '0:00.0')
+  assert.equal(formatTimerDisplay(null, 'countdown'), null)
+  assert.equal(formatTimerDisplay(NaN, 'countup'), null)
+
+  // 反向自证：直接截断会把 59.96 错显示成 0:59.9，且不会产生分钟进位。
+  assert.notEqual(formatTimerDisplay(59.96, 'countdown'), '0:59.9')
+})
+
+test('计时输入：秒、s/秒与整体负分秒可解析，非法形态返回 null', () => {
+  assert.equal(parseTimerInput('2:00.0'), 120)
+  assert.equal(parseTimerInput('2:00'), 120)
+  assert.equal(parseTimerInput('120 秒'), 120)
+  assert.equal(parseTimerInput('120'), 120)
+  assert.equal(parseTimerInput('12.3s'), 12.3)
+  assert.equal(parseTimerInput('12.3 秒'), 12.3)
+  assert.equal(parseTimerInput('-0:01.2'), -1.2)
+  assert.equal(parseTimerInput('-2:00.0'), -120)
+  assert.equal(parseTimerInput(' 2：00.0 '), 120)
+  assert.equal(parseTimerInput(12.3), 12.3)
+  for (const value of ['', 'abc', 'NaN', 'Infinity', '1e2', '0x10', '12.3.4', '1:2:3', '2:60', '-0:-01.2', '0:-01.2', null]) {
+    assert.equal(parseTimerInput(value), null, `非法输入应保持不变：${String(value)}`)
+  }
+
+  const timing = { mode: 'countdown', startup: { start: 10, end: 20 }, practicalDuration: 120 }
+  const overtimeText = formatTimerDisplay(timerDisplay(131.2, timing), 'countdown')
+  assert.equal(overtimeText, '-0:01.2')
+  close(timerToActual(parseTimerInput(overtimeText), timing), 131.2)
+  assert.equal(timerToActual(parseTimerInput('2:00.0'), timing), 10, '启动段起点规则不变')
+  assert.equal(timerToActual(parseTimerInput('-1.2'), { mode: 'countup' }), 0, '内部实际时间仍非负')
 })
 
 test('实战窗口伤害 + 超时伤害 = 总伤害；启动段是实战窗口子集，不重复相加', () => {

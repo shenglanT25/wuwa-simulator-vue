@@ -5,7 +5,7 @@ import { maxFileBytes } from './planFile.js'
 const props = defineProps({ workspace: Object, options: Array })
 const emit = defineEmits(['error'])
 const { plans, active, source, status, saveState, savedAt, lastError, syncState, saveNow, retryRemote,
-  saveAs, rename, open, duplicateCurrent, importFile, selectPreset, exportFile } = props.workspace
+  saveAs, rename, open, newBlank, importFile, selectPreset, exportFile } = props.workspace
 const name = ref('')
 const picker = ref(null)
 const busy = ref(false)
@@ -41,14 +41,22 @@ function save(action = saveAs) {
   }
 }
 
-function duplicate() {
+function createBlank() {
   try {
-    const name = duplicateCurrent()
-    if (!name) throw new Error('复制失败，请检查当前方案；原方案未改变')
-    props.workspace.status.value = `已复制为：${name}`
+    if (!newBlank()) throw new Error('新建空白方案失败，当前方案未改变')
+    name.value = ''
+    props.workspace.status.value = '已新建空白方案，原方案已保留'
   } catch (cause) {
     emit('error', cause.message)
   }
+}
+
+function loadPlan(event) {
+  const value = event.currentTarget.value
+  event.currentTarget.value = active.value === null ? 'draft' : `plan:${active.value}`
+  if (!value || value === 'draft') return
+  if (value.startsWith('preset:')) selectPreset(value.slice('preset:'.length))
+  else if (value.startsWith('plan:')) open(value.slice('plan:'.length))
 }
 
 async function load(event) {
@@ -96,27 +104,31 @@ function download() {
       <span v-if="syncLabel" class="sync-state" :data-state="syncState">{{ syncLabel }}</span>
     </div>
     <div class="heading-controls">
-      <label>载入预设
-        <select :disabled="busy" value="" @change="selectPreset($event.target.value); $event.target.value = ''">
-          <option value="" disabled>选择预设</option>
-          <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
+      <label>载入方案
+        <select :value="active === null ? 'draft' : `plan:${active}`" :disabled="busy" @change="loadPlan">
+          <optgroup label="当前草稿"><option value="draft" disabled>当前草稿</option></optgroup>
+          <optgroup label="预设方案">
+            <option v-for="option in options" :key="option.value" :value="`preset:${option.value}`">{{ option.label }}</option>
+          </optgroup>
+          <optgroup label="自建方案">
+            <option v-for="plan in plans" :key="plan.name" :value="`plan:${plan.name}`">{{ plan.name }}</option>
+          </optgroup>
         </select>
       </label>
-      <label>自建方案
-        <select :value="active ?? ''" :disabled="busy" @change="open($event.target.value); $event.target.value = active ?? ''">
-          <option value="" disabled>当前草稿</option>
-          <option v-for="plan in plans" :key="plan.name" :value="plan.name">{{ plan.name }}</option>
-        </select>
-      </label>
-      <button type="button" :disabled="busy" @click="duplicate">复制当前轴</button>
-      <form class="heading-controls" @submit.prevent="save()">
-        <input v-model="name" placeholder="方案名称" aria-label="方案名称" maxlength="60" :disabled="busy" required>
-        <button type="submit" :disabled="busy">另存方案</button>
-        <button v-if="active" type="button" :disabled="busy || !name.trim()" @click="save(rename)">重命名</button>
-      </form>
-      <input ref="picker" type="file" accept=".json,application/json" hidden @change="load">
-      <button type="button" :disabled="busy" @click="picker.click()">导入 JSON</button>
-      <button type="button" :disabled="busy" @click="download">导出方案</button>
+      <details class="plan-file-menu">
+        <summary>方案文件</summary>
+        <div class="plan-file-actions">
+          <button type="button" :disabled="busy" @click="createBlank">新建空白方案</button>
+          <form class="heading-controls" @submit.prevent="save()">
+            <input v-model="name" placeholder="方案名称" aria-label="方案名称" maxlength="60" :disabled="busy" required>
+            <button type="submit" :disabled="busy">另存方案</button>
+            <button v-if="active" type="button" :disabled="busy || !name.trim()" @click="save(rename)">重命名</button>
+          </form>
+          <button type="button" :disabled="busy" @click="download">导出方案（JSON）</button>
+          <input ref="picker" type="file" accept=".json,application/json" hidden @change="load">
+          <button type="button" :disabled="busy" @click="picker.click()">导入 JSON</button>
+        </div>
+      </details>
     </div>
     <p v-if="status || source" class="import-status" role="status">{{ [status, source && `轴卡来源 ${source}`].filter(Boolean).join(' · ') }}</p>
   </section>
@@ -134,6 +146,9 @@ function download() {
   border: 1px solid var(--line);
   border-radius: .35rem;
 }
+.plan-file-menu { position: relative; }
+.plan-file-menu summary { cursor: pointer; }
+.plan-file-actions { position: absolute; z-index: 20; right: 0; display: grid; gap: .4rem; min-width: 16rem; max-width: calc(100vw - 2rem); padding: .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / 22%); }
 .import-status { margin: .35rem 0 0; }
 .save-now[data-state=failed], .save-state[data-state=failed] { color: var(--danger, #ff9e95); }
 .save-state { font-size: .8rem; color: var(--muted); }

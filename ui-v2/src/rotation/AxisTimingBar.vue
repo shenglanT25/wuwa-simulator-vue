@@ -8,6 +8,7 @@ const props = defineProps({
   idealEnd: { type: Number, default: 0 },
   rows: { type: Array, default: () => [] },
   copying: Boolean,
+  showCopySegments: { type: Boolean, default: true },
 })
 const emit = defineEmits(['apply', 'copyLoop', 'deleteSegment'])
 const draft = ref({})
@@ -105,12 +106,15 @@ function copyLoop() {
         <div class="axis-timing-rail" aria-label="启动段、原循环段与各复制段">
           <i v-if="draft.startupEnd > draft.startupStart" class="is-startup" data-band="startup" :style="band(draft.startupStart, draft.startupEnd)" title="启动段"><em>启动</em></i>
           <i v-if="loopValid" class="is-loop" data-band="loop-original" :style="band(draft.loopStart, draft.loopEnd)" title="原循环段"><em>原循环</em></i>
-          <button v-for="(item, index) in currentCopySegments" :key="`${item.start}-${item.end}-${index}`" type="button" class="is-copy" :class="`copy-${index % 4}`" :data-band="`copy-${index + 1}`" :style="band(item.start, item.end)" :title="segmentTitle(item, index)" :aria-label="segmentTitle(item, index)" @click="deleteSegment(index)"><em>复制{{ index + 1 }}</em></button>
+          <template v-for="(item, index) in currentCopySegments" :key="`${item.start}-${item.end}-${index}`">
+            <button v-if="showCopySegments" type="button" class="is-copy" :class="`copy-${index % 4}`" :data-band="`copy-${index + 1}`" :style="band(item.start, item.end)" :title="segmentTitle(item, index)" :aria-label="segmentTitle(item, index)" @click="deleteSegment(index)"><em>复制{{ index + 1 }}</em></button>
+            <i v-else class="is-copy" :class="`copy-${index % 4}`" :style="band(item.start, item.end)"><em>复制{{ index + 1 }}</em></i>
+          </template>
         </div>
       </div>
       <div class="axis-timing-scale"><span>0s</span><span>{{ practicalEnd.toFixed(1) }}s</span><span>{{ domainEnd.toFixed(1) }}s</span></div>
     </div>
-    <div v-if="currentCopySegments.length" class="axis-copy-segments" aria-label="复制段列表" data-copy-segments>
+    <div v-if="showCopySegments && currentCopySegments.length" class="axis-copy-segments" aria-label="复制段列表" data-copy-segments>
       <div class="axis-copy-segment-head" aria-hidden="true"><span>复制段</span><span>实际时间范围</span><span>行数</span><span></span></div>
       <div v-for="(item, index) in currentCopySegments" :key="`list-${item.start}-${item.end}-${index}`" class="axis-copy-segment" :data-copy-segment="index + 1">
         <button type="button" class="is-copy-name" :title="segmentTitle(item, index)" @click="deleteSegment(index)">复制{{ index + 1 }}</button>

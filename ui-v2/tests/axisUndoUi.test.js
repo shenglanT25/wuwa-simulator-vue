@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { nextTick } from 'vue'
 import test from 'node:test'
 import { componentServer, mountComponent } from './helpers/componentHost.js'
@@ -56,6 +57,31 @@ test('输出轴工具栏撤回/重做按钮展示操作 label，批量条显示�
   assert.match(textOf(find(node => node.props?.['aria-label'] === '批量选择')), /已选 5 步/)
   find(node => node.tag === 'button' && textOf(node) === '取消全选').props.onClick()
   assert.deepEqual(events, ['undo', 'redo', 'selectAll:false'])
+})
+
+test('轴工具条按行操作与循环时间轴分组，复制段删除只出现在行操作', async t => {
+  const server = await componentServer(t)
+  const View = await load(server, 'AxisToolbar')
+  const events = []
+  const find = mountComponent(t, View, {
+    count: 2, timing: { loopSegments: [{ start: 3, end: 5 }] }, idealEnd: 5,
+    currentRows: [{ t: 3 }, { t: 5 }], canUndo: false, canRedo: false,
+    onDeleteSegment: index => events.push(`delete:${index}`), onMarker: () => events.push('marker'),
+  })
+  assert.deepEqual(find(node => node.tag === 'div' && node.props?.['aria-label'] === '轴主操作').children
+    .filter(node => node.tag === 'button').map(textOf), ['撤回', '重做', '按时间排序'])
+  const groups = find(node => node.tag === 'div' && node.props.class === 'axis-toolbar').children.filter(node => node.tag === 'details')
+  assert.deepEqual(groups.map(group => group.children.find(node => node.tag === 'summary').text), ['行操作', '循环与时间轴'])
+  assert.match(textOf(groups[0]), /按行复制/)
+  assert.match(textOf(groups[0]), /批量选择／删除/)
+  assert.match(textOf(groups[0]), /删除复制段 1（1 行）/)
+  assert.match(textOf(groups[1]), /末尾加进战标记/)
+  assert.doesNotMatch(textOf(groups[1]), /删除复制段/)
+  const toolbarSource = readFileSync(new URL('../src/rotation/AxisToolbar.vue', import.meta.url), 'utf8')
+  assert.match(toolbarSource, /:show-copy-segments="false"/, '时间轴组只显示复制段，不提供删除入口')
+  find(node => node.tag === 'button' && node.props?.['aria-label'] === '删除复制段 1').props.onClick()
+  find(node => node.tag === 'button' && textOf(node) === '末尾加进战标记').props.onClick()
+  assert.deepEqual(events, ['delete:0', 'marker'])
 })
 
 test('复制成功提示提供撤回本次复制按钮', async t => {

@@ -8,7 +8,7 @@ import { renderToString } from 'vue/server-renderer'
 import { createServer } from 'vite'
 
 // 用生产组件实际渲染，模板里仅出现组件名不能证明输入框已注册。
-test('手机卡片和桌面表格都渲染带实际秒数的可编辑输入框', async t => {
+test('手机卡片和桌面表格都渲染带格式化时间的可编辑输入框', async t => {
   const server = await createServer({
     root: fileURLToPath(new URL('../', import.meta.url)),
     optimizeDeps: { noDiscovery: true, include: [] },
@@ -35,9 +35,9 @@ test('手机卡片和桌面表格都渲染带实际秒数的可编辑输入框',
     assert.match(html, desktop ? /<table[^>]*class="rotation-table"/ : /<ol[^>]*class="rotation-cards"/)
     const input = html.match(/<input\b[^>]*aria-label="第 1 步时间（秒）"[^>]*>/)?.[0]
     assert.ok(input, `秒数应渲染为真实输入框：${desktop ? '桌面' : '手机'}；${warnings.join('；')}`)
-    assert.match(input, /\btype="number"/)
+    assert.match(input, /\btype="text"/)
     assert.match(input, /\binputmode="decimal"/)
-    assert.match(input, /\bvalue="0\.18"/)
+    assert.match(input, /\bvalue="0\.2s"/)
     assert.doesNotMatch(input, /\s(?:readonly|disabled)\b/)
     if (!desktop) assert.match(html, /<strong><span class="axis-kind is-skill">技能<\/span> · fei · r1<\/strong><small>解放分支 · 解放伤害<\/small>/, '技能说明独立一行完整渲染，不与代码挤占同一行')
   }

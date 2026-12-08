@@ -132,6 +132,48 @@ export function timerToActual(displayT, timing) {
   return Math.max(0, plan.practicalStart + (plan.practicalDuration - display))
 }
 
+// 先按十分位取整，再拆分/进位，避免 59.96 被直接截成 0:59.9 或负号落到秒数前。
+function roundedTenths(value) {
+  const scaled = Math.abs(value) * 10
+  return Math.sign(value) * Math.round(scaled + Number.EPSILON * Math.max(1, scaled) * 4)
+}
+
+// 把 timerDisplay 的数值结果格式化为轴行文本；mode 可传模式字符串或 timing 对象。
+// 正计时固定一位小数并带 s；倒计时使用 n:m.k，允许整体负号表示超时。
+export function formatTimerDisplay(displayT, mode = 'countdown') {
+  const display = finiteNumber(displayT)
+  if (display === null) return null
+  const direction = typeof mode === 'string' ? mode : (mode?.mode ?? mode?.direction ?? mode?.timerMode)
+  if (normalizeMode(direction) === 'countup') {
+    const tenths = roundedTenths(Math.max(0, display))
+    return `${(tenths / 10).toFixed(1)}s`
+  }
+  const tenths = roundedTenths(display)
+  const sign = tenths < 0 ? '-' : ''
+  const absolute = Math.abs(tenths)
+  const minutes = Math.floor(absolute / 600)
+  const seconds = Math.floor((absolute % 600) / 10)
+  const decimal = absolute % 10
+  return `${sign}${minutes}:${String(seconds).padStart(2, '0')}.${decimal}`
+}
+
+// 文本输入只负责解析，不在这里夹取实际时间：负分秒要留给 timerToActual 转成超时区。
+// 接受秒、带 s/秒 的秒，以及整体带符号的 m:ss.k；拒绝内部负号与非法冒号形态。
+export function parseTimerInput(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  if (typeof value !== 'string') return null
+  const text = value.trim().replaceAll('：', ':')
+  if (!text) return null
+  const match = /^([+-]?)(?:(\d+)\s*:\s*)?(\d+(?:\.\d+)?|\.\d+)\s*(?:s|秒)?$/i.exec(text)
+  if (!match) return null
+  const [, sign, minutes, seconds] = match
+  const secondValue = Number(seconds)
+  if (!Number.isFinite(secondValue) || (minutes !== undefined && secondValue >= 60)) return null
+  const magnitude = Number(minutes ?? 0) * 60 + secondValue
+  const parsed = sign === '-' ? -magnitude : magnitude
+  return Number.isFinite(parsed) ? parsed : null
+}
+
 export function selectTimingSummary(result, input) {
   const timing = normalizeAxisTiming(input)
   const { points } = collectDamagePoints(result)
