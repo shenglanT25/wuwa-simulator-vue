@@ -9303,7 +9303,15 @@
       // 伤害次数：实际伤害 = 单次伤害 × times（今汐韶光这类「倍率×次数」用；默认 1）
       const _times = (times == null || !(times > 0)) ? 1 : times;
       const oneHit = atk * (mult / 100) * dmgMult * deepMult * vulnMult * finalMult * critExp * defF * resF * redF;
-      const dmgVal = oneHit * _times + fixDmg;
+      /* ★ C704（parallel/skill-data-repair）：**响应派生技能不能作为轴行直伤结算**
+         ------------------------------------------------------------
+         同一个技能的倍率已经由 `TL.harmStep` 的响应结算过了（唯一出处 = 数据侧 `harmResp.respSkill`），
+         这里若再按直伤算一遍就是**双算**。判据同样只读 `harmResp.respSkill`（不新造第二份名单）：
+         引擎用它既取响应倍率、也认「这条技能是响应派生」——「响应派生」与「手动轴行」由此区分。
+         表现：直伤恒 0（`dmgVal`），账本上的原因由调用方（`computeHit`）写进 `detail.respDerived`。
+         ⚠ `oneHit` 保持真值：它是「若按直伤结算会是多少」，诊断时有用，且不进任何账本。 */
+      const _respOwn = _respDerivedOf(chr, sd);
+      const dmgVal = _respOwn ? 0 : oneHit * _times + fixDmg;
       return { dmgVal, oneHit, times: _times, mult, atk, dmgMult, deepMult, vulnMult, finalMult, critExp, critRate, defF, resF, redF, fixDmg, types: sdTypes, castTypes: castTypes, appliedBuffIds: appliedBuffIds,
         // parallel/b：本击结算 ER（含仅本击的流响 +20%），供定向测试与诊断核对。
         er: (typeof panelEROf === "function" ? Number(panelEROf(chr)) || 0 : 1) + _hitErBonus };
@@ -10146,19 +10154,35 @@
             }
             var kind = (inter === "骇破·干涉") ? "hack" : "harm";
             var mult = (hr[kind] != null) ? hr[kind] : (hr.mult || 0);
+            /* ★ parallel/skill-data-repair（C704）：**响应派生技能（`harmResp.respSkill`）＝ 响应伤害的倍率段来源**
+               ------------------------------------------------------------
+               原文依据：露西【骇破响应·数据崩解】官方 1511.json skill[2] `array[9] = "1094.19%+68.39%*4"`
+               ⇒ 5 段、合计 1367.75%（`data\角色-技能.js` 的 `c01` 已按官方逐段入库）。
+               为什么不再用 `hack:12`：12 是官方未公开等级表时的**占位基数**（29 号报告登记），
+               而 `c01` 是官方 Lv10 的真值 ⇒ 同一响应只许结算一次，两套数值不能并存（否则双算）。
+               唯一出处：倍率段直接读**技能库**（`skillDef(...).hitMults` = 数据侧 `hits`），不在这里抄第二份。
+               不声明 `respSkill` 的角色（丽贝卡/爱弥斯/琳奈/莫宁）一位不动 —— 仍走 `hack`/`mult` 单发口径。
+               `_mulScale` = 链门（C3 ×1.65）与旁路乘区（harmMult）的**乘法累积**：单发路径照旧乘进 `mult`，
+               逐段路径乘在每段上（同一根基数、同一乘法位置）。 */
+            var _respSegs = _respSegsOf(c, hr);
+            var _mulScale = 1;
             // ★ v404 迁移批 2a-1：数据侧「按共鸣链放大响应倍率」—— `harmResp.chainMult = { "3": 1.65 }`
             //   （取 ≤ 当前链数的最大门槛；不认角色名，任何响应倍率随链条目都能用）。
             //   首位用户：露西 C3【数据崩解】（1511.json mingzuo C3 逐字「骇破响应·数据崩解的伤害倍率提升 65%」）。
             //   ⚠ 为什么落数据侧而不是 DATA_STATES：`Mech.harm` 在响应**结算之后**跑，改不了倍率
-            //   （26 号 §4.14 D46）。倍率基数（hr.hack = 12）仍是**占位值**（官方未公开数据崩解的等级表），
-            //   这里只按原文的 +65% 缩放该占位基数，不另造绝对数值（29 号报告已登记）。
+            //   （26 号 §4.14 D46）。倍率基数自 **C704** 起是**官方真值**（露西 `harmResp.respSkill = "c01"`，
+            //   1511.json `1094.19%+68.39%*4`；`hack = 12` 的占位已物理删除），
+            //   这里只按原文的 +65% 缩放它，不另造绝对数值。
             if (hr.chainMult) {
               var _hl = (ECHO_CONFIG[c] || {}), _hlCh = _hl.chain || 0, _hlBest = null;
               for (var _hk in hr.chainMult) {
                 var _hkn = Number(_hk);
                 if (_hlCh >= _hkn && (_hlBest === null || _hkn > _hlBest)) _hlBest = _hkn;
               }
-              if (_hlBest !== null) mult = mult * (Number(hr.chainMult[_hlBest]) || 1);
+              if (_hlBest !== null) {
+                mult = mult * (Number(hr.chainMult[_hlBest]) || 1);
+                _mulScale *= (Number(hr.chainMult[_hlBest]) || 1);
+              }
             }
             /* ★ v497（J-8 批2）：**`zone:"harmMult"` = 骇破/震谐响应的「倍率提升」旁路乘区**
                ------------------------------------------------------------
@@ -10177,8 +10201,25 @@
               if (!Engine.Buff.benefitOf(_mbb, c)) continue;
               _hm += Number(_mbb.value) || 0;
             }
-            if (_hm) mult = mult * (1 + _hm);
-            var d = harmResponseDamage(mult, 90, null, null, hb);
+            if (_hm) { mult = mult * (1 + _hm); _mulScale *= (1 + _hm); }
+            /* 单发（旧口径） vs 逐段（`respSkill`）：两者的乘区顺序完全一致 ——
+               `harmResponseDamage(mult)` 对 `mult` 是**线性**的
+               （BASE × mult × defF × resF × (1+0.01·hb) × (1−目标减伤)），
+               所以逐段求和与合计乘一次在数学上等价（只有浮点尾数差异）。
+               段明细进 `details[].segs`（账本仍是一条 `骇破响应·<角色>`，合计口径与下游消费者形状不变）。 */
+            var d, _segOut = null;
+            if (_respSegs) {
+              _segOut = [];
+              d = 0;
+              for (var _si = 0; _si < _respSegs.length; _si++) {
+                // 数据侧 `hits` 是百分比（1094.19 = 1094.19%）；`harmResponseDamage` 的 mult 是「倍率/100」
+                var _sdv = harmResponseDamage((Number(_respSegs[_si]) || 0) / 100 * _mulScale, 90, null, null, hb);
+                _segOut.push(_sdv);
+                d += _sdv;
+              }
+            } else {
+              d = harmResponseDamage(mult, 90, null, null, hb);
+            }
             /* ★ v553（J-109）：**`DATA_STATES[x].harmCrit` = 本人震谐响应的「固定暴击」**
                ------------------------------------------------------------
                原文（1210.json mingzuo[5]）：「处于共鸣模态·震谐时，**爱弥斯的震谐伤害**可暴击，
@@ -10201,9 +10242,14 @@
                 if (_hr > 0 && _hd > 1) _hmc = 1 + _hr * (_hd - 1);
               }
             }
-            if (_hmc > 1) d = d * _hmc;
+            if (_hmc > 1) {
+              d = d * _hmc;
+              if (_segOut) for (var _si2 = 0; _si2 < _segOut.length; _si2++) _segOut[_si2] *= _hmc;
+            }
             dmgSum += d;
-            details.push({ t: now, name: (inter === "骇破·干涉" ? "骇破响应·" : "震谐响应·") + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: inter, chr: c, critMult: (_hmc > 1 ? _hmc : undefined) });
+            details.push({ t: now, name: (inter === "骇破·干涉" ? "骇破响应·" : "震谐响应·") + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: inter, chr: c, critMult: (_hmc > 1 ? _hmc : undefined),
+              // ★ C704：`respSkill` 路径附带逐段明细（账本仍是一条，合计口径不变）
+              respSkill: (_respSegs ? hr.respSkill : undefined), segs: (_segOut || undefined) });
             //   ★ v525（J-95）：`chr` = **应答者**的 key —— 原文「队伍中的角色…造成震谐伤害时」的主语是**打伤害的那个人**
             //     （应答者），不是施放谐度破坏的人；规则侧按它做「每名角色仅可触发1次」的去重（`stamp.list`）。
           });
@@ -13134,6 +13180,11 @@
           r = (_execOK && _moOK)
             ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, ev.mult, ev.times, _resUse, _hitOpts)
             : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
+          /* ★ C704：**响应派生技能不能当轴行直伤** —— `Engine.Damage.hit` 已把 `dmgVal` 置 0（所有通路），
+             这里把原因写进本笔的 `detail`（`ledger.hits[].detail.respDerived`），UI 与账本据此提示。
+             判据与 `TL.harmStep` 的倍率来源是**同一个字段**（`harmResp.respSkill`），不新造技能级标记。 */
+          const _rDer = _respDerivedOf(ev.chr, sd);
+          if (_rDer) { r.dmgVal = 0; r.oneHit = 0; r.respDerived = _rDer; }
           TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
         }
         delete _hitOpts.afterHitAdds;
@@ -16965,12 +17016,44 @@
     const OFFSET_MECH = window.DATA_OFFSET_MECH || {};
     // 骇破响应伤害：与震谐同构（固定值 × 响应技能倍率 × 防御 × 抗性 × 增幅）
     //   丽贝卡·熔触  Lv.10 倍率 2358.89%  -> 23.5889
-    //   露西·数据崩解 倍率随共鸣回路等级，具体表未公开 -> 暂用占位 12.0（待补）
+    //   露西·数据崩解 官方 1511.json `1094.19%+68.39%*4`（合计 1367.75）⇒ **C704 起直接读 `c01` 的逐段
+    //     `hits`**（`harmResp.respSkill`，`_respSegsOf()`），不再有占位基数（旧 `hack:12` 已物理删除）。
     // ★ v416 迁移批 4-2：`HARBOR_RESP_DEFAULT`（露西 12.0 / 丽贝卡 23.5889）**物理删除** ——
     //   它从 v368 起就没有读者（骇破响应倍率真身在 `data\角色-面板.js` 的 CHAR_DB[].harmResp，
     //   `harmResponseDamage` 的调用点读 CHARS[chr].harmResp），属「HTML 里的死副本」。
     // 震谐响应伤害：固定值(同处决) × 响应角色技能倍率 × 防御区 × 抗性区 × (1 + 0.01×该角色增幅)
     //   enemyLv/elemRes 传 null 时取「目标（敌人）」配置
+    // ★ C704（parallel/skill-data-repair）：**响应派生技能**的倍率段来源 —— `harmResp.respSkill` 指向
+    //   `data\角色-技能.js` 里的一条技能，段数/逐段倍率**只读技能库**（`skillDef(...).hitMults` = 官方 `hits`）。
+    //   为什么要有这一层：响应伤害的唯一消费点是 `TL.harmStep`，而技能库是玩家的轴行选择来源 ——
+    //   两处必须引用**同一份**数值，不能各抄一份（否则官方数值一改就漂移，见 C701 的教训）。
+    //   返回「百分比段数组」（如 `[1094.19, 68.39, …]`）；没有声明 / 技能不存在 / 没有 hits ⇒ `null`
+    //   （⇒ 调用方继续走旧的 `hack`/`mult` 单发口径，其他角色一位不动）。
+    function _respSegsOf(chr, hr) {
+      if (!hr || !hr.respSkill) return null;
+      var _cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
+      var sd = (typeof skillDef === "function") ? skillDef(_cn, hr.respSkill) : null;
+      var segs = (sd && Array.isArray(sd.hitMults) && sd.hitMults.length) ? sd.hitMults : null;
+      /* ★ 集成收口（审计 R7）：**fail-closed** —— 声明了 `respSkill` 却取不到段（技能被删/改 code/没有 hits）时
+         **抛错**，不许静默落回 `mult = hr.mult || 0 = 0`（那会让露西的响应悄悄变 0，只有一处断言能看到）。
+         真要摘掉响应来源 = 把 `respSkill` 字段整个删掉并声明 `hack`/`mult`（那是显式的、schema S5 也放行的写法）。 */
+      if (!segs || !segs.length) {
+        throw new Error("[C704] 响应派生技能取不到段：角色 " + _cn + " 的 harmResp.respSkill = \"" + hr.respSkill
+          + "\"，但技能库里没有这条技能（或它没有 hits）—— 拒绝静默按 0 结算（fail-closed）");
+      }
+      return segs;
+    }
+    // ★ C704：**响应派生技能**的直伤拦截判据（唯一出处仍是 `harmResp.respSkill`）。
+    //   返回 `{owner, skill, why}`＝这条技能是某角色的响应派生来源、不能当轴行直伤；否则 null。
+    //   「响应派生」与「手动轴行」由此区分：前者只走 `TL.harmStep`（不进 `hit` 主账），
+    //   后者若命中这个判据 ⇒ 直伤置 0 并由 `computeHit` 写 `detail.respDerived`（UI 里给原因）。
+    function _respDerivedOf(chr, sd) {
+      if (!sd || !sd.code) return null;
+      var _cn = (typeof chrCN === "function") ? chrCN(chr) : chr;
+      var hr = (CHARS[_cn] && CHARS[_cn].harmResp) || (CHARS[chr] && CHARS[chr].harmResp) || null;
+      if (!hr || !hr.respSkill || hr.respSkill !== sd.code) return null;
+      return { owner: _cn, skill: sd.code, why: "响应派生技能：倍率已由响应结算，本行不计直伤（避免双算）" };
+    }
     function harmResponseDamage(mult, lv, enemyLv, elemRes, harmBoost) {
       const BASE = 10027;                                   // 4C 基础值（同处决）
       const defF = (lv + 100) / (lv + (enemyLv || targetLevel()) + 199);
