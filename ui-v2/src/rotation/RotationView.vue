@@ -26,7 +26,9 @@ import { annotateAxisOrder } from './axisOrder.js'
 import { normalizeAxisTiming } from './axisTiming.js'
 import './rotation.css'
 import './axisRowClarity.css'
-const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] }, timing: Object, timerDisplay: Function, timerToActual: Function, history: Object, copyLoop: Function })
+const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] }, timing: Object, timerDisplay: Function, timerToActual: Function, history: Object, copyLoop: Function,
+  // 技能帧表本地覆盖（parallel/skill-segments-frame-editor）：由 App 的 useSkillSegmentOverrides 注入。
+  segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function, exportSegmentOverrides: Function, importSegmentOverrides: Function })
 const emit = defineEmits(['applyTiming', 'returnToDashboard'])
 const dashboardReturnVisible = ref(false)
 const countdown = computed(() => normalizeAxisTiming(props.timing).mode === 'countdown')
@@ -199,6 +201,9 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
     </div>
     <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" :skill="inspectedSkill" :selected-hit="selectedHit"
       :follow-up="selectedFollowUp" :follow-up-kind="selectedFollowUpKind" :unknown-group="selectedUnknown" :follow-up-summary="inspected ? followUpSummary(inspected) : null"
+      :apply-segment="(field, value) => updateRow(inspectedKey, field, value)"
+      :segment-overrides="segmentOverrides" :save-segment-override="saveSegmentOverride" :reset-segment-override="resetSegmentOverride"
+      :export-segment-overrides="exportSegmentOverrides" :import-segment-overrides="importSegmentOverrides"
       :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang" :zone-labels="zoneLabels"
       @closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null">
       <div v-if="desktop && inspected" class="axis-toolbar">

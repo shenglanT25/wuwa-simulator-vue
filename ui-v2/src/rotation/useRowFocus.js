@@ -9,7 +9,9 @@ export function useRowFocus(props, inspectedKey) {
     return key
   }
   function updateRow(key, field, value) {
-    if (props.rotation.updateRow(key, field, value)) markEdited(key)
+    const ok = props.rotation.updateRow(key, field, value)
+    if (ok) markEdited(key)
+    return ok
   }
   function applyOverrides(draft) {
     const error = props.rotation.applyRowOverrides(inspectedKey.value, draft)

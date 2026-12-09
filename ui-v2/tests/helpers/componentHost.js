@@ -37,7 +37,7 @@ export async function componentServer(t, { configFile, plugins = [] } = {}) {
 export function mountComponent(t, component, props) {
   const make = (tag, text = '') => ({ tag, text, children: [], props: {},
     showModal() { this.open = true }, close() { this.open = false; this.props.onClose?.() },
-    focus() { this.focused = true }, setAttribute() {}, removeAttribute() {},
+    focus() { this.focused = true }, click() { this.clicked = true }, setAttribute() {}, removeAttribute() {},
     get options() { return this.children.filter(child => child.tag === 'option') },
     addEventListener() {},
   })

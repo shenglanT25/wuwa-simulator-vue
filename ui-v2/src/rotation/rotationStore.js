@@ -9,6 +9,7 @@ import { copyLoopAtomically, deleteManyRows, editRow } from './axisRowActions.js
 import { deleteCopySegment, deleteOpenStepRange } from './axisStructure.js'
 import { isSkillAvailable, modeAtTime, nextRowTime, skillsForMode } from './modeTimeline.js'
 import { countMovedRows } from './axisOrder.js'
+import { normalizeSegPlan, normalizeSwitchPolicy, segmentCountOf } from './skillSegmentPlan.js'
 
 const enterSkill = '进战'
 const freshRow = (t, chr, skill) => ({ t, chr, skill, mult: null, times: 1, res: 0 })
@@ -112,6 +113,16 @@ export function createRotationStore({ current, replaceRows, replaceAxis, error }
       const mode = modeAtTime(member, input.rows, row.t)
       if (value !== enterSkill && !isSkillAvailable(member, mode, value)) return fail(`当前模态「${mode}」不能施放该技能`)
       updated = { ...row, skill: value }
+    } else if (field === 'segPlan' || field === 'switchPolicy') {
+      if (row.event || row.skill === enterSkill) return fail('该行无法编辑技能段计划')
+      const member = members.find(item => [item.key, item.name].includes(row.chr))
+      const skill = member?.skills.find(item => item.id === row.skill)
+      const normalized = field === 'segPlan'
+        ? normalizeSegPlan(value, segmentCountOf(skill))
+        : normalizeSwitchPolicy(value)
+      updated = { ...row }
+      if (normalized === undefined) delete updated[field]
+      else updated[field] = normalized
     } else if (row.event && ['event', 'mode', 'target', 'hpAfter', 'note'].includes(field)) {
       try { updated = normalizeEventRow({ ...row, [field]: value }) } catch (cause) { return fail(cause.message) }
     } else return false

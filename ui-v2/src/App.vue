@@ -25,6 +25,7 @@ import { useAxisHistoryShortcuts } from './rotation/useAxisHistoryShortcuts.js'
 import PlanControls from './plans/PlanControls.vue'
 import { createPlanStore } from './plans/planStore.js'
 import { createRemoteWorkspace } from './plans/remoteWorkspace.js'
+import { useSkillSegmentOverrides } from './rotation/useSkillSegmentOverrides.js'
 import './styles/layout.css'
 
 import { readEmbeddedRules, validateResourceRules, shareResourceRules } from './rotation/resourceRules.js'
@@ -46,7 +47,36 @@ try {
   if (saved !== null) initialRules = validateResourceRules(JSON.parse(saved))
 } catch { /* embedded rules remain usable */ }
 const rules = ref(initialRules)
-const team = createTeamStore(rules.value)
+// 技能帧表本地覆盖：先读本地（损坏时只报警不中断），再把当前这份交给 teamStore 作为初始覆盖。
+const segmentOverrides = useSkillSegmentOverrides()
+const segmentOverrideMap = segmentOverrides.overrides
+const team = createTeamStore(rules.value, segmentOverrides.getAll())
+const { applySkillSegmentOverrides } = team
+function syncSegmentOverrides() {
+  return applySkillSegmentOverrides(segmentOverrides.getAll())
+}
+function saveSegmentOverride(chr, code, segments) {
+  const error = segmentOverrides.save(chr, code, segments)
+  if (error) return error
+  if (syncSegmentOverrides()) return ''
+  const message = team.error.value || '技能帧表覆盖应用失败，已回滚本次保存'
+  // 引擎拒绝 ⇒ 连同本机存档一起回滚，避免下次启动再炸（applySkillSegmentOverrides 自身也会回滚内存态）。
+  segmentOverrides.remove(chr, code)
+  syncSegmentOverrides()
+  return message
+}
+function resetSegmentOverride(chr, code) {
+  const error = segmentOverrides.remove(chr, code)
+  if (error) return error
+  return syncSegmentOverrides() ? '' : (team.error.value || '恢复默认失败')
+}
+function exportSegmentOverrides() { return segmentOverrides.exportAll() }
+function importSegmentOverrides(text) {
+  const result = segmentOverrides.importAll(text)
+  if (result.error) return result
+  if (!syncSegmentOverrides()) return { error: team.error.value || '导入的帧表覆盖无法应用', count: 0, replaced: 0 }
+  return result
+}
 useAxisHistoryShortcuts(team)
 const timingSummary = computed(() => team.current.value?.input.axisTiming
   ? selectTimingSummary(team.current.value.result, team.current.value.input.axisTiming) : null)
@@ -165,6 +195,8 @@ function queueSwitch(target) {
           @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex, false)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout" />
         <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :history="team" :copy-loop="copyLoop" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" :target-options="targetOptions"
+          :segment-overrides="segmentOverrideMap" :save-segment-override="saveSegmentOverride" :reset-segment-override="resetSegmentOverride"
+          :export-segment-overrides="exportSegmentOverrides" :import-segment-overrides="importSegmentOverrides"
           :timing="current.input.axisTiming" :timer-display="displayTime" :timer-to-actual="actualTime" @apply-timing="applyTiming" @return-to-dashboard="returnToDashboard" />
       </main>
     </div>

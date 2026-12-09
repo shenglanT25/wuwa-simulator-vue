@@ -2,16 +2,27 @@
 import { computed } from 'vue'
 import BuffStatus from './BuffStatus.vue'
 import HitStateDetails from './HitStateDetails.vue'
+import SegmentHitMeta from './SegmentHitMeta.vue'
 
 const props = defineProps({ hit: Object, title: String, showShaoguang: { type: Boolean, default: true },
-  explicitMissing: { type: Boolean, default: false } })
+  explicitMissing: { type: Boolean, default: false },
+  // 段模式伤害汇总（parallel/skill-segments-frame-editor）：只挂在**动作起点行**上渲染一次，
+  // 旧聚合模式调用方不传 ⇒ 原显示一字不动。
+  segmentSummary: { type: Object, default: null } })
 const resources = computed(() => Boolean(props.hit?.shg?.length || props.hit?.shgSpend || props.hit?.blaze
   || Number.isFinite(props.hit?.hg?.v)))
+const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
+const showSegmentSummary = computed(() => Boolean(props.segmentSummary?.parts?.length && props.hit?.segAction))
 </script>
 
 <template>
   <section class="breakdown-hit">
     <h3>{{ title }}</h3>
+    <SegmentHitMeta :hit="hit" />
+    <p v-if="showSegmentSummary" class="segment-damage-summary" data-seg-damage-summary>
+      段伤害：<template v-for="(part, index) in segmentSummary.parts" :key="part.index"><span v-if="index" aria-hidden="true"> + </span><span data-seg-damage-part>{{ part.label }} {{ format.format(part.dmg) }}</span></template>
+      <span aria-hidden="true"> = </span><strong data-seg-damage-total>本行总直伤 {{ format.format(segmentSummary.direct) }}</strong>
+    </p>
     <slot />
     <dl v-if="hit.factors?.length" class="breakdown-factors">
       <div v-for="factor in hit.factors" :key="factor.key"><dt>{{ factor.label }}<small class="factor-key">{{ factor.key }}</small></dt><dd>{{ factor.value.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) }}</dd></div>
@@ -31,6 +42,8 @@ const resources = computed(() => Boolean(props.hit?.shg?.length || props.hit?.sh
 .breakdown-factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
 .breakdown-factors dd { font-size: 1rem; font-variant-numeric: tabular-nums; }
 .factor-key { margin-inline-start: .3rem; font-size: .7rem; color: var(--muted); }
+.segment-damage-summary { margin: .35rem 0 0; font-size: .85rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.segment-damage-summary strong { font-weight: 600; }
 h4 { margin-block: .5rem .2rem; }
 ul { margin-block: 0; padding-inline-start: 1.3rem; }
 </style>

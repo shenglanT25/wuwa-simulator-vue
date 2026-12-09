@@ -84,11 +84,11 @@ export function observeBlaze({ replace, before, after }) {
     if (_blazeC6 && st.res.c6used) _blaze.refill += st.res.yan - _blazeBeforeStep;`)
   before('        }\n        for (const m of st.mods) {\n          if (!m.add) continue;',
     '          if (_blaze) _blaze.afterRules = st.res.yan;')
-  after('const _resAdd = (sd.resPerPoint && _resLv > 0) ? (sd.resPerPoint * _resLv * (1 + resBoost)) : 0;', `
+  after('const _resAdd = (opts && opts.segmentResOnce === false) ? 0 : _resAddAll;', `
     const _blazeFinal = opts?.mech?.blazeTrace;
     if (_blazeFinal && sd.resPerPoint) {
       _blazeFinal.resourcePoints = _resLv;
-      _blazeFinal.resourceMult = _resAdd;
+      _blazeFinal.resourceMult = _resAddAll;
     }`)
   after('const _ovBase = (multOverride != null && multOverride >= 0);', `
     if (_blazeFinal && _ovBase && _blazeFinal.spendMult) {
@@ -97,7 +97,8 @@ export function observeBlaze({ replace, before, after }) {
     }`)
 
   // 只插入焰光观测字段；原版 hooks（含 appliedNow）及 postAny 调用原样保留。
-  const postHooks = 'let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,\n            { '
+  // ★ parallel/skill-segments（阶段 3b）：段事件跳过 `Mech.post` ⇒ 锚点跟到新行（判据不变：仍是「原版 post 调用」这一处）
+  const postHooks = 'let _mp = ev._segChild ? null : Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,\n            { '
   replace(postHooks, `${postHooks}blaze: _blaze, `)
   const postStep = 'const removed = _steps(st, rule, env, t, targetState, hooks);'
   before(postStep, `

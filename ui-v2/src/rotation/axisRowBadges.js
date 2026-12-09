@@ -1,6 +1,7 @@
 export const ROW_BADGE_FIELDS = Object.freeze([
   'mult', 'coopMult', 'times', 'res', 'spend', 'pre', 'flag', 'cond', 'skipBuffs', 'skipEffects',
   'skipUtility', 'buffStates', 'blazeBefore', 'blazeSpend', 'resourceOverrides', 'fields',
+  'segPlan', 'switchPolicy',
 ])
 export function withRowBadgeFields(row, source) {
   const fields = Object.fromEntries(ROW_BADGE_FIELDS.filter(field => Object.hasOwn(source, field)).map(field => [field, source[field]]))

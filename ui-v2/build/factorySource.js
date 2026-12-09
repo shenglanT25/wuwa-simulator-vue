@@ -63,7 +63,71 @@ export function factorySource({ data, body }) {
         ECHO_CONFIG[canonKey(mate)].chain = Number(chain);
       }
     }
+    // ★ 技能帧表本地覆盖的唯一应用口（parallel/skill-segments-frame-editor）。
+    //   只改 DATA_SKILLS_DB 里那一条技能的 segments（深拷贝），不碰 hits / 倍率 / buff / 资源；
+    //   必须在 ensureChar / loadSkillsFor 之前跑 —— SKILLS 是那一刻才从 DATA_SKILLS_DB 装载的。
+    //   无覆盖时不进任何循环 ⇒ 旧行为逐位不变；覆盖被删掉时按原引用还原（恢复默认 = 重新读 data）。
+    const _segOverridesApplied = Object.create(null);
+    function _segSkillDefOf(chr, code) {
+      const db = window.DATA_SKILLS_DB;
+      if (!db) return null;
+      const list = db[chr] || db[chrCN(chr)];
+      if (!Array.isArray(list)) return null;
+      for (const item of list) if (item && item.code === code) return item;
+      return null;
+    }
+    function _segStepsOk(steps, count) {
+      if (!Array.isArray(steps) || !count || steps.length !== count) return false;
+      const seen = new Set();
+      for (const step of steps) {
+        if (!step || typeof step !== 'object') return false;
+        const hit = step.hit;
+        if (!Number.isInteger(hit) || hit < 0 || hit >= count || seen.has(hit)) return false;
+        seen.add(hit);
+        for (const field of ['startFrame', 'damageFrame', 'endFrame', 'cancelFromFrame', 'cancelToFrame']) {
+          if (!Number.isInteger(step[field]) || step[field] < 0) return false;
+        }
+      }
+      return true;
+    }
+    function _segSegmentsOk(segments, count) {
+      if (!segments || segments.fps !== 60) return false;
+      if (segments.status !== 'video' && segments.status !== 'derived' && segments.status !== 'pending-video') return false;
+      return _segStepsOk(segments.steps, count);
+    }
+    function _segRestore(key) {
+      const saved = _segOverridesApplied[key];
+      if (!saved) return;
+      if (saved.had) saved.def.segments = saved.value;
+      else delete saved.def.segments;
+      delete _segOverridesApplied[key];
+    }
+    function applySkillSegmentOverrides(overrides) {
+      const next = overrides && typeof overrides === 'object' && !Array.isArray(overrides) ? overrides : {};
+      for (const key of Object.keys(_segOverridesApplied)) if (!Object.hasOwn(next, key)) _segRestore(key);
+      for (const key of Object.keys(next)) {
+        const parts = String(key).split('|');
+        if (parts.length !== 2 || !parts[0] || !parts[1]) throw new RangeError('技能帧表覆盖键无效：' + key);
+        const def = _segSkillDefOf(parts[0], parts[1]);
+        if (!def) throw new RangeError('技能帧表覆盖找不到技能：' + key);
+        const entry = next[key];
+        const count = Array.isArray(def.hits) ? def.hits.length : 0;
+        if (!entry || !_segSegmentsOk(entry.segments, count)) throw new RangeError('技能帧表覆盖无效：' + key);
+        if (!Object.hasOwn(_segOverridesApplied, key)) {
+          _segOverridesApplied[key] = { def: def, had: Object.hasOwn(def, 'segments'), value: def.segments };
+        }
+        def.segments = JSON.parse(JSON.stringify(entry.segments));
+        // 同一 createLegacy 里再次 applyInput 时，已装载的技能要用新段表重新装载（三种键形一起清）。
+        delete SKILLS[parts[0]];
+        const cn = chrCN(parts[0]);
+        if (cn !== parts[0]) delete SKILLS[cn];
+        const canon = canonKey(parts[0]);
+        if (canon && canon !== parts[0] && canon !== cn) delete SKILLS[canon];
+      }
+    }
     function applyInput(input) {
+      // 帧表覆盖先于任何技能装载：ensureChar / loadSkillsFor 之后改 DATA_SKILLS_DB 已经晚了。
+      applySkillSegmentOverrides(input.skillSegmentOverrides);
       if (input.cardPanels) {
         applyPlan('plan_zanfei');
         installCardPanels(input);
@@ -136,13 +200,22 @@ export function factorySource({ data, body }) {
           const first4c = first4cOf(key)?.name || '';
           return { slot, key, name: chrCN(key), chain: cfg.chain || 0,
             weapon: cfg.weapon || 1, weaponName, set: cfg.set, first4c, echo: echoLoadoutView(input, key),
-            skills: (SKILLS[key] || []).map(({id, name, type, branch, group, sname}) => ({
-              id, name, type, branch, group, sname,
-              // ★ C704：响应派生技能（数据侧 harmResp.respSkill）—— 轴里不计直伤（引擎拒绝并写 respDerived）。
-              //   catalog/teamView 阶段多数角色还没经 ensureChar 注册 ⇒ 回落到同一份 DATA_CHAR_DB（同 characters 口径）。
-              respOnly: (CHARS[key]?.harmResp?.respSkill
-                || CHAR_DB.find(char => canonKey(char.k) === key)?.harmResp?.respSkill) === id,
-            })),
+            skills: (SKILLS[key] || []).map(({id, name, type, branch, group, sname}) => {
+              // ★ parallel/skill-segments（阶段 1）：段表从**数据侧**读 —— 引擎 loadSkillsFor 的白名单
+              //   不拷 segments，阶段 1 也不改引擎（数值路径 0 行）。这里只给只读展示用：
+              //   段号 / 倍率 / 前摇 / 判定 / 后摇 / 取消窗；pending-video = 帧位未录入（不是猜的值）。
+              //   ⚠ 本文件整体是模板字符串：注释里不许出现反引号与美元花括号。
+              const db = window.DATA_SKILLS_DB;
+              const list = (db && (db[key] || db[chrCN(key)])) || [];
+              const def = list.find(item => item.code === id);
+              return { id, name, type, branch, group, sname,
+                // ★ C704：响应派生技能（数据侧 harmResp.respSkill）—— 轴里不计直伤（引擎拒绝并写 respDerived）。
+                //   catalog/teamView 阶段多数角色还没经 ensureChar 注册 ⇒ 回落到同一份 DATA_CHAR_DB（同 characters 口径）。
+                respOnly: (CHARS[key]?.harmResp?.respSkill
+                  || CHAR_DB.find(char => canonKey(char.k) === key)?.harmResp?.respSkill) === id,
+                hits: def && Array.isArray(def.hits) ? def.hits.slice() : null,
+                segments: def && def.segments ? JSON.parse(JSON.stringify(def.segments)) : null };
+            }),
             weapons: [...new Set([weaponName, ...(WEAPON_DB[charWType(key)] || []).map(w => w.n)])].filter(Boolean),
             echoes: [...new Set([first4c, ...first4cList(key).map(e => e.name)])].filter(Boolean)
           };

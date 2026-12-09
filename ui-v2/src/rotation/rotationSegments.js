@@ -1,4 +1,5 @@
 import { clonePlain } from '../utils/clonePlain.js'
+import { normalizeSegmentRowFields } from './skillSegmentPlan.js'
 
 const sorted = rows => [...rows].sort((a, b) => a.t - b.t)
 
@@ -14,7 +15,7 @@ export function copySegmentRows(rows, from, to, count, gap) {
   const span = Math.max(...times) - Math.min(...times) + gap
   const next = [...rows]
   for (let i = 1; i < count; i++) {
-    for (const row of segment) next.push({ ...clonePlain(row), t: Number((row.t + span * i).toFixed(2)) })
+    for (const row of segment) next.push({ ...normalizeSegmentRowFields(clonePlain(row)), t: Number((row.t + span * i).toFixed(2)) })
   }
   return sorted(next)
 }
@@ -34,7 +35,7 @@ export function copyRowsInTimeRange(rows, from, to, count, gap, anchorStart) {
   const next = [...rows]
   for (let copy = 1; copy < count; copy++) {
     const base = anchorStart + (copy - 1) * (span + gap)
-    for (const row of segment) next.push({ ...clonePlain(row), t: Number((base + (row.t - from)).toFixed(2)) })
+    for (const row of segment) next.push({ ...normalizeSegmentRowFields(clonePlain(row)), t: Number((base + (row.t - from)).toFixed(2)) })
   }
   return sorted(next)
 }

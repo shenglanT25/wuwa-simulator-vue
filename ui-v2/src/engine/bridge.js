@@ -1,6 +1,7 @@
 import createLegacy from '#legacyFactory'
 import { validateResourceRules } from '../rotation/resourceRules.js'
 import { normalizeEventRow } from '../rotation/axisEvent.js'
+import { normalizeOverrideMap } from '../rotation/skillSegmentOverrides.js'
 
 const version = 1
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -73,6 +74,15 @@ export function simulateAxis(input) {
     }
   }
   validateResourceRules(request.resourceRules)
+  // 技能帧表覆盖（parallel/skill-segments-frame-editor）：必须是 `{ [chr|code]: { segments } }`，
+  // 每个 segments 过同一份 UI 校验；不合格直接拒绝计算（引擎那边只做深拷贝，不再猜）。
+  if (request.skillSegmentOverrides !== undefined) {
+    try {
+      request.skillSegmentOverrides = normalizeOverrideMap(request.skillSegmentOverrides)
+    } catch (cause) {
+      throw new TypeError(`skillSegmentOverrides 无效：${cause.message}`)
+    }
+  }
   const result = createLegacy().calculate(request)
   if (![result.total, result.direct, result.effect, ...result.hits.map(hit => hit.dmg)].every(Number.isFinite)) {
     throw new Error('原版计算返回了非有限伤害')

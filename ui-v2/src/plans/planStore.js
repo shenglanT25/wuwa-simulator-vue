@@ -1,5 +1,5 @@
 import { ref, shallowRef, watch } from 'vue'
-import { encodePlan, planName, readJson, readPlan, readWorkspace, storageKey } from './planFile.js'
+import { encodePlan, normalizePlanSnapshot, planName, readJson, readPlan, readWorkspace, storageKey } from './planFile.js'
 import { clonePlain } from '../utils/clonePlain.js'
 
 export function createPlanStore(team, getStorage = () => globalThis.localStorage, remote = null) {
@@ -20,7 +20,9 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
   }
 
   function encode() {
-    return JSON.stringify({ version: 1, active: active.value, plans: plans.value, draft: snapshot() })
+    const draft = normalizePlanSnapshot(snapshot())
+    const savedPlans = plans.value.map(plan => ({ name: plan.name, ...normalizePlanSnapshot(plan) }))
+    return JSON.stringify({ version: 1, active: active.value, plans: savedPlans, draft })
   }
 
   function applySaved(saved) {
@@ -274,7 +276,9 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
       'loopEnd', 'loopTo', 'copies', 'loopCopies', 'count', 'gap', 'loopGap', 'loopSegments', 'mode', 'direction', 'timerMode']) delete settings[key]
     const blankInput = { ...settings, rows: [] }
     const previousText = encode()
-    const blankText = JSON.stringify({ version: 1, active: null, plans: plans.value, draft: { input: blankInput, source: null } })
+    const blankText = JSON.stringify({ version: 1, active: null,
+      plans: plans.value.map(plan => ({ name: plan.name, ...normalizePlanSnapshot(plan) })),
+      draft: { input: blankInput, source: null } })
     // 空白草稿也必须先成功落盘再切换；本地写入失败时不改当前轴，也不上传未采用的空白状态。
     persist(blankText, false)
     if (saveState.value === 'failed') throw new Error(lastError.value || '空白方案保存失败，未新建空白方案')

@@ -1,5 +1,7 @@
 import { getPresetInput } from '../engine/bridge.js'
 import { normalizeEventRow } from './axisEvent.js'
+import { normalizeSegmentRowFields } from './skillSegmentPlan.js'
+import { normalizeOverrideMap } from './skillSegmentOverrides.js'
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const slots = ['main', 'sub1', 'sub2']
@@ -34,7 +36,7 @@ export function importAxisCard(text, catalog) {
     }
     if (typeof row.skill !== 'string' || !row.skill) throw new Error(`第 ${index + 1} 步缺少有效技能键`)
     // 存量轴卡回放沿用 fullRow 的默认值，保留条件、资源与其他行字段。
-    return { ...row, mult: null, times: 1, res: row.res || 0, note: row.note || '' }
+    return normalizeSegmentRowFields({ ...row, mult: null, times: 1, res: row.res || 0, note: row.note || '' })
   })
   const cardPanels = {}
   for (const panel of card.panels) {
@@ -53,10 +55,13 @@ export function importAxisCard(text, catalog) {
   // 常规轴卡仍是三人队伍；机制窗口卡可有第四名诊断参演角色。
   // 队伍槽只决定界面编队，卡面面板与轴行保留全部角色，计算按原卡回放。
   const team = Object.fromEntries(slots.map((slot, index) => [slot, order[index] ?? null]))
+  // 技能帧表覆盖（parallel/skill-segments-frame-editor）：卡里带着就一起回放，没带就保留本机这份。
+  const segmentOverrides = card.skillSegmentOverrides === undefined ? null : normalizeOverrideMap(card.skillSegmentOverrides)
   return {
     version: 1, team, rows, cardPanels, cardChain: { key: main, value: card.chain },
     ...(card.axisIn !== undefined ? { axisInputs: card.axisIn } : {}),
     ...(card.mateChains !== undefined ? { mateChains: card.mateChains } : {}),
+    ...(segmentOverrides && Object.keys(segmentOverrides).length ? { skillSegmentOverrides: segmentOverrides } : {}),
     // 多怪卡（J-8/J-71）：队列与溢出模式随卡回放，缺省 = 单怪默认态。
     ...(Array.isArray(card.monsters) && card.monsters.length ? { monsters: card.monsters, monMode: card.monMode === 1 ? 1 : 0 } : {}),
   }
