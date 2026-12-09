@@ -48101,6 +48101,7 @@ let c548 = false, n548 = "";
   let c703 = false, n703 = "";
   try {
     const o = JSON.parse(run(`(function(){
+      ensureChar('景燃');   // 先建面板：不然 atk=0，对照组全是 0（假绿温床，D190 同族）
       var db = window.DATA_SKILLS_DB || {};
       var s21 = ((db['景燃']||[]).filter(function(s){ return s.code==='s21'; })[0]) || null;
       if (!s21) return JSON.stringify({err:'景燃 s21 不存在'});
@@ -48123,56 +48124,61 @@ let c548 = false, n548 = "";
       var b0 = hit0.b;
       var ruleShape = b0.start==='t' && b0.end==='t' && b0.thisHit===true
         && JSON.stringify(b0.forChr)==='["景燃"]' && !!b0.id;
-      // 轴路径 = **唯一能吃到 pre 档 fixDmg 的通路**（直接调 Engine.Damage.hit 不跑规则侧 buff ⇒ 那里恒 0，
-      //   本测试专门用轴路径量「用户实际看到的数字」；detail.oneHit / detail.fixDmg 用来做乘区归因）
-      function axisHit(){
-        var r = runSimulation([{t:1, chr:'景燃', skill:'s21', mult:null, times:1, res:0, note:''}], null);
+      // 轴路径 = **唯一能吃到 pre 档 fixDmg 的通路**（直接调 Engine.Damage.hit 不跑规则侧 buff ⇒ 那里恒 0）；
+      //   detail.oneHit / detail.fixDmg 用来做乘区归因：dmgVal = oneHit × times + fixDmg
+      function axisHit(skill){
+        var r = runSimulation([{t:1, chr:'景燃', skill:skill, mult:null, times:1, res:0, note:''}], null);
         var row = r && r.hits && r.hits[0];
         if (!row) return null;
         var d = row.detail || {};
-        return {dmg: row.dmg, one: d.oneHit, fix: d.fixDmg};
+        return {dmg: row.dmg, one: d.oneHit, fix: d.fixDmg, atk: d.atk};
       }
-      var cfg = ECHO_CONFIG['景燃'] = ECHO_CONFIG['景燃'] || {};
       var tg = TARGET_CFG || {};
-      var bak = {chain:cfg.chain, crit:CRIT_MODE, resist:tg.resist, defUp:tg.defenseUp, lv:tg.level, red:tg.dmgReduction};
-      function snap(tag){ var h = axisHit(); return {tag:tag, dmg:(h?h.dmg:null), one:(h?h.one:null), fix:(h?h.fix:null)}; }
-      var probes = [];
-      probes.push(snap('基线(链0/默认目标/expect)'));
-      // ① 攻击 / 增伤 / 加深全开（6 链）
-      cfg.chain = 6; probes.push(snap('链6'));
-      // ② 目标大变：热熔抗性 80% / 防御提升 200% / 等级 1 / 免伤 50%（防御区 + 抗性区 + 免伤区一起换）
-      tg.resist = {热熔:80}; tg.defenseUp = 200; tg.level = 1; tg.dmgReduction = 50;
-      probes.push(snap('目标 抗性80%/防御+200%/Lv1/免伤50%'));
-      // ③ 暴击区换档（期望 → 必暴）
-      CRIT_MODE = 'crit'; probes.push(snap('CRIT_MODE=crit'));
-      // 还原面板
-      cfg.chain = bak.chain; CRIT_MODE = bak.crit;
-      tg.resist = bak.resist; tg.defenseUp = bak.defUp; tg.level = bak.lv; tg.dmgReduction = bak.red;
-      var backDefault = snap('还原后');
+      var bak = {crit:CRIT_MODE, resist:tg.resist, defUp:tg.defenseUp, lv:tg.level, red:tg.dmgReduction};
+      // ── 两个**真杠杆**（引擎每击现读，实测能把对照组打歪）：
+      //    ① 目标区：热熔抗性 80% / 防御提升 200% / 等级 1 / 免伤 50%（防御 + 抗性 + 免伤三个区一起换）
+      //    ② 暴击区：CRIT_MODE 期望 → 必暴
+      var leverTgt = function(){ tg.resist = {热熔:80}; tg.defenseUp = 200; tg.level = 1; tg.dmgReduction = 50; };
+      var leverCrit = function(){ CRIT_MODE = 'crit'; };
+      function restore(){
+        CRIT_MODE = bak.crit;
+        tg.resist = bak.resist; tg.defenseUp = bak.defUp; tg.level = bak.lv; tg.dmgReduction = bak.red;
+      }
+      // 对照组 = 景燃 a01（真倍率技能）：杠杆若真的生效，它**必须**变；s21 则一位不动
+      var ctl = [];
+      ctl.push({tag:'基线', r:axisHit('a01'), s:axisHit('s21')});
+      leverTgt();
+      ctl.push({tag:'目标区', r:axisHit('a01'), s:axisHit('s21')});
+      restore(); leverCrit();
+      ctl.push({tag:'暴击区', r:axisHit('a01'), s:axisHit('s21')});
+      restore();
+      ctl.push({tag:'还原', r:axisHit('a01'), s:axisHit('s21')});
       // ④ 失效判据：内存摘掉那条规则 ⇒ 同一击必须变 0；插回原位 ⇒ 回到 55
       var rs = DATA_STATES['景燃'].rules, live = rs[hit0.i];
       rs.splice(hit0.i, 1);
-      var off = axisHit();
+      var off = axisHit('s21');
       rs.splice(hit0.i, 0, live);
-      var back = axisHit();
-      return JSON.stringify({shape:shape, ruleShape:ruleShape, probes:probes, backDefault:backDefault,
+      var back = axisHit('s21');
+      return JSON.stringify({shape:shape, ruleShape:ruleShape, ctl:ctl,
         offDmg:(off?off.dmg:null), offFix:(off?off.fix:null),
         backDmg:(back?back.dmg:null), backFix:(back?back.fix:null), ruleId:b0.id});
     })()`));
-    const p55 = (o.probes || []).every((p) => Math.abs(p.dmg - 55) < 1e-9);
-    const noZone = (o.probes || []).every((p) => Math.abs(p.one) < 1e-12 && Math.abs(p.fix - 55) < 1e-9);
-    c703 = !o.err && o.shape && o.ruleShape && p55 && noZone && (o.probes || []).length === 4
-      && Math.abs(o.backDefault.dmg - 55) < 1e-9
+    const ctl = o.ctl || [];
+    const base = ctl[0] || {};
+    const s21Const = ctl.every((p) => Math.abs(p.s.dmg - 55) < 1e-9 && Math.abs(p.s.one) < 1e-12 && Math.abs(p.s.fix - 55) < 1e-9);
+    // 对照组必须**真的**被两个杠杆打歪（否则这四条 probe 证明不了任何事）
+    const ctlMoved = ctl.length === 4 && Math.abs(ctl[1].r.dmg - base.r.dmg) > 1e-6 && Math.abs(ctl[2].r.dmg - base.r.dmg) > 1e-6;
+    const ctlBack = ctl.length === 4 && Math.abs(ctl[3].r.dmg - base.r.dmg) < 1e-9;
+    c703 = !o.err && o.shape && o.ruleShape && s21Const && ctlMoved && ctlBack
       && Math.abs(o.offDmg) < 1e-9 && Math.abs(o.offFix) < 1e-9
       && Math.abs(o.backDmg - 55) < 1e-9 && Math.abs(o.backFix - 55) < 1e-9;
     n703 = o.err ? ("ERR " + o.err) : ("形态 mult0/hits[0]/noBuff=" + o.shape
       + "｜规则(zone fixDmg 55 / start=end=t / thisHit / forChr景燃 / id=" + o.ruleId + ")=" + o.ruleShape
-      + "｜四种面板下轴行 s21 恒 55（" + o.probes.map((p) => p.tag + "→" + p.dmg).join(" ; ") + "）"
-      + "｜乘区归零证明 oneHit=0 且 fixDmg=55（" + o.probes.map((p) => p.one + "/" + p.fix).join(" ") + "）"
-      + "｜还原后 " + o.backDefault.dmg
+      + "｜s21 四挡恒 55 且 oneHit=0/fixDmg=55（" + ctl.map((p) => p.tag + "→" + p.s.dmg + "/" + p.s.one).join(" ; ") + "）"
+      + "｜对照组 a01 被杠杆打歪（" + ctl.map((p) => p.tag + "→" + Math.round(p.r.dmg * 1000) / 1000).join(" ; ") + "）= " + ctlMoved + "，还原回位=" + ctlBack
       + "｜摘规则 ⇒ 轴 " + o.offDmg + "（fix " + o.offFix + "）｜插回 ⇒ 轴 " + o.backDmg + "（fix " + o.backFix + "）");
   } catch (e) { n703 = "ERR " + (e && e.stack); }
-  add("C703", "景燃s21固定55伤害(mult0+hits[0]/fixDmg规则/四种面板恒55/摘规则必0)", c703, n703);
+  add("C703", "景燃s21固定55伤害(mult0+hits[0]/fixDmg规则/三挡恒55+对照组被杠杆打歪/摘规则必0)", c703, n703);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
