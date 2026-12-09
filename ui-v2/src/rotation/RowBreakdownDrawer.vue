@@ -17,6 +17,8 @@ const castTypes = computed(() => props.row?.hits?.[0]?.detail?.castTypes ?? skil
 // 派生命中一律用这一笔自己的快照，不用来源行的类型/Buff/资源代替。
 const hitTypes = computed(() => props.followUp?.detail?.types ?? (props.followUp?.type ? [props.followUp.type] : []))
 const hitCasts = computed(() => props.followUp?.detail?.castTypes ?? [])
+// ★ C704：手动加入"响应派生技能"的轴行 —— 引擎会拒绝直伤（`detail.respDerived`），这里把原因显示给人看。
+const respDerivedNote = computed(() => props.row?.hits?.map(hit => hit.detail?.respDerived).find(Boolean) ?? null)
 const followUpDetail = computed(() => props.followUp ? { ...props.followUp, factors: selectHitFactors(props.followUp) } : null)
 let restore
 watch([() => props.selectedHit, () => props.row?.rowIndex], ([index]) => {
@@ -80,6 +82,9 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
     <slot v-if="!followUp && !unknownGroup" />
     <template v-if="row && !followUp">
       <p>本行直伤 {{ format.format(row.direct) }}</p>
+      <p v-if="respDerivedNote" class="resp-derived-note" data-resp-derived>
+        ⚠ {{ respDerivedNote.why }}（响应来源：{{ respDerivedNote.owner }} · {{ respDerivedNote.skill }}）
+      </p>
       <p v-if="followUpSummary" class="followup-summary">
         释放后派生 {{ followUpSummary.count }} 笔 · 合计 {{ format.format(followUpSummary.total) }} · 至第 {{ format.format(followUpSummary.until) }} 秒<template v-if="followUpSummary.auto">（自动协同 {{ followUpSummary.auto }} 笔）</template><template v-if="followUpSummary.attach">（同次施放追加 {{ followUpSummary.attach }} 笔）</template>
       </p>
@@ -109,6 +114,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
 .breakdown-followup h3 { margin-block: 0 .35rem; }
 .breakdown-followup ul { margin-block: 0; padding-inline-start: 1.2rem; }
 .hit-tag, .source-row { font-size: .82rem; color: var(--muted); }
+.resp-derived-note { margin-block: .35rem; padding: .35rem .5rem; font-size: .85rem; color: var(--text); background: var(--surface); border-inline-start: 3px solid var(--accent); border-radius: .4rem; }
 .followup-summary { color: var(--muted); }
 @media (max-width: 1023px) {
   .breakdown-drawer { inset: auto 0 0; height: 72dvh; border-radius: .8rem .8rem 0 0; }

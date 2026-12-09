@@ -5,7 +5,9 @@ export function skillDescription(skill) {
 }
 
 export function skillOptionLabel(skill) {
-  return `${skillDescription(skill)}（${skill.id}）`
+  // ★ C704：响应派生技能（数据侧 `harmResp.respSkill`）在轴里**不计直伤** —— 选项上先标出来，
+  //   引擎侧 `Engine.Damage.hit` 会拒绝直伤并写 `detail.respDerived`（行检查器里说明原因）。
+  return `${skillDescription(skill)}（${skill.id}）${skill.respOnly ? ' · 响应派生·不计直伤' : ''}`
 }
 
 export function groupSkillOptions(skills) {

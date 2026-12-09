@@ -136,7 +136,13 @@ export function factorySource({ data, body }) {
           const first4c = first4cOf(key)?.name || '';
           return { slot, key, name: chrCN(key), chain: cfg.chain || 0,
             weapon: cfg.weapon || 1, weaponName, set: cfg.set, first4c, echo: echoLoadoutView(input, key),
-            skills: (SKILLS[key] || []).map(({id, name, type, branch, group, sname}) => ({id, name, type, branch, group, sname})),
+            skills: (SKILLS[key] || []).map(({id, name, type, branch, group, sname}) => ({
+              id, name, type, branch, group, sname,
+              // ★ C704：响应派生技能（数据侧 harmResp.respSkill）—— 轴里不计直伤（引擎拒绝并写 respDerived）。
+              //   catalog/teamView 阶段多数角色还没经 ensureChar 注册 ⇒ 回落到同一份 DATA_CHAR_DB（同 characters 口径）。
+              respOnly: (CHARS[key]?.harmResp?.respSkill
+                || CHAR_DB.find(char => canonKey(char.k) === key)?.harmResp?.respSkill) === id,
+            })),
             weapons: [...new Set([weaponName, ...(WEAPON_DB[charWType(key)] || []).map(w => w.n)])].filter(Boolean),
             echoes: [...new Set([first4c, ...first4cList(key).map(e => e.name)])].filter(Boolean)
           };
