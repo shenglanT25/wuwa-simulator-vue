@@ -204,7 +204,7 @@ test('排行、筛选、排序与 CSV 表头/行数/0 阶契约', () => {
   assert.equal(lines[1].split(',').length, 16)
   assert.ok(lines.slice(1).every(line => line.split(',')[3] === '0' && line.split(',')[5] === '0'))
   assert.equal(formatMatrixCell({ mainWeapon: 0 }, { key: 'mainWeapon', numeric: true }), '0（引擎0阶·非完整无武器）')
-  assert.equal(formatMatrixCell({ practicalDamage: 1234.5 }, { key: 'practicalDamage', numeric: true }), '1,234.5')
+  assert.equal(formatMatrixCell({ practicalDamage: 1234.5 }, { key: 'practicalDamage', numeric: true }), '1,235')
 })
 
 test('SVG 图表渲染任意点数、0 阶提示与多序列，点击发出 select', async t => {

@@ -93,21 +93,21 @@ test('SSR 行检查器：段模式显示分段倍率／真实段伤害，并保�
   assert.match(html, /135\.2%/)
   assert.match(html, /262\.43%/)
   const table = html.match(/<table[^>]*class="seg-damage-table"[^>]*>[\s\S]*?<\/table>/)?.[0] ?? ''
-  assert.match(table, /段1伤害 15,596\.87/)
-  assert.match(table, /段2伤害 30,274\.32/)
+  assert.match(table, /段1伤害 15,597/)
+  assert.match(table, /段2伤害 30,274/)
   assert.equal(html.match(/data-seg-damage-summary/g)?.length, 1, '整行只出现一次汇总')
   assert.match(html, /段伤害：/)
-  assert.match(html, /段1伤害 15,596\.87/)
-  assert.match(html, /段2伤害 30,274\.32/)
-  assert.match(html, /本行总直伤 45,871\.19/)
+  assert.match(html, /段1伤害 15,597/)
+  assert.match(html, /段2伤害 30,274/)
+  assert.match(html, /本行总直伤 45,871/)
   // 逐段标签（SegmentHitMeta）：每段自己的伤害
   assert.equal(html.match(/data-seg-dmg/g)?.length, 2)
-  assert.match(html, /本段伤害 15,596\.87/)
-  assert.match(html, /本段伤害 30,274\.32/)
+  assert.match(html, /本段伤害 15,597/)
+  assert.match(html, /本段伤害 30,274/)
   assert.match(html, /第 1\/2 段/)
   assert.match(html, /第 2\/2 段/)
   // 行级总览与汇总口径一致
-  assert.match(html, /本行直伤 45,871\.19/)
+  assert.match(html, /本行直伤 45,871/)
 })
 
 test('SSR 行检查器：旧聚合模式不出现虚构段伤害，只显示倍率与当前聚合结算', async t => {
@@ -121,8 +121,8 @@ test('SSR 行检查器：旧聚合模式不出现虚构段伤害，只显示倍�
   assert.doesNotMatch(html, /data-seg-damage-summary/)
   assert.doesNotMatch(html, /data-segment-hit-meta/)
   assert.doesNotMatch(html, /本段伤害/)
-  assert.match(html, /本行直伤 51,610\.42/)
-  assert.match(html, /命中 1 · 重斩·终夜伤害 · 51,610\.42/)
+  assert.match(html, /本行直伤 51,610/)
+  assert.match(html, /命中 1 · 重斩·终夜伤害 · 51,610/)
 })
 
 test('SSR 行检查器：没有 segments 的普通技能也显示 hits 倍率，且位于技能原文与帧表入口之间', async t => {

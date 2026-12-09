@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { formatMatrixWeapon } from './teamMatrixConfig.js'
+import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({
   variants: { type: Array, default: () => [] },
@@ -38,7 +39,7 @@ const pointsOf = series => series.variants.map((row, index) => ({ ...row, x: xOf
 const ticks = computed(() => Array.from({ length: 5 }, (_, index) => ({ value: yMax.value * index / 4, y: yOf(yMax.value * index / 4) })))
 const xTicks = computed(() => [...new Set([0, Math.floor((pointCount.value - 1) / 4), Math.floor((pointCount.value - 1) / 2), Math.floor((pointCount.value - 1) * 3 / 4), pointCount.value - 1])])
 const pointLabel = point => [point.teamName, ...Object.values(point.values ?? {}).map(value => `${value.name} ${value.chain}链/${formatMatrixWeapon(value.weapon)}`)].filter(Boolean).join('；')
-const pointValue = point => Number(point[props.metric] ?? 0).toLocaleString('zh-CN', { maximumFractionDigits: 2 })
+const pointValue = point => formatDamage(Number(point[props.metric] ?? 0))
 </script>
 
 <template>

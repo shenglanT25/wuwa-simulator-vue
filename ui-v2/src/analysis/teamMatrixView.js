@@ -1,5 +1,6 @@
 import { TEAM_MATRIX_METRICS } from './teamMatrix.js'
 import { formatMatrixWeapon } from './teamMatrixConfig.js'
+import { formatDamage } from '../format/damage.js'
 
 export const TEAM_MATRIX_COLUMNS = [
   { key: 'rank', label: '排名', numeric: true },
@@ -47,7 +48,7 @@ export function teamMatrixCsv(rows) {
 }
 
 export const formatMatrixNumber = value => Number.isFinite(value)
-  ? new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(value) : '—'
+  ? formatDamage(value) : '—'
 
 export const formatMatrixCell = (row, column) => column.key.endsWith('Weapon')
   ? formatMatrixWeapon(row[column.key])

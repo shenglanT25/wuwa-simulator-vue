@@ -9,6 +9,7 @@ import SkillSegmentFrameEditor from './SkillSegmentFrameEditor.vue'
 import HitBreakdown from './HitBreakdown.vue'
 import { selectHitFactors, selectSegmentDamageSummary } from './rowBreakdown.js'
 import { skillOptionLabel } from './skillOptions.js'
+import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ row: Object, names: Map, selectedHit: Number, skill: Object, showShaoguangSummary: Boolean,
   followUp: Object, followUpKind: String, unknownGroup: Object, followUpSummary: Object, applySegment: Function,
@@ -38,6 +39,8 @@ const castTypes = computed(() => props.row?.hits?.[0]?.detail?.castTypes ?? skil
 // 派生命中一律用这一笔自己的快照，不用来源行的类型/Buff/资源代替。
 const hitTypes = computed(() => props.followUp?.detail?.types ?? (props.followUp?.type ? [props.followUp.type] : []))
 const hitCasts = computed(() => props.followUp?.detail?.castTypes ?? [])
+// ★ C704：手动加入"响应派生技能"的轴行 —— 引擎会拒绝直伤（`detail.respDerived`），这里把原因显示给人看。
+const respDerivedNote = computed(() => props.row?.hits?.map(hit => hit.detail?.respDerived).find(Boolean) ?? null)
 const followUpDetail = computed(() => props.followUp ? { ...props.followUp, factors: selectHitFactors(props.followUp) } : null)
 let restore
 watch([() => props.selectedHit, () => props.row?.rowIndex], ([index]) => {
@@ -71,7 +74,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
       <button type="button" autofocus @click="drawer.close()">关闭</button>
     </header>
     <section v-if="followUp" class="breakdown-followup" aria-label="派生命中详情">
-      <h3>派生命中 · {{ followUp.name || followUp.sid }} · {{ format.format(followUp.dmg) }}</h3>
+      <h3>派生命中 · {{ followUp.name || followUp.sid }} · {{ formatDamage(followUp.dmg) }}</h3>
       <p>{{ format.format(followUp.t) }} 秒 · {{ names.get(followUp.chr) ?? followUp.chr }} · {{ followUpKind === 'auto' ? '引擎记录的自动派生' : '同一次施放的追加段' }}</p>
       <p class="hit-types">
         <span>伤害类型 <b data-hit-types>{{ hitTypes.join(' / ') || '未记录' }}</b></span>
@@ -83,10 +86,10 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
     </section>
     <section v-else-if="unknownGroup" class="breakdown-followup" aria-label="来源未确认的命中">
       <h3>来源未确认的自动命中</h3>
-      <p>{{ format.format(unknownGroup.second) }} 秒起 · {{ unknownGroup.hits.length }} 笔 · 合计 {{ format.format(unknownGroup.total) }}</p>
+      <p>{{ format.format(unknownGroup.second) }} 秒起 · {{ unknownGroup.hits.length }} 笔 · 合计 {{ formatDamage(unknownGroup.total) }}</p>
       <p>引擎账本没有记录这些命中的来源轴行，因此不计入任何施放行汇总。</p>
       <ul class="unknown-hits">
-        <li v-for="hit in unknownGroup.hits" :key="hit.idx">{{ format.format(hit.t) }} 秒 · {{ names.get(hit.chr) ?? hit.chr }} · {{ hit.name || hit.code }} · {{ format.format(hit.dmg) }}</li>
+        <li v-for="hit in unknownGroup.hits" :key="hit.idx">{{ format.format(hit.t) }} 秒 · {{ names.get(hit.chr) ?? hit.chr }} · {{ hit.name || hit.code }} · {{ formatDamage(hit.dmg) }}</li>
       </ul>
     </section>
     <template v-else-if="row">
@@ -112,14 +115,17 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
     </template>
     <slot v-if="!followUp && !unknownGroup" />
     <template v-if="row && !followUp">
-      <p>本行直伤 {{ format.format(row.direct) }}</p>
+      <p>本行直伤 {{ formatDamage(row.direct) }}</p>
+      <p v-if="respDerivedNote" class="resp-derived-note" data-resp-derived>
+        ⚠ {{ respDerivedNote.why }}（响应来源：{{ respDerivedNote.owner }} · {{ respDerivedNote.skill }}）
+      </p>
       <p v-if="followUpSummary" class="followup-summary">
-        释放后派生 {{ followUpSummary.count }} 笔 · 合计 {{ format.format(followUpSummary.total) }} · 至第 {{ format.format(followUpSummary.until) }} 秒<template v-if="followUpSummary.auto">（自动协同 {{ followUpSummary.auto }} 笔）</template><template v-if="followUpSummary.attach">（同次施放追加 {{ followUpSummary.attach }} 笔）</template>
+        释放后派生 {{ followUpSummary.count }} 笔 · 合计 {{ formatDamage(followUpSummary.total) }} · 至第 {{ format.format(followUpSummary.until) }} 秒<template v-if="followUpSummary.auto">（自动协同 {{ followUpSummary.auto }} 笔）</template><template v-if="followUpSummary.attach">（同次施放追加 {{ followUpSummary.attach }} 笔）</template>
       </p>
       <p v-if="row.skill === '进战'">此行记录进战时刻，供原版进战机制判定。</p>
       <p v-else-if="!row.hits.length">原版账本未归属命中到此行。</p>
       <HitBreakdown v-for="(hit, index) in row.hits" :key="hit.idx ?? index" :hit="hit"
-        :title="`命中 ${index + 1} · ${hit.name || hit.sid} · ${format.format(hit.dmg)}`"
+        :title="`命中 ${index + 1} · ${hit.name || hit.sid} · ${formatDamage(hit.dmg)}`"
         :segment-summary="segmentSummary"
         :data-selected-hit="index === selectedHit ? '' : undefined" :tabindex="index === selectedHit ? -1 : undefined"
         :show-shaoguang="!showShaoguangSummary || !hit.shgSpend">
@@ -143,6 +149,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
 .breakdown-followup h3 { margin-block: 0 .35rem; }
 .breakdown-followup ul { margin-block: 0; padding-inline-start: 1.2rem; }
 .hit-tag, .source-row { font-size: .82rem; color: var(--muted); }
+.resp-derived-note { margin-block: .35rem; padding: .35rem .5rem; font-size: .85rem; color: var(--text); background: var(--surface); border-inline-start: 3px solid var(--accent); border-radius: .4rem; }
 .followup-summary { color: var(--muted); }
 .seg-frame-entry { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: center; margin-block: .5rem; }
 .seg-frame-entry .seg-frame-state { font-size: .78rem; color: var(--muted); }

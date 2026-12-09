@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { formatSeconds } from './skillSegments.js'
+import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ hit: Object })
 const isSegment = computed(() => Number.isInteger(props.hit?.segmentIndex))
@@ -11,7 +12,7 @@ const segmentText = computed(() => {
 // 逐段标签：本段自己的伤害（旧聚合模式没有 segmentIndex ⇒ 整个组件照旧不渲染）。
 const damageText = computed(() => {
   const value = Number(props.hit?.dmg)
-  return Number.isFinite(value) ? value.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : '—'
+  return Number.isFinite(value) ? formatDamage(value) : '—'
 })
 </script>
 

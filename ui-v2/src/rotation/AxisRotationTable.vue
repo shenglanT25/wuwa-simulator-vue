@@ -3,13 +3,13 @@ import AxisRowFields from './AxisRowFields.vue'
 import AxisRowBadges from './AxisRowBadges.vue'
 import AxisFollowUpRow from './AxisFollowUpRow.vue'
 import RowActions from './RowActions.vue'
+import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ rows: Array, visible: Array, before: Number, after: Number, members: Array, names: Map,
   rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function, highlightedKey: String, lastEditedKey: String,
   timerDisplay: Function, timerToActual: Function, countdown: Boolean,
   batchMode: Boolean, selectedKeys: Object, allSelected: Boolean })
 const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'openFollowUp', 'toggleSelect', 'toggleAll'])
-const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(row, event) {
   if (event.target.closest('.row-actions, .axis-field, button, .batch-select')) return
   emit('inspect', row)
@@ -41,9 +41,9 @@ function isSelected(key) { return Boolean(props.selectedKeys?.has?.(key)) }
           <td class="row-direct">
             <span v-if="item.row.event" class="event-no-damage">不产生伤害</span>
             <template v-else>
-              <span>{{ format.format(item.row.direct) }}</span>
+              <span>{{ formatDamage(item.row.direct) }}</span>
               <small v-if="derivedFor(item.row)" class="followup-sum" :data-followup-sum="item.row.rowIndex" :title="derivedTitle(item.row)">
-                派生 {{ derivedFor(item.row).count }} 击 · {{ format.format(derivedFor(item.row).total) }}
+                派生 {{ derivedFor(item.row).count }} 击 · {{ formatDamage(derivedFor(item.row).total) }}
               </small>
             </template>
           </td>

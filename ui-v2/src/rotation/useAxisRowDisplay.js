@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { modeAtTime, skillsForMode } from './modeTimeline.js'
 import { skillDescription } from './skillOptions.js'
 import { selectFollowUps } from './followUps.js'
+import { formatDamage } from '../format/damage.js'
 
 export function useAxisRowDisplay(props) {
   const memberByActor = computed(() => new Map(props.members.flatMap(member => [[member.key, member], [member.name, member]])))
@@ -24,7 +25,7 @@ export function useAxisRowDisplay(props) {
     const parts = []
     if (bucket.auto) parts.push(`自动协同 ${bucket.auto} 笔`)
     if (bucket.attach) parts.push(`同次施放追加 ${bucket.attach} 笔`)
-    return `${parts.join('，')}，合计 ${format.format(bucket.total)}，至第 ${format.format(bucket.until)} 秒。本行直伤与派生分列，未重复计入。`
+    return `${parts.join('，')}，合计 ${formatDamage(bucket.total)}，至第 ${format.format(bucket.until)} 秒。本行直伤与派生分列，未重复计入。`
   }
   return { memberByActor, rowMode, rowSkills, rowSkill, rowCardDescription, followUps, followUpSummary, followUpTitle }
 }

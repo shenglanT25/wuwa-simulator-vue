@@ -1,5 +1,6 @@
 <script setup>
 import { entryLabel } from './monsterQueue.js'
+import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ view: Object })
 const emit = defineEmits(['switch'])
@@ -19,12 +20,12 @@ const label = (entry, index) => entryLabel(entry, index)
           @click="emit('switch', label(entry, index))">转火到此</button>
       </li>
     </ul>
-    <p>扣血合计：直伤 {{ hp(view.book.hit) }} · 效应 {{ hp(view.book.eff) }}（溢出模式 {{ view.mode === 1 ? '状态2 · 转临死一击全额' : '状态1 · 只转余量' }}）</p>
+    <p>扣血合计：直伤 {{ formatDamage(view.book.hit) }} · 效应 {{ formatDamage(view.book.eff) }}（溢出模式 {{ view.mode === 1 ? '状态2 · 转临死一击全额' : '状态1 · 只转余量' }}）</p>
     <p v-if="view.switches.length">转火 {{ view.switches.length }} 次：
       <span v-for="(record, index) in view.switches" :key="index" class="queue-record">#{{ record.from + 1 }} → #{{ record.to + 1 }} @{{ record.t }}s{{ record.via === 'event' ? '（轴事件）' : '（击杀推进）' }}</span>
     </p>
     <p v-if="view.overs.length">溢出 {{ view.overs.length }} 笔：
-      <span v-for="(record, index) in view.overs" :key="index" class="queue-record">@{{ record.t }}s {{ record.src === 'eff' ? '效应' : '直伤' }} #{{ record.from + 1 }} → #{{ record.to + 1 }} 转移 {{ hp(record.dmg) }}（{{ record.mode === 1 ? '全额' : '余量' }}）</span>
+      <span v-for="(record, index) in view.overs" :key="index" class="queue-record">@{{ record.t }}s {{ record.src === 'eff' ? '效应' : '直伤' }} #{{ record.from + 1 }} → #{{ record.to + 1 }} 转移 {{ formatDamage(record.dmg) }}（{{ record.mode === 1 ? '全额' : '余量' }}）</span>
     </p>
     <p v-if="view.kills.length">击败 {{ view.kills.length }} 只：
       <span v-for="(record, index) in view.kills" :key="index" class="queue-record">{{ record.name || record.monId }} @{{ record.t }}s（{{ record.src === 'eff' ? '效应' : '直伤' }}）</span>

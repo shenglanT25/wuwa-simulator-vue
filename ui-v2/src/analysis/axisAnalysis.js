@@ -40,5 +40,5 @@ export function analysisRange(result) {
   return { start, end }
 }
 
-export const formatDamage = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format
+export { formatDamage } from '../format/damage.js'
 export const formatTime = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 4 }).format

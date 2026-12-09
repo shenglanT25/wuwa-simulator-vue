@@ -1,6 +1,6 @@
 <script setup>
 defineProps({ applications: Array })
-const damage = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
+import { formatDamage } from '../format/damage.js'
 </script>
 
 <template>
@@ -10,7 +10,7 @@ const damage = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
       <li v-for="(event, index) in applications" :key="index">
         <p>{{ event.effect }}附加 {{ event.afterApply - event.before }} 层（{{ event.before }} → {{ event.afterApply }} 层）</p>
         <template v-if="event.conversion">
-          <p>即时结算 {{ event.conversion.layers }} 层，造成 {{ damage.format(event.conversion.damage) }} 效应伤害。转化后目标剩 {{ event.conversion.afterClear }} 层。</p>
+          <p>即时结算 {{ event.conversion.layers }} 层，造成 {{ formatDamage(event.conversion.damage) }} 效应伤害。转化后目标剩 {{ event.conversion.afterClear }} 层。</p>
           <p v-if="event.conversion.zani">
             赞妮烈阳余烬 {{ event.conversion.zani.emberBefore }} → {{ event.conversion.zani.ember }} 层，焰光入账 +{{ event.conversion.zani.blazeGained }} 点。
           </p>

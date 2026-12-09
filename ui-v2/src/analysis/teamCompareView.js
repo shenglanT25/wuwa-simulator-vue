@@ -1,6 +1,7 @@
 import { TEAM_MATRIX_METRICS } from './teamMatrix.js'
 import { TEAM_COMPARE_TOP_LIMIT } from './teamCompare.js'
 import { formatMatrixWeapon } from './teamMatrixConfig.js'
+import { formatDamage } from '../format/damage.js'
 
 export const TEAM_COMPARE_COLUMNS = [
   { key: 'rank', label: '排名', numeric: true },
@@ -45,7 +46,7 @@ export function filterTeamCompare(rows, filters = {}) {
 }
 
 export const formatTeamCompareNumber = value => Number.isFinite(value)
-  ? new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(value) : '—'
+  ? formatDamage(value) : '—'
 
 export const formatTeamCompareCell = (row, column) => {
   if (column.weapon) return formatMatrixWeapon(row[column.key])

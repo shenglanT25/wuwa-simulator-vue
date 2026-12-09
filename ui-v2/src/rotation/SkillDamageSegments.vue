@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ skill: Object, row: Object })
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
@@ -30,6 +31,10 @@ const segments = computed(() => {
 function formatNumber(value) {
   return Number.isFinite(value) ? format.format(value) : '—'
 }
+// 段伤害只显示整数（倍率仍是 format 的 6 位小数口径）。
+function damageNumber(value) {
+  return Number.isFinite(value) ? formatDamage(value) : '—'
+}
 </script>
 
 <template>
@@ -46,7 +51,7 @@ function formatNumber(value) {
             <td>段{{ segment.index + 1 }}</td>
             <td><span class="seg-mult-label">段{{ segment.index + 1 }}倍率</span> {{ formatNumber(segment.mult) }}%</td>
             <td>{{ segment.coop ? '协同' : '—' }}</td>
-            <td v-if="segment.hasDamage">段{{ segment.index + 1 }}伤害 {{ formatNumber(segment.damage) }}</td>
+            <td v-if="segment.hasDamage">段{{ segment.index + 1 }}伤害 {{ damageNumber(segment.damage) }}</td>
             <td v-else class="seg-aggregate">当前聚合结算</td>
           </tr>
         </tbody>
@@ -70,7 +75,7 @@ function formatNumber(value) {
           </div>
           <div>
             <dt>段伤害</dt>
-            <dd v-if="segment.hasDamage" data-seg-mobile-damage>段{{ segment.index + 1 }}伤害 {{ formatNumber(segment.damage) }}</dd>
+            <dd v-if="segment.hasDamage" data-seg-mobile-damage>段{{ segment.index + 1 }}伤害 {{ damageNumber(segment.damage) }}</dd>
             <dd v-else class="seg-aggregate" data-seg-aggregate>当前聚合结算</dd>
           </div>
         </dl>

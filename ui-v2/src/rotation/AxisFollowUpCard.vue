@@ -1,6 +1,7 @@
 <script setup>
 defineProps({ item: Object, names: Map })
 const emit = defineEmits(['open'])
+import { formatDamage } from '../format/damage.js'
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 </script>
 
@@ -14,7 +15,7 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
         <template v-if="item.kind === 'unknown'">来源未确认 · {{ item.group.hits.length }} 笔</template>
         <template v-else>{{ names.get(item.hit.chr) ?? item.hit.chr }} · {{ item.hit.name || item.hit.code }}</template>
       </span>
-      <span class="followup-damage">{{ format.format(item.kind === 'unknown' ? item.group.total : item.hit.dmg) }}</span>
+      <span class="followup-damage">{{ formatDamage(item.kind === 'unknown' ? item.group.total : item.hit.dmg) }}</span>
     </button>
   </li>
 </template>

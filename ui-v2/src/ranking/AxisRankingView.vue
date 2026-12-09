@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { stableRankingString } from './axisRanking.js'
 import { useAxisRanking } from './useAxisRanking.js'
+import { formatDamage } from '../format/damage.js'
 import './axisRanking.css'
 
 const props = defineProps({ catalog: Object, workspace: Object, team: Object, resourceRules: Object, selectTimingSummary: Function })
@@ -11,8 +12,6 @@ const dialog = ref(null)
 const opener = ref(null)
 const opened = ref(false)
 let refreshTimer = null
-const damageFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 })
-const preciseFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 const statusLabels = { pending: '等待计算', ready: '已完成', error: '计算失败' }
 const hasTimingMetrics = computed(() => ranking.filtered.value.some(row => [row.practicalDps, row.loopDps, row.idealDps].some(Number.isFinite)))
 const context = computed(() => ({ catalog: props.catalog, workspace: props.workspace, team: props.team, resourceRules: props.resourceRules, selectTimingSummaryFn: props.selectTimingSummary }))
@@ -43,7 +42,7 @@ function load(row) {
   dialog.value.close()
   emit('load', row)
 }
-function format(value) { return value == null ? '未知' : preciseFormat.format(value) }
+function format(value) { return value == null ? '未知' : formatDamage(value) }
 function duration(value) { return value == null ? '未知' : `${value.toFixed(2)} 秒` }
 watch(signature, () => { if (opened.value) scheduleRefresh() })
 onBeforeUnmount(() => { clearTimeout(refreshTimer); ranking.cancel() })
@@ -97,7 +96,7 @@ onBeforeUnmount(() => { clearTimeout(refreshTimer); ranking.cancel() })
           <li v-for="row in ranking.filtered.value" :key="row.key" :data-ranking-card="row.key" :data-status="row.status">
             <div class="ranking-card-head"><strong>{{ row.rank ?? '—' }}. {{ row.name }}</strong><span class="ranking-status" :data-state="row.status">{{ statusLabels[row.status] }}</span></div>
             <p>{{ row.sourceLabel }} · {{ row.team }}</p>
-            <dl><div><dt>总伤</dt><dd>{{ damageFormat.format(row.total ?? 0) }}</dd></div><div><dt>DPS</dt><dd>{{ damageFormat.format(row.dps ?? 0) }}</dd></div><div><dt>时长</dt><dd>{{ duration(row.duration) }}</dd></div></dl>
+            <dl><div><dt>总伤</dt><dd>{{ formatDamage(row.total ?? 0) }}</dd></div><div><dt>DPS</dt><dd>{{ formatDamage(row.dps ?? 0) }}</dd></div><div><dt>时长</dt><dd>{{ duration(row.duration) }}</dd></div></dl>
             <p class="ranking-card-detail">直伤 {{ format(row.direct) }} · 效应 {{ format(row.effect) }}</p>
             <p v-if="hasTimingMetrics" class="ranking-card-detail">实战 DPS {{ format(row.practicalDps) }} · 循环 DPS {{ format(row.loopDps) }} · 理想 DPS {{ format(row.idealDps) }}</p>
             <p v-if="row.error" class="ranking-error">{{ row.error }}</p>

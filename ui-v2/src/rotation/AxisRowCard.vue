@@ -6,6 +6,7 @@ import AxisRowBadges from './AxisRowBadges.vue'
 import RowActions from './RowActions.vue'
 import { eventLabel, eventSummary } from './axisEvent.js'
 import { menuFitsAbove } from './popoverPlacement.js'
+import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ row: Object, names: Map, skills: Array, mode: String, description: String,
   derived: Object, rowCount: Number, highlighted: Boolean, lastEdited: Boolean,
@@ -13,7 +14,6 @@ const props = defineProps({ row: Object, names: Map, skills: Array, mode: String
   orderGroup: Number, orderCount: Number, orderPosition: Number, orderEdge: String, orderTitle: String,
   timerDisplay: Function, timerToActual: Function, countdown: Boolean })
 const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'toggleSelect'])
-const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 function inspect(event) {
   if (event.target.closest('.row-actions, .card-time, .card-more, button, select, .batch-select')) return
   emit(props.row.event ? 'editEvent' : 'inspect')
@@ -21,7 +21,7 @@ function inspect(event) {
 function derivedTitle() {
   const item = props.derived
   if (!item) return ''
-  return `派生 ${item.count} 击 · 合计 ${format.format(item.total)}`
+  return `派生 ${item.count} 击 · 合计 ${formatDamage(item.total)}`
 }
 // 首行上方没有空间时「更多」改为向下展开，避免被滚动视口上沿裁剪。
 const menuDown = ref(false)
@@ -70,7 +70,7 @@ function placeMenu(event) {
           <AxisSkillSelect :skill="row.skill" :skills="skills" :step="row.rowIndex + 1" @commit="value => emit('update', 'skill', value)" />
         </div>
         <strong v-if="row.event" class="card-event">不产生伤害</strong>
-        <strong v-else class="card-damage">{{ format.format(row.direct) }}</strong>
+        <strong v-else class="card-damage">{{ formatDamage(row.direct) }}</strong>
       </div>
       <div class="card-edit">
         <label class="card-time">{{ countdown ? '剩余' : '秒' }}

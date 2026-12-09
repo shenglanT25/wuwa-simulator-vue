@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import BuffStatus from './BuffStatus.vue'
 import HitStateDetails from './HitStateDetails.vue'
 import SegmentHitMeta from './SegmentHitMeta.vue'
+import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ hit: Object, title: String, showShaoguang: { type: Boolean, default: true },
   explicitMissing: { type: Boolean, default: false },
@@ -20,8 +21,8 @@ const showSegmentSummary = computed(() => Boolean(props.segmentSummary?.parts?.l
     <h3>{{ title }}</h3>
     <SegmentHitMeta :hit="hit" />
     <p v-if="showSegmentSummary" class="segment-damage-summary" data-seg-damage-summary>
-      段伤害：<template v-for="(part, index) in segmentSummary.parts" :key="part.index"><span v-if="index" aria-hidden="true"> + </span><span data-seg-damage-part>{{ part.label }} {{ format.format(part.dmg) }}</span></template>
-      <span aria-hidden="true"> = </span><strong data-seg-damage-total>本行总直伤 {{ format.format(segmentSummary.direct) }}</strong>
+      段伤害：<template v-for="(part, index) in segmentSummary.parts" :key="part.index"><span v-if="index" aria-hidden="true"> + </span><span data-seg-damage-part>{{ part.label }} {{ formatDamage(part.dmg) }}</span></template>
+      <span aria-hidden="true"> = </span><strong data-seg-damage-total>本行总直伤 {{ formatDamage(segmentSummary.direct) }}</strong>
     </p>
     <slot />
     <dl v-if="hit.factors?.length" class="breakdown-factors">

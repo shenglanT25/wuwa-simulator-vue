@@ -181,7 +181,7 @@ test('排行/筛选/排序/CSV：全局排名、按队伍与角色筛选、表�
   for (const label of ['排名', '队伍', '来源', '变体序号', '主C链数', '2号副C武器阶', '实战总伤', '超时总伤', '相对基准']) assert.ok(lines[0].includes(label), label)
   assert.ok(lines.slice(1).every(line => line.split(',').length === TEAM_COMPARE_COLUMNS.length))
   assert.equal(formatTeamCompareCell({ mainWeapon: 0 }, { key: 'mainWeapon', numeric: true, weapon: true }), '0（引擎0阶·非完整无武器）')
-  assert.equal(formatTeamCompareCell({ practicalDamage: 1234.5 }, { key: 'practicalDamage', numeric: true }), '1,234.5')
+  assert.equal(formatTeamCompareCell({ practicalDamage: 1234.5 }, { key: 'practicalDamage', numeric: true }), '1,235')
 })
 
 test('图表序列：默认 Top 10 队伍、显示全部开关、按当前指标排序与组合数 >1000 警告', async () => {
