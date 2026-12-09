@@ -8708,6 +8708,44 @@
          7. 最终区（final/mult/multAdd）→ dmgVal
        ★ 不要在 UI 里重复算倍率；所有轴行字段必须经 opts/参数传进来。
        ============================================================ */
+    /* ★ parallel/skill-segments（阶段 2）：倍率表达式的**唯一实现**（纯函数，unit test 直接调）。
+       规格 = 机制交流/114 §2.2 / §2.3（resBinding 四模式 + 有序 terms）。输入全是数、输出 { mult, base }，
+       不读全局、不改状态。只在技能声明了 multExpr / resBinding 时被 hit() 调用；其余技能走原算式（逐位不变）。
+       · base / baseIsOverride：非覆盖 = 技能（或段）基础倍率，吃 multBoost；覆盖 = 轴行 mult，直接生效。
+       · multBoost / multAdd / defAdd：运行时乘算桶 / 加算桶 / 防御缩放附加项（与 hit 内同名变量同源）。
+       · resPct：资源层百分比增量 = resPerPoint × 层数 × (1 + resBoost)。
+       · terms：有序附加项 [{k, op, v, perPoint}]，k ∈ base/mult/res/const，op ∈ add/mul。
+       · binding：legacy | addAfterSum | mulAfterSum | mulTerm —— 只决定 resPct 的落点。 */
+    Engine.Damage.multOf = function (o) {
+      const B = Number(o.base) || 0, MB = Number(o.multBoost) || 0, MA = Number(o.multAdd) || 0;
+      const D = Number(o.defAdd) || 0, R = Number(o.resPct) || 0;
+      const terms = Array.isArray(o.terms) ? o.terms : null;
+      // 未知 binding 一律按 legacy（fail-safe：绝不因为拼错而丢掉资源项）；schema 层另行判红。
+      const _m = String(o.binding || "legacy");
+      const mode = (_m === "addAfterSum" || _m === "mulAfterSum" || _m === "mulTerm") ? _m : "legacy";
+      // ① 基础：覆盖态直接生效、非覆盖态吃乘算桶；加性桶两种态都加（新口径，见 114 §11 修订）
+      let S = (o.baseIsOverride ? B : B * (1 + MB)) + MA;
+      // ② mulTerm：资源进「乘算桶」（与 multBoost 同层、不吃加性桶）
+      if (mode === "mulTerm" && !o.baseIsOverride) S = B * (1 + MB + R / 100) + MA;
+      // ③ 有序附加项（res 项与 resBinding 互斥 —— schema 硬拦；单独给 perPoint 时按 perPoint 取）
+      if (terms) {
+        for (const t of terms) {
+          if (!t) continue;
+          const k = String(t.k || "");
+          if (k === "base") continue;                 // base 已在 ①
+          const op = (t.op === "mul") ? "mul" : "add";
+          let v = 0;
+          if (k === "const" || k === "mult") v = Number(t.v) || 0;
+          else if (k === "res") v = (t.perPoint != null) ? (Number(t.perPoint) || 0) : R;
+          else continue;
+          if (op === "mul") S *= v; else S += v;
+        }
+      }
+      // ④ 资源落点：legacy/addAfterSum 加在总和之后；mulAfterSum 作为独立乘区；mulTerm 已在 ②
+      if (mode === "legacy" || mode === "addAfterSum") S += R;
+      else if (mode === "mulAfterSum") S *= (1 + R / 100);
+      return { mult: S + D, base: S };
+    };
     Engine.Damage.hit = function (chr, sid, activeBuffs, whiteAtk, multOverride, times, resLayers, opts) {
       const sd = skillDef(chr, sid);
       /* ★ v594（112 号 J-116）：**段级协同** —— `opts.coop` 由 append 规格（`append.coop:true`）透传。
@@ -9180,7 +9218,10 @@
       // 倍率区（multOverride 为输出轴中自定义的倍率，优先使用）
       // 资源层数加成（如今汐【韶光】：每层使技能倍率 +resPerPoint%）
       const _resLv = (resLayers == null || !(resLayers > 0)) ? 0 : resLayers;
-      const _resAdd = (sd.resPerPoint && _resLv > 0) ? (sd.resPerPoint * _resLv * (1 + resBoost)) : 0;
+      const _resAddAll = (sd.resPerPoint && _resLv > 0) ? (sd.resPerPoint * _resLv * (1 + resBoost)) : 0;
+      // ★ parallel/skill-segments（阶段 3 · R1）：拆段时资源倍率**只在一个段上算一次**（`segmentResOnce`）。
+      //   缺省（opts 不写该键）= 每段都算 —— 与今天的聚合/旧拆段路径逐位相同（数字一位不动）。
+      const _resAdd = (opts && opts.segmentResOnce === false) ? 0 : _resAddAll;
       // ★ v385 B8补丁批 Q2：`opts.overrideIsBase` —— 传进来的 multOverride 当「基础倍率」用，
       //   仍然乘 (1 + 倍率乘算 multBoost)。用途：相里要 C1 的 6 段衍构模体「伤害倍率为万方法则的 8%」，
       //   万方法则倍率被 C6 放大 76% 后这 6 段要跟着放大；延奏【链式】追击要跟着 C5 的 +222%。
@@ -9189,12 +9230,26 @@
       // ★ J-117：混合协同技能按数据段逐次结算。segmentBase 是本段基础倍率，仍吃 multBoost；
       //   加性 multAdd 只在末段加一次，保证 Σ段倍率与原技能总倍率的算式一致。
       const _segBase = (opts && opts.segmentBase != null) ? Number(opts.segmentBase) : null;
-      const mult = (_segBase != null
-        ? (_segBase * (1 + multBoost) + (opts.segmentAddOnce ? multAdd : 0))
-        : (_ovBase
-          ? ((opts && opts.overrideIsBase) ? multOverride * (1 + multBoost) : multOverride)
-          : (sd.mult * (1 + multBoost) + multAdd))) + _resAdd
-        + (defMult > 0 ? (defMult * ((cSelf.def || 0)) / atk) * 100 : 0);
+      // ★ parallel/skill-segments（阶段 2）：声明了 multExpr / resBinding 的技能走纯函数 multOf（可 unit test）；
+      //   其余技能（默认，1352 条里除显式声明者外全部）走下面**原算式**，逐位不变。
+      //   `_defAdd` 只是把原式最后那一项提出来（同一表达式，浮点顺序未变）。
+      const _defAdd = (defMult > 0 ? (defMult * ((cSelf.def || 0)) / atk) * 100 : 0);
+      const _exprMultOn = !!(sd && (sd.multExpr || sd.resBinding));
+      const mult = _exprMultOn
+        ? Engine.Damage.multOf({
+            base: _ovBase ? multOverride : (_segBase != null ? _segBase : sd.mult),
+            baseIsOverride: !!_ovBase,
+            multBoost: multBoost, multAdd: multAdd, defAdd: _defAdd, resPct: _resAdd,
+            terms: (sd.multExpr && Array.isArray(sd.multExpr.terms)) ? sd.multExpr.terms : null,
+            binding: (sd.resBinding && sd.resBinding.mode) || "legacy",
+          }).mult
+        : ((_segBase != null
+          ? (_segBase * (1 + multBoost) + (opts.segmentAddOnce ? multAdd : 0))
+          : (_ovBase
+            ? ((opts && opts.overrideIsBase) ? multOverride * (1 + multBoost) : multOverride)
+            : (sd.mult * (1 + multBoost) + multAdd)))
+          + _resAdd
+          + _defAdd);
       // 增伤区（属性增伤 + 技能类型增伤 + 全伤，内部加算）
       // noBuff（如景燃「潜影」）：游戏内「不受伤害加成影响」-> 跳过增伤/加深/易伤区
       const noBuff = !!sd.noBuff;
@@ -9412,7 +9467,7 @@
           }
         }
       }
-      out.sort((a, b) => a.t - b.t);
+      out.sort((a, b) => (a.t - b.t) || ((a._segActionOnly ? -1 : (b._segActionOnly ? 1 : 0))));
       return out;
     }
 
@@ -9444,10 +9499,163 @@
       }
     }
 
+    // ★ parallel/skill-segments（阶段 3）：**段计划的唯一求值口**（三重闸 + only/skip/cancelAfter）。
+    //   返回 null = 走旧聚合路径（与今天逐位相同）；否则返回选中的段下标与整技能段数。
+    //   三重闸（缺一即 null，fail-closed）：
+    //     ① 轴级输入 `segMode > 0`（def 0 = 旧口径）② 技能 `segments` 已按 60fps 校准（status ∈ video/derived 且 calibrated）
+    //     ③ 轴行有 `segPlan`（哪怕 {}）。
+    //   only/skip 互斥（only 优先）；`cancelAfter` 之后的段丢弃（`keepOnSwitch` 保留，阶段 4 接入）。
+    //   `multExpr.at === "first"` ⇒ 加性/资源倍率落在第 1 段，否则落在末段（默认，兼容 segmentAddOnce）。
+    function _segmentPlanOf(sd, ev) {
+      if (!sd || !sd.segments || !ev || !ev.segPlan) return null;
+      const _sm = (typeof axisVal === "function") ? Number(axisVal("segMode")) : 0;
+      if (!(_sm > 0)) return null;
+      const sg = sd.segments;
+      if (sg.status !== "video" && sg.status !== "derived") return null;
+      if (sg.calibrated !== true) return null;
+      const steps = Array.isArray(sg.steps) ? sg.steps : null;
+      const hits = Array.isArray(sd.hitMults) ? sd.hitMults : (Array.isArray(sd.hits) ? sd.hits : []);
+      if (!steps || !steps.length || steps.length !== hits.length) return null;
+      const p = (ev.segPlan && typeof ev.segPlan === "object") ? ev.segPlan : {};
+      const _ints = function (a) {
+        // ★ 审查三轮 1：先做**类型门**（`Number(null)===0`、`Number("")===0` 会把非法下标静默变成段 0）。
+        //   接受字符串数字是旧习惯，但「null/"" ⇒ 段 0」是静默错打，比拒绝更危险 ⇒ 一律只认 number。
+        return Array.isArray(a) ? a.filter(function (x) {
+          return typeof x === "number" && Number.isInteger(x) && x >= 0 && x < steps.length;
+        }) : null;
+      };
+      const _onlyRawN = Array.isArray(p.only) ? p.only.length : 0;
+      const only = _ints(p.only) || [];
+      const skip = _ints(p.skip) || [];
+      const keep = _ints(p.keepOnSwitch) || [];
+      // ★ 审查第二轮：选了 `only` 但**一个都不合法**（越界/非整数）⇒ 空计划（0 伤）。
+      //   旧写法 `_ints` 过滤后 `only=[]` ⇒ 当"没写 only" ⇒ picked=全部段 ⇒ **满伤害**（用户的显式选择被静默变成"全打"）。
+      //   `skip` 越界不特殊处理（跳过不存在的段 = 不跳，语义本来就对）。
+      if (_onlyRawN && !only.length) {
+        const _t0x = Number(ev.t) || 0;
+        return { indexes: [], castSegs: steps.length, steps: steps, srcSteps: steps, at: "last",
+          deadline: _t0x, pmode: "none", plannedEnd: (Number(sg.endFrame) || 0), keepPending: false,
+          keepOnSwitch: [], empty: true, cancelCut: 0 };
+      }
+      // ★ `only` 与 `cancelAfter` 同存时 **only 优先**（`cancelAfter` 表达「第 N 段后取消后摇」，
+//     而 only 已经把手选的段限定死了；两者叠加会把 picked 清空、退化成整技能聚合 —— 那是静默改语义）。
+      // ★ 审查三轮 2：`cancelAfter:""`（空串）必须当「没填」，不能 `Number("")===0` 截断到第 1 段。
+      const cancelAfter = (only.length || p.cancelAfter == null || p.cancelAfter === "" || typeof p.cancelAfter !== "number") ? null : Number(p.cancelAfter);
+      const picked = [];
+      let _cancelCut = 0;
+      for (let i = 0; i < steps.length; i++) {
+        if (only.length) { if (only.indexOf(i) < 0) continue; }
+        else if (skip.indexOf(i) >= 0) continue;
+        if (cancelAfter != null && Number.isFinite(cancelAfter) && i > cancelAfter && keep.indexOf(i) < 0) { _cancelCut++; continue; }
+        picked.push(i);
+      }
+      if (!picked.length) {
+        // ★ 审查修正（P0）：用户**显式做了选择**却一段都不落地 ⇒ **0 伤害**。
+        //   旧写法 `return null` 会退化成「整技能聚合满伤害」——等于把「全不选」变成「全打」，
+        //   越界 `only` 与负数 `cancelAfter` 也会走到这里（`_ints` 过滤后当没写）。
+        //   只有「真的没写任何选择」（`segPlan:{}`）才允许 `return null`（那时 picked 本就是全部段，不会进这里）。
+        const _madeChoice = (Array.isArray(p.only) && p.only.length) || (Array.isArray(p.skip) && p.skip.length) ||
+          (p.cancelAfter != null && p.cancelAfter !== "");
+        if (_madeChoice) {
+          const _t0e = Number(ev.t) || 0;
+          return { indexes: [], castSegs: steps.length, steps: steps, srcSteps: steps, at: "last",
+            deadline: _t0e, pmode: "none", plannedEnd: (Number(sg.endFrame) || 0), keepPending: false,
+            keepOnSwitch: [], empty: true, cancelCut: _cancelCut };
+        }
+        return null;          // 无选择且无段可打（如 steps 为空）⇒ 旧路径
+      }
+      // ★ parallel/skill-segments（阶段 4）：**切人滞留窗口**（轴行优先、技能级兜底）。
+      //   `remainingAction`（默认）= 动作播完（`segments.endFrame`）；`frames` = `lingerFrames` 个 60fps 帧；
+      //   `none` = 立即离场（只有 `damageFrame=0` 的那一段赶得上）。`leaveFrame` 可显式覆盖窗口。
+      //   窗口只决定「还能落地几段」，**不改段的时刻**；`keepPendingSegments:true` = 未落地段照样保留。
+      const _pol = (ev.switchPolicy && typeof ev.switchPolicy === "object") ? ev.switchPolicy
+        : ((sd.switchPolicy && typeof sd.switchPolicy === "object") ? sd.switchPolicy : null);
+      const _pmode = _pol ? String(_pol.mode || "remainingAction") : "remainingAction";
+      const _t0 = Number(ev.t) || 0;
+      let _dl;
+      if (_pmode === "none") _dl = _t0;
+      else if (_pmode === "frames") _dl = _t0 + (Number(_pol && _pol.lingerFrames) || 0) / 60;
+      else _dl = _t0 + (Number(sg.endFrame) || 0) / 60;
+      if (_pol && _pol.leaveFrame != null && isFinite(Number(_pol.leaveFrame))) _dl = _t0 + Number(_pol.leaveFrame) / 60;
+      _dl = Math.round(_dl * 1e6) / 1e6;
+      return { indexes: picked, castSegs: steps.length, steps: steps, srcSteps: steps,
+        // ★ 审查修正（P0）：`at`（加性/资源倍率落点）的**唯一真相是轴行**（用户可编辑）；
+        //   数据侧 `multExpr.at` 只作默认值 —— 旧写法只读数据侧，导致 UI 的 first/last 开关一位不动。
+        at: (p.at === "first" || p.at === "last") ? p.at : ((sd.multExpr && sd.multExpr.at === "first") ? "first" : "last"),
+        deadline: _dl, pmode: _pmode, plannedEnd: (Number(sg.endFrame) || 0),
+        keepPending: !!(_pol && _pol.keepPendingSegments),
+        keepOnSwitch: _ints(p.keepOnSwitch) || [], cancelCut: _cancelCut };
+    }
+
     function expandAuto(axis) {
       const out = [];
       const base = axis.slice().sort((a, b) => a.t - b.t);
       for (const ev of axis) {
+        // ★ parallel/skill-segments（阶段 3b）：**段时刻真正驱动主循环**。
+        //   三重闸满足时：原行降级为「动作起点行」（`_segActionOnly`，命中伤害强制 0，资源/Buff/效应/偏谐仍在这里一次），
+        //   另发 N 条**段事件**（`_segChild`），各自 `t = round(row.t + damageFrame/60, 6)` 进 `fullAxis`，
+        //   主循环按时刻逐个处理 ⇒ Buff 快照逐段实时、目标逐段扣血/击败。
+        //   段事件只做「命中 + 协同 + 账本 + 扣血」，动作级副作用用 `skipBuffs/skipEffects/skipUtility` + `_segChild`
+        //   在各自的接线点跳过（见主循环的 `_segChild` 判据）。
+        //   三重闸不满足 ⇒ 逐位走原路径（这一支一行都不进）。
+        const _segSd = skillDef(ev.chr, ev.skill);
+        const _segPlanNow = _segmentPlanOf(_segSd, ev);
+        if (_segPlanNow) {
+          // ★ 阶段 4：滞留窗口内的段才展开（`keepPendingSegments:true` = 全保留）；
+          //   动作起点行带 `plannedEndFrame / actualEndFrame / endedEarly` 三件，供账本与 UI 读取。
+          const _segRows = [];
+          _segPlanNow.indexes.forEach(function (_sidx, _sk) {
+            // ★ 用**原始下标**取段（`only`/`skip` 时 `_sk` 与 `_sidx` 不同 —— 用 `_sk` 会取到别的段的时刻，
+            //   倍率对、时刻错，正是「只打某段」最隐蔽的错法）。
+            const _st = _segPlanNow.steps[_sidx];
+            const _tt = Math.round(((Number(ev.t) || 0) + Number(_st.damageFrame) / 60) * 1e6) / 1e6;
+            if (!_segPlanNow.keepPending && _segPlanNow.keepOnSwitch.indexOf(_sidx) < 0 && _tt > _segPlanNow.deadline + 1e-9) return;
+            _segRows.push({ si: _sidx, k: _sk, st: _st, t: _tt });
+          });
+          // ★ 审查第二轮：拆开「subset（only/skip 选掉）」与「truncated（cancelAfter + 滞留窗口截断）」——
+          //   用户"只打第 2 段"不是"被打断"，UI 不该显示「提前结束」。
+          const _segCancelCut = Number(_segPlanNow.cancelCut) || 0;
+          const _segTrunc = _segCancelCut + (_segPlanNow.indexes.length - _segRows.length);
+          const _segSubset = _segPlanNow.castSegs - _segPlanNow.indexes.length - _segCancelCut;
+          const _segDropped = _segSubset + _segTrunc;
+          const _segActualEnd = (_segDropped === 0)
+            ? _segPlanNow.plannedEnd
+            : (_segRows.length ? Number(_segRows[_segRows.length - 1].st.endFrame) : 0);
+          out.push(Object.assign({}, ev, { _segActionOnly: true, skipEffects: true, _segCast: _segPlanNow.castSegs,
+            _segPlannedEnd: _segPlanNow.plannedEnd, _segActualEnd: _segActualEnd,
+            _segEndedEarly: _segTrunc > 0 || (_segRows.length === 0 && !_segPlanNow.empty), _segDropped: _segDropped,
+            _segSubset: _segSubset, _segTruncated: _segTrunc, _segEmpty: !!_segPlanNow.empty, _segPmode: _segPlanNow.pmode,
+            _segDeadline: _segPlanNow.deadline }));
+          const _segHits = Array.isArray(_segSd.hitMults) ? _segSd.hitMults : (Array.isArray(_segSd.hits) ? _segSd.hits : []);
+          const _segScale = (ev.mult != null && _segSd.mult > 0) ? (Number(ev.mult) / _segSd.mult) : 1;
+          const _segCoopSet = new Set(Array.isArray(_segSd.coopSegments) ? _segSd.coopSegments.map(Number) : []);
+          const _segLastK = _segRows.length - 1;
+          const _segAddAt = (_segPlanNow.at === "first") ? 0 : _segLastK;
+          _segRows.forEach(function (_row, _sk) {
+            const _sidx = _row.si, _sst = _row.st;
+            out.push({
+              t: _row.t, chr: ev.chr, skill: ev.skill,
+              mult: null,                       // 段倍率只由 `_segBase` 给（避免二次缩放）
+              coopMult: (ev.coopMult == null || ev.coopMult === "" ? null : Number(ev.coopMult)),
+              times: (ev.times == null ? 1 : ev.times),
+              res: ev.res, spend: null, pre: 0, flag: false,
+              // ★ 审查修正（P0 · 规格 §4）：技能自带效应**只挂在第一段实际伤害那一拍**。
+              //   旧写法让动作起点行（`row.t`）附加、段全跳过 ⇒ 效应比第一段早 `damageFrame/60` 秒落地，
+              //   第一段自己的伤害就已经吃到那几层（规格要求它吃不到）。
+              skipBuffs: true, skipEffects: _sk !== 0, skipUtility: true,
+              _segFirst: _sk === 0,          // 第一个**落地**段（效应就挂在这一拍；`only` 时可能不是 segIndex 0）
+              cond: ev.cond, offBuffs: ev.offBuffs, buffStates: ev.buffStates,
+              note: (ev.note || "") + " · " + (_sst.name || ("段" + (_sidx + 1))),
+              _segChild: true, segIndex: _sidx, _segCast: _segPlanNow.castSegs,
+              _segBase: Number(_segHits[_sidx] || 0) * _segScale,
+              _segAddOnce: _sk === _segAddAt,
+              _segCoop: _segCoopSet.has(_sidx),
+              _rowIdx: ev._rowIdx,
+              srcSkill: ev.skill,
+            });
+          });
+          continue;
+        }
         out.push(ev);
         // 技能级「落地追加事件」（★ v405 迁移批 2a-2：数据驱动，引擎不再认角色名）
         //   `data\角色-技能.js` 的 `sd.followUp = [{skill, delay, note}]` —— 施放该技能后 delay 秒
@@ -9582,7 +9790,7 @@
         }
         for (const _aev of planAutoSummons(ev.chr, ev.skill, Number(ev.t) || 0, _trigAll, ev.note || "")) out.push(_aev);
       }
-      out.sort((a, b) => a.t - b.t);
+      out.sort((a, b) => (a.t - b.t) || ((a._segActionOnly ? -1 : (b._segActionOnly ? 1 : 0))));
       return out;
     }
 
@@ -12208,17 +12416,18 @@
         //   只有 `presence:"wearer"` 的条目读这个值（目前 = 琼枝冰绡 `reso.dyn` 的两半），
         //   其余全部条目照旧读 `sd.backstage`（v385 Q6），数字一位不变。更新放在**本行命中之前**：
         //   非自动行当场就是「刚刚登场的那位」，自动行沿用上一行留下的人。
-        _hitOpts.onfieldChr = (ev.auto || ev.consumeTick || ev.seqTick) ? _onfieldNow : ev.chr;
+        _hitOpts.onfieldChr = (ev.auto || ev.consumeTick || ev.seqTick) ? _onfieldNow : (ev._segChild ? _onfieldNow : ev.chr);
+      // ★ 阶段 4：段事件（滞留段）**不算在场** —— 在场者仍是最近一个真实登场者（`_onfieldNow`）。
         // ★ v596（J-126）：同一份在场者同步给 TL（效应伤害的加成/加深收集点要用；见 `TL._onfieldChr` 注释）。
         //   undefined = 没有该值 / null = 本拍明确无人（延奏离场之后）—— 三态语义原样保留。
         if (TL.setOnfield) TL.setOnfield(_hitOpts.onfieldChr);
         //   ★ 延奏技能的**那一行本人**也按「在场」算（她在施放），但**这一行之后她就不在场了** ——
         //     所以把「离场」记成 `null`（不是记成她），否则「延奏之后、下一位登场之前」那几拍
         //     协同（墨鹤）会被误判成「她在场」，两半武器 dyn 全落空（原文：延奏后「自身不在场时…」）。
-        if (!ev.auto && !ev.consumeTick && !ev.seqTick) _onfieldNow = isOutroSkill(skillDef(ev.chr, ev.skill)) ? null : ev.chr;
+        if (!ev.auto && !ev.consumeTick && !ev.seqTick && !ev._segChild) _onfieldNow = isOutroSkill(skillDef(ev.chr, ev.skill)) ? null : ev.chr;
         // ★ parallel/u（C656）：切人即移除的电髓/加深窗。必须在本次命中与附加之前执行，
         //   否则下一位角色会先消耗旧电髓，或返回原持有人时旧加深窗复活。
-        if (window.TL && TL.offOnLeaveStep) TL.offOnLeaveStep(buffMap, _onfieldNow);
+        if (!ev._segChild && window.TL && TL.offOnLeaveStep) TL.offOnLeaveStep(buffMap, _onfieldNow);
         // ★ v585（112 号 J-112）：概率窗的原料 —— 本拍的**时刻**与「此前各次协同命中的暴击率」。
         //   顺序 = 事件顺序（Wu 2026-12-04 拍板）：本事件自己的协同命中在**算完本拍之后**才入账
         //   ⇒ 「触发的本击不吃自己新开的窗」自然成立；旧窗（更早的协同命中）照原值参与 P。
@@ -12307,7 +12516,7 @@
         //   语义全在数据里（`window.DATA_FIELDS` 的 open / advance / close / expire）：
         //     ① 窗口到期 → 段位归 0；② 归属角色施放 open.when → 回到 open.stage 并重新计时；
         //     ③ 任一队员施放 advance.when（谁施放都算）→ 段位 +advance.add；④ close 条件成立 → 段位归 0。
-        if (_fields.length) Mech.fieldStep(_fields, ev);
+        if (_fields.length && !ev._segChild) Mech.fieldStep(_fields, ev);
         // ★ parallel/suisiui（C697）：到点的【翾舞】行先验票 —— 票废（再次延奏 / 【仙游碧落】到期 /
         //   山河水境不在 / 次数上限已到）就整行丢掉：不进命中、不进账本、不进曲线 ⇒
         //   「不生成 0 伤幽灵行」是结构性的。位置 = `fieldStep` **之后**：场地在 t 的真实状态才是判据
@@ -12409,6 +12618,8 @@
         //     · 旧 `opts.noDecay` 是**全局**开关（连光噪/风蚀一起不扣层）→ 现在按效应各管各的；
         //     · 旧的 C6 暴击是「dotStep 之后逐个明细再乘一遍」→ 现在是 dotStep 内按效应乘（同一乘数、同一顺序）。
         const sd = skillDef(ev.chr, ev.skill);
+        // ★ 审查第二轮：`settleMods` 是**纯读**函数（不写状态）⇒ 隔离它反而丢修正（全库 4 条 settleMod 规则）。
+        //   上一轮的 `!ev._segChild` 是过度修复，已撤回。`Mech.trail` 的隔离保留（它推进调用方游标）。
         const _effMods = (window.Mech && _mech.size && Mech.settleMods)
           ? Mech.settleMods(_mech, ev, sd, (ev.t || 0), targetState, { buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0 })
           : null;
@@ -12453,6 +12664,9 @@
           if (Mech.attachClear) Mech.attachClear();
           if (Mech.syncTargetScoped) Mech.syncTargetScoped(_mech);
           if (Mech.floor) {
+            // ★ 审查五轮 A：`floor` 是「**每事件一次**的环境补层」（引擎 v541 注释明写），且 `floorPass` 自带
+            //   `if (cur >= min) continue` ⇒ **不隔离也不会重复补层**；隔离反而让「段 0 引爆清 0、段 1 该补 1 层」漏拍。
+            //   这与第二轮 `settleMods` 是同型错误（把纯环境规则当成每次施放一次的副作用）。
             _floorDetails = Mech.floor(_mech, ev, (ev.t || 0), targetState, {
               hasQX: teamHasQX, cap: _effCap, applied: appliedEffects, floorBy: _attachByEff,
             });
@@ -12461,13 +12675,15 @@
             // ★ v543（J-109）：补层那一笔的【聚爆轨迹】**先入账**（补层是「处于战斗状态时」的持续规则，
             //   发生在本次施放**之前**）⇒ 同一拍里光翼共奏能消费它。规则里/applyEffects 里的附加留到②。
             if (window.Mech && Mech.trail && _floorDetails && _floorDetails.length) {
+              // ★ 审查五轮 A：`floor` 撤回隔离后，段事件**可能真的有补层**（`_floorDetails` 非空）⇒
+              //   这里**不能**再加段判断（否则那几笔补层的聚爆轨迹会丢）。判据本来就是「有没有补层」。
               const _tOut1 = Mech.trail(_mech, ev, (ev.t || 0), targetState, { evFrom: 0, apFrom: 0 });
               if (_tOut1) for (const _rT1 of _tOut1) _trailLog.push(_rT1);
             }
           }
           _trailEv = (window.Mech && Mech.attachLen) ? Mech.attachLen() : 0;   // ① 之后的游标
           _trailAp = 0;
-          _hitOpts.mech = Mech.pre(_mech, ev, sd, (ev.t || 0), targetState, {
+          _hitOpts.mech = ev._segChild ? null : Mech.pre(_mech, ev, sd, (ev.t || 0), targetState, {
             duet: duet, buffMap: buffMap, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
             // ★ v410 迁移批 3b：`buff[].forNext` 在 pre 阶段也要能解析（此前只有 post/postAny 拿到 next）
             next: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); },
@@ -13063,7 +13279,7 @@
           resAutoFlush();
         }
         let _resUse = ev.res;
-        const _raSpend = RES_AUTO.length ? resAutoSpend(ev, sd, _tEv) : null;
+        const _raSpend = (!ev._segChild && RES_AUTO.length) ? resAutoSpend(ev, sd, _tEv) : null;
         if (_raSpend) _resUse = _raSpend.use;
         const _spendManual = (ev.spend !== undefined && ev.spend !== null && ev.spend !== "");
         if (sd.resMax && _resUse > sd.resMax) _resUse = sd.resMax;   // 层数上限（如焰光单次至多40）——旧存档填过大也不会越界
@@ -13133,7 +13349,7 @@
         // ★ J-117：同一技能内混合协同段与本体段（变11：3×16.9 协同 + 118.3 本体）。
         //   原技能代码、总 mult=169、hitSegs=4 均不变；只在结算处按 hitMults 拆成 4 次独立命中，
         //   以便前 3 段逐次触发 onCoopHit，且第 1 段不吃自己刚开的 p5b 概率窗。
-        const _splitSegs = !!(sd && Array.isArray(sd.hitMults) && Array.isArray(sd.coopSegments) && sd.coopSegments.length);
+        const _splitSegs = !!(!ev._segChild && ((typeof _segmentPlanOf === "function" && _segmentPlanOf(sd, ev)) || (sd && Array.isArray(sd.hitMults) && Array.isArray(sd.coopSegments) && sd.coopSegments.length)));
         // parallel/p（C651）：主命中 hitAdds 后补判本事件新累积的 realAttach 附加。
         //   只活到主命中结束；后面的追加/派生命中不能借本事件旧账再开窗。
         _hitOpts.afterHitAdds = function (_activeBuffs) {
@@ -13143,12 +13359,82 @@
             }));
           }
         };
+        const _segActionOnly = !!ev._segActionOnly;
         let r;
-        if (_splitSegs) {
-          const _coopSet = new Set(sd.coopSegments.map(Number));
+        if (ev._segChild) {
+          // ★ parallel/skill-segments（阶段 3b）：**段事件**只结算本段命中。
+          //   协同段先补 `onCoopHit` 触发（与 `_splitSegs` 同一份 `_segmentCoopOnly` 口径），
+          //   其余动作级副作用（资源扣减 / Buff 开窗 / 效应 / 偏谐 / 前置 / 进场 / 场地推进 / 规则派发）
+          //   已由原行（动作起点行）做过一次，这里全部跳过。
+          const _isCoopS = !!ev._segCoop;
+          if (_isCoopS && _execOK && _moOK) {
+            TL.triggerBuffs(Object.assign({}, ev, { coopOverride: true, _segmentCoopOnly: true }), _allBuffs, buffMap, _coopCtxOf());
+            for (const _sbS of buffMap.values()) {
+              if ((ev.t || 0) < _sbS.start || (ev.t || 0) > _sbS.end || _sbS.gated) continue;
+              if (ev._offBuffIds && ev._offBuffIds.indexOf(_sbS.id) >= 0) continue;
+              if (!nowActive.some(function (b) { return b.id === _sbS.id; })) nowActive.push(_sbS);
+            }
+          }
+          const _segOptsS = Object.assign({}, _hitOpts, {
+            coopOverride: _isCoopS, segmentBase: ev._segBase,
+            segmentAddOnce: !!ev._segAddOnce, segmentResOnce: !!ev._segAddOnce,
+          });
+          const _segHitRes = (_execOK && _moOK)
+            ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, null, ev.times, _resUse, _segOptsS)
+            : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
+          r = _segHitRes;
+          TL.record(ledger, ev, sd, r, nowActive, targetState);
+          const _lhS = ledger.hits[ledger.hits.length - 1];
+          _lhS.segmentIndex = ev.segIndex;
+          _lhS.castSegs = ev._segCast;
+          _lhS.hitT = Number(ev.t) || 0;
+          _lhS.coop = _isCoopS;
+          _lhS.segFirst = !!ev._segFirst;
+          // ★ 审查修正（P2）：把「本拍在场者」写进**段**账本（字段名 `onfieldChr`，与动作起点行的 `caster` 区分开）——
+          //   这是「滞留段不算在场」的可断言证据（只对段模式行写，旧轴账本字段不变 ⇒ 指纹 0 漂移）。
+          _lhS.onfieldChr = _hitOpts.onfieldChr || null;
+          _lhS.manual = { pre: _pre, flag: _flag };
+          if (_isCoopS) {
+            _coopHist.push({ t: Number(ev.t) || 0, p: (CRIT_MODE === "crit") ? 1 : (Number(r && r.critRate) || 0), chr: chrCN(ev.chr) });
+          }
+        } else if (_segActionOnly) {
+          // ★ 动作起点行：倍率照算（账本可读），但**不产伤**（`dmgVal` 置 0 ⇒ 目标血量/击败不受影响）；
+          //   资源扣减、Buff 开窗、效应附加、偏谐累积都发生在这一拍（整技能一次）。
+          const _actHitRes = (_execOK && _moOK)
+            ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, ev.mult, ev.times, _resUse, _hitOpts)
+            : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
+          r = _actHitRes;
+          if (r) r.dmgVal = 0;
+          TL.record(ledger, ev, sd, r, nowActive, targetState);
+          const _lhA0 = ledger.hits[ledger.hits.length - 1];
+          _lhA0.segAction = true;
+          _lhA0.caster = ev.chr;          // 动作起点行：**施放者**（与段行的「本拍在场者」是两个概念，不共用字段）
+          // ★ 阶段 4：动作级收尾三件（规格 §2.5：endedEarly / plannedEndFrame / actualEndFrame）
+          if (ev._segPlannedEnd != null) {
+            _lhA0.plannedEndFrame = ev._segPlannedEnd;
+            _lhA0.actualEndFrame = ev._segActualEnd;
+            _lhA0.endedEarly = !!ev._segEndedEarly;
+            _lhA0.segDropped = Number(ev._segDropped) || 0;
+            // ★ 审查第二轮：`subset`（只打某几段）与 `truncated`（被打断）分开记；`segEmpty` = 一段都没打
+            _lhA0.subsetSegs = Number(ev._segSubset) || 0;
+            _lhA0.truncatedSegs = Number(ev._segTruncated) || 0;
+            _lhA0.segEmpty = !!ev._segEmpty;
+            // ★ 审查四轮：动作起点行必须自带 `castSegs` —— UI 的「只打了 M/N 段」要用它做分母，
+            //   缺了就是 `undefined - 2 = NaN`（旧账本只写段行，动作起点行没有）。
+            _lhA0.castSegs = Number(ev._segCast) || 0;
+            _lhA0.switchPolicy = String(ev._segPmode || "");
+          }
+        } else if (_splitSegs) {
+          const _segPlan = (typeof _segmentPlanOf === "function") ? _segmentPlanOf(sd, ev) : null;
+          const _coopSet = new Set(_segPlan ? [] : sd.coopSegments.map(Number));
           const _scale = (ev.mult != null && sd.mult > 0) ? (Number(ev.mult) / sd.mult) : 1;
           const _segCtx = _coopCtxOf();
-          for (let _si = 0; _si < sd.hitMults.length; _si++) {
+          // ★ parallel/skill-segments（阶段 3）：段计划只挑一部分段；`at` 决定「加性/资源倍率」落在哪一段。
+          const _segOrder = _segPlan ? _segPlan.indexes : sd.hitMults.map(function (_, _q) { return _q; });
+          const _segLast = _segOrder.length - 1;
+          const _addAt = (_segPlan && _segPlan.at === "first") ? 0 : _segLast;
+          for (let _k = 0; _k < _segOrder.length; _k++) {
+            const _si = _segOrder[_k];
             const _isCoop = _coopSet.has(_si);
             if (_isCoop && _execOK && _moOK) {
               TL.triggerBuffs(Object.assign({}, ev, { coopOverride: true, _segmentCoopOnly: true }), _allBuffs, buffMap, _segCtx);
@@ -13161,7 +13447,10 @@
             const _base = _isCoop && ev.coopMult != null && ev.coopMult !== ""
               ? Number(ev.coopMult) : Number(sd.hitMults[_si]) * _scale;
             const _segOpts = Object.assign({}, _hitOpts, {
-              coopOverride: _isCoop, segmentBase: _base, segmentAddOnce: _si === sd.hitMults.length - 1
+              coopOverride: _isCoop, segmentBase: _base, segmentAddOnce: _k === _segLast,
+              // ★ parallel/skill-segments（阶段 3 · R1）：资源倍率（`_resAdd`）整技能只在 `at` 段算一次 ——
+              //   旧拆段路径（变11）每段都加一次，只因它没有 resPerPoint 才没炸；这里一次性修掉。
+              segmentResOnce: _k === _addAt
             });
             const _sr = (_execOK && _moOK)
               ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, null, ev.times, _resUse, _segOpts)
@@ -13170,6 +13459,11 @@
             const _lh = ledger.hits[ledger.hits.length - 1];
             _lh.coop = _isCoop;
             _lh.segmentIndex = _si;
+            // ★ 段模式：账本记「本段真实时刻」与整技能段数（只在显式段计划下写，旧拆段路径字段不变）
+            if (_segPlan) {
+              _lh.castSegs = _segPlan.castSegs;
+              _lh.hitT = Math.round(((Number(ev.t) || 0) + Number(_segPlan.srcSteps[_si].damageFrame) / 60) * 1e6) / 1e6;
+            }
             _lh.manual = { pre: _pre, flag: _flag };
             if (_isCoop) {
               _coopHist.push({ t: Number(ev.t) || 0, p: (CRIT_MODE === "crit") ? 1 : (Number(_sr && _sr.critRate) || 0), chr: chrCN(ev.chr) });
@@ -13196,7 +13490,7 @@
         //   位置 = 本拍命中**之后** ⇒ 本拍自己不参与自己的 `probWin`（Wu：本击不吃自己新开的窗）。
         //   ★ v589：随行记 `chr`（中文名）—— `probWinP` 按开窗者的 `instOf` 过滤，避免队友的协同暴击
         //     白抬本穿戴者那扇窗的概率（v582 时全库只有折枝一条 coop，这条泄漏结构上不可达；补齐同族后可达）。
-        if (!_splitSegs && sd && sd.coop) {
+        if (!ev._segChild && !_splitSegs && sd && sd.coop) {
           _coopHist.push({ t: Number(ev.t) || 0, p: (CRIT_MODE === "crit") ? 1 : (Number(r && r.critRate) || 0), chr: chrCN(ev.chr) });
         }
         ledger.hits[ledger.hits.length - 1].manual = { pre: _pre, flag: _flag };
@@ -13291,7 +13585,7 @@
           //   故按 `details[].chr`（v525 起带）与 `dmg > 0` 取名单，`kind` 区分震谐/骇破。
           const _hk = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0; }).map(function (d) { return d.kind; });
           const _hc = (_hs.details || []).filter(function (d) { return d.harm && d.dmg > 0 && d.kind === "震谐·干涉"; }).map(function (d) { return d.chr; });
-          let _mp = Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
+          let _mp = ev._segChild ? null : Mech.post(_mech, ev, sd, _tEv, targetState, nowActive,
             { buffMap: buffMap, duet: duet, next: nextChrMap.get(ev), nextEvent: function (pattern) { return nextEventOf(ev, pattern); }, teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects, appliedNow: (_ap && _ap.appliedNow) || null, harmKinds: _hk, harmChrs: _hc, attachChrs: _attachByEff,
               // ★ parallel/ab（C664）：`after` 档的 `onfieldIs(self)` 判据来源（与 pre 同一份在场者）
               onfieldChr: _hitOpts.onfieldChr });
@@ -13368,7 +13662,7 @@
           if (_lv) ledger.hits[ledger.hits.length - 1][_lv.key] = _lv.value;
         }
         if (_hitOpts && _hitOpts.suoJinjie) ledger.hits[ledger.hits.length - 1].detail.suoPhase = "念劫";
-        if (!_isHarm && _execOK && _tEv >= hg.lockUntil) {
+        if (!ev._segChild && !_isHarm && _execOK && _tEv >= hg.lockUntil) {
           // ★ v422 批 5-1：段数改读 `sd.hitSegs`（= 数据侧 `hits.length`，由 `loadSkillsFor` 拷过来）。
           //   旧写法读 `sd.hits`，而运行时技能对象**从来没有 hits** → 恒 1 段。
           const _segs = (sd && sd.hitSegs > 0) ? sd.hitSegs : 1;
@@ -13400,7 +13694,7 @@
         //     今汐输出轴卡里手写的那一手实测在 e42 前 0.6 秒）。
         //   口径：追加命中吃同一个 nowActive（乘区照算）、不吃资源层（e41 没有 resPerPoint），
         //     偏谐槽仍按主命中那一次累积（不在本段另加，保守）。
-        if (sd.attach && sd.attach.length) {
+        if (!ev._segChild && sd.attach && sd.attach.length) {
           for (const _at of sd.attach) {
             const _atSid = String(_at.skill || "");
             const _atSd = skillDef(ev.chr, _atSid);
@@ -13665,7 +13959,7 @@
         //   本事件所有规则（pre/post）与 `TL.applyEffects` 都跑完了，`_evAttach` 也还在；
         //   写完之后才轮到下面的 S2 转火清零（轨迹属于当前这只怪，转火即清）。
         if (_mech.size && window.Mech && Mech.trail) {
-          const _tOut = Mech.trail(_mech, ev, (ev.t || 0), targetState,
+          const _tOut = (ev._segChild && !ev._segFirst) ? null : Mech.trail(_mech, ev, (ev.t || 0), targetState,
             { evFrom: _trailEv, apFrom: _trailAp, appliedNow: (_ap && _ap.appliedNow) || null, applied: appliedEffects });
           if (_tOut) for (const _rT of _tOut) _trailLog.push(_rT);
           _trailEv = (window.Mech && Mech.attachLen) ? Mech.attachLen() : 0;
@@ -14247,6 +14541,13 @@
         //   在这里丢掉字段 = 引擎收不到事件，而界面看起来「行还在」。
         //   `note` 本来就在上面那条映射里，这里只补其余四个。
         //   ⚠ 没有 `event` 的行**一个键都不加**（不塞 `undefined`：存档/指纹/逐字节渲染比较都不许有噪音）。
+        // ★ parallel/skill-segments（阶段 3）：段计划（只写「选哪些段 / 何时取消」，不复制段时刻）。
+        //   缺省不写键（不塞 undefined —— 存档 / 指纹 / 渲染比较都不许有噪音）。
+        const _spRaw = (r && r.segPlan && typeof r.segPlan === "object") ? r.segPlan : null;
+        if (_spRaw) _o.segPlan = JSON.parse(JSON.stringify(_spRaw));
+        // ★ parallel/skill-segments（阶段 4）：切人滞留策略（`remainingAction` / `frames` / `none`）。
+        const _swRaw = (r && r.switchPolicy && typeof r.switchPolicy === "object") ? r.switchPolicy : null;
+        if (_swRaw) _o.switchPolicy = JSON.parse(JSON.stringify(_swRaw));
         const _evk = (r && r.event != null && r.event !== "") ? String(r.event) : "";
         if (_evk) {
           _o.event = _evk;
@@ -14701,6 +15002,14 @@
           //   只声明段索引；总 mult/hits 保持原值，引擎按 hitMults 逐段结算，协同段吃 coop 消费方。
           hitMults: Array.isArray(it.hits) ? it.hits.slice() : null,
           coopSegments: Array.isArray(it.coopSegments) ? it.coopSegments.slice() : null,
+          // ★ parallel/skill-segments（阶段 2）：倍率表达式与资源绑定（默认 null = legacy 原算式）。
+          //   拷贝一层，避免运行时被 UI/探针改动反向污染数据源；只有显式声明的技能才付这份开销。
+          multExpr: it.multExpr ? JSON.parse(JSON.stringify(it.multExpr)) : null,
+          resBinding: it.resBinding ? JSON.parse(JSON.stringify(it.resBinding)) : null,
+          // ★ parallel/skill-segments（阶段 3）：技能段表（整数帧 @60fps）。阶段 3 起有执行器消费者
+          //   （`_segmentPlanOf`），但**三重闸**不满足时完全不读（segMode 默认 0 ⇒ 旧轴逐位不变）。
+          segments: it.segments ? JSON.parse(JSON.stringify(it.segments)) : null,
+          switchPolicy: it.switchPolicy ? JSON.parse(JSON.stringify(it.switchPolicy)) : null,
           harmBase: it.harmBase || 0,
           cost: it.cost || 0
         };

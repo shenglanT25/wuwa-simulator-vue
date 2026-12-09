@@ -1,0 +1,701 @@
+{
+ "fx.r11.off": {
+  "why": "默认关 ⇒ 1 条聚合：198.81+795.24 = 994.05",
+  "n": 1,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 21787.776171,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.on": {
+  "why": "段模式：动作起点 994.05/0 伤 + 段0 198.81@(14/60) + 段1 795.24@(58/60)；Σ段 == 聚合",
+  "n": 3,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 118,
+    "early": false
+   },
+   {
+    "mult": 198.81,
+    "dmg": 4357.555234,
+    "t": 1.233333,
+    "hitT": 1.233333,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 795.24,
+    "dmg": 17430.220936,
+    "t": 1.966667,
+    "hitT": 1.966667,
+    "seg": 1,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.gateOff": {
+  "why": "有 segPlan 但 segMode=0 ⇒ 三重闸第一道不过 ⇒ 与 off 逐位相同",
+  "n": 1,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 21787.776171,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.only1": {
+  "why": "only:[1] ⇒ 只打段1（795.24）@ 段1 的 damageFrame 58 帧 = 1.966667",
+  "n": 2,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 110,
+    "early": false
+   },
+   {
+    "mult": 795.24,
+    "dmg": 17430.220936,
+    "t": 1.966667,
+    "hitT": 1.966667,
+    "seg": 1,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.cancel0": {
+  "why": "cancelAfter:0 ⇒ 只留段0（198.81）@ 1.233333；资源倍率已扣不返还（res=0 时无影响）",
+  "n": 2,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 34,
+    "early": true
+   },
+   {
+    "mult": 198.81,
+    "dmg": 4357.555234,
+    "t": 1.233333,
+    "hitT": 1.233333,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.skipAll": {
+  "why": "skip:[0,1] ⇒ 一段不落地 ⇒ **0 伤**（不回落聚合：回落等于把「全不选」变成「全打」）",
+  "n": 1,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 0,
+    "early": false
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.onlyWins": {
+  "why": "only:[0] + skip:[1] ⇒ only 优先 ⇒ 1 段（198.81）",
+  "n": 2,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 34,
+    "early": false
+   },
+   {
+    "mult": 198.81,
+    "dmg": 4357.555234,
+    "t": 1.233333,
+    "hitT": 1.233333,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.cancelLast": {
+  "why": "cancelAfter:1 = 末段之后取消 ⇒ 不截断 ⇒ 2 段",
+  "n": 3,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 118,
+    "early": false
+   },
+   {
+    "mult": 198.81,
+    "dmg": 4357.555234,
+    "t": 1.233333,
+    "hitT": 1.233333,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 795.24,
+    "dmg": 17430.220936,
+    "t": 1.966667,
+    "hitT": 1.966667,
+    "seg": 1,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.onlyBeatsCancel": {
+  "why": "only:[1] + cancelAfter:0 ⇒ only 优先 ⇒ 1 段（795.24@1.966667）",
+  "n": 2,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 110,
+    "early": false
+   },
+   {
+    "mult": 795.24,
+    "dmg": 17430.220936,
+    "t": 1.966667,
+    "hitT": 1.966667,
+    "seg": 1,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.onlyOob": {
+  "why": "only:[5] 越界（一个合法下标都没有）⇒ **0 伤**（不回落聚合：回落等于把「选错了」变成「全打」）",
+  "n": 1,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 0,
+    "early": false
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.onlyPartial": {
+  "why": "only:[0,9]：9 越界被过滤、0 合法 ⇒ 只打段 0（198.81@1.233333）；不得因含越界项就整条当空计划",
+  "n": 2,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 34,
+    "early": false
+   },
+   {
+    "mult": 198.81,
+    "dmg": 4357.555234,
+    "t": 1.233333,
+    "hitT": 1.233333,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.onlyNull": {
+  "why": "only:[null]：`Number(null)===0` 会静默打段 0 ⇒ 类型门（只认 number）后落成空计划：**0 伤**、0 段",
+  "n": 1,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 0,
+    "early": false
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.cancelEmpty": {
+  "why": "cancelAfter:\"\"：`Number(\"\")===0` 会截断到第 1 段 ⇒ 空串当「没填」⇒ 全程 2 段（198.81@1.233333 + 795.24@1.966667）",
+  "n": 3,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 118,
+    "early": false
+   },
+   {
+    "mult": 198.81,
+    "dmg": 4357.555234,
+    "t": 1.233333,
+    "hitT": 1.233333,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 795.24,
+    "dmg": 17430.220936,
+    "t": 1.966667,
+    "hitT": 1.966667,
+    "seg": 1,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.res3": {
+  "why": "res=3 ⇒ 段1 = 795.24 + 3×795.24 = 3180.96（整技能只加一次，落在末段）",
+  "n": 3,
+  "hits": [
+   {
+    "mult": 3379.77,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 118,
+    "early": false
+   },
+   {
+    "mult": 198.81,
+    "dmg": 4357.555234,
+    "t": 1.233333,
+    "hitT": 1.233333,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 3180.96,
+    "dmg": 69720.883746,
+    "t": 1.966667,
+    "hitT": 1.966667,
+    "seg": 1,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.lingerNone": {
+  "why": "mode:none ⇒ 窗口 0 ⇒ 只有 damageFrame=0 的段能落地（fixture 段0 是 14 帧）⇒ 0 段",
+  "n": 1,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 0,
+    "early": true
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r11.linger30": {
+  "why": "lingerFrames:30 ⇒ 窗口 1.5s ⇒ 段0（1.2333）落地、段1（1.9667）截断",
+  "n": 2,
+  "hits": [
+   {
+    "mult": 994.05,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 118,
+    "actual": 34,
+    "early": true
+   },
+   {
+    "mult": 198.81,
+    "dmg": 4357.555234,
+    "t": 1.233333,
+    "hitT": 1.233333,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r21.on": {
+  "why": "千咲 r21 hits=[51.54,206.13]，resPerPoint=2.59；res=2 ⇒ 末段 = 206.13 + 2×2.59 = 211.31（整技能只加一次）",
+  "n": 3,
+  "hits": [
+   {
+    "mult": 262.85,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 140,
+    "actual": 140,
+    "early": false
+   },
+   {
+    "mult": 51.54,
+    "dmg": 1199.394839,
+    "t": 1.366667,
+    "hitT": 1.366667,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 211.31,
+    "dmg": 4917.425755,
+    "t": 2.3,
+    "hitT": 2.3,
+    "seg": 1,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.r21.off": {
+  "why": "默认关 ⇒ 聚合 262.85",
+  "n": 1,
+  "hits": [
+   {
+    "mult": 262.85,
+    "dmg": 6116.820594,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.z13.on": {
+  "why": "赞妮 z13 两段 135.2@1.3 / 262.43@2.1",
+  "n": 3,
+  "hits": [
+   {
+    "mult": 397.63,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 126,
+    "actual": 126,
+    "early": false
+   },
+   {
+    "mult": 135.2,
+    "dmg": 13541.669188,
+    "t": 1.3,
+    "hitT": 1.3,
+    "seg": 0,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 262.43,
+    "dmg": 26285.060983,
+    "t": 2.1,
+    "hitT": 2.1,
+    "seg": 1,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 2.8
+ },
+ "fx.b11.on": {
+  "why": "坎特蕾拉 变11 四段，前 3 段协同（@1.1333/1.5/1.9），末段 118.3@2.5333",
+  "n": 5,
+  "hits": [
+   {
+    "mult": 169,
+    "dmg": 0,
+    "t": 1,
+    "hitT": null,
+    "seg": null,
+    "act": true,
+    "coop": false,
+    "planned": 120,
+    "actual": 120,
+    "early": false
+   },
+   {
+    "mult": 16.9,
+    "dmg": 296.272136,
+    "t": 1.133333,
+    "hitT": 1.133333,
+    "seg": 0,
+    "act": false,
+    "coop": true,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 16.9,
+    "dmg": 296.272136,
+    "t": 1.5,
+    "hitT": 1.5,
+    "seg": 1,
+    "act": false,
+    "coop": true,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 16.9,
+    "dmg": 296.272136,
+    "t": 1.9,
+    "hitT": 1.9,
+    "seg": 2,
+    "act": false,
+    "coop": true,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 118.3,
+    "dmg": 2073.904955,
+    "t": 2.533333,
+    "hitT": 2.533333,
+    "seg": 3,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 5.6
+ },
+ "fx.b11.off": {
+  "why": "默认关走**旧拆段路径**（coopSegments 非空）⇒ 4 段、无动作起点行",
+  "n": 4,
+  "hits": [
+   {
+    "mult": 16.9,
+    "dmg": 296.272136,
+    "t": 1,
+    "hitT": null,
+    "seg": 0,
+    "act": false,
+    "coop": true,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 16.9,
+    "dmg": 296.272136,
+    "t": 1,
+    "hitT": null,
+    "seg": 1,
+    "act": false,
+    "coop": true,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 16.9,
+    "dmg": 296.272136,
+    "t": 1,
+    "hitT": null,
+    "seg": 2,
+    "act": false,
+    "coop": true,
+    "planned": null,
+    "actual": null,
+    "early": null
+   },
+   {
+    "mult": 118.3,
+    "dmg": 2073.904955,
+    "t": 1,
+    "hitT": null,
+    "seg": 3,
+    "act": false,
+    "coop": false,
+    "planned": null,
+    "actual": null,
+    "early": null
+   }
+  ],
+  "hg": 5.6
+ }
+}

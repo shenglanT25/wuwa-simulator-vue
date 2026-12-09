@@ -1091,6 +1091,215 @@ for (const m of MODS) {
   }
 }
 
+// ---------------------------------------------------------------- 技能级 `segments`（parallel/skill-segments · 阶段 1）
+//   `data\角色-技能.js` 的 `sd.segments`：技能段表（整数帧 @60fps）。规格 = 机制交流\114 §2.1。
+//   ★ 为什么硬校验：段表是「段 → 时刻」的唯一真源。阶段 1 起有只读读者（输出轴段表），后续阶段还有执行器。
+//     段数与 `hits[]` 错位 ⇒ 倍率分区与段号对不上；帧位倒挂 ⇒ 段落地顺序不可判；
+//     `pending-video` 却填了非 0 帧 = 拿猜出来的常数冒充实测（派单明令「不得猜常数」）⇒ 三条都判红。
+//   两种模式（C8）：`pending-video` = 未录帧的结构性占位（帧位**必须全 0**）；`video`/`derived` = 完整合法帧位。
+const SEG_KEYS = ["fps", "status", "calibrated", "steps", "endFrame", "source", "note"];
+const SEG_STEP_KEYS = ["id", "name", "hit", "startFrame", "damageFrame", "endFrame", "cancelFromFrame", "cancelToFrame"];
+const SEG_STATUS = ["video", "derived", "pending-video"];
+const SEG_FRAME_KEYS = ["startFrame", "damageFrame", "endFrame", "cancelFromFrame", "cancelToFrame"];
+for (const chr of Object.keys(SKILLS_DB)) {
+  for (const it of (SKILLS_DB[chr] || [])) {
+    const sg = it && it.segments;
+    if (!sg) continue;
+    const tag = `技能 ${chr}.${it.code || "?"}.segments`;
+    if (typeof sg !== "object" || Array.isArray(sg)) { hard("S5", `${tag} 必须是对象`); continue; }
+    for (const k of Object.keys(sg)) {
+      if (!SEG_KEYS.includes(k)) hard("S5", `${tag} 有未知键 "${k}"（可用：${SEG_KEYS.join(" / ")}）`);
+    }
+    // C3：帧率 —— 段时刻的唯一权威帧率
+    if (Number(sg.fps) !== 60) hard("S5", `${tag} fps=${sg.fps} —— 只允许 60（114 §2.1：整数帧 @60fps）`);
+    const status = String(sg.status || "pending-video");
+    if (!SEG_STATUS.includes(status)) hard("S5", `${tag} status="${sg.status}" 不在 ${SEG_STATUS.join(" / ")}`);
+    // C9：来源与 why 必填
+    if (!String(sg.source || "").trim()) hard("S5", `${tag} 缺 source（帧位的可复验来源；pending 也要写清为什么没有）`);
+    if (!String(sg.note || "").trim()) hard("S5", `${tag} 缺 note（为什么是这个帧位 / 为什么还没录）`);
+    const calibrated = sg.calibrated === true;
+    if (status === "pending-video" && calibrated) hard("S5", `${tag} status="pending-video" 却 calibrated=true（未录帧不能声明已校准）`);
+    if (status !== "pending-video" && !calibrated) hard("S5", `${tag} status="${status}" 必须 calibrated=true（否则执行器按未校准拒跑，等于白写）`);
+    // C8（pending 半）：未录帧 ⇒ 所有帧位必须为 0 —— 禁止把「猜的帧」写进占位模式
+    if (status === "pending-video" && Number(sg.endFrame) !== 0) {
+      hard("S5", `${tag} pending-video 的 endFrame=${sg.endFrame} 必须为 0（未录帧不许填猜测值）`);
+    }
+    const hits = Array.isArray(it.hits) ? it.hits : [];
+    const steps = Array.isArray(sg.steps) ? sg.steps : null;
+    if (!steps || !steps.length) { hard("S5", `${tag} 缺 steps[]（至少 1 段）`); continue; }
+    // C1：段数 1:1 对齐 hits（倍率分区是段的唯一真源）
+    if (hits.length && steps.length !== hits.length) {
+      hard("S5", `${tag} steps=${steps.length} 与 hits=${hits.length} 不一致（段表必须恰好覆盖倍率分区）`);
+    }
+    const seenHit = new Set(), seenId = new Set();
+    let prevDmg = -Infinity, prevEnd = -Infinity, maxCancelTo = 0;
+    for (const [si, st] of steps.entries()) {
+      const t2 = `${tag}.steps[${si}]`;
+      if (!st || typeof st !== "object" || Array.isArray(st)) { hard("S5", `${t2} 必须是对象`); continue; }
+      for (const k of Object.keys(st)) {
+        if (!SEG_STEP_KEYS.includes(k)) hard("S5", `${t2} 有未知键 "${k}"（可用：${SEG_STEP_KEYS.join(" / ")}）`);
+      }
+      // C2：hit 必须恰好构成 0..n-1 的一个排列
+      const h = Number(st.hit);
+      if (!Number.isInteger(h)) hard("S5", `${t2}.hit=${st.hit} 必须是整数下标`);
+      else if (h < 0 || h >= Math.max(1, hits.length)) hard("S5", `${t2}.hit=${h} 越界（hits 长度 ${hits.length}）`);
+      else if (seenHit.has(h)) hard("S5", `${t2}.hit=${h} 与前面的段重复（必须恰好覆盖 0..${hits.length - 1}）`);
+      else seenHit.add(h);
+      const id = String(st.id || "");
+      if (!/^s[1-9][0-9]*$/.test(id)) hard("S5", `${t2}.id="${st.id}" 必须匹配 ^s[1-9][0-9]*$`);
+      else if (seenId.has(id)) hard("S5", `${t2}.id="${id}" 段内重复`);
+      else seenId.add(id);
+      if (!String(st.name || "").trim()) hard("S5", `${t2}.name 不能为空`);
+      // C3：帧位非负整数
+      let badFrame = false;
+      for (const fk of SEG_FRAME_KEYS) {
+        const v = Number(st[fk]);
+        if (!Number.isInteger(v) || v < 0) { hard("S5", `${t2}.${fk}=${st[fk]} 必须是非负整数帧`); badFrame = true; }
+      }
+      if (badFrame) continue;
+      if (status === "pending-video") {
+        // C8（pending 半）：未录帧 ⇒ 每个段的帧位必须全 0（禁止猜常数）
+        for (const fk of SEG_FRAME_KEYS) {
+          if (Number(st[fk]) !== 0) hard("S5", `${t2}.${fk}=${st[fk]} 在 pending-video 下必须为 0（未录帧不许填猜测值）`);
+        }
+        continue;
+      }
+      // C4/C5：段内时序
+      const sf = Number(st.startFrame), df = Number(st.damageFrame), ef = Number(st.endFrame);
+      const cf = Number(st.cancelFromFrame), ct = Number(st.cancelToFrame);
+      if (!(sf <= df && df <= ef)) hard("S5", `${t2} 帧位倒挂：要 startFrame(${sf}) ≤ damageFrame(${df}) ≤ endFrame(${ef})`);
+      if (!(cf >= df)) hard("S5", `${t2} cancelFromFrame(${cf}) 必须 ≥ damageFrame(${df})（取消窗不能早于伤害落地）`);
+      if (!(ct >= cf)) hard("S5", `${t2} cancelToFrame(${ct}) 必须 ≥ cancelFromFrame(${cf})`);
+      if (!(ct <= ef)) hard("S5", `${t2} cancelToFrame(${ct}) 必须 ≤ endFrame(${ef})（取消窗不能越过本段动作）`);
+      // C6：段按伤害帧严格递增、且不重叠
+      if (!(df > prevDmg)) hard("S5", `${t2}.damageFrame(${df}) 必须严格大于上一段(${prevDmg})（同帧会让同刻次序不可判）`);
+      if (si > 0 && !(prevEnd <= sf)) hard("S5", `${t2}.startFrame(${sf}) 与上一段 endFrame(${prevEnd}) 重叠（段不得重叠）`);
+      prevDmg = df; prevEnd = ef; maxCancelTo = Math.max(maxCancelTo, ct);
+    }
+    if (status !== "pending-video") {
+      // C7：动作整体尾部
+      if (!(Number(sg.endFrame) >= maxCancelTo)) hard("S5", `${tag} endFrame(${sg.endFrame}) 必须 ≥ 各段 cancelToFrame 的最大值(${maxCancelTo})`);
+    }
+    // C10：协同段必须落在段表里（不新增字段：协同仍只由 chips 侧 coopSegments 声明）
+    for (const c of (Array.isArray(it.coopSegments) ? it.coopSegments : [])) {
+      if (!seenHit.has(Number(c))) hard("S5", `${tag} 的 coopSegments 含 ${c}，但 steps[].hit 里没有这一段（协同段必须被段表覆盖）`);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 技能级 `multExpr` / `resBinding`（parallel/skill-segments · 阶段 2）
+//   规格 = 机制交流/114 §2.2 / §2.3。引擎唯一实现 = `Engine.Damage.multOf`（纯函数），只有声明了这两个字段的技能
+//   才走它；其余技能走 hit() 的原算式（legacy，逐位不变）。
+//   ★ 为什么硬校验：`op` / `k` / `mode` 拼错在运行时是**静默**的（multOf 对未知 k 直接 continue、未知 mode 回落
+//     legacy）⇒ 数字看着正常但机制没生效。另两条更危险：`terms` 里的 res 项与 `resBinding` 同时写 = 资源双算；
+//     base 项不第一 = 语义与阅读顺序不一致。都在这里判红。
+const MULT_TERM_KEYS = ["k", "op", "v", "perPoint"];
+const MULT_KS = ["base", "mult", "res", "const"];
+const RES_BIND_KEYS = ["mode", "perPoint", "resName", "capFrom"];
+const RES_BIND_MODES = ["legacy", "addAfterSum", "mulAfterSum", "mulTerm"];
+for (const chr of Object.keys(SKILLS_DB)) {
+  for (const it of (SKILLS_DB[chr] || [])) {
+    const tag = `技能 ${chr}.${it.code || "?"}`;
+    const mx = it.multExpr;
+    if (mx != null) {
+      if (typeof mx !== "object" || Array.isArray(mx)) hard("S5", `${tag}.multExpr 必须是对象`);
+      else {
+        for (const k of Object.keys(mx)) {
+          if (!["terms", "at"].includes(k)) hard("S5", `${tag}.multExpr 有未知键 "${k}"（可用：terms / at）`);
+        }
+        if (mx.at != null && !["first", "last"].includes(mx.at)) hard("S5", `${tag}.multExpr.at="${mx.at}" 只允许 first / last`);
+        const terms = mx.terms;
+        if (!Array.isArray(terms) || !terms.length) hard("S5", `${tag}.multExpr.terms 必须是非空数组`);
+        else {
+          if (terms.length > 8) hard("S5", `${tag}.multExpr.terms 最多 8 项（超出请拆成两条声明或改用 resBinding）`);
+          const baseAt = [];
+          for (const [ti, t] of terms.entries()) {
+            const t2 = `${tag}.multExpr.terms[${ti}]`;
+            if (!t || typeof t !== "object" || Array.isArray(t)) { hard("S5", `${t2} 必须是对象`); continue; }
+            for (const k of Object.keys(t)) {
+              if (!MULT_TERM_KEYS.includes(k)) hard("S5", `${t2} 有未知键 "${k}"（可用：${MULT_TERM_KEYS.join(" / ")}）`);
+            }
+            const kk = String(t.k || "");
+            if (!MULT_KS.includes(kk)) { hard("S5", `${t2}.k="${t.k}" 不在 ${MULT_KS.join(" / ")}`); continue; }
+            if (kk === "base") {
+              baseAt.push(ti);
+              if (t.op != null || t.v != null || t.perPoint != null) hard("S5", `${t2} 是 base 项，不许带 op/v/perPoint（base 已含在起点）`);
+            } else {
+              if (t.op != null && !["add", "mul"].includes(t.op)) hard("S5", `${t2}.op="${t.op}" 只允许 add / mul`);
+              if ((kk === "const" || kk === "mult") && !Number.isFinite(Number(t.v))) hard("S5", `${t2}.v=${t.v} 必须是有限数（${kk} 项）`);
+              if (kk === "res") {
+                if (t.perPoint != null && !(Number(t.perPoint) > 0)) hard("S5", `${t2}.perPoint 必须是正数`);
+                if (it.resBinding) hard("S5", `${t2} 是 res 项，但该技能同时写了 resBinding.mode="${it.resBinding.mode}"（资源只许一处，否则双算）`);
+                if (t.perPoint == null && !(Number(it.resPerPoint) > 0)) hard("S5", `${t2} 是 res 项但既没写 perPoint，技能也没有 resPerPoint`);
+              }
+            }
+          }
+          if (baseAt.length > 1) hard("S5", `${tag}.multExpr.terms 里 base 项出现 ${baseAt.length} 次（最多一次）`);
+          if (baseAt.length === 1 && baseAt[0] !== 0) hard("S5", `${tag}.multExpr.terms 的 base 项必须是第一项`);
+        }
+      }
+    }
+    const rb = it.resBinding;
+    if (rb != null) {
+      if (typeof rb !== "object" || Array.isArray(rb)) hard("S5", `${tag}.resBinding 必须是对象`);
+      else {
+        for (const k of Object.keys(rb)) {
+          if (!RES_BIND_KEYS.includes(k)) hard("S5", `${tag}.resBinding 有未知键 "${k}"（可用：${RES_BIND_KEYS.join(" / ")}）`);
+        }
+        const mode = String(rb.mode || "");
+        if (!RES_BIND_MODES.includes(mode)) hard("S5", `${tag}.resBinding.mode="${rb.mode}" 不在 ${RES_BIND_MODES.join(" / ")}（拼错会静默回落 legacy）`);
+        if (rb.perPoint != null && !(Number(rb.perPoint) > 0)) hard("S5", `${tag}.resBinding.perPoint 必须是正数`);
+        if (mode && mode !== "legacy" && rb.perPoint == null && !(Number(it.resPerPoint) > 0)) hard("S5", `${tag}.resBinding.mode="${mode}" 但既没写 perPoint，技能也没有 resPerPoint（资源项恒 0 = 白写）`);
+        if (rb.capFrom != null && rb.capFrom !== "resMax") hard("S5", `${tag}.resBinding.capFrom="${rb.capFrom}" —— 单次上限的唯一来源是 sd.resMax`);
+        if (rb.resName != null && it.resName != null && String(rb.resName) !== String(it.resName)) hard("S5", `${tag}.resBinding.resName="${rb.resName}" 与 sd.resName="${it.resName}" 不一致（同一个资源两个名字）`);
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 技能级 `switchPolicy`（parallel/skill-segments · 阶段 4）
+//   规格 = 机制交流/114 §2.5。切人滞留策略：`remainingAction`（动作播完）/ `frames`（lingerFrames 个 60fps 帧）/ `none`（立即）。
+//   ★ 为什么硬校验：`mode` 拼错在引擎里回落 `remainingAction`（fail-safe）⇒ 数字看着正常但策略没生效；
+//     `frames` 却没写 `lingerFrames` 会退化成「零窗口」（等于 none，静默改语义）；
+//     非整数的帧位会让 `round(t + f/60, 6)` 出现不可复现的时刻。
+const SWITCH_KEYS = ["mode", "lingerFrames", "leaveFrame", "keepPendingSegments"];
+const SWITCH_MODES = ["remainingAction", "frames", "none"];
+for (const chr of Object.keys(SKILLS_DB)) {
+  for (const it of (SKILLS_DB[chr] || [])) {
+    const sp = it && it.switchPolicy;
+    if (sp == null) continue;
+    const tag = `技能 ${chr}.${it.code || "?"}.switchPolicy`;
+    if (typeof sp !== "object" || Array.isArray(sp)) { hard("S5", `${tag} 必须是对象`); continue; }
+    for (const k of Object.keys(sp)) {
+      if (!SWITCH_KEYS.includes(k)) hard("S5", `${tag} 有未知键 "${k}"（可用：${SWITCH_KEYS.join(" / ")}）`);
+    }
+    if (!SWITCH_MODES.includes(String(sp.mode || ""))) {
+      hard("S5", `${tag}.mode="${sp.mode}" 只允许 ${SWITCH_MODES.join(" / ")}（拼错会静默回落 remainingAction）`);
+    }
+    if (sp.mode === "frames" && !(Number.isInteger(sp.lingerFrames) && sp.lingerFrames >= 0)) {
+      hard("S5", `${tag} mode=frames 但 lingerFrames=${sp.lingerFrames} 不是非负整数（会退化成零窗口）`);
+    }
+    for (const fk of ["lingerFrames", "leaveFrame"]) {
+      if (sp[fk] != null && !(Number.isInteger(sp[fk]) && sp[fk] >= 0)) hard("S5", `${tag}.${fk}=${sp[fk]} 必须是非负整数帧`);
+    }
+    if (sp.keepPendingSegments != null && typeof sp.keepPendingSegments !== "boolean") {
+      hard("S5", `${tag}.keepPendingSegments 必须是布尔（true = 未落地段保留）`);
+    }
+    //    ★ 另两条（阶段 6）：`segments.calibrated:true` 的技能不得同时声明 `followUp/repeat/attach` ——
+//      段模式下这些**技能级派生**由原行（动作起点）各做一次，段事件不再派生（C707/708 的口径）；
+//      同时声明会让「派生事件」和「段事件」在同一技能上并存，落地顺序不可判 ⇒ 这里判 warn（不拦生产，
+//      因为 4 条目标技能都没有这些字段；将来要组合必须先定顺序）。
+    //    ★ 审查三轮 B：这条**必须 hard**（不是 warn）。段模式分支 `continue` 跳过了 `followUp/repeat/attach`
+      //      的展开（它们在 `out.push(ev)` 之后），组合起来会**静默丢派生事件**；warn 挡不住将来的一组合。
+      if (it.segments && it.segments.calibrated === true) {
+      for (const ck of ["followUp", "repeat", "attach"]) {
+        if (it[ck]) hard("S5", `${tag} 的段表已校准（calibrated:true）却又声明了 ${ck}：段模式不展开技能级 ${ck}，会静默丢派生事件`);
+      }
+    }
+    if (!it.segments) warn("S5", `${tag} 声明了滞留策略但技能没有 segments（永不被读）`);
+  }
+}
+
 // ---------------------------------------------------------------- 技能级 `repeat`（v413 迁移批 3e）
 //   `data\角色-技能.js` 的 `sd.repeat = [{skill, interval, window, start, count, byChain, note}]`：
 //   引擎 `expandAuto` 从施放时刻起、在 window 秒内每 interval 秒重复施放 `skill`。

@@ -17486,7 +17486,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), segMode: AxisIn.val('segMode'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17528,9 +17528,11 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,hpInit,hpCap,ssXwFfx,ssXwIv"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
+      // ★ parallel/skill-segments（阶段 3）：`segMode` 默认 **0**（关 = 旧聚合路径）—— 三重闸之一。
+      && o.defs.segMode === 0
       // ★ parallel/ssrest（C690）：`ssEffDmg` 默认 **1**（按原文接入「造成异常效应伤害后 → 上限+3」）、
       //   `ssYanlan` 默认 **-1**（【烟岚】授予时刻缺 code/时长 ⇒ 不建模）—— 两者都是「默认值 = 现状」口径。
       && o.defs.ssEffDmg === 1 && o.defs.ssYanlan === -1
@@ -47728,8 +47730,8 @@ let c548 = false, n548 = "";
       && html697.indexOf("if (!_seqFieldOk(sp, t)) return false;") >= 0
       // 派生行标记 `seqTick` 的九处接线（少一处 = 「翾舞被当成有人在场上」或「白开别人的窗」）
       && ["!fullAxis[_j].seqTick", "row.seqTick", "|| _fe.seqTick", "|| ev.seqTick) continue;",
-          "(ev.auto || ev.consumeTick || ev.seqTick) ? _onfieldNow : ev.chr",
-          "!ev.consumeTick && !ev.seqTick) _onfieldNow", "!ev.seqTick && CHARS[ev.chr] && CHARS[ev.chr].shieldOnHit",
+          "(ev.auto || ev.consumeTick || ev.seqTick) ? _onfieldNow : (ev._segChild ? _onfieldNow : ev.chr)",
+          "!ev.consumeTick && !ev.seqTick && !ev._segChild) _onfieldNow", "!ev.seqTick && CHARS[ev.chr] && CHARS[ev.chr].shieldOnHit",
           "!ev.seqTick && xlyLo.next", "duet && !ev.auto && !ev.consumeTick && !ev.seqTick"]
         .every((k) => html697.indexOf(k) >= 0);
     c697 = shapeOk697 && tierOk697 && bgOk697 && pauseOk697 && expireOk697 && rearmOk697 && noFieldOk697 && revOk697 && srcOk697;
@@ -48340,6 +48342,474 @@ let c548 = false, n548 = "";
       + "｜⑦源码/数据锚=" + srcOk;
   } catch (e) { n704 = "ERR " + (e && e.stack); }
   add("C704", "露西骇破响应接c01真实5段(逐段占比/链门×1.65/手动c01不计直伤/四响应者逐位不变/摘respSkill必0)", c704, n704);
+
+  // ★ parallel/skill-segments（阶段 2 · C705）：倍率表达式引擎（multExpr 有序 terms + resBinding 四模式）。
+  //   规格 = 机制交流/114 §2.2/§2.3。三层判据，缺一不可（D173：打在生产件上）：
+  //     ① 纯函数 `Engine.Damage.multOf` 四模式 + 有序 terms + override 态 + 未知 mode 回落 —— 手算逐位；
+  //     ② 生产贯通：千咲 r21（真实多段 + resPerPoint 技能）注入 resBinding 跑真轴，用**增量代数**消掉
+  //        面板未知量（乘算桶/加性桶/防御附加项）；
+  //     ③ 反向自证：摘绑定 / 换掉 multOf 实现 / 颠倒 terms 顺序 —— 判据必须当场变红，还原后逐位回来。
+  //   ⚠ 为什么必须单测四模式：`legacy ≡ addAfterSum` 是等价断言（改坏任一边两边一起变），
+  //     真正有鉴别力的是 `mulAfterSum` / `mulTerm` 与手算的差（R11 = `_resAdd` 每段重复的归属就落在这三档上）。
+  let c705 = false, n705 = "";
+  try {
+    const mo = (o) => JSON.parse(run(`JSON.stringify(Engine.Damage.multOf(${JSON.stringify(o)}))`));
+    const BP = { base: 200, multBoost: 0.5, multAdd: 10, resPct: 20, defAdd: 5 };
+    const mLeg = mo(Object.assign({}, BP, { binding: "legacy" }));
+    const mAdd = mo(Object.assign({}, BP, { binding: "addAfterSum" }));
+    const mMul = mo(Object.assign({}, BP, { binding: "mulAfterSum" }));
+    const mTer = mo(Object.assign({}, BP, { binding: "mulTerm" }));
+    const fnBad = [];
+    // 手算：legacy/add = 200×1.5+10+20+5 = 335；mulAfterSum = (300+10)×1.2+5 = 377；mulTerm = 200×(1+0.5+0.2)+10+5 = 355
+    if (Math.abs(mLeg.mult - 335) > 1e-9) fnBad.push(`legacy ${mLeg.mult} ≠ 335`);
+    if (Math.abs(mAdd.mult - 335) > 1e-9) fnBad.push(`addAfterSum ${mAdd.mult} ≠ 335`);
+    if (Math.abs(mMul.mult - 377) > 1e-9) fnBad.push(`mulAfterSum ${mMul.mult} ≠ 377`);
+    if (Math.abs(mTer.mult - 355) > 1e-9) fnBad.push(`mulTerm ${mTer.mult} ≠ 355`);
+    // 有序 terms：add→mul = (300+10+30)×2 = 680；mul→add = (300+10)×2+30 = 650
+    const ordA = mo({ base: 200, multBoost: 0.5, multAdd: 10, resPct: 0, defAdd: 0, terms: [{ k: "mult", op: "add", v: 30 }, { k: "mult", op: "mul", v: 2 }] });
+    const ordB = mo({ base: 200, multBoost: 0.5, multAdd: 10, resPct: 0, defAdd: 0, terms: [{ k: "mult", op: "mul", v: 2 }, { k: "mult", op: "add", v: 30 }] });
+    if (Math.abs(ordA.mult - 680) > 1e-9) fnBad.push(`terms add→mul ${ordA.mult} ≠ 680`);
+    if (Math.abs(ordB.mult - 650) > 1e-9) fnBad.push(`terms mul→add ${ordB.mult} ≠ 650`);
+    // const / res 项 + override 态（override 不乘乘算桶，仍加加性桶与资源）
+    const cst = mo({ base: 100, multBoost: 0, multAdd: 0, resPct: 0, defAdd: 0, terms: [{ k: "const", op: "mul", v: 3 }, { k: "const", op: "add", v: 7 }] });
+    if (Math.abs(cst.mult - 307) > 1e-9) fnBad.push(`terms const ${cst.mult} ≠ 307`);
+    const ovr = mo({ base: 200, baseIsOverride: true, multBoost: 0.5, multAdd: 10, resPct: 20, defAdd: 0, binding: "legacy" });
+    if (Math.abs(ovr.mult - 230) > 1e-9) fnBad.push(`override ${ovr.mult} ≠ 230`);
+    // 未知 mode 必须回落 legacy（fail-safe：拼错不许丢资源）
+    const typo = mo(Object.assign({}, BP, { binding: "mulAftrSum" }));
+    if (Math.abs(typo.mult - mLeg.mult) > 1e-9) fnBad.push(`未知 mode 未回落 legacy（${typo.mult}）`);
+    if (Math.abs(mLeg.mult - mAdd.mult) > 1e-9) fnBad.push("legacy ≠ addAfterSum（等价关系被破坏）");
+    if (Math.abs(mMul.mult - mTer.mult) < 1e-9) fnBad.push("mulAfterSum 与 mulTerm 同值（纯函数区分不了）");
+
+    // ② 生产贯通（千咲 r21：hits 2 段 + resPerPoint 2.59 / 上限 100）
+    const R21_B = 257.67, R21_R = 2.59 * 100;
+    const r21 = (res, binding) => JSON.parse(run(`(function(){
+      ensureChar('千咲');
+      var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='千咲';})[0];
+      var s=(SKILLS[k]||[]).filter(function(y){return y.id==='r21';})[0];
+      if (window.__r21bak === undefined) window.__r21bak = s.resBinding || null;
+      s.resBinding = ${binding ? JSON.stringify(binding) : "null"};
+      var r = runSimulation([{ t:1, chr:'千咲', skill:'r21', mult:null, times:1, res:${res}, note:'' }]);
+      var h = (r.hits||[]).filter(function(x){ return x.sid==='r21'; })[0] || null;
+      return JSON.stringify(h ? { mult:h.mult, dmg:h.dmg } : null);
+    })()`));
+    const r21Restore = () => run(`(function(){
+      var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='千咲';})[0];
+      var s=(SKILLS[k]||[]).filter(function(y){return y.id==='r21';})[0];
+      if (window.__r21bak !== undefined) { s.resBinding = window.__r21bak; delete window.__r21bak; }
+      return 'ok';
+    })()`);
+    const p0 = r21(0, null), p1 = r21(100, { mode: "legacy" }), p2 = r21(100, { mode: "addAfterSum" });
+    const p3 = r21(100, { mode: "mulAfterSum" }), p4 = r21(100, { mode: "mulTerm" });
+    const prodBad = [];
+    if (!p0 || !p1 || !p2 || !p3 || !p4) prodBad.push("未产出 r21 命中");
+    else {
+      if (Math.abs(p2.mult - p1.mult) > 1e-9) prodBad.push(`addAfterSum ${p2.mult} ≠ legacy ${p1.mult}`);
+      if (Math.abs((p1.mult - p0.mult) - R21_R) > 1e-6) prodBad.push(`legacy 资源增量 ${(p1.mult - p0.mult).toFixed(6)} ≠ ${R21_R}`);
+      if (Math.abs(p3.mult - p0.mult * (1 + R21_R / 100)) > 1e-6) prodBad.push(`mulAfterSum ${p3.mult} ≠ ${(p0.mult * (1 + R21_R / 100)).toFixed(6)}`);
+      if (Math.abs((p4.mult - p0.mult) - R21_B * R21_R / 100) > 1e-6) prodBad.push(`mulTerm 增量 ${(p4.mult - p0.mult).toFixed(6)} ≠ ${(R21_B * R21_R / 100).toFixed(6)}`);
+      if (Math.abs(p4.mult - p1.mult) < 1e-6) prodBad.push("mulTerm 与 legacy 同值（生产路径区分不了）");
+      if (Math.abs(p3.dmg - p4.dmg) < 1e-6) { /* 本技能 MB=MA=D=0 ⇒ 两模式同值，属已知代数巧合，不作判据 */ }
+    }
+    r21Restore();
+    const afterRestore = r21(100, null);
+    if (!afterRestore || Math.abs(afterRestore.mult - p1.mult) > 1e-9) prodBad.push("还原 resBinding 后未回到 legacy 值");
+
+    // ③ 反向自证（现场改坏 → 判据必须变红 → 还原）
+    const rev = {};
+    // (a) 换掉 multOf 实现（等价"摘掉表达式引擎"）⇒ mulTerm 必须掉回 legacy 值
+    rev.breakImpl = (() => {
+      const o = JSON.parse(run(`(function(){
+        var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='千咲';})[0];
+        var s=(SKILLS[k]||[]).filter(function(y){return y.id==='r21';})[0];
+        window.__moBak = Engine.Damage.multOf;
+        Engine.Damage.multOf = function(o){ return { mult: (o.base*(1+o.multBoost)+o.multAdd+o.resPct+o.defAdd), base: 0 }; };
+        s.resBinding = { mode:'mulTerm' };
+        var r = runSimulation([{ t:1, chr:'千咲', skill:'r21', mult:null, times:1, res:100, note:'' }]);
+        var h = (r.hits||[]).filter(function(x){ return x.sid==='r21'; })[0] || null;
+        Engine.Damage.multOf = window.__moBak; delete window.__moBak;
+        s.resBinding = window.__r21bak || null; delete window.__r21bak;
+        return JSON.stringify({ mult: h ? h.mult : null });
+      })()`));
+      return o.mult != null && Math.abs(o.mult - p1.mult) < 1e-6;      // 掉回 legacy ⇒ 判据确实有牙
+    })();
+    // (b) 摘绑定：显式 resBinding 撤掉后必须回到「基础 + 资源」（走原算式，与 legacy 同值）
+    rev.dropBinding = (() => {
+      const o = r21(100, null);
+      return !!o && Math.abs(o.mult - (p0.mult + R21_R)) < 1e-6;
+    })();
+    // (c) 颠倒 terms 顺序 ⇒ 纯函数结果必须变
+    rev.orderSwap = (() => {
+      const a = mo({ base: 200, multBoost: 0.5, multAdd: 10, resPct: 0, defAdd: 0, terms: [{ k: "mult", op: "add", v: 30 }, { k: "mult", op: "mul", v: 2 }] });
+      const b = mo({ base: 200, multBoost: 0.5, multAdd: 10, resPct: 0, defAdd: 0, terms: [{ k: "mult", op: "mul", v: 2 }, { k: "mult", op: "add", v: 30 }] });
+      return Math.abs(a.mult - b.mult) > 1e-9;
+    })();
+    const revBad = Object.keys(rev).filter(k => !rev[k]);
+    c705 = fnBad.length === 0 && prodBad.length === 0 && revBad.length === 0;
+    n705 = `纯函数[legacy ${mLeg.mult}/add ${mAdd.mult}/mulAfterSum ${mMul.mult}/mulTerm ${mTer.mult}/override ${ovr.mult}/typo→legacy ${typo.mult}] ${fnBad.length ? "✗ " + fnBad.join("; ") : "✓"}`
+      + `｜生产 r21[无资源 ${p0 && p0.mult}→legacy ${p1 && p1.mult}→add ${p2 && p2.mult}→mulAfterSum ${p3 && p3.mult}→mulTerm ${p4 && p4.mult}] ${prodBad.length ? "✗ " + prodBad.join("; ") : "✓"}`
+      + `｜反向[breakImpl ${rev.breakImpl}/dropBinding ${rev.dropBinding}/orderSwap ${rev.orderSwap}]${revBad.length ? " ✗" + revBad.join(",") : ""}`;
+  } catch (e) { n705 = "ERR " + (e && e.stack); }
+  add("C705", "倍率表达式(terms有序/resBinding四模式/生产贯通/反向)", c705, n705);
+
+  // ★ parallel/skill-segments（阶段 3 · C706）：段执行核心（segPlan / 独立时刻 / 资源倍率一次性 / 三重闸）。
+  //   靶子 = 绯雪 r11（真实 2 段 + resPerPoint 795.24 / 上限 3）—— 注入**已校准 fixture**（生产数据仍 pending-video）。
+  //   判据五臂 + 三反向：
+  //     A 默认关（segMode=0）⇒ 1 条聚合、mult = 994.05 + 3×795.24 = 3379.77
+  //     B 段模式（segMode=1 + segPlan {}）⇒ 2 条段账：198.81 / （795.24 + 2385.72）；hitT = 1 / 1.366667；castSegs=2
+  //     C cancelAfter=0 ⇒ 只剩第 1 段（198.81，资源倍率不跟来）
+  //     D only=[1] / E skip=[0] ⇒ 只剩第 2 段（3180.96）
+  //     F multExpr.at="first" ⇒ 资源倍率落到第 1 段（2584.53 / 795.24）
+  //   反向：pending-video 回聚合 / segMode=0 回聚合 / **摘 segmentResOnce ⇒ 两段都加资源倍率（Σ 变 5765.49）**
+  let c706 = false, n706 = "";
+  try {
+    const SEG702 = { fps: 60, status: "video", calibrated: true,
+      steps: [
+        { id: "s1", name: "第一段", hit: 0, startFrame: 0, damageFrame: 0, endFrame: 15, cancelFromFrame: 15, cancelToFrame: 24 },
+        { id: "s2", name: "第二段", hit: 1, startFrame: 15, damageFrame: 22, endFrame: 30, cancelFromFrame: 30, cancelToFrame: 38 },
+      ], endFrame: 45, source: "fixture:C706", note: "fixture（非生产帧）" };
+    const runSeg702 = (segMode, res, segPlan, patch) => JSON.parse(run(`(function(){
+      ensureChar('绯雪');
+      var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='绯雪';})[0];
+      var s=(SKILLS[k]||[]).filter(function(y){return y.id==='r11';})[0];
+      if (window.__r11seg === undefined) { window.__r11seg = { segments: s.segments || null, multExpr: s.multExpr || null }; }
+      var seg = ${JSON.stringify(SEG702)};
+      var patch = ${JSON.stringify(patch || {})};
+      if (patch.status) seg.status = patch.status;
+      if (patch.calibrated === false) seg.calibrated = false;
+      s.segments = seg;
+      s.multExpr = patch.multExpr === undefined ? null : patch.multExpr;
+      AxisIn.reset(); AxisIn.set('segMode', ${segMode});
+      var row = { t:1, chr:'绯雪', skill:'r11', mult:null, times:1, res:${res}, note:'' };
+      var plan = ${JSON.stringify(segPlan)};
+      if (plan) row.segPlan = plan;
+      var r = runSimulation([row]);
+      var hs = (r.hits||[]).filter(function(x){ return x.sid==='r11'; });
+      AxisIn.reset();
+      return JSON.stringify(hs.map(function(h){ return { mult:h.mult, dmg:h.dmg, t:h.t, action:!!h.segAction, hitT:(h.hitT===undefined?null:h.hitT), seg:(h.segmentIndex===undefined?null:h.segmentIndex), cast:(h.castSegs===undefined?null:h.castSegs) }; }));
+    })()`));
+    const restore702 = () => run(`(function(){
+      var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='绯雪';})[0];
+      var s=(SKILLS[k]||[]).filter(function(y){return y.id==='r11';})[0];
+      if (window.__r11seg !== undefined) { s.segments = window.__r11seg.segments; s.multExpr = window.__r11seg.multExpr; delete window.__r11seg; }
+      AxisIn.reset();
+      return 'ok';
+    })()`);
+    const RPP702 = 795.24, B702 = 994.05;
+    const segBad = [];
+    const near702 = (a, b, tol) => Math.abs(a - b) <= (tol || 1e-6);
+    // ★ 阶段 3b：段模式 = 「动作起点行（0 伤）」+ N 条段账。断言只看段账，另单独守动作起点行。
+    const strip702 = (a) => a.filter(x => !x.action);
+    const act702 = (a) => a.filter(x => x.action);
+    const A = strip702(runSeg702(0, 3, null));                 // 默认关
+    const Braw = runSeg702(1, 3, {});                           // 段模式
+    const B = strip702(Braw);
+    const Craw = runSeg702(1, 3, { cancelAfter: 0 });
+    const C = strip702(Craw);
+    const Draw = runSeg702(1, 3, { only: [1] });
+    const Dd = strip702(Draw);
+    const Eraw = runSeg702(1, 3, { skip: [0] });
+    const E = strip702(Eraw);
+    const Fraw = runSeg702(1, 3, {}, { multExpr: { at: "first", terms: [{ k: "base" }] } });
+    const F = strip702(Fraw);
+    // 反向三臂
+    const G = strip702(runSeg702(1, 3, {}, { status: "pending-video", calibrated: false }));
+    const Hh = strip702(runSeg702(0, 3, {}));                   // segMode=0 但有 segPlan
+    // ★ 审查修正（P0）：轴行 `segPlan.at`（UI 的「倍率落点」控件）必须真的改数字。
+    //   旧实现只读数据侧 `sd.multExpr.at` ⇒ 这两臂会**逐位相同**（控件完全失效）。
+    const Ii = strip702(runSeg702(1, 3, { at: "first" }));
+    // ★ 审查第二轮：`only` 越界（一个合法段都没有）⇒ **0 伤**（不得静默变成「全打」）
+    const Jj = runSeg702(1, 3, { only: [9] });
+    // 动作起点行：恰好 1 条、dmg = 0、mult = 整技能倍率（资源/Buff/效应/偏谐都在这一拍，只一次）
+    const actBad = [];
+    for (const [nm, arr] of [["B", Braw], ["C", Craw], ["D", Draw], ["E", Eraw], ["F", Fraw]]) {
+      const ac = act702(arr);
+      if (ac.length !== 1) actBad.push(`${nm} 动作起点行 ${ac.length} 条（应 1）`);
+      else {
+        if (!near702(ac[0].dmg, 0)) actBad.push(`${nm} 动作起点行 dmg ${ac[0].dmg} ≠ 0`);
+        if (!near702(ac[0].mult, B702 + 3 * RPP702)) actBad.push(`${nm} 动作起点行 mult ${ac[0].mult} ≠ 整技能 ${B702 + 3 * RPP702}`);
+      }
+    }
+    // 摘 segmentResOnce：把 opts 的开关换成"每段都算"——通过把技能的 resPerPoint 临时放大不成立，
+    // 改为把 `segmentResOnce` 的判据改坏（引擎源码级）不现实 ⇒ 用「两段各自跑单技能」复算期望值。
+    // A：默认关
+    if (A.length !== 1) segBad.push(`默认关应为 1 条聚合，实际 ${A.length}`);
+    else if (!near702(A[0].mult, B702 + 3 * RPP702)) segBad.push(`默认关 mult ${A[0].mult} ≠ ${B702 + 3 * RPP702}`);
+    // B：段模式
+    if (B.length !== 2) segBad.push(`段模式应为 2 条，实际 ${B.length}`);
+    else {
+      if (!near702(B[0].mult, 198.81)) segBad.push(`段1 mult ${B[0].mult} ≠ 198.81`);
+      if (!near702(B[1].mult, 795.24 + 3 * RPP702)) segBad.push(`段2 mult ${B[1].mult} ≠ ${795.24 + 3 * RPP702}`);
+      if (!near702(B[0].hitT, 1)) segBad.push(`段1 hitT ${B[0].hitT} ≠ 1`);
+      if (!near702(B[1].hitT, Math.round((1 + 22 / 60) * 1e6) / 1e6)) segBad.push(`段2 hitT ${B[1].hitT} ≠ 1.366667`);
+      if (B[0].seg !== 0 || B[1].seg !== 1) segBad.push(`segmentIndex ${B[0].seg}/${B[1].seg} ≠ 0/1`);
+      if (B[0].cast !== 2 || B[1].cast !== 2) segBad.push(`castSegs ${B[0].cast}/${B[1].cast} ≠ 2/2`);
+      const sumB = B[0].dmg + B[1].dmg;
+      if (!near702(sumB, A[0].dmg, 1e-6 * Math.max(1, Math.abs(A[0].dmg)))) segBad.push(`Σ段dmg ${sumB} ≠ 整段 ${A[0].dmg}（资源倍率不是一次？）`);
+    }
+    // C：cancelAfter=0 ⇒ 只剩第 1 段；资源倍率**在 actionStart 已扣、取消不返还**，整技能只算一次 ⇒ 落在这唯一一段上
+    if (C.length !== 1 || !near702(C[0].mult, 198.81 + 3 * RPP702)) segBad.push(`cancelAfter=0 ⇒ ${C.length} 条 / mult ${C[0] && C[0].mult}（应 1 条 ${198.81 + 3 * RPP702}：资源已扣不返还）`);
+    // D/E：only/skip
+    if (Dd.length !== 1 || !near702(Dd[0].mult, 795.24 + 3 * RPP702)) segBad.push(`only=[1] ⇒ ${Dd.length} 条 / mult ${Dd[0] && Dd[0].mult}`);
+    if (E.length !== 1 || !near702(E[0].mult, 795.24 + 3 * RPP702)) segBad.push(`skip=[0] ⇒ ${E.length} 条 / mult ${E[0] && E[0].mult}`);
+    // F：at:"first"
+    if (F.length !== 2 || !near702(F[0].mult, 198.81 + 3 * RPP702) || !near702(F[1].mult, 795.24)) {
+      segBad.push(`at=first ⇒ ${F.map(x => x.mult).join("/")}（应 ${198.81 + 3 * RPP702}/${795.24}）`);
+    }
+    // 反向：pending-video / segMode=0 都必须回 1 条聚合
+    // ★ 审查修正（P0）：轴行 `segPlan.at` 必须真的改数字（同一 fixture 下 first 与 last 的段 mult 向量必须不同）
+    if (!(Ii.length === 2 && near702(Ii[0].mult, 198.81 + 3 * RPP702) && near702(Ii[1].mult, 795.24))) {
+      segBad.push(`G 轴行 at=first ⇒ ${Ii.map(x => x.mult).join("/")}（应 ${198.81 + 3 * RPP702}/${795.24}：资源倍率落第 1 段；旧实现只读数据侧 ⇒ 这里会与 last 逐位相同）`);
+    }
+    if (Ii.length === 2 && B.length === 2 && near702(Ii[0].mult, B[0].mult) && near702(Ii[1].mult, B[1].mult)) {
+      segBad.push("轴行 at 的 first 与 last 读数相同（控件失效）");
+    }
+    // ★ 审查第二轮：`only:[9]` 越界 ⇒ 动作起点 0 伤 + **一段都不落地**（旧实现会静默满伤害）
+    const _jSegs = Jj.filter(x => !x.action);   // 注意字段名是 `action`（runSeg702 的映射），不是 `act`
+    if (_jSegs.length !== 0) segBad.push(`only:[9] 越界 ⇒ 落了 ${_jSegs.length} 段（应 0 段：不得回落聚合）`);
+    if (!(Jj.length === 1 && near702(Jj[0].dmg, 0))) segBad.push(`only:[9] 越界 ⇒ 账本 ${Jj.length} 条 / dmg ${Jj[0] && Jj[0].dmg}（应 1 条动作起点 0 伤）`);
+    // ★ 审查四轮：动作起点行必须自带 `castSegs`（UI「只打了 M/N 段」的分母；缺了会渲染 NaN）
+    const _actCast = act702(Braw)[0];
+    if (!_actCast || _actCast.cast !== 2) segBad.push(`动作起点行 castSegs=${_actCast && _actCast.cast}（应 2）`);
+    const rev702 = { pending: G.length === 1, gateOff: Hh.length === 1 };
+    // 资源一次性（R1）的**期望值自证**：若每段都加资源倍率，Σ = 198.81+2385.72 + 795.24+2385.72 = 5765.49
+    // ★ 审查修正（P2）：原来的「R1 双算对照」是**常量对常量的算术**、且不参与判定（装饰性假证据）。
+    //   真判据是上面 `sumB ≈ A[0].dmg`（段Σ == 聚合）；这里改成读**引擎输出**的对照：
+    //   把同一技能只打单段（`only:[k]`）两次，其 Σ 必然 > 整技能（因为资源倍率会按 at 重复计）——
+    //   只有当 `segmentResOnce` 失效时才会出现「两段各自都带全额资源倍率」。这里只记录读数，判定交给 sumB。
+    const _single0 = strip702(runSeg702(1, 3, { only: [0] }));
+    const _single1 = strip702(runSeg702(1, 3, { only: [1] }));
+    const _singleSum = (_single0.concat(_single1)).reduce((a, x) => a + x.dmg, 0);
+    restore702();
+    const back702 = strip702(runSeg702(0, 3, null));
+    const restored702 = back702.length === 1 && near702(back702[0].mult, A[0].mult);
+    const revBad702 = Object.keys(rev702).filter(k => !rev702[k]).concat(restored702 ? [] : ["restore"]);
+    c706 = segBad.length === 0 && actBad.length === 0 && revBad702.length === 0;
+    n706 = `A默认关[${A.map(x => x.mult).join(",")}]｜B段模式[${B.map(x => x.mult + "@" + x.hitT).join(" , ")}]｜动作起点[${act702(Braw).map(x => x.mult + "/dmg" + x.dmg).join(",")}] ${actBad.length ? "✗ " + actBad.join("; ") : "✓"}｜C cancelAfter0[${C.map(x => x.mult)}]｜D only1[${Dd.map(x => x.mult)}]｜E skip0[${E.map(x => x.mult)}]｜F atFirst[${F.map(x => x.mult).join("/")}] ${segBad.length ? "✗ " + segBad.join("; ") : "✓"}`
+      + `｜反向[pending→聚合 ${rev702.pending}/segMode=0→聚合 ${rev702.gateOff}/还原 ${restored702}]｜单段Σ（仅记录）=${_singleSum}`;
+  } catch (e) { n706 = "ERR " + (e && e.stack); }
+  add("C706", "段执行核心(segPlan/独立hitT/资源一次性/三重闸/反向)", c706, n706);
+
+  // ★ parallel/skill-segments（阶段 3c · C707）：段时序的三条硬后果（**用注入 fixture 打在生产件上**）。
+  //   ① 段事件在**各自 damageFrame** 被主循环处理（`hitT` 逐段不同）、动作起点行 0 伤；
+  //   ② 目标按段真实结算：段 1 击杀 A ⇒ 段 2 转火 B，溢出量 = Σ段dmg − A 血量；
+  //   ③ 动作级副作用**只一次**：偏谐峰值在段模式与默认关**逐位相同**（未隔离则 ×3）；
+  //      协同段逐段入账（坎特蕾拉 变11：段模式 3 条 coop，默认关 1 条）。
+  //   为什么这三条：段事件若没真正进主循环，①会退化成同一拍；目标若按聚合账结算，②的 B 一滴血都不掉；
+  //   隔离若漏一处，③的偏谐峰值会翻倍 —— 三条各守一个**必须由时序产生**的后果。
+  let c707 = false, n707 = "";
+  try {
+    const probe703 = JSON.parse(run(`(function(){
+      ensureChar('绯雪'); ensureChar('坎特蕾拉');
+      var kx=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='绯雪';})[0];
+      var sx=(SKILLS[kx]||[]).filter(function(y){return y.id==='r11';})[0];
+      var kk=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='坎特蕾拉';})[0];
+      var sk=(SKILLS[kk]||[]).filter(function(y){return y.id==='变11';})[0];
+      var bakX = sx.segments, bakK = sk.segments;
+      var SEGX = { fps:60, status:'video', calibrated:true, steps:[
+        { id:'s1', name:'第一段', hit:0, startFrame:0, damageFrame:0, endFrame:15, cancelFromFrame:15, cancelToFrame:24 },
+        { id:'s2', name:'第二段', hit:1, startFrame:15, damageFrame:22, endFrame:30, cancelFromFrame:30, cancelToFrame:38 } ],
+        endFrame:45, source:'fixture:C707', note:'fixture' };
+      var SEGK = { fps:60, status:'video', calibrated:true, steps:[
+        { id:'k1', name:'第一段', hit:0, startFrame:0, damageFrame:0, endFrame:10, cancelFromFrame:10, cancelToFrame:14 },
+        { id:'k2', name:'第二段', hit:1, startFrame:10, damageFrame:12, endFrame:20, cancelFromFrame:20, cancelToFrame:24 },
+        { id:'k3', name:'第三段', hit:2, startFrame:20, damageFrame:24, endFrame:32, cancelFromFrame:32, cancelToFrame:36 },
+        { id:'k4', name:'第四段', hit:3, startFrame:32, damageFrame:40, endFrame:52, cancelFromFrame:52, cancelToFrame:60 } ],
+        endFrame:66, source:'fixture:C707', note:'fixture' };
+      sx.segments = SEGX; sk.segments = SEGK;
+      var out = {};
+      var row = [{ t:1, chr:'绯雪', skill:'r11', mult:null, times:1, res:0, segPlan:{} }];
+      // A：段模式（单怪）
+      AxisIn.reset(); AxisIn.set('segMode', 1); Mon.resetRun();
+      var rA = runSimulation(row);
+      // B：默认关（同一行）
+      AxisIn.reset(); AxisIn.set('segMode', 0); Mon.resetRun();
+      var rB = runSimulation(row);
+      // C：段模式 + 多怪（A 血 = 段 1 伤害 × 0.95 ⇒ 段 1 打死，段 2 转火）
+      AxisIn.reset(); AxisIn.set('segMode', 1);
+      Mon.resetRun(); Mon.setQueue([{hp:1,name:'probe'}]); Mon.setMode(1);
+      var r0 = runSimulation(row);
+      var d1 = (r0.hits||[]).filter(function(h){ return h.sid==='r11' && !h.segAction; })[0];
+      d1 = d1 ? d1.dmg : 0;
+      Mon.resetRun(); Mon.setQueue([{hp:d1*0.95,name:'A'},{hp:1e9,name:'B'}]); Mon.setMode(1);
+      var rC = runSimulation(row);
+      // D：协同逐段（变11，4 段、前 3 段协同）
+      AxisIn.reset(); AxisIn.set('segMode', 1); Mon.resetRun();
+      var rD = runSimulation([{ t:5, chr:'坎特蕾拉', skill:'变11', mult:null, times:1, res:0, segPlan:{} }]);
+      AxisIn.reset(); AxisIn.set('segMode', 0); Mon.resetRun();
+      var rE = runSimulation([{ t:5, chr:'坎特蕾拉', skill:'变11', mult:null, times:1, res:0, segPlan:{} }]);
+      AxisIn.reset();
+      sx.segments = bakX; sk.segments = bakK;
+      var pick = function(r){ return (r.hits||[]).filter(function(h){ return h.sid==='r11'; }).map(function(h){ return { dmg:h.dmg, t:h.t, hitT:(h.hitT===undefined?null:h.hitT), seg:(h.segmentIndex===undefined?null:h.segmentIndex), act:!!h.segAction }; }); };
+      var coopN = function(r){ return (r.hits||[]).filter(function(h){ return h.sid==='变11' && h.coop; }).length; };
+      var coopSegs = function(r){ return (r.hits||[]).filter(function(h){ return h.sid==='变11' && h.coop; }).map(function(h){ return (h.segmentIndex===undefined?null:h.segmentIndex); }); };
+      out.A = pick(rA); out.B = pick(rB);
+      out.d1 = d1;
+      out.Cmon = rC.mon ? { queue: rC.mon.queue.map(function(m){ return {name:m.name, hpCur:m.hpCur, dead:!!m.dead}; }),
+                            switches: (rC.mon.switches||[]).length,
+                            overs: (rC.mon.overs||[]).map(function(o){ return { dmg:o.dmg, to:o.to, mode:o.mode }; }) } : null;
+      out.hgA = rA.hg ? rA.hg.peak : null; out.hgB = rB.hg ? rB.hg.peak : null;
+      out.hgVA = rA.hg ? rA.hg.v : null; out.hgVB = rB.hg ? rB.hg.v : null;
+      out.coopD = { n: coopN(rD), segs: coopSegs(rD) };
+      out.coopE = { n: coopN(rE), segs: coopSegs(rE) };
+      out.dByMode = { seg: (rD.hits||[]).filter(function(h){return h.sid==='变11';}).length, off: (rE.hits||[]).filter(function(h){return h.sid==='变11';}).length };
+      return JSON.stringify(out);
+    })()`));
+    const bad703 = [];
+    const segA = probe703.A.filter(x => !x.act), actA = probe703.A.filter(x => x.act);
+    // ① 段事件在各自时刻 + 动作起点 0 伤
+    if (actA.length !== 1 || !(Math.abs(actA[0].dmg) < 1e-9)) bad703.push(`动作起点行 ${actA.length} 条 / dmg ${actA[0] && actA[0].dmg}`);
+    if (segA.length !== 2) bad703.push(`段账 ${segA.length} 条（应 2）`);
+    else {
+      if (!(Math.abs(segA[0].hitT - 1) < 1e-9)) bad703.push(`段1 hitT ${segA[0].hitT} ≠ 1`);
+      if (!(Math.abs(segA[1].hitT - 1.366667) < 1e-6)) bad703.push(`段2 hitT ${segA[1].hitT} ≠ 1.366667`);
+      if (!(segA[1].hitT > segA[0].hitT)) bad703.push("段时刻未递增（时序没进主循环）");
+      const sumA = segA.reduce((a, x) => a + x.dmg, 0);
+      const bDmg = probe703.B.length === 1 ? probe703.B[0].dmg : -1;
+      if (!(Math.abs(sumA - bDmg) < 1e-6)) bad703.push(`Σ段dmg ${sumA} ≠ 默认关 ${bDmg}`);
+    }
+    // ② 段 1 击杀 A ⇒ 后续段落在 B（Mon.mode=1 的既有语义：`overs.dmg` 是本笔**全量**、非溢出量，
+//      默认关同一场景读数一致 ⇒ 这里只守「A 死 / 有转火记录 / B 掉血 / 段 2 晚于击杀时刻」四件）
+    if (!probe703.Cmon) bad703.push("多怪臂没有 mon 读数");
+    else {
+      const q = probe703.Cmon.queue;
+      if (!(q[0] && q[0].dead)) bad703.push("A 未被段 1 击杀");
+      if (!(probe703.Cmon.switches >= 1)) bad703.push("没有转火记录");
+      if (!(q[1] && q[1].hpCur < 1e9 - 1e-6)) bad703.push(`B 未掉血（hpCur=${q[1] && q[1].hpCur}）`);
+      if (!(segA[1] && segA[1].hitT > 1)) bad703.push(`段2 时刻 ${segA[1] && segA[1].hitT} 未晚于击杀拍（段1 在 t=1 击杀 A）`);
+    }
+    // ③ 偏谐值只一次（段模式 == 默认关，逐位）
+    if (probe703.hgA == null || probe703.hgB == null) bad703.push("偏谐读数缺失");
+    else if (probe703.hgA !== probe703.hgB) bad703.push(`偏谐峰值 段模式 ${probe703.hgA} ≠ 默认关 ${probe703.hgB}（段事件重复累积）`);
+    if (probe703.hgVA !== probe703.hgVB) bad703.push(`偏谐终值 段模式 ${probe703.hgVA} ≠ 默认关 ${probe703.hgVB}`);
+    // ④ 协同逐段（变11：段模式 3 条、默认关 1 条）
+    if (probe703.coopD.n !== 3) bad703.push(`变11 段模式 coop ${probe703.coopD.n} 条（应 3）segs=${JSON.stringify(probe703.coopD.segs)}`);
+    // 默认关走的是**旧拆段路径**（变11 有 coopSegments）⇒ 本来就是 3 条；段模式与它逐条一致才是「协同逐段」。
+    if (probe703.coopE.n !== 3) bad703.push(`变11 默认关 coop ${probe703.coopE.n} 条（旧拆段路径应为 3）`);
+    if (JSON.stringify(probe703.coopD.segs) !== JSON.stringify(probe703.coopE.segs)) bad703.push(`协同段号不一致 seg=${JSON.stringify(probe703.coopD.segs)} off=${JSON.stringify(probe703.coopE.segs)}`);
+    if (probe703.dByMode.seg !== 5) bad703.push(`变11 段模式账本 ${probe703.dByMode.seg} 条（应 5 = 1 动作起点 + 4 段）`);
+    // ★ 审查修正（P2）：默认关的账本条数也要有判据（旧拆段路径 = 4 段，没有动作起点行）
+    if (probe703.dByMode.off !== 4) bad703.push(`变11 默认关账本 ${probe703.dByMode.off} 条（旧拆段路径应 4）`);
+    c707 = bad703.length === 0;
+    n707 = `A段模式[${probe703.A.map(x => (x.act ? "act" : "s" + x.seg) + ":" + x.dmg + "@" + x.hitT).join(" , ")}]｜B默认关[${probe703.B.map(x => x.dmg + "@" + x.t).join(",")}]｜多怪[A死=${probe703.Cmon && probe703.Cmon.queue[0].dead} 转火=${probe703.Cmon && probe703.Cmon.switches} 溢出=${probe703.Cmon && probe703.Cmon.overs.reduce((a, x) => a + x.dmg, 0)}]｜偏谐 seg/off=[${probe703.hgA}/${probe703.hgB}]｜变11 coop seg/off=[${probe703.coopD.n}/${probe703.coopE.n}] 账本[${probe703.dByMode.seg}/${probe703.dByMode.off}]${bad703.length ? " ✗ " + bad703.join("; ") : " ✓"}`;
+  } catch (e) { n707 = "ERR " + (e && e.stack); }
+  add("C707", "段时序三后果(独立hitT/逐段击杀转火/副作用一次/协同逐段)", c707, n707);
+
+  // ★ parallel/skill-segments（阶段 4 · C708）：切人滞留（`switchPolicy`）与动作尾部收尾。
+  //   规格 §2.5：`remainingAction`（动作播完）/ `frames`（lingerFrames 个 60fps 帧）/ `none`（立即离场）；
+  //   `leaveFrame` 显式覆盖窗口；`keepPendingSegments:true` = 未落地段照样保留。
+  //   判据：窗口内段数、`endedEarly / plannedEndFrame / actualEndFrame` 三件、
+  //        以及「滞留段不算在场」的源码锚（`_hitOpts.onfieldChr` 段事件取 `_onfieldNow`）。
+  //   靶子 = 绯雪 r11 fixture（damageFrame 0 / 22，endFrame 45）：段 2 在 t=1.366667，动作尾 1.75。
+  let c708 = false, n708 = "";
+  try {
+    const pr704 = JSON.parse(run(`(function(){
+      ensureChar('绯雪');
+      var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='绯雪';})[0];
+      var s=(SKILLS[k]||[]).filter(function(y){return y.id==='r11';})[0];
+      var bak = s.segments;
+      s.segments = { fps:60, status:'video', calibrated:true, steps:[
+        { id:'s1', name:'第一段', hit:0, startFrame:0, damageFrame:0, endFrame:15, cancelFromFrame:15, cancelToFrame:24 },
+        { id:'s2', name:'第二段', hit:1, startFrame:15, damageFrame:22, endFrame:45, cancelFromFrame:30, cancelToFrame:38 } ],
+        endFrame:45, source:'fixture:C708', note:'fixture' };
+      AxisIn.reset(); AxisIn.set('segMode', 1);
+      var run1 = function(pol, extra){
+        Mon.resetRun();
+        var row = { t:1, chr:'绯雪', skill:'r11', mult:null, times:1, res:0, segPlan:{} };
+        if (pol) row.switchPolicy = pol;
+        if (extra) { Object.keys(extra).forEach(function(k){ row.segPlan[k] = extra[k]; }); }
+        var r = runSimulation([row]);
+        var hs = (r.hits||[]).filter(function(h){ return h.sid==='r11'; });
+        var act = hs.filter(function(h){ return h.segAction; })[0] || null;
+        var segs = hs.filter(function(h){ return !h.segAction; });
+        return { n: segs.length, ts: segs.map(function(h){ return h.t; }),
+                 planned: act ? act.plannedEndFrame : null, actual: act ? act.actualEndFrame : null,
+                 early: act ? !!act.endedEarly : null, dropped: act ? act.segDropped : null,
+                 pmod: act ? act.switchPolicy : null };
+      };
+      var out = { A: run1(null), B: run1({mode:'none'}), C: run1({mode:'frames', lingerFrames:15}),
+                  D: run1({mode:'frames', lingerFrames:30}), E: run1({mode:'none', keepPendingSegments:true}),
+                  F: run1({mode:'none', leaveFrame:30}),
+                  // ★ keepOnSwitch：窗口外但**点名保留**的段照样落地（比 keepPendingSegments 更细）
+                  G: run1(null, { keepOnSwitch: [1] }),
+                  // ★ 审查 P2：**滞留段不算在场** —— 第二行是队友，段落地时在场者必须是队友（不是施放者）
+                  H: run2() };
+      function run2() {
+        Mon.resetRun();
+        AxisIn.set('segMode', 1);
+        var r = runSimulation([
+          { t:1, chr:'绯雪', skill:'r11', mult:null, times:1, res:0, segPlan:{} },
+          { t:1.1, chr:'千咲', skill:'r21', mult:null, times:1, res:0, note:'' }
+        ]);
+        var hs = (r.hits||[]).filter(function(h){ return h.sid==='r11'; });
+        return hs.map(function(h){ return { of: (h.onfieldChr===undefined?null:h.onfieldChr), cs: (h.caster===undefined?null:h.caster), act:!!h.segAction, t:h.t, seg:(h.segmentIndex===undefined?null:h.segmentIndex) }; });
+      }
+      AxisIn.reset();
+      s.segments = bak;
+      return JSON.stringify(out);
+    })()`));
+    const b704 = [];
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    // A 默认 = remainingAction：两段都落地、不早退
+    if (pr704.A.n !== 2) b704.push(`A remainingAction 段数 ${pr704.A.n}（应 2）`);
+    if (pr704.A.early !== false || pr704.A.dropped !== 0) b704.push(`A endedEarly ${pr704.A.early}/dropped ${pr704.A.dropped}`);
+    if (!eq(pr704.A.planned, 45) || !eq(pr704.A.actual, 45)) b704.push(`A planned/actual=${pr704.A.planned}/${pr704.A.actual}（应 45/45）`);
+    if (pr704.A.pmod !== "remainingAction") b704.push(`A pmode=${pr704.A.pmod}`);
+    // B none：只 damageFrame=0 的段赶上 ⇒ 1 段、早退、actualEnd = 段1 的 endFrame 15
+    if (pr704.B.n !== 1) b704.push(`B none 段数 ${pr704.B.n}（应 1）`);
+    if (pr704.B.early !== true || pr704.B.dropped !== 1) b704.push(`B endedEarly ${pr704.B.early}/dropped ${pr704.B.dropped}`);
+    if (!eq(pr704.B.actual, 15)) b704.push(`B actualEndFrame ${pr704.B.actual}（应 15）`);
+    if (pr704.B.pmod !== "none") b704.push(`B pmode=${pr704.B.pmod}`);
+    // C frames:15 ⇒ deadline 1.25 < 段2 的 1.366667 ⇒ 截断
+    if (pr704.C.n !== 1 || pr704.C.early !== true) b704.push(`C frames15 段数 ${pr704.C.n}/early ${pr704.C.early}（应 1/true）`);
+    // D frames:30 ⇒ deadline 1.5 ≥ 1.366667 ⇒ 两段
+    if (pr704.D.n !== 2 || pr704.D.early !== false) b704.push(`D frames30 段数 ${pr704.D.n}/early ${pr704.D.early}（应 2/false）`);
+    // E keepPendingSegments ⇒ 窗口外也保留
+    if (pr704.E.n !== 2) b704.push(`E keepPending 段数 ${pr704.E.n}（应 2）`);
+    // F leaveFrame:30 ⇒ 覆盖窗口到 1.5 ⇒ 两段
+    if (pr704.F.n !== 2) b704.push(`F leaveFrame30 段数 ${pr704.F.n}（应 2）`);
+    // G keepOnSwitch:[1]（窗口外点名保留，比 keepPendingSegments 更细）
+    if (pr704.G.n !== 2) b704.push(`G keepOnSwitch 段数 ${pr704.G.n}（应 2）`);
+    // H **滞留段不算在场**（数值无关但直接可断言）：动作起点 = 施放者，段落地时 = 队友
+    if (!Array.isArray(pr704.H) || pr704.H.length !== 3) b704.push(`H 多角色臂账本 ${pr704.H && pr704.H.length}（应 3）`);
+    else {
+      const _act = pr704.H.find(x => x.act), _segs = pr704.H.filter(x => !x.act);
+      if (!_act || _act.cs !== "绯雪") b704.push(`H 动作起点 caster=${_act && _act.cs}（应 绯雪）`);
+      if (_segs.length !== 2) b704.push(`H 段账 ${_segs.length}（应 2）`);
+      // 本 fixture 的段0 与施放**同刻**（damageFrame=0）⇒ 那时千咲还没登场，在场者仍是绯雪；
+      // 段1（t=1.366667 > 1.1）才是「滞留段」—— 在场者必须是千咲（**不算旧的施放者在场**）。
+      else for (const s of _segs) {
+        const _want = (s.t > 1.1) ? "千咲" : "绯雪";
+        if (s.of !== _want) b704.push(`H 段${s.seg}@${s.t} onfield=${s.of}（应 ${_want}）`);
+      }
+    }
+    // 源码锚：滞留段不算在场（段事件取 `_onfieldNow`）
+    const anchor704 = "_hitOpts.onfieldChr = (ev.auto || ev.consumeTick || ev.seqTick) ? _onfieldNow : (ev._segChild ? _onfieldNow : ev.chr)";
+    const html704 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    if (html704.indexOf(anchor704) < 0) b704.push("源码锚缺失：段事件未取 _onfieldNow（滞留段会被算回在场）");
+    // ★ 审查第二轮：`settleMods` 是**纯读**函数 ⇒ 不许加 `_segChild` 隔离（隔离会丢全库 4 条 settleMod 规则的修正）
+    if (html704.indexOf("!ev._segChild && window.Mech && _mech.size && Mech.settleMods") >= 0) {
+      b704.push("settleMods 被过度隔离（纯读函数，隔离会丢 DOT 的 noDecay/crit 修正）");
+    }
+    // ★ 审查三轮 A：`Mech.trail` 不该按「是不是段事件」跳过（`trailPass` 按附加笔数驱动、天然幂等），
+    //   只该按「本拍有无附加」（= 非首段的段事件）。两处调用点都必须带 `!ev._segFirst`。
+    const _trailGuards = (html704.match(/\? null : Mech\.trail/g) || []).length;
+    // 审查五轮 A 后：只有「applyEffects 之后」那一处需要守卫（非首段 `skipEffects:true` ⇒ 无附加 ⇒ 天然 `n=0`）；
+    // 补层那一处**必须无条件跑**（floor 撤回隔离后段事件可能有补层）。
+    if (_trailGuards !== 1) b704.push(`Mech.trail 的守卫 ${_trailGuards} 处（应 1 处：补层那处必须无条件跑）`);
+    const _trailBad = (html704.match(/ev\._segChild \? null : Mech\.trail/g) || []).length;
+    if (_trailBad !== 0) b704.push(`Mech.trail 仍在按「是不是段事件」跳过（${_trailBad} 处）⇒ 首段轨迹会丢`);
+    if (html704.indexOf("const _segNoTrail1 = ev._segChild && !ev._segFirst;") >= 0) {
+      b704.push("补层那处 Mech.trail 又被加了段判断（floor 撤回隔离后段事件可能有补层，加了会丢轨迹）");
+    }
+    // ★ 审查五轮 A：`floor` 不许隔离（每事件一次 + `floorPass` 自带 min 自限制 ⇒ 不重复）
+    if (html704.indexOf("if (Mech.floor && !ev._segChild)") >= 0) {
+      b704.push("Mech.floor 被隔离（每事件一次的环境补层，隔离会让段间补层漏拍）");
+    }
+    c708 = b704.length === 0;
+    n708 = `A[${pr704.A.n}段 ${pr704.A.pmod} ${pr704.A.planned}/${pr704.A.actual} early=${pr704.A.early}]｜B none[${pr704.B.n}段 ${pr704.B.actual} early=${pr704.B.early}]｜C frames15[${pr704.C.n}]｜D frames30[${pr704.D.n}]｜E keepPending[${pr704.E.n}]｜F leaveFrame30[${pr704.F.n}]${b704.length ? " ✗ " + b704.join("; ") : " ✓"}`;
+  } catch (e) { n708 = "ERR " + (e && e.stack); }
+  add("C708", "切人滞留(remainingAction/frames/none/leaveFrame/keepPending/收尾三件)", c708, n708);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

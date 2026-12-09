@@ -1,0 +1,40 @@
+{
+ "_fixture": true,
+ "source": "test-fixture: synthesized, NOT measured",
+ "note": "仅用于测试，永不写入 data/角色-技能.js；合成：两段 22/78 帧落地、132 帧收招，取消窗各取末 8~12 帧（合成值，与真实视频无关）。校验口径 = schema-check S5 / 114 §2.1 C1~C10。",
+ "character": "千咲",
+ "code": "r21",
+ "skillName": "锯环·终结伤害",
+ "hitsCount": 2,
+ "coopSegments": [],
+ "segments": {
+  "fps": 60,
+  "status": "video",
+  "calibrated": true,
+  "steps": [
+   {
+    "id": "s1",
+    "name": "第一段·锯环切入",
+    "hit": 0,
+    "startFrame": 0,
+    "damageFrame": 22,
+    "endFrame": 52,
+    "cancelFromFrame": 44,
+    "cancelToFrame": 52
+   },
+   {
+    "id": "s2",
+    "name": "第二段·终结",
+    "hit": 1,
+    "startFrame": 60,
+    "damageFrame": 78,
+    "endFrame": 132,
+    "cancelFromFrame": 120,
+    "cancelToFrame": 132
+   }
+  ],
+  "endFrame": 140,
+  "source": "test-fixture: synthesized, NOT measured",
+  "note": "合成：两段 22/78 帧落地、132 帧收招，取消窗各取末 8~12 帧（合成值，与真实视频无关）；合成段表只供测试（fixture），不是实测帧位，不得据此改生产数据"
+ }
+}
