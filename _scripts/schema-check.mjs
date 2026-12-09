@@ -2758,6 +2758,88 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
       }
     }
   }
+
+  // ⑨ 响应派生（`harmResp.respSkill`）契约 —— parallel/skill-data-repair · C704
+  //   ------------------------------------------------------------
+  //   响应的倍率来源从「占位基数 `hack`」改成「技能库里的某条技能（官方 `hits`）」以后，数据侧有三条
+  //   **静默失效**的写法，每条都只会让响应变 0 或双算，而引擎侧只有 C704 一条断言在守：
+  //     ① 三种来源（`hack` / `mult` / `respSkill`）**同时写** ⇒ 其中一个永远读不到（双算温床）；
+  //     ② `respSkill` 拼错 / 指向一条没有 `hits` 的技能 ⇒ 引擎 fail-closed 抛错；
+  //     ③ `respSkill` 指向的技能 `Σhits ≠ mult` ⇒ 与 C701 的全库口径打架。
+  //   三条都在这里判**硬错误**（H）：缺字段 / 错类型 / 未知技能一律不许过。
+  for (const c of CHAR_DB) {
+    const hr = c && c.harmResp;
+    if (!hr) continue;
+    const tag = `DATA_CHAR_DB[${c.k}].harmResp`;
+    if (typeof hr !== "object" || Array.isArray(hr)) { hard("S5", `${tag} 必须是对象`); continue; }
+    const srcs = ["hack", "mult", "respSkill"].filter((k) => hr[k] != null);
+    if (srcs.length !== 1) {
+      hard("S5", `${tag} 的倍率来源必须**恰好一个**（hack / mult / respSkill），现在是 `
+        + (srcs.length ? srcs.join(" + ") : "0 个") + " —— 两个并存时必有一个永远不被读到（双算 / 静默失效）");
+    }
+    if (hr.cd != null && !(Number(hr.cd) > 0)) hard("S5", `${tag}.cd 必须是正数（现在 ${hr.cd}）`);
+    if (hr.chainMult != null) {
+      if (typeof hr.chainMult !== "object" || Array.isArray(hr.chainMult)) {
+        hard("S5", `${tag}.chainMult 必须是「链数 → 倍率」对象`);
+      } else {
+        for (const k of Object.keys(hr.chainMult)) {
+          if (!/^\d+$/.test(k)) hard("S5", `${tag}.chainMult 的键 "${k}" 必须是整数链数`);
+          if (!(Number(hr.chainMult[k]) > 0)) hard("S5", `${tag}.chainMult["${k}"] 必须是正数`);
+        }
+      }
+    }
+    if (hr.respSkill != null) {
+      const sk = String(hr.respSkill).trim();
+      const list = SKILLS_DB[c.k] || SKILLS_DB[canonKey(c.k)] || [];
+      const sd = sk ? list.find((s) => String(s.code) === sk) : null;
+      if (!sk) hard("S5", `${tag}.respSkill 不能是空串`);
+      else if (!sd) {
+        hard("S5", `${tag}.respSkill="${sk}" 在 ${c.k} 的技能库里查不到 —— 响应会 fail-closed（引擎抛错），`
+          + "不是静默按 0 结算；要摘掉响应来源请把整个 respSkill 字段删掉并声明 hack/mult");
+      } else {
+        const hits = Array.isArray(sd.hits) ? sd.hits : null;
+        if (!hits || !hits.length) hard("S5", `${tag}.respSkill="${sk}" 指向的技能没有 hits（响应没有段可结算）`);
+        else {
+          const sum = hits.reduce((a, b) => a + (Number(b) || 0), 0);
+          if (Math.abs(sum - (Number(sd.mult) || 0)) > 0.02) {
+            hard("S5", `${tag}.respSkill="${sk}" 的 Σhits(${sum.toFixed(2)}) ≠ mult(${sd.mult})（与 C701 同一口径）`);
+          }
+        }
+      }
+    }
+  }
+
+  // ⑩ `zone:"fixDmg"` 固定伤害契约 —— C703（景燃 s21 的 55）与千咲 C1（61803）都走这条
+  //   ------------------------------------------------------------
+  //   四条静默失效：`value` 非正数（等于没加）、`thisHit` 写成非布尔（真值判据漂）、
+  //   `thisHit:true` 但 `start/end` 不是 `"t"`（pre 档写不进本击）、
+  //   `when.skills` 指向该角色技能库里没有的 code（规则永不派发）。
+  const _fixRules = [];
+  for (const k of Object.keys(STATES)) {
+    const rs = (STATES[k] || {}).rules || [];
+    for (let i = 0; i < rs.length; i++) {
+      for (const b of (rs[i].buff || [])) if (b && b.zone === "fixDmg") _fixRules.push({ where: `DATA_STATES.${k}.rules[${i}]`, chr: k, rule: rs[i], b });
+    }
+  }
+  for (const b of BUFFS) if (b && b.zone === "fixDmg") _fixRules.push({ where: `DATA_BUFFS[${b.id}]`, chr: b.chr, rule: null, b });
+  for (const f of _fixRules) {
+    const tag = `${f.where} 的 ${f.b.id || "(无 id)"}（zone:"fixDmg"）`;
+    if (!Number.isFinite(Number(f.b.value)) || !(Number(f.b.value) > 0)) {
+      hard("S5", `${tag} 的 value 必须是正有限数（现在 ${f.b.value}）—— 非正数等于这条固定伤害不存在`);
+    }
+    if (f.b.thisHit != null && typeof f.b.thisHit !== "boolean") hard("S5", `${tag} 的 thisHit 必须是布尔`);
+    if (f.b.thisHit === true && !(f.b.start === "t" && f.b.end === "t")) {
+      hard("S5", `${tag} 声明 thisHit:true 但 start/end 不是 "t"/"t"（pre 档只认本击补表，写进别的窗口不会生效）`);
+    }
+    if (f.b.start === "t" && f.b.end != null && f.b.end !== "t") hard("S5", `${tag} 写 start:"t" 时 end 也必须是 "t"`);
+    const skills = (f.rule && f.rule.when && f.rule.when.skills) || null;
+    if (skills && f.chr) {
+      const known = (SKILLS_DB[f.chr] || SKILLS_DB[canonKey(f.chr)] || []).map((s) => String(s.code));
+      for (const s of skills) {
+        if (known.indexOf(String(s)) < 0) hard("S5", `${tag} 的 when.skills 引用了 ${f.chr} 技能库里没有的 "${s}"（规则永不派发）`);
+      }
+    }
+  }
 }
 
 // ---------------------------------------------------------------- 报告
