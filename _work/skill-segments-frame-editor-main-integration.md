@@ -181,7 +181,7 @@ node _scripts\verify-all.mjs --tag seg-frame-main-integ-2 --json
 
 ### 7.2 两档串行（受限令牌档）
 
-`workspace-write` 受限令牌子会话（独立会话，非本会话进程）在**同一工作树、同一 HEAD** 上串行复跑，日志 `_work\verify\tier-restricted\*`：
+`workspace-write` 受限令牌子会话（独立会话，非本会话进程）在**同一工作树**的代码末位 **`176a8950`** 上串行复跑（其后的 `812657d1` 只改 Markdown，受测件 sha256 与它逐字节相同），日志 `_work\verify\tier-restricted\*`：
 
 | 闸 | 受限档读数 | 与完全访问档对比 |
 | --- | --- | --- |
@@ -189,9 +189,9 @@ node _scripts\verify-all.mjs --tag seg-frame-main-integ-2 --json
 | `schema-check` | 结构契约通过（**H=0**） | 相同 |
 | `phase-fields` | **465 rules** ｜踩点 **0** ｜`RESULT: PASS` | 相同 |
 | `migrate-fingerprint --vs-archive` | 命中 **4233 行** ｜差异 **0 行** ｜逐位等价 ✅ | 相同 |
-| `test-engine` | **全部通过（705 项）**；其中 C454/C672/C678 的 **CLI 子判据**因 `spawnSync … EPERM` 跳过（日志原话「跳过 ≠ 通过，完全访问档已补真跑」），函数级判据逐条照跑 | 函数级同；CLI 层由完全档补 |
-| `domtest` | **跑不动**：9/9 支退出码 −1（受限令牌下 `spawn` 被拒；`--keep-going` 同样 9/9），**属环境不属代码** | 完全档 **9/9** |
-| `ui-v2` `node --test` | **跑不动**：69/69 文件 `spawn EPERM`（Vite/esbuild 需要起子进程），**属环境不属代码** | 完全档 **372/372** |
+| `test-engine` | **全部通过（705 项）**、0 条 FAIL；但有 **3 处环境跳过**：`C454` 的 CLI 退出码子判据、`C672` 的 ④旧轴子判据、`C678` 的 ④指纹子判据（原文「spawnSync 被拒：EPERM …；牙齿探针=true；跳过 ≠ 通过，完全访问档已补真跑」）。函数级判据逐条硬判通过 | 函数级同；CLI/旧轴/指纹三类子判据由完全档真跑补 |
+| `domtest` | **跑不动**：9/9 支退出码 −1（受限令牌下 `spawn` 被拒；`--keep-going` 同样 9/9）。**旁证**：单独直跑 `node _vendor\domtest\check-paths.mjs` ⇒ `PASS / rc=0`（静态内容本身是绿的，红的只是「起不了子进程」这一层） | 完全档 **9/9** |
+| `ui-v2` `node --test` | **跑不动**：69 个测试文件**全部** `spawn EPERM`（Vite/esbuild 要起子进程），每个文件被记成 1 条 test ⇒ `tests 69 / pass 0 / fail 69`，**372 条子测试一条都没执行到**（不能读成「372 里坏 69」） | 完全档 **372/372** |
 
 **受测件 0 变动**：8 件文件跑前跑后 sha256 **逐字节相同** —— `html 8D5DC9CA…69E981B`／`角色-技能 9B16F185…E1F59ED`／`机制-状态 CCD9EAD6…A6A28D`／`test-engine 88ECB327…F705CA`／`schema-check 87437E06…1F5AC4`／`factorySource 9241268A…59B158`／`RowBreakdownDrawer F53D5E96…BAC556`（`data\机制-面板.js` 不存在，已跳过）。`git status` 除 `_work\verify\` 与既有两个未跟踪项外无变化。
 
