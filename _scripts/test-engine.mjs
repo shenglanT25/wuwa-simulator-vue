@@ -366,7 +366,7 @@ export async function runAll() {
     return JSON.stringify({chars:chars, skills:n});
   })()`);
   const s2 = JSON.parse(stats);
-  add("C2", "60 角色 / 1352 技能", s2.chars === 60 && s2.skills === 1352, `角色=${s2.chars} 技能=${s2.skills}`);   // parallel/sf（C687）：穗穗 +`r1`【康衢之谣】（零伤，展开山河水境）= 1351   // J-117：坎特蕾拉 a23c +1   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348
+  add("C2", "60 角色 / 1353 技能", s2.chars === 60 && s2.skills === 1353, `角色=${s2.chars} 技能=${s2.skills}`);   // parallel/sf（C687）：穗穗 +`r1`【康衢之谣】（零伤，展开山河水境）= 1351   // J-117：坎特蕾拉 a23c +1   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348；★ skill-data-repair：露西 +`c01`【骇破响应·数据崩解伤害】= 1353
 
   // C3 分支覆盖
   const nob = run(`(function(){
@@ -5739,10 +5739,13 @@ export async function runAll() {
     // ★ parallel/suisiui（C697）：+穗穗 `xw1`【翾舞】（零伤承载行，type=协奏、无 castTypes）⇒ 协奏 61→**62**、
     //   总数 1351→**1352**；「覆盖 withCast 451」与其余八类**一位未动**（这条守的正是「新增技能不许顺手改别的
     //   type / 不许顺手填施放类型」）。
-    const distOk = norm(o.dist) === norm({ '协奏': 62, '普攻': 621, '共鸣技能': 209, '共鸣解放': 127, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });   // ★ parallel/sf（C687）：+穗穗 r1（type=共鸣解放）⇒ 126→127
+    // ★ skill-data-repair：+露西 `c01`【骇破响应·数据崩解伤害】（响应类，施放类型按既有震谐响应口径留空）⇒
+    //   总数 1352→**1353**、共鸣技能 209→**210**；其余八类与 withCast 1342 **一位未动**。
+    //   官方源 = `_scripts\_appfeng-cache\1511.json` skill[2] 黑墙深度「骇破响应·数据崩解伤害」。
+    const distOk = norm(o.dist) === norm({ '协奏': 62, '普攻': 621, '共鸣技能': 210, '共鸣解放': 127, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });   // ★ parallel/sf（C687）：+穗穗 r1（type=共鸣解放）⇒ 126→127
     // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
     // ★ v601 castTypes 治理：覆盖 451→1342（+891，只加 castTypes 字段；type 九类分布一位未动，下方 distOk 照旧守）
-    c216 = o.n === 1352 && distOk && o.withCast === 1342 && o.typesBad.length === 0      && o.pairBad.length === 0 && o.castBad.length === 0;
+    c216 = o.n === 1353 && distOk && o.withCast === 1342 && o.typesBad.length === 0      && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
       + "｜castTypes 混进伤害类型值 " + (o.castBad.join(",") || 0)
@@ -5881,7 +5884,7 @@ export async function runAll() {
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
       + "｜结构/去重问题 " + o.loopBad.length + "｜重复取值 " + o.dupVal.length
-      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1352";
+      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1353";
   } catch (e) { n219 = String(e.message); }
   add("C219", "施放类型批3·四类落地", c219, n219);
 
@@ -6133,8 +6136,8 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1352 && o.withCast === 1342
-      && o.bad.length === 0 && o.frozenBad.length === 0;   // v386 B10：1343→1347、440→448；v537 心「转相」+1；J-117 坎特蕾拉 a23c +1（castTypes 留空）；★ v601 治理 +891=1342；★ parallel/suisiui（C697）穗穗 xw1【翾舞】+1（castTypes 留空 ⇒ withCast 不动）
+    c224 = o.n === 1353 && o.withCast === 1342
+      && o.bad.length === 0 && o.frozenBad.length === 0;   // v386 B10：1343→1347、440→448；v537 心「转相」+1；J-117 坎特蕾拉 a23c +1（castTypes 留空）；★ v601 治理 +891=1342；★ parallel/suisiui（C697）穗穗 xw1【翾舞】+1（castTypes 留空 ⇒ withCast 不动）；★ skill-data-repair 露西 c01 +1（响应类留空 ⇒ withCast 不动）
     n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
       + "｜本组施放≠伤害类型 " + o.diverge.length + " 条：" + (o.diverge.join("、") || 0)
@@ -47538,8 +47541,12 @@ let c548 = false, n548 = "";
                  '菲比|a13':["普攻"],'菲比|a14':["普攻"],'露帕|e31':["共鸣技能"],'赞妮|e11':["共鸣技能"],
                  '赞妮|e12':["共鸣技能"],'卡提希娅|空01':["普攻"]
       };
-      // ② 留空 7（v372 冻结 6 + J-117 a23c）③ 待证据 2（无分支无原文，不猜）
-      var BLANK = ['吟霖|e41','坎特蕾拉|a23c','爱弥斯|e21','琳奈|e21','白芷|c01','莫宁|e21','露帕|e23'];
+      // ② 留空 8（v372 冻结 6 + J-117 a23c + ★ skill-data-repair 露西 c01）③ 待证据 2（无分支无原文，不猜）
+      //   ★ 露西 c01【骇破响应·数据崩解伤害】留空的依据 = **既有震谐响应口径**（爱弥斯/琳奈/莫宁 e21 三条同族：
+      //     「响应」是状态结算、没有独立施放动作 ⇒ 不声明 castTypes），与 丽贝卡 z31b【骇破响应·熔触伤害】同一家族。
+      //     原文（1511.json skill[2] 黑墙深度）只写「露西对处于【骇破·干涉】状态的目标造成衍射伤害并附加数据崩解效果」，
+      //     没有「施放」这个动作；不猜。
+      var BLANK = ['吟霖|e41','坎特蕾拉|a23c','爱弥斯|e21','琳奈|e21','白芷|c01','莫宁|e21','露帕|e23','露西|c01'];
       var PENDING = ['丽贝卡|z31b','露西|r11b'];
       function scan(){
         var exactBad=[], blankBad=[], pendBad=[], n=0, withCast=0, missing=[];
@@ -47553,7 +47560,8 @@ let c548 = false, n548 = "";
       }
       var base = scan();
       var wantMissing = BLANK.concat(PENDING).concat(['穗穗|xw1']).sort();   // ★ parallel/suisiui（C697）：xw1 是后台派生承载行，不是玩家施放动作 ⇒ 不声明 castTypes（与 a23c 同类）
-      var coverOk = base.n===1352 && base.withCast===1342 && JSON.stringify(base.missing)===JSON.stringify(wantMissing);
+      // ★ skill-data-repair：露西 c01【骇破响应·数据崩解伤害】是响应类（无独立施放动作）⇒ 留空，与震谐响应同口径
+      var coverOk = base.n===1353 && base.withCast===1342 && JSON.stringify(base.missing)===JSON.stringify(wantMissing);
       // 唯一真分歧：维里奈 z02 施放=重击（sname=重击 / 原文「空中重击」）、伤害=普攻；type 不许被顺手改
       var wz=get('维里奈|z02'); var divergeOk = !!wz && wz.type==='普攻' && JSON.stringify(castOf(wz))==='["重击"]';
       // ⑥ 反向四发（内存、逐项还原）
@@ -47573,11 +47581,11 @@ let c548 = false, n548 = "";
     })()`));
     c696 = o.coverOk && o.divergeOk && o.exactBad.length===0 && o.blankBad.length===0 && o.pendBad.length===0
       && o.rev.dropFill && o.rev.fillBlank && o.rev.fillPending && o.rev.wrongVal && o.restoreOk;
-    n696 = "覆盖 " + o.withCast + "/" + o.n + "（缺失 " + o.missingN + " = 留空7+待证据2+xw1）｜42 条精确值不符 " + (o.exactBad.join(',')||0)
+    n696 = "覆盖 " + o.withCast + "/" + o.n + "（缺失 " + o.missingN + " = 留空8+待证据2+xw1）｜42 条精确值不符 " + (o.exactBad.join(',')||0)
       + "｜留空被填 " + (o.blankBad.join(',')||0) + "｜待证据被填 " + (o.pendBad.join(',')||0)
       + "｜维里奈z02 施放重击/伤害普攻=" + o.divergeOk + "｜反向[摘补值/填留空/填待证据/改精确值]=" + JSON.stringify(o.rev) + "｜还原=" + o.restoreOk;
   } catch (e) { n696 = String(e.message); }
-  add("C696", "castTypes治理批(891补齐/7留空/2待证据/42精确值/覆盖不变量/反向四发)", c696, n696);
+  add("C696", "castTypes治理批(891补齐/8留空/2待证据/42精确值/覆盖不变量/反向四发)", c696, n696);
   // ------------------------------------------------------------
   //  C697 · parallel/suisiui：穗穗【翾舞】的 600【芳菲信】计时（`DATA_STATES.穗穗.autoSeq` ＋ 引擎定时派生）
   // ------------------------------------------------------------
@@ -47832,6 +47840,339 @@ let c548 = false, n548 = "";
     n700 = `配装 ${o.n} 条｜11手写缺=${o.handMiss.length}｜物化==运行时默认(` + o.names.map((nm,i)=>nm+":"+o.fid0[i]).join(" ") + `)｜反向改set判红=${!o.fidTamper}还原复绿=${o.fidRestore}`;
   } catch (e) { n700 = "ERR " + (e && e.stack); }
   add("C700", "49配装物化(60条/11手写保留/物化==buildDefaultEchoConfig零漂移/反向改set判红)", c700, n700);
+
+  // ============================================================
+  //  C701 ~ C703 · skill-data-repair（2026-12-09）：技能伤害段数 / 固定伤害数据修复批
+  // ------------------------------------------------------------
+  //  【为什么要有这道闸】`hits` 是官方 `skillInfo.array[9]`（Lv10）的**机械展开**（`_scripts\build-skills.cjs:15-27`
+  //  的 `parsePct()`：按 `+` 切项、按 `*N` 重复），但全库**没有任何闸守这件事** —— 改了 `hits` 不会红
+  //  （`_work\skill-segment-source-audit.md` §10 P2 原话：「目前没有任何闸守这件事：改了 hits 不会红」）。
+  //  缺口的真实来源：`_scripts\merge-skills.cjs:20` 的兜底 `o.hits = b.hits ? b.hits : [s.mult]` ——
+  //  凡「没吃到官方行」的 code（同名同倍率的**重复 code**、生成期被 `used` 集合挡掉的第二份）就静默退化成
+  //  「单段 = 总倍率」。本批 6 条漂泊者重复 code 正是这个病的后果，景燃 `s21` 与露西 `c01` 是另外两种。
+  //
+  //  【闸怎么做】官方缓存 `_scripts\_appfeng-cache\*.json` 是**入库件**（65 个文件 / 60 个角色名，含漂泊者四系
+  //  重复 id），`skillInfo[i]` 的键集恒为 `{name, array, unit}`、**没有段数字段**，段数只能从 `array[9]` 的
+  //  `*N` 与 `+` 展开（审计 §7 实测 2,119 条原行 / 2,028 条去重行，无一例外）。
+  //  配对优先级（保守 → 精确）：① 行名完全相同（去 `·`/`・`/空格/连字符，忽略结尾「伤害」）→
+  //  ② 互为子串（±「伤害」）→ ③ 同角色内**合计唯一相等**（审计 §1.3 的兜底，只用于「名字写法不同但确是同一行」）。
+  //  判定（只对 `mult > 0` 的行；`mult <= 0` 归 ZERO 桶）：
+  //    · 任一候选的段数组与 `hits` **逐段相等** ⇒ PASS（A）；
+  //    · 否则在「合计 ≈ mult」的候选里：`hits` 单段但官方多段 ⇒ **B 类判红**（这就是「官方多段但 hits 单段」）；
+  //      段数相同但值不同 ⇒ 判红；官方单段但 `hits` 多段 ⇒ 判红；两边都多段且段数不同 ⇒ 判红。
+  //    · 一个候选都没有 ⇒ **必须登记在 `K_UNPAIRED` 里**（逐条点名，D177③），没登记 ⇒ 判红。
+  //  另加两条全库硬断言：`Σhits == mult`（容差 0.02）与 `mult <= 0 ⇒ Σhits == 0`。
+  //  已知例外只有两类：**景燃 `s21`**（官方 `30+25` 无百分号 = 固定 55 伤害，已裁定 `mult 0`/`hits [0]`，
+  //  由 `DATA_STATES.景燃` 的 `zone:"fixDmg"` 规则结算 —— 见 C703）与**官方无伤害行／延奏空源**（登记的 29 条）。
+  // ============================================================
+  const _hgNorm = (s) => String(s == null ? "" : s).replace(/[\s·・•\-—_]/g, "");
+  const _hgStem = (s) => { const x = _hgNorm(s); return x.endsWith("伤害") ? x.slice(0, -2) : x; };
+  const _hgTol = (a, b) => Math.abs(a - b) <= Math.max(0.02, Math.abs(a) * 1e-4);
+  // 官方 Lv10 串 → 段数组（`58.85%` / `42.42%*3` / `61.50%+17.58%*7` / `16.90%*3+118.30%`）。
+  //   没有 `%` 的一律返回 null（= 无法判定段数；全库只有 4 条，逐条登记在 K_UNPAIRED 的 N 类）。
+  const _hgSegs = (raw) => {
+    const s = String(raw == null ? "" : raw).trim().replace(/％/g, "%");
+    if (!s || s.indexOf("%") < 0) return null;
+    const out = [];
+    for (const part of s.split("+")) {
+      if (!part.trim()) continue;
+      const m = part.trim().match(/^([0-9.]+)\s*%\s*(?:\*\s*([0-9]+))?$/);
+      if (!m) return null;
+      const v = Number(m[1]), n = m[2] ? parseInt(m[2], 10) : 1;
+      if (!isFinite(v) || !(n > 0)) return null;
+      for (let k = 0; k < n; k++) out.push(v);
+    }
+    return out.length ? out : null;
+  };
+  // 官方缓存装载（**只读**；入库件，缺失即判红 —— 缓存不在 ⇒ 这道闸没有牙，不许静默跳过）
+  const _hgCache = await (async () => {
+    const dir = path.join(WS, "_scripts", "_appfeng-cache");
+    const files = (await fs.readdir(dir)).filter((f) => f.endsWith(".json"));
+    const byChar = Object.create(null);
+    let rows = 0;
+    for (const f of files) {
+      let j;
+      try { j = JSON.parse(await fs.readFile(path.join(dir, f), "utf8")); } catch (e) { continue; }
+      if (!j || typeof j !== "object" || Array.isArray(j) || !j.skill) continue;
+      const cn = _hgNorm(j.name);
+      const list = byChar[cn] || (byChar[cn] = []);
+      for (const sk of j.skill) {
+        for (const it of (sk.skillInfo || [])) {
+          const arr = it.array || [];
+          const raw = arr.length > 9 ? arr[9] : "";
+          list.push({ file: f, skill: sk.name, row: it.name, raw: raw, segs: _hgSegs(raw) });
+          rows++;
+        }
+      }
+    }
+    return { dir, files: files.length, byChar, rows };
+  })();
+  // 全库对拍（**唯一一份判据**：C701 的判定、C702 的反向自证都调它）
+  const _hgScan = (dbObj) => {
+    const sumBad = [], zeroBad = [], a = [], b = [], eVal = [], eSingle = [], eCount = [], unpaired = [], tiers = [0, 0, 0];
+    for (const cn of Object.keys(dbObj)) {
+      const rows = _hgCache.byChar[_hgNorm(cn)] || [];
+      for (const sk of (dbObj[cn] || [])) {
+        const hits = (sk.hits || []).slice();
+        const mult = Number(sk.mult) || 0;
+        const sum = hits.reduce((x, y) => x + (Number(y) || 0), 0);
+        const key = cn + "|" + sk.code;
+        if (!_hgTol(sum, mult)) sumBad.push(key + " mult=" + mult + " Σhits=" + Math.round(sum * 1e6) / 1e6);
+        if (mult <= 0) { if (!_hgTol(sum, 0)) zeroBad.push(key); continue; }
+        const stem = _hgStem(sk.name);
+        let cand = rows.filter((r) => r.segs && _hgStem(r.row) === stem), tier = 1;
+        if (!cand.length) { cand = rows.filter((r) => r.segs && (_hgStem(r.row).indexOf(stem) >= 0 || stem.indexOf(_hgStem(r.row)) >= 0)); tier = 2; }
+        if (!cand.length) {
+          cand = rows.filter((r) => r.segs && _hgTol(r.segs.reduce((x, y) => x + y, 0), mult)); tier = 3;
+          if (cand.length !== 1) { cand = []; tier = 0; }
+        }
+        if (!cand.length) { unpaired.push(key); continue; }
+        // ① 逐段相等（同段数 + 同值 + 同顺序）⇒ A
+        const okA = cand.some((c) => c.segs.length === hits.length && c.segs.every((v, i) => _hgTol(v, hits[i])));
+        tiers[tier - 1]++;
+        if (okA) { a.push(key); continue; }
+        const same = cand.filter((c) => _hgTol(c.segs.reduce((x, y) => x + y, 0), mult));
+        if (!same.length) { unpaired.push(key); continue; }
+        if (hits.length === 1 && same.some((c) => c.segs.length > 1)) {
+          b.push(key + " 官方[" + same.filter((c) => c.segs.length > 1).map((c) => c.segs.join(",")).join(" / ") + "] 现[" + hits.join(",") + "]");
+        } else if (same.some((c) => c.segs.length === hits.length)) {
+          eVal.push(key + " 官方[" + same.map((c) => c.segs.join(",")).join(" / ") + "] 现[" + hits.join(",") + "]");
+        } else if (same.some((c) => c.segs.length === 1)) {
+          eSingle.push(key + " 官方[" + same.map((c) => c.segs.join(",")).join(" / ") + "] 现[" + hits.join(",") + "]");
+        } else {
+          eCount.push(key + " 官方[" + same.map((c) => c.segs.join(",")).join(" / ") + "] 现[" + hits.join(",") + "]");
+        }
+      }
+    }
+    return { sumBad, zeroBad, a, b, eVal, eSingle, eCount, unpaired, tiers };
+  };
+  // 「官方源缺失」登记（**逐条点名**；四类见 n701 的文字）
+  //   E：延奏技能 —— 官方 63 条延奏 `skillInfo` **全空**（0 条含伤害行）⇒ 库里 20 条延奏倍率是手写值，
+  //      「来源缺失」已登记 `机制交流\98-近似机制清单.md` §80 与本批报告 §5；本批**一条都没改**。
+  //   N：官方行没有百分号（固定值 / 纯数值）⇒ 段数无法从缓存判定（审计 §7 的结论：缓存不能再细分）。
+  //   D：派生 / 协同行 —— 库里手工加的伤害条，官方 `skillInfo` 无对应行（由机制派发或按倍率派生）。
+  //   X：官方没有该行（名称写法差异 + 合计也对不上，或官方本来就没有）。
+  const K_UNPAIRED = {
+    "漂泊者-湮灭|延1": "E", "仇远|延1": "E", "仇远|延2": "E", "凌阳|延1": "E", "卡卡罗|延1": "E",
+    "嘉贝莉娜|延1": "E", "安可|延1": "E", "忌炎|延1": "E", "景燃|延1": "E", "椿|延1": "E",
+    "清宵|延1": "E", "炽霞|延1": "E", "珂莱塔|延1": "E", "珂莱塔|延2": "E", "琳奈|延1": "E",
+    "秧秧·玄翎|延1": "E", "西格莉卡|延1": "E", "赞妮|延1": "E", "陆·赫斯|延1": "E", "心|延1": "E",
+    "嘉贝莉娜|a11": "N", "秧秧·玄翎|e12": "N", "陆·赫斯|a31": "N",
+    "坎特蕾拉|a23c": "D", "坎特蕾拉|mq1": "D", "折枝|a12": "D",
+    "漂泊者-气动|a5": "X", "仇远|e11": "X", "清宵|a9": "X",
+  };
+  let c701 = false, n701 = "";
+  try {
+    const db0 = JSON.parse(run("JSON.stringify(window.DATA_SKILLS_DB)"));
+    const base = _hgScan(db0);
+    const unreg = base.unpaired.filter((k) => !K_UNPAIRED[k]);
+    const stale = Object.keys(K_UNPAIRED).filter((k) => base.a.concat(base.unpaired).indexOf(k) < 0);
+    // 景燃 s21 = 唯一「非官方式」例外：官方 `30+25` 无百分号 ⇒ 无法判段数；已裁定**固定 55 伤害**
+    //   ⇒ 数据侧 `mult 0` / `hits [0]`，由 `DATA_STATES.景燃` 的 `zone:"fixDmg"` 结算（C703 守行为）。
+    const s21 = ((db0["景燃"] || []).filter((s) => s.code === "s21")[0]) || null;
+    const s21Ok = !!s21 && Number(s21.mult) === 0 && JSON.stringify(s21.hits) === "[0]";
+    // 反向自证 4 发（**内存、拍完立刻还原**）：每次都是同一个 IIFE「改 → 拍快照字符串 → 还原 → 返回快照」，
+    //   判据仍旧是同一个 `_hgScan`（D173：不给自证另写一份比较器）；最后再比一次生产件原文，证明改坏只发生在快照里。
+    const dbRaw = run("JSON.stringify(window.DATA_SKILLS_DB)");
+    const rev = {};
+    // ① 摘一条 hits（把漂泊者-导电 a05 压回兜底形态 [mult]）⇒ B 类（官方多段·hits 单段）必须点名
+    let t = JSON.parse(run(`(function(){
+      var d=DATA_SKILLS_DB['漂泊者-导电'],s=null;for(var i=0;i<d.length;i++){if(d[i].code==='a05')s=d[i];}
+      var bak=s.hits; s.hits=[s.mult]; var __o=JSON.stringify(DATA_SKILLS_DB); s.hits=bak; return __o;
+    })()`));
+    rev.dropHits = _hgScan(t).b.some((x) => x.indexOf("漂泊者-导电|a05") === 0);
+    // ② 删掉露西 c01（整条、按原位插回）⇒ 它必须从 A 桶消失
+    t = JSON.parse(run(`(function(){
+      var d=DATA_SKILLS_DB['露西'],ix=-1;for(var i=0;i<d.length;i++){if(d[i].code==='c01')ix=i;}
+      var bak=d.splice(ix,1)[0]; var __o=JSON.stringify(DATA_SKILLS_DB); d.splice(ix,0,bak); return __o;
+    })()`));
+    rev.delLucy = _hgScan(t).a.indexOf("露西|c01") < 0;
+    // ③ Σhits ≠ mult（把漂泊者-湮灭 a9 的 mult +1）⇒ 全库硬断言判红
+    t = JSON.parse(run(`(function(){
+      var d=DATA_SKILLS_DB['漂泊者-湮灭'],s=null;for(var i=0;i<d.length;i++){if(d[i].code==='a9')s=d[i];}
+      var bak=s.mult; s.mult=bak+1; var __o=JSON.stringify(DATA_SKILLS_DB); s.mult=bak; return __o;
+    })()`));
+    rev.sumBad = _hgScan(t).sumBad.some((x) => x.indexOf("漂泊者-湮灭|a9") === 0);
+    // ④ 「绕过一致性闸」的另一种写法：把露西 c01 的 hits 压成单段（= 新增一条「官方多段但 hits 单段」）
+    t = JSON.parse(run(`(function(){
+      var d=DATA_SKILLS_DB['露西'],s=null;for(var i=0;i<d.length;i++){if(d[i].code==='c01')s=d[i];}
+      var bak=s.hits; s.hits=[s.mult]; var __o=JSON.stringify(DATA_SKILLS_DB); s.hits=bak; return __o;
+    })()`));
+    rev.singleSeg = _hgScan(t).b.some((x) => x.indexOf("露西|c01") === 0);
+    // 还原判据：生产件原文逐字节回到起点（不是「再扫一遍碰巧看不见」）
+    const restoreOk = run("JSON.stringify(window.DATA_SKILLS_DB)") === dbRaw;
+    c701 = _hgCache.files >= 60 && base.sumBad.length === 0 && base.zeroBad.length === 0
+      && base.b.length === 0 && base.eVal.length === 0 && base.eSingle.length === 0 && base.eCount.length === 0
+      && unreg.length === 0 && base.unpaired.length === 29 && s21Ok
+      && rev.dropHits && rev.delLucy && rev.sumBad && rev.singleSeg && restoreOk;
+    n701 = "官方缓存 " + _hgCache.files + " 文件 / " + _hgCache.rows + " 行｜A 逐段相等 " + base.a.length
+      + "（配对层级 名同/子串/合计唯一 = " + base.tiers.join("/") + "）｜零倍率桶 " + base.zeroBad.length + " 违例"
+      + "｜Σhits≠mult " + (base.sumBad.join(",") || 0)
+      + "｜官方多段·hits 单段 " + (base.b.join(" ; ") || 0)
+      + "｜段值/段数/单段 不符 " + (base.eVal.concat(base.eSingle, base.eCount).join(" ; ") || 0)
+      + "｜未登记的官方无源 " + (unreg.join(",") || 0) + "（登记 " + Object.keys(K_UNPAIRED).length + " / 实测无源 " + base.unpaired.length + "）"
+      + "｜已可配对但仍在登记里 " + stale.length + "：" + (stale.join(",") || 0)
+      + "｜景燃s21 裁定形态(mult0/hits[0])=" + s21Ok
+      + "｜反向[摘hits/删露西/Σhits/压单段]=" + JSON.stringify(rev) + "｜还原=" + restoreOk;
+  } catch (e) { n701 = "ERR " + (e && e.stack); }
+  add("C701", "hits↔官方展开一致性闸(全库1214配对/Σhits硬断言/29条无源逐条登记/景燃s21裁定/反向四发)", c701, n701);
+
+  // ============================================================
+  //  C702 · skill-data-repair：修复批的**参数化断言**（逐条对官方行 + `mult` 一位不动 + 同技能双 code 一致）
+  // ------------------------------------------------------------
+  //  6 条漂泊者重复 code 的病根（`_work\skill-segment-source-audit.md` §3.1）：同一条技能有两份 code，
+  //  只有一份拿到官方 `hits`（`build-skills.cjs` 的 `used` 去重把第二份挡掉 ⇒ `merge-skills.cjs:20` 兜底成 [mult]）。
+  //  本批只补 `hits`，`mult`/`desc`/`type`/`castTypes` **一个字段都不动**（下表逐条把 mult 也钉住）。
+  //  `PAIRS` = 同技能的两份 code：两份的 `hits` 必须**逐段相同**（守住「只修了其中一份」这种半吊子修法）。
+  // ============================================================
+  const K_REPAIR = [
+    // [key, 官方 1511/1309/1604 的 Lv10 原文, 期望 hits, mult（必须一位不动）, 同技能的另一份 code（可为 null）]
+    ["漂泊者-导电|e02", "56.12%+84.17%", [56.12, 84.17], 140.29, "a05"],
+    ["漂泊者-导电|e211", "91.51%+91.51%+94.28%", [91.51, 91.51, 94.28], 277.3, "空14"],
+    ["漂泊者-湮灭|z24", "37.13%*3+111.39%", [37.13, 37.13, 37.13, 111.39], 222.78, "a9"],
+    ["漂泊者-湮灭|z25", "28.52%*4+114.07%", [28.52, 28.52, 28.52, 28.52, 114.07], 228.15, "a10"],
+    ["漂泊者-湮灭|z27", "126.65%+9.95%*4", [126.65, 9.95, 9.95, 9.95, 9.95], 166.45, "z21"],
+    ["漂泊者-湮灭|z210", "276.35%*2+9.95%*4", [276.35, 276.35, 9.95, 9.95, 9.95, 9.95], 592.5, "z23"],
+    ["露西|c01", "1094.19%+68.39%*4", [1094.19, 68.39, 68.39, 68.39, 68.39], 1367.75, null],
+  ];
+  let c702 = false, n702 = "";
+  try {
+    const db0 = JSON.parse(run("JSON.stringify(window.DATA_SKILLS_DB)"));
+    const get = (k) => {
+      const a = k.split("|");
+      return ((db0[a[0]] || []).filter((s) => s.code === a[1])[0]) || null;
+    };
+    const bad = [], pairBad = [], offBad = [], mutBad = [];
+    for (const [key, raw, want, mult, sib] of K_REPAIR) {
+      const s = get(key);
+      if (!s) { bad.push(key + " 不存在"); continue; }
+      if (JSON.stringify(s.hits) !== JSON.stringify(want)) bad.push(key + "=" + JSON.stringify(s.hits));
+      if (Number(s.mult) !== mult) mutBad.push(key + " mult=" + s.mult + "≠" + mult);
+      // 官方原文逐段复核（同一份 `_hgSegs`，与 C701 同源）
+      const segs = _hgSegs(raw);
+      if (!segs || JSON.stringify(segs) !== JSON.stringify(want)) offBad.push(key + " 官方展开=" + JSON.stringify(segs));
+      if (sib) {
+        const o = get(key.split("|")[0] + "|" + sib);
+        if (!o || JSON.stringify(o.hits) !== JSON.stringify(s.hits) || Number(o.mult) !== Number(s.mult))
+          pairBad.push(key + "↔" + sib + " hits=" + JSON.stringify(o && o.hits) + " mult=" + (o && o.mult));
+      }
+    }
+    // 露西 c01 的元数据口径（响应类：`type` 跟震谐响应 / 丽贝卡 z31b 走「共鸣技能」，**施放类型留空**、不猜）
+    const lc = get("露西|c01") || {};
+    const lcMeta = lc.name === "骇破响应·数据崩解伤害" && lc.type === "共鸣技能" && lc.elem === "衍射"
+      && lc.group === "黑墙深度" && (!lc.castTypes || lc.castTypes.length === 0);
+    // 反向自证 2 发（内存、拍完立刻还原；判据 = 同一个 _hgScan）：① 摘掉 z27 的 hits ⇒ C701 的 B 类点名；
+    //   ② 改 z210 一段值（+5）⇒ 段值不符判红。两次都只改快照、还原后再比生产件原文。
+    const dbRaw = run("JSON.stringify(window.DATA_SKILLS_DB)");
+    let t = JSON.parse(run(`(function(){
+      var d=DATA_SKILLS_DB['漂泊者-湮灭'],s=null;for(var i=0;i<d.length;i++){if(d[i].code==='z27')s=d[i];}
+      var bak=s.hits; s.hits=[s.mult]; var __o=JSON.stringify(DATA_SKILLS_DB); s.hits=bak; return __o;
+    })()`));
+    const revDrop = _hgScan(t).b.some((x) => x.indexOf("漂泊者-湮灭|z27") === 0);
+    t = JSON.parse(run(`(function(){
+      var d=DATA_SKILLS_DB['漂泊者-湮灭'],s=null;for(var i=0;i<d.length;i++){if(d[i].code==='z210')s=d[i];}
+      var bak=s.hits.slice(); s.hits[1]=s.hits[1]+5; var __o=JSON.stringify(DATA_SKILLS_DB); s.hits=bak; return __o;
+    })()`));
+    const revVal = _hgScan(t).eVal.some((x) => x.indexOf("漂泊者-湮灭|z210") === 0);
+    const restoreOk = run("JSON.stringify(window.DATA_SKILLS_DB)") === dbRaw;
+    c702 = bad.length === 0 && pairBad.length === 0 && offBad.length === 0 && mutBad.length === 0
+      && lcMeta && revDrop && revVal && restoreOk;
+    n702 = "参数化 " + K_REPAIR.length + " 条（hits 不符 " + (bad.join(",") || 0) + "｜官方展开不符 " + (offBad.join(",") || 0)
+      + "｜mult 变动 " + (mutBad.join(",") || 0) + "｜同技能双 code 不一致 " + (pairBad.join(",") || 0) + "）"
+      + "｜露西c01 元数据(名/type=共鸣技能/elem/group/施放类型留空)=" + lcMeta
+      + "｜反向[摘z27hits/改z210段值]=" + JSON.stringify({ drop: revDrop, val: revVal }) + "｜还原=" + restoreOk;
+  } catch (e) { n702 = "ERR " + (e && e.stack); }
+  add("C702", "技能段数修复批(6漂泊者重复code+露西c01:逐条对官方行/mult不动/双code一致/反向两发)", c702, n702);
+
+  // ============================================================
+  //  C703 · skill-data-repair：景燃 `s21`【潜影】= **固定 55 伤害**（Wu 2026-12-09 确认）
+  // ------------------------------------------------------------
+  //  官方（`_scripts\_appfeng-cache\1212.json` skill[0] 死生徘徊「潜影伤害」）= `30+25`，**无百分号**、`unit:""`，
+  //  20 级全部同值 ⇒ 读法是「30 + 25 点固定伤害」，不是「55% 倍率」。原文另写「造成固定热熔伤害…**不受伤害加成影响**」。
+  //  落地：`data\角色-技能.js` 的 `s21` = `mult 0` / `hits [0]`；固定值由 `data\机制-状态.js` 的
+  //  `DATA_STATES.景燃.rules` 第 ⑩ 条 `zone:"fixDmg"` value 55 结算（引擎 `dmgVal = oneHit × times + fixDmg`，
+  //  加在**所有乘区之外**，同千咲 C1 的 61803）。
+  //  本测试守四件事，全部成对：
+  //    ① 形态：`mult 0` / `hits [0]`（`noBuff` 仍在 —— 原文「不受伤害加成影响」）；
+  //    ② 行为：把攻击 / 面板暴击 / 增伤 / 套装全换一遍，`s21` 那一行的 `dmgVal` **恒 = 55**（一位不差）；
+  //    ③ 归属：这 55 只来自 `fixDmg`（`hit().fixDmg === 55 && oneHit === 0`），不是「倍率算出来的」；
+  //    ④ 失效判据：**摘掉那条规则**（内存）⇒ 同一击变 **0**；还原 ⇒ 回到 55（D4/D46「摘掉就消失」）。
+  // ============================================================
+  let c703 = false, n703 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var db = window.DATA_SKILLS_DB || {};
+      var s21 = ((db['景燃']||[]).filter(function(s){ return s.code==='s21'; })[0]) || null;
+      if (!s21) return JSON.stringify({err:'景燃 s21 不存在'});
+      var shape = Number(s21.mult)===0 && JSON.stringify(s21.hits)==='[0]' && s21.noBuff===true;
+      // 规则存在性：DATA_STATES.景燃.rules 里那条 on:hit / phase:pre / when.skills 含 s21 / buff.zone=fixDmg value 55
+      function findRule(){
+        var st = (DATA_STATES||{})['景燃'] || {};
+        var rs = st.rules || [];
+        for (var i=0;i<rs.length;i++){
+          var r = rs[i];
+          if (r.on!=='hit' || r.phase!=='pre') continue;
+          if (!r.when || !r.when.skills || r.when.skills.indexOf('s21')<0) continue;
+          var bs = r.buff || [];
+          for (var k=0;k<bs.length;k++) if (bs[k].zone==='fixDmg' && Number(bs[k].value)===55) return {i:i, r:r, b:bs[k]};
+        }
+        return null;
+      }
+      var hit0 = findRule();
+      if (!hit0) return JSON.stringify({err:'缺少 s21 的 fixDmg 规则'});
+      var b0 = hit0.b;
+      var ruleShape = b0.start==='t' && b0.end==='t' && b0.thisHit===true
+        && JSON.stringify(b0.forChr)==='["景燃"]' && !!b0.id;
+      // 轴路径 = **唯一能吃到 pre 档 fixDmg 的通路**（直接调 Engine.Damage.hit 不跑规则侧 buff ⇒ 那里恒 0，
+      //   本测试专门用轴路径量「用户实际看到的数字」；detail.oneHit / detail.fixDmg 用来做乘区归因）
+      function axisHit(){
+        var r = runSimulation([{t:1, chr:'景燃', skill:'s21', mult:null, times:1, res:0, note:''}], null);
+        var row = r && r.hits && r.hits[0];
+        if (!row) return null;
+        var d = row.detail || {};
+        return {dmg: row.dmg, one: d.oneHit, fix: d.fixDmg};
+      }
+      var cfg = ECHO_CONFIG['景燃'] = ECHO_CONFIG['景燃'] || {};
+      var tg = TARGET_CFG || {};
+      var bak = {chain:cfg.chain, crit:CRIT_MODE, resist:tg.resist, defUp:tg.defenseUp, lv:tg.level, red:tg.dmgReduction};
+      function snap(tag){ var h = axisHit(); return {tag:tag, dmg:(h?h.dmg:null), one:(h?h.one:null), fix:(h?h.fix:null)}; }
+      var probes = [];
+      probes.push(snap('基线(链0/默认目标/expect)'));
+      // ① 攻击 / 增伤 / 加深全开（6 链）
+      cfg.chain = 6; probes.push(snap('链6'));
+      // ② 目标大变：热熔抗性 80% / 防御提升 200% / 等级 1 / 免伤 50%（防御区 + 抗性区 + 免伤区一起换）
+      tg.resist = {热熔:80}; tg.defenseUp = 200; tg.level = 1; tg.dmgReduction = 50;
+      probes.push(snap('目标 抗性80%/防御+200%/Lv1/免伤50%'));
+      // ③ 暴击区换档（期望 → 必暴）
+      CRIT_MODE = 'crit'; probes.push(snap('CRIT_MODE=crit'));
+      // 还原面板
+      cfg.chain = bak.chain; CRIT_MODE = bak.crit;
+      tg.resist = bak.resist; tg.defenseUp = bak.defUp; tg.level = bak.lv; tg.dmgReduction = bak.red;
+      var backDefault = snap('还原后');
+      // ④ 失效判据：内存摘掉那条规则 ⇒ 同一击必须变 0；插回原位 ⇒ 回到 55
+      var rs = DATA_STATES['景燃'].rules, live = rs[hit0.i];
+      rs.splice(hit0.i, 1);
+      var off = axisHit();
+      rs.splice(hit0.i, 0, live);
+      var back = axisHit();
+      return JSON.stringify({shape:shape, ruleShape:ruleShape, probes:probes, backDefault:backDefault,
+        offDmg:(off?off.dmg:null), offFix:(off?off.fix:null),
+        backDmg:(back?back.dmg:null), backFix:(back?back.fix:null), ruleId:b0.id});
+    })()`));
+    const p55 = (o.probes || []).every((p) => Math.abs(p.dmg - 55) < 1e-9);
+    const noZone = (o.probes || []).every((p) => Math.abs(p.one) < 1e-12 && Math.abs(p.fix - 55) < 1e-9);
+    c703 = !o.err && o.shape && o.ruleShape && p55 && noZone && (o.probes || []).length === 4
+      && Math.abs(o.backDefault.dmg - 55) < 1e-9
+      && Math.abs(o.offDmg) < 1e-9 && Math.abs(o.offFix) < 1e-9
+      && Math.abs(o.backDmg - 55) < 1e-9 && Math.abs(o.backFix - 55) < 1e-9;
+    n703 = o.err ? ("ERR " + o.err) : ("形态 mult0/hits[0]/noBuff=" + o.shape
+      + "｜规则(zone fixDmg 55 / start=end=t / thisHit / forChr景燃 / id=" + o.ruleId + ")=" + o.ruleShape
+      + "｜四种面板下轴行 s21 恒 55（" + o.probes.map((p) => p.tag + "→" + p.dmg).join(" ; ") + "）"
+      + "｜乘区归零证明 oneHit=0 且 fixDmg=55（" + o.probes.map((p) => p.one + "/" + p.fix).join(" ") + "）"
+      + "｜还原后 " + o.backDefault.dmg
+      + "｜摘规则 ⇒ 轴 " + o.offDmg + "（fix " + o.offFix + "）｜插回 ⇒ 轴 " + o.backDmg + "（fix " + o.backFix + "）");
+  } catch (e) { n703 = "ERR " + (e && e.stack); }
+  add("C703", "景燃s21固定55伤害(mult0+hits[0]/fixDmg规则/四种面板恒55/摘规则必0)", c703, n703);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
