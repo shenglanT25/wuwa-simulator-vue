@@ -12386,8 +12386,8 @@ export async function runAll() {
   //             C3 → 数据侧 `harmResp.chainMult:{"3":1.65}`（原 `TL.harmStep` 内联，已删；
   //                  `Mech.harm` 在响应结算之后跑、改不了倍率，见 26 号 §4.14 D46）。
   //   断言：① C2 链 0/1 无追加、链 2 起 1 段 z21（mult 450）
-  //         ② 骇破响应伤害 链 0/2 = 58,182.376350、链 3/6 = 96,000.920977（= ×1.65 逐位）
-  //         ③ 反向自证：摘掉 `harmResp.chainMult` → 链 3 回落到链 0 的值；还原后回到 96,000.920977
+  //         ② 骇破响应伤害 链 0/2 = 66,315.787710、链 3/6 = 109,421.049722（= ×1.65 逐位）
+  //         ③ 反向自证：摘掉 `harmResp.chainMult` → 链 3 回落到链 0 的值；还原后回到 109,421.049722
   //         ④ 引擎源码里露西已无内联分支（`chrCN(c) === "露西"` / `_cnE === "露西"` 双 0 命中）
   //   ⚠ 骇破响应伤害在 `effTotal`/`effDetail`（效应账），**不在 `hits[].dmg`** —— 谐1 行的 dmg 只是处决伤害，
   //     所以 migrate-fingerprint 的指纹照不到这条，本测试就是它的守卫（26 号 §4.13 D43）。
@@ -12431,10 +12431,10 @@ export async function runAll() {
     const near = (a, b) => Math.abs(a - b) < 1e-6;
     c347 = o.c2c0.n === 0 && o.c2c1.n === 0 && o.c2c2.n === 1 && o.c2c2.sid === 'z21' && near(o.c2c2.mult, 450)
       && o.h0.n === 1 && o.h2.n === 1 && o.h3.n === 1 && o.h6.n === 1 && o.h3.kind === '骇破·干涉'
-      && near(o.h0.dmg, 58182.376350) && near(o.h2.dmg, 58182.376350)
-      && near(o.h3.dmg, 96000.920977) && near(o.h6.dmg, 96000.920977)
+      && near(o.h0.dmg, 66315.787710) && near(o.h2.dmg, 66315.787710)
+      && near(o.h3.dmg, 109421.049722) && near(o.h6.dmg, 109421.049722)
       && near(o.h3.dmg / o.h0.dmg, 1.65)
-      && near(o.rev.dmg, 58182.376350) && near(o.restore.dmg, 96000.920977)
+      && near(o.rev.dmg, 66315.787710) && near(o.restore.dmg, 109421.049722)
       && noBranch;
     n347 = "C2：链 0/1 追加 " + o.c2c0.n + "/" + o.c2c1.n + " 段、链 2 " + o.c2c2.n + " 段（" + o.c2c2.sid
       + " × " + o.c2c2.mult + "）｜C3 骇破响应：" + o.h0.dmg.toFixed(6) + "（链 0）/ " + o.h2.dmg.toFixed(6)
@@ -29147,12 +29147,12 @@ ${INJ}
 //        ★ v498 改口：批 2 写的是 `value: 0.05`，而引擎「层数 buff 的值 = per × 层数」⇒ 到 2 层会变成 0.10
 //        （= +10%，原文是**固定的 +5%**）；批 2 到不了 2 层所以没暴露，v498 补第 2 层时按事实改正（C552 守）。
 //  ⚠ 层数上限 2：批 2 只有 1 层可达（单目标一生只发一次 defeat）⇒ 本条只断言到 1 层 + 数据规格；
-//    **v498（批 3 多怪队列）已把第 2 层真跑出来**，行为断言在 C552（1 层 64,000.613985 / 2 层 72,727.970437）。
+//    **v498（批 3 多怪队列）已把第 2 层真跑出来**，行为断言在 C552（1 层 72,947.366481 / 2 层 82,894.734638）。
   //      两条规则：傀儡标记（`when.skills` = e01/e11/e21、阶级门 `axisVal('targetTier')`、`set.markUntil = t + 120`）、
   //      击败（`on:"defeat"`、`gain.后门 = 1`、`if` 含 `killSrc === 'hit'`）。
-  //   ② **默认态零影响**：血量无限时骇破响应 = **58,182.376350**（与 C347 逐位同值）、无【网络后门】buff、层数 0。
+  //   ② **默认态零影响**：血量无限时骇破响应 = **66,315.787710**（与 C347 逐位同值）、无【网络后门】buff、层数 0。
   //   ③ **真触发有数**：血量 100（一击即死）⇒ 层数 1、两条 buff 各 value 0.10（窗口 [击败时刻, +120]）、
-  //      骇破响应 ×1.10 = **64,000.613985**（归因：只有 `harmMult` 那一条作用于响应，`deep` 作用于其后的直伤）。
+  //      骇破响应 ×1.10 = **72,947.366481**（归因：只有 `harmMult` 那一条作用于响应，`deep` 作用于其后的直伤）。
   //   ④ **反向自证 A**：把 `Mech.onDefeat` 换成空函数 ⇒ 响应与累计**逐位回到默认态**、层数 0（派发点有牙）。
   //   ⑤ **反向自证 B（原文判据）**：直接给 `Mech.onDefeat` 投喂两条合成击杀 —— `src:"eff"`（效应账打死）
   //      **不给**层数、`src:"hit"`（直伤账打死）**给** 1 层（「直接造成的伤害」这条判据真的被读）。
@@ -29242,13 +29242,13 @@ ${INJ}
       && o.rules.markWhen === "e01|e11|e21" && o.rules.markSet === "t + 120"
       && o.rules.markIf.indexOf("axisVal('targetTier')") >= 0
       && o.rules.dfOn === "defeat" && o.rules.dfGain === 1 && o.rules.dfIf.indexOf("killSrc === 'hit'") >= 0;
-    const g2 = o.inf.n === 0 && o.inf.back === 0 && o.inf.harm.n === 1 && near7(o.inf.harm.dmg, 58182.376350);
+    const g2 = o.inf.n === 0 && o.inf.back === 0 && o.inf.harm.n === 1 && near7(o.inf.harm.dmg, 66315.787710);
     const g3 = o.fin.n === 1 && o.fin.kills === 1 && o.fin.killSrc === "hit"
       && o.fin.back.length === 2
       && o.fin.back[0][0] === "lx_backdoor_deep" && near7(o.fin.back[0][1], 0.10)
       && o.fin.back[1][0] === "lx_backdoor_harm" && near7(o.fin.back[1][1], 0.10)
       && near7(o.fin.back[1][3] - o.fin.back[1][2], 120, 1e-9)
-      && near7(o.fin.harm.dmg, 64000.613985, 1e-6) && near7(o.fin.harm.dmg / o.inf.harm.dmg, 1.10, 1e-9)
+      && near7(o.fin.harm.dmg, 72947.366481, 1e-6) && near7(o.fin.harm.dmg / o.inf.harm.dmg, 1.10, 1e-9)
       && o.fin.cum > o.inf.cum;
     const g4 = o.revA.n === 0 && o.revA.back === 0
       && near7(o.revA.harm.dmg, o.inf.harm.dmg, 1e-9) && o.revA.cum === o.inf.cum;
@@ -29645,12 +29645,12 @@ let c548 = false, n548 = "";
   //  原文：「…最多叠加2层。当叠加至2层时，额外获得全伤害加深5%，骇破伤害倍率提升5%。」
   //  批 2 只有 1 层可达（单目标一生只发一次 defeat）；多怪后**两只各死一次** ⇒ 2 层可达。
   //  五组判据：
-  //   ① **默认态一位不动**：无队列/无限血 ⇒ 骇破响应 **58,182.376350**（= C347 与 C547 的钉值）、层数 0；
-  //   ② **1 层**（单只 100 血）：1 次击败 ⇒ 层数 1、两条 buff 各 0.10、响应 ×1.10 = **64,000.613985**；
+  //   ① **默认态一位不动**：无队列/无限血 ⇒ 骇破响应 **66,315.787710**（= C347 与 C547 的钉值）、层数 0；
+  //   ② **1 层**（单只 100 血）：1 次击败 ⇒ 层数 1、两条 buff 各 0.10、响应 ×1.10 = **72,947.366481**；
   //   ③ **2 层**（两只各 100 血）：2 次击败 ⇒ 层数 2、四条 buff（0.20/0.20/0.05/0.05）、
-  //      响应 ×1.25 = **72,727.970437**、累计同步涨（`deep` 0.20+0.05 作用于其后的直伤）；
+  //      响应 ×1.25 = **82,894.734638**、累计同步涨（`deep` 0.20+0.05 作用于其后的直伤）；
   //   ④ **额外 5%/5% 就是那 5%**：把满层那两条（`min:2`）临时摘掉 ⇒ 2 层但只有 0.20/0.20，
-  //      响应 = **69,818.851620**；「带 / 不带」比值 = 1.25/1.20 = **1.041666…**（= 1 + 0.05/1.20），
+  //      响应 = **79,578.945252**；「带 / 不带」比值 = 1.25/1.20 = **1.041666…**（= 1 + 0.05/1.20），
   //      不是 1.25/1.10（那是「2 层 vs 1 层」的 1.13636…）—— 两个比值必须**各自对上**，混了就红；
   //   ⑤ **反向自证**：摘掉满层条目后 `deep2/harm2` 两条 buff 从生效表里消失（判据有牙，不是只改了个名字）。
   //  ⚠ 本批改口一处（按事实，不是放宽）：`lx_backdoor_deep2/harm2` 原写 `value: 0.05`，而引擎的层数 buff
@@ -29693,15 +29693,15 @@ let c548 = false, n548 = "";
     const near12 = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-6 : tol);
     const ids = (x) => x.back.map(function (e) { return e[0]; });
     const val = (x, id) => { const e = x.back.filter(function (a) { return a[0] === id; })[0]; return e ? e[1] : null; };
-    const g1 = o.inf.layer === 0 && o.inf.back.length === 0 && near12(o.inf.harm.dmg, 58182.376350, 1e-6);
-    const g2 = o.L1.layer === 1 && o.L1.kills === 1 && near12(o.L1.harm.dmg, 64000.613985, 1e-6)
+    const g1 = o.inf.layer === 0 && o.inf.back.length === 0 && near12(o.inf.harm.dmg, 66315.787710, 1e-6);
+    const g2 = o.L1.layer === 1 && o.L1.kills === 1 && near12(o.L1.harm.dmg, 72947.366481, 1e-6)
       && near12(o.L1.harm.dmg / o.inf.harm.dmg, 1.10, 1e-9)
       && near12(val(o.L1, "lx_backdoor_deep"), 0.10, 1e-9) && near12(val(o.L1, "lx_backdoor_harm"), 0.10, 1e-9);
     const g3 = o.L2.layer === 2 && o.L2.kills === 2 && o.L2.back.length === 4
       && near12(val(o.L2, "lx_backdoor_deep"), 0.20, 1e-9) && near12(val(o.L2, "lx_backdoor_harm"), 0.20, 1e-9)
       && near12(val(o.L2, "lx_backdoor_deep2"), 0.05, 1e-9) && near12(val(o.L2, "lx_backdoor_harm2"), 0.05, 1e-9)
       && near12(o.L2.harm.dmg / o.inf.harm.dmg, 1.25, 1e-9)
-      && near12(o.L2.harm.dmg, 72727.970437, 1e-6) && o.L2.cum > o.L1.cum;
+      && near12(o.L2.harm.dmg, 82894.734638, 1e-6) && o.L2.cum > o.L1.cum;
     const g4 = near12(o.L2.harm.dmg / o.L2no.harm.dmg, 1.25 / 1.20, 1e-9)     // 满层额外 5% = 1.25/1.20
       && near12(o.L1.harm.dmg / o.inf.harm.dmg * 1.0, 1.10, 1e-9)
       && near12(o.L2no.harm.dmg / o.inf.harm.dmg, 1.20, 1e-9);
@@ -48179,6 +48179,167 @@ let c548 = false, n548 = "";
       + "｜摘规则 ⇒ 轴 " + o.offDmg + "（fix " + o.offFix + "）｜插回 ⇒ 轴 " + o.backDmg + "（fix " + o.backFix + "）");
   } catch (e) { n703 = "ERR " + (e && e.stack); }
   add("C703", "景燃s21固定55伤害(mult0+hits[0]/fixDmg规则/三挡恒55+对照组被杠杆打歪/摘规则必0)", c703, n703);
+
+  // ============================================================
+  //  C704 · skill-data-repair:2：露西骇破响应接 `c01` 真实 5 段 + 防双算
+  // ------------------------------------------------------------
+  //  背景：上一批把官方 5 段（`1511.json` skill[2]「骇破响应·数据崩解」`1094.19%+68.39%*4`）入库成
+  //  `c01`，但 `TL.harmStep` 仍用 `harmResp.hack = 12`（官方未公开等级表时的**占位基数**）结算
+  //  ⇒ 数据只是记录，接上去才是真伤害；而一旦接上，**手动加 `c01` 轴行**就会和响应双算。
+  //  落地（单一出处，不另造规则）：
+  //    · 数据：`角色-面板.js` 的露西 `harmResp` = `{respSkill:"c01", cd:8, chainMult:{3:1.65}}`（`hack` 已删）；
+  //    · 引擎：`TL.harmStep` 读 `respSkill` → `skillDef()` 取 **技能库的 `hits`** 逐段结算（不抄第二份数值）；
+  //      露西 `_mulScale`（C3 ×1.65 / harmMult 旁路）乘在**每段**上，账本仍是一条 `骇破响应·露西` + `segs` 明细；
+  //    · 引擎：`Engine.Damage.hit` 认出「这条技能的 code == 某角色的 respSkill」⇒ 直伤恒 0 并写
+  //      `detail.respDerived`（响应派生 vs 手动轴行由此区分；不新造技能级 hidden/manual 标记）。
+  //  守七件事：
+  //    ① 形状：`respSkill === 'c01'`、`hack` **不存在**（旧占位 12 下线）、`chainMult["3"]===1.65`、
+  //       `c01.mult/hits` 与官方 5 段逐值相同；
+  //    ② 五段：响应 `segs.length === 5`、`Σsegs === dmg`、**每段占比 === c01 倍率占比**（1e-9）；
+  //    ③ 读数：链 0 = **66,315.787710**（= 上一批占位口径 58,182.376350 × 1367.75/1200）、链 3 = ×1.65；
+  //    ④ 防双算：`c01` + `谐1` 同轴 ⇒ `c01` 行 **dmg 0 / respDerived.owner=露西**、整轴 cum 与 effTotal
+  //       **与只有谐1 逐位相同**、响应条数仍 1（不是 2）；只有 `c01` 时整轴 0；
+  //    ⑤ 回归：丽贝卡 / 爱弥斯 / 琳奈 / 莫宁 四人的响应**逐位不变**，且都没有 `respSkill`（没被顺手接上）；
+  //    ⑥ 反向自证（内存、拍完立刻还原）：摘掉 `respSkill` ⇒ 露西响应 **0**（`hack` 已删 ⇒ fail-loud）；插回 ⇒ 复值；
+  //    ⑥b fail-closed：声明了 `respSkill` 但技能取不到（改拼/删 code）⇒ **抛错**，不许静默 0（审计 R7）；
+  //    ⑦ 源码/数据锚：html 里有 `_respSegsOf(c, hr)` 与 `respDerived`；`data\角色-面板.js` 的露西串是
+  //       `"respSkill":"c01"` 且 `"hack":12` **0 命中**（防止有人偷偷改回占位值）。
+  // ============================================================
+  let c704 = false, n704 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['露西','丽贝卡','爱弥斯','琳奈','莫宁'].forEach(function(k){ try { ensureChar(k); } catch(e) {} });
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var seedOf = function(off){ var s = { hgV: 100, targetState: {} }; s.targetState[off] = { stacks: 1, until: 99 }; return s; };
+      function run1(rows, seed){ Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); return runSimulation(rows, seed || null); }
+      function harmOf(r){
+        var hs = (r.effDetail||[]).filter(function(e){ return e.kind; });
+        return { n: hs.length, dmg: hs.length ? hs[0].dmg : 0,
+                 segs: (hs.length && hs[0].segs) ? hs[0].segs.slice() : null,
+                 respSkill: hs.length ? (hs[0].respSkill || '') : '',
+                 chr: hs.length ? hs[0].chr : '' };
+      }
+      // ① 数据形状
+      var hr = CHARS['露西'].harmResp || {};
+      var db = window.DATA_SKILLS_DB || {};
+      var c01 = ((db['露西']||[]).filter(function(s){ return s.code==='c01'; })[0]) || null;
+      var shape = {
+        respSkill: hr.respSkill || '',
+        hack: (hr.hack === undefined ? 'absent' : hr.hack),
+        chainMul: (hr.chainMult && hr.chainMult['3']) || null,
+        c01mult: c01 ? c01.mult : null,
+        c01hits: c01 ? c01.hits.slice() : null,
+        others: ['丽贝卡','爱弥斯','琳奈','莫宁'].map(function(k){
+          var h = (CHARS[k]||{}).harmResp || {};
+          return [k, h.respSkill || '', (h.hack == null ? '' : h.hack), (h.mult == null ? '' : h.mult)];
+        }),
+      };
+      // 环境快照：**只钉血量**（有限血会让击杀给露西【网络后门】加层 ⇒ 响应倍率漂）。
+      //   目标区（抗性/等级/防御/免伤）与暴击模式**一律不动** —— 本断言要的是「现网默认环境下」的读数，
+      //   与 C347/C547/C552 同一环境（那三条的钉值已经这么取）。
+      var tg = TARGET_CFG || {};
+      var bakHp = tg.hp;
+      if (tg.hp !== Infinity) tg.hp = Infinity;
+      var cfg = ECHO_CONFIG['露西'] = ECHO_CONFIG['露西'] || {};
+      var bakChain = cfg.chain; cfg.chain = 0;
+      // ② 五段（链 0）
+      var r0 = run1([mk(1,'露西','谐1')], seedOf('骇破·偏移'));
+      var base = harmOf(r0);
+      // ③ 手动 c01 + 谐1（防双算）；以及只有 c01（无响应）
+      var rMix = run1([mk(1,'露西','c01'), mk(2,'露西','谐1')], seedOf('骇破·偏移'));
+      var mixC01 = (rMix.hits||[]).filter(function(h){ return h.sid === 'c01'; });
+      var mix = {
+        cum: rMix.cum, effTotal: rMix.effTotal,
+        c01n: mixC01.length,
+        c01dmg: mixC01.length ? mixC01[0].dmg : null,
+        c01resp: mixC01.length ? ((mixC01[0].detail||{}).respDerived || null) : null,
+        harm: harmOf(rMix),
+      };
+      var rOnly = run1([mk(1,'露西','c01')], null);
+      var onlyHit = (rOnly.hits||[])[0] || null;
+      var only = { cum: rOnly.cum, dmg: onlyHit ? onlyHit.dmg : null,
+                   resp: onlyHit ? ((onlyHit.detail||{}).respDerived || null) : null };
+      // ④ 链 3（C3 ×1.65 要乘在**每段**上）
+      cfg.chain = 3;
+      var c3 = harmOf(run1([mk(1,'露西','谐1')], seedOf('骇破·偏移')));
+      cfg.chain = bakChain;
+      // ⑤ 其他角色响应回归
+      var others = {};
+      ['丽贝卡','爱弥斯','琳奈','莫宁'].forEach(function(k){
+        var off = (k === '丽贝卡') ? '骇破·偏移' : '震谐·偏移';
+        others[k] = harmOf(run1([mk(1,k,'谐1')], seedOf(off))).dmg;
+      });
+      // 反向自证：摘 respSkill ⇒ 0；插回 ⇒ 复值
+      var bakRS = hr.respSkill;
+      delete hr.respSkill;
+      var noResp = harmOf(run1([mk(1,'露西','谐1')], seedOf('骇破·偏移'))).dmg;
+      hr.respSkill = bakRS;
+      var backResp = harmOf(run1([mk(1,'露西','谐1')], seedOf('骇破·偏移'))).dmg;
+      // ⑥b **fail-closed**：声明了 respSkill 但技能取不到（改拼/删技能）⇒ 必须抛错，不许静默 0
+      var bakRS2 = hr.respSkill;
+      hr.respSkill = 'c99_no_such_skill';
+      var failMsg = '';
+      try { run1([mk(1,'露西','谐1')], seedOf('骇破·偏移')); } catch (e) { failMsg = String((e && e.message) || e); }
+      hr.respSkill = bakRS2;
+      // 环境还原
+      tg.hp = bakHp;
+      return JSON.stringify({ shape: shape, base: base, mix: mix, only: only, c3: c3,
+        others: others, noResp: noResp, backResp: backResp, baseCum: r0.cum, failMsg: failMsg });
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const dataTxt = await fs.readFile(path.join(WS, "data", "角色-面板.js"), "utf8");
+    const near = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-6 : tol);
+    const sc = o.shape || {};
+    const hitsRef = [1094.19, 68.39, 68.39, 68.39, 68.39];
+    const sumHits = hitsRef.reduce((a, b) => a + b, 0);
+    // ① 形状
+    const shapeOk = sc.respSkill === "c01" && sc.hack === "absent" && near(sc.chainMul, 1.65, 1e-12)
+      && near(sc.c01mult, 1367.75, 1e-9) && JSON.stringify(sc.c01hits) === JSON.stringify(hitsRef)
+      && (sc.others || []).every((r) => r[1] === "");
+    // ② 五段
+    const segs = o.base.segs || [];
+    const segOk = o.base.n === 1 && segs.length === 5
+      && near(segs.reduce((a, b) => a + b, 0), o.base.dmg, 1e-9)
+      && segs.every((v, i) => near(v / o.base.dmg, hitsRef[i] / sumHits, 1e-9));
+    // ③ 读数（占位 12 已下线 ⇒ 新值 = 旧值 × 1367.75/1200；旧值不许再出现）
+    const readOk = near(o.base.dmg, 66315.787710, 1e-6)
+      && Math.abs(o.base.dmg - 58182.3763496144) > 1
+      && near(o.c3.dmg / o.base.dmg, 1.65, 1e-9)
+      && (o.c3.segs || []).every((v, i) => near(v / o.c3.dmg, hitsRef[i] / sumHits, 1e-9));
+    // ④ 防双算
+    const noDouble = o.mix.c01n === 1 && o.mix.c01dmg === 0
+      && !!o.mix.c01resp && o.mix.c01resp.owner === "露西" && o.mix.c01resp.skill === "c01"
+      && near(o.mix.cum, o.baseCum, 1e-9) && near(o.mix.effTotal, o.base.dmg, 1e-9)
+      && o.mix.harm.n === 1 && near(o.mix.harm.dmg, o.base.dmg, 1e-9)
+      && near(o.only.cum, 0, 1e-12) && near(o.only.dmg, 0, 1e-12)
+      && !!o.only.resp && o.only.resp.owner === "露西";
+    // ⑤ 其他角色回归（逐位）
+    const otherOk = near(o.others["丽贝卡"], 114371.52145611824, 1e-6)
+      && near(o.others["爱弥斯"], 28918.0956051671, 1e-6)
+      && near(o.others["琳奈"], 91188.75359961441, 1e-6)
+      && near(o.others["莫宁"], 14459.290229151673, 1e-6);
+    // ⑥ 反向自证
+    const revOk = near(o.noResp, 0, 1e-12) && near(o.backResp, o.base.dmg, 1e-9);
+    // ⑥b fail-closed：声明了但技能取不到 ⇒ 抛错（不是静默 0）
+    const failClosed = /C704/.test(o.failMsg || "") && /取不到段/.test(o.failMsg || "");
+    // ⑦ 源码/数据锚
+    const srcOk = /_respSegsOf\(c,\s*hr\)/.test(html) && /respDerived/.test(html)
+      && dataTxt.indexOf('"harmResp":{"respSkill":"c01","cd":8,"chainMult":{"3":1.65}}') >= 0
+      && !/"harmResp":\{"hack":12/.test(dataTxt);
+    c704 = shapeOk && segOk && readOk && noDouble && otherOk && revOk && failClosed && srcOk;
+    n704 = "①形状 respSkill=" + sc.respSkill + "/hack=" + sc.hack + "/chainMult3=" + sc.chainMul
+      + "/c01 mult=" + sc.c01mult + " hits=" + JSON.stringify(sc.c01hits) + "=" + shapeOk
+      + "｜②五段 segs=" + segs.length + " Σsegs==dmg=" + segOk
+      + "｜③链0 " + o.base.dmg.toFixed(6) + "（旧占位 12 ⇒ 58,182.376350 已不出现）、链3 " + o.c3.dmg.toFixed(6) + " ×" + (o.c3.dmg / o.base.dmg).toFixed(4) + "=" + readOk
+      + "｜④防双算 c01 行 dmg=" + o.mix.c01dmg + " respDerived=" + JSON.stringify(o.mix.c01resp)
+      + "、整轴 " + o.mix.cum.toFixed(6) + " vs " + o.baseCum.toFixed(6) + "、效应 " + o.mix.effTotal.toFixed(6) + "、" + o.mix.harm.n + " 条响应=" + noDouble
+      + "｜⑤回归 丽贝卡 " + o.others["丽贝卡"].toFixed(6) + "／爱弥斯 " + o.others["爱弥斯"].toFixed(6)
+      + "／琳奈 " + o.others["琳奈"].toFixed(6) + "／莫宁 " + o.others["莫宁"].toFixed(6) + "=" + otherOk
+      + "｜⑥摘 respSkill ⇒ " + o.noResp + "、插回 ⇒ " + o.backResp.toFixed(6) + "=" + revOk
+      + "｜⑥b fail-closed 声明坏技能 ⇒ 抛错=" + failClosed + "（" + String(o.failMsg || "").slice(0, 60) + "）"
+      + "｜⑦源码/数据锚=" + srcOk;
+  } catch (e) { n704 = "ERR " + (e && e.stack); }
+  add("C704", "露西骇破响应接c01真实5段(逐段占比/链门×1.65/手动c01不计直伤/四响应者逐位不变/摘respSkill必0)", c704, n704);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
