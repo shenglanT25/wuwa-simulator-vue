@@ -51,7 +51,7 @@ test('资源区两个按钮提交各自范围，保留待提交的倍率', async
   const row = { skill: 'e11', spend: null, res: 0 }
   const saves = [], applications = []
   const find = mountComponent(t, Form, {
-    row, settings: { mult: 50, resource: { label: '资源' }, fields: [], conditionKeys: [], buffs: {}, states: {} },
+    row, settings: { mult: 50, resource: { label: '资源' }, fields: [], conditionKeys: [], buffs: {}, states: {}, spendUsable: true },
     saveResources: (draft, sameSkill) => {
       saves.push([draft, sameSkill])
       return draft.spend === '-1' ? { error: '资源值无效' } : { count: sameSkill ? 3 : 1 }

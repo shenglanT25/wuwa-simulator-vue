@@ -1,0 +1,197 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { createSSRApp } from 'vue'
+import { renderToString } from 'vue/server-renderer'
+import { componentServer } from './helpers/componentHost.js'
+import { getPresetInput, getRowSettings, parseRowOverrides, simulateAxis } from '../src/engine/bridge.js'
+import { closeReasonLabel, overrideDraft, overridePayload, resourceKindLabel, selectBuffFlow, selectResourceFlow } from '../src/rotation/resourceFlow.js'
+import { createPlanStore } from '../src/plans/planStore.js'
+import { createTeamStore } from '../src/team/teamStore.js'
+
+// ★ resource-buff-editing（2026-12-10）：
+//   守「统一资源台账 + 手填覆盖 + Buff 流转」三件事，全部打在**生产件**上
+//   （ui-v2 构建旁路的引擎注入 + rowSettings/parseRowOverrides + 组件 SSR），不复刻副本。
+//   旧轴 0 漂移另有 420 卡对拍（importAxisCard.test.js）与 baseline-run 守；这里只守新能力。
+
+const row = (t, chr, skill, extra) => ({ t, chr, skill, mult: null, times: 1, res: 0, ...(extra ?? {}) })
+const FEIXUE = { main: '绯雪', sub1: '洛瑟菈', sub2: '穗穗' }
+const event = (t, chr, kind, extra) => ({ t, chr, event: kind, ...(extra ?? {}) })
+
+/** 绯雪三行小轴：a01 → r01（自带霜渐 ⇒ 雪锈 +1）→ r11（读层数）。 */
+function snowAxis(extra = {}) {
+  return {
+    version: 1, team: FEIXUE,
+    rows: [row(1, '绯雪', 'a01'), row(2, '绯雪', 'r01', extra.r01), row(3, '绯雪', 'r11')],
+  }
+}
+
+test('资源台账：每个轴行都有前/后快照，雪锈这类此前不可见的资源能看到层数变化', () => {
+  const result = simulateAxis(snowAxis())
+  const ledger = result.resourceStateLedger
+  assert.equal(ledger.length, 3, '一行一条记录')
+  assert.deepEqual(ledger.map(entry => entry.rowIndex), [0, 1, 2])
+  // r01 自带 4 层霜渐 ⇒ 固有【细雪】+1（与审计 §7.2 场景 A 同一事实）
+  const r01 = ledger[1]
+  assert.equal(r01.chrName, '绯雪')
+  assert.equal(r01.before['绯雪'].雪锈, 0)
+  assert.equal(r01.after['绯雪'].雪锈, 1)
+  assert.equal(r01.delta['绯雪'].雪锈, 1)
+  // 声明表是数据驱动：绯雪的全部 res 键都在（雪锈是玩家资源，fx* 是内部记账键）
+  const settings = getRowSettings(snowAxis(), 2, result)
+  const keys = settings.resourceStates.rows.map(item => item.key)
+  for (const key of ['雪锈', 'fxJoinDone', 'fxJoinAt', 'fxReviveAt']) assert.ok(keys.includes(key), key)
+  assert.equal(settings.resourceStates.rows.find(item => item.key === '雪锈').max, 3)
+  assert.equal(settings.resourceStates.rows.find(item => item.key === 'fxJoinAt').internal, true)
+  // 流转选择器：默认不显示内部键，勾选后显示
+  const visible = selectResourceFlow(settings)
+  assert.deepEqual(visible.map(item => item.key), ['雪锈'])
+  const all = selectResourceFlow(settings, { includeInternal: true })
+  assert.ok(all.length >= 4)
+  assert.equal(all.find(item => item.key === '雪锈').before, 1)
+  assert.equal(all.find(item => item.key === '雪锈').after, 1)
+})
+
+test('手填覆盖：本行前值按资源上限夹取并真的改数字，默认无键 = 旧轴逐位相同', () => {
+  const base = simulateAxis(snowAxis())
+  const overridden = simulateAxis(snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 3 } } } }))
+  // 覆盖走 Mech.stateSet（同一份 _set）⇒ 本行起始 3 层，r11 读到 effectdeep 60%（base 是 30%）
+  const settings = getRowSettings(snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 3 } } } }), 1, overridden)
+  assert.deepEqual(settings.resourceStateOverrides, { before: { 雪锈: 3 } })
+  assert.equal(settings.resourceStateRecords[0].manualBefore.includes('雪锈'), true)
+  const layer3 = overridden.buffWindowHistory.find(window => window.id === 'bx_sf_deep')
+  const layer1 = base.buffWindowHistory.find(window => window.id === 'bx_sf_deep')
+  assert.match(layer3.name, /60%/)
+  assert.match(layer1.name, /30%/)
+  // 上限夹取：填 9 保存成 3
+  const saved = parseRowOverrides(snowAxis(), 1, { resourceStateOverrides: { before: { 雪锈: 9 } } })
+  assert.deepEqual(saved.resourceStateOverrides, { before: { 雪锈: 3 } })
+  // 未知资源 / 负值判错（不静默吞）
+  assert.throws(() => parseRowOverrides(snowAxis(), 1, { resourceStateOverrides: { before: { 不存在: 1 } } }), /没有声明资源/)
+  assert.throws(() => parseRowOverrides(snowAxis(), 1, { resourceStateOverrides: { before: { 雪锈: -1 } } }), /非负/)
+  // 空串 = 删键（旧轴逐位不变的前提）
+  const cleared = parseRowOverrides(snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 2 } } } }), 1,
+    { resourceStateOverrides: { before: { 雪锈: '' } } })
+  assert.equal(Object.hasOwn(cleared, 'resourceStateOverrides'), false)
+  // 覆盖是用户显式行为：台账里记 manualBefore，且**没有**覆盖的行不受影响
+  const ledger = simulateAxis(snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 3 } } } })).resourceStateLedger
+  assert.deepEqual(ledger.map(entry => entry.manualBefore), [[], ['雪锈'], []])
+  // 默认（无覆盖）= 与旧输入逐位相同：去掉该字段重算，伤害与 Buff 账本一致
+  const plain = simulateAxis(snowAxis({ r01: { resourceStateOverrides: undefined } }))
+  assert.equal(plain.total, base.total)
+  assert.deepEqual(plain.hits.map(hit => hit.dmg), base.hits.map(hit => hit.dmg))
+})
+
+test('本行后值覆盖：把行末资源压回 0，下一行读到 0 层（显式覆盖，不伪装成自动结算）', () => {
+  const input = snowAxis({ r01: { resourceStateOverrides: { after: { 雪锈: 0 } } } })
+  const result = simulateAxis(input)
+  const ledger = result.resourceStateLedger
+  assert.deepEqual(ledger[1].manualAfter, ['雪锈'])
+  assert.equal(ledger[1].after['绯雪'].雪锈, 0)
+  assert.equal(ledger[2].before['绯雪'].雪锈, 0, '下一行的前值必须读到覆盖后的 0')
+  // 30% 的那条（1 层档）与「无层数」在 r11 上是可区分的：0 层时没有细雪 buff
+  const settings = getRowSettings(input, 2, result)
+  assert.equal(selectResourceFlow(settings)[0].before, 0)
+})
+
+test('资源覆盖随方案往返：saveAs → readPlan 不丢字段', () => {
+  const disk = new Map()
+  const storage = { getItem: key => disk.get(key) ?? null, setItem: (key, value) => disk.set(key, value) }
+  const team = createTeamStore()
+  const plans = createPlanStore(team, () => storage)
+  const input = { ...snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 2 }, after: { 雪锈: 1 } } } }) }
+  assert.ok(team.restoreInput(input), team.error.value)
+  plans.saveAs('资源覆盖往返')
+  const name = plans.active.value
+  const reloaded = createTeamStore()
+  const reloadPlans = createPlanStore(reloaded, () => storage)
+  assert.equal(reloadPlans.open(name), true, reloaded.error.value)
+  const rows = reloaded.current.value.input.rows
+  assert.deepEqual(rows[1].resourceStateOverrides, { before: { 雪锈: 2 }, after: { 雪锈: 1 } })
+  // 其余行不带键（默认无覆盖 ⇒ 旧轴逐位不变）
+  assert.equal(Object.hasOwn(rows[0], 'resourceStateOverrides'), false)
+  assert.equal(Object.hasOwn(rows[2], 'resourceStateOverrides'), false)
+})
+
+test('Buff 流转：本行来源窗口按行号取，关闭原因区分 off / end_of_axis / delete', () => {
+  // ① 规则撤销（off）：达妮娅 聚爆延1 开窗 → 切集谐后再延奏 ⇒ 同一 id 被 off 撤掉
+  const danya = {
+    version: 1, team: { main: '达妮娅', sub1: '千咲', sub2: '守岸人' },
+    rows: [
+      event(1, '达妮娅', 'modeSwitch', { mode: '聚爆' }),
+      row(2, '达妮娅', '延1'),
+      event(3, '达妮娅', 'modeSwitch', { mode: '集谐' }),
+      row(4, '达妮娅', '延1'),
+      row(5, '达妮娅', 'a01'),
+    ],
+  }
+  const result = simulateAxis(danya)
+  const off = result.buffWindowHistory.find(window => window.id === 'da_yy_pb')
+  assert.equal(off.closeReason, 'off')
+  assert.equal(off.closedAt, 4)
+  assert.equal(off.closeKnown, true)
+  assert.equal(off.sourceRowIdx, 1)
+  assert.equal(closeReasonLabel('off'), '规则撤销（off）')
+  const flow = selectBuffFlow(result.buffWindowHistory, 1)
+  assert.ok(flow.own.some(window => window.id === 'da_yy_pb'))
+  // ② 轴末终态：常驻条目不再留空 closeReason
+  const end = result.buffWindowHistory.filter(window => window.closeReason === 'end_of_axis')
+  assert.ok(end.length >= 1)
+  for (const window of end) {
+    assert.equal(window.closedAt, null)
+    assert.equal(window.closeKnown, false)
+  }
+  assert.equal(closeReasonLabel('end_of_axis'), '轴结束仍开着')
+  // ③ delete 与 off 不同名、文案不猜
+  assert.equal(closeReasonLabel('delete'), '清理（delete）')
+  assert.equal(closeReasonLabel('expire'), '自然到期')
+  assert.equal(closeReasonLabel('refresh'), '同 id 重新触发（覆盖）')
+  // ④ 续窗（静态条目被本行续窗）不混进「本行来源窗口」
+  const jin = getPresetInput('plan_jin')
+  const jinResult = simulateAxis(jin)
+  const target = jinResult.buffWindowHistory.find(window => (window.rowHits ?? []).length >= 2)
+  const touched = selectBuffFlow(jinResult.buffWindowHistory, target.rowHits[1].rowIdx)
+  assert.ok(touched.touched.includes(target))
+  assert.equal(touched.own.includes(target), false)
+})
+
+test('资源流转组件：渲染前值/后值/差值与两个覆盖输入，保存走回调', async t => {
+  const server = await componentServer(t)
+  const { default: Section } = await server.ssrLoadModule('/src/rotation/ResourceFlowSection.vue.test-client.js')
+  const input = snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 2 } } } })
+  const result = simulateAxis(input)
+  const settings = getRowSettings(input, 2, result)
+  const html = await renderToString(createSSRApp(Section, { settings, save: () => '' }))
+  assert.match(html, /data-resource-flow/)
+  assert.match(html, /资源流转 · 绯雪/)
+  assert.match(html, /data-resource="雪锈"/)
+  assert.match(html, /上限 3/)
+  assert.match(html, /本行前/)
+  assert.match(html, /本行后/)
+  assert.match(html, /data-save-resource-state/)
+  // 内部记账键默认折叠
+  assert.equal(html.includes('data-resource="fxJoinAt"'), false)
+  // 覆盖草稿 → 提交载荷（空值不写键）
+  assert.deepEqual(overridePayload(overrideDraft({ before: { 雪锈: 2 } })), { before: { 雪锈: 2 } })
+  assert.deepEqual(overridePayload({ before: { 雪锈: '' }, after: {} }), null)
+  assert.equal(resourceKindLabel('gate'), '门槛（只开门）')
+  assert.equal(resourceKindLabel('mult'), '进倍率')
+})
+
+test('Buff 流转组件：显示窗口名、起止、关闭原因与来源角色/技能', async t => {
+  const server = await componentServer(t)
+  const { default: Section } = await server.ssrLoadModule('/src/rotation/BuffFlowSection.vue.test-client.js')
+  const windows = [
+    { id: 'b1', name: '测试·撤销窗', start: 1, end: 9, closedAt: 4, closeReason: 'off', closeKnown: true,
+      sourceChr: '达妮娅', sourceSkillId: '延1', sourceSkillName: '未竟的谎言', sourceRowIdx: 1, rowHits: [{ rowIdx: 1, t: 1 }], sequence: 1 },
+    { id: 'b2', name: '测试·常驻', start: 0, end: 10000, closedAt: null, closeReason: 'end_of_axis', closeKnown: false,
+      sourceChr: '', sourceSkillId: '', sourceSkillName: '', sourceRowIdx: 5, rowHits: [], sequence: 2 },
+  ]
+  const html = await renderToString(createSSRApp(Section, { windows, rowIndex: 1, names: new Map() }))
+  assert.match(html, /data-buff-flow/)
+  assert.match(html, /测试·撤销窗/)
+  assert.match(html, /data-close-reason="off"/)
+  assert.match(html, /规则撤销（off）/)
+  assert.match(html, /达妮娅 · 未竟的谎言/)
+  // 别的行的窗口不出现
+  assert.equal(html.includes('测试·常驻'), false)
+})

@@ -1,0 +1,153 @@
+// 资源流转台账（row-level DATA_STATES ledger）+ 行级资源覆盖（row.resourceStateOverrides）。
+//
+// 为什么在 ui-v2 构建旁路做：原版 html 的伤害语义一行不动（默认无覆盖 ⇒ 逐位等价），
+// 台账是**只读观测**，覆盖是**用户显式行为**（`row.resourceStateOverrides` 只有用户填了才有键）。
+//
+// 三条口径（与审计 `_work/resource-editing-audit.md` §6 F6 对齐）：
+//   ① 每个轴行记「处理前 / 处理后」的角色资源快照（`DATA_STATES[角色].res` 的数值键）；
+//      行边界 = 事件边界：快照在事件循环的最前（`stateTick` / `fieldStep` 之前）取，
+//      所以「本行变化」包含同一时刻的衰减与场地推进 —— 与用户看到的「这一行发生了什么」一致。
+//   ② 同一轴行的连续事件（动作起点 + 派生段 / 协同 / 定时序列）合并成一条记录；
+//      同一行在别处再出现（延后派生的追随行）会另起一条，UI 按行号聚合。
+//   ③ 覆盖只在**行的边界**生效：`before` = 本行开始前写入，`after` = 本行结束后写入；
+//      写入走 `Mech.stateSet`（与规则侧 `set` 同一个 `_set`：按 res.max 夹取、维护层数簿记），
+//      未知资源返回 null ⇒ 记进 `ignored`，绝不静默改数字。
+export const resourceStateSource = String.raw`
+    // ★ resource-buff-editing：本场模拟的资源流转台账（每次 runSimulation 开头重置）。
+    let _rsLedger = [];
+    let _rsOpen = null;
+    const _rsBeforeDone = new Set();
+    const _rsAfterDone = new Set();
+    // 内部记账键的展示启发式（**只影响 UI 折叠**，不影响任何数值）：flag 与时间戳/世代/ICD 归为内部。
+    function _rsInternal(rid, def) {
+      if (def && def.flag) return true;
+      return /(At|Until|Icd|Done|Gen|Start|End|Prev|Last)$/.test(String(rid));
+    }
+    function _rsNum(v) {
+      if (typeof v === "number") return Number.isFinite(v) ? v : null;
+      if (v === true) return 1;
+      if (v === false) return 0;
+      return null;
+    }
+    // 声明表：某个角色在 DATA_STATES 里声明过的**全部**资源（数据驱动，不写死角色/资源名）。
+    function resourceStateDecl(cn) {
+      const name = String(cn || "");
+      const def = (window.DATA_STATES || {})[name];
+      const rows = [], byKey = {};
+      if (def && def.res) {
+        for (const rid in def.res) {
+          const r = def.res[rid] || {};
+          const max = (typeof r.max === "number") ? r.max : null;
+          const row = {
+            key: rid, label: String(r.label || rid),
+            max: max, maxExpr: (typeof r.max === "string") ? String(r.max) : "",
+            init: (typeof r.init === "number") ? r.init : null,
+            flag: !!r.flag, internal: _rsInternal(rid, r),
+            note: String(r.note || ""),
+          };
+          rows.push(row); byKey[rid] = row;
+        }
+      }
+      return { chr: name, rows: rows, byKey: byKey };
+    }
+    function _rsSnap(mech) {
+      const out = {};
+      if (!mech || !mech.size) return out;
+      for (const st of mech.values()) {
+        if (!st || !st.cn || !st.res) continue;
+        const vals = {};
+        for (const rid in st.res) {
+          const n = _rsNum(st.res[rid]);
+          if (n != null) vals[rid] = n;
+        }
+        out[st.cn] = vals;
+      }
+      return out;
+    }
+    function _rsDiff(before, after) {
+      const out = {};
+      for (const cn in after) {
+        const b = before[cn] || {}, a = after[cn], d = {};
+        for (const rid in a) if ((b[rid] || 0) !== a[rid]) d[rid] = a[rid] - (b[rid] || 0);
+        if (Object.keys(d).length) out[cn] = d;
+      }
+      return out;
+    }
+    // 覆盖写入口：只写**本行角色自己**声明的资源；未知资源/未声明角色一律不写（记进 ignored）。
+    function _rsApply(mech, cn, map, t) {
+      const applied = [], ignored = [];
+      if (!mech || !mech.size || !map || !cn) return { applied: applied, ignored: ignored };
+      for (const rid in map) {
+        const v = Number(map[rid]);
+        if (!Number.isFinite(v)) { ignored.push(rid); continue; }
+        const got = (window.Mech && Mech.stateSet) ? Mech.stateSet(mech, cn, rid, v, t) : null;
+        if (got == null) ignored.push(rid); else applied.push(rid);
+      }
+      return { applied: applied, ignored: ignored };
+    }
+    function _rsReset() {
+      _rsLedger = [];
+      _rsOpen = null;
+      _rsBeforeDone.clear();
+      _rsAfterDone.clear();
+    }
+    function _rsClose(mech) {
+      const open = _rsOpen;
+      _rsOpen = null;
+      if (!open) return;
+      const pre = _rsSnap(mech);
+      open.rawAfter = pre;
+      // after 覆盖只对**这一行**生效一次（同一行延后派生再进来不重复写）。
+      if (open.afterOverrides && !_rsAfterDone.has(open.rowIndex)) {
+        _rsAfterDone.add(open.rowIndex);
+        const res = _rsApply(mech, open.chrName, open.afterOverrides, open.t);
+        for (const rid of res.applied) open.manualAfter.push(rid);
+        for (const rid of res.ignored) open.ignoredAfter.push(rid);
+      }
+      open.after = _rsSnap(mech);
+      open.delta = _rsDiff(open.before, open.after);
+      _rsLedger.push(open);
+    }
+    function _rsBoundary(mech, ev) {
+      const idx = (ev && Number.isInteger(ev._rowIdx)) ? ev._rowIdx : null;
+      // 同一行的连续事件合并（动作起点 + 段 / 协同 / 定时派生）：不关不开，只更新末刻。
+      if (idx != null && _rsOpen && _rsOpen.rowIndex === idx) {
+        _rsOpen.lastT = Number(ev.t) || _rsOpen.lastT;
+        return;
+      }
+      _rsClose(mech);
+      if (idx == null) return;
+      const cn = (typeof chrCN === "function") ? String(chrCN(ev.chr)) : String(ev.chr || "");
+      const raw = (ev.resourceStateOverrides && typeof ev.resourceStateOverrides === "object") ? ev.resourceStateOverrides : null;
+      const open = {
+        rowIndex: idx, chr: String(ev.chr || ""), chrName: cn,
+        skill: String(ev.skill || ""), event: String(ev.event || ""),
+        t: Number(ev.t) || 0, lastT: Number(ev.t) || 0,
+        derived: !!(ev.auto || ev.consumeTick || ev.seqTick),
+        beforeOverrides: (raw && raw.before) || null,
+        afterOverrides: (raw && raw.after) || null,
+        manualBefore: [], manualAfter: [], ignoredBefore: [], ignoredAfter: [],
+        before: {}, rawAfter: {}, after: {}, delta: {},
+      };
+      // before 覆盖同样只写一次；写入发生在任何规则/命中之前 ⇒ 本行读到的是覆盖后的值。
+      if (open.beforeOverrides && !_rsBeforeDone.has(idx)) {
+        _rsBeforeDone.add(idx);
+        const res = _rsApply(mech, cn, open.beforeOverrides, open.t);
+        for (const rid of res.applied) open.manualBefore.push(rid);
+        for (const rid of res.ignored) open.ignoredBefore.push(rid);
+      }
+      open.before = _rsSnap(mech);
+      _rsOpen = open;
+    }
+`;
+export function observeResourceState({ after, before }) {
+  // ① 每次 runSimulation 重置台账（`simulateWithBuffOverrides` 会预跑一次，只保留最后一跑）。
+  after('const _mech = (window.Mech && Mech.initTeam) ? Mech.initTeam(axisChrs, legacyOn) : new Map();',
+    '      _rsReset();')
+  // ② 行边界：事件循环最前（`stateTick` / `fieldStep` 之前）关上一行、开本行。
+  after('for (const ev of fullAxis) {', '        _rsBoundary(_mech, ev);')
+  // ③ 轴末收尾：最后一个行记录用此刻状态闭合（之后再没有别的行）。
+  before('if (TL.setOnfield) TL.setOnfield(undefined);', '      _rsClose(_mech);')
+  // ④ 台账随返回值带出去（与 resourceLedger / buffWindowHistory 同一处出口）。
+  before('hits: ledger.hits, cum: ledger.cum, cumSeries:', '    resourceStateLedger: _rsLedger,')
+}

@@ -6,6 +6,9 @@ import SkillDamageSegments from './SkillDamageSegments.vue'
 import SkillSegmentTable from './SkillSegmentTable.vue'
 import SkillSegmentPlanEditor from './SkillSegmentPlanEditor.vue'
 import SkillSegmentFrameEditor from './SkillSegmentFrameEditor.vue'
+import RowAxisInputs from './RowAxisInputs.vue'
+import ResourceFlowSection from './ResourceFlowSection.vue'
+import BuffFlowSection from './BuffFlowSection.vue'
 import HitBreakdown from './HitBreakdown.vue'
 import { selectHitFactors, selectSegmentDamageSummary } from './rowBreakdown.js'
 import { skillOptionLabel } from './skillOptions.js'
@@ -15,7 +18,10 @@ const props = defineProps({ row: Object, names: Map, selectedHit: Number, skill:
   followUp: Object, followUpKind: String, unknownGroup: Object, followUpSummary: Object, applySegment: Function,
   // 技能帧表的本地覆盖（parallel/skill-segments-frame-editor）：所有有 hits 的技能都能编辑，不限于已有 segments 的 4 条。
   segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function,
-  exportSegmentOverrides: Function, importSegmentOverrides: Function })
+  exportSegmentOverrides: Function, importSegmentOverrides: Function,
+  // ★ resource-buff-editing：资源流转 / Buff 流转 / 快捷轴级输入（三者都是只读台账 + 显式写入）。
+  editContext: Object, buffWindowHistory: { type: Array, default: () => [] },
+  saveRowState: Function, applyAxisInputs: Function })
 const emit = defineEmits(['closed'])
 const drawer = ref(null)
 const frameEditorOpen = ref(false)
@@ -114,6 +120,14 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
       <SkillSegmentTable :key="`seg:${row.chr}:${row.skill}`" :skill="skill" />
     </template>
     <slot v-if="!followUp && !unknownGroup" />
+    <!-- ★ resource-buff-editing：本行的轴级输入快捷框（穗穗 芳菲信/间隔）→ 写回轴级 axisInputs -->
+    <RowAxisInputs v-if="row && !followUp && !unknownGroup && editContext?.settings?.axisQuickInputs?.length"
+      :inputs="editContext.settings.axisQuickInputs" :hint="editContext.settings.manualHint" :apply="applyAxisInputs" />
+    <!-- ★ resource-buff-editing：资源流转（前值/后值/差值 + 显式覆盖）与 Buff 流转（来源/关闭原因） -->
+    <ResourceFlowSection v-if="row && !followUp && !unknownGroup && editContext?.settings?.resourceStates?.rows?.length"
+      :settings="editContext.settings" :save="saveRowState" />
+    <BuffFlowSection v-if="row && !followUp && !unknownGroup" :windows="buffWindowHistory"
+      :row-index="row.rowIndex" :names="names" />
     <template v-if="row && !followUp">
       <p>本行直伤 {{ formatDamage(row.direct) }}</p>
       <p v-if="respDerivedNote" class="resp-derived-note" data-resp-derived>

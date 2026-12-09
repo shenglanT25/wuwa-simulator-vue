@@ -6,6 +6,7 @@ import TrackedResource from './TrackedResource.vue'
 import ResourceRuleEditor from './ResourceRuleEditor.vue'
 import ResourceAutoReadout from './ResourceAutoReadout.vue'
 import { mergeResourceDraft, resourceDraft } from './resourceDraft.js'
+import { resourceKindLabel } from './resourceFlow.js'
 
 const props = defineProps({ row: Object, settings: Object, apply: Function, saveResources: Function,
   resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
@@ -23,6 +24,35 @@ watch(() => props.row.res, value => {
   if (!Object.hasOwn(draft.value, 'res')) manualResource.value = Number(value) > 0
 })
 const conditionText = computed(() => Object.entries(props.row.cond ?? {}).map(([key, value]) => `${key}=${value}`).join(' '))
+// ★ resource-buff-editing：结构化条件编辑（术语 + 数值）。
+//   轴行条件的**比较运算**由 Buff 声明侧（`DATA_BUFFS[].cond` 的 op/v）决定，行内只能给「这个术语当前的数值」
+//   ⇒ 这里只做「术语 + 数值」，不摆一个会被忽略的运算符下拉（那是新造的假入口）。
+//   `draft.cond` 仍是唯一提交口（序列化成引擎 `Engine.Cond.parse` 认的同一份文本）。
+const conditionSource = computed(() => draft.value.cond ?? conditionText.value)
+const conditionRows = computed(() => {
+  if (draft.value.cond == null) return Object.entries(props.row.cond ?? {}).map(([key, value]) => ({ key, value: String(value) }))
+  const out = []
+  for (const token of String(draft.value.cond).split(/[;；,，、\s]+/)) {
+    const match = token.match(/^(.*?)\s*(?:>=|<=|==|>|<|=|：|:)\s*(-?\d+(?:\.\d+)?)$/)
+    if (match && match[1].trim()) out.push({ key: match[1].trim(), value: match[2] })
+  }
+  return out
+})
+const newTerm = ref('')
+const newValue = ref('')
+function writeConditions(rows) {
+  draft.value.cond = rows.filter(row => row.key).map(row => `${row.key}=${row.value}`).join(' ')
+}
+function addCondition() {
+  if (!newTerm.value || newValue.value === '') return
+  const rows = conditionRows.value.filter(row => row.key !== newTerm.value)
+  rows.push({ key: newTerm.value, value: String(newValue.value) })
+  writeConditions(rows)
+  newValue.value = ''
+}
+function removeCondition(index) {
+  writeConditions(conditionRows.value.filter((_, i) => i !== index))
+}
 const flags = [
   ['flag', '满足前置／条件'], ['skipBuffs', '关闭本行触发的 Buff'],
   ['skipEffects', '关闭本行附加效应'], ['skipUtility', '关闭本行治疗／护盾等辅助效果'],
@@ -84,11 +114,11 @@ function submit() {
           <ResourceAutoReadout v-if="!settings.trackedResource && resource.auto && !manualResource"
             :values="resource.manual === false ? [['实际使用', resource.used, '层']] : []" />
           <label v-if="!settings.trackedResource && (!resource.blaze || resource.blazeMult) && (!resource.shaoguang || manualResource)"
-            :title="resource.blaze ? undefined : resource.hint">{{ resource.blaze ? '资源列焰光（额外倍率）' : resource.label }}{{ resource.auto && !manualResource ? '（自动）' : '' }}
+            :title="resource.blaze ? undefined : resource.hint">{{ resource.blaze ? '资源列焰光（额外倍率）' : resource.label }}{{ resource.auto && !manualResource ? '（自动）' : '' }}<span class="res-kind" data-res-kind>{{ resourceKindLabel(resource.kind) }}</span>
             <input type="number" min="0" step="1" :max="resource.cap" :disabled="resource.auto && !manualResource"
               :value="draft.res ?? row.res ?? 0" @input="draft.res = $event.target.value">
           </label>
-          <label v-if="!settings.trackedResource && !resource.shaoguang && !resource.blaze">消耗（留空自动）
+          <label v-if="!settings.trackedResource && !resource.shaoguang && !resource.blaze && settings.spendUsable">消耗（本技能读取）
             <input type="number" min="0" step="1" placeholder="自动" :value="draft.spend ?? row.spend ?? ''"
               @input="draft.spend = $event.target.value">
             <ResourceAutoReadout v-if="(draft.spend ?? row.spend ?? '') === ''" />
@@ -121,7 +151,7 @@ function submit() {
       <fieldset>
         <legend>前置与条件</legend>
         <div class="row-inputs">
-          <label>前置{{ settings.manualHint?.what ? ` · ${settings.manualHint.what}` : '' }}
+          <label v-if="settings.preUsable">前置{{ settings.manualHint?.what ? ` · ${settings.manualHint.what}` : '' }}
             <input type="number" min="0" step="1" :value="draft.pre ?? row.pre ?? 0" @input="draft.pre = $event.target.value">
           </label>
           <label v-for="field in settings.fields" :key="field.row" :title="field.note">{{ field.label }}
@@ -130,11 +160,34 @@ function submit() {
               @input="(draft.fields ??= {})[field.row] = $event.target.value">
           </label>
         </div>
-        <p>{{ settings.manualHint?.note || '原版有对应前置规则时才读取前置数值。' }}</p>
-        <label>条件
-          <input type="text" placeholder="例如 彤华=60" :value="draft.cond ?? conditionText" @input="draft.cond = $event.target.value">
-        </label>
-        <p v-if="settings.conditionKeys.length">本行术语 {{ settings.conditionKeys.join('、') }}</p>
+        <p v-if="settings.preUsable">{{ settings.manualHint?.note || '原版有对应前置规则时才读取前置数值。' }}</p>
+        <p v-else data-pre-hidden>本技能没有「前置」读者（引擎不读这一列），所以不显示前置输入。</p>
+        <div class="cond-block">
+          <p class="cond-note" data-cond-note>条件只决定 Buff 是否生效，<b>不会写入资源层数</b>。要改【雪锈】/【黯核】这类层数，请用上面的行字段或「资源流转」。</p>
+          <ul v-if="conditionRows.length" class="cond-chips" data-cond-chips>
+            <li v-for="(item, index) in conditionRows" :key="`${item.key}-${index}`">
+              <span>{{ item.key }} = {{ item.value }}</span>
+              <button type="button" :aria-label="`移除条件 ${item.key}`" @click="removeCondition(index)">×</button>
+            </li>
+          </ul>
+          <div v-if="settings.conditionKeys.length" class="cond-add">
+            <select :value="newTerm" aria-label="条件术语" @change="newTerm = $event.target.value">
+              <option value="">选择术语</option>
+              <option v-for="key in settings.conditionKeys" :key="key" :value="key"
+                :title="settings.conditionTerms?.[key]?.hint">{{ key }}{{ settings.conditionTerms?.[key]?._deprecated ? '（已废弃）' : '' }}</option>
+            </select>
+            <input type="number" step="any" aria-label="条件数值" placeholder="数值"
+              :value="newValue" @input="newValue = $event.target.value">
+            <button type="button" :disabled="!newTerm || newValue === ''" @click="addCondition">添加条件</button>
+          </div>
+          <p class="cond-terms">可用术语 {{ settings.conditionKeys.join('、') || '（本行没有可用术语）' }}</p>
+          <p v-if="settings.conditionKeys.some(key => settings.conditionTerms?.[key]?._deprecated)" class="cond-terms" data-cond-deprecated>
+            已废弃术语（填了不产生任何影响）：{{ settings.conditionKeys.filter(key => settings.conditionTerms?.[key]?._deprecated).join('、') }}
+          </p>
+          <label>高级：条件文本
+            <input type="text" placeholder="例如 彤华=60" :value="conditionSource" @input="draft.cond = $event.target.value">
+          </label>
+        </div>
         <p>多个条件用空格分隔。行内数值覆盖全轴同名条件。两处都留空时，条件门可按「满足」判定。已开启的 Buff 按原版窗口结算。</p>
         <label v-for="[key, label] in flags" :key="key" class="row-check">
           <input type="checkbox" :checked="draft[key] ?? !!row[key]" @change="draft[key] = $event.target.checked"> {{ label }}
@@ -159,4 +212,17 @@ p { margin: .25rem 0; font-size: .8rem; color: var(--muted); }
 .resource-save { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .6rem .25rem; }
 .resource-save button { min-height: 36px; }
 .row-settings-error { color: var(--danger, #ff9e95); }
+.res-kind { margin-inline-start: .3rem; padding-inline: .25rem; border: 1px solid var(--line); border-radius: .25rem; font-size: .7rem; color: var(--muted); }
+.cond-block { margin-block: .35rem 0; display: grid; gap: .3rem; }
+.cond-note { margin: 0; padding: .3rem .45rem; font-size: .8rem; color: var(--text);
+  border-inline-start: 3px solid var(--accent); background: var(--background); }
+.cond-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+.cond-chips li { display: flex; align-items: center; gap: .25rem; padding: .1rem .35rem;
+  border: 1px solid var(--line); border-radius: .3rem; font-size: .8rem; }
+.cond-chips button { min-height: 24px; padding-inline: .3rem; }
+.cond-add { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.cond-add select, .cond-add input { min-height: 30px; background: var(--surface); color: inherit;
+  border: 1px solid var(--line); border-radius: .3rem; }
+.cond-add input { width: 6rem; }
+.cond-terms { margin: 0; font-size: .76rem; color: var(--muted); overflow-wrap: anywhere; }
 </style>

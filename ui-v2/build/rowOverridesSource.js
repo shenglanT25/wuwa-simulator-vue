@@ -1,5 +1,48 @@
 // 在隔离的原版工厂内使用同一份技能、条件、手填和 Buff 判据。
 export const rowOverridesSource = String.raw`
+    // ★ resource-buff-editing：**假入口清理**的两个判据（数据驱动，不写角色名）。
+    //   ① 「preUsable」：该角色有 「on:"manual"」 规则命中本技能（= 引擎真的读 「row.pre」）；
+    //   ② 「spendUsable」：该角色有规则的 「if」 表达式读 「spend」（= 引擎真的读 「row.spend」）。
+    //   审计 F2/F3：这两个输入原来**无条件渲染**，40 个角色的「前置」、除赞妮外所有「消耗」都是死输入。
+    function _rowRuleHits(rule, skill) {
+      const w = rule && rule.when;
+      if (!w) return true;
+      if (w.skill != null && String(w.skill) !== String(skill)) return false;
+      if (Array.isArray(w.skills) && w.skills.map(String).indexOf(String(skill)) < 0) return false;
+      return true;
+    }
+    function rowInputReaders(owner, skill) {
+      const def = (window.DATA_STATES || {})[owner];
+      const rules = (def && def.rules) || [];
+      let pre = false, spend = false;
+      for (const rule of rules) {
+        if (!rule || !_rowRuleHits(rule, skill)) continue;
+        if (rule.on === "manual") pre = true;
+        if (typeof rule.if === "string" && /(^|[^A-Za-z0-9_])spend([^A-Za-z0-9_]|$)/.test(rule.if)) spend = true;
+      }
+      return { pre: pre, spend: spend };
+    }
+    // ★ resource-buff-editing：行检查器的「快捷轴级输入」——
+    //   表在 「DATA_AXIS_ROW_INPUTS["<中文名>|<技能>"]」，字段描述取 「AxisIn.fields()」 的同一份声明
+    //   （**写回仍是轴级 「axisInputs」**：sfXw* 是整条轴共用的，不是行级资源）。
+    //   取值只看**本输入的 axisInputs**（没写 ⇒ 用声明里的 def），不读全局残留 ——
+    //   rowSettings 是独立工厂实例，读 AxisIn.val 会永远拿到默认值（面板会「显示 0 但实际 400」）。
+    function axisQuickInputsOf(owner, skill, values) {
+      const table = window.DATA_AXIS_ROW_INPUTS || {};
+      const keys = table[owner + "|" + skill];
+      if (!Array.isArray(keys) || !keys.length) return [];
+      const fields = (typeof AxisIn !== "undefined" && AxisIn.fields) ? AxisIn.fields() : [];
+      const bag = (values && typeof values === "object") ? values : {};
+      const out = [];
+      for (const key of keys) {
+        const field = fields.filter(item => item.key === key)[0];
+        if (!field) continue;
+        const raw = bag[key];
+        const value = (raw === undefined || raw === null || raw === "") ? field.def : Number(raw);
+        out.push(Object.assign({}, field, { value: value }));
+      }
+      return out;
+    }
     function rowSettings(input, index, result) {
       applyInput(input);
       COND_GLOBAL = input.conditions ?? {};
@@ -18,6 +61,7 @@ export const rowOverridesSource = String.raw`
       const shaoguang = owner === '今汐' && row.skill === 'e42';
       const blaze = hasBlaze(row);
       const blazeTrace = hits.find(hit => hit.blaze)?.blaze;
+      const readers = rowInputReaders(owner, row.skill);
       return {
         trackedResource: resourceRule(row),
         resourceRecord: result.resourceLedger?.find(entry => entry.rowIndex === index),
@@ -28,8 +72,18 @@ export const rowOverridesSource = String.raw`
         resource: {
           label: skill.resName || resNameOfChr(row.chr), hint: resource?.hint,
           cap, auto: !!(cap && FEATURES.resAuto?.[owner]), shaoguang, blaze, blazeMult: blaze && !!skill.resPerPoint,
-          used: hits[0]?.shgSpend?.use, manual: hits[0]?.shgSpend?.manual
+          used: hits[0]?.shgSpend?.use, manual: hits[0]?.shgSpend?.manual,
+          // ★ resource-buff-editing：这一列到底是什么（进倍率 / 规则读层数 / 只开门 / 自动累积）。
+          kind: skill.resPerPoint ? 'mult' : (resource?.kind || ''),
         },
+        // ★ resource-buff-editing：假入口门控（true = 引擎真读这个输入）。
+        preUsable: readers.pre,
+        spendUsable: readers.spend,
+        // ★ resource-buff-editing：本行角色的全部声明资源 + 本行台账 + 当前覆盖 + 快捷轴级输入。
+        resourceStates: resourceStateDecl(owner),
+        resourceStateRecords: (result.resourceStateLedger || []).filter(entry => entry.rowIndex === index),
+        resourceStateOverrides: row.resourceStateOverrides ?? null,
+        axisQuickInputs: axisQuickInputsOf(owner, row.skill, input.axisInputs),
         blazeRule: blaze ? {
           canSpend: canSpendBlaze(row), autoSpend: row.skill === 'z13',
           spendCap: window.DATA_STATES[owner].res.lastUse.max,
@@ -40,7 +94,14 @@ export const rowOverridesSource = String.raw`
         manualHint: blaze && row.skill === 'z13' ? { what: '旧版焰光前置', note: '释放前焰光为自动时沿用旧版前置：正数设定余额，只勾「满足」补到至少 40 点。' }
           : MANUAL_HINTS[owner + '|' + row.skill],
         fields: axisFieldsDecl(row.chr)?.fields ?? [],
-        conditionKeys: condKeysOfRow(row), buffs, states
+        conditionKeys: condKeysOfRow(row),
+        // ★ resource-buff-editing：条件术语的 unit/hint/「_deprecated」（结构化条件编辑用；只读元数据）。
+        conditionTerms: (() => {
+          const table = Engine.Cond.terms() || {};
+          const out = {};
+          for (const key of condKeysOfRow(row)) out[key] = table[key] ? Object.assign({}, table[key]) : {};
+          return out;
+        })(), buffs, states
       };
     }
     function parseRowOverrides(input, index, draft) {
@@ -80,6 +141,40 @@ export const rowOverridesSource = String.raw`
         if (!rule) throw new Error("本技能尚无资源账本规则");
         row.resourceOverrides = { ...draft.resourceOverrides };
         for (const key of ["before", "spend"]) readResourceOverride(row, key, rule.cap);
+      }
+      if (Object.hasOwn(draft, 'resourceStateOverrides')) {
+        const owner = chrCN(row.chr);
+        const decl = resourceStateDecl(owner);
+        const src = draft.resourceStateOverrides;
+        const clean = {};
+        // 键 = 资源名（必须是本行角色声明过的）；值按 「res.<key>.max」 夹取、整数化；
+        // 空串 / null = 不覆盖（**不写键** ⇒ 旧轴逐位不变）。
+        const readMap = map => {
+          const out = {};
+          for (const rid in map) {
+            const item = decl.byKey[rid];
+            if (!item) throw new RangeError('本行角色（' + owner + '）没有声明资源「' + rid + '」，不能覆盖');
+            const raw = map[rid];
+            if (raw === '' || raw == null) continue;
+            const num = Number(raw);
+            if (!Number.isFinite(num) || num < 0) throw new RangeError('资源覆盖值须为非负有限数值：' + rid);
+            let value = Math.round(num);
+            if (item.flag) value = value ? 1 : 0;
+            else if (item.max != null) value = Math.min(item.max, value);
+            out[rid] = value;
+          }
+          return out;
+        };
+        if (src && typeof src === 'object' && !Array.isArray(src)) {
+          for (const kind of ['before', 'after']) {
+            const map = src[kind];
+            if (!map || typeof map !== 'object' || Array.isArray(map)) continue;
+            const out = readMap(map);
+            if (Object.keys(out).length) clean[kind] = out;
+          }
+        }
+        if (Object.keys(clean).length) row.resourceStateOverrides = clean;
+        else delete row.resourceStateOverrides;
       }
       if (Object.hasOwn(draft, 'blazeBefore')) {
         if (!hasBlaze(row)) throw new Error('本动作不支持手填焰光');

@@ -5,6 +5,7 @@ import { observeBuffTrace } from './buffTraceSource.js'
 import { buffWindowTraceSource, observeBuffWindowTrace } from './buffWindowTraceSource.js'
 import { engineObservation } from './engineObservation.js'
 import { resourceLedgerSource, observeResourceLedger } from './resourceLedgerSource.js'
+import { resourceStateSource, observeResourceState } from './resourceStateSource.js'
 import { observeSpectro } from './spectroTraceSource.js'
 import { rowBuffCandidatesSource } from './rowBuffCandidatesSource.js'
 import { rowOverridesSource } from './rowOverridesSource.js'
@@ -20,6 +21,7 @@ export function factorySource({ data, body }) {
   observeBuffWindowTrace(observation)
   observeSpectro(observation)
   observeResourceLedger(observation)
+  observeResourceState(observation)
   return `function createLegacy() {
     const window = Object.create(null);
     const Engine = window.Engine = {};
@@ -147,6 +149,7 @@ export function factorySource({ data, body }) {
     }
     ${rowBuffCandidatesSource}
     ${resourceLedgerSource}
+    ${resourceStateSource}
     ${blazeRowSource}
     ${rowOverridesSource}
     ${echoLoadoutSource}
@@ -250,6 +253,9 @@ export function factorySource({ data, body }) {
         for (const ev of axis) {
           const row = input.rows[ev._rowIdx];
           ev.resourceOverrides = row?.resourceOverrides;
+          // ★ resource-buff-editing：行级资源覆盖（本行前/后 DATA_STATES 值）随事件带进引擎。
+          //   默认无键 ⇒ 观察层一次都不写（旧轴逐位不变）。
+          ev.resourceStateOverrides = row?.resourceStateOverrides;
           ev.resourceGain = input.resourceRules?.[ev.skill];
           ev.blazeBefore = hasBlaze(ev) ? readBlazeBefore(row) : null;
         }
@@ -277,6 +283,8 @@ export function factorySource({ data, body }) {
           effectDetails: res.effDetail ?? [],
           spectroApplications: res.spectroApplications,
           resourceLedger: res.resourceLedger,
+          // ★ resource-buff-editing：逐行的资源流转台账（前值/后值/差值 + 覆盖痕迹）。
+          resourceStateLedger: res.resourceStateLedger ?? [],
           cumulative: effect && res.cumSeries
             ? effCumSeries(res.cumSeries, res.effDetail, effect) : res.cumSeries
         };

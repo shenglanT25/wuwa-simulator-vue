@@ -14665,7 +14665,9 @@ export async function runAll() {
       });
     })()`));
     c379 = goneOk && inDataOk && o.wnCount === 62 && o.wnZhe === '琼枝冰绡' && o.wnDiff === '千古洑流'
-      && o.wlDiff === 5 && o.hints === 24 && o.modes === '同奏/电磁'
+      && o.wlDiff === 5 && o.hints === 27 && o.modes === '同奏/电磁'
+      // ★ resource-buff-editing（2026-12-10）：`DATA_AXIS_HINTS` 24 → 27（+穗穗 r1/延1/xw1 三条，
+      //   写明「r1/xw1 本身 0 伤 / 芳菲信=0 不派生翾舞」——诊断报告 §2 ③ 的可见性修复）。
       && o.jin === 48 && o.zanfei === 67
       // ★ v417 迁移批 4-3：护盾表从「5 人 18 条纯秒数」扩成「7 人统一表」（合并了技能级 shield 的
       //   夏空 r01 / 渊武 r1 两条），排序按 JS 默认（码点）—— 键集合变动本身就是要守的契约。
@@ -42208,8 +42210,11 @@ let c548 = false, n548 = "";
         o.cap = sim([mk(0,'a02'), mk(2.0,'a01')]);
       } finally { S.rules = bakRules; }
       var bakInit = S.res.雪锈.init;
+      // ★ resource-buff-editing：这里改成**数值** 1 —— initFromAxis 存在时 seedAxis 按「轴行值 or 声明 init
+      //   （数值口径）」取初值，字符串表达式不再被求值（schema-check 已把它钉成硬错误）。反向自证的意图不变：
+      //   「若初值真是 1，t=1.9 就已是 1 层」⇒ 证明那 1 层来自 C3 规则而不是初值。
       try {
-        S.res.雪锈.init = 'chain >= 3 ? 1 : 0';
+        S.res.雪锈.init = 1;
         o.revInit = sim([mk(1.9,'a01')]);
       } finally { S.res.雪锈.init = bakInit; }
       o.back = sim([mk(1.9,'a01')]);
@@ -48810,6 +48815,182 @@ let c548 = false, n548 = "";
     n708 = `A[${pr704.A.n}段 ${pr704.A.pmod} ${pr704.A.planned}/${pr704.A.actual} early=${pr704.A.early}]｜B none[${pr704.B.n}段 ${pr704.B.actual} early=${pr704.B.early}]｜C frames15[${pr704.C.n}]｜D frames30[${pr704.D.n}]｜E keepPending[${pr704.E.n}]｜F leaveFrame30[${pr704.F.n}]${b704.length ? " ✗ " + b704.join("; ") : " ✓"}`;
   } catch (e) { n708 = "ERR " + (e && e.stack); }
   add("C708", "切人滞留(remainingAction/frames/none/leaveFrame/keepPending/收尾三件)", c708, n708);
+
+  // C709 绯雪【雪锈】行级手填入口（resource-buff-editing 2026-12-10）
+  //   ★ 三件事必须互不混淆（审计 §7.3 R1/R5 的根因）：
+  //     ① 手填 = **轴起手层数**（`DATA_AXIS_FIELDS["绯雪"]` → `row.xl` → `Mech.seedAxis`）；
+  //     ② 自动获取在它之上继续叠、受 `res.雪锈.max = 3` 夹取（3 层再 +1 仍是 3 层，不是 4）；
+  //     ③ **条件术语「雪锈」不写资源**（`Engine.Cond` 只开关 buff 门）—— 填 `雪锈=3` 只多两条 cdm，
+  //        effectdeep 仍是 0（30%/60% 那条读的是 `res.雪锈`）。
+  let c709 = false, n709 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = '绯雪'; ensureChar(nm);
+      var bare = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:0 };
+      var bk = ECHO_CONFIG[nm]; ECHO_CONFIG[nm] = Object.assign({}, bare);
+      var decl = (window.DATA_AXIS_FIELDS || {})[nm] || null;
+      var field = (decl && decl.fields) ? decl.fields.filter(function(f){ return f.key === '雪锈'; })[0] : null;
+      var map = (((window.DATA_STATES || {})[nm] || {}).initFromAxis) || {};
+      function mk(t, sid, extra){
+        var row = { t:t, chr:nm, skill:sid, mult:null, times:1, res:0 };
+        if (extra) Object.keys(extra).forEach(function(k){ row[k] = extra[k]; });
+        return row;
+      }
+      function sim(rows){
+        var r = runSimulation(rows);
+        var deep = null, cdm = null, lastDeep = null;
+        (r.hits || []).forEach(function(h){
+          var hitDeep = null;
+          (h.buffs || []).forEach(function(x){
+            if (x.indexOf('细雪：目标受到') >= 0) { hitDeep = x; deep = x; }
+            if (x.indexOf('1层雪锈时爆伤') >= 0) cdm = x;
+          });
+          lastDeep = hitDeep;
+        });
+        return { cum: r.cum, eff: r.effTotal || 0, deep: deep, lastDeep: lastDeep, cdm: cdm, n: (r.hits||[]).length };
+      }
+      var out = {};
+      out.decl = { has: !!field, row: field ? field.row : null, max: field ? Number(field.max) : null,
+                   def: field ? Number(field.def) : null, init: map['雪锈'] === undefined ? null : map['雪锈'],
+                   resMax: Number(((window.DATA_STATES||{})[nm].res['雪锈']||{}).max) };
+      // A 手填 3 层 ⇒ 60% 加深
+      out.A = sim([mk(1, 'r11', { xl: 3 })]);
+      // B 不填 ⇒ 0 层、没有细雪窗
+      out.B = sim([mk(1, 'r11')]);
+      // C 手填 0 + r01 自带霜渐⇒自动 +1 ⇒ 1 层 30%
+      out.C = sim([mk(1, 'a01', { xl: 0 }), mk(2, 'r01'), mk(3, 'r11')]);
+      // D 手填 3 + 自动 +1 ⇒ 仍 3 层（max 夹取）⇒ 60%
+      out.D = sim([mk(1, 'a01', { xl: 3 }), mk(2, 'r01'), mk(3, 'r11')]);
+      // E 超上限 9 ⇒ 夹到 3
+      out.E = sim([mk(1, 'r11', { xl: 9 })]);
+      // F 只在条件列填 雪锈=3（不写 xl）⇒ 只多两条 cdm；细雪（30%/60%）仍不出现
+      out.F = sim([mk(1, 'r11', { cond: { '雪锈': 3 } })]);
+      out.F2 = sim([mk(1, 'r11')]);
+      ECHO_CONFIG[nm] = bk;
+      return JSON.stringify(out);
+    })()`));
+    const eq = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-9;
+    const b709 = [];
+    if (!o.decl.has) b709.push("DATA_AXIS_FIELDS.绯雪 缺雪锈字段");
+    if (o.decl.row !== 'xl') b709.push(`row=${o.decl.row}（应 xl）`);
+    if (o.decl.init !== 'xl') b709.push(`initFromAxis.雪锈=${o.decl.init}（应 xl）`);
+    if (!eq(o.decl.max, 3) || !eq(o.decl.resMax, 3)) b709.push(`max 字段 ${o.decl.max} / res ${o.decl.resMax}（都应 3）`);
+    if (!eq(o.decl.def, 0)) b709.push(`def=${o.decl.def}（应 0 = 旧轴不动）`);
+    if (!/60%/.test(o.A.deep || "")) b709.push(`A 手填3层未出现 60% 加深（${o.A.deep}）`);
+    if (o.B.deep) b709.push(`B 不填却有细雪窗（${o.B.deep}）`);
+    if (!/30%/.test(o.C.lastDeep || "")) b709.push(`C 手填0+自动1层未出现 30%（last=${o.C.lastDeep}）`);
+    if (!/60%/.test(o.D.lastDeep || "")) b709.push(`D 手填3+自动1层应为 60%（last=${o.D.lastDeep}）`);
+    if (!/60%/.test(o.E.deep || "")) b709.push(`E 超上限 9 未夹到 3 层（${o.E.deep}）`);
+    if (o.F.deep) b709.push(`F 只填条件却出现了细雪窗（${o.F.deep}）—— 条件不许写资源`);
+    if (!o.F.cdm) b709.push("F 条件 雪锈=3 应点亮两条 cdm 条件 buff");
+    if (!(o.F.cum > o.F2.cum)) b709.push(`F 条件门应改数字（${o.F.cum} vs ${o.F2.cum}）`);
+    if (!(o.A.cum === o.B.cum)) b709.push(`A/B 直伤应相同（手填只影响 effectdeep）：${o.A.cum} vs ${o.B.cum}`);
+    if (!(o.D.eff > o.C.eff)) b709.push(`D 的 eff 应大于 C（层数 3 vs 1）：${o.D.eff} vs ${o.C.eff}`);
+    c709 = b709.length === 0;
+    n709 = `声明[row=${o.decl.row} max=${o.decl.max} def=${o.decl.def} init=${o.decl.init}]｜`
+      + `A 手填3⇒${o.A.deep}｜B 不填⇒${o.B.deep || "无"}｜C 0+自动1⇒${o.C.lastDeep}｜D 3+自动1⇒${o.D.lastDeep}（不越 3）｜`
+      + `E 9⇒${o.E.deep}｜F 只填条件⇒deep ${o.F.deep || "无"} + cdm ${o.F.cdm ? "有" : "无"}（Δcum ${(o.F.cum - o.F2.cum).toFixed(3)}）`
+      + `${b709.length ? " ✗ " + b709.join("; ") : " ✓"}`;
+  } catch (e) { n709 = "ERR " + (e && e.stack); }
+  add("C709", "绯雪雪锈手填(字段/夹取/条件不写资源)", c709, n709);
+
+  // C710 漂泊者-湮灭【暗涌】行字段（审计 I11 的唯一违反项：initFromAxis 有声明、UI 没有入口）
+  //   ★ 同时守「手填只是起点」：z11 仍会把 anyong 自动写成 1（手填 0 不锁死）。
+  let c710 = false, n710 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var nm = '漂泊者-湮灭'; ensureChar(nm);
+      var bare = { set:"none", slots:[], weaponName:"", fixedAtk:true, weapon:1, echo4c:false, chain:5 };
+      var bk = ECHO_CONFIG[nm]; ECHO_CONFIG[nm] = Object.assign({}, bare);
+      var decl = (window.DATA_AXIS_FIELDS || {})[nm] || null;
+      var field = (decl && decl.fields) ? decl.fields.filter(function(f){ return f.key === 'anyong'; })[0] : null;
+      var map = (((window.DATA_STATES || {})[nm] || {}).initFromAxis) || {};
+      function mk(t, sid, extra){
+        var row = { t:t, chr:nm, skill:sid, mult:null, times:1, res:0 };
+        if (extra) Object.keys(extra).forEach(function(k){ row[k] = extra[k]; });
+        return row;
+      }
+      function n(rows){ var r = runSimulation(rows); return { n:(r.hits||[]).length, cum:r.cum }; }
+      var out = { decl: { has: !!field, row: field ? field.row : null, max: field ? Number(field.max) : null,
+                          init: map['anyong'] === undefined ? null : map['anyong'] } };
+      out.A = n([mk(1, 'a10', { anyong: 1 })]);     // 手填开门 ⇒ C5 追加一段
+      out.B = n([mk(1, 'a10')]);                    // 不填 ⇒ 只有本体
+      out.C = n([mk(1, 'z11', { anyong: 0 }), mk(2, 'a10')]);  // 手填 0 不锁死：z11 自动写 1
+      out.D = n([mk(1, 'z11'), mk(2, 'a10')]);                  // 对照组：不写 anyong（同样 3 命中 = 手填 0 没副作用）
+      ECHO_CONFIG[nm] = bk;
+      return JSON.stringify(out);
+    })()`));
+    const b710 = [];
+    if (!o.decl.has) b710.push("DATA_AXIS_FIELDS.漂泊者-湮灭 缺 anyong 字段（I11 违反）");
+    if (o.decl.row !== 'anyong') b710.push(`row=${o.decl.row}（应 anyong）`);
+    if (o.decl.init !== 'anyong') b710.push(`initFromAxis.anyong=${o.decl.init}（应 anyong）`);
+    if (Number(o.decl.max) !== 1) b710.push(`max=${o.decl.max}（应 1）`);
+    if (o.A.n !== 2) b710.push(`A 手填 1 应开门（命中 ${o.A.n}）`);
+    if (o.B.n !== 1) b710.push(`B 不填应只有本体（命中 ${o.B.n}）`);
+    if (o.C.n !== 3) b710.push(`C 手填 0 + z11 自动写：命中 ${o.C.n}（应 3 = z11 + a10 本体 + C5 追加）`);
+    if (o.C.n !== o.D.n) b710.push(`C/D 应同命中数（手填 0 不锁死）：${o.C.n} vs ${o.D.n}`);
+    if (!(o.C.cum === o.D.cum)) b710.push(`C/D 伤害应相同：${o.C.cum} vs ${o.D.cum}`);
+    if (!(o.A.cum > o.B.cum)) b710.push(`A/B 伤害应有差（${o.A.cum} vs ${o.B.cum}）`);
+    c710 = b710.length === 0;
+    n710 = `声明[row=${o.decl.row} max=${o.decl.max} init=${o.decl.init}]｜A 手填1 ⇒ ${o.A.n} 命中 ${o.A.cum.toFixed(3)}｜`
+      + `B 不填 ⇒ ${o.B.n} 命中 ${o.B.cum.toFixed(3)}｜C 手填0+z11 自动写 ⇒ ${o.C.n} 命中`
+      + `${b710.length ? " ✗ " + b710.join("; ") : " ✓"}`;
+  } catch (e) { n710 = "ERR " + (e && e.stack); }
+  add("C710", "漂泊者湮灭暗涌行字段(声明/开门/不锁死)", c710, n710);
+
+  // C711 死条件术语必须显式 `_deprecated`（审计 I8）
+  //   三个已知死术语（凌阳狮子奋迅 / 卡提希娅决意 / 穗穗烟岚攻击提升）都要有标记 + 原因；
+  //   任何**新增**的 0 消费者术语也会被这条抓出来（不允许再出现「填了没反应」）。
+  let c711 = false, n711 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var T = window.DATA_COND_TERMS || {}, consumed = {};
+      (window.DATA_BUFFS || []).forEach(function(b){ if (b && b.cond) Object.keys(b.cond).forEach(function(k){ consumed[k] = 1; }); });
+      var dead = Object.keys(T).filter(function(k){ return k.charAt(0) !== '_' && !consumed[k]; });
+      var bad = dead.filter(function(k){
+        var t = T[k] || {};
+        return !(t._deprecated === true && String(t._deprecatedWhy || '').trim());
+      });
+      return JSON.stringify({ dead: dead.sort(), bad: bad });
+    })()`));
+    const want = ["决意", "烟岚攻击提升", "狮子奋迅"].sort();
+    const b711 = [];
+    if (o.bad.length) b711.push(`未标 _deprecated 的死术语：${o.bad.join("、")}`);
+    if (o.dead.join("|") !== want.join("|")) b711.push(`死术语集合变了：${o.dead.join("、") || "（空）"}（期望 ${want.join("、")}）`);
+    c711 = b711.length === 0;
+    n711 = `死术语 ${o.dead.length}：${o.dead.join("、") || "（无）"}（均已标 _deprecated 且写原因）`
+      + `${b711.length ? " ✗ " + b711.join("; ") : " ✓"}`;
+  } catch (e) { n711 = "ERR " + (e && e.stack); }
+  add("C711", "死条件术语必须 _deprecated(I8)", c711, n711);
+
+  // C712 `initFromAxis` ↔ `DATA_AXIS_FIELDS` 对账（审计 I11：有声明必须有 UI 入口）
+  let c712 = false, n712 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES || {}, F = window.DATA_AXIS_FIELDS || {};
+      var pairs = [], miss = [], rowBad = [];
+      Object.keys(S).forEach(function(cn){
+        if (cn === '_meta') return;
+        var map = (S[cn] || {}).initFromAxis || {};
+        var fields = (F[cn] && F[cn].fields) ? F[cn].fields : [];
+        Object.keys(map).forEach(function(rid){
+          pairs.push(cn + '.' + rid);
+          var f = fields.filter(function(x){ return x.key === rid; })[0];
+          if (!f) { miss.push(cn + '.' + rid); return; }
+          if (f.row !== map[rid]) rowBad.push(cn + '.' + rid + ' row=' + f.row + ' init=' + map[rid]);
+        });
+      });
+      return JSON.stringify({ pairs: pairs.sort(), miss: miss, rowBad: rowBad });
+    })()`));
+    const b712 = [];
+    if (o.miss.length) b712.push(`有 initFromAxis 没 UI 字段：${o.miss.join("、")}`);
+    if (o.rowBad.length) b712.push(`row 与 initFromAxis 不一致：${o.rowBad.join("、")}`);
+    // 现有 5 组（菲比 2 / 西格莉卡 1 / 卡提希娅 1 / 绯雪 1 / 漂泊者-湮灭 1）—— 少一组就是丢了入口
+    if (o.pairs.length < 6) b712.push(`对账条目只有 ${o.pairs.length}（应 ≥ 6）`);
+    c712 = b712.length === 0;
+    n712 = `${o.pairs.length} 组全对上：${o.pairs.join("、")}${b712.length ? " ✗ " + b712.join("; ") : " ✓"}`;
+  } catch (e) { n712 = "ERR " + (e && e.stack); }
+  add("C712", "initFromAxis↔轴行字段对账(I11)", c712, n712);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

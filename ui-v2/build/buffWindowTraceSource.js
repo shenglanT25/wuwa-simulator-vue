@@ -12,6 +12,11 @@ export const buffWindowTraceSource = String.raw`
     const _BW_ROW_HITS = 256;   // 单条窗口最多记 256 次续窗取证（超长轴不无限膨胀）
     let _bwTrace = null;   // 本场模拟的观测器 { history, open, seq }
     let _bwCtx = null;     // 当前事件上下文（谁的动作在写这条窗口）
+    // ★ resource-buff-editing（2026-12-10 · 审计 I7/B2）：规则 「buff:[{off:true}]」 的撤销与普通
+    //   「buffMap.delete」 共用一条通路 ⇒ 观测层只能靠**调用点标记**区分。标记在引擎的 「if (bf.off) {」
+    //   处打（同一个同步调用栈里立刻被 「_bwOnDelete」 取走），并随每个新事件上下文复位（防泄漏到下一笔）。
+    let _bwOff = false;
+    function _bwMarkOff() { _bwOff = true; }
     function _bwText(value) { return value == null ? "" : String(value); }
     function _bwChrName(chr) {
       const key = _bwText(chr);
@@ -28,6 +33,8 @@ export const buffWindowTraceSource = String.raw`
     // 上下文只从「真的在派发的那个 ev」来：轴行 / 轴级事件 / 进战点 / 没有（常驻预加载）。
     // 自动派生行（followUp / repeat / 协同 / 定时序列）优先取 srcSkill —— 那才是这次窗口的来源技能。
     function _bwEnter(ev, t) {
+      // 每个新上下文都复位「规则撤销」标记：「off」 分支里没有可删的 id 时不会把标记留给下一次 delete。
+      _bwOff = false;
       if (!ev) { _bwCtx = null; return; }
       const auto = !!(ev.auto || ev.consumeTick || ev.seqTick);
       const skill = auto ? _bwText(ev.srcSkill || ev.skill) : _bwText(ev.skill);
@@ -80,8 +87,9 @@ export const buffWindowTraceSource = String.raw`
     }
     function _bwClose(rec, at, reason, known) {
       if (!rec || rec.closeReason) return rec;
-      const time = Number(at);
-      rec.closedAt = Number.isFinite(time) ? time : rec.end;
+      // 「null」/「undefined」 = 不知道闭合时刻（不编造 0）：closedAt 留空、closeKnown=false。
+      const time = (at === null || at === undefined) ? NaN : Number(at);
+      rec.closedAt = Number.isFinite(time) ? time : null;
       rec.closeReason = _bwText(reason);
       rec.closeKnown = !!known && rec.closedAt != null;
       return rec;
@@ -106,10 +114,13 @@ export const buffWindowTraceSource = String.raw`
     function _bwOnDelete(trace, id) {
       const key = _bwText(id);
       const rec = trace.open.get(key);
+      // 规则撤销（「buff:[{off:true}]」）与普通清理分开记：拿不到调用点来源时一律 「delete」（不猜）。
+      const reason = _bwOff ? "off" : "delete";
+      _bwOff = false;
       if (!rec) return;
       const now = _bwNow();
-      if (now == null) _bwClose(rec, rec.end, "delete", false);       // 取不到时刻 ⇒ 保留声明 end 并标记
-      else _bwClose(rec, (rec.end != null && rec.end < now) ? rec.end : now, "delete", true);
+      if (now == null) _bwClose(rec, rec.end, reason, false);       // 取不到时刻 ⇒ 保留声明 end 并标记
+      else _bwClose(rec, (rec.end != null && rec.end < now) ? rec.end : now, reason, true);
       trace.open.delete(key);
     }
     // 把「原地改写」的窗口边界追平：续窗（end 往后顶）、场地门改写（start/end 换成场地窗）、过期重开。
@@ -179,6 +190,22 @@ export const buffWindowTraceSource = String.raw`
     }
     function _bwFinish(map) {
       try { _bwSyncWindows(map); } catch (e) { /* 同上 */ }
+      try { _bwEndOfAxis(); } catch (e) { /* 同上 */ }
+    }
+    // ★ resource-buff-editing（审计 I7）：轴末仍未闭合的窗口给一个**确定的终态** ——
+    //   ① 声明 end 已经早于轴末时刻 ⇒ 实际是自然到期（「expire」，闭合点 = 声明 end）；
+    //   ② 否则 = 到轴结束还开着（「end_of_axis」，闭合点未知 ⇒ closeKnown=false，不编造时刻）。
+    //   在此之前这两种都是 「closeReason:""」 ⇒ 用户分不清「没触发」和「一直开着」。
+    function _bwEndOfAxis() {
+      const trace = _bwTrace;
+      if (!trace) return;
+      const now = _bwNow();
+      for (const [key, rec] of trace.open) {
+        if (rec.closeReason) continue;
+        if (rec.end != null && now != null && rec.end <= now + 1e-9) _bwClose(rec, rec.end, "expire", true);
+        else _bwClose(rec, null, "end_of_axis", false);
+        trace.open.delete(key);
+      }
     }
 `;
 export function observeBuffWindowTrace({ before, after }) {
@@ -195,5 +222,8 @@ export function observeBuffWindowTrace({ before, after }) {
   before('return buffMap.get(b.id);', '      _bwTouchStaticWin(buffMap, b.id);')
   // ④ 场地门在 triggerBuffs 之后原地改写窗口（start/end 换成场地窗）。
   after('if (_fields.length) Mech.fieldGate(_fields, buffMap);', '        _bwSyncWindows(buffMap);')
+  // ⑤ ★ resource-buff-editing（审计 I7）：规则 `buff:[{off:true}]` 的撤销分支打标记 ——
+  //    下一句就是 `hooks.buffMap.delete(...)`（同一个同步栈），`_bwOnDelete` 取走标记并记 `off`。
+  after('if (bf.off) {', '            _bwMarkOff();')
   before('hits: ledger.hits, cum: ledger.cum, cumSeries:', '    buffWindowHistory: _buffWindowHistory,')
 }

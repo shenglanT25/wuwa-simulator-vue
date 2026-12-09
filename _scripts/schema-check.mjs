@@ -2403,14 +2403,19 @@ else {
 //   ③ 顺带**提示**覆盖缺口：读了 `resCol` / `when.resLayers` 却既没有 DATA_RES_GAIN.resName、
 //     也没有本表 label 的角色（界面上只会显示「资源」）→ 警告，不阻断。
 const AXIS_RES_COL = W.DATA_AXIS_RES_COL || {};
-const RC_KEYS = ["label", "unit", "hint", "why"];
+// ★ resource-buff-editing（2026-12-10）：`kind` = 这一列到底是什么（界面按它给不同标签）：
+//   "mult"（直接进倍率，技能自带 resPerPoint 时用）/ "layers"（规则读的层数池）/ "gate"（只开门）。
+//   拼错 = 界面回落成「自动累积」（把门槛说成累积）⇒ 白名单 + 取值两条一起判。
+const RC_KEYS = ["label", "unit", "kind", "hint", "why"];
+const RC_KINDS = ["mult", "layers", "gate"];
 for (const [cn, spec] of Object.entries(AXIS_RES_COL)) {
   if (cn.startsWith("_")) continue;
   const tag = `DATA_AXIS_RES_COL.${cn}`;
   if (!CHARS.has(cn)) { hard("S5", `${tag} 不是已知角色（DATA_CHAR_DB 里没有）`); continue; }
-  if (!spec || typeof spec !== "object" || Array.isArray(spec)) { hard("S5", `${tag} 必须是对象 {label,unit,hint,why}`); continue; }
+  if (!spec || typeof spec !== "object" || Array.isArray(spec)) { hard("S5", `${tag} 必须是对象 {label,unit,kind,hint,why}`); continue; }
   for (const k of Object.keys(spec)) if (!RC_KEYS.includes(k)) hard("S5", `${tag} 有未知参数 "${k}"（可用：${RC_KEYS.join(" / ")}）`);
   if (!spec.label) hard("S5", `${tag} 缺 label（界面就用这个中文名）`);
+  if (spec.kind != null && !RC_KINDS.includes(spec.kind)) hard("S5", `${tag}.kind="${spec.kind}" 不在 ${RC_KINDS.join(" / ")}（界面会回落成「自动累积」）`);
   if (!spec.why) warn("S5", `${tag} 没写 why（原文出处），以后复核只能猜`);
 }
 {
@@ -3048,6 +3053,163 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
         if (known.indexOf(String(s)) < 0) hard("S5", `${tag} 的 when.skills 引用了 ${f.chr} 技能库里没有的 "${s}"（规则永不派发）`);
       }
     }
+  }
+
+  // ⑪ 资源键 × 手填入口 / 条件术语 / dur:0 —— resource-buff-editing（2026-12-10 · 审计 I1/I4/I5/I8/I11）
+  //   ------------------------------------------------------------
+  //   审计（_work/resource-editing-audit.md §11.4）把「资源/Buff 能不能编辑、能不能追溯」列成 12 条不变量。
+  //   这里落 5 条**纯数据 lint**（I3/I2/I6/I7/I10 各有原因不落，见报告 §未完成项）：
+  //     I1  每个 DATA_STATES[*].res 键必须「有写者」或「有手填入口」——否则是写了没人读/没人能改的死资源；
+  //     I4  `dur:0` 的静态条目必须能被**同一拍**的事件打开（`skill`/`skills`/`trigger` 之一）或显式 `thisHit`；
+  //     I5  规则 `buff:[{off:true}]` 的目标必须存在（静态表 / 规则声明 / id 模板）且带 `why`；
+  //     I8  每个 DATA_COND_TERMS 术语必须有 cond 消费者，否则要标 `_deprecated`（+ 原因）；
+  //     I11 `DATA_STATES[x].initFromAxis` 的每个键必须有 `DATA_AXIS_FIELDS[x]` 同名字段（否则 UI 无入口）。
+  //   ★ 白名单：审计点名的 3 个例外里只有 2 个真落在判据上 —— `弗洛洛.cmdEff` 是 `stack` 容器
+  //     （`stackStep` 每事件原地重写 `st.res[sid]`，属**引擎写者**），不构成「无写者」。
+  //     白名单条目**必须带原因**，且不随数据变化自动失效（写成常量表，不读文件）。
+  const RS_WHITELIST = new Map([
+    ["莫宁.jingGain", "占位常量：原文没给「每次命中回复多少点」（旧 MONING.gain=10），只被 gain 表达式读；登记为常量配置，不是可编辑资源"],
+    ["莫宁.xiangGain", "同上（相对动能每段获取量的占位常量）"],
+  ]);
+  const _AF = W.DATA_AXIS_FIELDS || {};
+  const _RES_COL = W.DATA_AXIS_RES_COL || {};
+  const _resWriters = new Map();
+  const _resManual = new Map();
+  const _touch = (map, key, why) => { if (!map.has(key)) map.set(key, why); };
+  for (const cn of Object.keys(STATES)) {
+    const st = STATES[cn];
+    if (!st || typeof st !== "object" || cn === "_meta") continue;
+    for (const r of (st.rules || [])) {
+      if (!r || typeof r !== "object") continue;
+      for (const op of ["gain", "set", "take"]) {
+        const o = r[op];
+        if (!o || typeof o !== "object" || Array.isArray(o)) continue;
+        for (const k of Object.keys(o)) _touch(_resWriters, `${cn}.${k}`, op);
+      }
+      if (Array.isArray(r.clear)) for (const k of r.clear) _touch(_resWriters, `${cn}.${k}`, "clear");
+    }
+    // `stack` 声明的层数容器/层数本身由引擎 `stackStep` 每事件写回（`st.res[sid] = ...`）。
+    for (const k of Object.keys(st.stack || {})) _touch(_resWriters, `${cn}.${k}`, "stackStep");
+    const decl = _AF[cn];
+    const init = st.initFromAxis || {};
+    for (const rid of Object.keys(init)) {
+      if (Array.isArray(decl && decl.fields) && decl.fields.some((f) => f.key === rid && f.row === init[rid])) {
+        _touch(_resManual, `${cn}.${rid}`, `轴行字段 ${init[rid]}`);
+      }
+    }
+    const col = _RES_COL[cn];
+    if (col && col.label) {
+      for (const rid of Object.keys(st.res || {})) {
+        const label = String((st.res[rid] || {}).label || "");
+        if (label && (label.indexOf(String(col.label)) >= 0 || String(col.label).indexOf(label) >= 0)) {
+          _touch(_resManual, `${cn}.${rid}`, `资源列「${col.label}」`);
+        }
+      }
+    }
+    for (const rid of Object.keys(st.res || {})) {
+      const def = st.res[rid] || {};
+      if (typeof def.init === "string" && /axisVal\(/.test(def.init)) _touch(_resManual, `${cn}.${rid}`, "轴级输入初值");
+    }
+    for (const sd of (SKILLS_DB[cn] || [])) {
+      if (!sd || !sd.resName) continue;
+      for (const rid of Object.keys(st.res || {})) {
+        const label = String((st.res[rid] || {}).label || "");
+        if (String(sd.resName) === rid || (label && String(sd.resName) === label)) {
+          _touch(_resManual, `${cn}.${rid}`, `技能 ${sd.code} 资源列`);
+        }
+      }
+    }
+  }
+  let i1Checked = 0;
+  for (const cn of Object.keys(STATES)) {
+    const st = STATES[cn];
+    if (!st || typeof st !== "object" || cn === "_meta") continue;
+    for (const rid of Object.keys(st.res || {})) {
+      i1Checked++;
+      const key = `${cn}.${rid}`;
+      if (_resWriters.has(key) || _resManual.has(key)) continue;
+      if (RS_WHITELIST.has(key)) continue;
+      hard("S5", `DATA_STATES.${cn}.res.${rid} 既没有写者（gain/set/take/clear/stack）也没有手填入口`
+        + `（DATA_AXIS_FIELDS / 资源列 / 轴级输入初值）—— 这是个改不了也用不上的死资源；`
+        + `确实只是常量配置就写进本文件的 RS_WHITELIST 并给出原因`);
+    }
+  }
+  // I5：规则撤销的目标必须存在且带 why（现状 19/19 合规，本段是防回退的牙）
+  let i5Checked = 0;
+  for (const cn of Object.keys(STATES)) {
+    const st = STATES[cn];
+    if (!st || typeof st !== "object") continue;
+    for (const [i, r] of (st.rules || []).entries()) {
+      for (const b of (r && r.buff) || []) {
+        if (!b || !b.off) continue;
+        i5Checked++;
+        const id = String(b.id == null ? "" : b.id);
+        if (!id) { hard("S5", `DATA_STATES.${cn}.rules[${i}] 的 buff:[{off:true}] 缺 id（撤不了任何东西）`); continue; }
+        const isTpl = id.indexOf("{") >= 0;
+        // ✗ 不能把 off 条目自己也当成「声明」—— 否则任何撤销目标都能自证存在（这条闸就成了摆设）。
+        //   声明来源四处都要查：静态表 / 规则 `buff[]` / `stack.<id>.buff[]`（容器窗，例：洛瑟菈 c2eff）/ 通用块。
+        const asDecl = (list) => ((list || []).some((bb) => bb && !bb.off && String(bb.id) === id));
+        const inStack = (sdef) => Object.values((sdef && sdef.stack) || {}).some((sp) => asDecl(sp && sp.buff));
+        const generic = W.DATA_STATES_GENERIC || {};
+        const inGeneric = Object.values(generic).some((g) => g && typeof g === "object"
+          && (asDecl(g.buff) || ((g.rules || []).some((rr) => asDecl(rr && rr.buff))) || inStack(g)));
+        const declared = isTpl
+          || BUFFS.some((x) => x && x.id === id)
+          || asDecl((st.rules || []).flatMap((rr) => (rr && rr.buff) || []))
+          || inStack(st)
+          || inGeneric;
+        if (!declared) hard("S5", `DATA_STATES.${cn}.rules[${i}] 的 off 目标 "${id}" 在静态表与规则声明里都找不到（撤销空转）`);
+        const why = String(b.why || (r && r.why) || "").trim();
+        if (!why && !isTpl) hard("S5", `DATA_STATES.${cn}.rules[${i}] 的 off 目标 "${id}" 没有 why（撤销理由必须写清）`);
+      }
+    }
+  }
+  // I4：`dur:0` 的静态条目 = 「只作用于这一次命中」，必须能被同一拍的事件打开
+  for (const b of BUFFS) {
+    if (!b || Number(b.dur) !== 0) continue;
+    const pinned = b.thisHit === true || b.skill != null || (Array.isArray(b.skills) && b.skills.length)
+      || b.trigger != null || (Array.isArray(b.triggers) && b.triggers.length);
+    if (!pinned) hard("S5", `DATA_BUFFS[${b.id}] dur:0 却没有任何触发绑定（skill/skills/trigger）—— 同拍开不出这扇窗，条目永不生效`);
+    if (!String(b.name || "").trim()) hard("S5", `DATA_BUFFS[${b.id}] dur:0 缺 name（界面上会显示成 id）`);
+  }
+  // I8：条件术语必须有消费者，或显式 `_deprecated`
+  {
+    const consumed = new Map();
+    for (const b of BUFFS) {
+      if (!b || !b.cond || typeof b.cond !== "object") continue;
+      for (const k of Object.keys(b.cond)) consumed.set(k, (consumed.get(k) || 0) + 1);
+    }
+    for (const k of Object.keys(TERMS)) {
+      if (k.startsWith("_")) continue;
+      if (consumed.has(k)) continue;
+      if (TERMS[k] && TERMS[k]._deprecated === true) {
+        if (!String(TERMS[k]._deprecatedWhy || "").trim()) hard("S5", `DATA_COND_TERMS.${k} 标了 _deprecated 却没写 _deprecatedWhy（为什么废弃）`);
+        continue;
+      }
+      hard("S5", `DATA_COND_TERMS.${k} 有 0 个 cond 消费者（填了不产生任何影响）—— 补消费者，或标 _deprecated 并写 _deprecatedWhy`);
+    }
+  }
+  // I11：initFromAxis 的每个键都必须有 UI 行字段（否则「有声明、没入口」）
+  for (const cn of Object.keys(STATES)) {
+    const st = STATES[cn];
+    if (!st || typeof st !== "object") continue;
+    const init = st.initFromAxis || {};
+    const fields = (_AF[cn] && Array.isArray(_AF[cn].fields)) ? _AF[cn].fields : [];
+    for (const rid of Object.keys(init)) {
+      if (!fields.some((f) => f.key === rid)) {
+        hard("S5", `DATA_STATES.${cn}.initFromAxis.${rid} 没有 DATA_AXIS_FIELDS.${cn} 同名字段 —— 引擎会从轴行取值，但 UI 没有输入框（填了等于没填）`);
+      }
+      // ★ resource-buff-editing：`seedAxis` 对 initFromAxis 的键只认**数值** `init`（表达式会被 `Number()` 吃成 0）
+      //   ⇒ 声明成字符串表达式 = 静默丢失初值。要做成「按链数变初值」请改成 `stack` 或轴级输入，别写表达式。
+      const def = (st.res || {})[rid] || {};
+      if (def.init !== undefined && typeof def.init !== "number") {
+        hard("S5", `DATA_STATES.${cn}.res.${rid}.init=${JSON.stringify(def.init)} 是表达式 —— initFromAxis 的键走 seedAxis，`
+          + `只认数值 init（Number(表达式) = NaN ⇒ 0），初值会被静默吃掉`);
+      }
+    }
+  }
+  if (process.env.SCHEMA_TRACE_CONSISTENCY) {
+    console.log(`[consistency] I1 检查 ${i1Checked} 个资源键（白名单 ${RS_WHITELIST.size}）｜I5 检查 ${i5Checked} 条 off`);
   }
 }
 

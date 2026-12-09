@@ -1,0 +1,109 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { overrideDraft, overridePayload, selectResourceFlow } from './resourceFlow.js'
+
+// 行检查器「资源流转」区（resource-buff-editing 2026-12-10）。
+//
+// 解决的是审计 F6/R5：角色自己的资源层数（雪锈/黯核/胶卷…）在界面上完全不可见，
+// 用户只能从 buff 名字里的「30%/60%」反推「到底吃到几层」，于是每次改轴都要靠试。
+//
+// 输入 → 交互：
+//   · 「本行前 / 本行后」两列可编辑 = `row.resourceStateOverrides`（显式覆盖，默认空 = 不影响旧轴）；
+//     保存走 `parseRowOverrides`（按 `res.<key>.max` 夹取、未知资源拒绝），重算后本区与伤害一起刷新。
+//   · 「显示内部记账键」开关只影响展示（`flag` / 时间戳 / 世代 / ICD 这类键默认折叠）。
+const props = defineProps({ settings: Object, save: Function })
+const includeInternal = ref(false)
+const draft = ref(overrideDraft(props.settings?.resourceStateOverrides))
+const error = ref('')
+const status = ref('')
+watch(() => [props.settings?.resourceStateRecords, props.settings?.resourceStateOverrides], () => {
+  draft.value = overrideDraft(props.settings?.resourceStateOverrides)
+}, { deep: true })
+const flow = computed(() => selectResourceFlow(props.settings, { includeInternal: includeInternal.value }))
+const dirty = computed(() => JSON.stringify(overridePayload(draft.value)) !== JSON.stringify(props.settings?.resourceStateOverrides ?? null))
+const fmt = value => (value == null ? '—' : Number.isInteger(value) ? String(value) : value.toFixed(2))
+const signed = value => (value == null || Math.abs(value) < 1e-9 ? '—' : `${value > 0 ? '+' : ''}${fmt(value)}`)
+
+function save() {
+  error.value = ''
+  status.value = ''
+  const payload = overridePayload(draft.value)
+  const message = props.save?.({ resourceStateOverrides: payload ?? {} }) ?? ''
+  if (message) { error.value = message; return }
+  status.value = payload ? '已保存资源覆盖并重算' : '已清除资源覆盖并重算'
+}
+function reset() {
+  draft.value = overrideDraft(props.settings?.resourceStateOverrides)
+  error.value = ''
+  status.value = ''
+}
+</script>
+
+<template>
+  <section v-if="settings?.resourceStates?.rows?.length" class="resource-flow" aria-label="资源流转（只读台账 + 显式覆盖）" data-resource-flow>
+    <h3>资源流转 · {{ settings.resourceStates.chr }}</h3>
+    <p class="rf-note">
+      前值 / 后值 = 本行处理前后的引擎读数（<code>DATA_STATES</code> 资源快照）；差值 = 后 − 前。
+      「本行前 / 本行后」留空 = 不覆盖 —— 只填了才会在<b>行边界</b>写入引擎（按资源上限夹取）。
+    </p>
+    <table class="rf-table">
+      <thead>
+        <tr><th scope="col">资源</th><th scope="col">前值</th><th scope="col">后值</th><th scope="col">差值</th><th scope="col">本行前</th><th scope="col">本行后</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="row in flow" :key="row.key" :data-resource="row.key" :data-changed="row.changed ? 'yes' : 'no'">
+          <th scope="row">
+            {{ row.label }}
+            <span v-if="row.max != null" class="rf-cap">上限 {{ row.max }}</span>
+            <span v-if="row.manualBefore || row.manualAfter" class="rf-badge" data-manual>手填覆盖</span>
+            <span v-if="row.ignored" class="rf-badge rf-badge-warn" data-ignored>未生效（引擎未声明）</span>
+          </th>
+          <td>{{ fmt(row.before) }}</td>
+          <td>{{ fmt(row.after) }}</td>
+          <td :class="{ 'rf-delta': row.changed }">{{ signed(row.delta) }}</td>
+          <td>
+            <input type="number" min="0" step="1" :placeholder="row.overrideBefore == null ? '—' : ''"
+              :aria-label="`${row.label} 本行前值`" :value="draft.before[row.key] ?? ''"
+              @input="draft.before[row.key] = $event.target.value">
+          </td>
+          <td>
+            <input type="number" min="0" step="1" :placeholder="row.overrideAfter == null ? '—' : ''"
+              :aria-label="`${row.label} 本行后值`" :value="draft.after[row.key] ?? ''"
+              @input="draft.after[row.key] = $event.target.value">
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p v-if="!flow.length" class="rf-empty">本行没有资源变化（勾选下面的「显示内部记账键」可看全部声明资源）。</p>
+    <div class="rf-actions">
+      <button type="button" :disabled="!dirty" data-save-resource-state @click="save">保存覆盖并重算</button>
+      <button type="button" :disabled="!dirty" @click="reset">放弃改动</button>
+      <label class="rf-toggle"><input type="checkbox" v-model="includeInternal"> 显示内部记账键</label>
+    </div>
+    <p v-if="error" role="alert" class="rf-error">{{ error }}</p>
+    <p v-else-if="status" role="status">{{ status }}</p>
+  </section>
+</template>
+
+<style scoped>
+.resource-flow { margin-block: .65rem; padding: .65rem .75rem; background: var(--surface); border-radius: .4rem; }
+.resource-flow h3 { margin-block: 0 .3rem; font-size: .95rem; }
+.rf-note { margin: 0 0 .4rem; font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.rf-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+.rf-table th, .rf-table td { padding: .15rem .3rem; text-align: start; border-bottom: 1px solid var(--line); }
+.rf-table thead th { font-weight: 600; color: var(--muted); font-size: .76rem; }
+.rf-table tbody th { font-weight: 600; }
+.rf-cap { margin-inline-start: .3rem; font-size: .72rem; color: var(--muted); }
+.rf-badge { margin-inline-start: .3rem; padding-inline: .28rem; border: 1px solid var(--accent); border-radius: .25rem; font-size: .7rem; }
+.rf-badge-warn { border-color: var(--danger, #ff9e95); }
+.rf-delta { font-weight: 650; }
+.rf-table input { width: 4.5rem; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: .3rem; }
+.rf-empty { margin: .3rem 0 0; font-size: .8rem; color: var(--muted); }
+.rf-actions { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; margin-block: .5rem 0; }
+.rf-toggle { display: flex; align-items: center; gap: .3rem; font-size: .78rem; color: var(--muted); }
+.rf-error { margin: .3rem 0 0; font-size: .8rem; color: var(--danger, #ff9e95); }
+@media (max-width: 720px) {
+  .rf-table { font-size: .78rem; }
+  .rf-table input { width: 3.2rem; }
+}
+</style>
