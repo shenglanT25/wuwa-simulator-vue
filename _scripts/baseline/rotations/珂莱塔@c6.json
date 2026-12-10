@@ -195,8 +195,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 539859,
-  "cumRaw": 539859.327,
+  "cum": 461461,
+  "cumRaw": 461461.007,
   "hits": [
    {
     "sid": "e11",
@@ -238,11 +238,10 @@
    {
     "sid": "e21",
     "idx": 4,
-    "dmg": 62989.634,
+    "dmg": 34994.241,
     "buffIds": [
      "kl_c4_skl",
      "kl_jl_def",
-     "kl_pass_mult",
      "lljdzx_p2",
      "lljdzx_p5a_珂莱塔",
      "wp:珂莱塔:0",
@@ -252,12 +251,11 @@
    {
     "sid": "e22",
     "idx": 5,
-    "dmg": 192791.195,
+    "dmg": 142388.268,
     "buffIds": [
      "kl_c2_mult",
      "kl_c4_skl",
      "kl_jl_def",
-     "kl_pass_mult",
      "lljdzx_p2",
      "lljdzx_p5a_珂莱塔",
      "lljdzx_p5b_珂莱塔",

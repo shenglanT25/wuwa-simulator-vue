@@ -128,11 +128,15 @@ window.DATA_BUFFS = [
   // v356 去双算：裁春「普攻+10%/层×3 + 顶层普攻+40%」由 weaponResoBuffs() 生成，静态 70% 副本已删。
   // —— 椿共鸣链（对齐 Excel 主C链数加成：1链爆伤+28%、3链攻击+58%、4链普攻+25%）——
   { id:"chun_c1_cdm", chr:"chun", chain:1, skill:"变1", dur:18, zone:"cdm", value:0.28, name:"椿1链·变奏后暴击伤害+28%(18s)", who:"椿" },
-  { id:"chun_c3_atk", chr:"chun", chain:3, skill:"任意", dur:999, zone:"atk", value:0.58, name:"椿3链·含苞状态攻击+58%", who:"椿" },
+  // ★ B0（2026-12-11 · W-06）：`chun_c3_atk`（dur:999 常驻 +58%）与 `chun_c6_mult`（酣梦额外 +150%）
+  //   两条静态条目已删 —— 现在由 `DATA_STATES.椿` 的声明式窗口唯一提供：
+  //     · C3 的 +58% = 含苞窗内 buff（id 仍叫 `chun_c3_atk`，**只有**含苞期间存在）
+  //     · C6 的「酣梦提升至250%」= 含苞 buff 的 base 2.5（改前 50% 基础完全没建、静态只补了 150%）
   { id:"chun_c4_skl", chr:"chun", chain:4, skill:"变1", dur:30, zone:"skill", type:"普攻", value:0.25, team:true, name:"椿4链·变奏后全队普攻伤害+25%(30s)", who:"椿" },
   { id:"chun_c2_mult",chr:"chun", chain:2, skill:"a31", onlySkills:["a31"], dur:999, zone:"mult", value:1.20, name:"椿2链·一日花倍率+120%（乘算 → 1262.45×2.2=2777.39）", who:"椿" },
   { id:"chun_c5_mult",chr:"chun", chain:5, skill:"变1", onlySkills:["变1"], dur:999, zone:"mult", value:3.03, name:"椿5链·变奏倍率+303%（乘算 → 198.81×4.03=801.24）", who:"椿" },
-  { id:"chun_c6_mult",chr:"chun", chain:6, skill:"a01", onlySkills:["a01", "a02", "a03", "a04", "a05", "a11", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28"], dur:999, zone:"mult", value:1.50, name:"椿6链·酣梦倍率额外+150%", who:"椿" },
+  // ★ B0（2026-12-11 · W-06）：`chun_c6_mult`（酣梦额外 +150%）已删 —— 酣梦的 250% 由
+  //   `DATA_STATES.椿` 的含苞 buff 唯一提供（改前 50% 基础没建，静态只按「额外 +150%」近似；本批按原文「提升至250%」）。
   // —— v380 B7：椿 C3 / C5 按 1603.json mingzuo 原文补齐「倍率」那半 ——
   //   C3「一根荆棘胜过千颗花种」：「共鸣解放**芳华绽烬**伤害倍率提升50%；含苞状态期间，椿的攻击提升58%」
   //     攻击那半早就有（chun_c3_atk 0.58），**芳华绽烬（r1）倍率 +50% 一直缺**。
@@ -1577,7 +1581,9 @@ window.DATA_BUFFS = [
   { id:"ch__3_skill_80", chr:"丹瑾", chain:3, dur:999, zone:"skill", value:0.3, type:"共鸣解放", name:"丹瑾3链·共鸣解放 技能增伤+30.0%", who:"丹瑾" },
   { id:"ch__5_elem_81", chr:"丹瑾", chain:5, dur:999, zone:"elem", elemType:"湮灭", value:0.15, name:"丹瑾5链·湮灭+15%", who:"丹瑾" },
   { id:"dj_c5_low", chr:"丹瑾", chain:5, dur:999, needFlag:true, zone:"elem", elemType:"湮灭", value:0.15, name:"丹瑾5链·生命<60%湮灭再+15%(条件)", cond:{"自身生命":{op:"<",v:60}}, condText:"自身生命低于 60%", who:"丹瑾" },
-  { id:"dj_c4_crit", chr:"丹瑾", chain:4, dur:999, needFlag:true, zone:"crit", value:0.15, name:"丹瑾4链·彤华≥60暴击+15%(条件)", cond:{"彤华":{op:">=",v:60}}, condText:"【彤华】积攒 60 点以上", who:"丹瑾" },
+  // ★ B0（2026-12-11 · W-26）：静态条目 `dj_c4_crit`（`cond:彤华>=60` + 条件列手填）已删除 ——
+  //   它与 `DATA_MODS` 的 C4（`when:{skills:["z11","z12"], resLayers:">=60"}, add:{crit:0.15}`）是
+  //   同一条原文的**两套入口**，同时满足时 +30% 暴击。保留资源列（数值入口），条件列不再复制一份。
   { id:"dj_c2_dmg", chr:"丹瑾", chain:2, dur:999, needFlag:true, zone:"dmg", value:0.20, name:"丹瑾2链·攻击朱蚀之刻目标伤害+20%(条件)", cond:{"朱蚀之刻":{op:">=",v:1}}, condText:"目标携带【朱蚀之刻】", who:"丹瑾" },
   // ★ v386 B10：丹瑾 C6 原文「施放**重击缭乱**时，队伍中的角色的攻击提升20%，持续20秒」
   //   → 触发点补上（缭乱 z11 / 满能缭乱 z12），去掉手动门（旧条目是「无条件常驻」的手动门，等于白吃）。
@@ -2179,6 +2185,35 @@ window.DATA_BUFFS = [
   //    为免给布兰特每一行都塞一个账本 id（会让 20 余张卡的 `buffIds` 无谓漂移），只登记 98 号。
   { id:"blt_pass_melt", chr:"布兰特", skill:"任意", dur:999, zone:"elem", elemType:"热熔", value:0.15,
     name:"布兰特固有·迎海投火的决意 热熔伤害+15%(常驻)", who:"布兰特" },
+
+  // ★ B0（2026-12-11 · W-23）：布兰特【戏中人生】/「我」的人生 —— 共鸣效率 → **固定攻击**（`zone:"fixAtk"`）
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1206.json` skill[2] 共鸣回路「海中戏剧」，逐字）：
+  //    「【戏中人生】布兰特基于共鸣效率获得额外攻击：当自身共鸣效率大于150%时，每超过1%的共鸣效率
+  //      计算为 **12 点**攻击提升，上限为 **1560**。」
+  //    skill[3] 共鸣解放 · 燃焰段：「【燃焰】…共鸣回路【戏中人生】替换为「我」的人生。」
+  //    「『我』的人生：…每超过1%的共鸣效率计算为 **20 点**攻击提升，上限为 **2600**。」
+  //  为什么用 `erConv`：引擎唯一「按面板共鸣效率换算」的入口就是 `erConvValue`（`{base,per,gain,cap}`）——
+  //    value = min(cap, (ER% − base)/per × gain) / 100。取 `per:1`、`gain:1200` ⇒ (ER−150)×1200/100 = (ER−150)×12
+  //    = 原文的「12 点攻击/1%」，`cap:156000` ⇒ 除以 100 后正好 1560。燃焰版同法（2000 / 260000 ⇒ 20/%、2600）。
+  //  `erConvOwner:"布兰特"`：换算主体恒为布兰特本人（原文主语「布兰特基于共鸣效率」/「自身共鸣效率」）。
+  //  两条互斥由 `resGate` 判：`DATA_STATES.布兰特.stack.燃焰`（r1 施放 → 12 秒）在场时用 2600 那条，
+  //  否则用 1560 那条 —— 原文是「**替换**」而不是叠加。
+  //  ★★ `dur: 0`（不是 999）—— **B0-b 复核抓到的真缺陷**：`TL.preloadBuffs` 会把 `dur>=999 && !skills` 的静态条目
+  //     在 t=0 **无条件**预加载进 buffMap（**不查 `resGate`**，见 html `preloadBuffs` 与 112 号 threshold-resource-buffs
+  //     的同一处坑），而 `nowActive`/命中遍**不复查** resGate ⇒ 开窗后它一直是「生效」。
+  //     实测（探针 `.jxai\tmp\b0b\probe4.mjs`，改前）：燃焰臂里 `blt_xzrs_atk` 仍带着 t=1 开出的 324.48 固定攻击
+  //     ⇒ 与 2600 那条**叠算**（1550.906 → 摘掉 xzrs 后 1339.465，Δ211.44 = +13.6% 虚高）。
+  //     改 `dur:0` + `skill:"任意"` = 每个事件现开现关（等价「施放者此刻在不在燃焰里」），与 `kl_pass_mult`
+  //     /`lbk_xhzx_*` 同一写法（resGate 类条目一律 dur 0 + 触发名单，不许走预加载）。
+  { id:"blt_xzrs_atk", chr:"布兰特", skill:"任意", dur:0, zone:"fixAtk",
+    erConv:{ base:150, per:1, gain:1200, cap:156000 }, erConvOwner:"布兰特",
+    resGate:{ res:"燃焰", max:0 },
+    name:"布兰特·戏中人生：共鸣效率>150% 每1%→固定攻击12(上限1560)", who:"布兰特" },
+  { id:"blt_wdrs_atk", chr:"布兰特", skill:"任意", dur:0, zone:"fixAtk",
+    erConv:{ base:150, per:1, gain:2000, cap:260000 }, erConvOwner:"布兰特",
+    resGate:{ res:"燃焰", min:1 },
+    name:"布兰特·「我」的人生(燃焰)：共鸣效率>150% 每1%→固定攻击20(上限2600)", who:"布兰特" },
 
   // ============================================================
   // ★ v492（M3 剩余 · 纯接线批，v491 §6 清单 B-36/B-10/B-17/B-02/B-37 五条）

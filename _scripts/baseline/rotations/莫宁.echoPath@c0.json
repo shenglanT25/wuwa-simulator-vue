@@ -119,7 +119,7 @@
   {
    "chr": "莫宁",
    "t": 1.5,
-   "skill": "z11"
+   "skill": "z21"
   },
   {
    "chr": "莫宁",
@@ -139,8 +139,8 @@
  ],
  "why": "配装通路覆盖轴（链 0，与 rotation/莫宁@c0 **同一条轴**）—— 唯一差别是面板：它取引擎自己的配装通路（配装源表手写行 → 否则 buildDefaultEchoConfig / SET_BY_ELEM 自动配置），而不是官方推荐 spec。v447 查明此前 862 张卡全走官方 spec，这条通路的账本变化一张卡都看不见。",
  "expect": {
-  "cum": 30767,
-  "cumRaw": 30766.76,
+  "cum": 32478,
+  "cumRaw": 32478.356,
   "hits": [
    {
     "sid": "s01",
@@ -153,9 +153,9 @@
     ]
    },
    {
-    "sid": "z11",
+    "sid": "z21",
     "idx": 2,
-    "dmg": 2125.17,
+    "dmg": 3836.766,
     "buffIds": [
      "mo_echo_atk",
      "mo_passive_er",

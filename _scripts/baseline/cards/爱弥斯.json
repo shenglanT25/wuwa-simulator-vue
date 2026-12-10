@@ -5,14 +5,14 @@
  "canonKey": "爱弥斯",
  "elem": "热熔",
  "role": "主C（聚爆/",
- "generatedAt": "2026-12-10T14:56:21.954Z",
+ "generatedAt": "2026-12-10T21:26:24.433Z",
  "engine": {
-  "git": "d420830",
+  "git": "53ebe7d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
+  "htmlSha": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750",
   "testBaseline": {
    "plan_jin": 1134033,
-   "plan_zanfei": 2483901
+   "plan_zanfei": 2496994
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -655,13 +655,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 11058.929,
+     "dmg": 33176.788,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 11058.929,
+       "dmg": 33176.788,
        "auto": 0
       }
      ],
@@ -671,13 +671,13 @@
     },
     {
      "chain": 1,
-     "dmg": 25057.574,
+     "dmg": 75172.723,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 25057.574,
+       "dmg": 75172.723,
        "auto": 0
       }
      ],
@@ -687,13 +687,13 @@
     },
     {
      "chain": 2,
-     "dmg": 25057.574,
+     "dmg": 75172.723,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 25057.574,
+       "dmg": 75172.723,
        "auto": 0
       }
      ],
@@ -703,13 +703,13 @@
     },
     {
      "chain": 3,
-     "dmg": 27841.749,
+     "dmg": 83525.247,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 27841.749,
+       "dmg": 83525.247,
        "auto": 0
       }
      ],
@@ -721,13 +721,13 @@
     },
     {
      "chain": 4,
-     "dmg": 27841.749,
+     "dmg": 83525.247,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 27841.749,
+       "dmg": 83525.247,
        "auto": 0
       }
      ],
@@ -739,13 +739,13 @@
     },
     {
      "chain": 5,
-     "dmg": 27841.749,
+     "dmg": 83525.247,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 27841.749,
+       "dmg": 83525.247,
        "auto": 0
       }
      ],
@@ -757,13 +757,13 @@
     },
     {
      "chain": 6,
-     "dmg": 38978.449,
+     "dmg": 116935.346,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 38978.449,
+       "dmg": 116935.346,
        "auto": 0
       }
      ],
@@ -782,7 +782,7 @@
    "seedWhy": "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）",
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=25057.574 / c3=27841.749 / c6=38978.449（共 4 档）｜C1「即刻响应」由 case/爱弥斯/z02（seed 资源列=1，见 SEED_CASES）单独守；仍不覆盖的面：延1 模态 buff（震谐/聚爆）、震谐轨迹追加段（e01/e11 要 r21 前置）、同步率/共鸣率（不落在伤害上）"
+   "verifyNote": "链敏感：断点 c1=75172.723 / c3=83525.247 / c6=116935.346（共 4 档）｜C1「即刻响应」由 case/爱弥斯/z02（seed 资源列=1，见 SEED_CASES）单独守；仍不覆盖的面：延1 模态 buff（震谐/聚爆）、震谐轨迹追加段（e01/e11 要 r21 前置）、同步率/共鸣率（不落在伤害上）"
   }
  ],
  "comps": [],

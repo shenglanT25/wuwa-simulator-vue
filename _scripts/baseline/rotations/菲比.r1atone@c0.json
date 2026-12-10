@@ -186,8 +186,8 @@
  ],
  "why": "「r1 告解态 +8 层光噪」·**不加**半边（v469 / 经理派单 B）—— 先打 r1（不在告解态 ⇒ 不加层；顺带 fy=30，`e11` 的门 `res.qy>=100 && res.fy<=0` 因此不成立 ⇒ 之后也进不了告解）→ e11 → e11 → z21 探针：目标只有 **2 层** ⇒ `yongzhu_p5b_菲比` 不生效（实测 16,029.496 ／ dmgMult 2.178）。两张卡互为对照：**「告解态 r1 加 8 层」这一句**是唯一差别（技能多重集相同：e11×2 + r1 + z21，只差行序）。",
  "expect": {
-  "cum": 44841,
-  "cumRaw": 44840.633,
+  "cum": 46393,
+  "cumRaw": 46392.683,
   "hits": [
    {
     "sid": "r1",
@@ -212,9 +212,10 @@
    {
     "sid": "e11",
     "idx": 3,
-    "dmg": 7798.05,
+    "dmg": 8466.932,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"
@@ -223,9 +224,10 @@
    {
     "sid": "z21",
     "idx": 4,
-    "dmg": 16029.496,
+    "dmg": 16912.664,
     "buffIds": [
      "fei_echo_elem",
+     "fei_pass_dyn",
      "wp:fei:0",
      "wp:fei:top:atk",
      "yongzhu_p5a_菲比"

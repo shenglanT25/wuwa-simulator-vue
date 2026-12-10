@@ -45,7 +45,8 @@ test('命名、自动保存与恢复保持完整计算快照，方案互不串�
   assert.equal(reopened.workspace.selectPreset('plan_zanfei'), true)
   const preset = reopened.team.current.value
   // ★ default-full-resources（2026-12-10）：同上（赞妮余烬满值）
-  assert.equal(Math.round(preset.result.total), 2483901)
+  // ★ B0（2026-12-11 · W-12）：赞菲光 2,483,901 → **2,496,994**（菲比 祈愿 120/福音 60 + 生成点搬到 z11/e11）
+  assert.equal(Math.round(preset.result.total), 2496994)
   const draft = boot(disk)
   assert.equal(draft.workspace.active.value, null)
   assert.deepEqual(draft.team.current.value, preset)

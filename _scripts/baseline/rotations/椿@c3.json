@@ -213,16 +213,15 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 704054,
-  "cumRaw": 704053.936,
+  "cum": 630352,
+  "cumRaw": 630351.661,
   "hits": [
    {
     "sid": "z1",
     "idx": 1,
-    "dmg": 28831.064,
+    "dmg": 23295.968,
     "buffIds": [
      "chenri_p5_椿",
-     "chun_c3_atk",
      "chun_t_elem",
      "chun_t_skill",
      "wp:chun:0",
@@ -233,10 +232,9 @@
    {
     "sid": "a01",
     "idx": 2,
-    "dmg": 6817.966,
+    "dmg": 5509.027,
     "buffIds": [
      "chenri_p5_椿",
-     "chun_c3_atk",
      "chun_t_elem",
      "chun_t_skill",
      "wp:chun:0",
@@ -247,10 +245,9 @@
    {
     "sid": "a02",
     "idx": 3,
-    "dmg": 10135.904,
+    "dmg": 8189.975,
     "buffIds": [
      "chenri_p5_椿",
-     "chun_c3_atk",
      "chun_t_elem",
      "chun_t_skill",
      "wp:chun:0",
@@ -261,10 +258,9 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 24777.139,
+    "dmg": 20020.33,
     "buffIds": [
      "chenri_p5_椿",
-     "chun_c3_atk",
      "chun_t_elem",
      "chun_t_skill",
      "wp:chun:0",
@@ -275,10 +271,9 @@
    {
     "sid": "a21",
     "idx": 5,
-    "dmg": 10503.352,
+    "dmg": 8486.879,
     "buffIds": [
      "chenri_p5_椿",
-     "chun_c3_atk",
      "chun_t_elem",
      "chun_t_skill",
      "wp:chun:0",
@@ -289,11 +284,10 @@
    {
     "sid": "a31",
     "idx": 6,
-    "dmg": 302833.03,
+    "dmg": 244694.002,
     "buffIds": [
      "chenri_p5_椿",
      "chun_c2_mult",
-     "chun_c3_atk",
      "chun_t_elem",
      "chun_t_skill",
      "wp:chun:0",

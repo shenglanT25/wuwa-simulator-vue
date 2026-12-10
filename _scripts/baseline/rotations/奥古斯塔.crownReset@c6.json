@@ -186,14 +186,17 @@
  ],
  "why": "【以众愿为冕】6 链获取 ICD · **到期吃满**半：z31 挪到 t=2.5（距 z21 1.5 秒 > 1 秒）⇒ 再得 2 层、封顶 4 层（导电 +60%）⇒ r1 比 crownIcd 多 1 层。与 crownIcd 成对 ⇒ 摘掉 icd 分支时只有 crownIcd 的 r1 会变，crownReset 逐位不动。",
  "expect": {
-  "cum": 470805,
-  "cumRaw": 470804.602,
+  "cum": 574092,
+  "cumRaw": 574092.303,
   "hits": [
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 12210.244,
+    "dmg": 32228.698,
     "buffIds": [
+     "ags_c1_cdm",
+     "ags_c2_crit",
+     "ags_crown_elem",
      "ch__4_atk_20",
      "wp:奥古斯塔:0",
      "wp:奥古斯塔:1",
@@ -203,7 +206,7 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 63058.229,
+    "dmg": 117992.846,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
@@ -220,7 +223,7 @@
    {
     "sid": "z21",
     "idx": 3,
-    "dmg": 22003.051,
+    "dmg": 30300.703,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
@@ -237,7 +240,7 @@
    {
     "sid": "z31",
     "idx": 4,
-    "dmg": 85430.311,
+    "dmg": 102468.688,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
@@ -254,7 +257,7 @@
    {
     "sid": "z31",
     "idx": 5,
-    "dmg": 28394.934,
+    "dmg": 31393.537,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",

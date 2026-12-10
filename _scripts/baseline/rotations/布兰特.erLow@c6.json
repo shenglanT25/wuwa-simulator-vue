@@ -195,17 +195,18 @@
  ],
  "why": "「ER 门槛外」档 —— 面板手填 ER 0%（合计 187.04%，低于原文门槛 250%）⇒ 5 件套只该有「攻击+15%」，「全属性伤害+30%」必须一点不给。这一张是 `rotation/布兰特@c6.erHigh` 的配对半边（同一条轴、只差 ER）",
  "expect": {
-  "cum": 191269,
-  "cumRaw": 191269.388,
+  "cum": 305139,
+  "cumRaw": 305138.74,
   "hits": [
    {
     "sid": "空1",
     "idx": 1,
-    "dmg": 6642.292,
+    "dmg": 10596.681,
     "buffIds": [
      "blt_c2_crit",
      "blt_c6_mult",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",
@@ -217,11 +218,12 @@
    {
     "sid": "空2",
     "idx": 2,
-    "dmg": 17975.17,
+    "dmg": 28676.417,
     "buffIds": [
      "blt_c2_crit",
      "blt_c6_mult",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",
@@ -233,9 +235,10 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 10731.176,
+    "dmg": 17119.82,
     "buffIds": [
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",
@@ -247,12 +250,13 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 135100.78,
+    "dmg": 215530.996,
     "buffIds": [
      "auto_shield_now",
      "blt_c2_crit",
      "blt_c6_ignite",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "ch__5_skill_33",
      "mu_17",
      "wjltzy_p2",
@@ -265,10 +269,11 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 20819.97,
+    "dmg": 33214.826,
     "buffIds": [
      "auto_shield_布兰特",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",
@@ -285,6 +290,7 @@
     "buffIds": [
      "auto_shield_布兰特",
      "blt_pass_melt",
+     "blt_wdrs_atk",
      "ch__5_skill_33",
      "wjltzy_p2",
      "wjltzy_p5a",

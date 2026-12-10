@@ -44,7 +44,9 @@ function compare(actual, expected) {
 // ★ default-full-resources（2026-12-10）：赞妮【烈阳余烬】默认满值 60 ⇒ 赞菲光 2,319,469 → 2,483,901
 // ★ multiplier-pool-resources（2026-12-10）：今汐【韶光】默认满值 50 ⇒ 今折守 1,091,341 → **1,134,033**
 //   （唯一一处：e42@13.8s 的消耗层数 41 → 50，`44.54 × 9 = 400.86%` 倍率增量；赞菲光不受影响）。
-for (const [id, kpi] of [['plan_jin', 1134033], ['plan_zanfei', 2483901]]) {
+// ★ B0（2026-12-11 · W-12）：赞菲光 2,483,901 → **2,496,994**（+13,093）—— 菲比【祈愿 120 / 福音 60】
+//   ＋福音生成点从 r1 搬到 z11/e11（原文 skill[2]）；今折守 1,134,033 一位未动（她不在赞菲光里）。
+for (const [id, kpi] of [['plan_jin', 1134033], ['plan_zanfei', 2496994]]) {
   test(`${id} 的轴行伤害、命中、结算与总伤逐项等于原版`, async t => {
     const expected = await original(id)
     const input = getPresetInput(id)

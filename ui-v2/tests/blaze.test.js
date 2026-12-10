@@ -129,7 +129,11 @@ test('池和实扣独立复原，资源列只加倍率，六链回补传入下�
   assert.deepEqual([zero.afterManual, zero.manualBefore, zero.before, zero.spent, zero.resourceMult, zero.remaining], [25, 0, 0, 0, 199, 0])
   assert.deepEqual([sixTrace.spent, sixTrace.resourceMult, sixTrace.spendMult, sixTrace.refill, sixTrace.remaining], [0, 199, 0, 70, 70])
   const next = readHit(six, 38)
-  assert.deepEqual([next.trace.opening, next.trace.spent, next.trace.refill, next.trace.spendMult], [80, 40, 0, 1998])
+  // ★ B0（2026-12-11 · W-12 下游）：`opening` 80 → **105** —— 菲比【福音】的生成点从「r1 +30」搬到
+  //   「z11/e11 +60」（上限 60、祈愿 120）后，这条轴上的光噪附加/转化时刻变了；赞妮的【焰光】有
+  //   「每 1 层【光噪效应】转化为【烈阳余烬】时 +5」这一路 ⇒ 第 35→39 步之间 105→80 的那 25 点不再被消耗。
+  //   判据形状一字未改（仍是四个读数逐位相等；`spent 40 / refill 0 / spendMult 1998` 一位未动）。
+  assert.deepEqual([next.trace.opening, next.trace.spent, next.trace.refill, next.trace.spendMult], [105, 40, 0, 1998])
   assert.ok(next.hit.dmg > readHit(runChain(persisted, 0), 38).hit.dmg)
   const autoSpend = readHit(runChain(edit(persisted, step, { spend: null }), 0)).trace
   assert.deepEqual([autoSpend.manualBefore, autoSpend.spent, autoSpend.requestedSpend], [0, 0, null])

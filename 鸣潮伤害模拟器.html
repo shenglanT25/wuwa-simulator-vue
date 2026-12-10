@@ -9237,7 +9237,16 @@
       //   `ticks` = 原文「每 N 秒一跳 × 持续 M 秒」的跳数（白芷 延1 = 30÷3 = 10 跳）；缺字段 = 1 跳。
       //   口径：攻击/防御都取**当前面板**（含增益 buff，与伤害计算同一条 `atk` / 防御式），
       //     生命取与 `scale:"life"` 技能完全同一条算式 → 与「治疗不进伤害」不冲突，也不影响任何乘区。
-      if (healLiveOf(sd, chr)) {
+      // ★ B0（2026-12-11）：**同一次命中可以有多条治疗记录**（`sd.heal` + 可选 `sd.healExtra[]`），
+      //   并给单条记录补两个**数据门**（不写 = 与改前逐位相同）：
+      //     · `resGate:{res,min}`  —— 资源不足则这一次治疗不发生（原文「消耗【迷离】时…回复生命值」）；
+      //       读值口 = `opts.mech.snap`（**命中前快照**，与 `take` 的先后无关；没有 mech 时 fail-open = 旧行为）
+      //     · `ticksFrom:"<资源键>"` —— 跳数 = 该资源在快照里的点数（原文「每消耗1点【念意】则回复1次生命值」）；
+      //       0 点 = 0 跳 = 这条治疗不发生（原文「每消耗1点…回复1次」的必然推论）
+      //   为什么需要它：白芷的重击/应急预案各自**已经**有一条治疗（固有激策回馈 0.25% / 应急预案 1144+5.76%），
+      //   念意治疗是同一次命中的**第二条**独立治疗；而两个量纲（跳数、门）都不能用 `heal` 里既有的静态字段表达。
+      const _healRecs = healLiveOf(sd, chr) ? [sd.heal].concat(Array.isArray(sd.healExtra) ? sd.healExtra : []) : [];
+      if (_healRecs.length) {
         const _lifeH = (((cSelf.life || 0) + (ec.flatLife || 0)) * (1 + (ec.lifePct || 0) + hpPct));
         const _defH = ((cSelf.def || 0) + (ec.fixDef || 0)) * (1 + (ec.defPct || 0) + defPct);
         // 治疗倍率的链加成（白芷 C4「频隙回响治疗倍率提升20%」）—— 数据侧声明：healChain:[{chain:4,mul:1.2}]
@@ -9248,13 +9257,23 @@
         let _healMul = 1 + brkOf(chr).heal;
         const _hChain = ((ECHO_CONFIG[chr] || {}).chain || 0);
         for (const _hc of (sd.healChain || [])) if (_hChain >= (Number(_hc.chain) || 0)) _healMul *= (Number(_hc.mul) || 1);
-        const _hTicks = Math.max(1, Math.min(60, Number(sd.heal.ticks) || 1));
-        const _perTick = ((sd.heal.flat || 0)
-          + (sd.heal.erPoint || 0) * panelEROf(chr, activeBuffs) * 100
-          + (sd.heal.lifePct || 0) * _lifeH
-          + (sd.heal.atkPct || 0) * atk
-          + (sd.heal.defPct || 0) * _defH) * _healMul;
-        healAccAdd(chrCN(chr), _perTick * _hTicks, _hTicks);
+        const _hSnap = (opts && opts.mech && opts.mech.snap) || null;
+        for (const _hs of _healRecs) {
+          if (!_hs || typeof _hs !== "object") continue;
+          const _rg = _hs.resGate;
+          if (_rg && _hSnap && (Number(_hSnap[_rg.res]) || 0) < (Number(_rg.min == null ? 1 : _rg.min))) continue;
+          const _tkRaw = _hs.ticksFrom
+            ? (_hSnap ? (Number(_hSnap[_hs.ticksFrom]) || 0) : 0)
+            : (Number(_hs.ticks) || 1);
+          const _hTicks = _hs.ticksFrom ? Math.max(0, Math.min(60, _tkRaw)) : Math.max(1, Math.min(60, _tkRaw));
+          if (!(_hTicks > 0)) continue;
+          const _perTick = ((_hs.flat || 0)
+            + (_hs.erPoint || 0) * panelEROf(chr, activeBuffs) * 100
+            + (_hs.lifePct || 0) * _lifeH
+            + (_hs.atkPct || 0) * atk
+            + (_hs.defPct || 0) * _defH) * _healMul;
+          healAccAdd(chrCN(chr), _perTick * _hTicks, _hTicks);
+        }
       }
       // 倍率区（multOverride 为输出轴中自定义的倍率，优先使用）
       // 资源层数加成（如今汐【韶光】：每层使技能倍率 +resPerPoint%）
@@ -15066,6 +15085,11 @@
           //   白名单式拷贝与 `backstage` 同规格：数据里没标就恒 false（`onlyCoop` 条目一条也不匹配）。
           coop: !!it.coop,
           healChain: it.healChain || null,
+          // ★ B0 集成（2026-12-11）：`healExtra[]` = 同一次命中的**第二条独立治疗**（白芷【念意】每点 1 跳）。
+          //   `Engine.Damage.hit` 的 `_healRecs` 早已是 `[sd.heal].concat(sd.healExtra || [])`，但 `loadSkillsFor`
+          //   是**白名单式拷贝**、漏了这一行 ⇒ 数据写了引擎读不到（D83 家族：读点接上了、装载链没接）。
+          //   不写该字段的技能 = `null` ⇒ `.concat(null)` 后按「非对象」跳过 ⇒ 与改前逐位相同。
+          healExtra: Array.isArray(it.healExtra) ? it.healExtra : null,
           utility: it.utility || null, energy: it.energy || null, elem: it.elem || (c && c.elem) || "", mult: it.mult, group: it.group || "", sname: it.sname || "", desc: it.desc || "",
           noBuff: !!it.noBuff, scale: it.scale || "",
           chain: it.chain || 0,
@@ -16872,7 +16896,10 @@
             if (_h.mo && (sd.id === "z11" || sd.id === "z21" || _h.mo.blocked)) {
               const _isX = (sd.id === "z21");
               const _mv = _isX ? _h.mo.xiangBefore : _h.mo.jingBefore;
-              bits.push('<span style="color:' + (_h.mo.blocked ? '#e26d5c' : '#7cc4ff') + '">' + (_isX ? '相对动能' : '静质量能') + _mv + '/100 ' + (_h.mo.blocked ? '✗未满' : '✓') + '</span>');
+              // ★ B0（W-22 / W-01=A）：`block` 已拆掉（资源不足不再把伤害归 0）⇒ 「未满」这个**可得性诊断**
+              //   改由**命中前槽值**直接判：静质量能 / 相对动能 < 100 就是「这一刀本来不该能放」。
+              const _unmet = !!_h.mo.blocked || !_mv || _mv < 100;
+              bits.push('<span style="color:' + (_unmet ? '#e26d5c' : '#7cc4ff') + '">' + (_isX ? '相对动能' : '静质量能') + _mv + '/100 ' + (_unmet ? '✗未满' : '✓') + '</span>');
             }
             if (_h.aimMain) {
               bits.push('<span style="color:#f0a35e">轨迹' + _h.aimMain.trail + '→' + _h.aimMain.n + '段' + (_h.aimMain.star ? '★' : '') + (_h.aimMain.free ? ' 免耗' : '') + '</span>');

@@ -5,14 +5,14 @@
  "canonKey": "布兰特",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-10T14:56:16.866Z",
+ "generatedAt": "2026-12-10T21:26:19.284Z",
  "engine": {
-  "git": "d420830",
+  "git": "53ebe7d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
+  "htmlSha": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750",
   "testBaseline": {
    "plan_jin": 1134033,
-   "plan_zanfei": 2483901
+   "plan_zanfei": 2496994
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -239,19 +239,20 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 66623.598,
+     "dmg": 106286.954,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 66623.598,
+       "dmg": 106286.954,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -261,19 +262,20 @@
     },
     {
      "chain": 1,
-     "dmg": 66623.598,
+     "dmg": 106286.954,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 66623.598,
+       "dmg": 106286.954,
        "auto": 0
       }
      ],
      "buffIds": [
       "auto_shield_now",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -283,13 +285,13 @@
     },
     {
      "chain": 2,
-     "dmg": 72535.718,
+     "dmg": 115718.766,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1888.71,
-       "dmg": 72535.718,
+       "dmg": 115718.766,
        "auto": 0
       }
      ],
@@ -297,6 +299,7 @@
       "auto_shield_now",
       "blt_c2_crit",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -306,13 +309,13 @@
     },
     {
      "chain": 3,
-     "dmg": 103000.719,
+     "dmg": 164320.647,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2681.968,
-       "dmg": 103000.719,
+       "dmg": 164320.647,
        "auto": 0
       }
      ],
@@ -320,6 +323,7 @@
       "auto_shield_now",
       "blt_c2_crit",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "mu_17",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -330,13 +334,13 @@
     },
     {
      "chain": 4,
-     "dmg": 103000.719,
+     "dmg": 164320.647,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2681.968,
-       "dmg": 103000.719,
+       "dmg": 164320.647,
        "auto": 0
       }
      ],
@@ -344,6 +348,7 @@
       "auto_shield_now",
       "blt_c2_crit",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "mu_17",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -354,13 +359,13 @@
     },
     {
      "chain": 5,
-     "dmg": 111536.69,
+     "dmg": 177938.381,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2681.968,
-       "dmg": 111536.69,
+       "dmg": 177938.381,
        "auto": 0
       }
      ],
@@ -368,6 +373,7 @@
       "auto_shield_now",
       "blt_c2_crit",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "mu_17",
       "wjltzy_p2",
@@ -379,13 +385,13 @@
     },
     {
      "chain": 6,
-     "dmg": 135100.78,
+     "dmg": 215530.996,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 3248.581,
-       "dmg": 135100.78,
+       "dmg": 215530.996,
        "auto": 0
       }
      ],
@@ -394,6 +400,7 @@
       "blt_c2_crit",
       "blt_c6_ignite",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "mu_17",
       "wjltzy_p2",
@@ -407,7 +414,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=72535.718 / c3=103000.719 / c5=111536.690 / c6=135100.780（共 5 档）"
+   "verifyNote": "链敏感：断点 c2=115718.766 / c3=164320.647 / c5=177938.381 / c6=215530.996（共 5 档）"
   },
   {
    "id": "case/布兰特/空10",
@@ -427,18 +434,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 8954.472,
+     "dmg": 14285.382,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 8954.472,
+       "dmg": 14285.382,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -448,18 +456,19 @@
     },
     {
      "chain": 1,
-     "dmg": 8954.472,
+     "dmg": 14285.382,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 8954.472,
+       "dmg": 14285.382,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -469,19 +478,20 @@
     },
     {
      "chain": 2,
-     "dmg": 9749.084,
+     "dmg": 15553.054,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 9749.084,
+       "dmg": 15553.054,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_c2_crit",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -491,19 +501,20 @@
     },
     {
      "chain": 3,
-     "dmg": 9749.084,
+     "dmg": 15553.054,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 9749.084,
+       "dmg": 15553.054,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_c2_crit",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -513,19 +524,20 @@
     },
     {
      "chain": 4,
-     "dmg": 9749.084,
+     "dmg": 15553.054,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 9749.084,
+       "dmg": 15553.054,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_c2_crit",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -535,19 +547,20 @@
     },
     {
      "chain": 5,
-     "dmg": 10557.019,
+     "dmg": 16841.981,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 253.85,
-       "dmg": 10557.019,
+       "dmg": 16841.981,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_c2_crit",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -558,13 +571,13 @@
     },
     {
      "chain": 6,
-     "dmg": 13724.125,
+     "dmg": 21894.576,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 330.005,
-       "dmg": 13724.125,
+       "dmg": 21894.576,
        "auto": 0
       }
      ],
@@ -572,6 +585,7 @@
       "blt_c2_crit",
       "blt_c6_mult",
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -584,7 +598,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=9749.084 / c5=10557.019 / c6=13724.125（共 4 档）"
+   "verifyNote": "链敏感：断点 c2=15553.054 / c5=16841.981 / c6=21894.576（共 4 档）"
   },
   {
    "id": "case/布兰特/z11",
@@ -604,18 +618,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7008.367,
+     "dmg": 11180.693,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 7008.367,
+       "dmg": 11180.693,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -625,18 +640,19 @@
     },
     {
      "chain": 1,
-     "dmg": 7008.367,
+     "dmg": 11180.693,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 7008.367,
+       "dmg": 11180.693,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -646,18 +662,19 @@
     },
     {
      "chain": 2,
-     "dmg": 7008.367,
+     "dmg": 11180.693,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 7008.367,
+       "dmg": 11180.693,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -667,18 +684,19 @@
     },
     {
      "chain": 3,
-     "dmg": 7008.367,
+     "dmg": 11180.693,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 7008.367,
+       "dmg": 11180.693,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -688,18 +706,19 @@
     },
     {
      "chain": 4,
-     "dmg": 7008.367,
+     "dmg": 11180.693,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 7008.367,
+       "dmg": 11180.693,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -709,18 +728,19 @@
     },
     {
      "chain": 5,
-     "dmg": 7008.367,
+     "dmg": 11180.693,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 7008.367,
+       "dmg": 11180.693,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -731,18 +751,19 @@
     },
     {
      "chain": 6,
-     "dmg": 7008.367,
+     "dmg": 11180.693,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 168.99,
-       "dmg": 7008.367,
+       "dmg": 11180.693,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -755,7 +776,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 7008.367）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 11180.693）——按口径只存 1 条断言"
   },
   {
    "id": "case/布兰特/r1",
@@ -775,18 +796,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 20819.97,
+     "dmg": 33214.826,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 20819.97,
+       "dmg": 33214.826,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -797,18 +819,19 @@
     },
     {
      "chain": 1,
-     "dmg": 20819.97,
+     "dmg": 33214.826,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 20819.97,
+       "dmg": 33214.826,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -819,18 +842,19 @@
     },
     {
      "chain": 2,
-     "dmg": 20819.97,
+     "dmg": 33214.826,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 20819.97,
+       "dmg": 33214.826,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -841,18 +865,19 @@
     },
     {
      "chain": 3,
-     "dmg": 20819.97,
+     "dmg": 33214.826,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 20819.97,
+       "dmg": 33214.826,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -863,18 +888,19 @@
     },
     {
      "chain": 4,
-     "dmg": 20819.97,
+     "dmg": 33214.826,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 20819.97,
+       "dmg": 33214.826,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -885,18 +911,19 @@
     },
     {
      "chain": 5,
-     "dmg": 20819.97,
+     "dmg": 33214.826,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 20819.97,
+       "dmg": 33214.826,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -908,18 +935,19 @@
     },
     {
      "chain": 6,
-     "dmg": 20819.97,
+     "dmg": 33214.826,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 680.45,
-       "dmg": 20819.97,
+       "dmg": 33214.826,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -933,7 +961,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 20819.970）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 33214.826）——按口径只存 1 条断言"
   },
   {
    "id": "case/布兰特/e1",
@@ -953,18 +981,19 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 10731.176,
+     "dmg": 17119.82,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 10731.176,
+       "dmg": 17119.82,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -974,18 +1003,19 @@
     },
     {
      "chain": 1,
-     "dmg": 10731.176,
+     "dmg": 17119.82,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 10731.176,
+       "dmg": 17119.82,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -995,18 +1025,19 @@
     },
     {
      "chain": 2,
-     "dmg": 10731.176,
+     "dmg": 17119.82,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 10731.176,
+       "dmg": 17119.82,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -1016,18 +1047,19 @@
     },
     {
      "chain": 3,
-     "dmg": 10731.176,
+     "dmg": 17119.82,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 10731.176,
+       "dmg": 17119.82,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -1037,18 +1069,19 @@
     },
     {
      "chain": 4,
-     "dmg": 10731.176,
+     "dmg": 17119.82,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 10731.176,
+       "dmg": 17119.82,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "wjltzy_p2",
       "wjltzy_p5a",
       "wjltzy_p5b",
@@ -1058,18 +1091,19 @@
     },
     {
      "chain": 5,
-     "dmg": 10731.176,
+     "dmg": 17119.82,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 10731.176,
+       "dmg": 17119.82,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -1080,18 +1114,19 @@
     },
     {
      "chain": 6,
-     "dmg": 10731.176,
+     "dmg": 17119.82,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 333.92,
-       "dmg": 10731.176,
+       "dmg": 17119.82,
        "auto": 0
       }
      ],
      "buffIds": [
       "blt_pass_melt",
+      "blt_xzrs_atk",
       "ch__5_skill_33",
       "wjltzy_p2",
       "wjltzy_p5a",
@@ -1104,7 +1139,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 10731.176）——按口径只存 1 条断言"
+   "verifyNote": "链不敏感（实测 7 链同值 17119.820）——按口径只存 1 条断言"
   }
  ],
  "comps": [
@@ -1311,23 +1346,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 72535.718,
+    "targetDmg": 115718.766,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 1888.71,
-      "dmg": 72535.718,
+      "dmg": 115718.766,
       "auto": 0
      }
     ],
-    "soloDmg": 72535.718,
+    "soloDmg": 115718.766,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 1888.71,
-      "dmg": 72535.718,
+      "dmg": 115718.766,
       "auto": 0
      }
     ],
@@ -1335,6 +1370,7 @@
      "auto_shield_now",
      "blt_c2_crit",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -1345,6 +1381,7 @@
      "auto_shield_now",
      "blt_c2_crit",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -1566,29 +1603,30 @@
     }
    ],
    "expect": {
-    "targetDmg": 9749.084,
+    "targetDmg": 15553.054,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 253.85,
-      "dmg": 9749.084,
+      "dmg": 15553.054,
       "auto": 0
      }
     ],
-    "soloDmg": 9749.084,
+    "soloDmg": 15553.054,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 253.85,
-      "dmg": 9749.084,
+      "dmg": 15553.054,
       "auto": 0
      }
     ],
     "targetBuffIds": [
      "blt_c2_crit",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -1598,6 +1636,7 @@
     "soloBuffIds": [
      "blt_c2_crit",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -1819,28 +1858,29 @@
     }
    ],
    "expect": {
-    "targetDmg": 20819.97,
+    "targetDmg": 33214.826,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 680.45,
-      "dmg": 20819.97,
+      "dmg": 33214.826,
       "auto": 0
      }
     ],
-    "soloDmg": 20819.97,
+    "soloDmg": 33214.826,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 680.45,
-      "dmg": 20819.97,
+      "dmg": 33214.826,
       "auto": 0
      }
     ],
     "targetBuffIds": [
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -1850,6 +1890,7 @@
     ],
     "soloBuffIds": [
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",

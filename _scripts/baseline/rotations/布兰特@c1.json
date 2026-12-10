@@ -193,15 +193,16 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 114237,
-  "cumRaw": 114236.706,
+  "cum": 182246,
+  "cumRaw": 182245.81,
   "hits": [
    {
     "sid": "空1",
     "idx": 1,
-    "dmg": 4333.844,
+    "dmg": 6913.933,
     "buffIds": [
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -212,9 +213,10 @@
    {
     "sid": "空2",
     "idx": 2,
-    "dmg": 11728.118,
+    "dmg": 18710.277,
     "buffIds": [
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -225,9 +227,10 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 10731.176,
+    "dmg": 17119.82,
     "buffIds": [
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -238,10 +241,11 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 66623.598,
+    "dmg": 106286.954,
     "buffIds": [
      "auto_shield_now",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -252,10 +256,11 @@
    {
     "sid": "r1",
     "idx": 5,
-    "dmg": 20819.97,
+    "dmg": 33214.826,
     "buffIds": [
      "auto_shield_布兰特",
      "blt_pass_melt",
+     "blt_xzrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",
@@ -271,6 +276,7 @@
     "buffIds": [
      "auto_shield_布兰特",
      "blt_pass_melt",
+     "blt_wdrs_atk",
      "wjltzy_p2",
      "wjltzy_p5a",
      "wjltzy_p5b",

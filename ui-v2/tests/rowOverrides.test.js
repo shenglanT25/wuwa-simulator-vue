@@ -177,13 +177,21 @@ test('导入轴行条件覆盖全轴，清空继承，再留空时回落满足�
   ] }
   assert.ok(team.restoreInput(input), team.error.value)
   const manual = rotation.rows.value.at(-1)
-  assert.equal(hit(manual).dmg, 0)
+  // ★ B0（2026-12-11 · W-22 / W-01=A）：拆掉 `block` 之后「资源不足」只记账、不再把伤害归 0
+  //   ⇒ 不填前置也**必须**按释放结算（改前这里断言 `dmg === 0`，那是 block 时代的读法）。
+  //   判据不放宽：改成「与原版同输入逐位一致 + 前置列不再是门（0/不填同值）」。
+  assert.ok(hit(manual).dmg > 0, 'W-22：不填前置也按释放结算')
+  compare(current().result, legacyRun(legacy, `Object.assign(TEAM, ${JSON.stringify(input.team)}); ensureChar('莫宁');
+    axisState = ${JSON.stringify(input.rows)}; LAST_RES = null;`))
+  const noPreDmg = hit(manual).dmg
   edit(manual, { pre: '100' })
   compare(current().result, legacyRun(legacy, `Object.assign(TEAM, ${JSON.stringify(input.team)}); ensureChar('莫宁');
     axisState = ${JSON.stringify(input.rows)}; axisState[2].pre = 100; LAST_RES = null;`))
   assert.ok(hit(manual).dmg > 0)
+  const preDmg = hit(manual).dmg
   edit(manual, { pre: '0' })
-  assert.equal(hit(manual).dmg, 0)
+  assert.ok(Math.abs(hit(manual).dmg - noPreDmg) < 1e-9, 'W-22：前置列已不是门（0 与不填同值）')
+  t.diagnostic(`莫宁 z21：不填前置 ${noPreDmg} / 前置 100 ${preDmg} / 前置 0 ${hit(manual).dmg}`)
 })
 
 test('J-117 蛰幻协同单段倍率在 Vue 轴行覆盖，默认、20 与 0 均保留三次协同', async t => {

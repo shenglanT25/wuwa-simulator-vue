@@ -5,14 +5,14 @@
  "canonKey": "chun",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-12-10T14:56:17.370Z",
+ "generatedAt": "2026-12-10T21:26:19.795Z",
  "engine": {
-  "git": "d420830",
+  "git": "53ebe7d",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
+  "htmlSha": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750",
   "testBaseline": {
    "plan_jin": 1134033,
-   "plan_zanfei": 2483901
+   "plan_zanfei": 2496994
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -253,7 +253,7 @@
    "skillName": "重击伤害",
    "skillType": "普攻",
    "mult": 264.42,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -327,19 +327,18 @@
     },
     {
      "chain": 3,
-     "dmg": 28831.064,
+     "dmg": 23295.968,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 264.42,
-       "dmg": 28831.064,
+       "dmg": 23295.968,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -349,19 +348,18 @@
     },
     {
      "chain": 4,
-     "dmg": 28831.064,
+     "dmg": 23295.968,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 264.42,
-       "dmg": 28831.064,
+       "dmg": 23295.968,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -371,19 +369,18 @@
     },
     {
      "chain": 5,
-     "dmg": 28831.064,
+     "dmg": 23295.968,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 264.42,
-       "dmg": 28831.064,
+       "dmg": 23295.968,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -393,19 +390,18 @@
     },
     {
      "chain": 6,
-     "dmg": 28831.064,
+     "dmg": 23295.968,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 264.42,
-       "dmg": 28831.064,
+       "dmg": 23295.968,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -417,7 +413,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=28831.064（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 23295.968）——按口径只存 1 条断言"
   },
   {
    "id": "case/椿/a21",
@@ -426,7 +422,7 @@
    "skillName": "蔓舞第一段伤害",
    "skillType": "普攻",
    "mult": 96.33,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -500,19 +496,18 @@
     },
     {
      "chain": 3,
-     "dmg": 10503.352,
+     "dmg": 8486.879,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 96.33,
-       "dmg": 10503.352,
+       "dmg": 8486.879,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -522,19 +517,18 @@
     },
     {
      "chain": 4,
-     "dmg": 10503.352,
+     "dmg": 8486.879,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 96.33,
-       "dmg": 10503.352,
+       "dmg": 8486.879,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -544,19 +538,18 @@
     },
     {
      "chain": 5,
-     "dmg": 10503.352,
+     "dmg": 8486.879,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 96.33,
-       "dmg": 10503.352,
+       "dmg": 8486.879,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -566,20 +559,18 @@
     },
     {
      "chain": 6,
-     "dmg": 26258.381,
+     "dmg": 8486.879,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 240.825,
-       "dmg": 26258.381,
+       "mult": 96.33,
+       "dmg": 8486.879,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
-      "chun_c6_mult",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -591,7 +582,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=10503.352 / c6=26258.381（共 3 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 8486.879）——按口径只存 1 条断言"
   },
   {
    "id": "case/椿/a31",
@@ -675,20 +666,19 @@
     },
     {
      "chain": 3,
-     "dmg": 302833.03,
+     "dmg": 244694.002,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2777.39,
-       "dmg": 302833.03,
+       "dmg": 244694.002,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
       "chun_c2_mult",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -698,20 +688,19 @@
     },
     {
      "chain": 4,
-     "dmg": 302833.03,
+     "dmg": 244694.002,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2777.39,
-       "dmg": 302833.03,
+       "dmg": 244694.002,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
       "chun_c2_mult",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -721,20 +710,19 @@
     },
     {
      "chain": 5,
-     "dmg": 302833.03,
+     "dmg": 244694.002,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2777.39,
-       "dmg": 302833.03,
+       "dmg": 244694.002,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
       "chun_c2_mult",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -744,20 +732,19 @@
     },
     {
      "chain": 6,
-     "dmg": 302833.03,
+     "dmg": 244694.002,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 2777.39,
-       "dmg": 302833.03,
+       "dmg": 244694.002,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
       "chun_c2_mult",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -769,7 +756,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=244694.002 / c3=302833.030（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=244694.002（共 2 档）"
   },
   {
    "id": "case/椿/a32",
@@ -778,7 +765,7 @@
    "skillName": "永生花伤害",
    "skillType": "普攻",
    "mult": 1262.45,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -852,19 +839,18 @@
     },
     {
      "chain": 3,
-     "dmg": 137651.377,
+     "dmg": 111224.546,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1262.45,
-       "dmg": 137651.377,
+       "dmg": 111224.546,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -874,19 +860,18 @@
     },
     {
      "chain": 4,
-     "dmg": 137651.377,
+     "dmg": 111224.546,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1262.45,
-       "dmg": 137651.377,
+       "dmg": 111224.546,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -896,19 +881,18 @@
     },
     {
      "chain": 5,
-     "dmg": 137651.377,
+     "dmg": 111224.546,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1262.45,
-       "dmg": 137651.377,
+       "dmg": 111224.546,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -918,19 +902,18 @@
     },
     {
      "chain": 6,
-     "dmg": 137651.377,
+     "dmg": 111224.546,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1262.45,
-       "dmg": 137651.377,
+       "dmg": 111224.546,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -942,7 +925,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=137651.377（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 111224.546）——按口径只存 1 条断言"
   },
   {
    "id": "case/椿/空1",
@@ -951,7 +934,7 @@
    "skillName": "空中攻击伤害",
    "skillType": "普攻",
    "mult": 131.22,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -1025,19 +1008,18 @@
     },
     {
      "chain": 3,
-     "dmg": 14307.587,
+     "dmg": 11560.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 131.22,
-       "dmg": 14307.587,
+       "dmg": 11560.763,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1047,19 +1029,18 @@
     },
     {
      "chain": 4,
-     "dmg": 14307.587,
+     "dmg": 11560.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 131.22,
-       "dmg": 14307.587,
+       "dmg": 11560.763,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1069,19 +1050,18 @@
     },
     {
      "chain": 5,
-     "dmg": 14307.587,
+     "dmg": 11560.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 131.22,
-       "dmg": 14307.587,
+       "dmg": 11560.763,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1091,19 +1071,18 @@
     },
     {
      "chain": 6,
-     "dmg": 14307.587,
+     "dmg": 11560.763,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 131.22,
-       "dmg": 14307.587,
+       "dmg": 11560.763,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1115,7 +1094,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=14307.587（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 11560.763）——按口径只存 1 条断言"
   },
   {
    "id": "case/椿/s1",
@@ -1124,7 +1103,7 @@
    "skillName": "闪避反击伤害",
    "skillType": "普攻",
    "mult": 298.2,
-   "chainSensitive": true,
+   "chainSensitive": false,
    "chainAssert": [
     0,
     1,
@@ -1198,19 +1177,18 @@
     },
     {
      "chain": 3,
-     "dmg": 32514.27,
+     "dmg": 26272.058,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.2,
-       "dmg": 32514.27,
+       "dmg": 26272.058,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1220,19 +1198,18 @@
     },
     {
      "chain": 4,
-     "dmg": 32514.27,
+     "dmg": 26272.058,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.2,
-       "dmg": 32514.27,
+       "dmg": 26272.058,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1242,19 +1219,18 @@
     },
     {
      "chain": 5,
-     "dmg": 32514.27,
+     "dmg": 26272.058,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.2,
-       "dmg": 32514.27,
+       "dmg": 26272.058,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1264,19 +1240,18 @@
     },
     {
      "chain": 6,
-     "dmg": 32514.27,
+     "dmg": 26272.058,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.2,
-       "dmg": 32514.27,
+       "dmg": 26272.058,
        "auto": 0
       }
      ],
      "buffIds": [
       "chenri_p5_椿",
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1288,7 +1263,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=32514.270（共 2 档）"
+   "verifyNote": "链不敏感（实测 7 链同值 26272.058）——按口径只存 1 条断言"
   },
   {
    "id": "case/椿/r1",
@@ -1368,18 +1343,17 @@
     },
     {
      "chain": 3,
-     "dmg": 119612.311,
+     "dmg": 96648.688,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1804.215,
-       "dmg": 119612.311,
+       "dmg": 96648.688,
        "auto": 0
       }
      ],
      "buffIds": [
-      "chun_c3_atk",
       "chun_c3_mult",
       "chun_t_elem",
       "chun_t_skill",
@@ -1390,18 +1364,17 @@
     },
     {
      "chain": 4,
-     "dmg": 119612.311,
+     "dmg": 96648.688,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1804.215,
-       "dmg": 119612.311,
+       "dmg": 96648.688,
        "auto": 0
       }
      ],
      "buffIds": [
-      "chun_c3_atk",
       "chun_c3_mult",
       "chun_t_elem",
       "chun_t_skill",
@@ -1412,18 +1385,17 @@
     },
     {
      "chain": 5,
-     "dmg": 119612.311,
+     "dmg": 96648.688,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1804.215,
-       "dmg": 119612.311,
+       "dmg": 96648.688,
        "auto": 0
       }
      ],
      "buffIds": [
-      "chun_c3_atk",
       "chun_c3_mult",
       "chun_t_elem",
       "chun_t_skill",
@@ -1434,18 +1406,17 @@
     },
     {
      "chain": 6,
-     "dmg": 119612.311,
+     "dmg": 96648.688,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1804.215,
-       "dmg": 119612.311,
+       "dmg": 96648.688,
        "auto": 0
       }
      ],
      "buffIds": [
-      "chun_c3_atk",
       "chun_c3_mult",
       "chun_t_elem",
       "chun_t_skill",
@@ -1458,7 +1429,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=119612.311（共 2 档）"
+   "verifyNote": "链敏感：断点 c3=96648.688（共 2 档）"
   },
   {
    "id": "case/椿/延1",
@@ -1538,18 +1509,17 @@
     },
     {
      "chain": 3,
-     "dmg": 21811.397,
+     "dmg": 17623.963,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 329,
-       "dmg": 21811.397,
+       "dmg": 17623.963,
        "auto": 0
       }
      ],
      "buffIds": [
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1559,18 +1529,17 @@
     },
     {
      "chain": 4,
-     "dmg": 21811.397,
+     "dmg": 17623.963,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 329,
-       "dmg": 21811.397,
+       "dmg": 17623.963,
        "auto": 0
       }
      ],
      "buffIds": [
-      "chun_c3_atk",
       "chun_t_elem",
       "chun_t_skill",
       "wp:chun:0",
@@ -1580,18 +1549,17 @@
     },
     {
      "chain": 5,
-     "dmg": 36643.147,
+     "dmg": 29608.258,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 552.72,
-       "dmg": 36643.147,
+       "dmg": 29608.258,
        "auto": 0
       }
      ],
      "buffIds": [
-      "chun_c3_atk",
       "chun_c5_out",
       "chun_t_elem",
       "chun_t_skill",
@@ -1602,18 +1570,17 @@
     },
     {
      "chain": 6,
-     "dmg": 36643.147,
+     "dmg": 29608.258,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 552.72,
-       "dmg": 36643.147,
+       "dmg": 29608.258,
        "auto": 0
       }
      ],
      "buffIds": [
-      "chun_c3_atk",
       "chun_c5_out",
       "chun_t_elem",
       "chun_t_skill",
@@ -1626,7 +1593,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=21811.397 / c5=36643.147（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=29608.258（共 2 档）"
   }
  ],
  "comps": [
@@ -1833,30 +1800,29 @@
     }
    ],
    "expect": {
-    "targetDmg": 34411.019,
+    "targetDmg": 27804.662,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 264.42,
-      "dmg": 34411.019,
+      "dmg": 27804.662,
       "auto": 0
      }
     ],
-    "soloDmg": 28831.064,
+    "soloDmg": 23295.968,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 264.42,
-      "dmg": 28831.064,
+      "dmg": 23295.968,
       "auto": 0
      }
     ],
     "targetBuffIds": [
      "chenri_p5_椿",
      "chun_c1_cdm",
-     "chun_c3_atk",
      "chun_c4_skl",
      "chun_t_elem",
      "chun_t_skill",
@@ -1866,14 +1832,13 @@
     ],
     "soloBuffIds": [
      "chenri_p5_椿",
-     "chun_c3_atk",
      "chun_t_elem",
      "chun_t_skill",
      "wp:chun:0",
      "wp:chun:top:atk",
      "wp:chun:top:skill:普攻"
     ],
-    "ratio": 1.193539683,
+    "ratio": 1.193539672,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
