@@ -161,6 +161,10 @@ export const resourceStateSource = String.raw`
         beforeOverrides: (raw && raw.before) || null,
         afterOverrides: (raw && raw.after) || null,
         manualBefore: [], manualAfter: [], ignoredBefore: [], ignoredAfter: [],
+        // ★ resource-anomaly-consumption（2026-12-11）：本行的资源异常处置（满消耗 / 手填）与写入痕迹。
+        //   判定层（resAnomalyScan）读 resourceFixes 判断「当前事件是否已处置」，读 fixedBefore 取证。
+        resourceFixes: Array.isArray(ev.resourceFixes) ? ev.resourceFixes : null,
+        fixedBefore: [], ignoredFixes: [],
         before: {}, rawAfter: {}, after: {}, delta: {},
       };
       // before 覆盖同样只写一次；写入发生在任何规则/命中之前 ⇒ 本行读到的是覆盖后的值。
@@ -170,6 +174,8 @@ export const resourceStateSource = String.raw`
         for (const rid of res.applied) open.manualBefore.push(rid);
         for (const rid of res.ignored) open.ignoredBefore.push(rid);
       }
+      // 异常处置写在 before 覆盖之后（同一点、同一份 stateSet）⇒ 本行规则/命中读到的是处置后的值。
+      _raApplyFixes(mech, cn, ev, open);
       open.before = _rsSnap(mech);
       _rsOpen = open;
     }

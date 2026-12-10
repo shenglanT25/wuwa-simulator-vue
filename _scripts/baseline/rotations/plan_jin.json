@@ -4,7 +4,7 @@
  "plan": "plan_jin",
  "why": "预设队·今折守（与 test-engine.mjs C5 同口径；权威仍是 C5 的 BASELINE 常量）",
  "expect": {
-  "kpi": 1134033,
+  "kpi": 1091341,
   "hitCount": 71
  },
  "authoritative": "test-engine.mjs 的 BASELINE 常量（本卡只是镜像，方便一眼看到是否漂）",

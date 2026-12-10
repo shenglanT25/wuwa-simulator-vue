@@ -280,7 +280,9 @@ const BASELINE = {
   //     【韶光】消耗层数 **41 → 50**（`resPerPoint 44.54` × 9 层 = 400.86% 倍率增量）。
   //     第二发 e42@26.2s 两臂都 37 层（第一次喷完才开始攒 ⇒ 与 init 无关），其余 70 行逐位不动、命中行数 71 不变。
   //   ⇒ 总差 = 该行差（逐位相同）；赞菲光 2,483,901 一位未动（该队没有今汐）。
-  plan_jin: 1134033,
+  // resource-anomaly-consumption（2026-12-11）：Wu 拍「已知生成按当前实际资源消耗」⇒ 韶光 `init` 50 → **0**
+  //   （起手不假装满值）⇒ 回到倍率池批**之前**的数：1,134,033 → **1,091,341**（−42,692.159794，恰好是上面那行的反向）。
+  plan_jin: 1091341,
   // v503（2026-12-02）基线改口：plan_zanfei 2,339,257.704993412 → 2,298,012.xxx（⇒ 常量 2298013）。
   //   ★ 授权口径：Wu 2026-12-02「修赞妮、核光主，证实缺失才补」。
   //   两条贡献：
@@ -312,7 +314,9 @@ const BASELINE = {
   //     延1 那一击「目标每拥有1层余烬受到该伤害提升10%」（`add.vuln = 0.1 × res.ember`）从 10 层上移到 60 层，
   //     并让按余烬触发的 `zan_set5_crit`（此间永驻之光 5 件套）从开局即在窗。
   //   今折守 1,091,341 **一位未动**（该队没有赞妮）。逐条清单见 `_work\default-full-resources-2026-12-10.md`。
-  plan_zanfei: 2483901,
+  // resource-anomaly-consumption（2026-12-11）：余烬 `init` 60 → **0**（实际消耗语义）⇒ 2,483,901 → **2,319,469**
+  //   （−164,432，与上面那段逐项同源、方向相反：余烬不再从 60 层起手，`zan_set5_crit` 也从开局窗内退出）。
+  plan_zanfei: 2319469,
 };
 
 // 已知例外：段数解析值与库里不一致，但**已确认是库里的问题**，P2 修
@@ -18963,7 +18967,12 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
     //     「韶光 自动 50 → 倍率 2575」（同样 2 位数 ⇒ 长度不变），同时总伤 1,091,341 → 1,134,033（同为 7 位）。
     //   按 D342 重录锚，并同批加**归因断言**：赞妮有 `yan` 字段、今汐有 `韶光` 字段，
     //   且两条资源的 `init` 确实是 100 / 50（徽标文本与倍率数字的唯一出处）。
-    const PRE_R7 = { plan_zanfei: { len: 561446, fnv: "415cd7c2" }, plan_jin: { len: 387357, fnv: "65c57cc3" } };
+    // ★ resource-anomaly-consumption（2026-12-11）：焰光 / 烈阳余烬 / 韶光 `init` 由满值改回 **0**（实际消耗语义）⇒
+    //   赞妮行的资源列徽标从「焰光100」变成「焰光0」（21 行，逐行更短）⇒ plan_zanfei 561,446 → **561,320**（−126）；
+    //   今汐行「韶光 自动 50 → 倍率 2575」→「韶光 自动 0 → 倍率 …」（同为 2 位数 ⇒ 长度不变、FNV 变）⇒
+    //   plan_jin 387,357 长度一位未动、FNV `65c57cc3` → `558d1c04`。总伤同步回 2,319,469 / 1,091,341（见 BASELINE 注释）。
+    //   按 D342 重录锚；归因断言同步改成 `init === 0`（徽标文本的唯一出处）。
+    const PRE_R7 = { plan_zanfei: { len: 561320, fnv: "70440e46" }, plan_jin: { len: 387357, fnv: "558d1c04" } };
     const fnv1a = s => { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ("00000000" + h.toString(16)).slice(-8); };
     const cmp = [];
     for (const planId of ["plan_zanfei", "plan_jin"]) {
@@ -18986,14 +18995,15 @@ add("C437", "局部行更新只换变化的那一行(R7②)", c437, n437);
       jinSg: (((window.DATA_AXIS_FIELDS||{})['今汐']||{}).fields||[]).some(f => f.key === '韶光'),
       yanInit: ((window.DATA_STATES||{})['赞妮']||{}).res.yan.init,
       shgInit: (((window.DATA_STATES||{})['今汐']||{}).res||{})['韶光'].init })`));
+    // ★ resource-anomaly-consumption（2026-12-11）：满值 100 / 50 → **0 / 0**（实际消耗语义；字段仍在）
     const poolAttrOk = poolFieldAttr.zanYan && poolFieldAttr.jinSg
-      && Number(poolFieldAttr.yanInit) === 100 && Number(poolFieldAttr.shgInit) === 50;
+      && Number(poolFieldAttr.yanInit) === 0 && Number(poolFieldAttr.shgInit) === 0;
     c442 = cmp.every(c => c.len === c.pre.len && c.fnv === c.pre.fnv) && kpiOk && condNoYanlan && zanEmberField && poolAttrOk;
     n442 = cmp.map(c => c.plan + " 归一化 " + c.len + "/" + c.fnv + " == 改前 " + c.pre.len + "/" + c.pre.fnv).join("｜")
       + "｜两条预设基线 " + cmp[0].kpi + " / " + cmp[1].kpi + (kpiOk ? " ✓" : " ✗")
       + "｜归因：条件术语已无「烟岚攻击提升」（C690 删静态条目）" + (condNoYanlan ? " ✓" : " ✗")
       + "｜归因：赞妮行字段含 ember（默认满值批）" + (zanEmberField ? " ✓" : " ✗")
-      + "｜归因：焰光/韶光 行字段与满值 100/50（倍率池资源化批）" + (poolAttrOk ? " ✓" : " ✗")
+      + "｜归因：焰光/韶光 行字段在、起手值 0/0（resource-anomaly-consumption）" + (poolAttrOk ? " ✓" : " ✗")
       + "（" + JSON.stringify(poolFieldAttr) + "）";
     add("C442", "轴表渲染产物与改前逐字节等价(R7)", c442, n442);
   }
@@ -39410,11 +39420,12 @@ let c548 = false, n548 = "";
     //   逐行归因见 `_work\parallel-lane-ab.md` §4；卡已按 3,761,131 重锁（manifest.relock 有 from→to）。
     // ★ default-full-resources（2026-12-10）：赞妮【烈阳余烬】默认满值 ⇒ 赞菲光参考轴 5,495,161 → 5,627,049
     //   （同一条 60 层口径；今折守 3,761,131 一位未动 —— 该队没有赞妮）。
-    const measureOk = kZf.kpi === 5627049 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
+    // ★ resource-anomaly-consumption（2026-12-11）：参考轴 KPI 随满值回 0（5627049→5495161、3928797→3761131），形状不动
+    const measureOk = kZf.kpi === 5495161 && kZf.hits === 139 && lastZf.t === 54.49 && lastZf.n === 139
       // ★ multiplier-pool-resources（2026-12-10）：今折守参考轴 3,761,131 → **3,928,797**（+167,665.209072）——
       //   唯一一行 e42@8s（【韶光】消耗 4 → 50 层，`44.54 × 46 = 2,048.84%` 倍率增量）；Σ逐行 = Δ累计、
       //   命中行数 153 与末击 64.3s 一位未动。赞菲光参考轴 5,627,049 未动（该队没有今汐）。
-      && kJin.kpi === 3928797 && kJin.hits === 153 && lastJin.t === 64.3 && lastJin.n === 153;
+      && kJin.kpi === 3761131 && kJin.hits === 153 && lastJin.t === 64.3 && lastJin.n === 153;
 
     // ③ 两条预设 KPI 一位不动（C5 常量是权威；基准内核每次 restore ⇒ 参考轴的 echo 不会串到预设）
     const presetOk = kBaseJin.kpi === BASELINE.plan_jin && kBaseJin.hits === 71
@@ -42001,7 +42012,9 @@ let c548 = false, n548 = "";
     // ★ multiplier-pool-resources（2026-12-10）：今折守两条（参考轴 / 预设）随【韶光】默认满值重取 ——
     //   参考轴 3,761,131 → **3,928,797**、预设 1,091,341 → **1,134,033**（归因见 C5 / C641）；
     //   赞菲光两条一位未动（该队没有今汐）。
-    const orderOk661 = J661(kpis661) === J661([3928797,1134033,1134033,3928797,3928797,1134033,5627049,2483901,2483901])
+    // ★ resource-anomaly-consumption（2026-12-11）：焰光/余烬/韶光 init 回 0 ⇒ 四条 KPI 全部回到 default-full 之前：
+    //   今折守 3,928,797 → **3,761,131**、1,134,033 → **1,091,341**；赞菲光 5,627,049 → **5,495,161**、2,483,901 → **2,319,469**。
+    const orderOk661 = J661(kpis661) === J661([3761131,1091341,1091341,3761131,3761131,1091341,5495161,2319469,2319469])
       && J661(order661[1].cfg) === J661(order661[2].cfg)
       && J661(order661[3].cfg) === J661(order661[4].cfg)
       && J661(order661[7].cfg) === J661(order661[8].cfg);
@@ -42060,7 +42073,7 @@ let c548 = false, n548 = "";
     const back661 = eng661.planKpi("plan_jin");
     // ★ multiplier-pool-resources（2026-12-10）：泄漏臂 1,446,342 → **1,499,609**（同一条泄漏口径；
     //   韶光默认满值把两条臂一起抬高，判据形状不变：泄漏臂 ≠ 正常臂、还原回 1,134,033）。
-    const revOk661 = rev661.ref === 3928797 && rev661.plain === 1499609 && back661.kpi === 1134033;
+    const revOk661 = rev661.ref === 3761131 && rev661.plain === 1446342 && back661.kpi === 1091341;
 
     // ⑥ Vue 调用路径与隐藏过滤（行为回归另跑 ui-v2 定向测试）。
     const strip661 = (s) => s.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
@@ -49764,8 +49777,13 @@ let c548 = false, n548 = "";
   // ==========================================================================
   let c720 = false, n720 = "";
   try {
+    // ★ resource-anomaly-consumption（2026-12-11）：Wu 拍「已知生成按当前实际资源消耗」⇒ 这三条**不再是满值起手**，
+    //   由「生成量明确、轴内真生成」自动填充。它们不进「init=max」与「不填字段=满值」两条自动判据，
+    //   但**单独断言 init === 0**（豁免本身也要有牙：改回满值 ⇒ 这条会红）。
+    const INIT0 = { '赞妮.ember': 1, '赞妮.yan': 1, '今汐.韶光': 1 };
     const o = JSON.parse(runFull(`(function(){
       var T = ${JSON.stringify(FULL_KEYS)};
+      var EX = ${JSON.stringify(INIT0)};
       var S = window.DATA_STATES || {};
       var MODES = function(cn){
         var m = (window.DATA_CHAR_MODES || {})[cn];
@@ -49814,7 +49832,11 @@ let c548 = false, n548 = "";
           }
           out.push(rec);
           // ① 开态 = init（数值 init 另核 init === max；表达式 init 只要求落在 (0, max]）
-          if (want != null) {
+          if (want != null && EX[cn + '.' + rid]) {
+            // 实际消耗语义：起手必须 0（不是满值），且开态初值就是 0
+            if (want !== 0) bad.push(cn + '.' + rid + ' 实际消耗语义要求 init 0（实为 ' + want + '）');
+            if (Math.abs(v) > 1e-9) bad.push(cn + '.' + rid + ' 开态初值 ' + v + ' ≠ 0');
+          } else if (want != null) {
             if (Math.abs(v - want) > 1e-9) bad.push(cn + '.' + rid + ' 开态初值 ' + v + ' ≠ init ' + want);
             if (Math.abs(Number(d.max) - want) > 1e-9) bad.push(cn + '.' + rid + ' init ' + want + ' ≠ max ' + d.max + '（不是满值）');
           } else {
@@ -49825,7 +49847,7 @@ let c548 = false, n548 = "";
           // ③ 显式 0
           if (map[rid]) {
             if (Number(rec.zeroV) !== 0) bad.push(cn + '.' + rid + ' 轴行 ' + map[rid] + '=0 未生效（' + rec.zeroV + '）');
-            if (!(Number(rec.noFieldV) > 0)) bad.push(cn + '.' + rid + ' 不填字段却不是满值（' + rec.noFieldV + '）');
+            if (!EX[cn + '.' + rid] && !(Number(rec.noFieldV) > 0)) bad.push(cn + '.' + rid + ' 不填字段却不是满值（' + rec.noFieldV + '）');
           }
         }
       }
@@ -49872,6 +49894,7 @@ let c548 = false, n548 = "";
       && (o.bad || []).length === 0 && revOk;
     n720 = `①自动枚举 ${nAll} 条（数值 init ${nNum} 条、带门 ${nLock} 条、有轴行字段 ${nField} 条）`
       + `｜开态=init/max、锁态=0、轴行字段 0 生效：${(o.bad || []).length ? "✗ " + o.bad.slice(0, 4).join("; ") : "✓"}`
+      + `｜豁免（实际消耗语义 init=0）${Object.keys(INIT0).length} 条：赞妮.ember/yan、今汐.韶光`
       + `｜②反向：摘清宵.wanwu.chainMin ⇒ 锁态初值 ${R.chainMinBad}（应非 0）、还原 ${R.chainMinBack}（应 0）；`
       + `摘心.txy.onlyMode ⇒ 非电磁初值 ${R.onlyModeBad}（应非 0）、还原 ${R.onlyModeBack}（应 0）；`
       + `摘景燃.initFromAxis.gh ⇒ 轴行 gh=0 不再生效 ${R.fieldBad}（应非 0）、还原 ${R.fieldBack}（应 0）`;
@@ -49962,11 +49985,12 @@ let c548 = false, n548 = "";
       var qd = S['千咲'].res['锯环残响'], qp = qd.skillPool;
       delete qd.skillPool; R.noPool = multOf(sim([mk('千咲','r21')]), 'r21'); qd.skillPool = qp;
       R.noPoolBack = multOf(sim([mk('千咲','r21')]), 'r21');
+      // ★ 韶光 0 起手 ⇒ 空行两条臂都是 0（没牙）；反向改成「显式 50 起手」：绑定后 e42 吃满 50 点、摘绑定 ⇒ 真资源仍 50
       var G = window.DATA_RES_GAIN['今汐'], rkBak = G.resKey;
       delete G.resKey;
-      var jn = sim([mk('今汐','e42')]); R.unboundRes = jn.mech['今汐']['韶光'];
+      var jn = sim([mk('今汐','e42',{sg:50})]); R.unboundRes = jn.mech['今汐']['韶光'];
       G.resKey = rkBak;
-      var jb = sim([mk('今汐','e42')]); R.boundRes = jb.mech['今汐']['韶光'];
+      var jb = sim([mk('今汐','e42',{sg:50})]); R.boundRes = jb.mech['今汐']['韶光'];
       var qInitBak = qd.init; qd.init = 0;
       R.initZero = multOf(sim([mk('千咲','r21')]), 'r21');
       qd.init = qInitBak;
@@ -49976,22 +50000,26 @@ let c548 = false, n548 = "";
     const d = o.out || {}, D = d.decl || {}, R = o.R || {};
     const near = (a, b, t) => a != null && b != null && Math.abs(Number(a) - Number(b)) <= (t || 1e-6);
     // ① 声明形状
-    const shapeOk = D.sg && D.sg.max === 50 && D.sg.init === 50 && D.sg.skillPool === true
-      && D.sg.field === 'sg' && D.sg.map === 'sg' && D.sg.def === 50 && D.sg.fmax === 50
+    // ★ resource-anomaly-consumption（2026-12-11）：韶光/焰光 `init` 与轴行默认值由满值改回 **0**（实际消耗语义），
+    //   上限/字段/skillPool 形状一律不动（锯环/流响本来就是轴上生成，仍 100 满值 —— 它们有明确上限且不是「起手就该满」的池）。
+    const shapeOk = D.sg && D.sg.max === 50 && D.sg.init === 0 && D.sg.skillPool === true
+      && D.sg.field === 'sg' && D.sg.map === 'sg' && D.sg.def === 0 && D.sg.fmax === 50
       && D.jh && D.jh.max === 100 && D.jh.init === 100 && D.jh.skillPool === true
       && D.jh.field === 'jh' && D.jh.map === 'jh' && D.jh.def === 100 && D.jh.fmax === 100
-      && D.yg && D.yg.init === 100 && D.yg.skillPool !== true && D.yg.field === 'yg' && D.yg.map === 'yg'
-      && D.yg.def === 100 && D.yg.fmax === 150 && typeof D.yg.max === 'string' && /150/.test(D.yg.max)
+      && D.yg && D.yg.init === 0 && D.yg.skillPool !== true && D.yg.field === 'yg' && D.yg.map === 'yg'
+      && D.yg.def === 0 && D.yg.fmax === 150 && typeof D.yg.max === 'string' && /150/.test(D.yg.max)
       && D.lx && D.lx.max === 100 && D.lx.init === 100 && D.lx.field === 'lx' && D.lx.map === 'lx' && D.lx.def === 100;
     // ②③ 满值 / 显式 0
-    const initOk = d.init && d.init.sg === 50 && d.init.jh === 100 && d.init.yg === 100 && d.init.lx === 100
+    const initOk = d.init && d.init.sg === 0 && d.init.jh === 100 && d.init.yg === 0 && d.init.lx === 100
       && d.zero && d.zero.sg === 0 && d.zero.jh === 0 && d.zero.yg === 0 && d.zero.lx === 0;
     // ④ 消耗（空行 = 满值：e42 50 点、r21 100 点且清空、z13 40 点）＋ ⑥ 手填优先（逐位等于基础 + 每点×手填）
-    const jinOk = near(d.jin.def, d.jin.base + 44.54 * 50) && near(d.jin.zero, d.jin.base)
+    // 韶光 0 起手 ⇒ 空行只吃「轴内真生成」的点数（本例 0）⇒ 倍率等于基础；
+    const jinOk = near(d.jin.def, d.jin.base) && near(d.jin.zero, d.jin.base)
       && near(d.jin.manual, d.jin.base + 44.54 * 10);
     const qxOk = near(d.qx.def, 257.67 + 2.59 * 100) && d.qx.after === 0
       && near(d.qx.zero, 257.67) && near(d.qx.manual, 257.67 + 2.59 * 40);
-    const znOk = near(d.zn.def, 397.63 + 9.95 * 40) && d.zn.after === 60
+    // 焰光 0 起手 ⇒ 空行 z13 读到 0 点（倍率 = 基础）；手填 5 点仍按 9.95/点
+    const znOk = near(d.zn.def, 397.63) && d.zn.after === 0
       && near(d.zn.zero, 397.63) && near(d.zn.manual, 397.63 + 9.95 * 5);
     // ⑤ 生成
     const genOk = d.qx.gain === 60 && d.qx.hitGain === 5
@@ -50004,9 +50032,9 @@ let c548 = false, n548 = "";
     c721 = !!shapeOk && !!initOk && jinOk && qxOk && znOk && genOk && revOk;
     n721 = "①声明 " + JSON.stringify(D)
       + "｜②满值/显式0 " + JSON.stringify(d.init) + " / " + JSON.stringify(d.zero)
-      + "｜③今汐 e42 空行 " + d.jin.def + "（基础 " + d.jin.base + " + 44.54×50）、显式0 " + d.jin.zero + "、手填10 " + d.jin.manual
+      + "｜③今汐 e42 空行 " + d.jin.def + "（0 起手 = 基础 " + d.jin.base + "）、显式0 " + d.jin.zero + "、手填10 " + d.jin.manual
       + "；千咲 r21 空行 " + d.qx.def + "（+2.59×100）、清空后 " + d.qx.after + "、显式0 " + d.qx.zero + "、手填40 " + d.qx.manual
-      + "；赞妮 z13 空行 " + d.zn.def + "（+9.95×40）、焰光终态 " + d.zn.after + "、显式0 " + d.zn.zero + "、手填5 " + d.zn.manual
+      + "；赞妮 z13 空行 " + d.zn.def + "（0 起手）、焰光终态 " + d.zn.after + "、显式0 " + d.zn.zero + "、手填5 " + d.zn.manual
       + "｜④生成 千咲 r31+变1 " + d.qx.gain + "（0 起 40+20）、qxSawHit=5 普攻 " + d.qx.hitGain
       + "；秧秧 e01 回满 " + d.yy.afterE01 + "、z51 清空 " + d.yy.afterZ51 + "、ER 门 " + d.yy.erOn + " / 显式0 " + d.yy.erOff
       + "｜⑤反向 摘 r21 skillPool ⇒ " + R.noPool + "（还原 " + R.noPoolBack + "）、摘 DATA_RES_GAIN.resKey ⇒ 真资源终态 "

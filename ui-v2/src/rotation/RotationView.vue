@@ -5,6 +5,7 @@ import BuffLaneOverlay from './BuffLaneOverlay.vue'
 import { useBuffLanes } from './useBuffLanes.js'
 import AxisRowCard from './AxisRowCard.vue'
 import AxisPanelHeading from './AxisPanelHeading.vue'
+import ResourceAnomalyBar from './ResourceAnomalyBar.vue'
 import AxisFollowUpCard from './AxisFollowUpCard.vue'
 import AxisToolbar from './AxisToolbar.vue'
 import AxisCopyNotice from './AxisCopyNotice.vue'
@@ -102,6 +103,12 @@ function openRow(row, hitIndex = null, fromDashboard = false) {
   selectedUnknown.value = null
   drawer.value.open(() => focusRow(row.key))
 }
+// ★ resource-anomaly-consumption（2026-12-11）：资源异常事件条与行检查器的「定位来源行」共用同一入口 ——
+//   按**行号**找到那一行并打开它的检查器（跨角色生成也落在真实那一行上）。
+function locateRow(rowIndex) {
+  const row = (props.rows ?? []).find(item => item.rowIndex === rowIndex)
+  if (row) openRow(row)
+}
 function openFollowUp(item) {
   if (item.kind === 'unknown') {
     inspectedKey.value = null
@@ -170,6 +177,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
       @marker="insert(true, null)" @copy-segment="(from, to, count, gap) => rotation.copySegment(from, to, count, gap)"
       @apply-timing="emit('applyTiming', $event)" @copy-loop="copyLoop" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
+    <ResourceAnomalyBar v-if="rows.length" :data="result.resourceAnomalies" :names="names" @locate="locateRow" />
     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
       :style="{ '--rotation-row': `${rowHeight}px`, '--rotation-followup': `${followHeight}px` }" :tabindex="virtual ? 0 : undefined"
       :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="queueMeasure">
@@ -178,7 +186,9 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
           :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
           :derived-title="followUpTitle" :highlighted-key="activeHighlightedKey" :last-edited-key="lastEditedKey"
           :batch-mode="batch.batchMode.value" :selected-keys="batch.selectedKeys.value" :all-selected="batch.allSelected.value"
-          :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown" @inspect="inspect" @edit-event="openEvent"
+          :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown"
+          :anomaly-for="rowIndex => ({ items: result.resourceAnomalies?.byRow?.[rowIndex] ?? [], gen: result.resourceAnomalies?.genRows?.[rowIndex] ?? [] })"
+          @inspect="inspect" @edit-event="openEvent"
           @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp"
           @toggle-select="(key, checked, shift) => batch.toggle(key, checked, shift)" @toggle-all="toggleAll" />
         <BuffLaneOverlay v-if="buffLanes.length" :lanes="buffLanes" :offset-of="buffOffsetOf" :offset-at-time="buffOffsetAtTime"
@@ -189,6 +199,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
         <template v-for="item in visible" :key="item.key">
           <AxisRowCard v-if="item.kind === 'row'" :row="item.row" :names="names" :skills="rowSkills(item.row)"
             :mode="rowMode(item.row)" :description="rowCardDescription(item.row)" :derived="followUpSummary(item.row)" :row-count="rows.length"
+            :anomaly="{ items: result.resourceAnomalies?.byRow?.[item.row.rowIndex] ?? [], gen: result.resourceAnomalies?.genRows?.[item.row.rowIndex] ?? [] }"
             :highlighted="activeHighlightedKey === item.key" :last-edited="lastEditedKey === item.key"
             :batch-mode="batch.batchMode.value" :selected="batch.selectedKeys.value.has(item.key)"
             :order-group="item.orderGroup" :order-count="item.orderCount" :order-position="item.orderPosition" :order-edge="item.orderEdge" :order-title="item.orderTitle"
@@ -215,7 +226,8 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
       <RowOverrideForm v-if="editContext" :key="inspectedKey" v-bind="editContext" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
-        :zone-labels="zoneLabels" :apply="applyOverrides" :save-resources="saveResources">
+        :zone-labels="zoneLabels" :apply="applyOverrides" :save-resources="saveResources"
+        @locate-row="rowIndex => locateRow(rowIndex)">
         <template v-if="editContext.settings.resource.blaze">
           <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" :can-spend="editContext.settings.blazeRule.canSpend" />
           <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>

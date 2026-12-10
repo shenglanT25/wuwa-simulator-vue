@@ -5,14 +5,14 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-10T14:56:15.554Z",
+ "generatedAt": "2026-12-10T17:02:14.576Z",
  "engine": {
-  "git": "d420830",
+  "git": "0d1e923",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
   "testBaseline": {
-   "plan_jin": 1134033,
-   "plan_zanfei": 2483901
+   "plan_jin": 1091341,
+   "plan_zanfei": 2319469
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1403,23 +1403,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 112281.671,
+    "targetDmg": 48720.475,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 795.63,
-      "dmg": 112281.671,
+      "mult": 397.63,
+      "dmg": 48720.475,
       "auto": 0
      }
     ],
-    "soloDmg": 91785.062,
+    "soloDmg": 39826.73,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 795.63,
-      "dmg": 91785.062,
+      "mult": 397.63,
+      "dmg": 39826.73,
       "auto": 0
      }
     ],
@@ -1428,17 +1428,15 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
-     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
-     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.223310946,
+    "ratio": 1.223310952,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1830,23 +1828,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 92774.779,
+    "targetDmg": 40256.181,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 795.63,
-      "dmg": 92774.779,
+      "mult": 397.63,
+      "dmg": 40256.181,
       "auto": 0
      }
     ],
-    "soloDmg": 91785.062,
+    "soloDmg": 39826.73,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 795.63,
-      "dmg": 91785.062,
+      "mult": 397.63,
+      "dmg": 39826.73,
       "auto": 0
      }
     ],
@@ -1854,17 +1852,15 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
-     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
-     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.010782986,
+    "ratio": 1.010782984,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2256,23 +2252,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 134738.005,
+    "targetDmg": 58464.57,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 795.63,
-      "dmg": 134738.005,
+      "mult": 397.63,
+      "dmg": 58464.57,
       "auto": 0
      }
     ],
-    "soloDmg": 91785.062,
+    "soloDmg": 39826.73,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 795.63,
-      "dmg": 91785.062,
+      "mult": 397.63,
+      "dmg": 39826.73,
       "auto": 0
      }
     ],
@@ -2282,17 +2278,15 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
-     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
-     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.467973133,
+    "ratio": 1.467973143,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2684,23 +2678,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 111083.855,
+    "targetDmg": 48200.727,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 795.63,
-      "dmg": 111083.855,
+      "mult": 397.63,
+      "dmg": 48200.727,
       "auto": 0
      }
     ],
-    "soloDmg": 91785.062,
+    "soloDmg": 39826.73,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 795.63,
-      "dmg": 91785.062,
+      "mult": 397.63,
+      "dmg": 39826.73,
       "auto": 0
      }
     ],
@@ -2709,17 +2703,15 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
-     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
-     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.210260718,
+    "ratio": 1.210260722,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

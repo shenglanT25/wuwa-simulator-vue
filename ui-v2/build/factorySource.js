@@ -6,6 +6,7 @@ import { buffWindowTraceSource, observeBuffWindowTrace } from './buffWindowTrace
 import { engineObservation } from './engineObservation.js'
 import { resourceLedgerSource, observeResourceLedger } from './resourceLedgerSource.js'
 import { resourceStateSource, observeResourceState } from './resourceStateSource.js'
+import { resourceAnomalySource } from './resourceAnomalySource.js'
 import { observeSpectro } from './spectroTraceSource.js'
 import { rowBuffCandidatesSource } from './rowBuffCandidatesSource.js'
 import { rowOverridesSource } from './rowOverridesSource.js'
@@ -148,7 +149,14 @@ export function factorySource({ data, body }) {
       }
     }
     ${rowBuffCandidatesSource}
+    // ★ resource-anomaly-consumption（2026-12-11）：轴级输入的当前值（与 calculationSettings 同一份口径）。
+    //   只给判定用：某个未知生成量的轴级输入被用户填了非 0 ⇒ 这条资源在**本轴**不再是「未知生成」。
+    function axisInputValues() {
+      const fields = (typeof AxisIn !== 'undefined' && AxisIn.fields) ? AxisIn.fields() : [];
+      return Object.fromEntries(fields.map(field => [field.key, AxisIn.val(field.key)]));
+    }
     ${resourceLedgerSource}
+    ${resourceAnomalySource}
     ${resourceStateSource}
     ${blazeRowSource}
     ${rowOverridesSource}
@@ -161,11 +169,17 @@ export function factorySource({ data, body }) {
       normalizeResourceStateOverrides(input) {
         if (!input || !Array.isArray(input.rows)) return input;
         return { ...input, rows: input.rows.map(row => {
-          if (!row || typeof row !== 'object' || !Object.hasOwn(row, 'resourceStateOverrides')) return row;
+          if (!row || typeof row !== 'object') return row;
+          if (!Object.hasOwn(row, 'resourceStateOverrides') && !Object.hasOwn(row, 'resourceFixes')) return row;
+          // ★ resource-anomaly-consumption（2026-12-11）：行级资源异常处置与覆盖同一处归一化
+          //   （轴卡/方案导入与 UI 保存共用；坏输入在返回前拒绝，不落盘）。
           const clean = readResourceStateOverrides(chrCN(row.chr), row.resourceStateOverrides);
+          const fixes = readResourceFixes(chrCN(row.chr), row.resourceFixes, row.skill);
           const next = { ...row };
           if (Object.keys(clean).length) next.resourceStateOverrides = clean;
           else delete next.resourceStateOverrides;
+          if (fixes) next.resourceFixes = fixes;
+          else delete next.resourceFixes;
           return next;
         }) };
       },
@@ -268,6 +282,9 @@ export function factorySource({ data, body }) {
           // ★ resource-buff-editing：行级资源覆盖（本行前/后 DATA_STATES 值）随事件带进引擎。
           //   默认无键 ⇒ 观察层一次都不写（旧轴逐位不变）。
           ev.resourceStateOverrides = row?.resourceStateOverrides;
+          // ★ resource-anomaly-consumption（2026-12-11）：行级「资源异常处置」（满消耗 / 手填消耗）。
+          //   同样默认无键 ⇒ _raApplyFixes 一次都不写；一次确认只作用于**本行这一个事件**。
+          ev.resourceFixes = row?.resourceFixes;
           ev.resourceGain = input.resourceRules?.[ev.skill];
           ev.blazeBefore = hasBlaze(ev) ? readBlazeBefore(row) : null;
         }
@@ -297,6 +314,9 @@ export function factorySource({ data, body }) {
           resourceLedger: res.resourceLedger,
           // ★ resource-buff-editing：逐行的资源流转台账（前值/后值/差值 + 覆盖痕迹）。
           resourceStateLedger: res.resourceStateLedger ?? [],
+          // ★ resource-anomaly-consumption（2026-12-11）：**唯一判定**结果 ——
+          //   生成行（生成量未知）/ 消耗方异常 / 被动方异常，三处 UI 都只读这一份。
+          resourceAnomalies: resAnomalyScan(input.rows, res.resourceStateLedger, axisInputValues()),
           cumulative: effect && res.cumSeries
             ? effCumSeries(res.cumSeries, res.effDetail, effect) : res.cumSeries
         };

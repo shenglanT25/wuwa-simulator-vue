@@ -64,12 +64,14 @@ test('菲比第 2 步转化和赞妮余烬快照各读所属结算点', () => {
   const second = selectRowBreakdown(result, 1)
   assert.equal(first.t, second.t)
   assert.equal(first.spectroApplications.length, 0)
-  // ★ default-full-resources（2026-12-10）：赞妮【烈阳余烬】默认满值 60 ⇒ 快照/转化后都是 60（+1 被上限吃掉）
-  assert.ok(first.hits.every(hit => hit.zf?.embers === 60))
+  // ★ resource-anomaly-consumption（2026-12-11）：余烬 `init` 由满值 60 改回 0（实际消耗语义）⇒
+  //   第 1 步快照读的是「本轴真的生成的量」= 0（原来满值 60，+1 被上限吃掉），
+  //   第 2 步光噪转化给 1 层（60→1 的差别来自起手值，不是转化规则本身）。
+  assert.ok(first.hits.every(hit => hit.zf?.embers === 0))
   const [application] = second.spectroApplications
   assert.deepEqual([application.before, application.conversion.afterClear], [0, 0])
-  assert.equal(application.conversion.zani.ember, 60)
-  assert.equal(second.hits[0].zf.embers, 60)
+  assert.equal(application.conversion.zani.ember, 1)
+  assert.equal(second.hits[0].zf.embers, 1)
   const outro = preset.rows.findIndex(row => row.chr === 'zan' && row.skill === '延1')
   const last = selectRowBreakdown(result, outro)
   assert.equal(last.hits[0].zf.embers, 0)

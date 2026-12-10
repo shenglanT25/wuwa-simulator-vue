@@ -10,6 +10,7 @@ import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ row: Object, names: Map, skills: Array, mode: String, description: String,
   derived: Object, rowCount: Number, highlighted: Boolean, lastEdited: Boolean,
+  anomaly: Object,
   batchMode: Boolean, selected: Boolean,
   orderGroup: Number, orderCount: Number, orderPosition: Number, orderEdge: String, orderTitle: String,
   timerDisplay: Function, timerToActual: Function, countdown: Boolean })
@@ -81,7 +82,7 @@ function placeMenu(event) {
           <template v-if="row.event">事件行 · 无命中</template>
           <template v-else>{{ row.hitCount }} 命中<template v-if="derived"> · 派生 {{ derived.count }} 击</template></template>
         </span>
-        <AxisRowBadges :row="row" :derived-count="derived?.count ?? 0" />
+        <AxisRowBadges :row="row" :derived-count="derived?.count ?? 0" :anomaly="anomaly" />
         <button type="button" class="card-edit-button" @click="emit(row.event ? 'editEvent' : 'inspect')">编辑</button>
         <details class="card-more" @click.stop @toggle="placeMenu">
           <summary aria-label="更多操作">更多</summary>

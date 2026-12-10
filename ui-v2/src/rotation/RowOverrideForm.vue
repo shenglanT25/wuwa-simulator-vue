@@ -5,11 +5,14 @@ import RowBuffOverrides from './RowBuffOverrides.vue'
 import TrackedResource from './TrackedResource.vue'
 import ResourceRuleEditor from './ResourceRuleEditor.vue'
 import ResourceAutoReadout from './ResourceAutoReadout.vue'
+import RowResourceSection from './RowResourceSection.vue'
 import { mergeResourceDraft, resourceDraft } from './resourceDraft.js'
 import { resourceKindLabel } from './resourceFlow.js'
 
 const props = defineProps({ row: Object, settings: Object, apply: Function, saveResources: Function,
   resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
+// 「定位来源行」只在检查器里转成「打开那一行」——本组件不持有轴，只把行号抛上去。
+const emit = defineEmits(['locateRow'])
 const draft = ref({})
 const error = ref('')
 const resourceError = ref('')
@@ -147,7 +150,12 @@ function submit() {
         <p v-else-if="resourceStatus && !Object.keys(resourceEdits).length" role="status">{{ resourceStatus }}</p>
         <slot v-if="resource.shaoguang || resource.blaze" />
       </fieldset>
-      <ResourceRuleEditor v-if="settings.trackedResource?.unknownGain && resourceRules" :skill="row.skill" :rules="resourceRules" :apply="applyResourceRules" />
+      <!-- ★ resource-anomaly-consumption（2026-12-11）：资源生成/消耗/被动/异常收进一个分区，
+           异常提示与解决操作集中在资源区顶部（不再散落在平铺表单里）。 -->
+      <RowResourceSection :anomalies="settings.resourceAnomalies ?? []" :gen="settings.resourceGenRows ?? []"
+        :fixes="settings.resourceFixes" :apply="apply" :skill="row.skill" :rules="resourceRules"
+        :apply-rules="applyResourceRules" :rule-visible="!!(settings.trackedResource?.unknownGain && resourceRules)"
+        @locate="(rowIndex) => emit('locateRow', rowIndex)" />
       <fieldset>
         <legend>前置与条件</legend>
         <div class="row-inputs">

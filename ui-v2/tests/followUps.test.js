@@ -98,7 +98,12 @@ test('来源行不在当前轴时退回未确认，不挂到任何相邻行', ()
 test('真实预设里原版总伤未被来源记录改变', () => {
   // ★ default-full-resources（2026-12-10）：赞妮余烬默认满值 60 ⇒ 赞菲光 2,319,469 → 2,483,901
   // ★ multiplier-pool-resources（2026-12-10）：今汐韶光默认满值 50 ⇒ 今折守 1,091,341 → 1,134,033（同 bridge.test）
-  for (const [id, total] of [['plan_jin', 1134033], ['plan_zanfei', 2483901]]) {
+  // ★ resource-anomaly-consumption（2026-12-11）：Wu 拍「已知生成按实际消耗」——焰光/烈阳余烬/韶光
+  //   的 `init` 由满值改回 0（起手不假装满值），三张卡逐行回到「轴内真生成」口径：
+  //     plan_jin     1,134,033 → **1,091,341**（韶光 50→0，e42 消耗层数 50→41，44.54×9 = 400.86% 倍率增量消失）
+  //     plan_zanfei  2,483,901 → **2,319,469**（余烬 60→0，赞妮第 13 步后段余烬加成的 164,432 点消失）
+  //   这就是 default-full 批的精确反向，除这两张卡外无其它预设变化（见 _work/resource-anomaly-consumption-2026-12-11.md）。
+  for (const [id, total] of [['plan_jin', 1091341], ['plan_zanfei', 2319469]]) {
     const result = simulateAxis(getPresetInput(id))
     assert.ok(Math.abs(result.total - total) < 1, `${id} 总伤应保持 ${total}，实际 ${result.total}`)
   }

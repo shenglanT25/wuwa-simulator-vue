@@ -86,6 +86,11 @@ export const rowOverridesSource = String.raw`
         resourceStates: resourceStateDecl(owner),
         resourceStateRecords: (result.resourceStateLedger || []).filter(entry => entry.rowIndex === index),
         resourceStateOverrides: row.resourceStateOverrides ?? null,
+        // ★ resource-anomaly-consumption（2026-12-11）：本行的资源异常（唯一判定 resourceAnomalies 的切片）
+        //   + 既有的处置（row.resourceFixes）。行检查器只读这两项，不自己再判一遍。
+        resourceAnomalies: (result.resourceAnomalies?.byRow ?? {})[index] ?? [],
+        resourceGenRows: (result.resourceAnomalies?.genRows ?? {})[index] ?? [],
+        resourceFixes: row.resourceFixes ?? null,
         axisQuickInputs: axisQuickInputsOf(owner, row.skill, input.axisInputs),
         blazeRule: blaze ? {
           canSpend: canSpendBlaze(row), autoSpend: row.skill === 'z13',
@@ -150,6 +155,14 @@ export const rowOverridesSource = String.raw`
         const clean = readResourceStateOverrides(owner, draft.resourceStateOverrides);
         if (Object.keys(clean).length) row.resourceStateOverrides = clean;
         else delete row.resourceStateOverrides;
+      }
+      // ★ resource-anomaly-consumption（2026-12-11）：行级「资源异常处置」—— 两个选择写进 row.resourceFixes，
+      //   一次确认只解决本行这一个事件；空数组 = 删除（回到「异常保留」）。校验与导入共用 readResourceFixes。
+      if (Object.hasOwn(draft, 'resourceFixes')) {
+        const owner = chrCN(row.chr);
+        const fixes = readResourceFixes(owner, draft.resourceFixes, row.skill);
+        if (fixes) row.resourceFixes = fixes;
+        else delete row.resourceFixes;
       }
       if (Object.hasOwn(draft, 'blazeBefore')) {
         if (!hasBlaze(row)) throw new Error('本动作不支持手填焰光');

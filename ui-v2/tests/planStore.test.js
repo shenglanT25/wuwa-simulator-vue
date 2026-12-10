@@ -45,7 +45,8 @@ test('命名、自动保存与恢复保持完整计算快照，方案互不串�
   assert.equal(reopened.workspace.selectPreset('plan_zanfei'), true)
   const preset = reopened.team.current.value
   // ★ default-full-resources（2026-12-10）：同上（赞妮余烬满值）
-  assert.equal(Math.round(preset.result.total), 2483901)
+  // ★ resource-anomaly-consumption（2026-12-11）：余烬 init 60→0 ⇒ 赞菲光回到 2,319,469（同 bridge.test 归因）
+  assert.equal(Math.round(preset.result.total), 2319469)
   const draft = boot(disk)
   assert.equal(draft.workspace.active.value, null)
   assert.deepEqual(draft.team.current.value, preset)
@@ -302,7 +303,8 @@ test('坏存档保留原文，存储读取或写入失败后仍可导出', () =>
   disk.setItem(storageKey, '{')
   const broken = boot(disk)
   // ★ multiplier-pool-resources（2026-12-10）：默认工作区的今折守随韶光默认满值 ⇒ 1,091,341 → 1,134,033
-  assert.equal(Math.round(broken.team.current.value.result.total), 1134033)
+  // ★ resource-anomaly-consumption（2026-12-11）：韶光 init 50→0 ⇒ 1,091,341（同 bridge.test 归因）
+  assert.equal(Math.round(broken.team.current.value.result.total), 1091341)
   assert.match(broken.workspace.status.value, /无法恢复/)
   broken.workspace.saveAs('备份方案')
   assert.equal(disk.getItem(storageKey), '{')

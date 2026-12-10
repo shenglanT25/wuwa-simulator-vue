@@ -32,9 +32,10 @@ test('同刻菲比 e11 独占光噪附加与转化，关闭本行附加后只移
     rowIndex: 1, effect: '光噪效应', before: 0, afterApply: 1,
     conversion: {
       layers: originalConversion.stacks, damage: originalConversion.dmg, afterClear: 0,
-      // ★ default-full-resources（2026-12-10）：赞妮【烈阳余烬】默认满值 60
-      //   ⇒ 这一步的余烬账本是「60 → 60（+1 被上限吃掉）」，不再是「0 → 1」。判据形状不变。
-      zani: { emberBefore: 60, ember: 60, blazeGained: 5 },
+      // ★ default-full-resources（2026-12-10）：赞妮【烈阳余烬】默认满值 60 ⇒ 账本「60 → 60（+1 被上限吃掉）」。
+      // ★ resource-anomaly-consumption（2026-12-11）：Wu 拍「已知生成按实际消耗」⇒ 余烬 `init` 回 0，
+      //   账本回到「0 → 1」；焰光本文件已显式 yg=0（`blazeGained: 5` 不变）。
+      zani: { emberBefore: 0, ember: 1, blazeGained: 5 },
     },
   })
   const firstHit = selectRowBreakdown(baseline, 1).hits[0]

@@ -7,6 +7,7 @@ import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ rows: Array, visible: Array, before: Number, after: Number, members: Array, names: Map,
   rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function, highlightedKey: String, lastEditedKey: String,
+  anomalyFor: Function,
   timerDisplay: Function, timerToActual: Function, countdown: Boolean,
   batchMode: Boolean, selectedKeys: Object, allSelected: Boolean })
 const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'openFollowUp', 'toggleSelect', 'toggleAll'])
@@ -48,7 +49,7 @@ function isSelected(key) { return Boolean(props.selectedKeys?.has?.(key)) }
             </template>
           </td>
           <td class="row-status">
-            <AxisRowBadges :row="item.row" :derived-count="derivedFor(item.row)?.count ?? 0" />
+            <AxisRowBadges :row="item.row" :derived-count="derivedFor(item.row)?.count ?? 0" :anomaly="anomalyFor?.(item.row.rowIndex)" />
           </td>
           <td>
             <RowActions :index="item.row.rowIndex" :count="rows.length" @edit="action => emit('action', action, item.row)" />

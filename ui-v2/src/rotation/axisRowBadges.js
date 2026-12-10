@@ -11,7 +11,9 @@ const hasValue = value => value !== undefined && value !== null && value !== ''
 const positive = value => Number(value) > 0
 
 // 只标记用户显式设置或引擎已归属的派生伤害；默认倍率/次数/资源不产生噪声。
-export function rowStatusBadges(row, derivedCount = 0) {
+// ★ resource-anomaly-consumption（2026-12-11）：`anomaly = { items, gen }` 来自唯一判定
+//   （result.resourceAnomalies 的切片）——未处置的异常挂「资源异常」，生成量未知的行挂「生成未知」。
+export function rowStatusBadges(row, derivedCount = 0, anomaly = null) {
   if (!row || row.event) return []
   const badges = []
   const fields = row.fields ?? {}
@@ -25,5 +27,8 @@ export function rowStatusBadges(row, derivedCount = 0) {
   if (row.skipBuffs || row.skipEffects || row.skipUtility ||
     Object.values(row.buffStates ?? {}).some(value => value === 'off')) badges.push('关Buff')
   if (Number(derivedCount) > 0) badges.push('派生')
+  // 资源异常：同一条资源这一行既生成又消耗时，异常优先（生成标签只是来源说明）
+  if ((anomaly?.items ?? []).some(item => item.blocking && !item.resolved)) badges.push('资源异常')
+  else if ((anomaly?.gen ?? []).some(item => item.unknown)) badges.push('生成未知')
   return badges
 }
