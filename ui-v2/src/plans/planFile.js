@@ -1,3 +1,4 @@
+import { normalizeResourceStateOverridesInput } from '../engine/bridge.js'
 import { isValidEventRow } from '../rotation/axisEvent.js'
 import { normalizeSegmentInput } from '../rotation/skillSegmentPlan.js'
 import { normalizeOverrideMap } from '../rotation/skillSegmentOverrides.js'
@@ -35,7 +36,7 @@ function validInput(input) {
 export function normalizePlanSnapshot(value) {
   if (!isRecord(value) || !validInput(value.input)) throw new Error('方案缺少有效的计算输入')
   if (value.source !== null && typeof value.source !== 'string') throw new Error('方案来源格式错误')
-  const input = normalizeSegmentInput(value.input)
+  const input = normalizeResourceStateOverridesInput(normalizeSegmentInput(value.input))
   // 技能帧表覆盖（parallel/skill-segments-frame-editor）：随方案/工作区往返，导入时统一校验 ——
   // 结构（键必须 chr|code、值必须带合法 segments）、危险键（__proto__/constructor/prototype）、
   // 非有限数、以及 2 MiB 上限都由 normalizeOverrideMap 一处拦（与编辑器/桥接同一份规则）。

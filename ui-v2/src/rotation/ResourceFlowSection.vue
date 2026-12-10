@@ -37,11 +37,17 @@ function reset() {
   error.value = ''
   status.value = ''
 }
+function clearRow(row) {
+  draft.value.before[row.key] = ''
+  draft.value.after[row.key] = ''
+  error.value = ''
+  status.value = ''
+}
 </script>
 
 <template>
-  <section v-if="settings?.resourceStates?.rows?.length" class="resource-flow" aria-label="资源流转（只读台账 + 显式覆盖）" data-resource-flow>
-    <h3>资源流转 · {{ settings.resourceStates.chr }}</h3>
+  <section v-if="flow.length || settings?.resourceStates?.rows?.length" class="resource-flow" aria-label="资源流转（只读台账 + 显式覆盖）" data-resource-flow>
+    <h3>资源流转 · {{ settings?.resourceStates?.chr }}</h3>
     <p class="rf-note">
       前值 / 后值 = 本行处理前后的引擎读数（<code>DATA_STATES</code> 资源快照）；差值 = 后 − 前。
       「本行前 / 本行后」留空 = 不覆盖 —— 只填了才会在<b>行边界</b>写入引擎（按资源上限夹取）。
@@ -51,26 +57,31 @@ function reset() {
         <tr><th scope="col">资源</th><th scope="col">前值</th><th scope="col">后值</th><th scope="col">差值</th><th scope="col">本行前</th><th scope="col">本行后</th></tr>
       </thead>
       <tbody>
-        <tr v-for="row in flow" :key="row.key" :data-resource="row.key" :data-changed="row.changed ? 'yes' : 'no'">
+        <tr v-for="row in flow" :key="row.key" :data-resource="row.key" :data-changed="row.changed ? 'yes' : 'no'" :data-override-only="row.overrideOnly ? 'yes' : 'no'">
           <th scope="row">
             {{ row.label }}
             <span v-if="row.max != null" class="rf-cap">上限 {{ row.max }}</span>
             <span v-if="row.manualBefore || row.manualAfter" class="rf-badge" data-manual>手填覆盖</span>
-            <span v-if="row.ignored" class="rf-badge rf-badge-warn" data-ignored>未生效（引擎未声明）</span>
+            <span v-if="row.ignored" class="rf-badge rf-badge-warn" data-ignored>{{ row.overrideOnly ? '不属于本行角色（换角色/导入残留）' : '未生效（引擎拒绝写入）' }}</span>
           </th>
           <td>{{ fmt(row.before) }}</td>
           <td>{{ fmt(row.after) }}</td>
           <td :class="{ 'rf-delta': row.changed }">{{ signed(row.delta) }}</td>
-          <td>
-            <input type="number" min="0" step="1" :placeholder="row.overrideBefore == null ? '—' : ''"
-              :aria-label="`${row.label} 本行前值`" :value="draft.before[row.key] ?? ''"
-              @input="draft.before[row.key] = $event.target.value">
+          <td v-if="row.overrideOnly" colspan="2">
+            <button type="button" data-clear-resource-override @click="clearRow(row)">清除这条无效覆盖</button>
           </td>
-          <td>
-            <input type="number" min="0" step="1" :placeholder="row.overrideAfter == null ? '—' : ''"
-              :aria-label="`${row.label} 本行后值`" :value="draft.after[row.key] ?? ''"
-              @input="draft.after[row.key] = $event.target.value">
-          </td>
+          <template v-else>
+            <td>
+              <input type="number" min="0" step="1" :placeholder="row.overrideBefore == null ? '—' : ''"
+                :aria-label="`${row.label} 本行前值`" :value="draft.before[row.key] ?? ''"
+                @input="draft.before[row.key] = $event.target.value">
+            </td>
+            <td>
+              <input type="number" min="0" step="1" :placeholder="row.overrideAfter == null ? '—' : ''"
+                :aria-label="`${row.label} 本行后值`" :value="draft.after[row.key] ?? ''"
+                @input="draft.after[row.key] = $event.target.value">
+            </td>
+          </template>
         </tr>
       </tbody>
     </table>
@@ -98,6 +109,7 @@ function reset() {
 .rf-badge-warn { border-color: var(--danger, #ff9e95); }
 .rf-delta { font-weight: 650; }
 .rf-table input { width: 4.5rem; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: .3rem; }
+.rf-table button { background: var(--surface); color: inherit; border: 1px solid var(--danger, #ff9e95); border-radius: .3rem; cursor: pointer; }
 .rf-empty { margin: .3rem 0 0; font-size: .8rem; color: var(--muted); }
 .rf-actions { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; margin-block: .5rem 0; }
 .rf-toggle { display: flex; align-items: center; gap: .3rem; font-size: .78rem; color: var(--muted); }

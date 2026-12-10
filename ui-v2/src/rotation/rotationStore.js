@@ -105,6 +105,8 @@ export function createRotationStore({ current, replaceRows, replaceAxis, error }
         if (!available.length) return fail('当前模态没有可用技能')
         updated = { ...row, chr: actor, skill: row.skill === enterSkill ? enterSkill : available[0].id }
       }
+      // 资源名按角色私有声明；换角色后旧覆盖不再有效，不能留在方案里静默复活。
+      delete updated.resourceStateOverrides
     } else if (field === 'skill') {
       if (row.event) return fail('事件行没有技能')
       const member = members.find(member => [member.key, member.name].includes(row.chr))

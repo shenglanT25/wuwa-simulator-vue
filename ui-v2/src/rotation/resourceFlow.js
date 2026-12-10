@@ -40,12 +40,14 @@ export function overridePayload(draft) {
 /** 本行资源流转：声明的每条资源一行，聚合本行的所有记录。 */
 export function selectResourceFlow(settings, { includeInternal = false, onlyChanged = false } = {}) {
   const decl = settings?.resourceStates
-  if (!decl || !Array.isArray(decl.rows) || !decl.rows.length) return []
-  const chr = decl.chr
-  const records = Array.isArray(settings.resourceStateRecords) ? settings.resourceStateRecords : []
-  const overrides = settings.resourceStateOverrides ?? null
+  const declRows = Array.isArray(decl?.rows) ? decl.rows : []
+  const chr = decl?.chr ?? ''
+  const records = Array.isArray(settings?.resourceStateRecords) ? settings.resourceStateRecords : []
+  const overrides = settings?.resourceStateOverrides ?? null
+  const beforeMap = overrides?.before && typeof overrides.before === 'object' && !Array.isArray(overrides.before) ? overrides.before : {}
+  const afterMap = overrides?.after && typeof overrides.after === 'object' && !Array.isArray(overrides.after) ? overrides.after : {}
   const rows = []
-  for (const item of decl.rows) {
+  for (const item of declRows) {
     if (!includeInternal && item.internal) continue
     let before = null, after = null, delta = 0
     let manualBefore = false, manualAfter = false, ignored = false
@@ -59,14 +61,31 @@ export function selectResourceFlow(settings, { includeInternal = false, onlyChan
       if ((record.manualAfter ?? []).includes(item.key)) manualAfter = true
       if ((record.ignoredBefore ?? []).includes(item.key) || (record.ignoredAfter ?? []).includes(item.key)) ignored = true
     }
-    const overrideBefore = overrides?.before?.[item.key] ?? null
-    const overrideAfter = overrides?.after?.[item.key] ?? null
+    const overrideBefore = Object.hasOwn(beforeMap, item.key) ? beforeMap[item.key] : null
+    const overrideAfter = Object.hasOwn(afterMap, item.key) ? afterMap[item.key] : null
     const changed = (before != null && after != null && before !== after) || Math.abs(delta) > 1e-9
     if (onlyChanged && !changed && overrideBefore == null && overrideAfter == null) continue
     rows.push({
       key: item.key, label: item.label, max: item.max, flag: !!item.flag, internal: !!item.internal,
       before, after, delta, changed, manualBefore, manualAfter, ignored,
       overrideBefore, overrideAfter,
+    })
+  }
+  // 覆盖里有、声明里没有的键必须可见：它们来自换角色/旧卡/手改 JSON，
+  // parseRowOverrides 会 fail-closed，面板负责给用户一条清除出路（N4/N5）。
+  const declaredKeys = new Set(declRows.map(item => item.key))
+  const overrideKeys = new Set()
+  for (const key of [...Object.keys(beforeMap), ...Object.keys(afterMap)]) {
+    if (!declaredKeys.has(key)) overrideKeys.add(key)
+  }
+  for (const key of overrideKeys) {
+    const overrideBefore = Object.hasOwn(beforeMap, key) ? beforeMap[key] : null
+    const overrideAfter = Object.hasOwn(afterMap, key) ? afterMap[key] : null
+    rows.push({
+      key, label: key, max: null, flag: false, internal: false,
+      before: null, after: null, delta: 0, changed: false,
+      manualBefore: overrideBefore != null, manualAfter: overrideAfter != null,
+      ignored: true, overrideOnly: true, overrideBefore, overrideAfter,
     })
   }
   return rows

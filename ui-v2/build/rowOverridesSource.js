@@ -147,35 +147,7 @@ export const rowOverridesSource = String.raw`
       }
       if (Object.hasOwn(draft, 'resourceStateOverrides')) {
         const owner = chrCN(row.chr);
-        const decl = resourceStateDecl(owner);
-        const src = draft.resourceStateOverrides;
-        const clean = {};
-        // 键 = 资源名（必须是本行角色声明过的）；值按 「res.<key>.max」 夹取、整数化；
-        // 空串 / null = 不覆盖（**不写键** ⇒ 旧轴逐位不变）。
-        const readMap = map => {
-          const out = {};
-          for (const rid in map) {
-            const item = decl.byKey[rid];
-            if (!item) throw new RangeError('本行角色（' + owner + '）没有声明资源「' + rid + '」，不能覆盖');
-            const raw = map[rid];
-            if (raw === '' || raw == null) continue;
-            const num = Number(raw);
-            if (!Number.isFinite(num) || num < 0) throw new RangeError('资源覆盖值须为非负有限数值：' + rid);
-            let value = Math.round(num);
-            if (item.flag) value = value ? 1 : 0;
-            else if (item.max != null) value = Math.min(item.max, value);
-            out[rid] = value;
-          }
-          return out;
-        };
-        if (src && typeof src === 'object' && !Array.isArray(src)) {
-          for (const kind of ['before', 'after']) {
-            const map = src[kind];
-            if (!map || typeof map !== 'object' || Array.isArray(map)) continue;
-            const out = readMap(map);
-            if (Object.keys(out).length) clean[kind] = out;
-          }
-        }
+        const clean = readResourceStateOverrides(owner, draft.resourceStateOverrides);
         if (Object.keys(clean).length) row.resourceStateOverrides = clean;
         else delete row.resourceStateOverrides;
       }

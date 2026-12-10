@@ -50,6 +50,37 @@ export const resourceStateSource = String.raw`
       }
       return { chr: name, rows: rows, byKey: byKey };
     }
+    // 行级资源覆盖的唯一归一化口：UI 保存与轴卡/方案导入共用。
+    // 空串/null = 不覆盖；未知资源/负数/非有限值 fail-closed；合法值按声明夹取。
+    function readResourceStateOverrides(owner, src) {
+      const decl = resourceStateDecl(owner);
+      const clean = {};
+      const readMap = map => {
+        const out = {};
+        for (const rid of Object.keys(map)) {
+          const item = Object.hasOwn(decl.byKey, rid) ? decl.byKey[rid] : null;
+          if (!item) throw new RangeError('本行角色（' + owner + '）没有声明资源「' + rid + '」，不能覆盖');
+          const raw = map[rid];
+          if (raw === '' || raw == null) continue;
+          const num = Number(raw);
+          if (!Number.isFinite(num) || num < 0) throw new RangeError('资源覆盖值须为非负有限数值：' + rid);
+          let value = Math.round(num);
+          if (item.flag) value = value ? 1 : 0;
+          else if (item.max != null) value = Math.min(item.max, value);
+          out[rid] = value;
+        }
+        return out;
+      };
+      if (src && typeof src === 'object' && !Array.isArray(src)) {
+        for (const kind of ['before', 'after']) {
+          const map = src[kind];
+          if (!map || typeof map !== 'object' || Array.isArray(map)) continue;
+          const out = readMap(map);
+          if (Object.keys(out).length) clean[kind] = out;
+        }
+      }
+      return clean;
+    }
     function _rsSnap(mech) {
       const out = {};
       if (!mech || !mech.size) return out;
@@ -79,7 +110,7 @@ export const resourceStateSource = String.raw`
       if (!mech || !mech.size || !map || !cn) return { applied: applied, ignored: ignored };
       for (const rid in map) {
         const v = Number(map[rid]);
-        if (!Number.isFinite(v)) { ignored.push(rid); continue; }
+        if (!Number.isFinite(v) || v < 0) { ignored.push(rid); continue; }
         const got = (window.Mech && Mech.stateSet) ? Mech.stateSet(mech, cn, rid, v, t) : null;
         if (got == null) ignored.push(rid); else applied.push(rid);
       }

@@ -157,6 +157,18 @@ export function factorySource({ data, body }) {
     ${buffWindowTraceSource}
     return {
       rowSettings, parseRowOverrides,
+      // 轴卡/方案导入与 UI 保存共用同一份资源覆盖归一化；坏输入在返回前拒绝，不落盘。
+      normalizeResourceStateOverrides(input) {
+        if (!input || !Array.isArray(input.rows)) return input;
+        return { ...input, rows: input.rows.map(row => {
+          if (!row || typeof row !== 'object' || !Object.hasOwn(row, 'resourceStateOverrides')) return row;
+          const clean = readResourceStateOverrides(chrCN(row.chr), row.resourceStateOverrides);
+          const next = { ...row };
+          if (Object.keys(clean).length) next.resourceStateOverrides = clean;
+          else delete next.resourceStateOverrides;
+          return next;
+        }) };
+      },
       // 乘区词表与中文名取自原版（DATA_ZONES / ZONE_LABEL），UI 只补原版没登记的键。
       zones: () => ({
         add: window.DATA_ZONES?.add ?? [],

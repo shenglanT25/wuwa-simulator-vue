@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createSSRApp } from 'vue'
+import { createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { componentServer } from './helpers/componentHost.js'
+import { componentServer, mountComponent } from './helpers/componentHost.js'
 import { getPresetInput, getRowSettings, parseRowOverrides, simulateAxis } from '../src/engine/bridge.js'
 import { closeReasonLabel, overrideDraft, overridePayload, resourceKindLabel, selectBuffFlow, selectResourceFlow } from '../src/rotation/resourceFlow.js'
 import { createPlanStore } from '../src/plans/planStore.js'
 import { createTeamStore } from '../src/team/teamStore.js'
+import { createRotationStore } from '../src/rotation/rotationStore.js'
 
 // ★ resource-buff-editing（2026-12-10）：
 //   守「统一资源台账 + 手填覆盖 + Buff 流转」三件事，全部打在**生产件**上
@@ -81,6 +82,14 @@ test('手填覆盖：本行前值按资源上限夹取并真的改数字，默�
   assert.deepEqual(plain.hits.map(hit => hit.dmg), base.hits.map(hit => hit.dmg))
 })
 
+test('引擎旁路拒绝负数资源覆盖：记入 ignored，不写状态', () => {
+  const input = snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: -1 } } } })
+  const record = simulateAxis(input).resourceStateLedger[1]
+  assert.deepEqual(record.ignoredBefore, ['雪锈'])
+  assert.deepEqual(record.manualBefore, [])
+  assert.equal(record.before['绯雪'].雪锈, 0)
+})
+
 test('本行后值覆盖：把行末资源压回 0，下一行读到 0 层（显式覆盖，不伪装成自动结算）', () => {
   const input = snowAxis({ r01: { resourceStateOverrides: { after: { 雪锈: 0 } } } })
   const result = simulateAxis(input)
@@ -110,6 +119,20 @@ test('资源覆盖随方案往返：saveAs → readPlan 不丢字段', () => {
   // 其余行不带键（默认无覆盖 ⇒ 旧轴逐位不变）
   assert.equal(Object.hasOwn(rows[0], 'resourceStateOverrides'), false)
   assert.equal(Object.hasOwn(rows[2], 'resourceStateOverrides'), false)
+})
+
+test('换角色清除旧角色私有资源覆盖，切回也不复活', () => {
+  const team = createTeamStore()
+  assert.ok(team.restoreInput(snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 2 } } } })), team.error.value)
+  const rotation = createRotationStore(team)
+  const target = rotation.rows.value[1]
+  const member = team.current.value.members.find(item => item.name === '洛瑟菈')
+  assert.ok(member?.skills.length)
+  assert.equal(rotation.updateRow(target.key, 'chr', member.key), true, team.error.value)
+  assert.equal(team.current.value.input.rows[1].chr, member.key)
+  assert.equal(Object.hasOwn(team.current.value.input.rows[1], 'resourceStateOverrides'), false)
+  assert.equal(rotation.updateRow(target.key, 'chr', '绯雪'), true, team.error.value)
+  assert.equal(Object.hasOwn(team.current.value.input.rows[1], 'resourceStateOverrides'), false)
 })
 
 test('Buff 流转：本行来源窗口按行号取，关闭原因区分 off / end_of_axis / delete', () => {
@@ -191,6 +214,49 @@ test('资源流转组件：渲染前值/后值/差值与两个覆盖输入，保
   assert.deepEqual(overridePayload({ before: { 雪锈: '' }, after: {} }), null)
   assert.equal(resourceKindLabel('gate'), '门槛（只开门）')
   assert.equal(resourceKindLabel('mult'), '进倍率')
+})
+
+test('未声明覆盖可见 → 清除 → 生产保存通过', async t => {
+  const input = snowAxis({ r01: { resourceStateOverrides: {
+    before: { 雪锈: 2, 不存在: 7 }, after: { 不存在: 8 },
+  } } })
+  const result = simulateAxis(input)
+  const settings = getRowSettings(input, 1, result)
+  const stale = selectResourceFlow(settings, { onlyChanged: true }).find(item => item.key === '不存在')
+  assert.ok(stale)
+  assert.equal(stale.overrideOnly, true)
+  assert.equal(stale.ignored, true)
+  assert.equal(stale.overrideBefore, 7)
+  assert.equal(stale.overrideAfter, 8)
+  const noDecl = selectResourceFlow({ resourceStates: { chr: '绯雪', rows: [] },
+    resourceStateOverrides: { before: { 孤儿: 1 } } })
+  assert.equal(noDecl.length, 1)
+  assert.equal(noDecl[0].overrideOnly, true)
+  assert.deepEqual(selectResourceFlow(null), [])
+
+  const server = await componentServer(t)
+  const { default: Section } = await server.ssrLoadModule('/src/rotation/ResourceFlowSection.vue.test-client.js')
+  let submitted = null, savedRow = null
+  const find = mountComponent(t, Section, { settings, save: patch => {
+    submitted = patch
+    savedRow = parseRowOverrides(input, 1, patch)
+    return ''
+  } })
+  const staleRow = find(node => node.props['data-resource'] === '不存在' && node.props['data-override-only'] === 'yes')
+  assert.ok(staleRow, '未声明覆盖必须渲染成 overrideOnly 行')
+  const badge = find(node => node.props['data-ignored'] !== undefined)
+  assert.match([badge.text, ...badge.children.map(child => child.text)].join(''), /不属于本行角色（换角色\/导入残留）/)
+  assert.equal(find(node => node.props['aria-label'] === '不存在 本行前值'), undefined, '无效覆盖不应提供数值输入')
+  const clear = find(node => node.props['data-clear-resource-override'] !== undefined)
+  assert.ok(clear)
+  clear.props.onClick()
+  await nextTick()
+  const save = find(node => node.props['data-save-resource-state'] !== undefined)
+  assert.notEqual(save.props.disabled, true, '清除后保存按钮应启用')
+  save.props.onClick()
+  assert.deepEqual(submitted, { resourceStateOverrides: { before: { 雪锈: 2 } } })
+  assert.deepEqual(savedRow.resourceStateOverrides, { before: { 雪锈: 2 } })
+  assert.equal(Object.hasOwn(savedRow.resourceStateOverrides.before, '不存在'), false)
 })
 
 test('Buff 流转组件：显示窗口名、起止、关闭原因与来源角色/技能', async t => {
