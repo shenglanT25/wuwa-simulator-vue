@@ -50,27 +50,31 @@ export function createTeamStore(initialRules = null, initialSegmentOverrides = n
     undoStack.value = []
     redoStack.value = []
   }
-  function record(before, label) {
+  function record(before, label, reuseMembers = true) {
     if (!before) return
-    undoStack.value = [...undoStack.value, { input: clonePlain(before.input), label }].slice(-50)
+    undoStack.value = [...undoStack.value, { input: clonePlain(before.input), label, reuseMembers }].slice(-50)
     redoStack.value = []
   }
   function undo() {
     const entry = undoStack.value.at(-1)
     if (!entry) return false
     const before = current.value
-    if (!update(() => clonePlain(entry.input), true)) return false
+    if (!update(() => clonePlain(entry.input), entry.reuseMembers !== false)) return false
     undoStack.value = undoStack.value.slice(0, -1)
-    redoStack.value = [...redoStack.value, { input: clonePlain(before.input), label: entry.label }]
+    redoStack.value = [...redoStack.value, {
+      input: clonePlain(before.input), label: entry.label, reuseMembers: entry.reuseMembers,
+    }]
     return true
   }
   function redo() {
     const entry = redoStack.value.at(-1)
     if (!entry) return false
     const before = current.value
-    if (!update(() => clonePlain(entry.input), true)) return false
+    if (!update(() => clonePlain(entry.input), entry.reuseMembers !== false)) return false
     redoStack.value = redoStack.value.slice(0, -1)
-    undoStack.value = [...undoStack.value, { input: clonePlain(before.input), label: entry.label }].slice(-50)
+    undoStack.value = [...undoStack.value, {
+      input: clonePlain(before.input), label: entry.label, reuseMembers: entry.reuseMembers,
+    }].slice(-50)
     return true
   }
 
@@ -106,24 +110,35 @@ export function createTeamStore(initialRules = null, initialSegmentOverrides = n
     return true
   }
 
-  function applyCalculationSettings(settings) {
-    return update(() => {
-      const { target, critMode, axisInputs, conditions, monsters, monMode, ...input } = current.value.input
-      // 单目标表单提交完整目标，清空或切换怪物时不沿用上一只的数值。
-      // 其他调用仍保留未暴露的导入字段（例如已有血量）。
-      const { level, defenseUp, dmgReduction, resist, ...otherTarget } = target ?? {}
-      const nextTarget = { ...(settings?.replaceTarget ? {} : otherTarget), ...settings?.target }
-      if (Object.keys(nextTarget).length) input.target = nextTarget
-      // 多怪队列：非空数组装填队列；null/空数组 = 回单目标（parallel/multitarget）。
-      if (settings?.monsters !== undefined && Array.isArray(settings.monsters) && settings.monsters.length) {
-        input.monsters = settings.monsters
-        input.monMode = settings.monMode === 1 ? 1 : 0
+  function applyCalculationSettings(settings, label = '修改计算口径') {
+    const before = current.value
+    if (!update(() => {
+      const input = { ...current.value.input }
+      const has = key => settings != null && settings[key] !== undefined
+      // 只有明确提交目标（或显式恢复默认）才动目标；局部提交必须逐位保留原目标。
+      if (has('target') || settings?.replaceTarget === true) {
+        const { level, defenseUp, dmgReduction, resist, ...otherTarget } = input.target ?? {}
+        const nextTarget = { ...(settings?.replaceTarget === true ? {} : otherTarget), ...settings?.target }
+        if (Object.keys(nextTarget).length) input.target = nextTarget
+        else delete input.target
       }
-      if (settings?.critMode !== undefined) input.critMode = settings.critMode
-      if (settings?.axisInputs !== undefined) input.axisInputs = settings.axisInputs
-      if (settings?.conditions !== undefined) input.conditions = settings.conditions
+      // 多怪队列：没传 = 原样保留；传 null/空数组 = 回单目标。
+      if (has('monsters')) {
+        if (Array.isArray(settings.monsters) && settings.monsters.length) {
+          input.monsters = settings.monsters
+          input.monMode = settings.monMode === 1 ? 1 : 0
+        } else {
+          delete input.monsters
+          delete input.monMode
+        }
+      }
+      if (has('critMode')) input.critMode = settings.critMode
+      if (has('axisInputs')) input.axisInputs = settings.axisInputs
+      if (has('conditions')) input.conditions = settings.conditions
       return input
-    }, true)
+    }, true)) return false
+    record(before, label)
+    return true
   }
 
   function applyAxisTiming(timing, label = '时间轴设置') {
@@ -175,15 +190,19 @@ export function createTeamStore(initialRules = null, initialSegmentOverrides = n
   }
 
   function changeLoadout(key, field, value) {
-    const { input } = current.value
-    update(() => ({
+    const before = current.value
+    const { input } = before
+    if (!update(() => ({
       ...input,
       loadout: { ...input.loadout, [key]: { ...input.loadout?.[key], [field]: value } },
-    }))
+    }))) return false
+    record(before, '修改配装', false)
+    return true
   }
 
   function applyEchoLoadout(key, draft) {
-    return update(() => {
+    const before = current.value
+    if (!update(() => {
       const { input, members } = current.value
       const member = members.find(item => item.key === key)
       if (!member) throw new Error('该角色已不在队伍中')
@@ -198,7 +217,9 @@ export function createTeamStore(initialRules = null, initialSegmentOverrides = n
       if (Object.keys(loadout).length) next.loadout = loadout
       else delete next.loadout
       return next
-    })
+    })) return false
+    record(before, '修改配装', false)
+    return true
   }
 
   if (!selectPreset(catalog.presets[0].id)) {

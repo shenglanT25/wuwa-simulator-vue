@@ -83,7 +83,7 @@ const timingSummary = computed(() => team.current.value?.input.axisTiming
 function applyTiming(timing) { return team.applyAxisTiming(normalizeAxisTiming(timing)) }
 // ★ resource-buff-editing（2026-12-10）：行检查器的「快捷轴级输入」写回口。
 //   键是**轴级** `axisInputs`（穗穗 ssXwFfx/ssXwIv 整条轴共用），与「目标与计算口径」面板同一份输入；
-//   合并时必须带上当前全部 26 项，否则 `applyCalculationSettings` 会把未传的键丢掉。
+//   `axisInputs` 组仍按整组替换，因此这里先合并当前 26 项；其他未提交组由 teamStore 原样保留。
 function applyAxisInputs(patch) {
   const currentInputs = current.value?.result?.calculationSettings?.axisInputs ?? {}
   const ok = team.applyCalculationSettings({ axisInputs: { ...currentInputs, ...patch } })

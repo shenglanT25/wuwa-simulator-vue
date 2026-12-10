@@ -72,8 +72,11 @@ test('单目标选怪、手填、清除与工作区恢复走现有结算；资�
   const unknown = team.current.value.input.target
   for (const key of ['level', 'defense', 'resist']) assert.equal(Object.hasOwn(unknown, key), false)
   assert.equal(unknown.hp, null)
+  const beforeResetAxisInputs = team.current.value.input.axisInputs
   assert.ok(team.applyCalculationSettings({ replaceTarget: true }))
   assert.equal(team.current.value.input.target, undefined)
+  assert.deepEqual(team.current.value.input.axisInputs, beforeResetAxisInputs, '恢复默认目标不得吞掉未提交的轴级输入')
+  assert.ok(team.applyCalculationSettings({ axisInputs: initial.result.calculationSettings.axisInputs }))
   assert.deepEqual(team.current.value.result, initial.result)
 })
 

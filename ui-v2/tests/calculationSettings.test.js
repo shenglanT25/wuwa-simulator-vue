@@ -31,7 +31,7 @@ test('目标抗性和防御、暴击口径逐项匹配原版，保存后可恢�
   assert.deepEqual(legacy.errs, [])
   for (const [settings, run] of [
     [{ target: { defenseUp: 25, resist: { 衍射: 40 } } }, 'TARGET_CFG.defenseUp = 25; TARGET_CFG.resist.衍射 = 40;'],
-    [{ critMode: 'crit' }, 'CRIT_MODE = "crit";'],
+    [{ critMode: 'crit', replaceTarget: true, monsters: null }, 'CRIT_MODE = "crit";'],
   ]) {
     assert.ok(team.applyCalculationSettings(settings), team.error.value)
     const expected = JSON.parse(legacy.run(`applyPlan('plan_jin'); TARGET_CFG = targetDefaults(); CRIT_MODE = 'expect'; ${run}
@@ -42,7 +42,7 @@ test('目标抗性和防御、暴击口径逐项匹配原版，保存后可恢�
   const restored = createTeamStore()
   createPlanStore(restored, () => storage)
   assert.deepEqual(restored.current.value, team.current.value)
-  assert.ok(team.applyCalculationSettings())
+  assert.ok(team.applyCalculationSettings({ replaceTarget: true, monsters: null, critMode: 'expect' }))
   assert.deepEqual(team.current.value.result, baseline)
 })
 

@@ -163,7 +163,7 @@ test('导入轴行条件覆盖全轴，清空继承，再留空时回落满足�
   const beforeInvalid = current()
   assert.match(rotation.applyRowOverrides(row.key, { cond: '未知条件=12' }), /未识别/)
   assert.equal(current(), beforeInvalid)
-  assert.ok(team.applyCalculationSettings())
+  assert.ok(team.applyCalculationSettings({ conditions: {} }))
   edit(row, { flag: true })
   compare(current().result, run({ cond: {}, flag: true }, {}))
   assert.ok(hit(row).buffIds.includes('dj_pass_gz'))
