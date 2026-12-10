@@ -238,8 +238,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 429953,
-  "cumRaw": 429953.073,
+  "cum": 473314,
+  "cumRaw": 473314.175,
   "hits": [
    {
     "sid": "a02",
@@ -305,11 +305,12 @@
    {
     "sid": "e11",
     "idx": 6,
-    "dmg": 14391.193,
+    "dmg": 14967.481,
     "buffIds": [
      "lbk_c4_cdm",
      "lbk_c4_def",
      "lbk_c6_skl",
+     "lbk_gy_atk",
      "lbk_mod_cdm",
      "lbk_mod_def",
      "wp:丽贝卡:top:atk"
@@ -318,11 +319,14 @@
    {
     "sid": "z31",
     "idx": 7,
-    "dmg": 24407.764,
+    "dmg": 28840.379,
     "buffIds": [
      "lbk_c4_cdm",
      "lbk_c6_skl",
+     "lbk_gy_atk",
      "lbk_mod_cdm",
+     "lbk_xhzx_c4_def",
+     "lbk_xhzx_def",
      "wp:丽贝卡:1",
      "wp:丽贝卡:2",
      "wp:丽贝卡:top:atk"
@@ -331,14 +335,17 @@
    {
     "sid": "z31",
     "idx": 8,
-    "dmg": 89435.395,
+    "dmg": 105677.467,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c4_cdm",
      "lbk_c5_skl",
      "lbk_c6_skl",
+     "lbk_gy_atk",
      "lbk_hb30",
      "lbk_mod_cdm",
+     "lbk_xhzx_c4_def",
+     "lbk_xhzx_def",
      "smwgzy_p1a_丽贝卡",
      "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
@@ -349,7 +356,7 @@
    {
     "sid": "z41",
     "idx": 9,
-    "dmg": 28611.723,
+    "dmg": 33834.437,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c4_def",
@@ -358,6 +365,8 @@
      "lbk_gy_atk",
      "lbk_hb30",
      "lbk_mod_def",
+     "lbk_xhzx_c4_cdm",
+     "lbk_xhzx_cdm",
      "smwgzy_p1a_丽贝卡",
      "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
@@ -368,7 +377,7 @@
    {
     "sid": "z41",
     "idx": 10,
-    "dmg": 92514.734,
+    "dmg": 109402.147,
     "buffIds": [
      "lbk_c2_deep",
      "lbk_c4_def",
@@ -377,6 +386,8 @@
      "lbk_gy_atk",
      "lbk_hb30",
      "lbk_mod_def",
+     "lbk_xhzx_c4_cdm",
+     "lbk_xhzx_cdm",
      "smwgzy_p1a_丽贝卡",
      "smwgzy_p1b_丽贝卡",
      "wp:丽贝卡:1",
