@@ -17593,7 +17593,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fxOutAt: AxisIn.val('fxOutAt'), ssSyxHit: AxisIn.val('ssSyxHit'), ssFfxHit: AxisIn.val('ssFfxHit'), fxHyHit: AxisIn.val('fxHyHit'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), segMode: AxisIn.val('segMode'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv'), qxSawHit: AxisIn.val('qxSawHit'), qxSawUse: AxisIn.val('qxSawUse'), yyLxUse: AxisIn.val('yyLxUse') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fxOutAt: AxisIn.val('fxOutAt'), ssSyxHit: AxisIn.val('ssSyxHit'), ssFfxHit: AxisIn.val('ssFfxHit'), fxHyHit: AxisIn.val('fxHyHit'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), segMode: AxisIn.val('segMode'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv'), qxSawHit: AxisIn.val('qxSawHit'), qxSawUse: AxisIn.val('qxSawUse'), yyLxUse: AxisIn.val('yyLxUse'), wdDyHit: AxisIn.val('wdDyHit'), wdTnHit: AxisIn.val('wdTnHit'), wdCwHit: AxisIn.val('wdCwHit'), wdAlHit: AxisIn.val('wdAlHit') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17635,7 +17635,7 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,yyLxUse"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       // ★ critical-resource-fix（2026-12-10）：绯雪【无常世】脱战时刻 + 三条「单次回复量原文未给」的输入
       //   （穗穗水云息/芳菲信、绯雪寒意）全部默认 **-1 / 0** —— 缺外参 ⇒ 轴级输入 + 固定默认，**不许猜数字**。
@@ -17667,6 +17667,9 @@ export async function runAll() {
       //   **全部默认 0**（= 不凭空造数字；既有轴一位不动）。千咲常态攻击/解弦之眼获得、千咲锯环命中消耗、
       //   秧秧·玄翎常态攻击消耗。
       && o.defs.qxSawHit === 0 && o.defs.qxSawUse === 0 && o.defs.yyLxUse === 0
+      // ★ wanderer-resources（2026-12-10）：漂泊者四属性「原文没给的单次量」的四个输入 —— **全部默认 0**
+      //   （电涌每次回复 / 霆怒每次回复 / 尘微之声每次回复 / 暗流每次积攒；气动【弦风息】原文全给了数 ⇒ 无输入）。
+      && o.defs.wdDyHit === 0 && o.defs.wdTnHit === 0 && o.defs.wdCwHit === 0 && o.defs.wdAlHit === 0
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -17686,6 +17689,8 @@ export async function runAll() {
       + "；`fxOutAt`·`ssSyxHit`·`ssFfxHit`·`fxHyHit` 是 critical-resource-fix（2026-12-10）加的（绯雪【无常世】脱战时刻 "
       + "默认 -1 = 不建模；三条「单次回复量原文未给」的输入默认 0 = 不凭空造数字）；`ssXwFfx` 默认由 0 改 **-1 = 读真实"
       + "【芳菲信】**（0 = 显式不消耗、>0 = 显式覆盖）"
+      + "；`wdDyHit`·`wdTnHit`·`wdCwHit`·`wdAlHit` 是 wanderer-resources（2026-12-10）加的（漂泊者四属性四条"
+      + "「单次回复/积攒量原文未给」的输入，**全部默认 0 = 不凭空造数字**；气动【弦风息】原文全给了数 ⇒ 无输入）"
       + "）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
@@ -49380,6 +49385,7 @@ let c548 = false, n548 = "";
   //  C717 穗穗【水云息】/【芳菲信】（默认满值 / 0·200·400·600 档 / 显式 0 / C3 点翠 / 反向）
   //  C718 绯雪五资源（默认满值 / 显式 0 / 各门槛 / C2 无常世门 / 反向）
   //  C719 露帕 C3 荣光替换门（0/2 链基础荣光 vs 3 链 15%）+ 达妮娅黯核手填夹
+  //  ★ wanderer-resources（2026-12-10）· C722：漂泊者四属性五条资源（电涌/霆怒/弦风息/尘微之声/暗流）
   //  规范：113 §1（打生产件）/§2（反向自证）/§3（链号写进体里、成对）/§4（不放宽）/§7（明写哪道闸吃不到）
   // ==========================================================================
   const htmlC71x = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
@@ -49984,6 +49990,215 @@ let c548 = false, n548 = "";
   } catch (e) { n721 = "ERR " + (e && e.stack); }
   add("C721", "倍率池资源化(韶光/锯环残响/焰光/流响:满值·显式0·生成消耗·旧轴兼容·反向)", c721, n721);
 
+  // ==========================================================================
+  //  wanderer-resources（2026-12-10）· C722：**漂泊者四属性资源机制批**
+  //   审计 §4.5 / §7.1 的 5 条（原文出处逐条见 `data\机制-状态.js` 各块注释）：
+  //     漂泊者-导电【电涌 120】+【霆怒 100】／漂泊者-气动【弦风息 120】／
+  //     漂泊者-衍射【尘微之声 100】／漂泊者-湮灭【暗流 100】。
+  //   ★ 数字口径纠正（本批实测）：审计记的「电涌 60」「尘微之声 50」**都不是上限** —— 原文
+  //     「【电涌】上限120点」/「【尘微之声】上限100点」，两个数字分别来自「消耗 60 点协奏能量」与
+  //     「若超过 50 点则消耗 50 点」。本断言按**原文**钉值（120/100）。
+  //   七组判据 + 五发反向（全部打在**生产件**上、当场还原）：
+  //     ① 声明形状（5 条 max/init/label/轴行字段/initFromAxis/def ＋ 4 个轴级输入默认 0）
+  //     ② 默认满值：`Mech.initTeam` 初值 = 120/100/120/100/100
+  //     ③ 显式 0：`Mech.seedAxis` 读到轴行字段 0 ⇒ 0（压过 init；全部 5 条）
+  //     ④ 导电生成/消耗/清空：电涌“非临界共鸣才回”、超负荷清空 + 霆怒补满、每秒 −10 按事件补整秒、延奏清空
+  //     ⑤ 气动/衍射/湮灭：+25/+20/+10、缥缈无相 −60×2（夹到 0）、旋音 −50（>50 才扣）、暗流四条来源
+  //     ⑥ 四属性互不串 ＋ **不双算**：资源变动不改任何伤害 —— 同一轴「默认满值」与「全字段 0」总伤逐位相同
+  //     ⑦ 反向自证：摘 e11 的 set / 摘缥缈无相 take / 摘旋音 take / 摘暗流 gain / 摘每秒扣费 ⇒ 各自读数必须变
+  //   闸面分工（113 §7）：本断言守「声明侧初值 + 显式 0 + 生成消耗曲线 + 不双算」；
+  //     420/1245 张基准卡的**数字面**不变由 `baseline-run` 守（本批资源不驱动任何乘区 ⇒ 预期 0 漂移）。
+  // ==========================================================================
+  let c722 = false, n722 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES || {}, F = window.DATA_AXIS_FIELDS || {};
+      var CH = ['漂泊者-导电', '漂泊者-气动', '漂泊者-衍射', '漂泊者-湮灭'];
+      function cfg(cn, o2){ var x = ECHO_CONFIG[cn] = ECHO_CONFIG[cn] || {}; Object.assign(x, o2 || {}); }
+      CH.forEach(function(c){ ensureChar(c); cfg(c, { chain: 0 }); delete ECHO_CONFIG[c].mode; });
+      function mk(ch, sk, t, extra){
+        return Object.assign({ t: (t == null ? 1 : t), chr: ch, skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {});
+      }
+      function sim(rows){ CH.forEach(function(c){ cfg(c, { chain: 0 }); delete ECHO_CONFIG[c].mode; }); Mon.resetRun(); return runSimulation(rows); }
+      function res(r, cn){ return (r.mech || {})[cn] || {}; }
+      function decl(cn, rid){
+        var d = ((S[cn] || {}).res || {})[rid] || {};
+        var f = (((F[cn] || {}).fields) || []).filter(function(x){ return x.key === rid; })[0] || null;
+        return { max: d.max, init: d.init, label: d.label, flag: !!d.flag,
+          field: f ? f.row : null, map: ((S[cn] || {}).initFromAxis || {})[rid] || null,
+          def: f ? f.def : null, fmax: f ? f.max : null };
+      }
+      var out = {};
+      out.decl = { dy: decl('漂泊者-导电','dy'), tn: decl('漂泊者-导电','tn'), xf: decl('漂泊者-气动','xf'),
+        cw: decl('漂泊者-衍射','cw'), al: decl('漂泊者-湮灭','al'),
+        anyong: decl('漂泊者-湮灭','anyong'), ult: decl('漂泊者-导电','wdUlt') };
+      // 轴级输入声明（原文没给的单次量：默认 0）
+      var AG = ((F._axis || {}).fields) || [];
+      out.inputs = {};
+      ['wdDyHit','wdTnHit','wdCwHit','wdAlHit'].forEach(function(k){
+        var f = AG.filter(function(x){ return x.key === k; })[0] || null;
+        out.inputs[k] = f ? { def: f.def, min: f.min, max: f.max, label: f.label } : null;
+      });
+      // ② 默认满值 / ③ 显式 0
+      function initOf(cn, rid, row){
+        cfg(cn, { chain: 0 }); delete ECHO_CONFIG[cn].mode;
+        var m = Mech.initTeam([cn], null);
+        if (row) Mech.seedAxis(m, [Object.assign({ t: 1, chr: cn, skill: '', mult: null, times: 1, res: 0, note: '', event: '' }, row)]);
+        return (m.get(cn) || { res: {} }).res[rid];
+      }
+      out.init = { dy: initOf('漂泊者-导电','dy'), tn: initOf('漂泊者-导电','tn'), xf: initOf('漂泊者-气动','xf'),
+        cw: initOf('漂泊者-衍射','cw'), al: initOf('漂泊者-湮灭','al') };
+      out.zero = { dy: initOf('漂泊者-导电','dy',{dy:0}), tn: initOf('漂泊者-导电','tn',{tn:0}),
+        xf: initOf('漂泊者-气动','xf',{xf:0}), cw: initOf('漂泊者-衍射','cw',{cw:0}),
+        al: initOf('漂泊者-湮灭','al',{al:0}) };
+      // ④ 导电（wdDyHit=6 / wdTnHit=4；显式 0 起）
+      AxisIn.set('wdDyHit', 6); AxisIn.set('wdTnHit', 4);
+      out.dd = {
+        // 电涌：非临界共鸣时 a01 +6；e11 清空；延奏后再回
+        gain: res(sim([mk('漂泊者-导电','a01',1,{dy:0,tn:0})]),'漂泊者-导电').dy,
+        clearedByE11: res(sim([mk('漂泊者-导电','a01',1,{dy:0,tn:0}), mk('漂泊者-导电','e11',2)]),'漂泊者-导电').dy,
+        afterUlt: (function(){ var r = sim([mk('漂泊者-导电','e11',1,{dy:0,tn:0}), mk('漂泊者-导电','a01',2)]); return { dy: res(r,'漂泊者-导电').dy, ult: res(r,'漂泊者-导电').wdUlt }; })(),
+        backAfterOutro: (function(){ var r = sim([mk('漂泊者-导电','e11',1,{dy:0,tn:0}), mk('漂泊者-导电','延1',2), mk('漂泊者-导电','a01',3)]); return { dy: res(r,'漂泊者-导电').dy, ult: res(r,'漂泊者-导电').wdUlt }; })(),
+        // 霆怒：e11 补满 +1.5 秒后按整秒 −10 再 +4
+        tn1: res(sim([mk('漂泊者-导电','e11',2,{dy:0,tn:0}), mk('漂泊者-导电','e21',3.5)]),'漂泊者-导电').tn,
+        tn2: res(sim([mk('漂泊者-导电','e11',2,{dy:0,tn:0}), mk('漂泊者-导电','e21',3.5), mk('漂泊者-导电','e22',4.5)]),'漂泊者-导电').tn,
+        tnOutro: (function(){ var r = sim([mk('漂泊者-导电','e11',2,{dy:0,tn:0}), mk('漂泊者-导电','e21',3.5), mk('漂泊者-导电','延1',6)]); return { tn: res(r,'漂泊者-导电').tn, ult: res(r,'漂泊者-导电').wdUlt }; })(),
+      };
+      AxisIn.reset();
+      // ⑤ 气动：+10(a3)+25(空11)+25(空12)+20(变1)+10(s1) = 90 → e21 −60 → 30 → e22 −60 → 0（夹）
+      out.air = {
+        gain: res(sim([mk('漂泊者-气动','a3',1,{xf:0}), mk('漂泊者-气动','空11',2), mk('漂泊者-气动','空12',3), mk('漂泊者-气动','变1',4), mk('漂泊者-气动','s1',5)]),'漂泊者-气动').xf,
+        one: res(sim([mk('漂泊者-气动','a3',1,{xf:0}), mk('漂泊者-气动','空11',2), mk('漂泊者-气动','空12',3), mk('漂泊者-气动','变1',4), mk('漂泊者-气动','s1',5), mk('漂泊者-气动','e21',6)]),'漂泊者-气动').xf,
+        two: res(sim([mk('漂泊者-气动','a3',1,{xf:0}), mk('漂泊者-气动','空11',2), mk('漂泊者-气动','空12',3), mk('漂泊者-气动','变1',4), mk('漂泊者-气动','s1',5), mk('漂泊者-气动','e21',6), mk('漂泊者-气动','e22',7)]),'漂泊者-气动').xf,
+        clampZero: res(sim([mk('漂泊者-气动','e21',1,{xf:0}), mk('漂泊者-气动','e22',2)]),'漂泊者-气动').xf,
+        r1WithKqt: res(sim([mk('漂泊者-气动','r1',1,{xf:0}), mk('卡提希娅','a01',2)]),'漂泊者-气动').xf,
+        r1NoKqt: res(sim([mk('漂泊者-气动','r1',1,{xf:0}), mk('赞妮','a01',2)]),'漂泊者-气动').xf,
+      };
+      // 衍射：旋音 100→50；cw=51 ⇒ 1；cw=0 ⇒ 0（不写负数）；回复 10×3 = 30
+      out.light = {
+        e11: res(sim([mk('漂泊者-衍射','e11',1)]),'漂泊者-衍射').cw,
+        at51: res(sim([mk('漂泊者-衍射','e11',1,{cw:51})]),'漂泊者-衍射').cw,
+        at0: res(sim([mk('漂泊者-衍射','e11',1,{cw:0})]),'漂泊者-衍射').cw,
+        gain: (function(){ AxisIn.set('wdCwHit', 10); var v = res(sim([mk('漂泊者-衍射','a01',1,{cw:0}), mk('漂泊者-衍射','z21',2), mk('漂泊者-衍射','变1',3)]),'漂泊者-衍射').cw; AxisIn.reset(); return v; })(),
+      };
+      // 湮灭：四条来源 ×5 = 20；灭音 z11 不改暗流（原文没给清空）；暗涌状态位仍由 z11 写
+      out.dark = (function(){
+        AxisIn.set('wdAlHit', 5);
+        var r = sim([mk('漂泊者-湮灭','a1',1,{al:0}), mk('漂泊者-湮灭','e1',2), mk('漂泊者-湮灭','z23',3), mk('漂泊者-湮灭','变1',4), mk('漂泊者-湮灭','z11',5)]);
+        var v = res(r,'漂泊者-湮灭'); AxisIn.reset();
+        return { al: v.al, anyong: v.anyong };
+      })();
+      // ⑥ 四属性互不串 + 不双算（同一轴：默认满值 vs 全字段 0 ⇒ 总伤逐位相同）
+      out.iso = (function(){
+        AxisIn.set('wdDyHit', 6); AxisIn.set('wdAlHit', 5); AxisIn.set('wdCwHit', 10);
+        var z = sim([mk('漂泊者-导电','a01',1,{dy:0,tn:0}), mk('漂泊者-气动','a3',2,{xf:0}),
+          mk('漂泊者-衍射','a01',3,{cw:0}), mk('漂泊者-湮灭','a1',4,{al:0})]);
+        var f = sim([mk('漂泊者-导电','a01',1), mk('漂泊者-气动','a3',2), mk('漂泊者-衍射','a01',3), mk('漂泊者-湮灭','a1',4)]);
+        AxisIn.reset();
+        return { dy: res(z,'漂泊者-导电').dy, tn: res(z,'漂泊者-导电').tn, xf: res(z,'漂泊者-气动').xf,
+          cw: res(z,'漂泊者-衍射').cw, al: res(z,'漂泊者-湮灭').al,
+          total0: (z.hits || []).reduce(function(a, b){ return a + b.dmg; }, 0),
+          totalFull: (f.hits || []).reduce(function(a, b){ return a + b.dmg; }, 0),
+          rows0: (z.hits || []).length, rowsFull: (f.hits || []).length };
+      })();
+      // ⑦ 反向自证（逐发摘规则 / 当场还原）
+      var R = {};
+      function findBy(cn, pred){ return (S[cn].rules || []).filter(pred)[0] || null; }
+      AxisIn.set('wdDyHit', 6); AxisIn.set('wdTnHit', 4);
+      // (a) 摘 e11 的 set ⇒ 临界共鸣状态位不再置 1 ⇒ 延奏后再打普攻仍能回电涌（6 vs 0）
+      var rE11 = findBy('漂泊者-导电', function(r){ return r.when && r.when.skill === 'e11' && r.set && r.set.wdUlt !== undefined; });
+      var bakSet = rE11.set; delete rE11.set;
+      R.noUltSet = res(sim([mk('漂泊者-导电','a01',1,{dy:0,tn:0}), mk('漂泊者-导电','e11',2), mk('漂泊者-导电','a01',3)]),'漂泊者-导电').dy;
+      rE11.set = bakSet;
+      R.noUltSetBack = res(sim([mk('漂泊者-导电','a01',1,{dy:0,tn:0}), mk('漂泊者-导电','e11',2), mk('漂泊者-导电','a01',3)]),'漂泊者-导电').dy;
+      // (b) 摘每秒扣费 ⇒ 霆怒停在 100
+      var rDrain = findBy('漂泊者-导电', function(r){ return r.take && r.take.tn; });
+      var bakTake = rDrain.take; delete rDrain.take;
+      R.noDrain = res(sim([mk('漂泊者-导电','e11',2,{dy:0,tn:0}), mk('漂泊者-导电','e21',3.5)]),'漂泊者-导电').tn;
+      rDrain.take = bakTake;
+      R.noDrainBack = res(sim([mk('漂泊者-导电','e11',2,{dy:0,tn:0}), mk('漂泊者-导电','e21',3.5)]),'漂泊者-导电').tn;
+      AxisIn.reset();
+      // (c) 摘缥缈无相 take ⇒ 弦风息停在 90
+      var rXf = findBy('漂泊者-气动', function(r){ return r.take && r.take.xf; });
+      var bakXf = rXf.take; delete rXf.take;
+      R.noXfTake = res(sim([mk('漂泊者-气动','a3',1,{xf:0}), mk('漂泊者-气动','空11',2), mk('漂泊者-气动','空12',3), mk('漂泊者-气动','变1',4), mk('漂泊者-气动','s1',5), mk('漂泊者-气动','e21',6)]),'漂泊者-气动').xf;
+      rXf.take = bakXf;
+      R.noXfTakeBack = res(sim([mk('漂泊者-气动','a3',1,{xf:0}), mk('漂泊者-气动','空11',2), mk('漂泊者-气动','空12',3), mk('漂泊者-气动','变1',4), mk('漂泊者-气动','s1',5), mk('漂泊者-气动','e21',6)]),'漂泊者-气动').xf;
+      // (d) 摘旋音 take ⇒ 尘微之声停在 100
+      var rCw = findBy('漂泊者-衍射', function(r){ return r.take && r.take.cw; });
+      var bakCw = rCw.take; delete rCw.take;
+      R.noCwTake = res(sim([mk('漂泊者-衍射','e11',1)]),'漂泊者-衍射').cw;
+      rCw.take = bakCw;
+      R.noCwTakeBack = res(sim([mk('漂泊者-衍射','e11',1)]),'漂泊者-衍射').cw;
+      // (e) 摘暗流 gain ⇒ 停在 0（轴级输入已给 5 ⇒ 有 gain 才会变）
+      AxisIn.set('wdAlHit', 5);
+      var rAl = findBy('漂泊者-湮灭', function(r){ return r.gain && r.gain.al; });
+      var bakAl = rAl.gain; delete rAl.gain;
+      R.noAlGain = res(sim([mk('漂泊者-湮灭','a1',1,{al:0}), mk('漂泊者-湮灭','e1',2)]),'漂泊者-湮灭').al;
+      rAl.gain = bakAl;
+      R.noAlGainBack = res(sim([mk('漂泊者-湮灭','a1',1,{al:0}), mk('漂泊者-湮灭','e1',2)]),'漂泊者-湮灭').al;
+      AxisIn.reset();
+      return JSON.stringify({ out: out, R: R });
+    })()`));
+    const d = o.out || {}, D = d.decl || {}, IN = d.inputs || {}, R = o.R || {};
+    const near = (a, b, t) => a != null && b != null && Math.abs(Number(a) - Number(b)) <= (t || 1e-9);
+    // ① 声明形状（5 条 + 轴级输入 4 个默认 0）
+    const shapeOk = D.dy && D.dy.max === 120 && D.dy.init === 120 && D.dy.label === '电涌'
+      && D.dy.field === 'dy' && D.dy.map === 'dy' && D.dy.def === 120 && D.dy.fmax === 120
+      && D.tn && D.tn.max === 100 && D.tn.init === 100 && D.tn.field === 'tn' && D.tn.map === 'tn' && D.tn.def === 100
+      && D.xf && D.xf.max === 120 && D.xf.init === 120 && D.xf.field === 'xf' && D.xf.map === 'xf' && D.xf.def === 120
+      && D.cw && D.cw.max === 100 && D.cw.init === 100 && D.cw.field === 'cw' && D.cw.map === 'cw' && D.cw.def === 100
+      && D.al && D.al.max === 100 && D.al.init === 100 && D.al.field === 'al' && D.al.map === 'al' && D.al.def === 100
+      && D.ult && D.ult.flag === true
+      && D.anyong && D.anyong.max === 1        // 旧字段未被本批改动（暗涌状态位仍是 1 点满值）
+      && ['wdDyHit','wdTnHit','wdCwHit','wdAlHit'].every((k) => IN[k] && Number(IN[k].def) === 0);
+    // ② 默认满值 / ③ 显式 0
+    const initOk = near(d.init.dy, 120) && near(d.init.tn, 100) && near(d.init.xf, 120)
+      && near(d.init.cw, 100) && near(d.init.al, 100)
+      && near(d.zero.dy, 0) && near(d.zero.tn, 0) && near(d.zero.xf, 0) && near(d.zero.cw, 0) && near(d.zero.al, 0);
+    // ④ 导电
+    const dd = d.dd || {};
+    const ddOk = near(dd.gain, 6) && near(dd.clearedByE11, 0)
+      && dd.afterUlt && near(dd.afterUlt.dy, 0) && dd.afterUlt.ult === true
+      && dd.backAfterOutro && near(dd.backAfterOutro.dy, 6) && dd.backAfterOutro.ult === false
+      && near(dd.tn1, 94) && near(dd.tn2, 88)
+      && dd.tnOutro && near(dd.tnOutro.tn, 0) && dd.tnOutro.ult === false;
+    // ⑤ 气动 / 衍射 / 湮灭
+    const air = d.air || {}, li = d.light || {}, dk = d.dark || {};
+    const othersOk = near(air.gain, 90) && near(air.one, 30) && near(air.two, 0) && near(air.clampZero, 0)
+      && near(air.r1WithKqt, 25) && near(air.r1NoKqt, 0)
+      && near(li.e11, 50) && near(li.at51, 1) && near(li.at0, 0) && near(li.gain, 30)
+      && near(dk.al, 20) && near(dk.anyong, 1);
+    // ⑥ 互不串 + 不双算
+    const iso = d.iso || {};
+    const isoOk = near(iso.dy, 6) && near(iso.tn, 0) && near(iso.xf, 10) && near(iso.cw, 10) && near(iso.al, 5)
+      && iso.total0 != null && iso.totalFull != null && Math.abs(Number(iso.total0) - Number(iso.totalFull)) < 1e-9
+      && iso.rows0 === iso.rowsFull;
+    // ⑦ 反向（每发都必须真的变，且还原后回来）
+    const revOk = near(R.noUltSet, 6) && near(R.noUltSetBack, 0)
+      && near(R.noDrain, 100) && near(R.noDrainBack, 94)
+      && near(R.noXfTake, 90) && near(R.noXfTakeBack, 30)
+      && near(R.noCwTake, 100) && near(R.noCwTakeBack, 50)
+      && near(R.noAlGain, 0) && near(R.noAlGainBack, 10);
+    c722 = !!shapeOk && !!initOk && !!ddOk && !!othersOk && !!isoOk && !!revOk;
+    n722 = "①声明 电涌/霆怒/弦风息/尘微之声/暗流 = 120/100/120/100/100（init=max，轴行字段 dy/tn/xf/cw/al，"
+      + "4 个轴级输入默认 " + ['wdDyHit','wdTnHit','wdCwHit','wdAlHit'].map((k) => (IN[k] || {}).def).join("/") + "）"
+      + "｜②满值 " + JSON.stringify(d.init) + "、显式0 " + JSON.stringify(d.zero)
+      + "｜③导电 电涌+6（非临界共鸣）、e11 清空 " + dd.clearedByE11 + "、临界共鸣内 a01 " + (dd.afterUlt||{}).dy
+      + "、延奏后回 " + (dd.backAfterOutro||{}).dy + "；霆怒 e11 补满→1.5s " + dd.tn1 + "→再 1s " + dd.tn2
+      + "、延奏清空 " + (dd.tnOutro||{}).tn
+      + "｜④气动 +10+25+25+20+10=" + air.gain + "、缥缈无相 −60⇒" + air.one + "/" + air.two + "（夹 0 ⇒ " + air.clampZero + "）、"
+      + "卡提希娅在队 r1 +25 ⇒ " + air.r1WithKqt + " / 不在队 " + air.r1NoKqt
+      + "；衍射 旋音 100⇒" + li.e11 + "、cw=51⇒" + li.at51 + "、cw=0⇒" + li.at0 + "、回复 3×10=" + li.gain
+      + "；湮灭 四来源×5=" + dk.al + "（z11 不改暗流）、暗涌位 " + dk.anyong
+      + "｜⑤互不串 " + JSON.stringify({dy:iso.dy,tn:iso.tn,xf:iso.xf,cw:iso.cw,al:iso.al})
+      + "、不双算 总伤(全0) " + iso.total0 + " ≡ (满值) " + iso.totalFull + "、行数 " + iso.rows0 + "/" + iso.rowsFull
+      + "｜⑥反向 摘 e11.set ⇒ 电涌 " + R.noUltSet + "（还原 " + R.noUltSetBack + "）、摘扣费 ⇒ 霆怒 " + R.noDrain
+      + "（还原 " + R.noDrainBack + "）、摘缥缈无相 take ⇒ " + R.noXfTake + "（还原 " + R.noXfTakeBack + "）、"
+      + "摘旋音 take ⇒ " + R.noCwTake + "（还原 " + R.noCwTakeBack + "）、摘暗流 gain ⇒ " + R.noAlGain
+      + "（还原 " + R.noAlGainBack + "）";
+  } catch (e) { n722 = "ERR " + (e && e.stack); }
+  add("C722", "漂泊者四属性资源(电涌/霆怒/弦风息/尘微之声/暗流:满值·显式0·生成消耗·互不串·不双算·反向)", c722, n722);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

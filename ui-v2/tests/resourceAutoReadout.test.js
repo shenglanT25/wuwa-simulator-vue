@@ -18,7 +18,7 @@ test('自动资源提示读取本行账本，区分余额、补足、入账和�
   const settings = getRowSettings(input, index, result)
   assert.equal(row.skill, 'e11')
   assert.deepEqual(readouts(await render(row, settings)), [
-    '上次自动结算：释放前余额 51 点 · 自动补足 51 点 · 动作入账 0 点',
+    '上次自动结算：释放前余额 100 点 · 手填调整 0 点 · 动作入账 0 点',
     '上次自动结算：实际扣除 50 点',
   ])
   const missing = { ...settings, resourceRecord: undefined }

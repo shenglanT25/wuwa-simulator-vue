@@ -16,7 +16,7 @@ function save(remove = false) {
 <template>
   <section>
     <h4>尘微之声生成规则 · {{ skill }}</h4>
-    <p>当前规则：{{ rules[skill] ?? '未知' }} 点／动作</p>
+    <p>当前规则：{{ rules[skill] ?? '未知' }} 点／动作（确认后写入引擎真资源，受 100 点上限夹取）</p>
     <label>生成点数 <input v-model="gain" type="number" min="0" max="100" step="1"></label>
     <label><input v-model="confirmed" type="checkbox"> 确认作为该技能的生成规则</label>
     <button type="button" :disabled="!confirmed || gain === ''" @click="save()">确认并重算</button>
