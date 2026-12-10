@@ -198,36 +198,38 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 609861,
-  "cumRaw": 609861.13,
+  "cum": 709646,
+  "cumRaw": 709645.989,
   "hits": [
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 13149.079,
+    "dmg": 13331.008,
     "buffIds": [
      "wp:zan:top:atk",
      "zan_aa",
      "zan_atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ]
    },
    {
     "sid": "r01",
     "idx": 2,
-    "dmg": 45614.546,
+    "dmg": 46245.663,
     "buffIds": [
      "wp:zan:top:atk",
      "zan_aa",
      "zan_atk",
      "zan_c5_mult",
+     "zan_set5_crit",
      "zan_talent_elem"
     ]
    },
    {
     "sid": "z11",
     "idx": 3,
-    "dmg": 34734.355,
+    "dmg": 35214.936,
     "buffIds": [
      "wp:zan:0",
      "wp:zan:1",
@@ -235,13 +237,14 @@
      "zan_aa",
      "zan_atk",
      "zan_c6",
+     "zan_set5_crit",
      "zan_talent_elem"
     ]
    },
    {
     "sid": "z12",
     "idx": 4,
-    "dmg": 74089.825,
+    "dmg": 75114.923,
     "buffIds": [
      "wp:zan:0",
      "wp:zan:1",
@@ -249,13 +252,14 @@
      "zan_aa",
      "zan_atk",
      "zan_c6",
+     "zan_set5_crit",
      "zan_talent_elem"
     ]
    },
    {
     "sid": "z13",
     "idx": 5,
-    "dmg": 318808.455,
+    "dmg": 323219.45,
     "buffIds": [
      "wp:zan:0",
      "wp:zan:1",
@@ -264,13 +268,14 @@
      "zan_atk",
      "zan_c6",
      "zan_c6_dyn",
+     "zan_set5_crit",
      "zan_talent_elem"
     ]
    },
    {
     "sid": "r11",
     "idx": 6,
-    "dmg": 108193.636,
+    "dmg": 109690.59,
     "buffIds": [
      "wp:zan:0",
      "wp:zan:1",
@@ -278,19 +283,21 @@
      "zan_aa",
      "zan_atk",
      "zan_c3_dyn",
+     "zan_set5_crit",
      "zan_talent_elem"
     ]
    },
    {
     "sid": "延1",
     "idx": 7,
-    "dmg": 15271.234,
+    "dmg": 106829.419,
     "buffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
      "zan_aa",
      "zan_atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ]
    }

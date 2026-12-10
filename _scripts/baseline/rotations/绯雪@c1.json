@@ -186,6 +186,7 @@
     "idx": 1,
     "dmg": 8422.996,
     "buffIds": [
+     "bx_sf_deep",
      "wp:绯雪:top:atk"
     ]
    },
@@ -194,6 +195,7 @@
     "idx": 2,
     "dmg": 16191.274,
     "buffIds": [
+     "bx_sf_deep",
      "wp:绯雪:top:atk"
     ]
    },
@@ -202,6 +204,7 @@
     "idx": 3,
     "dmg": 163843.386,
     "buffIds": [
+     "bx_sf_deep",
      "wp:绯雪:top:atk"
     ]
    }

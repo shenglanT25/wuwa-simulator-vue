@@ -5,14 +5,14 @@
  "canonKey": "奥古斯塔",
  "elem": "导电",
  "role": "主C（重击/",
- "generatedAt": "2026-12-06T11:19:22.954Z",
+ "generatedAt": "2026-12-10T13:56:47.151Z",
  "engine": {
-  "git": "000f46b",
+  "git": "a48ad01",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2019e41f90bf0f148f76642e6217340d0d899bc38d7948e8193e90d0d30f0a3f",
+  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2319469
+   "plan_zanfei": 2483901
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1344,23 +1344,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 43809.403,
+    "targetDmg": 50458.308,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.63,
-      "dmg": 43809.403,
+      "dmg": 50458.308,
       "auto": 0
      }
     ],
-    "soloDmg": 39826.73,
+    "soloDmg": 45871.189,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
@@ -1369,15 +1369,17 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.1,
+    "ratio": 1.100000002,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1768,23 +1770,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 43083.084,
+    "targetDmg": 49621.756,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.63,
-      "dmg": 43083.084,
+      "dmg": 49621.756,
       "auto": 0
      }
     ],
-    "soloDmg": 39826.73,
+    "soloDmg": 45871.189,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
@@ -1793,15 +1795,17 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.081763027,
+    "ratio": 1.081763021,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2192,23 +2196,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 39826.73,
+    "targetDmg": 45871.189,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
-    "soloDmg": 39826.73,
+    "soloDmg": 45871.189,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
@@ -2216,12 +2220,14 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "ratio": 1,

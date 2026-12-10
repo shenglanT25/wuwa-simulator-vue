@@ -5,14 +5,14 @@
  "canonKey": "绯雪",
  "elem": "冷凝",
  "role": "主C（霜渐/",
- "generatedAt": "2026-12-10T12:21:09.524Z",
+ "generatedAt": "2026-12-10T13:56:53.405Z",
  "engine": {
-  "git": "df7d9c5",
+  "git": "a48ad01",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e5d6c566410189aa912b8ef8369cbc4baca094964593ca18851be796b204abf1",
+  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2319469
+   "plan_zanfei": 2483901
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -228,7 +228,7 @@
    "skillName": "闪避反击·常世身伤害",
    "skillType": "普攻",
    "mult": 173.75,
-   "chainSensitive": false,
+   "chainSensitive": true,
    "chainAssert": [
     0,
     1,
@@ -250,6 +250,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -266,6 +267,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -282,6 +284,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -298,6 +301,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -314,6 +318,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -330,22 +335,25 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 8422.996,
+     "dmg": 10528.745,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 173.75,
-       "dmg": 8422.996,
+       "dmg": 10528.745,
        "auto": 0
       }
      ],
      "buffIds": [
+      "bx_c6_sf_final",
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     }
@@ -353,7 +361,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 8422.996）——按口径只存 1 条断言"
+   "verifyNote": "链敏感：断点 c6=10528.745（共 2 档）"
   },
   {
    "id": "case/绯雪/e21",
@@ -384,6 +392,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -400,6 +409,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -416,6 +426,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -432,6 +443,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -449,6 +461,7 @@
      ],
      "buffIds": [
       "bx_c4_dmg",
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -467,24 +480,27 @@
      "buffIds": [
       "bx_c4_dmg",
       "bx_c5_mult",
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 32213.729,
+     "dmg": 40267.161,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 576.18,
-       "dmg": 32213.729,
+       "dmg": 40267.161,
        "auto": 0
       }
      ],
      "buffIds": [
       "bx_c4_dmg",
       "bx_c5_mult",
+      "bx_c6_sf_final",
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     }
@@ -492,7 +508,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c4=17896.516 / c5=32213.729（共 3 档）"
+   "verifyNote": "链敏感：断点 c4=17896.516 / c5=32213.729 / c6=40267.161（共 4 档）"
   },
   {
    "id": "case/绯雪/r11",
@@ -523,6 +539,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -539,6 +556,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -555,6 +573,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -571,6 +590,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -587,6 +607,7 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
@@ -603,23 +624,26 @@
       }
      ],
      "buffIds": [
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     },
     {
      "chain": 6,
-     "dmg": 509504.538,
+     "dmg": 636880.672,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 3379.77,
-       "dmg": 509504.538,
+       "dmg": 636880.672,
        "auto": 0
       }
      ],
      "buffIds": [
       "bx_c6_cdm",
+      "bx_c6_sf_final",
+      "bx_sf_deep",
       "wp:绯雪:top:atk"
      ]
     }
@@ -627,7 +651,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=509504.538（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=636880.672（共 2 档）"
   }
  ],
  "comps": [],

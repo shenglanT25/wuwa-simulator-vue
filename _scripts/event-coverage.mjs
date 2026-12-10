@@ -24,7 +24,10 @@ export function buildEventCoverageRows() {
   rows.push({ t: 60.4, chr: "丹瑾", skill: "z11" });
   rows.push(
     { t: 0.1, chr: "绯雪", event: "revive", target: "怪", hpAfter: 100, note: "恢复意识" },
-    { t: 2.3, chr: "绯雪", skill: "a03" },
+    // ★ default-full-resources（2026-12-10）：【雪锈】默认满值（3 链起 3 层）⇒ revive 的 +1 层会被上限吃掉，
+    //   「revive 真的换来数字」这一条就失去了鉴别力。这里把首行起始层数显式填 0（轴行字段 xl），
+    //   让 revive 补的那 1 层仍然改变霜冻加深（30%）—— 与「显式 0 优先」同一条口径。
+    { t: 2.3, chr: "绯雪", skill: "a03", xl: 0 },
     { t: 3.3, chr: "绯雪", skill: "a03" },
     { t: 20.0, chr: "千咲", event: "lockOn", target: "怪", note: "锁定目标-1" },
     { t: 20.0, chr: "千咲", skill: "a01" },

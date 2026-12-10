@@ -5,14 +5,14 @@
  "canonKey": "zan",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-12-06T11:19:22.443Z",
+ "generatedAt": "2026-12-10T13:56:46.616Z",
  "engine": {
-  "git": "000f46b",
+  "git": "a48ad01",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2019e41f90bf0f148f76642e6217340d0d899bc38d7948e8193e90d0d30f0a3f",
+  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2319469
+   "plan_zanfei": 2483901
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -264,125 +264,132 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 66564.58,
+     "dmg": 76667.012,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1274.08,
-       "dmg": 66564.58,
+       "dmg": 76667.012,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 1,
-     "dmg": 66564.58,
+     "dmg": 76667.012,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1274.08,
-       "dmg": 66564.58,
+       "dmg": 76667.012,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 2,
-     "dmg": 76667.012,
+     "dmg": 77727.768,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1274.08,
-       "dmg": 76667.012,
+       "dmg": 77727.768,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 3,
-     "dmg": 76667.012,
+     "dmg": 77727.768,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1274.08,
-       "dmg": 76667.012,
+       "dmg": 77727.768,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 4,
-     "dmg": 76667.012,
+     "dmg": 77727.768,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1274.08,
-       "dmg": 76667.012,
+       "dmg": 77727.768,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 5,
-     "dmg": 76667.012,
+     "dmg": 77727.768,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1274.08,
-       "dmg": 76667.012,
+       "dmg": 77727.768,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 6,
-     "dmg": 76667.012,
+     "dmg": 77727.768,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1274.08,
-       "dmg": 76667.012,
+       "dmg": 77727.768,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     }
@@ -390,7 +397,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=76667.012（共 2 档）"
+   "verifyNote": "链敏感：断点 c2=77727.768（共 2 档）"
   },
   {
    "id": "case/赞妮/z12",
@@ -410,13 +417,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 42474.968,
+     "dmg": 48921.347,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 424.07,
-       "dmg": 42474.968,
+       "dmg": 48921.347,
        "auto": 0
       }
      ],
@@ -424,18 +431,19 @@
       "wp:zan:0",
       "wp:zan:1",
       "wp:zan:top:atk",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 1,
-     "dmg": 42474.968,
+     "dmg": 48921.347,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 424.07,
-       "dmg": 42474.968,
+       "dmg": 48921.347,
        "auto": 0
       }
      ],
@@ -443,18 +451,19 @@
       "wp:zan:0",
       "wp:zan:1",
       "wp:zan:top:atk",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 2,
-     "dmg": 48921.347,
+     "dmg": 49598.216,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 424.07,
-       "dmg": 48921.347,
+       "dmg": 49598.216,
        "auto": 0
       }
      ],
@@ -463,18 +472,19 @@
       "wp:zan:1",
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 3,
-     "dmg": 48921.347,
+     "dmg": 49598.216,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 424.07,
-       "dmg": 48921.347,
+       "dmg": 49598.216,
        "auto": 0
       }
      ],
@@ -483,18 +493,19 @@
       "wp:zan:1",
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 4,
-     "dmg": 48921.347,
+     "dmg": 49598.216,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 424.07,
-       "dmg": 48921.347,
+       "dmg": 49598.216,
        "auto": 0
       }
      ],
@@ -503,18 +514,19 @@
       "wp:zan:1",
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 5,
-     "dmg": 48921.347,
+     "dmg": 49598.216,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 424.07,
-       "dmg": 48921.347,
+       "dmg": 49598.216,
        "auto": 0
       }
      ],
@@ -523,18 +535,19 @@
       "wp:zan:1",
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 6,
-     "dmg": 68489.885,
+     "dmg": 69437.503,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 593.698,
-       "dmg": 68489.885,
+       "dmg": 69437.503,
        "auto": 0
       }
      ],
@@ -544,6 +557,7 @@
       "wp:zan:top:atk",
       "zan_aa",
       "zan_c6",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     }
@@ -551,7 +565,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=48921.347 / c6=68489.885（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=49598.216 / c6=69437.503（共 3 档）"
   },
   {
    "id": "case/赞妮/z13",
@@ -571,13 +585,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 39826.73,
+     "dmg": 45871.189,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.63,
-       "dmg": 39826.73,
+       "dmg": 45871.189,
        "auto": 0
       }
      ],
@@ -585,18 +599,19 @@
       "wp:zan:0",
       "wp:zan:1",
       "wp:zan:top:atk",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 1,
-     "dmg": 39826.73,
+     "dmg": 45871.189,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.63,
-       "dmg": 39826.73,
+       "dmg": 45871.189,
        "auto": 0
       }
      ],
@@ -604,18 +619,19 @@
       "wp:zan:0",
       "wp:zan:1",
       "wp:zan:top:atk",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 2,
-     "dmg": 45871.189,
+     "dmg": 46505.857,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.63,
-       "dmg": 45871.189,
+       "dmg": 46505.857,
        "auto": 0
       }
      ],
@@ -624,18 +640,19 @@
       "wp:zan:1",
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 3,
-     "dmg": 45871.189,
+     "dmg": 46505.857,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.63,
-       "dmg": 45871.189,
+       "dmg": 46505.857,
        "auto": 0
       }
      ],
@@ -644,18 +661,19 @@
       "wp:zan:1",
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 4,
-     "dmg": 45871.189,
+     "dmg": 46505.857,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.63,
-       "dmg": 45871.189,
+       "dmg": 46505.857,
        "auto": 0
       }
      ],
@@ -664,18 +682,19 @@
       "wp:zan:1",
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 5,
-     "dmg": 45871.189,
+     "dmg": 46505.857,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 397.63,
-       "dmg": 45871.189,
+       "dmg": 46505.857,
        "auto": 0
       }
      ],
@@ -684,18 +703,19 @@
       "wp:zan:1",
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 6,
-     "dmg": 64219.664,
+     "dmg": 65108.2,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 556.682,
-       "dmg": 64219.664,
+       "dmg": 65108.2,
        "auto": 0
       }
      ],
@@ -705,6 +725,7 @@
       "wp:zan:top:atk",
       "zan_aa",
       "zan_c6",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     }
@@ -712,7 +733,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=45871.189 / c6=64219.664（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=46505.857 / c6=65108.200（共 3 档）"
   },
   {
    "id": "case/赞妮/r01",
@@ -732,101 +753,106 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 16641.145,
+     "dmg": 19166.753,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 318.52,
-       "dmg": 16641.145,
+       "dmg": 19166.753,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 1,
-     "dmg": 16641.145,
+     "dmg": 19166.753,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 318.52,
-       "dmg": 16641.145,
+       "dmg": 19166.753,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 2,
-     "dmg": 19166.753,
+     "dmg": 19431.942,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 318.52,
-       "dmg": 19166.753,
+       "dmg": 19431.942,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 3,
-     "dmg": 19166.753,
+     "dmg": 19431.942,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 318.52,
-       "dmg": 19166.753,
+       "dmg": 19431.942,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 4,
-     "dmg": 19166.753,
+     "dmg": 19431.942,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 318.52,
-       "dmg": 19166.753,
+       "dmg": 19431.942,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
       "zan_aa",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 5,
-     "dmg": 42166.857,
+     "dmg": 42750.272,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 700.744,
-       "dmg": 42166.857,
+       "dmg": 42750.272,
        "auto": 0
       }
      ],
@@ -834,18 +860,19 @@
       "wp:zan:top:atk",
       "zan_aa",
       "zan_c5_mult",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 6,
-     "dmg": 42166.857,
+     "dmg": 42750.272,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 700.744,
-       "dmg": 42166.857,
+       "dmg": 42750.272,
        "auto": 0
       }
      ],
@@ -853,6 +880,7 @@
       "wp:zan:top:atk",
       "zan_aa",
       "zan_c5_mult",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     }
@@ -860,7 +888,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=19166.753 / c5=42166.857（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=19431.942 / c5=42750.272（共 3 档）"
   },
   {
    "id": "case/赞妮/e11",
@@ -880,31 +908,32 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 18744.888,
+     "dmg": 21589.778,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 287.29,
-       "dmg": 18744.888,
+       "dmg": 21589.778,
        "auto": 0
       }
      ],
      "buffIds": [
       "wp:zan:top:atk",
       "zan_deep",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 1,
-     "dmg": 23387.009,
+     "dmg": 26936.43,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 287.29,
-       "dmg": 23387.009,
+       "dmg": 26936.43,
        "auto": 0
       }
      ],
@@ -912,18 +941,19 @@
       "wp:zan:top:atk",
       "zan_deep",
       "zan_dmg",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 2,
-     "dmg": 48485.574,
+     "dmg": 49156.414,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 517.122,
-       "dmg": 48485.574,
+       "dmg": 49156.414,
        "auto": 0
       }
      ],
@@ -933,18 +963,19 @@
       "zan_c2_mult",
       "zan_deep",
       "zan_dmg",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 3,
-     "dmg": 48485.574,
+     "dmg": 49156.414,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 517.122,
-       "dmg": 48485.574,
+       "dmg": 49156.414,
        "auto": 0
       }
      ],
@@ -954,18 +985,19 @@
       "zan_c2_mult",
       "zan_deep",
       "zan_dmg",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 4,
-     "dmg": 48485.574,
+     "dmg": 49156.414,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 517.122,
-       "dmg": 48485.574,
+       "dmg": 49156.414,
        "auto": 0
       }
      ],
@@ -975,18 +1007,19 @@
       "zan_c2_mult",
       "zan_deep",
       "zan_dmg",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 5,
-     "dmg": 48485.574,
+     "dmg": 49156.414,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 517.122,
-       "dmg": 48485.574,
+       "dmg": 49156.414,
        "auto": 0
       }
      ],
@@ -996,18 +1029,19 @@
       "zan_c2_mult",
       "zan_deep",
       "zan_dmg",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     },
     {
      "chain": 6,
-     "dmg": 48485.574,
+     "dmg": 49156.414,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 517.122,
-       "dmg": 48485.574,
+       "dmg": 49156.414,
        "auto": 0
       }
      ],
@@ -1017,6 +1051,7 @@
       "zan_c2_mult",
       "zan_deep",
       "zan_dmg",
+      "zan_set5_crit",
       "zan_talent_elem"
      ]
     }
@@ -1024,7 +1059,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=23387.009 / c2=48485.574（共 3 档）"
+   "verifyNote": "链敏感：断点 c1=26936.430 / c2=49156.414（共 3 档）"
   }
  ],
  "comps": [
@@ -1407,23 +1442,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 82603.589,
+    "targetDmg": 95140.244,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.63,
-      "dmg": 82603.589,
+      "dmg": 95140.244,
       "auto": 0
      }
     ],
-    "soloDmg": 39826.73,
+    "soloDmg": 45871.189,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
@@ -1434,15 +1469,17 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 2.074074095,
+    "ratio": 2.074074077,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2921,23 +2958,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 79690.52,
+    "targetDmg": 91785.062,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 795.63,
-      "dmg": 79690.52,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
-    "soloDmg": 39826.73,
+    "soloDmg": 45871.189,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
@@ -2945,15 +2982,17 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 2.000930531,
+    "ratio": 2.000930519,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -3168,23 +3207,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 294711.92,
+    "targetDmg": 298789.518,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 2554.682,
-      "dmg": 294711.92,
+      "dmg": 298789.518,
       "auto": 0
      }
     ],
-    "soloDmg": 64219.664,
+    "soloDmg": 65108.2,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 556.682,
-      "dmg": 64219.664,
+      "dmg": 65108.2,
       "auto": 0
      }
     ],
@@ -3195,6 +3234,7 @@
      "zan_aa",
      "zan_c6",
      "zan_c6_dyn",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
@@ -3203,9 +3243,10 @@
      "wp:zan:top:atk",
      "zan_aa",
      "zan_c6",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 4.589122733,
+    "ratio": 4.589122691,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -3420,23 +3461,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 39826.73,
+    "targetDmg": 45871.189,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
-    "soloDmg": 39826.73,
+    "soloDmg": 45871.189,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
@@ -3444,12 +3485,14 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "ratio": 1,
@@ -3832,14 +3875,16 @@
     {
      "t": 1,
      "chr": "赞妮",
-     "skill": "z13"
+     "skill": "z13",
+     "ember": 0
     }
    ],
    "soloAxis": [
     {
      "t": 1,
      "chr": "赞妮",
-     "skill": "z13"
+     "skill": "z13",
+     "ember": 0
     }
    ],
    "expect": {
@@ -4267,23 +4312,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 39826.73,
+    "targetDmg": 45871.189,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
-    "soloDmg": 39826.73,
+    "soloDmg": 45871.189,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 397.63,
-      "dmg": 39826.73,
+      "dmg": 45871.189,
       "auto": 0
      }
     ],
@@ -4291,12 +4336,14 @@
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "soloBuffIds": [
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
+     "zan_set5_crit",
      "zan_talent_elem"
     ],
     "ratio": 1,

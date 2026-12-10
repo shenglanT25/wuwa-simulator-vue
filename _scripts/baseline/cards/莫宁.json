@@ -5,14 +5,14 @@
  "canonKey": "mo",
  "elem": "热熔",
  "role": "辅助/治",
- "generatedAt": "2026-12-06T11:19:29.273Z",
+ "generatedAt": "2026-12-10T13:56:53.473Z",
  "engine": {
-  "git": "000f46b",
+  "git": "a48ad01",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2019e41f90bf0f148f76642e6217340d0d899bc38d7948e8193e90d0d30f0a3f",
+  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2319469
+   "plan_zanfei": 2483901
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -395,12 +395,12 @@
    "verifyNote": "链不敏感（实测 7 链同值 1749.167）——按口径只存 1 条断言｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   },
   {
-   "id": "case/莫宁/z01",
+   "id": "case/莫宁/z11",
    "kind": "skill",
-   "skill": "z01",
-   "skillName": "重击伤害",
+   "skill": "z11",
+   "skillName": "重击·位势转换伤害",
    "skillType": "重击",
-   "mult": 37,
+   "mult": 143.16,
    "chainSensitive": false,
    "chainAssert": [
     0,
@@ -412,13 +412,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 573.668,
+     "dmg": 2219.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 37,
-       "dmg": 573.668,
+       "mult": 143.16,
+       "dmg": 2219.631,
        "auto": 0
       }
      ],
@@ -430,13 +430,13 @@
     },
     {
      "chain": 1,
-     "dmg": 573.668,
+     "dmg": 2219.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 37,
-       "dmg": 573.668,
+       "mult": 143.16,
+       "dmg": 2219.631,
        "auto": 0
       }
      ],
@@ -448,13 +448,13 @@
     },
     {
      "chain": 2,
-     "dmg": 573.668,
+     "dmg": 2219.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 37,
-       "dmg": 573.668,
+       "mult": 143.16,
+       "dmg": 2219.631,
        "auto": 0
       }
      ],
@@ -466,13 +466,13 @@
     },
     {
      "chain": 3,
-     "dmg": 573.668,
+     "dmg": 2219.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 37,
-       "dmg": 573.668,
+       "mult": 143.16,
+       "dmg": 2219.631,
        "auto": 0
       }
      ],
@@ -484,13 +484,13 @@
     },
     {
      "chain": 4,
-     "dmg": 573.668,
+     "dmg": 2219.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 37,
-       "dmg": 573.668,
+       "mult": 143.16,
+       "dmg": 2219.631,
        "auto": 0
       }
      ],
@@ -502,13 +502,13 @@
     },
     {
      "chain": 5,
-     "dmg": 573.668,
+     "dmg": 2219.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 37,
-       "dmg": 573.668,
+       "mult": 143.16,
+       "dmg": 2219.631,
        "auto": 0
       }
      ],
@@ -520,13 +520,13 @@
     },
     {
      "chain": 6,
-     "dmg": 573.668,
+     "dmg": 2219.631,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 37,
-       "dmg": 573.668,
+       "mult": 143.16,
+       "dmg": 2219.631,
        "auto": 0
       }
      ],
@@ -538,9 +538,13 @@
     }
    ],
    "expectZero": false,
+   "seed": {
+    "pre": 100
+   },
+   "seedWhy": "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）",
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 573.668）——按口径只存 1 条断言｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+   "verifyNote": "链不敏感（实测 7 链同值 2219.631）——按口径只存 1 条断言｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   },
   {
    "id": "case/莫宁/e21",
@@ -1011,158 +1015,6 @@
    "chainWindow": false,
    "verified": "pending",
    "verifyNote": "链不敏感（实测 7 链同值 2186.486）——按口径只存 1 条断言｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
-  },
-  {
-   "id": "case/莫宁/z11",
-   "kind": "skill",
-   "skill": "z11",
-   "skillName": "重击·位势转换伤害",
-   "skillType": "重击",
-   "mult": 143.16,
-   "chainSensitive": false,
-   "chainAssert": [
-    0,
-    1,
-    3,
-    6
-   ],
-   "deterministic": true,
-   "rows": [
-    {
-     "chain": 0,
-     "dmg": 2219.631,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 143.16,
-       "dmg": 2219.631,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "mo_echo_atk",
-      "mo_passive_er",
-      "wp:mo:top:defPct"
-     ]
-    },
-    {
-     "chain": 1,
-     "dmg": 2219.631,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 143.16,
-       "dmg": 2219.631,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "mo_echo_atk",
-      "mo_passive_er",
-      "wp:mo:top:defPct"
-     ]
-    },
-    {
-     "chain": 2,
-     "dmg": 2219.631,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 143.16,
-       "dmg": 2219.631,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "mo_echo_atk",
-      "mo_passive_er",
-      "wp:mo:top:defPct"
-     ]
-    },
-    {
-     "chain": 3,
-     "dmg": 2219.631,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 143.16,
-       "dmg": 2219.631,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "mo_echo_atk",
-      "mo_passive_er",
-      "wp:mo:top:defPct"
-     ]
-    },
-    {
-     "chain": 4,
-     "dmg": 2219.631,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 143.16,
-       "dmg": 2219.631,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "mo_echo_atk",
-      "mo_passive_er",
-      "wp:mo:top:defPct"
-     ]
-    },
-    {
-     "chain": 5,
-     "dmg": 2219.631,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 143.16,
-       "dmg": 2219.631,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "mo_echo_atk",
-      "mo_passive_er",
-      "wp:mo:top:defPct"
-     ]
-    },
-    {
-     "chain": 6,
-     "dmg": 2219.631,
-     "hits": 1,
-     "parts": [
-      {
-       "idx": 1,
-       "mult": 143.16,
-       "dmg": 2219.631,
-       "auto": 0
-      }
-     ],
-     "buffIds": [
-      "mo_echo_atk",
-      "mo_passive_er",
-      "wp:mo:top:defPct"
-     ]
-    }
-   ],
-   "expectZero": false,
-   "seed": {
-    "pre": 100
-   },
-   "seedWhy": "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）",
-   "chainWindow": false,
-   "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 2219.631）——按口径只存 1 条断言｜★ 重击一律被挡：z21（258.46%）单行 0 伤害 → 走 expectZero（依据见该卡 zeroWhy），z11（位势转换 143.16%）靠 seed 前置列 100 才跑得动（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   },
   {
    "id": "case/莫宁/z21",

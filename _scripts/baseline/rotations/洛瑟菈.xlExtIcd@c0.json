@@ -124,8 +124,8 @@
  ],
  "why": "J-37 ④「**每0.5秒可触发1次**」：2.4 被挡、2.5 放行；17.0 是判别格（有 ICD ⇒ 15.5 之外不吃；无 ICD ⇒ 19.5 之内照吃）。2.5−2.0 恰好 0.5 用的是引擎既有 `(t - last) < icd` 判据、不加 epsilon。",
  "expect": {
-  "cum": 138714,
-  "cumRaw": 138713.804,
+  "cum": 138795,
+  "cumRaw": 138795.068,
   "hits": [
    {
     "sid": "e21",
@@ -205,17 +205,18 @@
    {
     "sid": "a01",
     "idx": 7,
-    "dmg": 1722.792,
+    "dmg": 1804.056,
     "buffIds": [
      "ls_gy_res",
      "wp:洛瑟菈:0",
      "wp:洛瑟菈:1",
-     "wp:洛瑟菈:top:atk"
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
     ]
    }
   ],
   "hitCount": 7,
-  "effTotal": 395.687
+  "effTotal": 12173.592
  },
  "verified": "pending",
  "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「配装通路覆盖卡」：面板不来自 panel.spec，而是比较器每次**现读**引擎的配装通路（core.useEchoConfig：`data\\方案-配装.js` 手写行 → 否则 buildDefaultEchoConfig/SET_BY_ELEM），所以改配装源表或 SET_BY_ELEM 会直接让本卡判红（v447 查明此前 862 张卡全走官方 spec、看不见这条通路）。生成时的配置见 panels[0].specAtGen（套装 xlls／武器 (未预设，走 DEF_WN 默认专武)／5 槽）。"

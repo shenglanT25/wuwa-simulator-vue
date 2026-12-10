@@ -359,8 +359,8 @@
  ],
  "why": "**声骸边的负半**：切到霜渐当拍删掉 `ls_gy_skl`、清空变焦、`c2win` 归 0（`ls_c2_skl` 门关），切回声骸**不复活**（要重新施放追光 e21）⇒ 8.0 / 10.0 两击掉回无窗水平。两臂都在声骸模态收尾 ⇒ 干净成对（排除「难度类型随模态变」的混淆）。",
  "expect": {
-  "cum": 76336,
-  "cumRaw": 76335.819,
+  "cum": 85467,
+  "cumRaw": 85467.058,
   "hits": [
    {
     "sid": "延1",
@@ -374,23 +374,29 @@
    {
     "sid": "e21",
     "idx": 2,
-    "dmg": 28315.379,
+    "dmg": 34279.65,
     "buffIds": [
      "ls_c1_crit",
      "ls_gy_skl",
+     "wp:洛瑟菈:0",
      "wp:洛瑟菈:1",
-     "wp:洛瑟菈:top:atk"
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
     ]
    },
    {
     "sid": "a21",
     "idx": 3,
-    "dmg": 8025.22,
+    "dmg": 11192.187,
     "buffIds": [
      "ls_c1_crit",
      "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
      "wp:洛瑟菈:1",
-     "wp:洛瑟菈:top:atk"
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
     ]
    },
    {
@@ -423,7 +429,7 @@
    }
   ],
   "hitCount": 5,
-  "effTotal": 0,
+  "effTotal": 2152.214,
   "eventCount": 2,
   "events": [
    {
@@ -441,7 +447,7 @@
      "target": "",
      "rules": 1,
      "cleared": [
-      "jiao:1"
+      "jiao:4"
      ],
      "windows": [
       "ls_yy_skdeep",
@@ -467,7 +473,9 @@
      "chr": "洛瑟菈",
      "target": "",
      "rules": 1,
-     "cleared": [],
+     "cleared": [
+      "juan:10"
+     ],
      "windows": [],
      "mode": "声骸",
      "fromMode": "霜渐",

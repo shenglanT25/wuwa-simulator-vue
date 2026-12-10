@@ -6052,10 +6052,28 @@
         const out = {};
         const sp = (def && def.stack) || {};
         for (const sid in sp) {
-          const n = Number(res[sid]) || 0;
-          out[sid] = { n: n, start: n > 0 ? 0 : -1, until: n > 0 ? 999 : -1, at: [], tickAt: -1 };
+          out[sid] = _stkSeed({ def: def, res: res }, sid);
         }
         return out;
+      }
+      // ★ 单个层数资源的「开局簿记」（唯一出处）：`_stkInit`（建状态时）与 `seedAxis`（轴行给了初值时）
+      //   共用同一份 —— 初值 > 0 的层数必须有**真实窗口**（不能一律 `until:999` = 永不衰减）。
+      function _stkSeed(st, rid) {
+        const spec = ((st && st.def && st.def.stack) || {})[rid] || {};
+        const n = Number((st && st.res || {})[rid]) || 0;
+        // 按声明侧 `dur`（**只认数字**；表达式 dur 仍回退 999 = 不猜）从 t=0 起算：
+        //   refresh / none ⇒ until = dur；tick ⇒ tickAt = dur（首跳在 dur，until = dur×n）；
+        //   layer ⇒ 每层 at=[0…]、until = dur。
+        const durN = (typeof spec.dur === "number" && spec.dur > 0 && spec.dur < 999) ? spec.dur : null;
+        const decay = String(spec.decay || "refresh");
+        const at = [];
+        if (n > 0 && durN != null && decay === "layer") { for (let i = 0; i < n; i++) at.push(0); }
+        return {
+          n: n, start: n > 0 ? 0 : -1,
+          until: n > 0 ? (durN != null ? (decay === "tick" ? durN * n : durN) : 999) : -1,
+          at: at,
+          tickAt: (n > 0 && durN != null && decay === "tick") ? durN : -1,
+        };
       }
       // 层的持续时间（秒；`dur` 可写表达式，缺省 999 = 事实上不衰减）
       function _stackDur(st, spec, t) {
@@ -7416,7 +7434,7 @@
               //      「显式 0 覆盖」由轴行填 0 走下面的分支（raw !== "" 且 <= cap），语义天然分开。
               put(def.flag ? (_resLocked(def, st) ? false : !!def.init) : (_resLocked(def, st) ? 0 : (Number(st.res[rid]) || 0)));
               if (st.def.stack && st.def.stack[rid] && st.stk && st.stk[rid]) {
-                st.stk[rid] = { n: Number(st.res[rid]) || 0, start: (Number(st.res[rid]) > 0 ? 0 : -1), until: 999, at: [] };
+                st.stk[rid] = _stkSeed(st, rid);
               }
               continue;
             }
@@ -7424,7 +7442,7 @@
             put(_resLocked(def, st) ? (def.flag ? false : 0) : Math.max(0, Math.min(cap, Number(raw) || 0)));
             // ★ v432：轴行手填的层数也要进计时簿记（首个事件时刻之前算作已存在）
             if (st.def.stack && st.def.stack[rid] && st.stk && st.stk[rid]) {
-              st.stk[rid] = { n: Number(st.res[rid]) || 0, start: (Number(st.res[rid]) > 0 ? 0 : -1), until: 999, at: [] };
+              st.stk[rid] = _stkSeed(st, rid);
             }
           }
         }

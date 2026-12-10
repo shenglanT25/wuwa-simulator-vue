@@ -22,7 +22,7 @@ const event = (t, chr, kind, extra) => ({ t, chr, event: kind, ...(extra ?? {}) 
 function snowAxis(extra = {}) {
   return {
     version: 1, team: FEIXUE,
-    rows: [row(1, '绯雪', 'a01'), row(2, '绯雪', 'r01', extra.r01), row(3, '绯雪', 'r11')],
+    rows: [row(1, '绯雪', 'a01', extra.a01), row(2, '绯雪', 'r01', extra.r01), row(3, '绯雪', 'r11')],
   }
 }
 
@@ -32,10 +32,12 @@ test('资源台账：每个轴行都有前/后快照，雪锈这类此前不可�
   assert.equal(ledger.length, 3, '一行一条记录')
   assert.deepEqual(ledger.map(entry => entry.rowIndex), [0, 1, 2])
   // r01 自带 4 层霜渐 ⇒ 固有【细雪】+1（与审计 §7.2 场景 A 同一事实）
+  // ★ default-full-resources（2026-12-10）：【雪锈】默认满值（0~2 链 1 层 / 3 链 3 层）⇒ 本轴（链 0）起手 1 层，
+  //   r01 的 +1 落到 2 层；delta 仍是 +1（这一条测的「能看见层数变化」不变）。
   const r01 = ledger[1]
   assert.equal(r01.chrName, '绯雪')
-  assert.equal(r01.before['绯雪'].雪锈, 0)
-  assert.equal(r01.after['绯雪'].雪锈, 1)
+  assert.equal(r01.before['绯雪'].雪锈, 1)
+  assert.equal(r01.after['绯雪'].雪锈, 2)
   assert.equal(r01.delta['绯雪'].雪锈, 1)
   // 声明表是数据驱动：绯雪的全部 res 键都在（雪锈是玩家资源，fx* 是内部记账键）
   const settings = getRowSettings(snowAxis(), 2, result)
@@ -51,15 +53,19 @@ test('资源台账：每个轴行都有前/后快照，雪锈这类此前不可�
   assert.deepEqual(visible.map(item => item.key), ['雪锈', 'xn', 'hy', 'ws', 'ch', 'dg'])
   const all = selectResourceFlow(settings, { includeInternal: true })
   assert.ok(all.length >= 4)
-  assert.equal(all.find(item => item.key === '雪锈').before, 1)
-  assert.equal(all.find(item => item.key === '雪锈').after, 1)
+  assert.equal(all.find(item => item.key === '雪锈').before, 2)
+  assert.equal(all.find(item => item.key === '雪锈').after, 2)
 })
 
 test('手填覆盖：本行前值按资源上限夹取并真的改数字，默认无键 = 旧轴逐位相同', () => {
-  const base = simulateAxis(snowAxis())
-  const overridden = simulateAxis(snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 3 } } } }))
+  // ★ default-full-resources（2026-12-10）：【雪锈】默认满值（链 0 = 1 层）⇒ 细雪窗会在第一行就以 30% 打开，
+  //   「3 层 vs 1 层」的对照就看不出来了。这里给**两臂**都加「首行前值显式 0」（演示的正是本批的显式 0 通道），
+  //   再让 r01 行的覆盖把 3 层顶上 ⇒ 60% vs 30% 仍只差那一格。
+  const zeroFirst = { a01: { resourceStateOverrides: { before: { 雪锈: 0 } } } }
+  const base = simulateAxis(snowAxis(zeroFirst))
+  const overridden = simulateAxis(snowAxis({ ...zeroFirst, r01: { resourceStateOverrides: { before: { 雪锈: 3 } } } }))
   // 覆盖走 Mech.stateSet（同一份 _set）⇒ 本行起始 3 层，r11 读到 effectdeep 60%（base 是 30%）
-  const settings = getRowSettings(snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 3 } } } }), 1, overridden)
+  const settings = getRowSettings(snowAxis({ ...zeroFirst, r01: { resourceStateOverrides: { before: { 雪锈: 3 } } } }), 1, overridden)
   assert.deepEqual(settings.resourceStateOverrides, { before: { 雪锈: 3 } })
   assert.equal(settings.resourceStateRecords[0].manualBefore.includes('雪锈'), true)
   const layer3 = overridden.buffWindowHistory.find(window => window.id === 'bx_sf_deep')
@@ -77,10 +83,11 @@ test('手填覆盖：本行前值按资源上限夹取并真的改数字，默�
     { resourceStateOverrides: { before: { 雪锈: '' } } })
   assert.equal(Object.hasOwn(cleared, 'resourceStateOverrides'), false)
   // 覆盖是用户显式行为：台账里记 manualBefore，且**没有**覆盖的行不受影响
-  const ledger = simulateAxis(snowAxis({ r01: { resourceStateOverrides: { before: { 雪锈: 3 } } } })).resourceStateLedger
-  assert.deepEqual(ledger.map(entry => entry.manualBefore), [[], ['雪锈'], []])
+  const ledger = simulateAxis(snowAxis({ ...zeroFirst, r01: { resourceStateOverrides: { before: { 雪锈: 3 } } } })).resourceStateLedger
+  // ★ default-full-resources（2026-12-10）：两臂首行都有「显式 0」覆盖 ⇒ 第 0 行也是手动项
+  assert.deepEqual(ledger.map(entry => entry.manualBefore), [['雪锈'], ['雪锈'], []])
   // 默认（无覆盖）= 与旧输入逐位相同：去掉该字段重算，伤害与 Buff 账本一致
-  const plain = simulateAxis(snowAxis({ r01: { resourceStateOverrides: undefined } }))
+  const plain = simulateAxis(snowAxis({ ...zeroFirst, r01: { resourceStateOverrides: undefined } }))
   assert.equal(plain.total, base.total)
   assert.deepEqual(plain.hits.map(hit => hit.dmg), base.hits.map(hit => hit.dmg))
 })
@@ -90,7 +97,8 @@ test('引擎旁路拒绝负数资源覆盖：记入 ignored，不写状态', () 
   const record = simulateAxis(input).resourceStateLedger[1]
   assert.deepEqual(record.ignoredBefore, ['雪锈'])
   assert.deepEqual(record.manualBefore, [])
-  assert.equal(record.before['绯雪'].雪锈, 0)
+  // ★ default-full-resources（2026-12-10）：负值被忽略 ⇒ 保持**默认满值**那一档（链 0 = 1 层），不是 0
+  assert.equal(record.before['绯雪'].雪锈, 1)
 })
 
 test('本行后值覆盖：把行末资源压回 0，下一行读到 0 层（显式覆盖，不伪装成自动结算）', () => {

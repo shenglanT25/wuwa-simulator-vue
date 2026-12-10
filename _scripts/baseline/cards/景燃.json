@@ -5,14 +5,14 @@
  "canonKey": "景燃",
  "elem": "热熔",
  "role": "主C",
- "generatedAt": "2026-12-10T12:21:09.277Z",
+ "generatedAt": "2026-12-10T13:56:52.127Z",
  "engine": {
-  "git": "df7d9c5",
+  "git": "a48ad01",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "e5d6c566410189aa912b8ef8369cbc4baca094964593ca18851be796b204abf1",
+  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2319469
+   "plan_zanfei": 2483901
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -3544,24 +3544,32 @@
     {
      "t": 6,
      "chr": "景燃",
-     "skill": "变1"
+     "skill": "变1",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 8,
      "chr": "景燃",
-     "skill": "z02"
+     "skill": "z02",
+     "gh": 0,
+     "ghx": 0
     }
    ],
    "soloAxis": [
     {
      "t": 6,
      "chr": "景燃",
-     "skill": "变1"
+     "skill": "变1",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 8,
      "chr": "景燃",
-     "skill": "z02"
+     "skill": "z02",
+     "gh": 0,
+     "ghx": 0
     }
    ],
    "expect": {
@@ -3976,24 +3984,32 @@
     {
      "t": 6,
      "chr": "景燃",
-     "skill": "变1"
+     "skill": "变1",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 8,
      "chr": "景燃",
-     "skill": "z02"
+     "skill": "z02",
+     "gh": 0,
+     "ghx": 0
     }
    ],
    "soloAxis": [
     {
      "t": 6,
      "chr": "景燃",
-     "skill": "变1"
+     "skill": "变1",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 8,
      "chr": "景燃",
-     "skill": "z02"
+     "skill": "z02",
+     "gh": 0,
+     "ghx": 0
     }
    ],
    "expect": {
@@ -4407,29 +4423,39 @@
     {
      "t": 1,
      "chr": "景燃",
-     "skill": "e01"
+     "skill": "e01",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 6,
      "chr": "景燃",
-     "skill": "变1"
+     "skill": "变1",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 8,
      "chr": "景燃",
-     "skill": "z02"
+     "skill": "z02",
+     "gh": 0,
+     "ghx": 0
     }
    ],
    "soloAxis": [
     {
      "t": 6,
      "chr": "景燃",
-     "skill": "变1"
+     "skill": "变1",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 8,
      "chr": "景燃",
-     "skill": "z02"
+     "skill": "z02",
+     "gh": 0,
+     "ghx": 0
     }
    ],
    "expect": {
@@ -4664,64 +4690,88 @@
     {
      "t": 1,
      "chr": "景燃",
-     "skill": "e01"
+     "skill": "e01",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 2,
      "chr": "景燃",
-     "skill": "z11"
+     "skill": "z11",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 3,
      "chr": "景燃",
-     "skill": "z11"
+     "skill": "z11",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 4,
      "chr": "景燃",
-     "skill": "z11"
+     "skill": "z11",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 20,
      "chr": "景燃",
-     "skill": "变1"
+     "skill": "变1",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 22,
      "chr": "景燃",
-     "skill": "z02"
+     "skill": "z02",
+     "gh": 0,
+     "ghx": 0
     }
    ],
    "soloAxis": [
     {
      "t": 1,
      "chr": "景燃",
-     "skill": "e01"
+     "skill": "e01",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 17,
      "chr": "景燃",
-     "skill": "z11"
+     "skill": "z11",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 18,
      "chr": "景燃",
-     "skill": "z11"
+     "skill": "z11",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 19,
      "chr": "景燃",
-     "skill": "z11"
+     "skill": "z11",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 20,
      "chr": "景燃",
-     "skill": "变1"
+     "skill": "变1",
+     "gh": 0,
+     "ghx": 0
     },
     {
      "t": 22,
      "chr": "景燃",
-     "skill": "z02"
+     "skill": "z02",
+     "gh": 0,
+     "ghx": 0
     }
    ],
    "expect": {

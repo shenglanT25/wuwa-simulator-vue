@@ -334,8 +334,8 @@
  ],
  "why": "**队伍型受益面（v484）**：原文主语是「**队伍中角色**声骸技能伤害加成提升 4%」⇒ buff 走 `team:true`；而层数账本在**穿戴者**（仇远）的 `st` 上，队友的声骸施放通过 `anyChr` 推进它。她穿的是自己的套装（不是 xjtdzl）⇒ 与 `dzLazy` 的差 = 她读到的 2 层 × 4% = +0.08（C522 的 `team522` 另用 0 层 / 4 层两档把两端也钉住）",
  "expect": {
-  "cum": 72199,
-  "cumRaw": 72199.317,
+  "cum": 84265,
+  "cumRaw": 84264.559,
   "hits": [
    {
     "sid": "z11",
@@ -350,8 +350,10 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 16665.504,
+    "dmg": 24998.256,
     "buffIds": [
+     "cy_pass_qrc",
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xg_pass_qd",
@@ -363,8 +365,9 @@
    {
     "sid": "q01",
     "idx": 3,
-    "dmg": 19533.365,
+    "dmg": 23265.855,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "thyyzy_p5a_西格莉卡",
      "thyyzy_p5b_西格莉卡",
      "wp:西格莉卡:0",

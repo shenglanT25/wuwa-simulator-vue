@@ -5,14 +5,14 @@
  "canonKey": "仇远",
  "elem": "气动",
  "role": "主C/副C（",
- "generatedAt": "2026-12-06T11:19:22.788Z",
+ "generatedAt": "2026-12-10T13:56:46.974Z",
  "engine": {
-  "git": "000f46b",
+  "git": "a48ad01",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2019e41f90bf0f148f76642e6217340d0d899bc38d7948e8193e90d0d30f0a3f",
+  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
   "testBaseline": {
    "plan_jin": 1091341,
-   "plan_zanfei": 2319469
+   "plan_zanfei": 2483901
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -1418,23 +1418,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 21140.329,
+    "targetDmg": 23964.418,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 5,
       "mult": 347.93,
-      "dmg": 21140.329,
+      "dmg": 23964.418,
       "auto": 0
      }
     ],
-    "soloDmg": 18000.676,
+    "soloDmg": 20405.346,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 347.93,
-      "dmg": 18000.676,
+      "dmg": 20405.346,
       "auto": 0
      }
     ],
@@ -1449,7 +1449,7 @@
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
     ],
-    "ratio": 1.174418616,
+    "ratio": 1.174418606,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1826,7 +1826,8 @@
     {
      "t": 0.3,
      "chr": "仇远",
-     "skill": "a01"
+     "skill": "a01",
+     "td": 0
     },
     {
      "t": 2,
@@ -1842,23 +1843,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 21663.604,
+    "targetDmg": 24557.597,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 347.93,
-      "dmg": 21663.604,
+      "dmg": 24557.597,
       "auto": 0
      }
     ],
-    "soloDmg": 21663.604,
+    "soloDmg": 24557.597,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 347.93,
-      "dmg": 21663.604,
+      "dmg": 24557.597,
       "auto": 0
      }
     ],
@@ -2253,7 +2254,8 @@
     {
      "t": 0.5,
      "chr": "仇远",
-     "skill": "延1"
+     "skill": "延1",
+     "td": 0
     },
     {
      "t": 1.5,
@@ -2269,23 +2271,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 32495.406,
+    "targetDmg": 36836.396,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 347.93,
-      "dmg": 32495.406,
+      "dmg": 36836.396,
       "auto": 0
      }
     ],
-    "soloDmg": 21663.604,
+    "soloDmg": 24557.597,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 347.93,
-      "dmg": 21663.604,
+      "dmg": 24557.597,
       "auto": 0
      }
     ],
@@ -2304,7 +2306,7 @@
      "wp:弗洛洛:top:def",
      "wp:弗洛洛:top:skill:共鸣技能"
     ],
-    "ratio": 1.5,
+    "ratio": 1.50000002,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2680,7 +2682,8 @@
     {
      "t": 0.5,
      "chr": "仇远",
-     "skill": "q01"
+     "skill": "q01",
+     "td": 0
     },
     {
      "t": 1.2,
@@ -3101,7 +3104,8 @@
     {
      "t": 0.5,
      "chr": "仇远",
-     "skill": "q01"
+     "skill": "q01",
+     "td": 0
     },
     {
      "t": 1,

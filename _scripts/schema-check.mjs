@@ -3209,6 +3209,7 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
     }
   }
   // I11：initFromAxis 的每个键都必须有 UI 行字段（否则「有声明、没入口」）
+  const _engSrcI11 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
   for (const cn of Object.keys(STATES)) {
     const st = STATES[cn];
     if (!st || typeof st !== "object") continue;
@@ -3220,10 +3221,17 @@ const MV_VIEWS = (MV_TBL && MV_TBL.views) || {};
       }
       // ★ resource-buff-editing：`seedAxis` 对 initFromAxis 的键只认**数值** `init`（表达式会被 `Number()` 吃成 0）
       //   ⇒ 声明成字符串表达式 = 静默丢失初值。要做成「按链数变初值」请改成 `stack` 或轴级输入，别写表达式。
+      // ★ default-full-resources（2026-12-10）：**上面这条判据的前提已被引擎改掉** —— 旧 `seedAxis`
+      //   对「轴行没填」会按 `def.init` 重算（`Number(表达式)` = NaN ⇒ 0，初值被静默吃掉）；现在的
+      //   keep-init 分支（critical-resource-fix 加的那段）直接沿用 `initTeam` 算好的 `st.res[rid]`
+      //   ⇒ 表达式 init 与模态门结论都保留。所以判据换成**源码锚**：keep-init 分支在 ⇒ 表达式 init 合法；
+      //   分支被删（回退成旧重算）⇒ 仍旧判硬错误。三个表达式用户：心.txy / 绯雪.雪锈 / 西格莉卡.tianfu。
       const def = (st.res || {})[rid] || {};
       if (def.init !== undefined && typeof def.init !== "number") {
-        hard("S5", `DATA_STATES.${cn}.res.${rid}.init=${JSON.stringify(def.init)} 是表达式 —— initFromAxis 的键走 seedAxis，`
-          + `只认数值 init（Number(表达式) = NaN ⇒ 0），初值会被静默吃掉`);
+        if (!/put\(def\.flag \? \(_resLocked\(def, st\) \? false : !!def\.init\) : \(_resLocked\(def, st\) \? 0 : \(Number\(st\.res\[rid\]\) \|\| 0\)\)\);/.test(_engSrcI11)) {
+          hard("S5", `DATA_STATES.${cn}.res.${rid}.init=${JSON.stringify(def.init)} 是表达式，而引擎 \`seedAxis\` 的 keep-init 分支不在`
+            + ` —— 轴行没填时初值会被重算成 0（静默丢失）`);
+        }
       }
     }
   }

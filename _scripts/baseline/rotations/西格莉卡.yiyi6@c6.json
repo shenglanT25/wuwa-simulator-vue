@@ -522,8 +522,8 @@
  ],
  "why": "【语义共鸣】「满 6 层」档 —— 6 个**不同 code** 的施放声骸技能（西格莉卡 q / 仇远 z11·z21·e1 / 坎特蕾拉 e11·a31，全库 castTypes 含「声骸」的 code 只有这 7 个 + q）⇒ 层数顶到 6：每层 气动+3%/声骸技能增伤+3%（全队），满 6 层再给她自己两条 +30%（气动 / 声骸技能增伤）。末两行**故意一行是声骸技能（e11）、一行不是（r1）**：r1 只该吃气动那条、**不该吃声骸技能增伤那条** ⇒ 把 `zone:\"skill\", type:\"声骸\"` 的类型过滤也钉住",
  "expect": {
-  "cum": 349226,
-  "cumRaw": 349226.479,
+  "cum": 555956,
+  "cumRaw": 555956.334,
   "hits": [
    {
     "sid": "a01",
@@ -567,8 +567,10 @@
    {
     "sid": "z21",
     "idx": 4,
-    "dmg": 18183.627,
+    "dmg": 27275.44,
     "buffIds": [
+     "cy_pass_qrc",
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xg_c4_atk",
@@ -581,8 +583,10 @@
    {
     "sid": "e1",
     "idx": 5,
-    "dmg": 11014.322,
+    "dmg": 16521.483,
     "buffIds": [
+     "cy_pass_qrc",
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xg_c4_atk",
@@ -597,6 +601,7 @@
     "idx": 6,
     "dmg": 11134.062,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "wp:坎特蕾拉:0",
      "wp:坎特蕾拉:1",
      "wp:坎特蕾拉:top:atk",
@@ -611,6 +616,7 @@
     "idx": 7,
     "dmg": 91011.876,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "ktrl_pass_du",
      "wp:坎特蕾拉:0",
      "wp:坎特蕾拉:1",
@@ -624,8 +630,9 @@
    {
     "sid": "e11",
     "idx": 8,
-    "dmg": 88972.806,
+    "dmg": 281103.687,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "thyyzy_p5a_西格莉卡",
      "thyyzy_p5b_西格莉卡",
      "wp:西格莉卡:0",
@@ -646,6 +653,7 @@
     "idx": 9,
     "dmg": 82760.93,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "thyyzy_p5b_西格莉卡",
      "wp:西格莉卡:0",
      "wp:西格莉卡:1",

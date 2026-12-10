@@ -33,12 +33,13 @@ test('绯雪【雪锈】与漂泊者-湮灭【暗涌】都有行级手填入口�
   assert.ok(snowField, '绯雪必须有雪锈行字段')
   assert.equal(snowField.row, 'xl')
   assert.equal(Number(snowField.max), 3)
-  assert.equal(Number(snowField.def), 0)
-  // 手填 → 引擎初值（2 层 ⇒ effectdeep 30%；0 层 ⇒ 没有细雪 buff）
+  // ★ default-full-resources（2026-12-10）：雪锈 def 0 → 3（默认满值；0~2 链由 init 表达式给 1 层）
+  assert.equal(Number(snowField.def), 3)
+  // 手填 → 引擎初值（2 层 ⇒ effectdeep 30%；**显式 0** ⇒ 没有细雪 buff）
   const result = simulateAxis(snow)
   const deep = result.buffWindowHistory.find(window => window.id === 'bx_sf_deep')
   assert.match(deep.name, /30%/)
-  const zero = simulateAxis(axis('绯雪', { skill: 'r11' }))
+  const zero = simulateAxis(axis('绯雪', { skill: 'r11', row: { xl: 0 } }))
   assert.equal(zero.buffWindowHistory.some(window => window.id === 'bx_sf_deep'), false)
   // 漂泊者-湮灭：initFromAxis 早就声明了 anyong，本批补上 UI 入口（C5 追加段开门）
   const rover = { version: 1, team: { main: '漂泊者-湮灭', sub1: '千咲', sub2: '守岸人' },
@@ -49,7 +50,8 @@ test('绯雪【雪锈】与漂泊者-湮灭【暗涌】都有行级手填入口�
   assert.equal(anyong.row, 'anyong')
   assert.equal(Number(anyong.max), 1)
   const opened = simulateAxis(rover)
-  const closed = simulateAxis({ ...rover, rows: [row(1, '漂泊者-湮灭', 'a10')] })
+  // ★ default-full-resources（2026-12-10）：暗涌默认满值 1 ⇒ 「关门」那一臂必须显式填 0（否则两者都开门）
+  const closed = simulateAxis({ ...rover, rows: [row(1, '漂泊者-湮灭', 'a10', { anyong: 0 })] })
   assert.equal(opened.hits.length, 2, '暗涌开门 ⇒ C5 追加一段')
   assert.equal(closed.hits.length, 1)
   assert.ok(opened.total > closed.total)

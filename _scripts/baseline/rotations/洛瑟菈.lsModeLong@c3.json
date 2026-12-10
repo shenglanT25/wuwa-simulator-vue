@@ -616,8 +616,8 @@
  ],
  "why": "**60.4 秒洛瑟菈 modeSwitch 覆盖长轴**：六轮「霜渐开蒙太奇/慢镜头/2 链窗 → 切声骸 → 声骸重新开窗 → 切回霜渐」。每条 modeSwitch 都是真实事件行、零命中；切走当拍清胶卷/变焦与旧模态窗，切回不复活。本卡与 migrate-fingerprint 的 `lsModeLong` 段共用同一份行表，事件行和窗口清理旁路账都进指纹。",
  "expect": {
-  "cum": 3232345,
-  "cumRaw": 3232344.799,
+  "cum": 3260009,
+  "cumRaw": 3260008.548,
   "hits": [
    {
     "sid": "延1",
@@ -632,13 +632,15 @@
    {
     "sid": "e21",
     "idx": 2,
-    "dmg": 30832.301,
+    "dmg": 37326.73,
     "buffIds": [
      "ls_c1_crit",
      "ls_gy_res",
      "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
      "wp:洛瑟菈:1",
-     "wp:洛瑟菈:top:atk"
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
     ]
    },
    {
@@ -706,10 +708,11 @@
    {
     "sid": "a21",
     "idx": 7,
-    "dmg": 9575.987,
+    "dmg": 11192.187,
     "buffIds": [
      "ls_c1_crit",
      "ls_gy_skl",
+     "ls_jiao_cdm",
      "wp:洛瑟菈:0",
      "wp:洛瑟菈:1",
      "wp:洛瑟菈:top:atk",
@@ -720,7 +723,7 @@
    {
     "sid": "a41",
     "idx": 8,
-    "dmg": 137794.881,
+    "dmg": 154531.101,
     "buffIds": [
      "ls_c1_crit",
      "ls_c2_skl",
@@ -737,7 +740,7 @@
    {
     "sid": "a11",
     "idx": 9,
-    "dmg": 23192.474,
+    "dmg": 26009.374,
     "buffIds": [
      "ls_c1_crit",
      "ls_c2_skl",
@@ -1694,7 +1697,7 @@
    }
   ],
   "hitCount": 73,
-  "effTotal": 117532.014,
+  "effTotal": 126648.125,
   "eventCount": 12,
   "events": [
    {
@@ -1712,7 +1715,7 @@
      "target": "",
      "rules": 1,
      "cleared": [
-      "juan:6"
+      "juan:10"
      ],
      "windows": [
       "ls_yy_gndeep",
@@ -1739,7 +1742,7 @@
      "target": "",
      "rules": 1,
      "cleared": [
-      "jiao:2"
+      "jiao:4"
      ],
      "windows": [
       "ls_gy_skl"

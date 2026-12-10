@@ -7463,8 +7463,37 @@ for (const role of ALL_ROLES) {
     });
     eng.installPanels(specs);
     for (const [k, v] of Object.entries(comp.chains || {})) eng.setChain(k, v);
-    const withMate = eng.runAxis(comp.axis.map(fullRow));
-    const solo = eng.runAxis(comp.soloAxis.map(fullRow));
+    // ★ default-full-resources（2026-12-10）：**对比卡的「背景资源」显式钉 0**。
+    //   这批把 §4.1 的玩家资源改成默认满值；对比卡的语义是「两条臂只差一个触发器」——
+    //   若两臂都带着满值资源（例：仇远【挑灯问剑】600 ⇒ 固有【竹照】恒开 +30% 声骸技能），
+    //   "no trigger ⇒ ×1" 就不再成立（实测漂移 12 张：1.5 / 1.1449 / 1.717 …）。
+    //   处理 = 把**背景角色**的那一格在两条臂上都显式填 0（= 玩家在轴行填 0，D199 档位口径），
+    //   让比值仍只归因到被证的那条触发器；不改任何断言的容差。
+    const COMP_RES_ZERO = {
+      "comp/仇远~弗洛洛/a33/noTrigger": { "仇远": { td: 0 } },
+      "comp/仇远~弗洛洛/a33/outro": { "仇远": { td: 0 } },
+      "comp/仇远~西格莉卡/z11/mateWearsMeNot": { "仇远": { td: 0 } },
+      "comp/仇远~西格莉卡/z11/mateBothWear": { "仇远": { td: 0 } },
+      "comp/尤诺/a11/afterSelf-pledge": { "尤诺": { gbs: 0 } },
+      "comp/尤诺/r31/afterSelf-pledge": { "尤诺": { gbs: 0 } },
+      // 这张卡的对照臂原本吃「进场 10 层」（默认满值后变 24）⇒ 显式钉回 10 层，比值仍只归因到 pre:13 那一格
+      "comp/弗洛洛/a11/ysGain": { "弗洛洛": { ys: 10 } },
+      "comp/景燃~布兰特/变1/ghTeam": { "景燃": { gh: 0, ghx: 0 } },
+      "comp/景燃/变1/ghSelfOnly": { "景燃": { gh: 0, ghx: 0 } },
+      "comp/景燃~布兰特/变1/ghNoShield": { "景燃": { gh: 0, ghx: 0 } },
+      "comp/景燃/变1/ghNoHit": { "景燃": { gh: 0, ghx: 0 } },
+      "comp/赞妮~菲比/z13/lightNoise": { "赞妮": { ember: 0 } },
+      "comp/菲比~赞妮/z13/lightNoise": { "赞妮": { ember: 0 } },
+    };
+    const _zRes = COMP_RES_ZERO[comp.id];
+    const _pinRow = (r) => {
+      const z = _zRes && _zRes[String(r.chr)];
+      return z ? Object.assign({}, r, z) : r;
+    };
+    const _axisPinned = comp.axis.map(_pinRow);
+    const _soloPinned = comp.soloAxis.map(_pinRow);
+    const withMate = eng.runAxis(_axisPinned.map(fullRow));
+    const solo = eng.runAxis(_soloPinned.map(fullRow));
     const pick = (res) => res.hits.filter((h) => h.sid === comp.targetSkill && sameChr(h.chr, comp.target));
     const w = summarize(pick(withMate)), s = summarize(pick(solo));
     const ratio = s.dmg ? +(w.dmg / s.dmg).toFixed(9) : null;
@@ -7479,8 +7508,8 @@ for (const role of ALL_ROLES) {
         source: panelOf(p).source
       })),
       chains: comp.chains || {},
-      axis: comp.axis,
-      soloAxis: comp.soloAxis,
+      axis: _axisPinned,          // ★ 存**钉过 0 的**那份（baseline-run 原样重放，必须与算的是同一组行）
+      soloAxis: _soloPinned,
       expect: {
         targetDmg: w.dmg, targetHits: w.hits, targetParts: w.parts,
         soloDmg: s.dmg, soloHits: s.hits, soloParts: s.parts,

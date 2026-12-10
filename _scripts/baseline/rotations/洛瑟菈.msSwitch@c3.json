@@ -206,8 +206,8 @@
  ],
  "why": "**切走再切回的负半**：按原文「洛瑟菈切换模态时，上述效果提前结束」——三扇窗被删、胶卷清零、`c2win` 归 0（2 链两条撤窗且不再开）⇒ ⑥ 只剩 1 链的 10 秒暴击窗（不属这套条款，本来就该留）。**切回霜渐不复活的证据** = ⑥ 与 `msKeep` ⑤ 同时点、同技能，但数字明显更小；事件行本身不产生命中（命中数三条臂相同）。",
  "expect": {
-  "cum": 253838,
-  "cumRaw": 253838.36,
+  "cum": 260333,
+  "cumRaw": 260332.789,
   "hits": [
    {
     "sid": "延1",
@@ -222,13 +222,15 @@
    {
     "sid": "e21",
     "idx": 2,
-    "dmg": 30832.301,
+    "dmg": 37326.73,
     "buffIds": [
      "ls_c1_crit",
      "ls_gy_res",
      "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
      "wp:洛瑟菈:1",
-     "wp:洛瑟菈:top:atk"
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
     ]
    },
    {
@@ -279,7 +281,7 @@
    }
   ],
   "hitCount": 5,
-  "effTotal": 4274.84,
+  "effTotal": 9659.026,
   "eventCount": 2,
   "events": [
    {
@@ -297,7 +299,7 @@
      "target": "",
      "rules": 1,
      "cleared": [
-      "juan:4"
+      "juan:10"
      ],
      "windows": [
       "ls_yy_gndeep",
@@ -323,7 +325,9 @@
      "chr": "洛瑟菈",
      "target": "",
      "rules": 1,
-     "cleared": [],
+     "cleared": [
+      "jiao:4"
+     ],
      "windows": [],
      "mode": "霜渐",
      "fromMode": "声骸",

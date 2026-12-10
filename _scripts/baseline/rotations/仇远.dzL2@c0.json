@@ -182,8 +182,8 @@
  ],
  "why": "**不同名 ⇒ 叠 1 层（v484）**：z11 与 q01 是两条不同的声骸技能（去重键 `evChr|code` 不同）⇒ z11 给 q01 叠上第 1 层，q01 读到 +4%（自己那一次不计入本击）",
  "expect": {
-  "cum": 48365,
-  "cumRaw": 48364.819,
+  "cum": 49967,
+  "cumRaw": 49966.797,
   "hits": [
    {
     "sid": "z11",
@@ -198,8 +198,9 @@
    {
     "sid": "q01",
     "idx": 2,
-    "dmg": 9398.273,
+    "dmg": 11000.251,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",
@@ -211,6 +212,7 @@
     "idx": 3,
     "dmg": 2966.098,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",

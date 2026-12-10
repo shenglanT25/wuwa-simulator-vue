@@ -114,8 +114,8 @@
  ],
  "why": "【落雪】第二半（施放延奏）+ 两半互斥（v480 / 112 号 J-36）：原文「每次清除【落雪】效果时，上述效果仅能同时触发一个」—— 落雪被延奏清掉之后，同一段轴上再来共鸣解放也开不了 p5b。①⑤ 是「无【落雪】不吃」的两端、④ 是互斥半。★ v596（U-01 批）：`xlls_p5c` 补了 `forNext:true + requireSkill:\"变*\"`（原文「使**下一个变奏技能登场**的角色冷凝伤害提升25%」）⇒ **本轴是单角色轴（只有洛瑟菈）⇒ p5c 结构性 0**（没有收件人），所以这张卡不再承担「p5c 正半」；正半/反半改由 `rotation/洛瑟菈.xlRitualNext@c0`（双角色）与 C659 ⑤ 守。本卡保留的价值 = 两半互斥（p5b）+「单角色轴上 p5c 恒 0」这条新事实（C515 ⑤ 同判据）。",
  "expect": {
-  "cum": 64142,
-  "cumRaw": 64141.597,
+  "cum": 67151,
+  "cumRaw": 67151.358,
   "hits": [
    {
     "sid": "延1",
@@ -130,12 +130,14 @@
    {
     "sid": "e21",
     "idx": 2,
-    "dmg": 13694.413,
+    "dmg": 16704.174,
     "buffIds": [
      "ls_gy_res",
      "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
      "wp:洛瑟菈:1",
-     "wp:洛瑟菈:top:atk"
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
     ]
    },
    {
@@ -178,7 +180,7 @@
    }
   ],
   "hitCount": 5,
-  "effTotal": 633.099
+  "effTotal": 8946.079
  },
  "verified": "pending",
  "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「配装通路覆盖卡」：面板不来自 panel.spec，而是比较器每次**现读**引擎的配装通路（core.useEchoConfig：`data\\方案-配装.js` 手写行 → 否则 buildDefaultEchoConfig/SET_BY_ELEM），所以改配装源表或 SET_BY_ELEM 会直接让本卡判红（v447 查明此前 862 张卡全走官方 spec、看不见这条通路）。生成时的配置见 panels[0].specAtGen（套装 xlls／武器 (未预设，走 DEF_WN 默认专武)／5 槽）。"

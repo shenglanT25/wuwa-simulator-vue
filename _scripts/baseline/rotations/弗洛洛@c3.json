@@ -200,13 +200,13 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 443368,
-  "cumRaw": 443367.794,
+  "cum": 672862,
+  "cumRaw": 672862.302,
   "hits": [
    {
     "sid": "a21",
     "idx": 1,
-    "dmg": 57939.124,
+    "dmg": 65679.084,
     "buffIds": [
      "ch__3_skilldeep_23",
      "mu_12",
@@ -219,7 +219,7 @@
    {
     "sid": "a33",
     "idx": 2,
-    "dmg": 38994.487,
+    "dmg": 44203.675,
     "buffIds": [
      "ch__3_skilldeep_23",
      "sxbazm_p3_crit",
@@ -232,7 +232,7 @@
    {
     "sid": "a34",
     "idx": 3,
-    "dmg": 37044.371,
+    "dmg": 41993.046,
     "buffIds": [
      "ch__3_skilldeep_23",
      "sxbazm_p3_crit",
@@ -245,7 +245,7 @@
    {
     "sid": "a35",
     "idx": 4,
-    "dmg": 38994.487,
+    "dmg": 44203.675,
     "buffIds": [
      "ch__3_skilldeep_23",
      "sxbazm_p3_crit",
@@ -258,7 +258,7 @@
    {
     "sid": "a11",
     "idx": 5,
-    "dmg": 193084.342,
+    "dmg": 389144.038,
     "buffIds": [
      "ch__3_skilldeep_23",
      "mu_14",
@@ -272,7 +272,7 @@
    {
     "sid": "e11",
     "idx": 6,
-    "dmg": 53242.133,
+    "dmg": 60354.631,
     "buffIds": [
      "ch__3_skilldeep_23",
      "mu_13",
@@ -285,7 +285,7 @@
    {
     "sid": "r1",
     "idx": 7,
-    "dmg": 24068.848,
+    "dmg": 27284.153,
     "buffIds": [
      "ch__3_skilldeep_23",
      "sxbazm_p3_crit",

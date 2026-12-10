@@ -200,13 +200,13 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 309491,
-  "cumRaw": 309491.43,
+  "cum": 448131,
+  "cumRaw": 448130.554,
   "hits": [
    {
     "sid": "a21",
     "idx": 1,
-    "dmg": 57939.124,
+    "dmg": 65679.084,
     "buffIds": [
      "mu_12",
      "sxbazm_p3_crit",
@@ -218,7 +218,7 @@
    {
     "sid": "a33",
     "idx": 2,
-    "dmg": 21663.604,
+    "dmg": 24557.597,
     "buffIds": [
      "sxbazm_p3_crit",
      "sxbazm_p3_skl",
@@ -230,7 +230,7 @@
    {
     "sid": "a34",
     "idx": 3,
-    "dmg": 20580.206,
+    "dmg": 23329.47,
     "buffIds": [
      "sxbazm_p3_crit",
      "sxbazm_p3_skl",
@@ -242,7 +242,7 @@
    {
     "sid": "a35",
     "idx": 4,
-    "dmg": 21663.604,
+    "dmg": 24557.597,
     "buffIds": [
      "sxbazm_p3_crit",
      "sxbazm_p3_skl",
@@ -254,7 +254,7 @@
    {
     "sid": "a11",
     "idx": 5,
-    "dmg": 110333.91,
+    "dmg": 222368.022,
     "buffIds": [
      "sxbazm_p3_crit",
      "sxbazm_p3_skl2",
@@ -266,7 +266,7 @@
    {
     "sid": "e11",
     "idx": 6,
-    "dmg": 53242.133,
+    "dmg": 60354.631,
     "buffIds": [
      "mu_13",
      "sxbazm_p3_crit",
@@ -278,7 +278,7 @@
    {
     "sid": "r1",
     "idx": 7,
-    "dmg": 24068.848,
+    "dmg": 27284.153,
     "buffIds": [
      "sxbazm_p3_crit",
      "wp:弗洛洛:top:atk",

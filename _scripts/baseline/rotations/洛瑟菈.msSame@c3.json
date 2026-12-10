@@ -199,8 +199,8 @@
  ],
  "why": "**同模态切换 = 没切**：与 `msKeep` 只差第 5 行的一条事件行（切到当前模态），其余逐行相同 ⇒ 整轴累计与 `msKeep` **逐位相同**（引擎 `realSwitch` 不清层、数据规则 `if:\"evRealSwitch\"` 不撤窗）。反向证据 = 把这条事件行改成 `mode:\"声骸\"` 就退化成 `msSwitch`（C671 ⑦ 现场改坏判红）。",
  "expect": {
-  "cum": 262929,
-  "cumRaw": 262929.18,
+  "cum": 269424,
+  "cumRaw": 269423.609,
   "hits": [
    {
     "sid": "延1",
@@ -215,13 +215,15 @@
    {
     "sid": "e21",
     "idx": 2,
-    "dmg": 30832.301,
+    "dmg": 37326.73,
     "buffIds": [
      "ls_c1_crit",
      "ls_gy_res",
      "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
      "wp:洛瑟菈:1",
-     "wp:洛瑟菈:top:atk"
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
     ]
    },
    {
@@ -275,7 +277,7 @@
    }
   ],
   "hitCount": 5,
-  "effTotal": 7540.857,
+  "effTotal": 14469.287,
   "eventCount": 1,
   "events": [
    {

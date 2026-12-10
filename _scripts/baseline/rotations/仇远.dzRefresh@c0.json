@@ -197,8 +197,8 @@
  ],
  "why": "**4 层时刷新持续时间（v484）**：与 `dzExpire` 逐行相同，只多 20 秒那一次声骸施放 ⇒ 45 秒那行仍是 4 层；`dzExpire` 没有那次刷新 ⇒ 窗在 31.4 关闭、层数重置 ⇒ 45 秒只有 q01 自己 1 层。两张卡的 45 秒行**差恰 +0.12**（C522 的 `refresh522`）",
  "expect": {
-  "cum": 92118,
-  "cumRaw": 92117.864,
+  "cum": 110031,
+  "cumRaw": 110030.551,
   "hits": [
    {
     "sid": "z11",
@@ -213,8 +213,10 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 16509.654,
+    "dmg": 24764.482,
     "buffIds": [
+     "cy_pass_qrc",
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",
@@ -224,8 +226,10 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 9703.701,
+    "dmg": 14555.551,
     "buffIds": [
+     "cy_pass_qrc",
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",
@@ -235,8 +239,9 @@
    {
     "sid": "q01",
     "idx": 4,
-    "dmg": 9825.467,
+    "dmg": 11427.445,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",
@@ -246,8 +251,9 @@
    {
     "sid": "q11",
     "idx": 5,
-    "dmg": 10039.53,
+    "dmg": 11641.582,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",
      "xjtdzl_p3b_仇远"
@@ -256,8 +262,9 @@
    {
     "sid": "q01",
     "idx": 6,
-    "dmg": 10039.064,
+    "dmg": 11641.042,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",
      "xjtdzl_p3b_仇远"

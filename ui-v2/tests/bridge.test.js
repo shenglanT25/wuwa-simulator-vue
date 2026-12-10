@@ -41,7 +41,8 @@ function compare(actual, expected) {
   }
 }
 
-for (const [id, kpi] of [['plan_jin', 1091341], ['plan_zanfei', 2319469]]) {
+// ★ default-full-resources（2026-12-10）：赞妮【烈阳余烬】默认满值 60 ⇒ 赞菲光 2,319,469 → 2,483,901
+for (const [id, kpi] of [['plan_jin', 1091341], ['plan_zanfei', 2483901]]) {
   test(`${id} 的轴行伤害、命中、结算与总伤逐项等于原版`, async t => {
     const expected = await original(id)
     const input = getPresetInput(id)

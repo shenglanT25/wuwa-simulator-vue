@@ -616,7 +616,7 @@
    }
   ],
   "hitCount": 16,
-  "effTotal": 160997.226
+  "effTotal": 169612.575
  },
  "verified": "pending",
  "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"

@@ -192,8 +192,8 @@
  ],
  "why": "`dzRefresh` 的**对照侧**（不刷新版）：用来把「4 层刷新」从「窗口自然延长」里分辨出来 —— 本卡 45 秒那行必须是 0 层（+0），否则说明 `res.xjzdUntil` 根本没在管过期",
  "expect": {
-  "cum": 81224,
-  "cumRaw": 81223.946,
+  "cum": 95933,
+  "cumRaw": 95932.602,
   "hits": [
    {
     "sid": "z11",
@@ -208,8 +208,10 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 16509.654,
+    "dmg": 24764.482,
     "buffIds": [
+     "cy_pass_qrc",
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",
@@ -219,8 +221,10 @@
    {
     "sid": "e1",
     "idx": 3,
-    "dmg": 9703.701,
+    "dmg": 14555.551,
     "buffIds": [
+     "cy_pass_qrc",
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",
@@ -230,8 +234,9 @@
    {
     "sid": "q01",
     "idx": 4,
-    "dmg": 9825.467,
+    "dmg": 11427.445,
     "buffIds": [
+     "cy_zhuzhao_skill",
      "wp:仇远:0",
      "wp:仇远:top:atk",
      "xjtdzl_p3a_仇远",
