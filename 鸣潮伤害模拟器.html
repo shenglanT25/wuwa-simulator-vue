@@ -9631,6 +9631,15 @@
           const _segCoopSet = new Set(Array.isArray(_segSd.coopSegments) ? _segSd.coopSegments.map(Number) : []);
           const _segLastK = _segRows.length - 1;
           const _segAddAt = (_segPlanNow.at === "first") ? 0 : _segLastK;
+          /* ★ 缺陷修复批 2（T1，Wu 2026-12-10 裁定「协同段吃轴行 coopMult，与聚合一致」）：
+             取基础倍率的判据与聚合路径 `_splitSegs` **逐字同源** ——
+             `协同段 && ev.coopMult 非空 ⇒ Number(ev.coopMult)`，否则 `hitMults[段] × _segScale`。
+             ⚠ **不乘 `_segScale`**：聚合路径也不乘（coopMult 是「协同单段倍率」绝对值，与 `ev.mult` 缩放无关）。
+             不填 `coopMult` 时两条分支都不走 ⇒ `_segBase` 与旧实现逐位相同（段表 `pending-video` 时更不可能进这里）。 */
+          const _segBaseOf = function (_si) {
+            return (_segCoopSet.has(_si) && ev.coopMult != null && ev.coopMult !== "")
+              ? Number(ev.coopMult) : Number(_segHits[_si] || 0) * _segScale;
+          };
           _segRows.forEach(function (_row, _sk) {
             const _sidx = _row.si, _sst = _row.st;
             out.push({
@@ -9647,7 +9656,7 @@
               cond: ev.cond, offBuffs: ev.offBuffs, buffStates: ev.buffStates,
               note: (ev.note || "") + " · " + (_sst.name || ("段" + (_sidx + 1))),
               _segChild: true, segIndex: _sidx, _segCast: _segPlanNow.castSegs,
-              _segBase: Number(_segHits[_sidx] || 0) * _segScale,
+              _segBase: _segBaseOf(_sidx),
               _segAddOnce: _sk === _segAddAt,
               _segCoop: _segCoopSet.has(_sidx),
               _rowIdx: ev._rowIdx,
@@ -10416,17 +10425,20 @@
                所以逐段求和与合计乘一次在数学上等价（只有浮点尾数差异）。
                段明细进 `details[].segs`（账本仍是一条 `骇破响应·<角色>`，合计口径与下游消费者形状不变）。 */
             var d, _segOut = null;
+            // ★ 缺陷修复批 2（H1）：两个调用点（逐段 / 单发）都传同一份档位基础值；
+            //   一次算出整条结算共用（`harmBaseOf()` 读轴级 `harmCost`，默认 4C = 10027 逐位不变）。
+            var _hbBase = harmBaseOf();
             if (_respSegs) {
               _segOut = [];
               d = 0;
               for (var _si = 0; _si < _respSegs.length; _si++) {
                 // 数据侧 `hits` 是百分比（1094.19 = 1094.19%）；`harmResponseDamage` 的 mult 是「倍率/100」
-                var _sdv = harmResponseDamage((Number(_respSegs[_si]) || 0) / 100 * _mulScale, 90, null, null, hb);
+                var _sdv = harmResponseDamage((Number(_respSegs[_si]) || 0) / 100 * _mulScale, 90, null, null, hb, _hbBase);
                 _segOut.push(_sdv);
                 d += _sdv;
               }
             } else {
-              d = harmResponseDamage(mult, 90, null, null, hb);
+              d = harmResponseDamage(mult, 90, null, null, hb, _hbBase);
             }
             /* ★ v553（J-109）：**`DATA_STATES[x].harmCrit` = 本人震谐响应的「固定暴击」**
                ------------------------------------------------------------
@@ -17363,8 +17375,19 @@
       if (!hr || !hr.respSkill || hr.respSkill !== sd.code) return null;
       return { owner: _cn, skill: sd.code, why: "响应派生技能：倍率已由响应结算，本行不计直伤（避免双算）" };
     }
-    function harmResponseDamage(mult, lv, enemyLv, elemRes, harmBoost) {
-      const BASE = 10027;                                   // 4C 基础值（同处决）
+    /* ★ 缺陷修复批 2（H1，Wu 2026-12-10 裁定「响应随档位变、默认 4C 不变」）：
+       **处决与响应共用的「目标档位基础值」唯一出口**。
+       档位 = 轴级输入 `harmCost`（唯一表 `DATA_HARM_GAUGE.costBase`：1C=716 / 3C=2149 / 4C=10027）；
+       默认 4 ⇒ 10027，与旧常量**逐位相同** ⇒ 没设档位的旧轴/旧探针一位不动。
+       此前 `harmResponseDamage` 写死 `BASE = 10027`，打 1C/3C 目标时响应恒按 4C 算（1C 高估 ×14.0）。 */
+    function harmBaseOf() {
+      const _costTab = ((window.DATA_HARM_GAUGE || {}).costBase) || {};
+      const _cost = (typeof axisVal === "function") ? axisVal("harmCost") : 4;
+      return _costTab[_cost] || 10027;
+    }
+    function harmResponseDamage(mult, lv, enemyLv, elemRes, harmBoost, base) {
+      // 基础值与处决同源；第 6 参缺省/非正数时回落到同一出口（旧调用不带该参也不变形）
+      const BASE = (Number(base) > 0) ? Number(base) : harmBaseOf();
       const defF = (lv + 100) / (lv + (enemyLv || targetLevel()) + 199);
       const resF = Math.max(0.1, 1 - (elemRes == null ? 0.10 : elemRes));
       return BASE * (mult || 0) * defF * resF * (1 + 0.01 * (harmBoost || 0)) * (1 - targetDmgRed());

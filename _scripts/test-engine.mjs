@@ -48992,6 +48992,168 @@ let c548 = false, n548 = "";
   } catch (e) { n712 = "ERR " + (e && e.stack); }
   add("C712", "initFromAxis↔轴行字段对账(I11)", c712, n712);
 
+// ★ 缺陷修复批 2（H1）：震谐/骇破响应伤害必须随轴级「目标档位 `harmCost`」变，**默认 4C 逐位不变**。
+  //   病根（`_work\defect-hunt-2026-12-10-0545.md` §1.3）：`harmResponseDamage` 写死 `BASE = 10027`（4C），
+  //   而处决（`Engine.Damage.hit` 的 `sd.type === "谐度破坏"` 分支）早就按档位取 `DATA_HARM_GAUGE.costBase`
+  //   ⇒ 打 1C/3C 目标时响应恒按 4C 结算（1C 高估 ×14.004；`心@c0` 1C 总伤虚高 135,169.455）。
+  //   Wu 2026-12-10 裁定：**响应随档位变、默认 4C 不变**（不改响应/处决的抗性语义）。
+  //   守五件事（成对，D201／反向在体内，D4）：
+  //     ① 表读：`harmBaseOf()` 三档 = 716 / 2149 / 10027（唯一表 `DATA_HARM_GAUGE.costBase`）；
+  //     ② 比值：三档响应 `dmg` / 4C 响应 `dmg` 恰 = 716/10027 与 2149/10027（相对 1e-12）；
+  //     ③ 默认 4C 逐位不变：不填档位（默认 4）与显式 4 同值，且 == C704 已钉的 `114,371.52145611824`；
+  //     ④ effect（`effTotal`，响应那一本账）必须随档位变 —— 「只改处决、响应仍写死 4C」时这一条判红；
+  //     ⑤ 体内反向（改完立刻还原）：把唯一表 `costBase["4"]` 临时改成 20000 ⇒ 响应必须 ×20000/10027
+  //        （证明响应真的读这张表，而不是又抄了一份常量）。
+  let c713 = false, n713 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('丽贝卡');
+      var mk = function(t,chr,sid){ return {t:t, chr:chr, skill:sid, mult:null, times:1, res:0, note:''}; };
+      var seed = function(off){ var s = { hgV: 100, targetState: {} }; s.targetState[off] = { stacks: 1, until: 99 }; return s; };
+      function run1(rows, sd){ Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); return runSimulation(rows, sd || null); }
+      var arm = function(cost){
+        AxisIn.reset();
+        if (cost != null) AxisIn.set('harmCost', cost);
+        var r = run1([mk(1,'丽贝卡','谐1')], seed('骇破·偏移'));
+        var hs = (r.effDetail||[]).filter(function(e){ return e.kind; });
+        return { n: hs.length, resp: hs.length ? hs[0].dmg : null, name: hs.length ? (hs[0].name || '') : '',
+                 eff: r.effTotal, cum: r.cum, base: (typeof harmBaseOf === 'function' ? harmBaseOf() : 'NOFN'),
+                 cost: AxisIn.val('harmCost') };
+      };
+      var out = { a1: arm(1), a3: arm(3), a4: arm(4), aDef: arm(null) };
+      var tab = ((window.DATA_HARM_GAUGE || {}).costBase) || {};
+      var bak4 = tab['4'];
+      tab['4'] = 20000;
+      AxisIn.reset(); AxisIn.set('harmCost', 4);
+      var rT = run1([mk(1,'丽贝卡','谐1')], seed('骇破·偏移'));
+      var hsT = (rT.effDetail||[]).filter(function(e){ return e.kind; });
+      out.aTab = { resp: hsT.length ? hsT[0].dmg : null, base: harmBaseOf() };
+      tab['4'] = bak4;
+      AxisIn.reset();
+      return JSON.stringify(out);
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const near = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-6 : tol);
+    const rel = (a, b, tol) => Math.abs(a - b) <= Math.abs(b) * (tol == null ? 1e-12 : tol);
+    const b713 = [];
+    if (!(o.a4.base === 10027 && o.a3.base === 2149 && o.a1.base === 716)) {
+      b713.push(`harmBaseOf 三档=${o.a4.base}/${o.a3.base}/${o.a1.base}（应 10027/2149/716）`);
+    }
+    if (!(o.a4.cost === 4 && o.a3.cost === 3 && o.a1.cost === 1)) b713.push(`轴级档位没被写进去：${o.a4.cost}/${o.a3.cost}/${o.a1.cost}`);
+    if (!(o.a1.n === 1 && o.a4.n === 1)) b713.push(`响应条数 ${o.a1.n}/${o.a4.n}（应各 1）`);
+    if (!(rel(o.a1.resp, o.a4.resp * 716 / 10027) && rel(o.a3.resp, o.a4.resp * 2149 / 10027))) {
+      b713.push(`响应比 1C/4C=${o.a1.resp / o.a4.resp}、3C/4C=${o.a3.resp / o.a4.resp}`
+        + `（应 ${716 / 10027} / ${2149 / 10027}）`);
+    }
+    if (!(near(o.a4.resp, 114371.52145611824, 1e-6) && near(o.aDef.resp, o.a4.resp, 1e-9) && o.aDef.cost === 4)) {
+      b713.push(`默认 4C 变了：显式 ${o.a4.resp} / 不填 ${o.aDef.resp}（应 114371.521456）`);
+    }
+    if (!(o.a4.eff > o.a3.eff && o.a3.eff > o.a1.eff)) {
+      b713.push(`effect 没随档位变：1C ${o.a1.eff} / 3C ${o.a3.eff} / 4C ${o.a4.eff}`);
+    }
+    if (!(near(o.a4.eff - o.a1.eff, o.a4.resp - o.a1.resp, 1e-6))) {
+      b713.push(`effect 差额 ${o.a4.eff - o.a1.eff} ≠ 响应差额 ${o.a4.resp - o.a1.resp}（处决不进 effect 账）`);
+    }
+    if (!(o.aTab.base === 20000 && rel(o.aTab.resp, o.a4.resp * 20000 / 10027))) {
+      b713.push(`⑤ 改表后响应没变：base ${o.aTab.base}、resp ${o.aTab.resp}（应 ×20000/10027）`);
+    }
+    const callLines = html.split(/\r?\n/).filter((ln) => /=\s*harmResponseDamage\(/.test(ln));
+    const wiredOk = /function harmBaseOf\(\)/.test(html) && !/const BASE = 10027;/.test(html)
+      && callLines.length === 2 && callLines.every((ln) => ln.indexOf("_hbBase") >= 0);
+    if (!wiredOk) b713.push(`源码锚：harmBaseOf=${/function harmBaseOf\(\)/.test(html)}、`
+      + `旧常量残留=${/const BASE = 10027;/.test(html)}、调用点 ${callLines.length} 条（都应传 _hbBase）`);
+    c713 = b713.length === 0;
+    n713 = `①基础值 ${o.a1.base}/${o.a3.base}/${o.a4.base}｜②响应 ${o.a1.resp.toFixed(6)}/${o.a3.resp.toFixed(6)}/${o.a4.resp.toFixed(6)}`
+      + `（1C/4C=${(o.a1.resp / o.a4.resp).toFixed(6)}、3C/4C=${(o.a3.resp / o.a4.resp).toFixed(6)}）`
+      + `｜③默认 4C ${o.aDef.resp.toFixed(6)}｜④effect ${o.a1.eff.toFixed(3)}/${o.a3.eff.toFixed(3)}/${o.a4.eff.toFixed(3)}`
+      + `｜⑤改表 20000 ⇒ ${o.aTab.resp.toFixed(6)}｜源码锚=${wiredOk}`
+      + `${b713.length ? " ✗ " + b713.join("; ") : " ✓"}`;
+  } catch (e) { n713 = "ERR " + (e && e.stack); }
+  add("C713", "响应伤害随harmCost档位(三档比值/默认4C不变/effect随档/表读反向)", c713, n713);
+
+  // ★ 缺陷修复批 2（T1）：**段模式的协同段必须吃轴行 `coopMult`**（与聚合同判据、不乘 `_segScale`）。
+  //   病根（`_work\defect-hunt-2026-12-10-0701.md` §1.3）：`expandAuto` 的段事件 `_segBase` 只认
+  //   `hitMults[段] × _segScale`，从不读 `ev.coopMult`（尽管把 `coopMult` 原样带进了事件对象）
+  //   ⇒ 变11 `coopMult=50`：聚合 4,703.539 ↔ 段模式 2,962.721（−37.0%），违反「Σ段 = 整合」（114 §11 / C702 口径）。
+  //   Wu 2026-12-10 裁定：**协同段吃轴行 `coopMult`**（与聚合一致）；默认无 `coopMult` 时逐位不变。
+  //   守四件事（成对，D201）：
+  //     ① 同轴同配装同 buff 快照：段模式总伤 == 聚合总伤（本轮实测同为 `4703.539301919149`）；
+  //     ② 逐段：三个协同段 `mult === 50`（轴行绝对值，**不乘 `_segScale`**）、第 4 段仍 118.3，
+  //        且逐段 `dmg` 两模式逐位相同；动作起点行仍 0 伤（段模式语义未变）；
+  //     ③ 成对反向（体内）：同一行**不填** `coopMult` ⇒ 两模式都回 data 值（`mult` 16.9、总伤 `2962.721364235319`）；
+  //     ④ 源码锚：`_segBaseOf` 的分支与聚合 `_splitSegs` **同判据**（逐字）。
+  let c714 = false, n714 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('坎特蕾拉');
+      var kk = Object.keys(SKILLS).filter(function(x){ return chrCN(x) === '坎特蕾拉'; })[0];
+      var sk = (SKILLS[kk]||[]).filter(function(y){ return y.id === '变11'; })[0];
+      var bakK = sk.segments;
+      sk.segments = { fps:60, status:'video', calibrated:true, steps:[
+        { id:'k1', name:'第1段', hit:0, startFrame:0,  damageFrame:0,  endFrame:10, cancelFromFrame:10, cancelToFrame:14 },
+        { id:'k2', name:'第2段', hit:1, startFrame:10, damageFrame:12, endFrame:20, cancelFromFrame:20, cancelToFrame:24 },
+        { id:'k3', name:'第3段', hit:2, startFrame:20, damageFrame:24, endFrame:32, cancelFromFrame:32, cancelToFrame:36 },
+        { id:'k4', name:'第4段', hit:3, startFrame:32, damageFrame:40, endFrame:52, cancelFromFrame:52, cancelToFrame:60 } ],
+        endFrame:66, source:'fixture:batch2-h1-t1', note:'fixture' };
+      var go = function(segMode, coop){
+        var row = { t:5, chr:'坎特蕾拉', skill:'变11', mult:null, times:1, res:0 };
+        if (coop != null) row.coopMult = coop;
+        if (segMode === 1) row.segPlan = {};
+        AxisIn.reset(); AxisIn.set('segMode', segMode);
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation([row]);
+        return { cum: r.cum, hits: (r.hits||[]).filter(function(h){ return h.sid === '变11'; })
+          .map(function(h){ return { dmg:h.dmg, mult:h.mult, t:h.t,
+            seg:(h.segmentIndex === undefined ? null : h.segmentIndex), coop:!!h.coop, act:!!h.segAction }; }) };
+      };
+      var out = {};
+      try {
+        out.agg50 = go(0, 50);
+        out.seg50 = go(1, 50);
+        out.aggNo = go(0, null);
+        out.segNo = go(1, null);
+      } finally { sk.segments = bakK; AxisIn.reset(); }
+      return JSON.stringify(out);
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const near = (a, b, tol) => Math.abs(a - b) < (tol == null ? 1e-6 : tol);
+    const segsOf = (r) => r.hits.filter((h) => !h.act).sort((a, b) => a.seg - b.seg);
+    const b714 = [];
+    const s50 = segsOf(o.seg50), a50 = segsOf(o.agg50), sNo = segsOf(o.segNo);
+    if (!(s50.length === 4 && a50.length === 4 && sNo.length === 4)) {
+      b714.push(`段数 ${s50.length}/${a50.length}/${sNo.length}（应各 4）`);
+    }
+    if (!o.seg50.hits.some((h) => h.act && Math.abs(h.dmg) < 1e-9)) b714.push("段模式动作起点行不是 0 伤");
+    if (!(o.seg50.cum === o.agg50.cum)) b714.push(`①段模式 ${o.seg50.cum.toPrecision(17)} ≠ 聚合 ${o.agg50.cum.toPrecision(17)} (Δ=${(o.seg50.cum - o.agg50.cum).toExponential(3)})`);
+    const coopM = s50.slice(0, 3).map((h) => h.mult);
+    if (!coopM.every((v) => v === 50)) b714.push(`协同段 mult=${JSON.stringify(coopM)}（应 [50,50,50]）`);
+    if (!(s50[3] && s50[3].mult === 118.3)) b714.push(`第 4 段 mult=${s50[3] && s50[3].mult}（应 118.3，非协同不吃 coopMult）`);
+    if (!s50.every((h, i) => near(h.dmg, a50[i].dmg, 1e-9))) {
+      b714.push(`逐段 dmg 两模式不等 ${JSON.stringify(s50.map((h) => h.dmg))} vs ${JSON.stringify(a50.map((h) => h.dmg))}`);
+    }
+    if (!(sNo.slice(0, 3).every((h) => h.mult === 16.9) && sNo[3] && sNo[3].mult === 118.3
+      && o.segNo.cum === o.aggNo.cum)) {
+      b714.push(`③不填 coopMult：段 mult=${JSON.stringify(sNo.map((h) => h.mult))}（协同段应 16.9、第 4 段 118.3）、`
+        + `总伤 ${o.segNo.cum.toPrecision(17)}/${o.aggNo.cum.toPrecision(17)}（两模式应逐位相同）`);
+    }
+    // 绝对总伤随上游残留变（D190），这里只钉**算术比**：Σmult 268.3 / 169（3×50+118.3 / 3×16.9+118.3）
+    //   ⇒ 两臂比必须恰等于它（每段 dmg 对 mult 线性，同轴同配装同乘区）。
+    const wantRatio = 268.3 / 169;
+    if (!(Math.abs(o.agg50.cum / o.aggNo.cum - wantRatio) <= wantRatio * 1e-12)) {
+      b714.push(`③b 吃/不吃 coopMult 的总伤比 ${o.agg50.cum / o.aggNo.cum}（应 268.3/169 = ${wantRatio}）`);
+    }
+    const srcOk = /const _segBaseOf = function \(_si\)/.test(html)
+      && /_segCoopSet\.has\(_si\) && ev\.coopMult != null && ev\.coopMult !== ""/.test(html)
+      && /const _base = _isCoop && ev\.coopMult != null && ev\.coopMult !== ""/.test(html);
+    if (!srcOk) b714.push("④源码锚：段路径 `_segBaseOf` 与聚合 `_base` 的同判据没同时命中");
+    c714 = b714.length === 0;
+    n714 = `①段模式 ${o.seg50.cum} == 聚合 ${o.agg50.cum}｜②协同段 mult=${JSON.stringify(coopM)}、第4段 ${s50[3] && s50[3].mult}`
+      + `、逐段 dmg ${JSON.stringify(s50.map((h) => Number(h.dmg.toFixed(6))))}`
+      + `｜③不填 coopMult ⇒ mult=${JSON.stringify(sNo.map((h) => h.mult))}、总伤 ${o.segNo.cum}（比 ${(o.agg50.cum / o.aggNo.cum).toFixed(9)}）`
+      + `｜④源码锚=${srcOk}${b714.length ? " ✗ " + b714.join("; ") : " ✓"}`;
+  } catch (e) { n714 = "ERR " + (e && e.stack); }
+  add("C714", "段模式协同段吃coopMult(段=聚合逐位/段mult=50/不填回data值)", c714, n714);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }
