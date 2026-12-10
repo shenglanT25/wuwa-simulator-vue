@@ -301,7 +301,8 @@ test('坏存档保留原文，存储读取或写入失败后仍可导出', () =>
   const disk = memory()
   disk.setItem(storageKey, '{')
   const broken = boot(disk)
-  assert.equal(Math.round(broken.team.current.value.result.total), 1091341)
+  // ★ multiplier-pool-resources（2026-12-10）：默认工作区的今折守随韶光默认满值 ⇒ 1,091,341 → 1,134,033
+  assert.equal(Math.round(broken.team.current.value.result.total), 1134033)
   assert.match(broken.workspace.status.value, /无法恢复/)
   broken.workspace.saveAs('备份方案')
   assert.equal(disk.getItem(storageKey), '{')

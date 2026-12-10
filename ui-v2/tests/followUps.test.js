@@ -97,7 +97,8 @@ test('来源行不在当前轴时退回未确认，不挂到任何相邻行', ()
 
 test('真实预设里原版总伤未被来源记录改变', () => {
   // ★ default-full-resources（2026-12-10）：赞妮余烬默认满值 60 ⇒ 赞菲光 2,319,469 → 2,483,901
-  for (const [id, total] of [['plan_jin', 1091341], ['plan_zanfei', 2483901]]) {
+  // ★ multiplier-pool-resources（2026-12-10）：今汐韶光默认满值 50 ⇒ 今折守 1,091,341 → 1,134,033（同 bridge.test）
+  for (const [id, total] of [['plan_jin', 1134033], ['plan_zanfei', 2483901]]) {
     const result = simulateAxis(getPresetInput(id))
     assert.ok(Math.abs(result.total - total) < 1, `${id} 总伤应保持 ${total}，实际 ${result.total}`)
   }

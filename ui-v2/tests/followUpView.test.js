@@ -147,7 +147,13 @@ test('真实折枝墨鹤的派生命中显示这一笔自己的 Buff 与资源�
   const { selectFollowUps } = await server.ssrLoadModule('/src/rotation/followUps.js')
   const { selectRowBreakdown } = await server.ssrLoadModule('/src/rotation/rowBreakdown.js')
   const { getPresetInput, getTeamView, simulateAxis } = await server.ssrLoadModule('/src/engine/bridge.js')
-  const input = getPresetInput('plan_jin')
+  // ★ multiplier-pool-resources（2026-12-10）：【韶光】默认满值 50 时，池满 ⇒ 协同命中不再产生
+  //   「+2 层」账（原文「上限50点」满了就丢弃）⇒ 本断言要看的【韶光】账本（`冷凝协同`）就整段不渲染。
+  //   这里把今汐的起始值显式填 0（轴行字段 `sg`，= 玩家在轴行填 0）保住鉴别力；产品默认满值由
+  //   bridge.test 的 KPI 对拍与基准卡守。
+  const base = getPresetInput('plan_jin')
+  const jinRow = base.rows.findIndex(row => row.chr === 'jin')
+  const input = { ...base, rows: base.rows.map((row, i) => i === jinRow ? { ...row, sg: 0 } : row) }
   const result = simulateAxis(input)
   const rows = result.rows.map((row, rowIndex) => ({
     rowIndex, key: `k${rowIndex}`, t: input.rows[rowIndex].t, chr: input.rows[rowIndex].chr, direct: row.direct,

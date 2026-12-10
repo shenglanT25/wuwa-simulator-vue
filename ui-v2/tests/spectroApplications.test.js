@@ -4,7 +4,13 @@ import { boot } from '../../_scripts/回归探针.mjs'
 import { getPresetInput, parseRowOverrides, simulateAxis } from '../src/engine/bridge.js'
 import { selectRowBreakdown } from '../src/rotation/rowBreakdown.js'
 
-const preset = getPresetInput('plan_zanfei')
+// ★ multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100 ⇒ 「转化每层 +5」会被上限吃掉
+//   （本文件断言 `blazeGained: 5`）。与 blaze.test.js 同一口径：焰光起始值显式订 0（轴行字段 `yg`）。
+const preset = (() => {
+  const p = getPresetInput('plan_zanfei')
+  const index = p.rows.findIndex(row => row.chr === 'zan')
+  return { ...p, rows: p.rows.map((row, i) => i === index ? { ...row, yg: 0 } : row) }
+})()
 const applications = (result, rowIndex) => selectRowBreakdown(result, rowIndex).spectroApplications
 
 test('同刻菲比 e11 独占光噪附加与转化，关闭本行附加后只移除本行记录', async t => {

@@ -5,7 +5,16 @@ import { getPresetInput, getRowSettings, parseRowOverrides, simulateAxis } from 
 import { selectRowBreakdown } from '../src/rotation/rowBreakdown.js'
 
 const step = 34
-const input = getPresetInput('plan_zanfei')
+// ★ multiplier-pool-resources（2026-12-10）：【焰光】自本批起默认满值 100（审计 §4.2/§4.5）。
+//   本文件测的是**逐点增减的账**（获得 10 / 转化每层 +5 / 上限裁剪 / 实扣 40），满值起手会让
+//   「获得被上限吃掉」全变成 0 增量、失去鉴别力。做法与 default-full 批同一口径：把**起始值显式填 0**
+//   （轴行字段 `yg`，= 玩家在轴行填 0）⇒ 本文件所有期望数字一位不改。
+//   产品默认满值那一侧由 bridge.test（plan_jin/plan_zanfei KPI 对拍）＋ `baseline-run` 的 420 张卡守。
+const input = (() => {
+  const preset = getPresetInput('plan_zanfei')
+  const index = preset.rows.findIndex(row => row.chr === 'zan')
+  return { ...preset, rows: preset.rows.map((row, i) => i === index ? { ...row, yg: 0 } : row) }
+})()
 function edit(axis, index, draft) {
   return { ...axis, rows: axis.rows.map((row, i) => i === index ? parseRowOverrides(axis, i, draft) : row) }
 }

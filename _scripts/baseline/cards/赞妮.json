@@ -5,13 +5,13 @@
  "canonKey": "zan",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-12-10T13:56:46.616Z",
+ "generatedAt": "2026-12-10T14:56:15.321Z",
  "engine": {
-  "git": "a48ad01",
+  "git": "d420830",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
+  "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
   "testBaseline": {
-   "plan_jin": 1091341,
+   "plan_jin": 1134033,
    "plan_zanfei": 2483901
   },
   "critMode": "expect",
@@ -573,7 +573,7 @@
    "skill": "z13",
    "skillName": "重斩·终夜伤害",
    "skillType": "重击",
-   "mult": 397.63,
+   "mult": 795.63,
    "chainSensitive": true,
    "chainAssert": [
     0,
@@ -585,13 +585,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 45871.189,
+     "dmg": 91785.062,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 397.63,
-       "dmg": 45871.189,
+       "mult": 795.63,
+       "dmg": 91785.062,
        "auto": 0
       }
      ],
@@ -605,13 +605,13 @@
     },
     {
      "chain": 1,
-     "dmg": 45871.189,
+     "dmg": 91785.062,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 397.63,
-       "dmg": 45871.189,
+       "mult": 795.63,
+       "dmg": 91785.062,
        "auto": 0
       }
      ],
@@ -625,13 +625,13 @@
     },
     {
      "chain": 2,
-     "dmg": 46505.857,
+     "dmg": 93054.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 397.63,
-       "dmg": 46505.857,
+       "mult": 795.63,
+       "dmg": 93054.988,
        "auto": 0
       }
      ],
@@ -646,13 +646,13 @@
     },
     {
      "chain": 3,
-     "dmg": 46505.857,
+     "dmg": 93054.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 397.63,
-       "dmg": 46505.857,
+       "mult": 795.63,
+       "dmg": 93054.988,
        "auto": 0
       }
      ],
@@ -667,13 +667,13 @@
     },
     {
      "chain": 4,
-     "dmg": 46505.857,
+     "dmg": 93054.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 397.63,
-       "dmg": 46505.857,
+       "mult": 795.63,
+       "dmg": 93054.988,
        "auto": 0
       }
      ],
@@ -688,13 +688,13 @@
     },
     {
      "chain": 5,
-     "dmg": 46505.857,
+     "dmg": 93054.988,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 397.63,
-       "dmg": 46505.857,
+       "mult": 795.63,
+       "dmg": 93054.988,
        "auto": 0
       }
      ],
@@ -709,13 +709,13 @@
     },
     {
      "chain": 6,
-     "dmg": 65108.2,
+     "dmg": 298789.518,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 556.682,
-       "dmg": 65108.2,
+       "mult": 2554.682,
+       "dmg": 298789.518,
        "auto": 0
       }
      ],
@@ -725,6 +725,7 @@
       "wp:zan:top:atk",
       "zan_aa",
       "zan_c6",
+      "zan_c6_dyn",
       "zan_set5_crit",
       "zan_talent_elem"
      ]
@@ -733,7 +734,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=46505.857 / c6=65108.200（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=93054.988 / c6=298789.518（共 3 档）"
   },
   {
    "id": "case/赞妮/r01",
@@ -1442,23 +1443,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 95140.244,
+    "targetDmg": 190369.017,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 397.63,
-      "dmg": 95140.244,
+      "mult": 795.63,
+      "dmg": 190369.017,
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 91785.062,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
@@ -1479,7 +1480,7 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 2.074074077,
+    "ratio": 2.074074069,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2942,19 +2943,22 @@
     {
      "t": 0.5,
      "chr": "赞妮",
-     "skill": "r01"
+     "skill": "r01",
+     "yg": 0
     },
     {
      "t": 1,
      "chr": "赞妮",
-     "skill": "z13"
+     "skill": "z13",
+     "yg": 0
     }
    ],
    "soloAxis": [
     {
      "t": 1,
      "chr": "赞妮",
-     "skill": "z13"
+     "skill": "z13",
+     "yg": 0
     }
    ],
    "expect": {
@@ -3191,19 +3195,22 @@
     {
      "t": 0.5,
      "chr": "赞妮",
-     "skill": "r01"
+     "skill": "r01",
+     "yg": 0
     },
     {
      "t": 1,
      "chr": "赞妮",
-     "skill": "z13"
+     "skill": "z13",
+     "yg": 0
     }
    ],
    "soloAxis": [
     {
      "t": 1,
      "chr": "赞妮",
-     "skill": "z13"
+     "skill": "z13",
+     "yg": 0
     }
    ],
    "expect": {
@@ -3461,23 +3468,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 45871.189,
+    "targetDmg": 91785.062,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 91785.062,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
@@ -3888,23 +3895,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 51610.423,
+    "targetDmg": 91785.062,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 447.38,
-      "dmg": 51610.423,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
-    "soloDmg": 39826.73,
+    "soloDmg": 79690.52,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 39826.73,
+      "mult": 795.63,
+      "dmg": 79690.52,
       "auto": 0
      }
     ],
@@ -3921,7 +3928,7 @@
      "wp:zan:top:atk",
      "zan_talent_elem"
     ],
-    "ratio": 1.295873977,
+    "ratio": 1.151768893,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -4312,23 +4319,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 45871.189,
+    "targetDmg": 91785.062,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 91785.062,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],

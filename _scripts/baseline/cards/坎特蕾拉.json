@@ -5,13 +5,13 @@
  "canonKey": "坎特蕾拉",
  "elem": "湮灭",
  "role": "主C/副C（",
- "generatedAt": "2026-12-10T13:56:48.279Z",
+ "generatedAt": "2026-12-10T14:56:16.977Z",
  "engine": {
-  "git": "a48ad01",
+  "git": "d420830",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
+  "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
   "testBaseline": {
-   "plan_jin": 1091341,
+   "plan_jin": 1134033,
    "plan_zanfei": 2483901
   },
   "critMode": "expect",

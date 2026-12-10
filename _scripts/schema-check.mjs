@@ -1469,6 +1469,19 @@ for (const chr of Object.keys(STATES)) {
   //   第一个用户 = `DATA_STATES.弗洛洛.res.cmdEff`（C6 两条互斥窗的层数容器，恒 1）。
   //   ⚠ 只豁免「有 buff[] 的」：没有 buff[] 的纯层数资源仍按老判据（没人写 = 死声明）。
   const stackBoxes = Object.keys(st.stack || {}).filter(k => (((st.stack || {})[k] || {}).buff || []).length > 0);
+  // ★ multiplier-pool-resources（2026-12-10）：**倍率池资源（`skillPool:true`）的读者在引擎里**，不是规则
+  //   （`Engine.Damage.hit` 在命中前按 `label === sd.resName` 读它）。所以：
+  //     ① 死声明豁免它们；但② 补一条更硬的契约 —— 必须真有技能 `resName === label`，否则「写而不读」。
+  const spRes = resIds.filter(k => (st.res[k] || {}).skillPool);
+  for (const id of spRes) {
+    const label = String((st.res[id] || {}).label || "");
+    const poolSkills = ((W.DATA_SKILLS_DB || {})[chr] || []).filter(s => String(s.resName || "") === label);
+    if (!label) hard("S5", `DATA_STATES.${chr}.res.${id} 标了 skillPool:true 却没写 label —— 引擎按 label 与 sd.resName 对齐，永远匹配不上`);
+    else if (!poolSkills.length) {
+      hard("S5", `DATA_STATES.${chr}.res.${id} 标了 skillPool:true，但 ${chr} 没有任何技能的 resName === "${label}"`
+        + ` —— 倍率池不会读它（写而不读）`);
+    }
+  }
   const used = new Set(), flagsUsed = new Set();
   for (const [i, rule] of (st.rules || []).entries()) {
     const tag = `DATA_STATES.${chr}.rules[${i}]`;
@@ -1678,6 +1691,7 @@ for (const chr of Object.keys(STATES)) {
   for (const id of resIds) {
     if (flags.includes(id)) { if (!flagsUsed.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 是标志位但没有任何规则 set/clear 它`); continue; }
     if (stackBoxes.includes(id)) continue;    // ★ C685：带 buff[] 的容器由 stackStep 每事件重写（见上）
+    if (spRes.includes(id)) continue;         // ★ multiplier-pool-resources：读者 = 引擎的倍率池（上面已核 resName 对齐）
     if (!used.has(id)) warn("S5", `DATA_STATES.${chr}.res.${id} 声明了但从没被任何规则引用（死声明）`);
   }
   // ---------------------------------------------------------------- S5 · autoConsume（★ parallel/heart · C688）
@@ -2311,7 +2325,20 @@ for (const [cn, decl] of Object.entries(AXIS_FIELDS)) {
     if (!f.label) hard("S5", `${ftag} 缺 label（界面要显示中文标签）`);
     if (res) {
       if (res.label && f.label && res.label !== f.label) hard("S5", `${ftag}.label="${f.label}" 与 res.${f.key}.label="${res.label}" 不一致`);
-      if (res.max !== undefined && Number(res.max) !== Number(f.max)) hard("S5", `${ftag}.max=${f.max} 与 res.${f.key}.max=${res.max} 不一致（界面与声明两把尺子）`);
+      // ★ multiplier-pool-resources（2026-12-10）：`res.max` **允许是表达式**（赞妮【焰光】100/150 随灼焰形态）。
+      //   旧判据 `Number(res.max) !== Number(f.max)` 对表达式恒真（NaN）⇒ 第一个表达式用户想加轴行字段会直接判硬错误。
+      //   新判据（不放宽）：表达式 max ⇒ `f.max` 必须是数字，且**必须作为字面量出现在表达式里**
+      //   （界面那一格只能填到「可能的最高上限」，不许写成任意数）；数值 max 仍逐位相等。
+      if (typeof res.max === "string") {
+        const _lits = (String(res.max).match(/\d+(?:\.\d+)?/g) || []);
+        if (!isNum(Number(f.max))) hard("S5", `${ftag}.max=${f.max} 必须是数字（res.${f.key}.max 是表达式，界面要一个数值上限）`);
+        else if (_lits.indexOf(String(Number(f.max))) < 0) {
+          hard("S5", `${ftag}.max=${f.max} 不在 res.${f.key}.max="${res.max}" 的数字字面量里（${_lits.join(" / ")}）`
+            + ` —— 界面允许填的值超出了资源上限的表达式`);
+        }
+      } else if (res.max !== undefined && Number(res.max) !== Number(f.max)) {
+        hard("S5", `${ftag}.max=${f.max} 与 res.${f.key}.max=${res.max} 不一致（界面与声明两把尺子）`);
+      }
       if (res.init !== undefined && isNum(Number(res.init)) && Number(res.init) !== Number(f.def)) {
         hard("S5", `${ftag}.def=${f.def} 与 res.${f.key}.init=${res.init} 不一致（轴行没填时的初值两处不同）`);
       }
@@ -2321,6 +2348,41 @@ for (const [cn, decl] of Object.entries(AXIS_FIELDS)) {
       rowsUsed.push(f.row);
     }
   }
+}
+// ★ multiplier-pool-resources（2026-12-10）：**获取侧（`DATA_RES_GAIN`）与声明侧资源的对账**
+//   为什么要有它：`DATA_RES_GAIN.<角色>.resKey` 是「引擎 RES_AUTO 把层数写到哪条 res 上」的唯一串线，
+//   而 `cap` 又是「池子上限」的第二处数字 —— 两处任一漂移都**不报错、只是静默错**：
+//     · `resKey` 拼错 / 该角色没声明这条 res ⇒ 引擎回落到对象自己的 `pool`（= 又变成第二份账，白改）；
+//     · `cap` ≠ `res.max` ⇒ 生成侧按 50 封顶、消耗侧按 res.max 夹取（或反过来）⇒ 上限两把尺子。
+//   判据：有 `resKey` ⇒ 必须是该角色 `DATA_STATES[x].res` 的键，且 `cap === Number(res.max)`（表达式 max 跳过，只提醒）。
+//   ★ 没有 `resKey` 的条目 = 旧口径（池子住引擎对象里），本契约不碰（fail-open 只在声明了绑定的条目上生效）。
+{
+  const RES_GAIN = W.DATA_RES_GAIN || {};
+  const gainBound = [];
+  for (const [cn, g] of Object.entries(RES_GAIN)) {
+    if (cn.startsWith("_") || !g || typeof g !== "object") continue;
+    if (g.resKey === undefined) continue;
+    const rk = String(g.resKey || "");
+    const st = STATES[cn];
+    const res = st && st.res && st.res[rk];
+    if (!st) { hard("S5", `DATA_RES_GAIN.${cn}.resKey 指向的角色没有 DATA_STATES 声明`); continue; }
+    if (!res) {
+      hard("S5", `DATA_RES_GAIN.${cn}.resKey="${rk}" 不在 DATA_STATES.${cn}.res 里（可用：${Object.keys(st.res || {}).join(" / ") || "（无）"}）`
+        + ` —— 引擎 RES_AUTO 会回落到自己的 pool 副本（= 两本账）`);
+      continue;
+    }
+    if (typeof res.max === "number" && Number(g.cap) !== Number(res.max)) {
+      hard("S5", `DATA_RES_GAIN.${cn}.cap=${g.cap} 与 DATA_STATES.${cn}.res.${rk}.max=${res.max} 不一致（获取侧与声明侧两把尺子）`);
+    }
+    if (typeof res.max === "string" && !isNum(Number(g.cap))) {
+      hard("S5", `DATA_RES_GAIN.${cn}.cap=${g.cap} 必须是数字（res.${rk}.max 是表达式时也要一个数值上限）`);
+    }
+    if (!res.skillPool) {
+      hard("S5", `DATA_RES_GAIN.${cn}.resKey="${rk}" 指向的资源没有 \`skillPool:true\` —— 获取侧往它写，倍率池却不读它（写而不读）`);
+    }
+    gainBound.push(cn + "." + rk);
+  }
+  if (!gainBound.length) warn("S5", "DATA_RES_GAIN 里没有任何 resKey 绑定（获取侧全部住引擎副本）—— 确认不是漏写");
 }
 
 // ---------------------------------------------------------------- v430 未建模批 2：**轴级输入契约**（DATA_AXIS_FIELDS._axis）

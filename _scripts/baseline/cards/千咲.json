@@ -5,13 +5,13 @@
  "canonKey": "千咲",
  "elem": "湮灭",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-10T13:56:46.846Z",
+ "generatedAt": "2026-12-10T14:56:15.554Z",
  "engine": {
-  "git": "a48ad01",
+  "git": "d420830",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
+  "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
   "testBaseline": {
-   "plan_jin": 1091341,
+   "plan_jin": 1134033,
    "plan_zanfei": 2483901
   },
   "critMode": "expect",
@@ -394,7 +394,7 @@
    "skill": "r21",
    "skillName": "锯环·终结伤害",
    "skillType": "共鸣解放",
-   "mult": 257.67,
+   "mult": 516.67,
    "chainSensitive": true,
    "chainAssert": [
     0,
@@ -406,13 +406,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 13743.227,
+     "dmg": 27557.391,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 257.67,
-       "dmg": 13743.227,
+       "mult": 516.67,
+       "dmg": 27557.391,
        "auto": 0
       }
      ],
@@ -424,13 +424,13 @@
     },
     {
      "chain": 1,
-     "dmg": 13743.227,
+     "dmg": 27557.391,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 257.67,
-       "dmg": 13743.227,
+       "mult": 516.67,
+       "dmg": 27557.391,
        "auto": 0
       }
      ],
@@ -442,13 +442,13 @@
     },
     {
      "chain": 2,
-     "dmg": 18179.139,
+     "dmg": 36452.112,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 257.67,
-       "dmg": 18179.139,
+       "mult": 516.67,
+       "dmg": 36452.112,
        "auto": 0
       }
      ],
@@ -462,13 +462,13 @@
     },
     {
      "chain": 3,
-     "dmg": 39994.105,
+     "dmg": 58267.078,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 566.874,
-       "dmg": 39994.105,
+       "mult": 825.874,
+       "dmg": 58267.078,
        "auto": 0
       }
      ],
@@ -483,13 +483,13 @@
     },
     {
      "chain": 4,
-     "dmg": 39994.105,
+     "dmg": 58267.078,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 566.874,
-       "dmg": 39994.105,
+       "mult": 825.874,
+       "dmg": 58267.078,
        "auto": 0
       }
      ],
@@ -504,13 +504,13 @@
     },
     {
      "chain": 5,
-     "dmg": 39994.105,
+     "dmg": 58267.078,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 566.874,
-       "dmg": 39994.105,
+       "mult": 825.874,
+       "dmg": 58267.078,
        "auto": 0
       }
      ],
@@ -525,13 +525,13 @@
     },
     {
      "chain": 6,
-     "dmg": 39994.105,
+     "dmg": 58267.078,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 566.874,
-       "dmg": 39994.105,
+       "mult": 825.874,
+       "dmg": 58267.078,
        "auto": 0
       }
      ],
@@ -548,7 +548,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c2=18179.139 / c3=39994.105（共 3 档）"
+   "verifyNote": "链敏感：断点 c2=36452.112 / c3=58267.078（共 3 档）"
   },
   {
    "id": "case/千咲/e11",
@@ -1403,23 +1403,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 56114.728,
+    "targetDmg": 112281.671,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 397.63,
-      "dmg": 56114.728,
+      "mult": 795.63,
+      "dmg": 112281.671,
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 91785.062,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
@@ -1438,7 +1438,7 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.223310955,
+    "ratio": 1.223310946,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1830,23 +1830,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 46365.817,
+    "targetDmg": 92774.779,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 397.63,
-      "dmg": 46365.817,
+      "mult": 795.63,
+      "dmg": 92774.779,
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 91785.062,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
@@ -1864,7 +1864,7 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.010782978,
+    "ratio": 1.010782986,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2256,23 +2256,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 67337.673,
+    "targetDmg": 134738.005,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 397.63,
-      "dmg": 67337.673,
+      "mult": 795.63,
+      "dmg": 134738.005,
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 91785.062,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
@@ -2292,7 +2292,7 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.467973132,
+    "ratio": 1.467973133,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -2684,23 +2684,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 55516.098,
+    "targetDmg": 111083.855,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 397.63,
-      "dmg": 55516.098,
+      "mult": 795.63,
+      "dmg": 111083.855,
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 91785.062,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
@@ -2719,7 +2719,7 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.210260715,
+    "ratio": 1.210260718,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

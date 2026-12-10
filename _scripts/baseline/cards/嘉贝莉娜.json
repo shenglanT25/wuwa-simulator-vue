@@ -5,13 +5,13 @@
  "canonKey": "嘉贝莉娜",
  "elem": "热熔",
  "role": "主C（重击+",
- "generatedAt": "2026-12-10T13:56:46.751Z",
+ "generatedAt": "2026-12-10T14:56:15.457Z",
  "engine": {
-  "git": "a48ad01",
+  "git": "d420830",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "805fcc20217665ac9b0aef73f9bba21a26825d489d0675afacae45caf66e4a32",
+  "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
   "testBaseline": {
-   "plan_jin": 1091341,
+   "plan_jin": 1134033,
    "plan_zanfei": 2483901
   },
   "critMode": "expect",
@@ -1378,23 +1378,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 49729.153,
+    "targetDmg": 99504.579,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 397.63,
-      "dmg": 49729.153,
+      "mult": 795.63,
+      "dmg": 99504.579,
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 91785.062,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
@@ -1413,7 +1413,7 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.084104295,
+    "ratio": 1.084104285,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
@@ -1805,23 +1805,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 45871.189,
+    "targetDmg": 91785.062,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
-    "soloDmg": 45871.189,
+    "soloDmg": 91785.062,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 45871.189,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],

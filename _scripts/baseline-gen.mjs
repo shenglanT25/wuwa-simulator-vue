@@ -2670,8 +2670,11 @@ const ROLES = [
       {
         id: "comp/今汐/e42/韶光0-vs-50",
         target: "今汐", targetSkill: "e42", panels: ["今汐"], chains: { 今汐: 0 },
-        axis: [{ t: 1.0, chr: "今汐", skill: "e42", res: 50 }],
-        soloAxis: [{ t: 1.0, chr: "今汐", skill: "e42", res: 0 }],
+        // ★ multiplier-pool-resources（2026-12-10）：【韶光】建真资源后，两臂改用**轴行起始值字段** `sg`
+        //   （0 / 50）—— 旧写法「资源列 res:0」在真资源默认满值下不再是 0（填 0 = 不手填 ⇒ 读池子），
+        //   两臂会一起变成 50 层、比值恒 1（本批实测 ×1.000000 掉出区间）。语义不变：只差「开场有几层韶光」。
+        axis: [{ t: 1.0, chr: "今汐", skill: "e42", sg: 50 }],
+        soloAxis: [{ t: 1.0, chr: "今汐", skill: "e42", sg: 0 }],
         expectRange: [7.3, 7.5],
         note: "【韶光】吃不吃：原文「消耗至多50点，每消耗1点使炳星倍率增加」（Lv10 = 44.54%/点）→ 50 层 = 347.92 + 2227 = 2574.92，比值 2574.92/347.92 ≈ 7.400"
       },
@@ -7484,6 +7487,11 @@ for (const role of ALL_ROLES) {
       "comp/景燃/变1/ghNoHit": { "景燃": { gh: 0, ghx: 0 } },
       "comp/赞妮~菲比/z13/lightNoise": { "赞妮": { ember: 0 } },
       "comp/菲比~赞妮/z13/lightNoise": { "赞妮": { ember: 0 } },
+      // ★ multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100 后，这两张「r01 前置 → z13」卡的
+      //   两条臂都会自动吃满 40 点 ⇒ 比值恒 1（实测 ×1.000000）。把背景焰光钉 0（= 旧口径的「开场 0 点」），
+      //   让比值继续只归因到 r01 给的 +50 点（solo 臂 0 点、r01 臂 40 点）。
+      "comp/赞妮/z13/afterSelf-c0": { "赞妮": { yg: 0 } },
+      "comp/赞妮/z13/afterSelf-c6": { "赞妮": { yg: 0 } },
     };
     const _zRes = COMP_RES_ZERO[comp.id];
     const _pinRow = (r) => {

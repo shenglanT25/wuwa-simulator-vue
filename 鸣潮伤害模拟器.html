@@ -11451,6 +11451,13 @@
           if (!_key) continue;                                  // 该角色不在队 → 零影响
           list.push({
             own: _own, key: _key, cfg: _cfg,
+            // ★ multiplier-pool-resources（2026-12-10）：**池子的真身 = 声明侧 `res.<resKey>`**（今汐【韶光】）。
+            //   本批之前：池子住在这个对象自己的 `pool` 里（与 `DATA_STATES` 无关的第二份账），
+            //   而 e42 的倍率池又只能读它 ⇒「资源面板/轴行字段/行覆盖」都摸不到这条资源。
+            //   现在：`rid` = 声明侧资源键，读写都走 `_raPool/_raSetPool`（经 `Mech.stateSet` = 同一个 `_set`：
+            //   夹上限、认 `chainMin`/`onlyMode` 门、进层数簿记）；`pool` 降级为**镜像**（诊断/测试照旧读它）。
+            rid: (typeof _cfg.resKey === "string" && _cfg.resKey) ? _cfg.resKey : "",
+            st2: null,
             on: !!(FEATURES.resAuto && FEATURES.resAuto[_own]),
             pool: 0, last: new Map(), winUntil: -1, flushed: 0,
             gained: 0, spent: 0, trig: 0, wins: [], trace: []
@@ -11458,6 +11465,30 @@
         }
         return list;
       })();
+      // ★ multiplier-pool-resources（2026-12-10）：获取侧 ↔ 真资源的**唯一绑定层**
+      //   · 惰性解析：`_mech` 在本段之后才建（11668），第一次 flush/spend 时才 `get`；
+      //   · 找不到声明（无 `resKey` / 该角色没有这条 res / 该角色没声明）⇒ 回落到对象自己的 `pool`
+      //     （= 旧行为，`DATA_RES_GAIN` 里没写 `resKey` 的角色一位不变）；
+      //   · 写：`Mech.stateSet(_mech, own, rid, v, t)` —— 与规则侧 `set/gain/take` **同一个 `_set`**。
+      function _raBind(st) {
+        if (st.st2) return st.st2;
+        if (!st.rid || !_mech || !_mech.get) return null;
+        const x = _mech.get(st.own);
+        if (!x || !x.resDef || !x.resDef[st.rid] || x.res[st.rid] === undefined) return null;
+        st.st2 = x;
+        st.pool = Number(x.res[st.rid]) || 0;
+        return x;
+      }
+      function _raPool(st) {
+        const x = _raBind(st);
+        return x ? (Number(x.res[st.rid]) || 0) : (Number(st.pool) || 0);
+      }
+      function _raSetPool(st, v, t) {
+        const x = _raBind(st);
+        if (x && window.Mech && Mech.stateSet) Mech.stateSet(_mech, st.own, st.rid, v, t || 0);
+        st.pool = x ? (Number(x.res[st.rid]) || 0) : Math.max(0, Number(v) || 0);
+        return st.pool;
+      }
       // 把「已记账、还没折算」的命中按时间顺序换成层数（每一条都留痕：何时 +几 / 当前池）
       function resAutoFlush() {
         for (const st of RES_AUTO) {
@@ -11484,12 +11515,15 @@
               const last = st.last.has(k) ? st.last.get(k) : -Infinity;
               if (t - last < icd - 1e-9) continue;
               st.last.set(k, t);
-              if (st.pool >= cap) {                           // 原文「上限50点」：满了就丢弃
+              // ★ multiplier-pool-resources：上限与当前值都**现读真资源**（每桶各读一次，桶间不共享快照）
+              const pool = _raPool(st);
+              if (pool >= cap) {                           // 原文「上限50点」：满了就丢弃
                 st.trace.push({ t: t, kind: ru.kind, elem: elem, add: 0, pool: st.pool, by: chrCN(h.chr), skill: h.sid, win: inWin, full: true });
                 continue;
               }
-              const add = Math.min(Number(ru.gain) || 0, cap - st.pool);
-              st.pool += add; st.gained += add; st.trig++;
+              const add = Math.min(Number(ru.gain) || 0, cap - pool);
+              _raSetPool(st, pool + add, t);
+              st.gained += add; st.trig++;
               st.trace.push({ t: t, kind: ru.kind, elem: elem, add: add, pool: st.pool, by: chrCN(h.chr), skill: h.sid, win: inWin });
               if (!h.shg) h.shg = [];
               h.shg.push({ kind: ru.kind, elem: elem, add: add, pool: st.pool, win: inWin });   // 明细行可见（+2/+1 与当前层数）
@@ -11512,6 +11546,9 @@
         }
       }
       // 消耗：轴行「资源」填了值 = 手填生效（以手填为起点）；留空 = 用池子里的层数
+      //   ★ multiplier-pool-resources（2026-12-10）：池子 = 声明侧真资源（`_raPool/_raSetPool`）；
+      //     手填分支先把真资源写成 `min(cap, 填值)`（= 以手填为起点），再整笔扣掉 ⇒ 与旧语义逐位相同，
+      //     区别只是「池子现在住在 `DATA_STATES.今汐.res.韶光` 里」，资源面板/账本/行覆盖读得到它。
       function resAutoSpend(ev, sd, t) {
         for (const st of RES_AUTO) {
           if (!st.on) continue;
@@ -11522,15 +11559,18 @@
           if (manual) {
             // 手填生效：以手填层数为**起点**（本资源无逐层递减/失效机制 → 起点即本次可用层数），
             //   随后按本次施放消耗掉（池子归零），之后的命中继续按原文节奏累积。
-            st.pool = Math.min(cap, Number(ev.res));
+            _raSetPool(st, Math.min(cap, Number(ev.res)), t);
             st.trace.push({ t: t, kind: "manual", elem: "-", add: 0, pool: st.pool, by: chrCN(ev.chr), skill: String(ev.skill) });
-            const _u = Math.min(cap, st.pool);
-            st.pool -= _u; st.spent += _u;
+            const _u = Math.min(cap, _raPool(st));
+            _raSetPool(st, _raPool(st) - _u, t);
+            st.spent += _u;
             st.trace.push({ t: t, kind: "spend", elem: "-", add: -_u, pool: st.pool, by: chrCN(ev.chr), skill: String(ev.skill), use: _u, manual: true });
             return { st: st, use: _u, manual: true };
           }
-          const use = Math.min(cap, st.pool);
-          st.pool -= use; st.spent += use;
+          const _pool = _raPool(st);
+          const use = Math.min(cap, _pool);
+          _raSetPool(st, _pool - use, t);
+          st.spent += use;
           st.trace.push({ t: t, kind: "spend", elem: "-", add: -use, pool: st.pool, by: chrCN(ev.chr), skill: String(ev.skill), use: use });
           return { st: st, use: use, manual: false };
         }
