@@ -154,6 +154,22 @@ test('Buff 流转：本行来源窗口按行号取，关闭原因区分 off / en
   assert.equal(touched.own.includes(target), false)
 })
 
+test('Buff 流转：多人 off 按目标 id 逐一消费，落空不吞后续受益者', () => {
+  const input = {
+    version: 1, team: { main: '爱弥斯', sub1: '千咲', sub2: '守岸人' },
+    rows: [
+      row(1, '爱弥斯', '延1'), row(2, '爱弥斯', '延1'),
+      row(5, '千咲', 'a01'), row(6, '守岸人', 'a01'),
+    ],
+  }
+  const result = simulateAxis(input)
+  const old = result.buffWindowHistory.filter(window => window.id.startsWith('aim_mode_') && window.start === 1)
+  // team.all 的第一个删除目标是爱弥斯本人（没有窗口）；千咲/守岸人的两条真实窗口都必须保留 off 语义。
+  assert.deepEqual(old.map(window => [window.id, window.closeReason, window.closedAt, window.closeKnown]),
+    [['aim_mode_千咲', 'off', 2, true], ['aim_mode_守岸人', 'off', 2, true]])
+  assert.equal(old.some(window => window.closeReason === 'delete'), false)
+})
+
 test('资源流转组件：渲染前值/后值/差值与两个覆盖输入，保存走回调', async t => {
   const server = await componentServer(t)
   const { default: Section } = await server.ssrLoadModule('/src/rotation/ResourceFlowSection.vue.test-client.js')

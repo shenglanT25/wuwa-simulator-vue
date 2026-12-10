@@ -46,8 +46,11 @@ export const rowOverridesSource = String.raw`
     function rowSettings(input, index, result) {
       applyInput(input);
       COND_GLOBAL = input.conditions ?? {};
-      LAST_RES = { buffs: result.buffs };
       const row = input.rows[index];
+      // 候选与引擎同口径：按本行时刻建/推进模态时间线，不能回落成配装里的配置模态。
+      modeTLInit(input.rows);
+      modeTLCursor(Number(row.t) || 0);
+      LAST_RES = { buffs: result.buffs };
       const skill = skillDef(row.chr, row.skill);
       const coopFollowUps = (skill.followUp || []).filter(fu => skillDef(row.chr, fu.skill)?.coop);
       const coopSegmentCount = (skill.coopSegments || []).length;
