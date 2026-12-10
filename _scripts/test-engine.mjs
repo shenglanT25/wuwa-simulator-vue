@@ -503,14 +503,21 @@ export async function runAll() {
     if (o.c !== cap) readBad.push(`${chr}/${code} 上限 ${o.c} ≠ 原文 ${cap}（${why}）`);
   }
   // 引擎侧参数化：绯雪 r11 的 0/1/2/3/4 点。resMax=3 ⇒ 4 点必须被夹回 3 点（同一条轴、只改「资源」列）。
+  //   ★ critical-resource-fix（2026-12-10）：【锻雪·归刃】现在是**真资源**（`res.dg`，默认满值 3，`skillPool:true`）——
+  //     「0 点」不能再用「资源列填 0」表达（0 = 未填 ⇒ 读真实资源 = 3），改用轴行字段 `fxDg:0`（显式 0 通道）。
+  //     1~4 点仍用资源列 >0（显式手填优先）。另加一臂「未填任何东西 ⇒ 读真实资源 = 3 点」。
   //   ⚠ **不要动 `ECHO_CONFIG`**：它是 Proxy，`set` 里有一条「带 autoConfig:true 的空壳不许覆盖真面板」的护栏
   //     （html L2455~2461）⇒ 在探针里临时换面板再换回来会被静默忽略（实测 C26 会看到 `绯雪:槽数=0`）。
   //     本条判据只读 `mult` 与「逐点增量」，与面板无关 ⇒ 面板保持原样即可（同一条轴 5 次调用是同一个 K）。
-  const r11At = (res) => JSON.parse(run(`(function(){
+  const r11At = (res, extra) => JSON.parse(run(`(function(){
     ensureChar('绯雪');
-    var r = runSimulation([{ t:1, chr:'绯雪', skill:'r11', mult:null, times:1, res:${res}, note:'' }]);
+    var row = { t:1, chr:'绯雪', skill:'r11', mult:null, times:1, res:${res}, note:'' };
+    var ext = ${JSON.stringify(extra || null)};
+    if (ext) Object.keys(ext).forEach(function(k){ row[k] = ext[k]; });
+    var r = runSimulation([row]);
     var h = (r.hits||[]).filter(function(x){ return x.sid==='r11'; })[0] || null;
-    return JSON.stringify(h ? { mult:h.mult, dmg:h.dmg } : null);
+    var m = (r.mech||{})['绯雪'] || {};
+    return JSON.stringify(h ? { mult:h.mult, dmg:h.dmg, dg:m.dg } : null);
   })()`));
   const _r11set = (max, per) => run(`(function(){
     var k=Object.keys(SKILLS).filter(function(x){return chrCN(x)==='绯雪';})[0];
@@ -526,7 +533,8 @@ export async function runAll() {
     return 'ok';
   })()`);
   const RPP = 795.24;
-  const ladder = [0, 1, 2, 3, 4].map(r11At);        // 0..4 点
+  const ladder = [0, 1, 2, 3, 4].map((n) => (n === 0 ? r11At(0, { fxDg: 0 }) : r11At(n)));   // 0 = 显式 0（轴行 fxDg:0）；1~4 = 资源列手填
+  const realPool = r11At(0);                                                                // 未填任何东西 ⇒ 读真实资源（默认满值 3）
   const linBad = [];
   if (ladder.some(x => !x)) linBad.push("模拟未产出 r11 命中");
   else {
@@ -535,6 +543,12 @@ export async function runAll() {
     if (!(step > 0)) linBad.push("1 点与 0 点伤害无差（resAdd 没生效？）");
     if (Math.abs((ladder[3].dmg - ladder[0].dmg) - 3 * step) > 1e-6 * Math.abs(step)) linBad.push(`3 点增量 ${(ladder[3].dmg - ladder[0].dmg).toFixed(6)} ≠ 3×单点 ${(3 * step).toFixed(6)}`);
     if (Math.abs(ladder[4].mult - ladder[3].mult) > 1e-9) linBad.push(`4 点未夹回 3 点（${ladder[4].mult} vs ${ladder[3].mult}）`);
+    // ★ critical-resource-fix（2026-12-10）：「读真实资源」臂 —— 未填 = 声明侧默认满值 3 点，且 r11 真的把它消耗掉
+    if (!realPool) linBad.push("读真实资源臂未产出命中");
+    else {
+      if (Math.abs(realPool.mult - (994.05 + 3 * RPP)) > 1e-6) linBad.push(`未填臂 mult ${realPool.mult} ≠ ${(994.05 + 3 * RPP).toFixed(2)}（应读 res.dg 默认满值 3）`);
+      if (Math.abs(realPool.dg) > 1e-9) linBad.push(`归刃后 res.dg=${realPool.dg}（应被「拥有 3 点则消耗所有」清 0）`);
+    }
   }
   // 反向自证（内存改坏 → 判红 → 逐位还原）：①摘上限 ②摘每点
   let revBad = [];
@@ -553,7 +567,8 @@ export async function runAll() {
   add("C7", "资源倍率读法（基础=官方伤害行/每点=官方每点行/上限=原文；0–4 点参数化 + 反向）",
     readBad.length === 0 && linBad.length === 0 && revOk,
     `四技能字段不符 ${readBad.length}｜绯雪 r11 逐层 [${ladder.map(x => (x ? x.mult : "null")).join(" / ")}]`
-    + `（0–4 点，4 点应被夹回 3 点）｜反向 摘上限 ${revOk ? revBad.noCap : "?"} / 摘每点 ${revOk ? revBad.noPer : "?"} / 还原 ${revOk ? revBad.back : "?"}`
+    + `（0–4 点，4 点应被夹回 3 点；0 点 = 轴行 fxDg:0 显式 0）｜读真实资源臂 [${realPool ? realPool.mult : "null"}]（未填 ⇒ res.dg 默认满值 3，消耗后 dg=${realPool ? realPool.dg : "?"}）`
+    + `｜反向 摘上限 ${revOk ? revBad.noCap : "?"} / 摘每点 ${revOk ? revBad.noPer : "?"} / 还原 ${revOk ? revBad.back : "?"}`
     + (readBad.length ? "｜" + readBad.join("; ") : "") + (linBad.length ? "｜" + linBad.join("; ") : "")
     + (revOk ? "" : "｜" + revBad.join("; ")));
 
@@ -17488,7 +17503,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), segMode: AxisIn.val('segMode'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv') };
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fxOutAt: AxisIn.val('fxOutAt'), ssSyxHit: AxisIn.val('ssSyxHit'), ssFfxHit: AxisIn.val('ssFfxHit'), fxHyHit: AxisIn.val('fxHyHit'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), segMode: AxisIn.val('segMode'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17530,8 +17545,11 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv"
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
+      // ★ critical-resource-fix（2026-12-10）：绯雪【无常世】脱战时刻 + 三条「单次回复量原文未给」的输入
+      //   （穗穗水云息/芳菲信、绯雪寒意）全部默认 **-1 / 0** —— 缺外参 ⇒ 轴级输入 + 固定默认，**不许猜数字**。
+      && o.defs.fxOutAt === -1 && o.defs.ssSyxHit === 0 && o.defs.ssFfxHit === 0 && o.defs.fxHyHit === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
       // ★ parallel/skill-segments（阶段 3）：`segMode` 默认 **0**（关 = 旧聚合路径）—— 三重闸之一。
       && o.defs.segMode === 0
@@ -17550,10 +17568,11 @@ export async function runAll() {
       //   ⇒ 既有的单段输入（`ssOutFrom`/`ssOutTo`）与不写任何时段的旧轴**一位不动**。
       && o.defs.ssOut2From === -1 && o.defs.ssOut2To === -1
       && o.defs.ssOut3From === -1 && o.defs.ssOut3To === -1
-      // ★ parallel/suisiui（C697）：穗穗【翾舞】的两个输入 —— `ssXwFfx` 默认 **0**（延奏消耗的【芳菲信】0 点
-      //   ⇒ 三档一个都不命中 ⇒ 一次【翾舞】都不派生 = 旧轴一位不动）、`ssXwIv` 默认 **6** 秒（Wu 口径；
-      //   原文只写「飞仙演舞一定时间后」，没给数 ⇒ 缺外参 ⇒ 轴级输入 + 固定默认）。
-      && o.defs.ssXwFfx === 0 && o.defs.ssXwIv === 6
+      // ★ parallel/suisiui（C697）：穗穗【翾舞】的两个输入 —— `ssXwFfx` 默认 **-1**（★ critical-resource-fix
+      //   2026-12-10：-1 = 读真实【芳菲信】；填 0 = 显式不消耗（成对臂）、>0 = 显式覆盖。旧轴逐位不动的原因：
+      //   `ssXwOff` 显式 0、其余穗穗卡在延奏前都进过濯雨时（e01/变1 清空【芳菲信】）⇒ 真实值 0）、
+      //   `ssXwIv` 默认 **6** 秒（Wu 口径；原文只写「飞仙演舞一定时间后」，没给数 ⇒ 缺外参 ⇒ 轴级输入 + 固定默认）。
+      && o.defs.ssXwFfx === -1 && o.defs.ssXwIv === 6
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -17570,6 +17589,9 @@ export async function runAll() {
       + " 爆伤暂时失效」：开关默认 0 = 不判位置（旧口径）、离界时段默认 -1/-1 = 本轴不离界 ⇒ 旧轴一位不动）"
       + "；`ssOut2From`·`ssOut2To`·`ssOut3From`·`ssOut3To` 是 parallel/fieldpos-multi（C695 扩展）加的第 2/3 段离界"
       + "（每段半开 `[起, 止)`，默认 -1/-1 = 该段不用 ⇒ 单段与旧轴一位不动）"
+      + "；`fxOutAt`·`ssSyxHit`·`ssFfxHit`·`fxHyHit` 是 critical-resource-fix（2026-12-10）加的（绯雪【无常世】脱战时刻 "
+      + "默认 -1 = 不建模；三条「单次回复量原文未给」的输入默认 0 = 不凭空造数字）；`ssXwFfx` 默认由 0 改 **-1 = 读真实"
+      + "【芳菲信】**（0 = 显式不消耗、>0 = 显式覆盖）"
       + "）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
@@ -21112,7 +21134,7 @@ ${INJ}
         ]);
         var m = (r.mech||{})['景燃']||{};
         var h = (r.hits||[]).filter(function(x){ return x.sid==='z01'; })[0]||{};
-        return { until: m.yinYangUntil, dmg: +(h.dmg||0).toFixed(6), cum: +r.cum.toFixed(6) };
+        return { until: m.yinYangUntil, dmg: +(h.dmg||0).toFixed(6), mult: h.mult, cum: +r.cum.toFixed(6) };
       }
       var out = { gate: (bak === undefined ? null : bak), c0: one(0), c1: one(1), c2: one(2), c3: one(3), c6: one(6) };
       delete R.chainMin;                      // 内建反证：摘掉 3 链门
@@ -21125,12 +21147,15 @@ ${INJ}
     c474 = o.gate === 3
       && o.c0.until === -1 && o.c1.until === -1 && o.c2.until === -1    // 链 0/1/2（< 3）窗口不开
       && o.c3.until === 16 && o.c6.until === 16                          // 链 3 起才开（t=1 施放 + 15 秒）
-      && o.c0.dmg === o.c1.dmg && o.c1.dmg === o.c2.dmg                  // 低链逐位相同 = 本体口径
+      && o.c0.dmg === o.c1.dmg                                           // 0/1 链逐位相同 = 本体口径（C2 门在 2 链）
+      // ★ critical-resource-fix（2026-12-10）：C2【命火】的 46% 这一批接上了 ⇒ 2 链**必须**比 1 链高，
+      //   且只高 mult 区那一档（×1.46：平 +46% 与「命火增量 ×1.46」两截在代数上合并成 1.46×单位数）。
+      && Math.abs(o.c2.mult - o.c1.mult * 1.46) < 1e-9 && o.c2.dmg > o.c1.dmg
       && o.c2.dmg < o.c3.dmg                                             // 3 链才吃到 50/1000（上限 2500）
       && o.cut2.until === 16 && Math.abs(o.cut2.dmg - o.c3.dmg) < 1e-6   // 摘门 → 链 2 白拿链 3 的样子
       && o.back2.until === -1 && o.back2.dmg === o.c2.dmg;               // 还原 → 逐位回来
     n474 = "阴阳交错窗口时刻 链0/1/2 = " + o.c0.until + "/" + o.c1.until + "/" + o.c2.until
-      + "（z01 走本体阳变阴合 36/1000≤1800 = " + o.c2.dmg.toFixed(3) + "），链3/6 = " + o.c3.until + "/" + o.c6.until
+      + "（z01 走本体阳变阴合 36/1000≤1800 = " + o.c2.dmg.toFixed(3) + "，mult " + o.c2.mult + "；1 链 mult " + o.c1.mult + " ⇒ C2 ×1.46），链3/6 = " + o.c3.until + "/" + o.c6.until
       + "（阴阳交错 50/1000≤2500 = " + o.c3.dmg.toFixed(3) + "）｜声明 chainMin = " + o.gate
       + "｜反证摘门：链2 窗口 " + o.cut2.until + "、z01 " + o.cut2.dmg.toFixed(3) + "（= 链 3 的值 ⇒ 本条抓得到）"
       + "｜还原：链2 窗口 " + o.back2.until + "、z01 " + o.back2.dmg.toFixed(3);
@@ -21278,7 +21303,7 @@ ${INJ}
                                                                 //   ★ v513：下标 +1 —— 新插的「③b 直接附加 1 层烈阳余烬」在第 3 位（本表按**数组下标**登记，插规则要同步）
       ["达妮娅", 5, 1], ["达妮娅", 29, 2], ["达妮娅", 34, 6], ["达妮娅", 41, 3], ["达妮娅", 44, 2],
       ["心", 16, 1],                                             // 「先结算 C1、再清零」——清零是共鸣回路本体
-      ["景燃", 1, 3], ["景燃", 3, 1], ["景燃", 3, 2],
+      ["景燃", 1, 3], ["景燃", 3, 2],
       ["卡提希娅", 1, 1],                                        // C1 的清除句：0 链决意层上限=0，摘掉也是空操作
       // ★ parallel/ls（C671）：`洛瑟菈.rules[0]` 是共鸣解放·历历在目的**本体**（0 链就有胶卷/变焦，
       //   不能挂链门）；它同时把 `res.c2win` 置 1 = 2 链【酣睡的月光】的恢复点，`why` 因此点了「2 链」。
@@ -43331,8 +43356,11 @@ let c548 = false, n548 = "";
     //   ⇒ 每段多 1 条 `dmg=0` 命中行（累计与 buffIds 逐行逐位相同，见 fixture 里四条 `why` 的 `rowsFrom:18`）。
     // ★ parallel/heart（C688）：再 +1 —— 心/同奏/@6 因「万阙垂天不再凭空给同奏」少一条 `duet_gain`
     //   （纯账本：cum 971891.1255283912 与 22 行逐位相同）。判据形状一字未改。
-    //   集成（sfheart）：9 + 1 = **10** 段；仍要求 `fpFrom ≠ fpTo`、当前 `fp/cum/rows` **恰等于**重录值、其余 224 段严格相等。
-    const rebOk = fpSkip672 ? true : (rebaselined.length === 10 && rebaselined.every((r) => {
+    // ★ critical-resource-fix（2026-12-10）：再 **+6 = 16** —— 景燃 @3/@6（C2【命火】46% 两截接入 ⇒ cum 重锁）
+    //   与绯雪 @0/@1/@3/@6（【锻雪·归刃】建真资源、默认满值 3 ⇒ r11 倍率池 994.05→3379.77）。两条都在
+    //   fixture 的 `rebaselined` 里带 why；判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值、
+    //   其余 218 段严格相等。
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 16 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -44033,8 +44061,9 @@ let c548 = false, n548 = "";
       });
       const rebaselined678 = Array.isArray(fixture678.rebaselined) ? fixture678.rebaselined : [];
       // ★ parallel/sf（C687）：重录段 5 → 9（穗穗 4 条链各多 1 条零伤 r1 行）；parallel/heart（C688）再 +1（心/同奏/@6，纯账本）。
-      //   集成（sfheart）：9 + 1 = **10** —— 口径同 C672 ④。
-      const rebOk678 = rebaselined678.length === 10 && rebaselined678.every((r) => {
+      //   集成（sfheart）：9 + 1 = 10；★ critical-resource-fix（2026-12-10）：再 +6 = **16** ——
+      //   景燃 @3/@6（C2【命火】46%）与绯雪 @0/@1/@3/@6（【锻雪·归刃】默认满值 3 ⇒ r11 倍率池 3379.77）。
+      const rebOk678 = rebaselined678.length === 16 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
           && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -45665,7 +45694,11 @@ let c548 = false, n548 = "";
       // ★ parallel/suisiui（C697）：**8 → 9** —— 再加「延奏【渌水盈盈】→ 入【仙游碧落】」一条（写 `xwStart/xwUntil/xwGen/xwDone`）。
       //   本组只看「原有三条还在不在它原来的位置上」（`c2If` / `capIf` / `gateIf` 三个锚一字未动）——
       //   条数跟着声明走，判据不放宽。
-      && sh.nRules === 9;
+      // ★ critical-resource-fix（2026-12-10）：**9 → 19** —— 再加【水云息】/【芳菲信】两条真资源的
+      //   生成 / 消耗 / 清空 / 形态切换 与 C3 点翠（共 10 条，全部落在 `DATA_STATES.穗穗.rules`）。
+      //   本组只看「原有三条还在不在它原来的位置上」（`c2If` / `capIf` / `gateIf` 三个锚一字未动）——
+      //   条数跟着声明走，判据不放宽（`ssXwStop` / `ssXwOn` 等旧轴的读数另由 ⑦/卡网守）。
+      && sh.nRules === 19;
     // ② 开关：两臂只差一条零伤 r1 ⇒ 数字与两条 buff 都要变
     const onOffOk687 = o.on.cum > o.off.cum + 1e-9
       && !!o.on.c2 && !!o.on.cap && !o.off.c2 && !o.off.cap
@@ -49153,6 +49186,352 @@ let c548 = false, n548 = "";
       + `｜④源码锚=${srcOk}${b714.length ? " ✗ " + b714.join("; ") : " ✓"}`;
   } catch (e) { n714 = "ERR " + (e && e.stack); }
   add("C714", "段模式协同段吃coopMult(段=聚合逐位/段mult=50/不填回data值)", c714, n714);
+
+  // ==========================================================================
+  //  critical-resource-fix（2026-12-10）· 资源机制急救批
+  //  C715 资源声明层链/模态门（自动枚举 + fail-closed + 反向）
+  //  C716 景燃 C2【命火】（命火真资源 / 每次 −25 / 荧惑结束清零 / C2 46% 门）
+  //  C717 穗穗【水云息】/【芳菲信】（默认满值 / 0·200·400·600 档 / 显式 0 / C3 点翠 / 反向）
+  //  C718 绯雪五资源（默认满值 / 显式 0 / 各门槛 / C2 无常世门 / 反向）
+  //  C719 露帕 C3 荣光替换门（0/2 链基础荣光 vs 3 链 15%）+ 达妮娅黯核手填夹
+  //  规范：113 §1（打生产件）/§2（反向自证）/§3（链号写进体里、成对）/§4（不放宽）/§7（明写哪道闸吃不到）
+  // ==========================================================================
+  const htmlC71x = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+
+  // C715：**自动枚举**所有在 `res` 上声明了 `chainMin`/`onlyMode` 的资源 ——「未解锁 ⇒ 0 且不生成不消耗」。
+  //   ① 枚举（不写死角色名）：数据里每个带门的资源都要被这条断言自动纳入；门数 0 = 断言失效（判红）。
+  //   ② 锁态：`Mech.stateSet(...,999)` ⇒ 必须 0；初值（新开一场）也必须 0。
+  //   ③ 开态：同一写 ⇒ 必须 = min(max,999)（证明门只夹锁态、不误伤开态）。
+  //   ④ 反向：当场摘掉 exemplar 的两道门（心.txy.onlyMode / 清宵.jue.chainMin）⇒ 锁态写入变非零（红），还原后回来。
+  //   ⑤ 源码锚：`_resLocked` 定义 1 处、`_set`/`initTeam`/`seedAxis` 三处调用——只接一处就是漏一条入口。
+  let c715 = false, n715 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var S = window.DATA_STATES || {};
+      var gated = [];
+      Object.keys(S).forEach(function(chr){
+        var res = (S[chr] || {}).res || {};
+        Object.keys(res).forEach(function(rid){
+          var d = res[rid] || {};
+          if (d.chainMin || d.onlyMode) gated.push({ chr: chr, rid: rid, chainMin: d.chainMin || 0, onlyMode: d.onlyMode || null, max: (typeof d.max === "number" ? d.max : null) });
+        });
+      });
+      function cfg(c, o2){ var x = ECHO_CONFIG[c] = ECHO_CONFIG[c] || {}; Object.assign(x, o2 || {}); }
+      function modesOf(chr){ return ['电磁','同奏','霜渐','声骸','聚爆']; }
+      var built = [], bad = [];
+      gated.forEach(function(g){
+        var st = S[g.chr] || {};
+        // 锁态：chain = chainMin-1（若有链门）；模态取一个不等于 onlyMode 的值（若有模态门）
+        cfg(g.chr, { chain: g.chainMin ? g.chainMin - 1 : 0, mode: g.onlyMode ? (modesOf(g.chr).filter(function(m){ return m !== g.onlyMode; })[0]) : undefined });
+        var ml = Mech.initTeam([g.chr], null);
+        var wl = Mech.stateSet(ml, g.chr, g.rid, 999, 0);
+        var initLocked = (ml.get(g.chr) || {res:{}}).res[g.rid];
+        // 开态
+        cfg(g.chr, { chain: g.chainMin || 0, mode: g.onlyMode || undefined });
+        var mu = Mech.initTeam([g.chr], null);
+        var wu = Mech.stateSet(mu, g.chr, g.rid, 999, 0);
+        var capNow = (g.max == null ? null : g.max);
+        var wantU = (capNow == null ? 999 : Math.min(capNow, 999));
+        built.push({ chr: g.chr, rid: g.rid, locked: wl, initLocked: initLocked, unlocked: wu, want: wantU, chainMin: g.chainMin, onlyMode: g.onlyMode });
+        if (Number(wl) !== 0) bad.push(g.chr + '.' + g.rid + ' 锁态写入 ' + wl + '（应 0）');
+        if (Number(initLocked) !== 0) bad.push(g.chr + '.' + g.rid + ' 锁态初值 ' + initLocked + '（应 0）');
+        if (Math.abs(Number(wu) - wantU) > 1e-9) bad.push(g.chr + '.' + g.rid + ' 开态写入 ' + wu + '（应 ' + wantU + '）');
+      });
+      // ④ 反向（exemplar 两道门）
+      var tx = S['心'].res.txy, bx = tx.onlyMode; delete tx.onlyMode;
+      cfg('心', { chain: 1, mode: '同奏' });
+      var mt = Mech.initTeam(['心'], null);
+      var tamperMode = Mech.stateSet(mt, '心', 'txy', 999, 0);
+      tx.onlyMode = bx;
+      var ju = S['清宵'].res.jue, bj = ju.chainMin; delete ju.chainMin;
+      cfg('清宵', { chain: 0 });
+      var mj = Mech.initTeam(['清宵'], null);
+      var tamperChain = Mech.stateSet(mj, '清宵', 'jue', 25, 0);
+      ju.chainMin = bj;
+      cfg('心', { chain: 0, mode: '同奏' }); cfg('清宵', { chain: 0 });
+      return JSON.stringify({ gated: gated, built: built, bad: bad, tamperMode: tamperMode, tamperChain: tamperChain });
+    })()`));
+    const g715 = o.gated;
+    const src = htmlC71x;
+    const defN = (src.match(/function _resLocked\(r, st\)/g) || []).length;
+    const useSet = /const _lk = _resLocked\(r, st\);/.test(src);
+    const useInit = /if \(r\.onlyMode && String\(_modeOf\(\{ key: c \}\) \|\| ""\) !== String\(r\.onlyMode\)\)/.test(src);
+    const useSeed = /_resLocked\(def, st\)/.test(src);
+    const src715 = defN === 1 && useSet && useInit && useSeed;
+    const hasG = (chr, rid) => g715.some((g) => g.chr === chr && g.rid === rid);
+    c715 = hasG('清宵', 'jue') && hasG('安可', 'stk') && hasG('心', 'txy') && o.bad.length === 0
+      && o.tamperMode !== 0 && o.tamperChain !== 0 && src715;
+    n715 = `①自动枚举带门资源 ${g715.length} 条：${g715.map((g) => g.chr + '.' + g.rid + (g.chainMin ? '(chainMin=' + g.chainMin + ')' : '') + (g.onlyMode ? '(onlyMode=' + g.onlyMode + ')' : '')).join(' / ')}`
+      + `｜②锁态 ⇒ 0 且初值 0、③开态 ⇒ 上限：${o.bad.length ? "✗ " + o.bad.join("; ") : "✓ "}`
+      + `｜④反向摘门：心.txy.onlyMode ⇒ ${o.tamperMode}（应非 0）、清宵.jue.chainMin ⇒ ${o.tamperChain}（应非 0）；还原后复绿`
+      + `｜⑤源码锚 定义×${defN}/_set=${useSet}/initTeam=${useInit}/seedAxis=${useSeed}`;
+  } catch (e) { n715 = "ERR " + (e && e.stack); }
+  add("C715", "资源声明层链/模态门(自动枚举/fail-closed/反向)", c715, n715);
+
+  // C716 景燃 C2【命火】
+  //   原文：命火上限 100（r1 给 100、荧惑结束清）、z01/z11 每次 −25 且倍率 ×(单位数)；
+  //        C2 = z01/z11 平 +46% ＋「命火对 z01/z11 的倍率增加效果 ×1.46」（两截都在 2 链起）。
+  //   判据：0 链 r1 后 z01 走基础（mult = u）；2 链 = u×1.46；第 5 次 z01（命火见底）不再有倍率；
+  //        荧惑 15 秒后命火 = 0；反向摘 C2 两条规则的 chainMin ⇒ 0 链也变 1.46（红）。
+  let c716 = false, n716 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('景燃');
+      var cfg = ECHO_CONFIG['景燃'] = ECHO_CONFIG['景燃'] || {};
+      var bk = cfg.chain;
+      var R = DATA_STATES['景燃'].rules;
+      var iFlat = -1, iInc = -1;
+      R.forEach(function(r, i){ if (r.chainMin === 2 && r.when && String(JSON.stringify(r.when.skills)) === '["z01","z11"]') { if (String(r.add && r.add.mult).indexOf('0.46 *') >= 0) iInc = i; else iFlat = i; } });
+      function run1(chain, rows){
+        cfg.chain = chain;
+        var r = runSimulation(rows);
+        var m = r.mech['景燃'] || {};
+        var hs = (r.hits || []).filter(function(h){ return h.sid === 'z01'; });
+        return { mh: m.命火, mults: hs.map(function(h){ return h.mult; }), dmgs: hs.map(function(h){ return h.dmg; }), yh: m.yhUntil };
+      }
+      function row(t, sk){ return {t:t, chr:'景燃', skill:sk, mult:null, times:1, res:0, note:''}; }
+      // 0 链 / 2 链：r1 后打一发 z01（命火 100 → 75）
+      var a = run1(0, [row(1,'r1'), row(2,'z01')]);
+      var b = run1(2, [row(1,'r1'), row(2,'z01')]);
+      // 命火见底：r1 + 5 次 z01
+      var c = run1(0, [row(1,'r1'), row(2,'z01'), row(2.1,'z01'), row(2.2,'z01'), row(2.3,'z01'), row(2.4,'z01')]);
+      // ★ 2 链同一条 5 连打：第 4 发（命火 25 → 0）必须**仍然**吃 C2 的 ×1.46 —— 守「扣命火不能写在倍率规则前面」
+      var c2 = run1(2, [row(1,'r1'), row(2,'z01'), row(2.1,'z01'), row(2.2,'z01'), row(2.3,'z01'), row(2.4,'z01')]);
+      // 荧惑到期：r1@1 → 16 秒后（t=17）命火清零
+      var d = run1(0, [row(1,'r1'), row(17,'a01')]);
+      // 手填通道（旧口径）：不带 r1、资源列 = 1 ⇒ 仍生效（Wu 口径「手填优先」）
+      var e = run1(0, [{t:2, chr:'景燃', skill:'z01', mult:null, times:1, res:1, note:''}]);
+      // 基座：不带 r1、不带资源列 ⇒ 命火 0 ⇒ 只有技能本体倍率
+      var f0 = run1(0, [{t:2, chr:'景燃', skill:'z01', mult:null, times:1, res:0, note:''}]);
+      // 反向：摘 C2 两条规则的 chainMin
+      var b1 = R[iFlat].chainMin, b2 = R[iInc].chainMin; delete R[iFlat].chainMin; delete R[iInc].chainMin;
+      var f = run1(0, [row(1,'r1'), row(2,'z01')]);
+      R[iFlat].chainMin = b1; R[iInc].chainMin = b2;
+      cfg.chain = bk;
+      return JSON.stringify({ idx: [iFlat, iInc], a:a, b:b, c:c, c2:c2, d:d, e:e, f0:f0, tamper:f,
+        units: (function(){ var m = a.mults[0], mm = b.mults[0]; return { base: m, c2: mm }; })() });
+    })()`));
+    const u1 = o.a.mults[0], u2 = o.b.mults[0];
+    // ★ 2 链 5 连打：前 4 发吃 ×1.46（第 4 发扣前命火 = 25 ⇒ C2 仍成立）、第 5 发见底 = 本体倍率。
+    //   这一臂专门守「命火扣费不能写在倍率规则前面」（写在前面时第 4 发会少 ×1.46）。
+    const c2Ok = o.c2.mults.length === 5 && Math.abs(o.c2.mh) < 1e-9
+      && o.c2.mults.slice(0, 4).every((m) => Math.abs(m - u1 * 1.46) < 1e-9)
+      // 第 5 发见底：命火倍率没了，但 C2 的「平 +46%」是**无条件**条款（原文「重击·劫魄和重击·踏罡伤害倍率提升46%」）
+      && Math.abs(o.c2.mults[4] - o.f0.mults[0] * 1.46) < 1e-9;
+    const ok716 = o.idx[0] >= 0 && o.idx[1] >= 0
+      && Math.abs(u2 - u1 * 1.46) < 1e-9                                   // C2 = ×1.46
+      && Math.abs(o.a.mh - 75) < 1e-9                                      // 100 − 25
+      && Math.abs(o.b.mh - 75) < 1e-9
+      && o.c.mults.length === 5 && Math.abs(o.c.mh) < 1e-9                  // 4 次见底
+      && Math.abs(o.c.mults[3] - u1) < 1e-9
+      && Math.abs(o.c.mults[4] - o.f0.mults[0]) < 1e-9                      // 第 5 次 = 本体倍率（无命火）
+      && c2Ok
+      && o.d.mh === 0                                                       // 荧惑到期清空
+      && Math.abs(o.e.mults[0] - u1) < 1e-9                                 // 资源列手填通道仍在
+      && Math.abs(o.tamper.mults[0] - u1 * 1.46) < 1e-9;                    // 摘门 ⇒ 0 链白拿
+    c716 = ok716;
+    n716 = `①命火资源：r1 后 = ${o.a.mh}（100−25）、0 链 mult ${u1}、2 链 ${u2}（×1.46）`
+      + `｜②4 次见底：命火 ${o.c.mh}、逐次 mult ${JSON.stringify(o.c.mults)}（第 5 次 = 本体 ${o.f0.mults[0]}）`
+      + `｜②b 2 链 5 连打：${JSON.stringify(o.c2.mults)}（前 4 发 ×1.46、第 5 发本体）=${c2Ok}`
+      + `｜③荧惑到期（t=17）命火 ${o.d.mh}｜④资源列手填通道 mult ${o.e.mults[0]}（= 0 链基础）`
+      + `｜⑤反向摘 C2 chainMin ⇒ 0 链 mult ${o.tamper.mults[0]}（应 = ${(u1 * 1.46).toFixed(6)}）；还原后复绿`;
+  } catch (e) { n716 = "ERR " + (e && e.stack); }
+  add("C716", "景燃C2命火(真资源/每次-25/到期清/C2×1.46/反向)", c716, n716);
+
+  // C717 穗穗【水云息】/【芳菲信】
+  let c717 = false, n717 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('穗穗'); ensureChar('千咲');
+      var rowsBase = function(extra){ return [{t:0,chr:'穗穗',skill:'r1',mult:null,times:1,res:0,note:''},
+        Object.assign({t:1,chr:'穗穗',skill:'延1',mult:null,times:1,res:0,note:''}, extra||{}),
+        {t:2,chr:'千咲',skill:'a11',mult:null,times:1,res:0,note:''},
+        {t:30,chr:'千咲',skill:'a12',mult:null,times:1,res:0,note:''}]; };
+      function go(ffx, extra){
+        AxisIn.set('ssXwIv', 1);
+        AxisIn.set('ssXwFfx', ffx);
+        var r = runSimulation(rowsBase(extra));
+        AxisIn.reset();
+        var m = r.mech['穗穗'] || {};
+        return { xw: (r.hits||[]).filter(function(h){ return h.sid === 'xw1'; }).length, spent: m.ffxSpent, ffx: m.ffx, syx: m.syx };
+      }
+      var out = { def: go(-1), zero: go(0), t200: go(200), t400: go(400), t600: go(600) };
+      // 默认满值 + 轴行显式 0（起始行字段）
+      out.rowZero = (function(){
+        AxisIn.set('ssXwFfx', -1); AxisIn.set('ssXwIv', 1);
+        var rows = rowsBase(); rows[0].ffx = 0; rows[0].syx = 0;
+        var r = runSimulation(rows); AxisIn.reset();
+        var m = r.mech['穗穗'] || {};
+        return { xw: (r.hits||[]).filter(function(h){ return h.sid === 'xw1'; }).length, spent: m.ffxSpent, syx: m.syx };
+      })();
+      // 醒春潮：消耗全部水云息 + 进入濯雨时（清空芳菲信）
+      out.rain = (function(){
+        AxisIn.set('ssXwFfx', -1); AxisIn.set('ssXwIv', 1);
+        var r = runSimulation([{t:0,chr:'穗穗',skill:'r1',mult:null,times:1,res:0,note:''},
+          {t:1,chr:'穗穗',skill:'e11',mult:null,times:1,res:0,note:''},
+          {t:2,chr:'穗穗',skill:'延1',mult:null,times:1,res:0,note:''},
+          {t:3,chr:'千咲',skill:'a11',mult:null,times:1,res:0,note:''}]);
+        AxisIn.reset();
+        var m = r.mech['穗穗'] || {};
+        return { syx: m.syx, ffx: m.ffx, form: m.ssForm, spent: m.ffxSpent, xw: (r.hits||[]).filter(function(h){ return h.sid === 'xw1'; }).length };
+      })();
+      // C3 点翠：e21 获得 → a14 消耗 ⇒ +350 芳菲信 / +20 协奏（chain≥3）
+      function dc(chain){
+        var cfg = ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗'] || {}; var bk = cfg.chain; cfg.chain = chain;
+        var r = runSimulation([{t:0,chr:'穗穗',skill:'r1',mult:null,times:1,res:0,note:'',ffx:0},
+          {t:1,chr:'穗穗',skill:'e21',mult:null,times:1,res:0,note:''},
+          {t:2,chr:'穗穗',skill:'a14',mult:null,times:1,res:0,note:''}]);
+        cfg.chain = bk;
+        var m = r.mech['穗穗'] || {};
+        return { ffx: m.ffx, dc: m.ssDc };
+      }
+      out.dc3 = dc(3); out.dc0 = dc(0);
+      // 反向：删 autoSeq 的 countFrom.res ⇒ 回落到轴级 ssXwFfx（= -1）⇒ 档位一个都不命中
+      var sp = DATA_STATES['穗穗'].autoSeq[0].countFrom, bak = sp.res; delete sp.res;
+      out.tamper = go(-1);
+      sp.res = bak;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-9;
+    const ok717 = near(o.def.syx, 120) && near(o.def.ffx, 0) && o.def.xw === 3 && near(o.def.spent, 600)
+      && o.zero.xw === 0 && near(o.zero.spent, 0)
+      && o.t200.xw === 1 && o.t400.xw === 2 && o.t600.xw === 3
+      && o.rowZero.xw === 0 && near(o.rowZero.spent, 0) && near(o.rowZero.syx, 0)  // 起始行显式 0（ffx/syx）被尊重
+      && near(o.rain.syx, 0) && near(o.rain.ffx, 0) && o.rain.form === 0 && near(o.rain.spent, 0) && o.rain.xw === 0
+      && near(o.dc3.ffx, 350) && o.dc3.dc === false
+      && near(o.dc0.ffx, 0) && o.dc0.dc === false                              // 0 链无点翠（起始 ffx 也是显式 0）
+      && o.tamper.xw === 0;
+    c717 = ok717;
+    n717 = `①默认满值：水云息 ${o.def.syx}、延奏真实消耗 ${o.def.spent} ⇒ 翾舞 ${o.def.xw} 次（档位 600）`
+      + `｜②覆盖 0/200/400/600 ⇒ ${o.zero.xw}/${o.t200.xw}/${o.t400.xw}/${o.t600.xw} 次`
+      + `｜③轴行显式 0（起始行 ffx:0）⇒ 消耗 ${o.rowZero.spent}、${o.rowZero.xw} 次（显式 0 覆盖默认满值）`
+      + `｜④醒春潮：水云息 ${o.rain.syx}（消耗全部）、芳菲信 ${o.rain.ffx}（进入濯雨时清空）、形态 ${o.rain.form}、延奏消耗 ${o.rain.spent} ⇒ ${o.rain.xw} 次`
+      + `｜⑤C3 点翠：3 链 a14 后芳菲信 ${o.dc3.ffx}（+350）、0 链 ${o.dc0.ffx}（无点翠）`
+      + `｜⑥反向删 countFrom.res ⇒ 翾舞 ${o.tamper.xw} 次（应 0）；还原后复绿`;
+  } catch (e) { n717 = "ERR " + (e && e.stack); }
+  add("C717", "穗穗水云息/芳菲信(满值/四档/显式0/点翠/反向)", c717, n717);
+
+  // C718 绯雪五资源
+  let c718 = false, n718 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('绯雪');
+      var cfg = ECHO_CONFIG['绯雪'] = ECHO_CONFIG['绯雪'] || {};
+      var bk = cfg.chain;
+      function row(t, sk, extra){ var r = {t:t, chr:'绯雪', skill:sk, mult:null, times:1, res:0, note:''}; return Object.assign(r, extra||{}); }
+      function go(chain, rows, axis){
+        cfg.chain = chain;
+        if (axis) Object.keys(axis).forEach(function(k){ AxisIn.set(k, axis[k]); });
+        var r = runSimulation(rows);
+        if (axis) AxisIn.reset();
+        var h = (r.hits||[]).filter(function(x){ return x.sid === rows[rows.length-1].skill; })[0] || {};
+        var m = r.mech['绯雪'] || {};
+        return { dmg: h.dmg, mult: h.mult, xn: m.xn, hy: m.hy, ws: m.ws, ch: m.ch, dg: m.dg, hy2: m.fxHy2, tgt: (r.targetState['霜渐效应']||{}).stacks };
+      }
+      var out = {};
+      out.r11def = go(0, [row(0.5,'r11')]);
+      out.r11zero = go(0, [row(0.5,'r11',{fxDg:0})]);
+      out.a21 = go(0, [row(0.5,'a21')]);                       // 默认 hy 300 / ws 3
+      out.z21 = go(0, [row(0.5,'z21')]);                       // 默认 ch 3 → 消耗 3 + dg +1（已满 3）
+      out.r01 = go(0, [row(0.5,'r01')]);                       // ws=3、清 xn/hy、回 50 寒意、进预求身
+      out.z01 = go(0, [row(0.5,'z01')]);                       // 心念 −300
+      out.outC1 = go(1, [row(5,'a01')], { fxOutAt: 0 });       // 无常世（基础）：dg<1 才 +1 ⇒ 默认满值不变
+      out.outC1z = go(1, [row(5,'a01',{fxDg:0})], { fxOutAt: 0 });
+      out.outC2 = go(2, [row(5,'a01',{fxDg:0,fxWs:0})], { fxOutAt: 0 });   // C2：dg +3、ws +3、hy2=2
+      // 反向：摘 C2 无常世规则的 chainMin ⇒ 1 链也走 C2 —— 但基础条与 C2 条共用一次性 fxOutDone 且基础条在
+      //   数组前面（会先消费掉），所以**同时**把基础条的 if 置 false，否则反向臂根本轮不到 C2。
+      var R = DATA_STATES['绯雪'].rules;
+      var iC2 = -1, iBase = -1;
+      R.forEach(function(r,i){
+        if (r.chainMin === 2 && r.set && r.set.fxHy2 === 2) iC2 = i;
+        if (!r.chainMin && String(r.if||'').indexOf('chain < 2 && !res.fxOutDone') >= 0) iBase = i;
+      });
+      var b2 = R[iC2].chainMin, bBase = R[iBase].if;
+      delete R[iC2].chainMin; R[iBase].if = 'false';
+      out.tamperC2 = go(1, [row(5,'a01',{fxDg:0,fxWs:0})], { fxOutAt: 0 });
+      R[iC2].chainMin = b2; R[iBase].if = bBase;
+      cfg.chain = bk;
+      return JSON.stringify({ out: out, iC2: iC2, iBase: iBase });
+    })()`));
+    const p = o.out;
+    const near = (a, b) => Math.abs(Number(a) - Number(b)) < 1e-9;
+    const ok718 = Math.abs(p.r11def.mult - (994.05 + 3 * 795.24)) < 1e-6
+      && Math.abs(p.r11zero.mult - 994.05) < 1e-6
+      && near(p.a21.hy, 200) && near(p.a21.ws, 2) && near(p.a21.ch, 3) && near(p.a21.tgt, 3)   // 寒意 −100 / 武霜 −1 / 淬寒 +1（已满）/ 3 层霜渐
+      && near(p.z21.ch, 0) && near(p.z21.dg, 3)                                              // 淬寒 −3 / 锻雪 +1（已满）
+      && near(p.r01.ws, 3) && near(p.r01.hy, 50) && near(p.r01.xn, 0)                          // 见心：+3 武霜 / 清 300 / 回 50
+      && near(p.z01.xn, 0)                                                                     // 寒簇 −300 心念
+      && near(p.outC1.dg, 3) && near(p.outC1z.dg, 1)                                            // 基础无常世：<1 才 +1
+      && near(p.outC2.dg, 3) && near(p.outC2.ws, 3) && near(p.outC2.hy2, 2)                     // C2：+3/+3/2 次
+      && near(p.tamperC2.dg, 3) && near(p.tamperC2.ws, 3) && near(p.tamperC2.hy2, 2)            // 摘门 ⇒ 1 链白拿
+      && o.iC2 >= 0 && o.iBase >= 0;
+    c718 = ok718;
+    n718 = `①r11 倍率池：默认 ${p.r11def.mult}（3×795.24）、显式 0（fxDg:0）${p.r11zero.mult}（基础 994.05）`
+      + `｜②普攻·居合 a21：寒意 300→${p.a21.hy}、武霜 3→${p.a21.ws}、淬寒 ${p.a21.ch}（满）、霜渐 +${p.a21.tgt} 层`
+      + `｜③枯霜 z21：淬寒 ${p.z21.ch}（−3）、锻雪 ${p.z21.dg}｜④见心 r01：武霜 ${p.r01.ws}、心念 ${p.r01.xn}、寒意 ${p.r01.hy}｜⑤寒簇 z01：心念 ${p.z01.xn}`
+      + `｜⑥无常世：基础（fxDg:0）→ 锻雪 ${p.outC1z.dg}；C2 → 锻雪 ${p.outC2.dg}/武霜 ${p.outC2.ws}/霜罚余 ${p.outC2.hy2}`
+      + `｜⑦反向摘 C2 门 ⇒ 1 链 ${JSON.stringify([p.tamperC2.dg, p.tamperC2.ws, p.tamperC2.hy2])}（应同 C2）；还原后复绿`;
+  } catch (e) { n718 = "ERR " + (e && e.stack); }
+  add("C718", "绯雪五资源(满值/显式0/门槛/C2无常世门/反向)", c718, n718);
+
+  // C719 露帕 C3 荣光替换门 + 达妮娅黯核手填夹
+  let c719 = false, n719 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露帕'); ensureChar('达妮娅');
+      var cfgL = ECHO_CONFIG['露帕'] = ECHO_CONFIG['露帕'] || {};
+      var cfgD = ECHO_CONFIG['达妮娅'] = ECHO_CONFIG['达妮娅'] || {};
+      var bkL = cfgL.chain, bkD = cfgD.chain;
+      function lp(chain){
+        cfgL.chain = chain;
+        var r = runSimulation([{t:1,chr:'露帕',skill:'r01',mult:null,times:1,res:0,note:''},
+          {t:2,chr:'露帕',skill:'a01',mult:null,times:1,res:0,note:''}]);
+        var h = (r.hits||[]).filter(function(x){ return x.sid === 'a01'; })[0] || {};
+        return (h.buffIds || []);
+      }
+      var out = { c0: lp(0), c2: lp(2), c3: lp(3) };
+      // 反向：把荣光基础条 if 的 "chain < 3" 改成 "chain < 9"、并把撤销条的 "chain >= 3" 摘掉
+      //   ⇒ 3 链也吃基础荣光（两处都改才看得见：撤销条在数组后面，单独改基础条会被它当场 off 掉）
+      var R = DATA_STATES['露帕'].rules;
+      var iR = -1, iOff = -1;
+      R.forEach(function(r,i){
+        if (String(r.if||'').indexOf('chain < 3 && t <= res.rongUntil') >= 0) iR = i;
+        if (String(r.if||'').indexOf('chain >= 3 || t > res.rongUntil') >= 0) iOff = i;
+      });
+      var bak = R[iR].if, bakOff = R[iOff].if;
+      R[iR].if = 'chain < 9 && t <= res.rongUntil';
+      R[iOff].if = 't > res.rongUntil';
+      out.tamper = lp(3);
+      R[iR].if = bak; R[iOff].if = bakOff;
+      // 达妮娅：黯核手填按链夹
+      function da(chain, res){
+        cfgD.chain = chain;
+        var r = runSimulation([{t:1,chr:'达妮娅',skill:'a04',mult:null,times:1,res:res,note:''}]);
+        var h = (r.hits||[]).filter(function(x){ return x.sid === 'a04'; })[0] || {};
+        var m = r.mech['达妮娅'] || {};
+        return { d: h.dmg, cores: m.cores };
+      }
+      out.da0 = da(0, 5); out.da3 = da(3, 5); out.da0r3 = da(0, 3);
+      cfgL.chain = bkL; cfgD.chain = bkD;
+      return JSON.stringify({ out: out, iR: iR, iOff: iOff });
+    })()`));
+    const p = o.out;
+    const has = (arr, id) => (arr || []).indexOf(id) >= 0;
+    const ok719 = has(p.c0, 'lp_rong_res') && !has(p.c0, 'lupa_c3_res')
+      && has(p.c2, 'lp_rong_res') && !has(p.c2, 'lupa_c3_res')
+      && !has(p.c3, 'lp_rong_res') && has(p.c3, 'lupa_c3_res')
+      && has(p.tamper, 'lp_rong_res')
+      && Math.abs(p.da0.cores - 3) < 1e-9        // 0 链填 5 ⇒ 夹 3
+      && p.da3.d > p.da0.d                        // 3 链填 5 ⇒ C3「满核 +1200%」路径成立
+      && Math.abs(p.da0.d - p.da0r3.d) < 1e-9     // 0 链填 5 与填 3 逐位相同
+      && o.iR >= 0 && o.iOff >= 0;
+    c719 = ok719;
+    n719 = `①荣光替换门（静态条目 lupa_c3_res chain:3）：0 链 ${has(p.c0,'lp_rong_res')? '基础荣光':'-'}／3 链 ${has(p.c3,'lupa_c3_res')? '15% 替换':'-'}`
+      + `、2 链 ${has(p.c2,'lp_rong_res')? '基础荣光':'-'}`
+      + `｜②反向（基础条 chain<9 + 撤销条摘掉 3 链门）⇒ 3 链 ${has(p.tamper,'lp_rong_res')? '也吃基础荣光（应红）':'没变（反向失效）'}`
+      + `｜③达妮娅黯核手填：0 链填 5 ⇒ ${p.da0.cores} 枚（夹 3）、3 链填 5 ⇒ 伤害 ${p.da3.d.toFixed(1)} > 0 链 ${p.da0.d.toFixed(1)}（C3 满核路径）；0 链填 5 与填 3 伤害逐位相同=${Math.abs(p.da0.d - p.da0r3.d) < 1e-9}`;
+  } catch (e) { n719 = "ERR " + (e && e.stack); }
+  add("C719", "露帕C3荣光替换门/达妮娅黯核手填夹(反向)", c719, n719);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

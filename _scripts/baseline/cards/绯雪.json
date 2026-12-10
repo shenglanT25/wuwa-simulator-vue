@@ -5,11 +5,11 @@
  "canonKey": "绯雪",
  "elem": "冷凝",
  "role": "主C（霜渐/",
- "generatedAt": "2026-12-06T11:19:29.209Z",
+ "generatedAt": "2026-12-10T12:21:09.524Z",
  "engine": {
-  "git": "000f46b",
+  "git": "df7d9c5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2019e41f90bf0f148f76642e6217340d0d899bc38d7948e8193e90d0d30f0a3f",
+  "htmlSha": "e5d6c566410189aa912b8ef8369cbc4baca094964593ca18851be796b204abf1",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
@@ -500,7 +500,7 @@
    "skill": "r11",
    "skillName": "预求我身·归刃基础伤害",
    "skillType": "共鸣解放",
-   "mult": 994.05,
+   "mult": 3379.77,
    "chainSensitive": true,
    "chainAssert": [
     0,
@@ -512,13 +512,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 48189.231,
+     "dmg": 163843.386,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 994.05,
-       "dmg": 48189.231,
+       "mult": 3379.77,
+       "dmg": 163843.386,
        "auto": 0
       }
      ],
@@ -528,13 +528,13 @@
     },
     {
      "chain": 1,
-     "dmg": 48189.231,
+     "dmg": 163843.386,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 994.05,
-       "dmg": 48189.231,
+       "mult": 3379.77,
+       "dmg": 163843.386,
        "auto": 0
       }
      ],
@@ -544,13 +544,13 @@
     },
     {
      "chain": 2,
-     "dmg": 48189.231,
+     "dmg": 163843.386,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 994.05,
-       "dmg": 48189.231,
+       "mult": 3379.77,
+       "dmg": 163843.386,
        "auto": 0
       }
      ],
@@ -560,13 +560,13 @@
     },
     {
      "chain": 3,
-     "dmg": 48189.231,
+     "dmg": 163843.386,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 994.05,
-       "dmg": 48189.231,
+       "mult": 3379.77,
+       "dmg": 163843.386,
        "auto": 0
       }
      ],
@@ -576,13 +576,13 @@
     },
     {
      "chain": 4,
-     "dmg": 48189.231,
+     "dmg": 163843.386,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 994.05,
-       "dmg": 48189.231,
+       "mult": 3379.77,
+       "dmg": 163843.386,
        "auto": 0
       }
      ],
@@ -592,13 +592,13 @@
     },
     {
      "chain": 5,
-     "dmg": 48189.231,
+     "dmg": 163843.386,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 994.05,
-       "dmg": 48189.231,
+       "mult": 3379.77,
+       "dmg": 163843.386,
        "auto": 0
       }
      ],
@@ -608,13 +608,13 @@
     },
     {
      "chain": 6,
-     "dmg": 149854.276,
+     "dmg": 509504.538,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 994.05,
-       "dmg": 149854.276,
+       "mult": 3379.77,
+       "dmg": 509504.538,
        "auto": 0
       }
      ],
@@ -627,7 +627,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=149854.276（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=509504.538（共 2 档）"
   }
  ],
  "comps": [],

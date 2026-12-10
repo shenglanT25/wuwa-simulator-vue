@@ -19,8 +19,11 @@ export const resourceStateSource = String.raw`
     const _rsBeforeDone = new Set();
     const _rsAfterDone = new Set();
     // 内部记账键的展示启发式（**只影响 UI 折叠**，不影响任何数值）：flag 与时间戳/世代/ICD 归为内部。
+    // ★ critical-resource-fix（2026-12-10）：也认声明侧的显式 "internal:true"（形态位/剩次数/强化标记这类
+    //   执行器簿记不该占资源面板；第一个用户 = 穗穗 ssForm / 绯雪 fxForm·fxA3·fxHy2）。
     function _rsInternal(rid, def) {
       if (def && def.flag) return true;
+      if (def && def.internal === true) return true;
       return /(At|Until|Icd|Done|Gen|Start|End|Prev|Last)$/.test(String(rid));
     }
     function _rsNum(v) {

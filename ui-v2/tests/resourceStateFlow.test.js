@@ -44,8 +44,11 @@ test('资源台账：每个轴行都有前/后快照，雪锈这类此前不可�
   assert.equal(settings.resourceStates.rows.find(item => item.key === '雪锈').max, 3)
   assert.equal(settings.resourceStates.rows.find(item => item.key === 'fxJoinAt').internal, true)
   // 流转选择器：默认不显示内部键，勾选后显示
+  // ★ critical-resource-fix（2026-12-10）：绯雪新增五条**真资源**（心念/寒意/武霜·居合/淬寒·枯霜/锻雪·归刃，
+  //   默认满值、本轴里会被消耗 ⇒ 出现在默认视图）；形态位（fxForm）与 C2 剩余次数（fxHy2）声明了
+  //   `internal:true`（执行器簿记，不占资源面板），flag/时间戳键仍按启发式折叠。
   const visible = selectResourceFlow(settings)
-  assert.deepEqual(visible.map(item => item.key), ['雪锈'])
+  assert.deepEqual(visible.map(item => item.key), ['雪锈', 'xn', 'hy', 'ws', 'ch', 'dg'])
   const all = selectResourceFlow(settings, { includeInternal: true })
   assert.ok(all.length >= 4)
   assert.equal(all.find(item => item.key === '雪锈').before, 1)

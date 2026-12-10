@@ -589,6 +589,19 @@ for (const chr of Object.keys(STATES)) {
       if (!r.max.trim()) hard("S2", `DATA_STATES.${chr}.res.${rid} max 表达式为空`);
     } else if (!isNum(r.max) || r.max <= 0) hard("S2", `DATA_STATES.${chr}.res.${rid} 缺 max 或 max<=0`);
     if (r.chainMin !== undefined && !(r.chainMin >= 0 && r.chainMin <= 6)) hard("S2", `DATA_STATES.${chr}.res.${rid} chainMin 越界`);
+    // ★ critical-resource-fix（2026-12-10 · 0 链门批）：资源声明层的两个门 + 倍率池标记
+    //   ① `onlyMode` = 该资源只在某个【共鸣模态】下存在（非该模态 ⇒ 初值 0、任何写入夹 0，引擎 `_resLocked` 唯一判据；
+    //      第一个用户 = 心【霆心域】「心切换模态时移除霆心域」）。写成非字符串 / 空串 = 门永远打不开（静默全 0）。
+    //   ② `skillPool:true` = 这条资源是**技能倍率池**（`sd.resName` 与它的 `label` 同名时，引擎读它当 `resLayers`；
+    //      第一个用户 = 绯雪【锻雪·归刃】）。没有 label 就永远匹配不上（写进去没人读）。
+    if (r.onlyMode !== undefined) {
+      if (typeof r.onlyMode !== "string" || !r.onlyMode.trim()) hard("S2", `DATA_STATES.${chr}.res.${rid} onlyMode 必须是非空字符串（模态名）`);
+    }
+    if (r.skillPool !== undefined) {
+      if (typeof r.skillPool !== "boolean") hard("S2", `DATA_STATES.${chr}.res.${rid} skillPool 必须是布尔值`);
+      if (r.skillPool && !String(r.label || "").trim()) hard("S2", `DATA_STATES.${chr}.res.${rid} 标了 skillPool 却没有 label —— 引擎按 label 与技能 resName 匹配，永远匹配不上`);
+      if (r.skillPool && r.flag) hard("S2", `DATA_STATES.${chr}.res.${rid} 不能同时 skillPool 与 flag（倍率池必须是数值资源）`);
+    }
   }
   // v362：chainRefs = 「链条目全落在静态 BUFFS 上」的角色（如炽霞）的契约，条目必须存在且岗位一致。
   //   改数据没同步声明 → 这里直接挂（与引擎侧 Mech.audit() / C179 同一套判据）。
@@ -1725,7 +1738,13 @@ for (const chr of Object.keys(STATES)) {
       if (!cf || typeof cf !== "object" || Array.isArray(cf)) hard("S5", `${s2}.countFrom 必须是对象 { tiers }`);
       else {
         for (const k of Object.keys(cf)) {
-          if (k !== "tiers") hard("S5", `${s2}.countFrom 有未知参数 "${k}"（只认 tiers）`);
+          // ★ critical-resource-fix（2026-12-10）：新增 `res` —— 次数上限的来源可以从「轴级输入」下沉到
+          //   「声明侧资源」（第一个用户 = 穗穗 `ffxSpent` = 延奏那一刻真的消耗掉的【芳菲信】）。
+          //   拼错资源名 ⇒ `_seqRes` 恒 0 ⇒ 一次【翾舞】都不派生（不报错）—— 所以必须在契约层点名。
+          if (k !== "tiers" && k !== "res") hard("S5", `${s2}.countFrom 有未知参数 "${k}"（只认 tiers / res）`);
+        }
+        if (cf.res !== undefined && !resIds.includes(String(cf.res))) {
+          hard("S5", `${s2}.countFrom.res="${cf.res}" 不是 DATA_STATES.${chr}.res 里声明过的资源（读出来恒 0 ⇒ 一次都不派生）`);
         }
         const tiers = cf.tiers;
         if (!Array.isArray(tiers) || !tiers.length) hard("S5", `${s2}.countFrom.tiers 必须是非空数组 [[消耗量, 次数], …]`);

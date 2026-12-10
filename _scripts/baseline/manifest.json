@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-06T11:19:30.464Z",
+ "generatedAt": "2026-12-10T12:21:09.598Z",
  "engine": {
-  "git": "000f46b",
+  "git": "df7d9c5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "2019e41f90bf0f148f76642e6217340d0d899bc38d7948e8193e90d0d30f0a3f",
+  "htmlSha": "e5d6c566410189aa912b8ef8369cbc4baca094964593ca18851be796b204abf1",
   "testBaseline": {
    "plan_jin": 1091341,
    "plan_zanfei": 2319469
@@ -178,7 +178,7 @@
   },
   {
    "path": "_scripts/baseline/cards/景燃.json",
-   "sha256": "ded521ca24d026a7a2630bbeea3d8f711c91322439a2f36b9aa4c68acdd47e3a"
+   "sha256": "1d56b4a632354566e93abf25b0ac877734f803b03626e95c86f9d23c7d27d25a"
   },
   {
    "path": "_scripts/baseline/cards/桃祈.json",
@@ -266,7 +266,7 @@
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
-   "sha256": "278eb168b4da785ec2e1a2eb2e18e2734f88fc525bba9743beb8a7e327e432a1"
+   "sha256": "1836572845dd819004c31bd8bedcdfdcf4f17d4d25cbe448f2f101b45beef303"
   },
   {
    "path": "_scripts/baseline/cards/维里奈.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "ef266a70e9c9ee23ddbb56ad9d912d34053a4fc2883611128c3fc4bc94cdf04e"
+   "sha256": "74acda9a5251f2022b1c5c1c2860abb7ed90f72ac3448a2c10adcf0dd4468795"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -942,11 +942,11 @@
   },
   {
    "path": "_scripts/baseline/rotations/景燃@c3.json",
-   "sha256": "40da8726b5019c57f034807c32f23e785182f4cd4f03a634aa414e9ad43e49bf"
+   "sha256": "3aa5402a34f8b2e659de6aacfcd3e00efb2ba9b410943fdb24dcf5640d634b6b"
   },
   {
    "path": "_scripts/baseline/rotations/景燃@c6.json",
-   "sha256": "251bdf32916f47563c8e3b4ee5774561c045a1aaa4354eef8f0a2b86df2bcb7b"
+   "sha256": "62df521179008637e2de2e19de42b64dca266045561a2223d96aad8ab318a4c0"
   },
   {
    "path": "_scripts/baseline/rotations/桃祈.hxNoShield@c0.json",
@@ -1606,19 +1606,19 @@
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c0.json",
-   "sha256": "5716464c0c9cf7ff6b9d38b6cfe02febb04ce0f11fa0f5e0b289894fbfc1e987"
+   "sha256": "259c60ea19e5b80b8fab9db561dc9c4aabc43f080116e5a386addd71cf83ad99"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c1.json",
-   "sha256": "effa1af52b93ff8819240b3118b6385e7a3b5c590a62fe752b65e3da1ceeaa64"
+   "sha256": "a5dbb22f13476b0aab6d2d3a773e2f0e9450d71cec6f1926a1fd2d0a7876fffc"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c3.json",
-   "sha256": "03d6c566eb17d3c9c795d6532253520d2cab06474a9e587c5d2b1ba0d0e79589"
+   "sha256": "a464c23c2e3c8af6da7c8c0e3d48b84b0e6311c41f21af91931af4fc443aeeeb"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c6.json",
-   "sha256": "e16a52d3a0aac9b099f3617f7b5c31dd090ab069ad51b0f61351c50e0abe51ab"
+   "sha256": "e997e4bd656fe82dc85599a788dcf8a37d40adf5a4f4d06e74b00e7961e4fccf"
   },
   {
    "path": "_scripts/baseline/rotations/维里奈.wlnAtkIn@c0.json",
@@ -2010,11 +2010,597 @@
   }
  ],
  "relock": {
-  "mode": "verified",
-  "reason": "fieldpos-multi 集成：C695 扩展多段离界（第2/3段轴级输入，默认 -1/-1 = 该段不用），单段与旧轴数值 0 变动；新增成对轴 ssFieldOutSeg2On/Off（轴卡 420）",
-  "at": "2026-12-06T11:19:30.554Z",
-  "oldValues": [],
+  "mode": "pending",
+  "reason": "critical-resource-fix 2026-12-10：景燃 C2【命火】46% 两截 + 命火改真资源；绯雪【锻雪·归刃】改真资源（默认满值 3，r11 倍率池 994.05→3379.77）",
+  "at": "2026-12-10T12:21:09.747Z",
+  "oldValues": [
+   {
+    "file": "_scripts/baseline/rotations/景燃@c3.json",
+    "id": "rotation/景燃@c3",
+    "changed": 7,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 1175123,
+      "to": 1320040
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 1175122.896,
+      "to": 1320039.707
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 51194.83,
+      "to": 74744.453
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 58604.061,
+      "to": 85561.929
+     },
+     {
+      "path": "expect.hits[10].dmg",
+      "from": 67922.772,
+      "to": 99167.248
+     },
+     {
+      "path": "expect.hits[11].dmg",
+      "from": 69693.271,
+      "to": 101752.176
+     },
+     {
+      "path": "expect.hits[16].dmg",
+      "from": 67621.61,
+      "to": 98727.551
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/景燃@c6.json",
+    "id": "rotation/景燃@c6",
+    "changed": 7,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 1652319,
+      "to": 1863104
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 1652318.601,
+      "to": 1863104.054
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 71672.763,
+      "to": 104642.234
+     },
+     {
+      "path": "expect.hits[6].dmg",
+      "from": 82045.685,
+      "to": 119786.701
+     },
+     {
+      "path": "expect.hits[11].dmg",
+      "from": 101188.031,
+      "to": 147734.525
+     },
+     {
+      "path": "expect.hits[13].dmg",
+      "from": 103825.634,
+      "to": 151585.425
+     },
+     {
+      "path": "expect.hits[23].dmg",
+      "from": 99497.132,
+      "to": 145265.813
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c0.json",
+    "id": "rotation/绯雪@c0",
+    "changed": 3,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 72804,
+      "to": 188458
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 72803.501,
+      "to": 188457.656
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c1.json",
+    "id": "rotation/绯雪@c1",
+    "changed": 3,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 72804,
+      "to": 188458
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 72803.501,
+      "to": 188457.656
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c3.json",
+    "id": "rotation/绯雪@c3",
+    "changed": 3,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 72804,
+      "to": 188458
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 72803.501,
+      "to": 188457.656
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c6.json",
+    "id": "rotation/绯雪@c6",
+    "changed": 3,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 206959,
+      "to": 606131
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 206958.503,
+      "to": 606130.772
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 166321.779,
+      "to": 565494.048
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/绯雪.json",
+    "id": "panel/绯雪",
+    "changed": 22,
+    "changes": [
+     {
+      "path": "cases[2].mult",
+      "from": 994.05,
+      "to": 3379.77
+     },
+     {
+      "path": "cases[2].rows[0].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[0].parts[0].mult",
+      "from": 994.05,
+      "to": 3379.77
+     },
+     {
+      "path": "cases[2].rows[0].parts[0].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[1].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[1].parts[0].mult",
+      "from": 994.05,
+      "to": 3379.77
+     },
+     {
+      "path": "cases[2].rows[1].parts[0].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[2].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[2].parts[0].mult",
+      "from": 994.05,
+      "to": 3379.77
+     },
+     {
+      "path": "cases[2].rows[2].parts[0].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[3].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[3].parts[0].mult",
+      "from": 994.05,
+      "to": 3379.77
+     },
+     {
+      "path": "cases[2].rows[3].parts[0].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[4].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[4].parts[0].mult",
+      "from": 994.05,
+      "to": 3379.77
+     },
+     {
+      "path": "cases[2].rows[4].parts[0].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[5].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[5].parts[0].mult",
+      "from": 994.05,
+      "to": 3379.77
+     },
+     {
+      "path": "cases[2].rows[5].parts[0].dmg",
+      "from": 48189.231,
+      "to": 163843.386
+     },
+     {
+      "path": "cases[2].rows[6].dmg",
+      "from": 149854.276,
+      "to": 509504.538
+     },
+     {
+      "path": "cases[2].rows[6].parts[0].mult",
+      "from": 994.05,
+      "to": 3379.77
+     },
+     {
+      "path": "cases[2].rows[6].parts[0].dmg",
+      "from": 149854.276,
+      "to": 509504.538
+     }
+    ]
+   }
+  ],
   "history": [
+   {
+    "at": "2026-12-10T12:21:09.751Z",
+    "mode": "pending",
+    "reason": "critical-resource-fix 2026-12-10：景燃 C2【命火】46% 两截 + 命火改真资源；绯雪【锻雪·归刃】改真资源（默认满值 3，r11 倍率池 994.05→3379.77）",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/景燃@c3.json",
+      "id": "rotation/景燃@c3",
+      "changed": 7,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 1175123,
+        "to": 1320040
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 1175122.896,
+        "to": 1320039.707
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 51194.83,
+        "to": 74744.453
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 58604.061,
+        "to": 85561.929
+       },
+       {
+        "path": "expect.hits[10].dmg",
+        "from": 67922.772,
+        "to": 99167.248
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 69693.271,
+        "to": 101752.176
+       },
+       {
+        "path": "expect.hits[16].dmg",
+        "from": 67621.61,
+        "to": 98727.551
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/景燃@c6.json",
+      "id": "rotation/景燃@c6",
+      "changed": 7,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 1652319,
+        "to": 1863104
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 1652318.601,
+        "to": 1863104.054
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 71672.763,
+        "to": 104642.234
+       },
+       {
+        "path": "expect.hits[6].dmg",
+        "from": 82045.685,
+        "to": 119786.701
+       },
+       {
+        "path": "expect.hits[11].dmg",
+        "from": 101188.031,
+        "to": 147734.525
+       },
+       {
+        "path": "expect.hits[13].dmg",
+        "from": 103825.634,
+        "to": 151585.425
+       },
+       {
+        "path": "expect.hits[23].dmg",
+        "from": 99497.132,
+        "to": 145265.813
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c0.json",
+      "id": "rotation/绯雪@c0",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 72804,
+        "to": 188458
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 72803.501,
+        "to": 188457.656
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c1.json",
+      "id": "rotation/绯雪@c1",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 72804,
+        "to": 188458
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 72803.501,
+        "to": 188457.656
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c3.json",
+      "id": "rotation/绯雪@c3",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 72804,
+        "to": 188458
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 72803.501,
+        "to": 188457.656
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c6.json",
+      "id": "rotation/绯雪@c6",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 206959,
+        "to": 606131
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 206958.503,
+        "to": 606130.772
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 166321.779,
+        "to": 565494.048
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/绯雪.json",
+      "id": "panel/绯雪",
+      "changed": 22,
+      "changes": [
+       {
+        "path": "cases[2].mult",
+        "from": 994.05,
+        "to": 3379.77
+       },
+       {
+        "path": "cases[2].rows[0].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[0].parts[0].mult",
+        "from": 994.05,
+        "to": 3379.77
+       },
+       {
+        "path": "cases[2].rows[0].parts[0].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[1].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[1].parts[0].mult",
+        "from": 994.05,
+        "to": 3379.77
+       },
+       {
+        "path": "cases[2].rows[1].parts[0].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[2].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[2].parts[0].mult",
+        "from": 994.05,
+        "to": 3379.77
+       },
+       {
+        "path": "cases[2].rows[2].parts[0].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[3].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[3].parts[0].mult",
+        "from": 994.05,
+        "to": 3379.77
+       },
+       {
+        "path": "cases[2].rows[3].parts[0].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[4].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[4].parts[0].mult",
+        "from": 994.05,
+        "to": 3379.77
+       },
+       {
+        "path": "cases[2].rows[4].parts[0].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[5].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[5].parts[0].mult",
+        "from": 994.05,
+        "to": 3379.77
+       },
+       {
+        "path": "cases[2].rows[5].parts[0].dmg",
+        "from": 48189.231,
+        "to": 163843.386
+       },
+       {
+        "path": "cases[2].rows[6].dmg",
+        "from": 149854.276,
+        "to": 509504.538
+       },
+       {
+        "path": "cases[2].rows[6].parts[0].mult",
+        "from": 994.05,
+        "to": 3379.77
+       },
+       {
+        "path": "cases[2].rows[6].parts[0].dmg",
+        "from": 149854.276,
+        "to": 509504.538
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-06T11:19:30.609Z",
     "mode": "verified",
@@ -5549,12 +6135,6 @@
     "at": "2026-12-06T01:34:49.605Z",
     "mode": "verified",
     "reason": "dotowner 集成：C694 own 归属账（伤害数值 0 变动，仅戳记重生成）",
-    "oldValues": []
-   },
-   {
-    "at": "2026-12-06T00:31:10.713Z",
-    "mode": "verified",
-    "reason": "yytake 集成：C693 通用 target.take 原语 + 秧秧·玄翎 e01/e11 命中取走 1 层虚湮（引擎 +43），新增 yyTakeOn/yyTakeOff 两张成对轴（411 轴），既有 409 张数值 0 漂移、仅戳记",
     "oldValues": []
    }
   ]

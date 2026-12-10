@@ -19,7 +19,8 @@ test('catalog 必含穗穗芳菲信/间隔两项（防「字段从 catalog 掉�
   const ffx = catalog.axisInputs.find(field => field.key === 'ssXwFfx')
   const iv = catalog.axisInputs.find(field => field.key === 'ssXwIv')
   assert.ok(ffx && iv, 'ssXwFfx / ssXwIv 必须在 catalog.axisInputs 里')
-  assert.equal(Number(ffx.def), 0, '芳菲信默认 0 = 不建模')
+  // ★ critical-resource-fix（2026-12-10）：默认从 0 改 **-1 = 读真实【芳菲信】**（0 = 显式不消耗、>0 = 显式覆盖）
+  assert.equal(Number(ffx.def), -1, '覆盖项默认 -1 = 读真实芳菲信')
   assert.equal(Number(iv.def), 6, '间隔默认 6 秒')
   assert.equal(ffx.type, 'number')
 })
