@@ -2,9 +2,9 @@
  "schema": "ww-baseline/1",
  "id": "rotation/plan_zanfei_50s_ref",
  "plan": "plan_zanfei_50s_ref",
- "why": "参考轴·赞菲光 54.49s（Wu 2026-12-04 新校验；`data\\方案-预设.js` 的 `zanfei50_ref`，139 行）｜轴 139 行 / 末行 54.49 秒 / 命中 139 次 / KPI 5495161（raw 5495161.128195）",
+ "why": "参考轴·赞菲光 54.49s（Wu 2026-12-04 新校验；`data\\方案-预设.js` 的 `zanfei50_ref`，139 行）｜轴 139 行 / 末行 54.49 秒 / 命中 139 次 / KPI 5627049（raw 5627049.419243）",
  "expect": {
-  "kpi": 5495161,
+  "kpi": 5627049,
   "hitCount": 139
  },
  "authoritative": "本卡实测（`baseline-gen` 用当前引擎复算 `plan_zanfei_50s_ref`）：KPI / hitCount 就是权威值；★ 它不是 C5 双基线 —— 动机制后本卡漂了先看机制对不对，别拿 C5 的 1,091,341 / 2,291,162 来对账",

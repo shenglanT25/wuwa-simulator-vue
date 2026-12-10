@@ -5,14 +5,14 @@
  "canonKey": "fei",
  "elem": "衍射",
  "role": "辅助",
- "generatedAt": "2026-12-10T17:01:51.761Z",
+ "generatedAt": "2026-12-10T14:56:16.502Z",
  "engine": {
-  "git": "0d1e923",
+  "git": "d420830",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
   "testBaseline": {
-   "plan_jin": 1091341,
-   "plan_zanfei": 2319469
+   "plan_jin": 1134033,
+   "plan_zanfei": 2483901
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -2138,23 +2138,23 @@
     }
    ],
    "expect": {
-    "targetDmg": 51610.423,
+    "targetDmg": 91785.062,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
-      "mult": 447.38,
-      "dmg": 51610.423,
+      "mult": 795.63,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
-    "soloDmg": 39826.73,
+    "soloDmg": 79690.52,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
-      "mult": 397.63,
-      "dmg": 39826.73,
+      "mult": 795.63,
+      "dmg": 79690.52,
       "auto": 0
      }
     ],
@@ -2171,7 +2171,7 @@
      "wp:zan:top:atk",
      "zan_talent_elem"
     ],
-    "ratio": 1.295873977,
+    "ratio": 1.151768893,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [

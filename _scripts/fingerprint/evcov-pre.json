@@ -254,24 +254,24 @@
    "chr": "千咲",
    "mode": null,
    "chain": 0,
-   "fp": "f6130dc5",
-   "cum": 266532.5718587585,
+   "fp": "d5971653",
+   "cum": 419936.32384688646,
    "rows": 17
   },
   {
    "chr": "千咲",
    "mode": null,
    "chain": 4,
-   "fp": "42d282c9",
-   "cum": 390164.5792367936,
+   "fp": "96df65cd",
+   "cum": 575823.1150744015,
    "rows": 17
   },
   {
    "chr": "千咲",
    "mode": null,
    "chain": 6,
-   "fp": "b19f8225",
-   "cum": 441014.07050766924,
+   "fp": "41f396bc",
+   "cum": 662292.8671969383,
    "rows": 17
   },
   {
@@ -342,32 +342,32 @@
    "chr": "赞妮",
    "mode": null,
    "chain": 0,
-   "fp": "91904f2a",
-   "cum": 1142266.0259492735,
+   "fp": "cefaea46",
+   "cum": 1341978.017807508,
    "rows": 22
   },
   {
    "chr": "赞妮",
    "mode": null,
    "chain": 1,
-   "fp": "abd7201d",
-   "cum": 1368272.3401595857,
+   "fp": "9b001aa9",
+   "cum": 1614487.4052013988,
    "rows": 22
   },
   {
    "chr": "赞妮",
    "mode": null,
    "chain": 3,
-   "fp": "68ab468c",
-   "cum": 1478730.2469386607,
+   "fp": "28a236e5",
+   "cum": 1754225.8979518837,
    "rows": 22
   },
   {
    "chr": "赞妮",
    "mode": null,
    "chain": 6,
-   "fp": "926818af",
-   "cum": 3040119.087634707,
+   "fp": "2f8268e4",
+   "cum": 3880273.6298806923,
    "rows": 22
   },
   {
@@ -406,64 +406,64 @@
    "chr": "达妮娅",
    "mode": "聚爆",
    "chain": 0,
-   "fp": "81622e33",
-   "cum": 228936.05807226867,
+   "fp": "ca6ff728",
+   "cum": 463505.91138778784,
    "rows": 28
   },
   {
    "chr": "达妮娅",
    "mode": "聚爆",
    "chain": 1,
-   "fp": "788c6599",
-   "cum": 262657.7734974876,
+   "fp": "a4430a2e",
+   "cum": 497227.62681300653,
    "rows": 28
   },
   {
    "chr": "达妮娅",
    "mode": "聚爆",
    "chain": 3,
-   "fp": "cda9d4dc",
-   "cum": 422528.3171626412,
+   "fp": "5d708daf",
+   "cum": 657098.1704781604,
    "rows": 28
   },
   {
    "chr": "达妮娅",
    "mode": "聚爆",
    "chain": 6,
-   "fp": "5d912a51",
-   "cum": 671045.7593558956,
+   "fp": "52c38482",
+   "cum": 905615.6126714145,
    "rows": 31
   },
   {
    "chr": "达妮娅",
    "mode": "集谐",
    "chain": 0,
-   "fp": "de293fae",
-   "cum": 302149.1857690603,
+   "fp": "45af5c06",
+   "cum": 560176.0244161314,
    "rows": 28
   },
   {
    "chr": "达妮娅",
    "mode": "集谐",
    "chain": 1,
-   "fp": "6b06e519",
-   "cum": 322814.61775108665,
+   "fp": "c66b208d",
+   "cum": 580841.4563981575,
    "rows": 28
   },
   {
    "chr": "达妮娅",
    "mode": "集谐",
    "chain": 3,
-   "fp": "26430aed",
-   "cum": 417217.2920102838,
+   "fp": "28fb308d",
+   "cum": 675244.130657355,
    "rows": 28
   },
   {
    "chr": "达妮娅",
    "mode": "集谐",
    "chain": 6,
-   "fp": "1d427899",
-   "cum": 628364.8368930768,
+   "fp": "dafab695",
+   "cum": 886391.6755401477,
    "rows": 31
   },
   {
@@ -2045,30 +2045,30 @@
    "mode": null,
    "chain": 0,
    "fpFrom": "97ec24ed",
-   "fpTo": "f6130dc5",
-   "cum": 266532.5718587585,
+   "fpTo": "d5971653",
+   "cum": 419936.32384688646,
    "rows": 17,
-   "why": "multiplier-pool-resources（2026-12-10）：【锯环残响】建真资源并默认满值 100（r21 倍率池 +2.59×100）＋同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：千咲 段 —— 同队成员（§4.1 玩家资源 init=max） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：【锯环残响】建真资源并默认满值 100（r21 倍率池 +2.59×100）＋同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：千咲 段 —— 同队成员（§4.1 玩家资源 init=max） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "千咲",
    "mode": null,
    "chain": 4,
    "fpFrom": "dd25e8bd",
-   "fpTo": "42d282c9",
-   "cum": 390164.5792367936,
+   "fpTo": "96df65cd",
+   "cum": 575823.1150744015,
    "rows": 17,
-   "why": "multiplier-pool-resources（2026-12-10）：【锯环残响】建真资源并默认满值 100（r21 倍率池 +2.59×100）＋同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：千咲 段 —— 同队成员（§4.1 玩家资源 init=max） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：【锯环残响】建真资源并默认满值 100（r21 倍率池 +2.59×100）＋同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：千咲 段 —— 同队成员（§4.1 玩家资源 init=max） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "千咲",
    "mode": null,
    "chain": 6,
    "fpFrom": "e2a92aaf",
-   "fpTo": "b19f8225",
-   "cum": 441014.07050766924,
+   "fpTo": "41f396bc",
+   "cum": 662292.8671969383,
    "rows": 17,
-   "why": "multiplier-pool-resources（2026-12-10）：【锯环残响】建真资源并默认满值 100（r21 倍率池 +2.59×100）＋同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：千咲 段 —— 同队成员（§4.1 玩家资源 init=max） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：【锯环残响】建真资源并默认满值 100（r21 倍率池 +2.59×100）＋同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：千咲 段 —— 同队成员（§4.1 玩家资源 init=max） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "仇远",
@@ -2105,120 +2105,120 @@
    "mode": null,
    "chain": 0,
    "fpFrom": "ce6cf2c6",
-   "fpTo": "91904f2a",
-   "cum": 1142266.0259492735,
+   "fpTo": "cefaea46",
+   "cum": 1341978.017807508,
    "rows": 22,
-   "why": "multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100（z13 自动吃 40 点 ⇒ 倍率 +9.95×40）；行数不变；原：default-full-resources（2026-12-10）：赞妮 段 —— 【烈阳余烬 60】（延1 每层 +10% 受伤提升） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100（z13 自动吃 40 点 ⇒ 倍率 +9.95×40）；行数不变；原：default-full-resources（2026-12-10）：赞妮 段 —— 【烈阳余烬 60】（延1 每层 +10% 受伤提升） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "赞妮",
    "mode": null,
    "chain": 1,
    "fpFrom": "f5d4a15d",
-   "fpTo": "abd7201d",
-   "cum": 1368272.3401595857,
+   "fpTo": "9b001aa9",
+   "cum": 1614487.4052013988,
    "rows": 22,
-   "why": "multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100（z13 自动吃 40 点 ⇒ 倍率 +9.95×40）；行数不变；原：default-full-resources（2026-12-10）：赞妮 段 —— 【烈阳余烬 60】（延1 每层 +10% 受伤提升） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100（z13 自动吃 40 点 ⇒ 倍率 +9.95×40）；行数不变；原：default-full-resources（2026-12-10）：赞妮 段 —— 【烈阳余烬 60】（延1 每层 +10% 受伤提升） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "赞妮",
    "mode": null,
    "chain": 3,
    "fpFrom": "c66122e1",
-   "fpTo": "68ab468c",
-   "cum": 1478730.2469386607,
+   "fpTo": "28a236e5",
+   "cum": 1754225.8979518837,
    "rows": 22,
-   "why": "multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100（z13 自动吃 40 点 ⇒ 倍率 +9.95×40）；行数不变；原：default-full-resources（2026-12-10）：赞妮 段 —— 【烈阳余烬 60】（延1 每层 +10% 受伤提升） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100（z13 自动吃 40 点 ⇒ 倍率 +9.95×40）；行数不变；原：default-full-resources（2026-12-10）：赞妮 段 —— 【烈阳余烬 60】（延1 每层 +10% 受伤提升） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "赞妮",
    "mode": null,
    "chain": 6,
    "fpFrom": "7d11db8a",
-   "fpTo": "926818af",
-   "cum": 3040119.087634707,
+   "fpTo": "2f8268e4",
+   "cum": 3880273.6298806923,
    "rows": 22,
-   "why": "multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100（z13 自动吃 40 点 ⇒ 倍率 +9.95×40）；行数不变；原：default-full-resources（2026-12-10）：赞妮 段 —— 【烈阳余烬 60】（延1 每层 +10% 受伤提升） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：【焰光】默认满值 100（z13 自动吃 40 点 ⇒ 倍率 +9.95×40）；行数不变；原：default-full-resources（2026-12-10）：赞妮 段 —— 【烈阳余烬 60】（延1 每层 +10% 受伤提升） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "达妮娅",
    "mode": "聚爆",
    "chain": 0,
    "fpFrom": "20facf23",
-   "fpTo": "81622e33",
-   "cum": 228936.05807226867,
+   "fpTo": "ca6ff728",
+   "cum": 463505.91138778784,
    "rows": 28,
-   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "达妮娅",
    "mode": "聚爆",
    "chain": 1,
    "fpFrom": "b9fec211",
-   "fpTo": "788c6599",
-   "cum": 262657.7734974876,
+   "fpTo": "a4430a2e",
+   "cum": 497227.62681300653,
    "rows": 28,
-   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "达妮娅",
    "mode": "聚爆",
    "chain": 3,
    "fpFrom": "83afbfdc",
-   "fpTo": "cda9d4dc",
-   "cum": 422528.3171626412,
+   "fpTo": "5d708daf",
+   "cum": 657098.1704781604,
    "rows": 28,
-   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "达妮娅",
    "mode": "聚爆",
    "chain": 6,
    "fpFrom": "812c3ba1",
-   "fpTo": "5d912a51",
-   "cum": 671045.7593558956,
+   "fpTo": "52c38482",
+   "cum": 905615.6126714145,
    "rows": 31,
-   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "达妮娅",
    "mode": "集谐",
    "chain": 0,
    "fpFrom": "0ee08f54",
-   "fpTo": "de293fae",
-   "cum": 302149.1857690603,
+   "fpTo": "45af5c06",
+   "cum": 560176.0244161314,
    "rows": 28,
-   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "达妮娅",
    "mode": "集谐",
    "chain": 1,
    "fpFrom": "6e767a4b",
-   "fpTo": "6b06e519",
-   "cum": 322814.61775108665,
+   "fpTo": "c66b208d",
+   "cum": 580841.4563981575,
    "rows": 28,
-   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "达妮娅",
    "mode": "集谐",
    "chain": 3,
    "fpFrom": "a1152a13",
-   "fpTo": "26430aed",
-   "cum": 417217.2920102838,
+   "fpTo": "28fb308d",
+   "cum": 675244.130657355,
    "rows": 28,
-   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "达妮娅",
    "mode": "集谐",
    "chain": 6,
    "fpFrom": "70aa737f",
-   "fpTo": "1d427899",
-   "cum": 628364.8368930768,
+   "fpTo": "dafab695",
+   "cum": 886391.6755401477,
    "rows": 31,
-   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变｜resource-anomaly-consumption（2026-12-11）：焰光/烈阳余烬/韶光 init 满值→0（实际消耗语义）⇒ 本段 cum/fp 再重锁（与 default-full 批方向相反、幅度同源）"
+   "why": "multiplier-pool-resources（2026-12-10）：同队赞妮【焰光】默认满值 100（z13 自动吃 40 点）；行数不变；原：default-full-resources（2026-12-10）：达妮娅 段 —— 【虚质粒子 100】/【共形能量 100】/【简并虚质 10】 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
   },
   {
    "chr": "尤诺",

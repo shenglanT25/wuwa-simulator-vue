@@ -44,11 +44,7 @@ function compare(actual, expected) {
 // ★ default-full-resources（2026-12-10）：赞妮【烈阳余烬】默认满值 60 ⇒ 赞菲光 2,319,469 → 2,483,901
 // ★ multiplier-pool-resources（2026-12-10）：今汐【韶光】默认满值 50 ⇒ 今折守 1,091,341 → **1,134,033**
 //   （唯一一处：e42@13.8s 的消耗层数 41 → 50，`44.54 × 9 = 400.86%` 倍率增量；赞菲光不受影响）。
-// ★ resource-anomaly-consumption（2026-12-11）：Wu 拍「已知生成按当前实际资源消耗」⇒ 三条资源 `init` 由满值回 0，
-//   KPI 逐张回到**加满值之前**的数，且与原版逐位相等（parity 断言本身不动）：
-//     plan_jin     1,134,033 → **1,091,341**（韶光 50→0：e42 消耗层数 50→41，`44.54 × 9` 归零）
-//     plan_zanfei  2,483,901 → **2,319,469**（余烬 60→0：赞妮第 13 步之后的后段加成 −164,432）
-for (const [id, kpi] of [['plan_jin', 1091341], ['plan_zanfei', 2319469]]) {
+for (const [id, kpi] of [['plan_jin', 1134033], ['plan_zanfei', 2483901]]) {
   test(`${id} 的轴行伤害、命中、结算与总伤逐项等于原版`, async t => {
     const expected = await original(id)
     const input = getPresetInput(id)

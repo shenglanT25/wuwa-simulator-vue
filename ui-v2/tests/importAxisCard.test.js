@@ -110,8 +110,7 @@ test('导入替换当前轴，失败保留已导入状态，仍可继续编辑',
   assert.deepEqual(team.current.value.result, imported.result)
   assert.equal(team.importCard(readFileSync(new URL('plan_jin.json', dir), 'utf8')), true)
   // ★ multiplier-pool-resources（2026-12-10）：卡面随引擎重锁（韶光默认满值）⇒ 1,091,341 → 1,134,033
-  // ★ resource-anomaly-consumption（2026-12-11）：韶光 init 50→0 ⇒ 今折守回到 1,091,341（同 bridge.test 归因）
-  assert.equal(Math.round(team.current.value.result.total), 1091341)
+  assert.equal(Math.round(team.current.value.result.total), 1134033)
 })
 
 test('角色轴卡精确编辑保留原始角色键与基准面板', () => {

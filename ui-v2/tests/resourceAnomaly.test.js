@@ -31,7 +31,7 @@ test('已知生成：消耗方按当前实际资源自动扣，不标异常（�
   assert.deepEqual(byRes(li.resourceAnomalies, 'lihuo'), [])
   assert.equal(Object.values(li.resourceAnomalies.genRows).flat().some(item => item.rid === 'lihuo'), false,
     '已知生成的资源不进「生成量未知」标签')
-  // 赞妮：焰光 init 0（实际消耗语义）⇒ z13 只按轴内真的生成的量扣
+  // 赞妮：焰光满值 100 起手（满值 = 用户初始值，不双算）；z13 的 take:min(40,res.yan) 仍按**当前实际资源**扣
   const zf = simulateAxis(axis({ main: '赞妮', sub1: '千咲', sub2: '守岸人' },
     [row(1, '赞妮', 'a01'), row(2, '赞妮', 'z13')]))
   assert.deepEqual(byRes(zf.resourceAnomalies, 'yan'), [])

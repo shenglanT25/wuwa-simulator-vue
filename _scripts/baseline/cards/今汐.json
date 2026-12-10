@@ -5,14 +5,14 @@
  "canonKey": "jin",
  "elem": "衍射",
  "role": "主C",
- "generatedAt": "2026-12-10T17:01:51.927Z",
+ "generatedAt": "2026-12-10T14:56:17.918Z",
  "engine": {
-  "git": "0d1e923",
+  "git": "d420830",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "213b10545ee52f4eab4cd80d6d785c539ebbd58e7b38d9706044b8b1604ead7c",
   "testBaseline": {
-   "plan_jin": 1091341,
-   "plan_zanfei": 2319469
+   "plan_jin": 1134033,
+   "plan_zanfei": 2483901
   },
   "critMode": "expect",
   "isolation": "每次运行前 restore 全部 ECHO_CONFIG；非参演角色 weaponName 清空（见 core.mjs 顶部隔离协议）"
@@ -252,7 +252,7 @@
    "skill": "e42",
    "skillName": "惊龙破空·炳星伤害",
    "skillType": "共鸣技能",
-   "mult": 347.92,
+   "mult": 2574.92,
    "chainSensitive": true,
    "chainAssert": [
     0,
@@ -264,13 +264,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 21809.651,
+     "dmg": 161410.972,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 347.92,
-       "dmg": 21809.651,
+       "mult": 2574.92,
+       "dmg": 161410.972,
        "auto": 0
       }
      ],
@@ -282,13 +282,13 @@
     },
     {
      "chain": 1,
-     "dmg": 21809.651,
+     "dmg": 161410.972,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 347.92,
-       "dmg": 21809.651,
+       "mult": 2574.92,
+       "dmg": 161410.972,
        "auto": 0
       }
      ],
@@ -301,13 +301,13 @@
     },
     {
      "chain": 2,
-     "dmg": 21809.651,
+     "dmg": 161410.972,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 347.92,
-       "dmg": 21809.651,
+       "mult": 2574.92,
+       "dmg": 161410.972,
        "auto": 0
       }
      ],
@@ -321,13 +321,13 @@
     },
     {
      "chain": 3,
-     "dmg": 21809.651,
+     "dmg": 161410.972,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 347.92,
-       "dmg": 21809.651,
+       "mult": 2574.92,
+       "dmg": 161410.972,
        "auto": 0
       }
      ],
@@ -341,13 +341,13 @@
     },
     {
      "chain": 4,
-     "dmg": 21809.651,
+     "dmg": 161410.972,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 347.92,
-       "dmg": 21809.651,
+       "mult": 2574.92,
+       "dmg": 161410.972,
        "auto": 0
       }
      ],
@@ -361,13 +361,13 @@
     },
     {
      "chain": 5,
-     "dmg": 21809.651,
+     "dmg": 161410.972,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 347.92,
-       "dmg": 21809.651,
+       "mult": 2574.92,
+       "dmg": 161410.972,
        "auto": 0
       }
      ],
@@ -381,13 +381,13 @@
     },
     {
      "chain": 6,
-     "dmg": 31623.993,
+     "dmg": 234045.91,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 504.484,
-       "dmg": 31623.993,
+       "mult": 3733.634,
+       "dmg": 234045.91,
        "auto": 0
       }
      ],
@@ -405,7 +405,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=31623.993（共 2 档）"
+   "verifyNote": "链敏感：断点 c6=234045.910（共 2 档）"
   },
   {
    "id": "case/今汐/e11",
