@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| dmg-res-model-b1e（本 lane · 独立克隆 `lane-dmg-res-model-b1e`，分支 `parallel/dmg-res-model-b1e`，起点 `eb51e621`） | `心.chilingArm` 处置（typed `open.fromEngine` 桥接）、16 条 `init:0` 在模型包继续 -99、秋水 `mist`／莫特斐 `mtWin` t=0 首拍、弗洛洛 `cmdUntil` 提前结束成对、新增 `resource-model-compile.mjs`（55 包 validate + 确定性编译）、schema/adapter/test/selftest 更新、报告与显式路径提交 | ✅ 完成（2026-12-11；schema 自检 90/90、adapter 45/45、compile 9/9；`node --test` 54/54；dry-run exit 0，errors=0／violations=0／blocksB1c=0／windows.partial=0／reconcile mismatches=0；编译 59 包；报告 `_work/dmg-res-model-b1e.md`；未跑九闸/build、未推送） |
 | dmg-res-model-b1d-integration（本会话） | 来源 `2615bee0`／`3f029fee` 按序 cherry-pick、指定检查、adapter dry-run、九闸终验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `c211f35d`；来源 `2615bee0`→主库 `6f017fe1`、`3f029fee`→主库 `f4d7b779`；自检 79/79、41/41，单测 45/45；dry-run 预期 exit 1（errors=0/violations=0/unmapped=454/blocksB1c=1/reconcile mismatches=0）；九闸 9/0/0；报告 `_work/dmg-res-model-b1d-integration.md`） |
 | dmg-res-model-b1c-integration（本会话） | 来源 `1a7d5cbc` cherry-pick、指定检查、adapter dry-run、九闸终验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `fa121934`；来源 `1a7d5cbc`→主库 `93d9c08f`；自检 67/67、36/36，单测 43/43；dry-run 预期 exit 1（errors=0/violations=3/unmapped=478/blocksB1c=23/reconcile mismatches=0）；九闸 9/0/0；报告 `_work/dmg-res-model-b1c-integration.md`） |
 | agent-text-audit-completion（本会话） | 来源 `f6869d78`／`22ff589e` 串行合入、WORKLOG 冲突按派单保留主库、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `997fa532`；`f6869d78`→`a25b5024`、`22ff589e`→`005dfade`；九闸 9/0/0；报告 `_work/agent-text-audit-completion-2026-12-11.md`） |
@@ -34,6 +35,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **B1e 伤害资源统一模型收口（模型覆盖 + 可迁移包）**：独立克隆 `lane-dmg-res-model-b1e`（`--no-hardlinks`、无 alternates、分支 `parallel/dmg-res-model-b1e`、起点 `eb51e621`）。唯一剩余 `心.chilingArm` 不再用「猜」收口：新增 typed `open.fromEngine`（hook `_consumeArm` + 来源行 `鸣潮伤害模拟器.html:11803` + writes + notModeled 词表），schema C26 禁写桶宽/排程字段、要求与 `fromInit`/`opens[]` 互斥，adapter 读**引擎源码**校验「定义行在、开窗写存在、不建模标记仍在」（漂移即 `ADAPTER.ENGINE_OPEN_DRIFT` 硬错误），并带数据前提 fail-closed（撤 `autoConsume` 就退回 `window.partial`）。dry-run 由 exit 1 转 **exit 0**：`windows.partial=0`、`blocksB1c=0`、`unmapped 454→453`、`windows 51→52`、`form 34→33`，15 项对账仍全 0。新增 `_scripts/resource-model-compile.mjs`：55 角色包（含 4 个 N/A）+ 4 通用包逐个过生产校验器、canonical 确定性编译到 `.jxai/tmp/resource-model-compiled/`（index `sha256=3b2ffd91…`、manifest `9a8b3a2f…`，两次编译逐字节相同），不改 `data/`、不切引擎。另补 16 条 `init:0→-99` 在模型包的读数、秋水 `mist`／莫特斐 `mtWin` t=0 首拍成对、弗洛洛 `cmdUntil` 谢幕/切回提前结束成对；新记 B2 边界 `W_WINDOW_CLOSE_GATE_ONLY`（`close.cond` 只是门，触发在 `stateWrites[role="close"]`）。报告 `_work/dmg-res-model-b1e.md`。
 
 - **B1d 伤害资源统一模型收口集成**：来源 `2615bee0`／`3f029fee` 已按序 cherry-pick 为主库 `6f017fe1`／`f4d7b779`，无冲突。schema 自检 79/79、adapter 自检 41/41、单测 45/45；景燃 `lx` 仅 3 行 `1/1/0 → true/true/false`，引擎 `!!v`、C532 与基线三层等价。`test-engine` 739 项、`baseline-run` 1245/1245 全过且漂移 0；dry-run 预期 exit 1，errors=0、violations=0、unmapped=454、blocksB1c=1、15 项对账 mismatches=0，唯一剩余为 `心.chilingArm` 引擎内联开窗点；完整九闸 9/0/0。报告 `_work/dmg-res-model-b1d-integration.md`。
 

@@ -33,6 +33,11 @@
  * B1d 起窗口三处放宽（仍只读）：init `0` 在模型层归一 -99 哨兵（生产数据不改）、`opens[].dur` 收表达式、
  * close-only 窗口用 `open.fromInit`（起点由带负数哨兵的 init 表达式决定）。
  *
+ * B1e 起第四处放宽：**开窗写点在引擎内联钩子里**的窗口用 `open.fromEngine` 做 typed 桥接
+ * （`hook` + `source{file,line}` + `writes` + `notModeled`），并由 `verifyEngineOpen` **读引擎源码**校验；
+ * 桥接只登记「谁打开这个窗」和「哪些行为模型不建模」，**不猜**桶宽/排程/间隔（schema C26 判红）。
+ * 桥接还带数据前提（`autoConsume` 与五件 res 都在）——数据一撤就退回 `window.partial`，不静默留假开窗点。
+ *
  * 用法：
  *   node _scripts/resource-model-adapter.mjs --dry-run [--out <目录>] [--allow-gen-param-na] [--json]
  *   node _scripts/resource-model-adapter.mjs --selftest [--json]
@@ -123,6 +128,48 @@ export const ADAPTER_CODES = {
   GEN_UNKNOWN_NO_WHY: 'ADAPTER.GEN_UNKNOWN_WITHOUT_WHY',
   GEN_UNKNOWN_NO_SOURCE: 'ADAPTER.GEN_UNKNOWN_WITHOUT_UNKNOWN_SOURCE',
   MODEL_INVALID: 'ADAPTER.MODEL_INVALID',
+  ENGINE_OPEN_DRIFT: 'ADAPTER.ENGINE_OPEN_DRIFT',
+};
+
+/** B1e：引擎源文件（开窗钩子的证据来源；`_scripts/_inline.js` 是它的旧摘录，不作为证据）。 */
+export const ENGINE_FILE = '鸣潮伤害模拟器.html';
+
+/**
+ * B1e：**引擎内联开窗的 typed 桥接登记表**（当前只有一条）。
+ *
+ * 为什么是桥接而不是数据规则：`_consumeArm` 的判据里有两个只有引擎才看得见的字段
+ * （`ev.consumeTick` / `ev.seqTick` —— 规则 `if` 的 env 只给 `auto`），并且它同时**往同一遍遍历插回运行时行**
+ * （`_consumePush` → `spliceRuntimeEvents`），模型没有运行时排程原语。硬拆成「数据写 arm + 引擎排程」
+ * 会得到两个真相（手写 r02 轴行、tick 行会各自走一套手臂逻辑）。所以模型只登记：
+ * 「开窗点 = 这个 hook 的这一行；它写了哪些键；哪些行为模型**不建模**」，并逐条**读源码校验**。
+ *
+ * `requires` = 桥接成立的数据前提（fail-closed）：数据里 `autoConsume` 还在、且 `res` 里五件都还在，
+ * 桥接才生效；数据一撤，桥接自动失效、窗口退回 `window.partial`（不静默保留一个假开窗点）。
+ */
+export const ENGINE_OPEN_BRIDGES = [
+  {
+    chr: '心',
+    rid: 'chilingArm',
+    hook: '_consumeArm',
+    source: { file: ENGINE_FILE, line: 11803 },
+    writes: ['chilingArm'],
+    // 只点名**这个钩子**做了、而模型面表达不了的三件（世代票/到期清层在 `_consumeExpire` 等别的钩子里，
+    // 不属于本开窗点的「不建模」范围 —— 校验器就是靠这条把「顺手多写」抓出来）。
+    notModeled: ['bucket', 'schedule', 'emitRow'],
+    requires: { autoConsumeStack: 'chiling', resDeclared: ['chiling', 'chilingUntil', 'chilingGainSec', 'chilingNext', 'chilingGen'] },
+    why: '原文（1311.json skill[3]「敕令」段）「队伍中在场角色造成伤害后，心将在后续3秒内自动消耗【敕令】，'
+      + '该效果每秒至多获得1次，重复获得时刷新该效果持续时间」⇒ 开窗（arm = t + 3）与固定秒桶、首次消费排程'
+      + '都在 `_consumeArm` 一处完成；数据层只有关窗写点（转相 / down 写 -1）',
+  },
+];
+
+/** `notModeled` 词表 → 钩子正文里必须能看见的标记（看不见就是登记过期，判 drift）。 */
+const NOT_MODELED_EVIDENCE = {
+  bucket: /Math\.floor\s*\(\s*t\s*\/|bucket/i,
+  schedule: /_consumePush|spliceRuntimeEvents/,
+  generation: /chilingGen|generation|Gen\b/,
+  expiry: /_consumeExpire|Expire/,
+  emitRow: /consumeTick|excludeSelf|_isEmitRow/,
 };
 
 /** 时刻戳类资源的键名线索（与总账 §4.1 同一张表；不是充分条件，还要时间写点/哨兵佐证）。 */
@@ -192,7 +239,7 @@ export const UNMAPPED_CLASSES = [
   { code: 'rule.op.outOfResourceFace', blocksB1c: false, nature: 'beyond-model', desc: '乘区/Buff/追加段/序列/治疗等非资源原语（不在资源模型面）' },
   { code: 'genericRule.outOfFace', blocksB1c: false, nature: 'beyond-model', desc: '通用块里只有乘区/Buff/追加段规则（没有资源实体）—— 逐规登记，不硬造实体' },
   { code: 'flag.numericWrite', blocksB1c: false, nature: 'data-defect', desc: 'flag 被数值 set 写（F4 拒绝；B1d 已把景燃 lx 的 1/1/0 改成 true/true/false，现库应为 0 条，保留作回归护栏）' },
-  { code: 'window.partial', blocksB1c: true, nature: 'pending', desc: '窗口候选但数据层没有开窗写点（开窗点在引擎内联/未迁移）—— init 0 归一 -99、动态时长、close-only 已在 B1d 表达' },
+  { code: 'window.partial', blocksB1c: true, nature: 'pending', desc: '窗口候选但数据层没有开窗写点（开窗点在引擎内联且**没有** open.fromEngine 桥接登记）—— init 0 归一 -99、动态时长、close-only(fromInit)、引擎内联(fromEngine，B1e) 均已可表达' },
   { code: 'stack.buff.shape', blocksB1c: true, nature: 'ambiguous', desc: 'stack.buff 形状模型仍表达不了（无 per 也无 value / per+value 双算 / 未知键）' },
   { code: 'passive.legacyProse', blocksB1c: false, nature: 'out-of-scope', desc: '旧 res.passive 散文：能机械核对出「已由现有 rules/stack 结构化」的登记在此（不另挂 PassiveDef，避免与 stack.buff 双算）；核不出的仍逐条写缺哪件套' },
   { code: 'resGain.noResource', blocksB1c: true, nature: 'ambiguous', desc: 'DATA_RES_GAIN 指向的【资源】在本角色没有同名声明' },
@@ -236,7 +283,143 @@ function reqString(v, code, at, what) {
 const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const countBy = (list) => list.reduce((m, k) => { m[k] = (m[k] || 0) + 1; return m; }, {});
 
+// ────────────────────────────────────────────────────────────── B1e：引擎内联开窗的证据校验
+
+/** 从 `openIdx` 的 `{` 起做括号配平（跳过字符串/模板/注释），返回整段花括号。 */
+function blockOf(text, openIdx) {
+  let depth = 0;
+  let i = openIdx;
+  let mode = null;
+  let quote = '';
+  while (i < text.length) {
+    const c = text[i];
+    const n = text[i + 1];
+    if (mode === 'line') { if (c === '\n') mode = null; i++; continue; }
+    if (mode === 'block') { if (c === '*' && n === '/') { mode = null; i += 2; continue; } i++; continue; }
+    if (mode === 'str') {
+      if (c === '\\') { i += 2; continue; }
+      if (c === quote) mode = null;
+      i++; continue;
+    }
+    if (c === '/' && n === '/') { mode = 'line'; i += 2; continue; }
+    if (c === '/' && n === '*') { mode = 'block'; i += 2; continue; }
+    if (c === '"' || c === "'" || c === '`') { mode = 'str'; quote = c; i++; continue; }
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (depth === 0) return { start: openIdx, end: i + 1 }; }
+    i++;
+  }
+  return { start: openIdx, end: text.length };
+}
+
+/** 钩子的**定义**行（1 基）：`const x = function` / `function x(` / `x = (`。 */
+function hookDefLines(text, hook) {
+  const esc = escapeRe(hook);
+  const nameRe = new RegExp(`(^|[^A-Za-z0-9_$])${esc}([^A-Za-z0-9_$]|$)`);
+  const defRe = new RegExp(`(function\\s+${esc}\\s*\\(|${esc}\\s*=\\s*(?:function|\\())`);
+  const out = [];
+  text.split('\n').forEach((line, i) => { if (nameRe.test(line) && defRe.test(line)) out.push(i + 1); });
+  return out;
+}
+
+/**
+ * B1e：校验一条 `open.fromEngine` 桥接的**证据**（读引擎源码，不看声明）。
+ *
+ * 三件事都必须能在源码里看见：
+ *   ① 钩子定义就在登记的那一行（行号漂了报 drift，并给出实际行号 —— 不许留旧行号）；
+ *   ② `writes` 里每个键在钩子正文里真的被**开窗式**写过（`"键", …, t + …`；只关窗不算）；
+ *   ③ `notModeled` 里每项在正文里都有对应标记（登记过期 = 声称「不建模」的东西已经不在了）。
+ *
+ * @returns {{ok:boolean, errors:Array<{code:string,at:string,message:string}>, evidence:object|null}}
+ */
+export function verifyEngineOpen(engine, bridge) {
+  const at = `${bridge.chr}.${bridge.rid}.open.fromEngine`;
+  const errors = [];
+  const push = (message) => errors.push({ code: ADAPTER_CODES.ENGINE_OPEN_DRIFT, at, message });
+  if (!engine || typeof engine.text !== 'string' || !engine.text) {
+    push(`证据文件 ${bridge.source.file} 没有载入（loadLegacy 读不到它）—— hook 与行号无从校验`);
+    return { ok: false, errors, evidence: null };
+  }
+  if (engine.file !== bridge.source.file) {
+    push(`证据文件不一致：登记 ${bridge.source.file}，实际载入 ${engine.file}`);
+  }
+  const defined = hookDefLines(engine.text, bridge.hook);
+  if (defined.length === 0) {
+    push(`引擎里找不到钩子 ${bridge.hook} 的定义（function/闭包赋值）—— 开窗点已改名或删除，桥接失效`);
+    return { ok: false, errors, evidence: null };
+  }
+  if (!defined.includes(bridge.source.line)) {
+    push(`钩子 ${bridge.hook} 的定义现在在第 ${defined.join(' / ')} 行，登记写的是第 ${bridge.source.line} 行`
+      + ' —— 请更新 ENGINE_OPEN_BRIDGES 的 source.line（留旧行号等于证据错位）');
+  }
+  const defLine = defined.includes(bridge.source.line) ? bridge.source.line : defined[0];
+  const lines = engine.text.split('\n');
+  let offset = 0;
+  for (let i = 0; i < defLine - 1 && i < lines.length; i++) offset += lines[i].length + 1;
+  const braceAt = engine.text.indexOf('{', offset);
+  const block = braceAt < 0 ? null : blockOf(engine.text, braceAt);
+  const body = block ? engine.text.slice(block.start, block.end) : '';
+  if (!body) {
+    push(`钩子 ${bridge.hook} 的正文取不到（第 ${defLine} 行之后没有成对花括号）`);
+    return { ok: false, errors, evidence: null };
+  }
+  for (const key of bridge.writes) {
+    const openWrite = new RegExp(`["']${escapeRe(key)}["'][^;\\n]*t\\s*\\+`);
+    if (!openWrite.test(body)) {
+      push(`钩子正文里没有「${key} = t + …」这样的开窗写（只关窗/只记录都不算开窗点）`);
+    }
+  }
+  for (const token of bridge.notModeled) {
+    const re = NOT_MODELED_EVIDENCE[token];
+    if (!re) { push(`notModeled 词 "${token}" 没有证据规则 —— 词表与校验脱节`); continue; }
+    if (!re.test(body)) push(`notModeled 声明了 "${token}"，但钩子正文里看不到对应标记（${re}）—— 登记过期`);
+  }
+  return {
+    ok: errors.length === 0, errors,
+    evidence: {
+      file: bridge.source.file, line: defLine, hook: bridge.hook,
+      writes: [...bridge.writes], notModeled: [...bridge.notModeled],
+      bodyLines: body.split('\n').length,
+    },
+  };
+}
+
+/** 转换时的 fail-fast 版本：证据校验不过就硬错误（不带病产出模型包）。 */
+function assertEngineOpen(engine, bridge) {
+  const r = verifyEngineOpen(engine, bridge);
+  if (!r.ok) {
+    throw new AdapterError(ADAPTER_CODES.ENGINE_OPEN_DRIFT, `${bridge.chr}.${bridge.rid}`,
+      r.errors.map((e) => e.message).join('；'));
+  }
+  return r.evidence;
+}
+
+/** 桥接的数据前提（fail-closed）：`autoConsume` 还在、五件 `res` 还在、init 是常量负哨兵。 */
+function bridgeApplies(bridge, resDefs, legacy) {
+  const state = (legacy.states || {})[bridge.chr] || {};
+  const ac = state.autoConsume;
+  if (!isObj(ac) || String(ac.stack) !== bridge.requires.autoConsumeStack) return false;
+  for (const k of bridge.requires.resDeclared) if (!isObj(resDefs[k])) return false;
+  const def = resDefs[bridge.rid];
+  if (!isObj(def)) return false;
+  const init = def.init;
+  return typeof init === 'number' && Number.isFinite(init) && init <= -1;
+}
+
 // ────────────────────────────────────────────────────────────── 载入旧声明
+
+/**
+ * 载入引擎源码（`open.fromEngine` 的证据；B1e）。
+ * 文件不存在时返回 null（桥接会报 drift，而不是假装校验过）。
+ */
+function loadEngineSource(ws, file = ENGINE_FILE) {
+  const full = path.join(ws, file);
+  try {
+    const text = fs.readFileSync(full, 'utf8');
+    return { file, abs: full, text, lineCount: text.split('\n').length };
+  } catch {
+    return null;
+  }
+}
 
 /**
  * 用与 schema-check 相同的 vm 沙箱载入 `data/*.js`（只读；不执行任何写盘代码）。
@@ -265,6 +448,8 @@ export function loadLegacy(ws, { files = DATA_FILES } = {}) {
     ws,
     loaded,
     missing,
+    // B1e：引擎源码 = `open.fromEngine` 桥接的**证据**（只读一次；`_scripts/_inline.js` 是旧摘录，不作证据）。
+    engine: loadEngineSource(ws),
     states: W.DATA_STATES,
     statesGeneric: asArray(W.DATA_STATES_GENERIC),
     axisFields: W.DATA_AXIS_FIELDS || {},
@@ -623,9 +808,10 @@ function writeRoleOf(rid, kind, w, formRole) {
  *   · init：负数哨兵直搬；legacy `0` 在**模型层**归一成 -99 哨兵（生产数据不改，见 ADR-9）；
  *   · 时长：正数或表达式（`t + (chain >= 4 ? 17 : 10)` 这类链分档）；
  *   · close-only：`opens=[]` 且 init 是**带负数哨兵分支的表达式** ⇒ `open.fromInit`（起点由轴级输入决定）；
- *   · 仍表达不了的（开窗写点在引擎内联、init 正数/无哨兵表达式）逐条进 `window.partial`，写清原因。
+ *   · 引擎内联：`opens=[]` + 常量负哨兵 + 桥接登记通过源码证据校验 ⇒ `open.fromEngine`（B1e，typed 桥接）；
+ *   · 仍表达不了的（开窗写点在引擎内联但无桥接登记、init 正数/无哨兵表达式）逐条进 `window.partial`，写清原因。
  */
-function windowPlan(chr, rid, def, writes, readText) {
+function windowPlan(chr, rid, def, writes, readText, engineOpen = null) {
   const role = formRoleOf({ rid, def, setWrites: writes.set, readText });
   const opens = [];
   const closes = [];
@@ -676,10 +862,11 @@ function windowPlan(chr, rid, def, writes, readText) {
     reasons.push(`init 既不是数字也不是表达式（${typeName(def.init)}）`);
   }
 
-  // ② 开窗来源：没有开窗写点、也不是 fromInit ⇒ 窗永远打不开（开窗点在别处）
-  if (opens.length === 0 && !fromInit) {
+  // ② 开窗来源：没有开窗写点、也不是 fromInit / fromEngine ⇒ 窗永远打不开（开窗点在别处）
+  if (opens.length === 0 && !fromInit && !engineOpen) {
     reasons.push('开窗写点不在数据层（init 是常量哨兵 = 窗不靠 init 打开；开窗在引擎内联/尚未迁移）');
   }
+  if (engineOpen && fromInit) reasons.push('open.fromInit 与 open.fromEngine 互斥（同一个窗两条起点）');
   for (const o of opens) {
     if (o.durExpr) { if (!String(o.durExpr).trim()) reasons.push(`rules[${o.ruleIndex}] 的开窗时长表达式为空`); }
     else if (!(o.dur > 0)) reasons.push(`rules[${o.ruleIndex}] 的开窗时长 ${o.dur} 不是正数`);
@@ -688,6 +875,18 @@ function windowPlan(chr, rid, def, writes, readText) {
   const plan = reasons.length === 0 ? {
     init: modelInit,
     ...(fromInit ? { open: { fromInit: true, note: `窗口起点 = ${fromInit}` } } : {}),
+    ...(engineOpen ? {
+      open: {
+        fromEngine: {
+          hook: engineOpen.hook,
+          source: { file: engineOpen.file, line: engineOpen.line },
+          writes: [...engineOpen.writes],
+          notModeled: [...engineOpen.notModeled],
+          note: `开窗写在引擎内联钩子 ${engineOpen.hook}（${engineOpen.file}:${engineOpen.line}，正文 ${engineOpen.bodyLines} 行）——`
+            + ' 模型只登记「谁打开这个窗」与「哪些行为不建模」，不猜桶宽/排程（C26）',
+        },
+      },
+    } : {}),
     opens: opens.map((o) => {
       const gates = gateExprs(o.rule, `${chr}.rules[${o.ruleIndex}]`);
       return {
@@ -702,7 +901,9 @@ function windowPlan(chr, rid, def, writes, readText) {
     close: closeSpecOf(closes, chr),
   } : null;
   return {
-    chr, rid, candidate: true, role: role.role, basis: role.basis, ok: reasons.length === 0, reasons, plan, initNote,
+    chr, rid, candidate: true, role: role.role,
+    basis: engineOpen ? `只有负数关窗写点（开窗在引擎内联钩子 ${engineOpen.hook}，B1e 桥接）⇒ 窗口` : role.basis,
+    ok: reasons.length === 0, reasons, plan, initNote, fromEngine: !!engineOpen,
     openRules: opens.map((o) => o.ruleIndex), closeRules: closes.map((c) => c.ruleIndex), stampRules: stamps.map((s) => s.ruleIndex),
   };
 }
@@ -1083,7 +1284,10 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
   // 1b) 时刻戳：先定角色（window/icd/stamp），再决定是否升 WindowDef（收窄规则见 formRoleOf/windowPlan）
   for (const [rid, meta] of resMeta) {
     if (meta.kind !== 'form') continue;
-    const plan = windowPlan(chr, rid, meta.def, meta.writes, readText);
+    // B1e：引擎内联开窗的桥接（数据前提 + 源码证据双校验；任一不过就不桥接、退回 window.partial）
+    const bridge = ENGINE_OPEN_BRIDGES.find((b) => b.chr === chr && b.rid === rid);
+    const engineOpen = bridge && bridgeApplies(bridge, resDefs, legacy) ? assertEngineOpen(legacy.engine, bridge) : null;
+    const plan = windowPlan(chr, rid, meta.def, meta.writes, readText, engineOpen);
     windows.push(plan);
     const resource = meta.resource;
     meta.formRole = plan.role;
@@ -1107,7 +1311,10 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
     delete resource.form;
     resource.legacy.notes.push(`升 WindowDef：opens=${plan.plan.opens.length} 条 refresh=${plan.plan.refresh} close=${JSON.stringify(plan.plan.close)}；`
       + `开窗写点 rules[${plan.openRules.join(',')}]、关窗 rules[${plan.closeRules.join(',') || '无'}]`
-      + `${plan.plan.open ? '；open.fromInit（窗起点由 init 表达式决定）' : ''}${plan.initNote ? `；${plan.initNote}` : ''}`);
+      + `${plan.plan.open && plan.plan.open.fromInit ? '；open.fromInit（窗起点由 init 表达式决定）' : ''}`
+      + `${plan.plan.open && plan.plan.open.fromEngine ? `；open.fromEngine（hook=${engineOpen.hook} @ ${engineOpen.file}:${engineOpen.line}；`
+        + `writes=${engineOpen.writes.join('/')}；不建模=${engineOpen.notModeled.join('/')}）` : ''}`
+      + `${plan.initNote ? `；${plan.initNote}` : ''}`);
     meta.kind = 'window';
   }
 
@@ -1957,11 +2164,12 @@ export function reconcile(conversion) {
     conversion.summary.legacy.stackBuffs + conversion.summary.legacy.genericStackBuffs,
     modelPas + unmappedStackBuff);
 
-  // 窗口：每个 WindowDef 必须至少一条 role=open|refresh 的写点，或显式 open.fromInit（起点由 init 表达式决定）；
-  // 每条这类写点必须指向窗口资源
+  // 窗口：每个 WindowDef 必须至少一条 role=open|refresh 的写点，或显式 open.fromInit（起点由 init 表达式决定），
+  // 或 open.fromEngine（开窗在引擎内联钩子，B1e typed 桥接）；每条这类写点必须指向窗口资源
   const windowIds = new Set();
   const windowOwners = new Set();
   const initOpened = new Set();
+  const engineOpened = new Set();
   const kindById = new Map();
   for (const c of surfaces) {
     for (const r of c.bundle.resources) {
@@ -1969,6 +2177,7 @@ export function reconcile(conversion) {
       if (r.kind === 'window') {
         windowIds.add(r.id);
         if (isObj(r.open) && r.open.fromInit === true) initOpened.add(r.id);
+        if (isObj(r.open) && isObj(r.open.fromEngine)) engineOpened.add(r.id);
       }
     }
   }
@@ -1978,14 +2187,14 @@ export function reconcile(conversion) {
       if ((w.role === 'open' || w.role === 'refresh') && kindById.get(w.res) === 'window') windowOwners.add(w.res);
     }
   }
-  const windowsWithoutWrites = [...windowIds].filter((id) => !windowOwners.has(id) && !initOpened.has(id));
+  const windowsWithoutWrites = [...windowIds].filter((id) => !windowOwners.has(id) && !initOpened.has(id) && !engineOpened.has(id));
   const writesWithoutWindow = [...windowOwners].filter((id) => !windowIds.has(id));
   const windowOk = windowsWithoutWrites.length === 0 && writesWithoutWindow.length === 0;
   if (!windowOk) mismatches += windowsWithoutWrites.length + writesWithoutWindow.length;
   checks.push({
-    name: '窗口 ↔ 开窗写点（含 open.fromInit）', legacy: windowOwners.size + initOpened.size, model: windowIds.size,
+    name: '窗口 ↔ 开窗写点（含 open.fromInit / open.fromEngine）', legacy: windowOwners.size + initOpened.size + engineOpened.size, model: windowIds.size,
     diff: windowOk ? 0 : windowsWithoutWrites.length + writesWithoutWindow.length,
-    ok: windowOk, windowsWithoutWrites, writesWithoutWindow, initOpened: [...initOpened],
+    ok: windowOk, windowsWithoutWrites, writesWithoutWindow, initOpened: [...initOpened], engineOpened: [...engineOpened],
   });
 
   // 通用块：旧块数 = 通用包数 + 超出模型面的块数（不重不漏）
@@ -2015,7 +2224,8 @@ export function reconcile(conversion) {
 
 const OUT_DEFAULT = path.join('.jxai', 'tmp', 'resource-model-dryrun');
 
-function guardOut(ws, outDir) {
+/** 落盘护栏（compile 复用）：拒绝写 `data/` 与仓库根 —— 模型产物绝不写在生产位置。 */
+export function guardOut(ws, outDir) {
   const abs = path.resolve(outDir);
   const dataDir = path.resolve(path.join(ws, 'data'));
   if (abs === dataDir || abs.startsWith(dataDir + path.sep)) {
@@ -2133,9 +2343,11 @@ export function runDryRun({ ws = process.cwd(), out = OUT_DEFAULT, allowGenParam
 
   const allWindows = [...conv.characters, ...conv.generics].flatMap((c) => c.windows || []);
   writeJson(path.join(outDir, 'windows.json'), {
-    note: '时刻戳资源 → WindowDef 判定（B1c 收窄 / B1d 放宽）：候选 = 角色判为 window（开窗写点，或关窗写点 + 读法/标签证据）；ICD/记录戳不参与。'
+    note: '时刻戳资源 → WindowDef 判定（B1c 收窄 / B1d 放宽 / B1e 桥接）：候选 = 角色判为 window（开窗写点，或关窗写点 + 读法/标签证据）；ICD/记录戳不参与。'
       + 'B1d 起 init=0 归一为 -99 哨兵、opens[].dur 可为表达式、close-only 可用 open.fromInit；'
-      + '仍表达不了的（开窗写点在引擎内联 / init 正数 / 表达式无哨兵）进 window.partial，逐条给原因。',
+      + 'B1e 起「开窗在引擎具名钩子里」的窗用 open.fromEngine（hook + source{file,line} + 读源码校验）桥接，'
+      + '并在 notModeled 里逐项点名不建模的行为（不猜桶宽/排程）；'
+      + '仍表达不了的（无桥接登记的开窗内联 / init 正数 / 表达式无哨兵）进 window.partial，逐条给原因。',
     summary: {
       forms: (conv.summary.kinds.find(([k]) => k === 'form') || [null, 0])[1],
       windows: conv.summary.windows + conv.summary.genericWindows,
@@ -2143,8 +2355,10 @@ export function runDryRun({ ws = process.cwd(), out = OUT_DEFAULT, allowGenParam
       promoted: allWindows.filter((w) => w.candidate && w.ok).length,
       partial: allWindows.filter((w) => w.candidate && !w.ok).length,
       fromInit: allWindows.filter((w) => w.candidate && w.ok && w.plan && w.plan.open && w.plan.open.fromInit === true).length,
+      fromEngine: allWindows.filter((w) => w.candidate && w.ok && w.plan && w.plan.open && isObj(w.plan.open.fromEngine)).length,
       exprDur: allWindows.filter((w) => w.candidate && w.ok && w.plan && w.plan.opens.some((o) => typeof o.dur === 'string')).length,
       normalizedInit: allWindows.filter((w) => w.candidate && w.ok && /哨兵归一/.test(w.initNote || '')).length,
+      closeCond: allWindows.filter((w) => w.candidate && w.ok && w.plan && w.plan.close && w.plan.close.when === 'cond').length,
       roles: allWindows.reduce((m, w) => { m[w.role] = (m[w.role] || 0) + 1; return m; }, {}),
     },
     promoted: allWindows.filter((w) => w.candidate && w.ok),
@@ -2174,6 +2388,11 @@ export function runDryRun({ ws = process.cwd(), out = OUT_DEFAULT, allowGenParam
     out: outDir,
     allowGenParamNa,
     frozen: FROZEN.map((f) => ({ id: f.id, title: f.title, decision: f.decision, enforced: f.enforced, note: f.note })),
+    // B1e：引擎内联开窗的桥接读数（每条都是读源码校验过的，不是文字声明）
+    engineOpens: [...conv.characters, ...conv.generics]
+      .flatMap((c) => (c.bundle ? c.bundle.resources : []))
+      .filter((r) => isObj(r.open) && isObj(r.open.fromEngine))
+      .map((r) => ({ id: r.id, hook: r.open.fromEngine.hook, source: r.open.fromEngine.source, writes: r.open.fromEngine.writes, notModeled: r.open.fromEngine.notModeled })),
     eventEnum,
     zoneEnum,
     axisCoverage,
@@ -2519,6 +2738,81 @@ export const SELFTEST_CASES = [
         ok: win.kind === 'form' && partial.length === 1 && /开窗写点不在数据层/.test(partial[0].reasons.join()),
         detail: JSON.stringify({ kind: win.kind, partial }),
       };
+    },
+  },
+  {
+    name: 'B1e：心.chilingArm 由 open.fromEngine 桥接升窗（hook + 来源行 + 源码证据），window.partial 归 0，且不写桶宽/排程',
+    run: ({ ws }) => {
+      const leg = loadLegacy(ws);
+      const o = fopts({ eventEnum: deriveEventEnum(leg).events, zoneEnum: deriveZoneEnum(leg).zones });
+      const r = convertCharacter('心', leg, o);
+      const win = r.bundle.resources.find((x) => x.key === 'chilingArm');
+      const fe = (win.open && win.open.fromEngine) || null;
+      const partial = r.unmapped.filter((u) => u.class === 'window.partial');
+      const rec = reconcile(convertAll(leg, o)).checks.find((c) => /窗口 ↔ 开窗写点/.test(c.name));
+      const ok = win.kind === 'window' && win.opens.length === 0 && !!fe
+        && fe.hook === '_consumeArm' && fe.source.file === ENGINE_FILE && fe.source.line > 0
+        && fe.writes.join(',') === 'chilingArm'
+        && fe.notModeled.join(',') === 'bucket,schedule,emitRow'
+        && !('bucket' in fe) && !('schedule' in fe) && !('interval' in fe)
+        && partial.length === 0 && win.init.mode === 'const' && win.init.value <= -1
+        && rec.diff === 0 && rec.engineOpened.includes('心.chilingArm')
+        && validateModel(r.bundle, o).ok;
+      return { ok, detail: JSON.stringify({ kind: win.kind, open: fe, partial: partial.length, rec: rec && rec.engineOpened }) };
+    },
+  },
+  {
+    name: 'B1e：引擎源码证据漂移（改名 / 行号错位 / 开窗写没了 / 不建模标记没了）逐条判 drift；还原复绿',
+    run: ({ ws }) => {
+      const leg = loadLegacy(ws);
+      const bridge = ENGINE_OPEN_BRIDGES[0];
+      const text = leg.engine && leg.engine.text;
+      if (!text) return { ok: false, detail: '引擎源码没载入' };
+      const shift = '// pad\n' + text;
+      const cases = [
+        ['钩子改名', text.replace('const _consumeArm = function', 'const _consumeArmX = function'), /找不到钩子/],
+        ['行号错位', shift, /定义现在在第/],
+        ['开窗写没了', text.replace('_cset(sp, "chilingArm", t + sp.armWin, t);', '_cset(sp, "chilingArm", -1, t);'), /没有「chilingArm = t \+ …」/],
+        ['桶标记没了', text.replace('Math.floor(t / sp.bucket + 1e-9)', '0').replace(/sp\.bucket/g, '1'), /bucket/],
+        ['排程标记没了', text.replace('_consumePush(sp, nt, ev);', 'void nt;'), /schedule/],
+      ];
+      const hits = [];
+      for (const [name, mutated, re] of cases) {
+        const v = verifyEngineOpen({ ...leg.engine, text: mutated }, bridge);
+        hits.push({ name, ok: v.ok === false && v.errors.some((e) => e.code === ADAPTER_CODES.ENGINE_OPEN_DRIFT && re.test(e.message)) });
+      }
+      const clean = verifyEngineOpen(leg.engine, bridge);
+      const ok = hits.every((x) => x.ok) && clean.ok;
+      return { ok, detail: JSON.stringify({ hits, clean: clean.ok, line: clean.evidence && clean.evidence.line }) };
+    },
+  },
+  {
+    name: 'B1e：桥接 fail-closed —— 数据里撤掉 autoConsume ⇒ 不再桥接，窗口退回 window.partial（不静默留假开窗点）',
+    run: ({ ws }) => {
+      const leg = loadLegacy(ws);
+      const o = fopts({ eventEnum: deriveEventEnum(leg).events, zoneEnum: deriveZoneEnum(leg).zones });
+      const broken = structuredClone(leg.states['心']);
+      delete broken.autoConsume;
+      const only = { ...leg, states: { ...leg.states, 心: broken } };
+      const r = convertCharacter('心', only, o);
+      const win = r.bundle.resources.find((x) => x.key === 'chilingArm');
+      const partial = r.unmapped.filter((u) => u.class === 'window.partial');
+      // 还原：原数据再跑一次，桥接回来（不是硬编码）
+      const back = convertCharacter('心', leg, o).bundle.resources.find((x) => x.key === 'chilingArm');
+      const ok = win.kind === 'form' && !win.open && partial.length === 1
+        && /开窗写点不在数据层/.test(partial[0].reasons.join())
+        && back.kind === 'window' && back.open && back.open.fromEngine.hook === '_consumeArm';
+      return { ok, detail: JSON.stringify({ kind: win.kind, partial: partial.length }) };
+    },
+  },
+  {
+    name: 'B1e：桥接证据在转换期 fail-fast（源码行号错位 ⇒ convertCharacter 直接 ADAPTER.ENGINE_OPEN_DRIFT）',
+    run: ({ ws }) => {
+      const leg = loadLegacy(ws);
+      const shifted = { ...leg, engine: { ...leg.engine, text: '// pad\n' + leg.engine.text } };
+      return expectThrow(() => convertCharacter('心', shifted, fopts({
+        eventEnum: deriveEventEnum(leg).events, zoneEnum: deriveZoneEnum(leg).zones,
+      })), ADAPTER_CODES.ENGINE_OPEN_DRIFT);
     },
   },
   {

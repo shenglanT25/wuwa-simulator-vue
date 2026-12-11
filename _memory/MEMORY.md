@@ -25,6 +25,7 @@
 | 环境与跳过台账 | `node _scripts/env-probe.mjs`、`verify-all` 的 `skipLedger` |
 | 路径与文档漂移 | `node _scripts/check-paths.mjs`、`node _scripts/doc-code-drift-check.mjs` |
 | 资源不变量登记 | `node _scripts/resource-invariant-runner.mjs --check`（partial 不因 exit 0 升级） |
+| 资源模型可迁移包 | `node _scripts/resource-model-compile.mjs`（B1e；只写 `.jxai/tmp/resource-model-compiled/`，不切引擎） |
 | 结构契约 | `node _scripts/schema-check.mjs` |
 | 基准与预设 | `node _scripts/baseline-run.mjs`、`_scripts/test-engine.mjs` 的 `BASELINE` 与 C5 |
 | 伤害语义与代码定位 | `_memory/MECHANICS-CORE.md`；以当前生产源码复核 |

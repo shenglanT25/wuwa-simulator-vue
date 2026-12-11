@@ -139,6 +139,7 @@ export const HARD_RULES = [
   { code: 'C23', title: 'ResGainDef：res 指向本包数值资源、分支 kind 唯一、cap/dur/icd 自洽', doc: 'B1c 缺口 6' },
   { code: 'C24', title: 'ManualFieldDef：id=<角色>.resCol，label 不得与资源同名', doc: 'B1c 缺口 12' },
   { code: 'C25', title: 'WindowDef opens[] 每条 dur>0（正数或表达式，表达式里的 res/axisVal 必须可解析）/ refresh 合法', doc: 'B1c 缺口 9 · B1d' },
+  { code: 'C26', title: 'WindowDef open.fromEngine：hook 标识符 + source{file,line} + writes 含本资源键 + notModeled 词表；禁写桶宽/排程字段；与 fromInit/opens[] 互斥', doc: 'B1e · 引擎内联开窗的 typed 桥接' },
 ];
 
 /** 告警表：只提示，不判红。 */
@@ -148,6 +149,7 @@ export const WARN_RULES = [
   { code: 'W_UI_ENTRY', title: '一条资源写了多个主入口', doc: '§3.2 ui' },
   { code: 'W_SIG', title: '异常指纹缺 resVintage', doc: '§3.12' },
   { code: 'W_WINDOW_MAX', title: '窗口哨兵上限过小（会把开窗时刻夹掉）', doc: '§3.2b' },
+  { code: 'W_WINDOW_CLOSE_GATE_ONLY', title: 'close.cond 只读本资源自身且不含时刻判据（那是「窗还在」的门，不是提前关窗的触发）', doc: 'B1e · B2 边界' },
 ];
 
 const AXIS_CALL = /axisVal\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\)/g;
@@ -163,6 +165,37 @@ const INIT_RES_HINT = /(?<![\w$])res\s*[.[]/;
 export const NEG_SENTINEL = /(?:^|[:,(])\s*-\s*\d/;
 /** B1d：窗口「从未开窗」的模型侧哨兵（legacy `init:0` 在模型层归一成它，生产数据不改）。 */
 export const NEVER_OPEN_SENTINEL = -99;
+
+/**
+ * B1e：`open.fromEngine` 的「引擎内联行为」词表 —— 只准点名，不准猜。
+ *
+ * 背景：有的窗口在数据层**没有**开窗写点，开窗发生在引擎的具名钩子（closure/函数）里，
+ * 而且那个钩子同时做了模型面没有的几件事（固定秒桶、往同一遍遍历插回运行时行、世代票…）。
+ * 模型层只能**如实登记**「开窗点 = 这个 hook 的这一行」，并把不建模的部分逐项点名；
+ * 谁把桶宽/间隔/下次时刻写成字段，谁就是在把「猜」伪装成「已核事实」（C26 判红）。
+ */
+export const ENGINE_OPEN_NOT_MODELED = {
+  bucket: '固定秒桶：同一时间桶只开/刷一次（桶宽与比较口径属引擎，模型不猜）',
+  schedule: '首次消费排程：hook 会往同一遍遍历插回运行时行（模型无运行时排程原语）',
+  generation: '排程世代票：作废旧排程靠世代号，属引擎状态机',
+  expiry: '到期清理：到点清层/清窗由 hook 处理',
+  emitRow: '自伤行排除：hook 生成的派生命中所产行不回灌窗',
+};
+export const ENGINE_OPEN_NOT_MODELED_TOKENS = Object.keys(ENGINE_OPEN_NOT_MODELED);
+/** B1e：`open.fromEngine` 里**禁止**出现的「猜」字段（写了就等于声称模型知道桶宽/排程）。 */
+export const ENGINE_OPEN_FORBIDDEN = ['bucket', 'interval', 'armWindow', 'period', 'dur', 'next', 'schedule', 'firstTick'];
+
+/**
+ * B1e：`close.cond` 是不是「只读本资源自身、又没有时刻判据」的**纯存在门**。
+ * 是 ⇒ 它连「到期」都不是，只是「窗还在」；真正的关窗触发在 `StateWriteDef.role="close"` 的 on/when 上。
+ * 判据只此一份：schema 的 `W_WINDOW_CLOSE_GATE_ONLY` 与 compile 的读数都调它。
+ */
+export function isCloseGateOnly(cond, key) {
+  if (typeof cond !== 'string' || !cond.trim() || !key) return false;
+  if (/(^|[^\w.])t\s*(<=|>=|<|>)/.test(cond)) return false;
+  const refs = scanResourceRefs(cond);
+  return refs.length > 0 && refs.every((k) => k === key);
+}
 
 // ────────────────────────────────────────────────────────────── 小工具
 
@@ -647,12 +680,76 @@ function durField(ctx, holder, key, at, keys) {
   return undefined;
 }
 
-/** §3.2b + v2：窗口 = 时刻资源；opens[] / refresh / close 三条语义必须显式声明（C16 / C25）。 */
+/**
+ * B1e（C26）：`open.fromEngine` —— 引擎内联开窗的 **typed 桥接**。
+ *
+ * 只允许写四件事（+ note）：
+ *   · `hook`       引擎里的具名钩子（标识符；适配器按它在引擎源码里定位开窗点）
+ *   · `source`     `{file, line}`：钩子定义所在的文件与 **1 基行号**（证据，不是描述）
+ *   · `writes`     钩子真正写入的资源键（必须含本资源键；模型不替它补写点）
+ *   · `notModeled` 钩子里模型**不建模**的行为（`ENGINE_OPEN_NOT_MODELED` 词表，逐项点名）
+ *
+ * 这里只校验**形状**；「那一行真的是这个钩子 / 钩子真的写了这些键 / 不建模的标记真的在」
+ * 由适配器读引擎源码做**证据校验**（`verifyEngineOpens`，读不到就 drift 硬错误）。
+ */
+function checkEngineOpen(ctx, fe, at, def) {
+  if (!isObj(fe)) { ctx.err('C26', at, 'open.fromEngine 必须是对象 {hook, source{file,line}, writes[], notModeled[]}'); return; }
+  // 禁写字段先进白名单（否则同一条会报两遍），再用**点名**的方式说清为什么不行（比「未知字段」更能拦住「猜」）。
+  unknownKeys(ctx, fe, at, ['hook', 'source', 'writes', 'notModeled', 'note', ...ENGINE_OPEN_FORBIDDEN], 'C26');
+  for (const k of ENGINE_OPEN_FORBIDDEN) {
+    if (present(fe[k])) {
+      ctx.err('C26', `${at}.${k}`,
+        `open.fromEngine 不许写 ${k}：引擎内联的桶宽/间隔/排程/时长不在模型侧建模 —— 猜出来的值会被当成已核事实`
+        + '（要建模就先把它声明化，见 B1e 报告「可表达性表」）');
+    }
+  }
+  const hook = stringField(ctx, fe, 'hook', at, { code: 'C26' });
+  if (hook && !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(hook)) {
+    ctx.err('C26', `${at}.hook`, `hook 必须是引擎里的标识符（闭包名/函数名），当前 ${JSON.stringify(hook)} —— 适配器要按它在源码里定位开窗点`);
+  }
+  const src = objectField(ctx, fe, 'source', at, { allowed: ['file', 'line'], code: 'C26' });
+  if (src) {
+    const file = stringField(ctx, src, 'file', `${at}.source`, { code: 'C26' });
+    if (file) {
+      if (/^[A-Za-z]:|^[\\/]/.test(file)) ctx.err('C26', `${at}.source.file`, `file 必须是仓库内相对路径（当前 ${JSON.stringify(file)}）`);
+      if (file.split(/[\\/]/).includes('..')) ctx.err('C26', `${at}.source.file`, 'file 不得含 ..（证据必须在仓库内）');
+    }
+    numberField(ctx, src, 'line', `${at}.source`, { code: 'C26', positive: true, integer: true });
+  }
+  const writes = arrayField(ctx, fe, 'writes', at, { code: 'C26' });
+  if (writes.length === 0) {
+    ctx.err('C26', `${at}.writes`, 'writes 必须列出 hook 实际写入的资源键（空数组等于「不知道它写了什么」）');
+  }
+  writes.forEach((w, i) => {
+    if (typeof w !== 'string' || !w.trim()) ctx.err('C26', `${at}.writes[${i}]`, '资源键必须是非空字符串');
+    else if (writes.indexOf(w) !== i) ctx.err('C26', `${at}.writes[${i}]`, `重复的资源键 "${w}"`);
+  });
+  if (def.key && writes.length && !writes.includes(def.key)) {
+    ctx.err('C26', `${at}.writes`, `writes 必须含本资源键 "${def.key}"（桥接的是「谁打开这个窗」，不是别的资源）`);
+  }
+  const nm = arrayField(ctx, fe, 'notModeled', at, { code: 'C26' });
+  if (nm.length === 0) {
+    ctx.err('C26', `${at}.notModeled`,
+      'notModeled 必须逐项点名 hook 里模型不建模的行为（留空 = 声称已全部建模；可用：'
+      + ENGINE_OPEN_NOT_MODELED_TOKENS.join(' / ') + '）');
+  }
+  nm.forEach((t, i) => {
+    if (typeof t !== 'string' || !ENGINE_OPEN_NOT_MODELED_TOKENS.includes(t)) {
+      ctx.err('C26', `${at}.notModeled[${i}]`,
+        `${JSON.stringify(t)} 不在词表里（可用：${ENGINE_OPEN_NOT_MODELED_TOKENS.join(' / ')}）—— 自造词会让「没建模什么」无法审计`);
+    } else if (nm.indexOf(t) !== i) {
+      ctx.err('C26', `${at}.notModeled[${i}]`, `重复项 "${t}"`);
+    }
+  });
+  stringField(ctx, fe, 'note', at, { optional: true, allowEmpty: true });
+}
+
+/** §3.2b + v2：窗口 = 时刻资源；opens[] / open / refresh / close 三条语义必须显式声明（C16 / C25）。 */
 function checkWindowFields(ctx, def, at, kind, keys) {
   const WINDOW_KEYS = ['opens', 'open', 'refresh', 'close'];
   const WHY_OUTSIDE = {
     opens: '普通资源的开/关请用 StateWriteDef/Source/Consumer（opens[] 只属窗口）',
-    open: 'open{fromInit} 只描述「窗口起点由 init 表达式决定」，只属 kind="window"',
+    open: 'open{fromInit|fromEngine} 只描述「窗口起点从哪来」，只属 kind="window"',
     refresh: 'refresh 是窗口的续期口径（reset/keep），普通资源请用 stack.decay',
     close: 'close 是窗口的关窗口径（expire/cond），普通资源请用 StateWriteDef.role="close"',
   };
@@ -667,20 +764,33 @@ function checkWindowFields(ctx, def, at, kind, keys) {
   // v2：多开窗是常态（同一窗被 2~4 个技能以不同时长打开），单点写法用长度 1 的 opens[]。
   const opens = arrayField(ctx, def, 'opens', at, { code: 'C16' });
   // B1d：close-only 窗口（起点由 init 表达式/轴级输入决定）用 open.fromInit 表达，此时 opens[] 可以为空。
-  const open = objectField(ctx, def, 'open', at, { optional: true, allowed: ['fromInit', 'note'], code: 'C16' });
+  // B1e：开窗点在引擎内联钩子里的窗口用 open.fromEngine（typed 桥接）表达，同样 opens[] 为空。
+  const open = objectField(ctx, def, 'open', at, { optional: true, allowed: ['fromInit', 'fromEngine', 'note'], code: 'C16' });
   let fromInit = false;
+  let fromEngine = false;
   if (open) {
-    const fi = boolField(ctx, open, 'fromInit', `${at}.open`, { code: 'C16' });
-    if (fi !== true) {
+    const fi = boolField(ctx, open, 'fromInit', `${at}.open`, { code: 'C16', optional: true });
+    if (present(open.fromInit) && fi !== true) {
       ctx.err('C16', `${at}.open.fromInit`, 'open.fromInit 只能写 true（没有「由 init 决定的起点」就不要写 open）');
     }
     fromInit = fi === true;
+    if (present(open.fromEngine)) {
+      fromEngine = true;
+      checkEngineOpen(ctx, open.fromEngine, `${at}.open.fromEngine`, def);
+      if (fromInit) {
+        ctx.err('C26', `${at}.open`, 'open.fromInit 与 open.fromEngine 互斥：一个窗只有一条「起点从哪来」—— 两条都写等于两个真相');
+      }
+      if (opens.length > 0) {
+        ctx.err('C26', `${at}.open.fromEngine`,
+          `fromEngine 只用于「数据层没有开窗写点」的窗（当前 opens[] 有 ${opens.length} 条）—— 已有数据开窗就不再缺来源，不许两头都算`);
+      }
+    }
     stringField(ctx, open, 'note', `${at}.open`, { optional: true, allowEmpty: true });
   }
-  if (opens.length === 0 && !fromInit) {
+  if (opens.length === 0 && !fromInit && !fromEngine) {
     ctx.err('C16', `${at}.opens`,
-      '窗口至少要写一条开窗（opens[] 非空，或 open.fromInit:true 表示起点由 init 表达式决定）—— '
-      + '没有任何开窗来源的时刻资源是 form/icd，不是窗口');
+      '窗口至少要写一条开窗（opens[] 非空，或 open.fromInit:true 表示起点由 init 表达式决定，'
+      + '或 open.fromEngine 表示开窗在引擎具名钩子里）—— 没有任何开窗来源的时刻资源是 form/icd，不是窗口');
   }
   opens.forEach((o, i) => {
     const oAt = `${at}.opens[${i}]`;
@@ -707,6 +817,13 @@ function checkWindowFields(ctx, def, at, kind, keys) {
       ctx.err('C16', `${at}.close.cond`, 'close.when="expire" 不写 cond（条件提前关请用 when="cond"）');
     }
     if (cond) checkExprRefs(ctx, cond, `${at}.close.cond`, keys);
+    // B1e：`close.cond` 只承载「门」，不承载「触发」——事件驱动的提前结束写在 StateWriteDef.role="close"。
+    // 若整条 cond 只读本资源自身、又不含时刻判据，那它连「到期」都不是，只是「窗还在」⇒ 告警点名（B2 别拿它当触发）。
+    if (cond && isCloseGateOnly(cond, def.key)) {
+      ctx.warn('W_WINDOW_CLOSE_GATE_ONLY', `${at}.close.cond`,
+        `close.cond 只读本资源自身（${cond}）且没有时刻判据 —— 这是「窗还在」的门，不是关窗触发；`
+        + '事件驱动的提前结束在 StateWriteDef.role="close" 的 on/when 上（B2 必须读那里，不能把这条 cond 当判据）');
+    }
     arrayField(ctx, close, 'gate', `${at}.close`, { code: 'C16', optional: true }).forEach((g, gi) => {
       if (typeof g !== 'string' || !g.trim()) ctx.err('C16', `${at}.close.gate[${gi}]`, '门必须是非空表达式字符串');
       else checkExprRefs(ctx, g, `${at}.close.gate[${gi}]`, keys);
@@ -2163,6 +2280,120 @@ export const SELFTEST_CASES = [
   {
     name: 'C16：非窗口资源写了 open', ok: false, codes: ['C16'],
     mutate: (m) => { pickRes(m, '卡卡罗.残忍').open = { fromInit: true }; },
+  },
+  // ── B1e：引擎内联开窗的 typed 桥接（open.fromEngine，C26）
+  {
+    name: 'B1e 正例：open.fromEngine（hook + source{file,line} + writes + notModeled）', ok: true, codes: [],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = {
+        fromEngine: {
+          hook: '_consumeArm', source: { file: '鸣潮伤害模拟器.html', line: 11803 },
+          writes: ['kkSAUntil'], notModeled: ['bucket', 'schedule'],
+          note: '开窗写在引擎内联钩子里（证据由适配器读源码校验）',
+        },
+      };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C26：fromEngine 缺 hook', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = { fromEngine: { source: { file: 'a.html', line: 1 }, writes: ['kkSAUntil'], notModeled: ['bucket'] } };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C26：hook 不是标识符（写成描述性句子）', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = { fromEngine: { hook: 'the arm window in engine', source: { file: 'a.html', line: 1 }, writes: ['kkSAUntil'], notModeled: ['bucket'] } };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C26：source.line 不是正整数（没有可核的行号）', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = { fromEngine: { hook: '_consumeArm', source: { file: 'a.html', line: 0 }, writes: ['kkSAUntil'], notModeled: ['bucket'] } };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C26：source.file 是绝对路径（证据必须落在仓库内）', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = { fromEngine: { hook: '_consumeArm', source: { file: '/abs/a.html', line: 1 }, writes: ['kkSAUntil'], notModeled: ['bucket'] } };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C26：writes 没含本资源键（桥接的窗不是这个资源）', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = { fromEngine: { hook: '_consumeArm', source: { file: 'a.html', line: 1 }, writes: ['别的键'], notModeled: ['bucket'] } };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C26：notModeled 留空（等于声称引擎那段已全部建模）', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = { fromEngine: { hook: '_consumeArm', source: { file: 'a.html', line: 1 }, writes: ['kkSAUntil'], notModeled: [] } };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C26：notModeled 自造词（没建模什么无法审计）', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = { fromEngine: { hook: '_consumeArm', source: { file: 'a.html', line: 1 }, writes: ['kkSAUntil'], notModeled: ['magic'] } };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C26：fromEngine 里写 bucket/排程（把猜当成已核事实）', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = {
+        fromEngine: {
+          hook: '_consumeArm', source: { file: 'a.html', line: 1 }, writes: ['kkSAUntil'],
+          notModeled: ['bucket'], bucket: 1, schedule: 3,
+        },
+      };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C26：fromEngine 与 opens[] 同时写（已有数据开窗就不再缺来源）', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      pickRes(m, '卡卡罗.kkSAUntil').open = {
+        fromEngine: { hook: '_consumeArm', source: { file: 'a.html', line: 1 }, writes: ['kkSAUntil'], notModeled: ['bucket'] },
+      };
+    },
+  },
+  {
+    name: 'C26：fromEngine 与 fromInit 同时写（一个窗两条起点）', ok: false, codes: ['C26'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.init = { mode: 'expr', value: "axisVal('ktlMist') >= 0 ? axisVal('ktlMist') + 24 : -1" };
+      r.open = {
+        fromInit: true,
+        fromEngine: { hook: '_consumeArm', source: { file: 'a.html', line: 1 }, writes: ['kkSAUntil'], notModeled: ['bucket'] },
+      };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
   },
 ];
 

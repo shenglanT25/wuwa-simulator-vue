@@ -19,10 +19,11 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { validateModel, NEVER_OPEN_SENTINEL } from './resource-model-schema.mjs';
 import {
-  ADAPTER_CODES, FROZEN, UNMAPPED_CLASSES, SELFTEST_CASES,
+  ADAPTER_CODES, FROZEN, UNMAPPED_CLASSES, SELFTEST_CASES, ENGINE_FILE, ENGINE_OPEN_BRIDGES,
   loadLegacy, deriveEventEnum, deriveZoneEnum, classifyKind, bucketOf,
-  convertCharacter, convertAll, reconcile, runDryRun, runSelftest,
+  convertCharacter, convertAll, reconcile, runDryRun, runSelftest, verifyEngineOpen,
 } from './resource-model-adapter.mjs';
+import { compileModel, canonicalJson, FORMAT } from './resource-model-compile.mjs';
 
 const scriptPath = fileURLToPath(new URL('./resource-model-adapter.mjs', import.meta.url));
 const WS = path.resolve(path.dirname(scriptPath), '..');
@@ -269,7 +270,7 @@ test('未映射清单：所有出现的 class 都在 UNMAPPED_CLASSES 里声明�
   for (const g of conv.unmappedGroups) assert.ok(declared.has(g.code), `未声明的未映射类别：${g.code}`);
   const fired = new Set(conv.unmappedGroups.map((g) => g.code));
   for (const must of ['reader.expression', 'rule.op.outOfResourceFace', 'res.max.dropped', 'axisInput.extraFields',
-    'window.partial', 'passive.legacyProse', 'genericRule.outOfFace',
+    'passive.legacyProse', 'genericRule.outOfFace',
     'condTerm.deprecated']) {
     assert.ok(fired.has(must), `未映射清单缺关键类别：${must}`);
   }
@@ -279,8 +280,9 @@ test('未映射清单：所有出现的 class 都在 UNMAPPED_CLASSES 里声明�
     assert.ok(!fired.has(gone), `B1c 已映射的类别不该再出现：${gone}`);
   }
   // B1d 已收口的类别同样不允许复活：targetScoped.nonNumeric（W-20 裁定）、flag.numericWrite（数据卫生已改布尔）
-  for (const gone of ['targetScoped.nonNumeric', 'flag.numericWrite']) {
-    assert.ok(!fired.has(gone), `B1d 已收口的类别不该再出现：${gone}`);
+  // B1e 再收一条：window.partial（心.chilingArm 走 open.fromEngine 桥接）
+  for (const gone of ['targetScoped.nonNumeric', 'flag.numericWrite', 'window.partial']) {
+    assert.ok(!fired.has(gone), `已收口的类别不该再出现：${gone}`);
     assert.ok(declared.has(gone), `${gone} 的类别声明必须保留（防静默删除口径）`);
   }
   // 每个类别都必须写清 nature/blocksB1c（报告按这两列归类，缺了就是黑箱）
@@ -422,7 +424,7 @@ test('v2 ManualFieldDef：两个「资源列无同名资源」进手工列（丹
   assert.ok(withUi.length >= 4, `同名资源列仍应落到 ui.resCol：${withUi.length}`);
 });
 
-test('v2 窗口：冷却戳不升窗（role=icd）、B1d 三类放宽生效、剩余 window.partial 逐条写原因', () => {
+test('v2 窗口：冷却戳不升窗（role=icd）、B1d 三类放宽 + B1e 桥接生效、剩余 window.partial 逐条写原因', () => {
   const conv = convertAll(legacy, opts);
   const all = [...conv.characters, ...conv.generics].flatMap((c) => c.windows || []);
   const icd = all.filter((w) => w.role === 'icd').map((w) => w.rid);
@@ -431,30 +433,29 @@ test('v2 窗口：冷却戳不升窗（role=icd）、B1d 三类放宽生效、�
   }
   const promoted = all.filter((w) => w.candidate && w.ok);
   assert.ok(promoted.length >= 50, `升窗太少：${promoted.length}`);
-  // 每个升窗都要有「开窗来源」：事件开窗写点，或 open.fromInit（起点由 init 表达式决定）
-  assert.ok(promoted.every((w) => w.openRules.length >= 1 || (w.plan.open && w.plan.open.fromInit === true)),
-    '升窗必须有开窗来源');
+  // 每个升窗都要有「开窗来源」：事件开窗写点、open.fromInit（起点由 init 表达式决定）、open.fromEngine（引擎内联钩子）
+  const hasOpenSource = (w) => w.openRules.length >= 1
+    || (w.plan.open && w.plan.open.fromInit === true)
+    || (w.plan.open && w.plan.open.fromEngine && w.plan.open.fromEngine.hook);
+  assert.ok(promoted.every(hasOpenSource), '升窗必须有开窗来源');
   assert.equal(promoted.filter((w) => w.plan.open && w.plan.open.fromInit === true).map((w) => w.rid).join(','), 'cmdUntil');
+  assert.equal(promoted.filter((w) => w.plan.open && w.plan.open.fromEngine).map((w) => w.rid).join(','), 'chilingArm');
   const partial = conv.unmappedGroups.find((g) => g.code === 'window.partial');
-  assert.ok(partial && partial.entries.every((e) => e.reasons.length >= 1), 'window.partial 必须逐条写原因');
+  assert.equal(partial, undefined, `B1e 之后不该还有 window.partial：${JSON.stringify(partial && partial.entries)}`);
   const rec = reconcile(conv).checks.find((c) => c.name.startsWith('窗口 ↔ 开窗写点'));
   assert.equal(rec.diff, 0);
   assert.ok(rec.initOpened.includes('弗洛洛.cmdUntil'), `open.fromInit 的窗必须进对账白名单：${JSON.stringify(rec.initOpened)}`);
+  assert.ok(rec.engineOpened.includes('心.chilingArm'), `open.fromEngine 的窗必须进对账白名单：${JSON.stringify(rec.engineOpened)}`);
 });
 
-test('B1d 生产件：23 条阻塞逐条收口（window.partial 19→1、targetScoped.nonNumeric 3→0、passive 1→已结构化），剩余 1 条点名原因', () => {
+test('B1d→B1e 生产件：23 条阻塞逐条收口（partial 19→0、targetScoped 3→0、passive 1→已结构化）、16 条 -99 与 fromInit/fromEngine 各 1 条', () => {
   const conv = convertAll(legacy, opts);
   const byCode = Object.fromEntries(conv.unmappedGroups.map((g) => [g.code, g.n]));
-  assert.equal(byCode['window.partial'], 1);
+  assert.equal(byCode['window.partial'], undefined, 'B1e 起 window.partial 应为 0（心.chilingArm 由 open.fromEngine 桥接）');
   assert.equal(byCode['targetScoped.nonNumeric'], undefined);
   assert.equal(byCode['flag.numericWrite'], undefined);
   assert.equal(byCode['passive.legacyProse'], 1);
-  assert.equal(conv.summary.blocksB1c, 1, `blocksB1c 应只剩 1 条：${JSON.stringify(conv.summary.blockingByClass)}`);
-
-  // 唯一剩下的 window.partial = 心.chilingArm（开窗写点在引擎内联，数据层没有）
-  const partial = conv.unmappedGroups.find((g) => g.code === 'window.partial');
-  assert.deepEqual(partial.entries.map((e) => e.at), ['心.chilingArm']);
-  assert.match(partial.entries[0].reasons.join('｜'), /开窗写点不在数据层/);
+  assert.equal(conv.summary.blocksB1c, 0, `blocksB1c 应为 0：${JSON.stringify(conv.summary.blockingByClass)}`);
 
   // passive 散文：卡提希娅·决意 已被现有 rules/stack 结构化（机械核对出 threshold/per/zone/cap/dur/decay）
   const pas = conv.unmappedGroups.find((g) => g.code === 'passive.legacyProse');
@@ -464,7 +465,7 @@ test('B1d 生产件：23 条阻塞逐条收口（window.partial 19→1、targetS
     threshold: 30, per: 0.25, zone: 'cdm', cap: 4, dur: 15, decay: 'layer',
   });
 
-  // init=0 的 16 条窗口在模型层归一 -99（生产数据未改，ds 仍 0）；动态时长 2 条；fromInit 1 条
+  // init=0 的 16 条窗口在模型层归一 -99（生产数据未改，ds 仍 0）；动态时长 2 条；fromInit 1 条；fromEngine 1 条
   const all = [...conv.characters, ...conv.generics].flatMap((c) => c.windows || []);
   const norm = all.filter((w) => w.candidate && w.ok && /哨兵归一/.test(w.initNote || ''));
   assert.equal(norm.length, 16, `init 0 归一 -99 的窗口应为 16 条：${JSON.stringify(norm.map((w) => w.rid))}`);
@@ -474,6 +475,179 @@ test('B1d 生产件：23 条阻塞逐条收口（window.partial 19→1、targetS
   const fromInit = all.filter((w) => w.plan && w.plan.open && w.plan.open.fromInit === true);
   assert.deepEqual(fromInit.map((w) => w.rid), ['cmdUntil']);
   assert.match(fromInit[0].plan.init.value, /\?.*:\s*-1\s*$/);
+  const fromEngine = all.filter((w) => w.plan && w.plan.open && w.plan.open.fromEngine);
+  assert.deepEqual(fromEngine.map((w) => w.rid), ['chilingArm']);
+});
+
+// ── B1e：引擎内联开窗桥接 + t=0 首拍 + 提前结束成对 + 可迁移包编译
+
+/**
+ * 引擎表达式求值（与 `鸣潮伤害模拟器.html` 的 `Mech._fn` **同一组变量名**）。
+ * 只提供被判据用到的变量；`axisVal` 由用例注入。这不是「复刻比较器」：
+ * 表达式文本来自**生产数据**（legacy 声明 / 模型包 init），评测器只是把引擎的 `env` 口径搬过来，
+ * 并由下面 `引擎 _fn 变量口径同源` 的断言把这段搬用锚在引擎源码上（口径一变就红）。
+ */
+const ENGINE_FN_VARS = 'var res=env.res,target=env.target,chain=env.chain,removed=env.removed,pre=env.pre,'
+  + 'flag=env.flag,t=env.t,duet=env.duet,min=Math.min,max=Math.max,floor=Math.floor,ceil=Math.ceil,'
+  + 'round=Math.round,abs=Math.abs,segs=env.segs,mode=env.mode,resCol=env.resCol,axisVal=env.axisVal';
+const evalEngineExpr = (expr, env = {}) => new Function('env', `${ENGINE_FN_VARS};return (${expr});`)({
+  res: {}, target: {}, chain: 0, removed: [], pre: 0, flag: {}, duet: {}, segs: [], mode: '', resCol: 0,
+  axisVal: () => 0, ...env,
+});
+
+test('B1e：表达式评测器与引擎 _fn 的变量口径同源（锚在引擎源码上，口径改了这条先红）', () => {
+  const html = fs.readFileSync(path.join(WS, ENGINE_FILE), 'utf8');
+  assert.ok(html.includes('var res=env.res,target=env.target,chain=env.chain,removed=env.removed,pre=env.pre,flag=env.flag,t=env.t'),
+    '引擎 _fn 的变量前缀变了 —— 测试里的评测器口径需要同步（不是放宽）');
+  assert.ok(html.includes('axisVal=env.axisVal'));
+  assert.equal(evalEngineExpr('t <= 3', { t: 2 }), true);
+  assert.equal(evalEngineExpr("axisVal('fllCmdAt') >= 0 ? axisVal('fllCmdAt') + 24 : -1", { axisVal: (k) => (k === 'fllCmdAt' ? 40 : 0) }), 64);
+});
+
+test('B1e：open.fromEngine 桥接（hook + 来源行 + 源码证据 + 不猜桶宽/排程）只覆盖 心.chilingArm', () => {
+  const conv = convertAll(legacy, opts);
+  const bridged = [...conv.characters, ...conv.generics]
+    .flatMap((c) => (c.bundle ? c.bundle.resources.filter((r) => r.open && r.open.fromEngine).map((r) => ({ chr: c.chr, r })) : []));
+  assert.deepEqual(bridged.map((x) => x.r.id), ['心.chilingArm']);
+  const fe = bridged[0].r.open.fromEngine;
+  assert.equal(fe.hook, '_consumeArm');
+  assert.equal(fe.source.file, ENGINE_FILE);
+  assert.equal(fe.source.line, ENGINE_OPEN_BRIDGES[0].source.line);
+  assert.deepEqual(fe.writes, ['chilingArm']);
+  assert.deepEqual(fe.notModeled, ['bucket', 'schedule', 'emitRow']);
+  // 「不得猜」：桶宽/间隔/排程/时长这些字段在桥上**不存在**（写了 schema C26 会判红）
+  for (const k of ['bucket', 'interval', 'armWindow', 'schedule', 'dur', 'next']) assert.ok(!(k in fe), `fromEngine 不许带 ${k}`);
+  // 与 fromInit 互斥、opens[] 为空：一个窗只有一条起点
+  assert.equal(bridged[0].r.opens.length, 0);
+  assert.equal(bridged[0].r.open.fromInit, undefined);
+  assert.equal(validateModel(conv.characters.find((c) => c.chr === '心').bundle, opts).ok, true);
+});
+
+test('B1e：引擎源码证据漂移逐条判 drift（改名 / 行号错位 / 开窗写没了 / 标记没了），干净时通过', () => {
+  const bridge = ENGINE_OPEN_BRIDGES[0];
+  assert.ok(legacy.engine && legacy.engine.text, 'loadLegacy 应把引擎源码作为证据载入');
+  const text = legacy.engine.text;
+  assert.equal(verifyEngineOpen(legacy.engine, bridge).ok, true);
+  const mutated = [
+    ['钩子改名', text.replace('const _consumeArm = function', 'const _consumeArmX = function'), /找不到钩子/],
+    ['行号错位', `// pad\n${text}`, /定义现在在第/],
+    ['开窗写没了', text.replace('_cset(sp, "chilingArm", t + sp.armWin, t);', '_cset(sp, "chilingArm", -1, t);'), /没有「chilingArm = t \+ …」/],
+  ];
+  for (const [name, t, re] of mutated) {
+    const v = verifyEngineOpen({ ...legacy.engine, text: t }, bridge);
+    assert.equal(v.ok, false, `${name} 应判 drift`);
+    assert.ok(v.errors.some((e) => e.code === ADAPTER_CODES.ENGINE_OPEN_DRIFT && re.test(e.message)), `${name}：${JSON.stringify(v.errors)}`);
+  }
+  // 转换期 fail-fast：源码整体下移一行 ⇒ 心 的包直接拒产（不带病产出）
+  assert.throws(() => convertCharacter('心', { ...legacy, engine: { ...legacy.engine, text: `// pad\n${text}` } }, opts),
+    (e) => e.code === ADAPTER_CODES.ENGINE_OPEN_DRIFT);
+  // 还原复绿：原证据仍然通过（判据不是恒红）
+  assert.equal(verifyEngineOpen(legacy.engine, bridge).ok, true);
+});
+
+test('B1e：桥接 fail-closed —— 撤掉 autoConsume 后不再桥接，窗口退回 window.partial；还原即恢复', () => {
+  const broken = structuredClone(legacy.states['心']);
+  delete broken.autoConsume;
+  const only = { ...legacy, states: { ...legacy.states, 心: broken } };
+  const r = convertCharacter('心', only, opts);
+  const win = r.bundle.resources.find((x) => x.key === 'chilingArm');
+  const partial = r.unmapped.filter((u) => u.class === 'window.partial');
+  assert.equal(win.kind, 'form');
+  assert.equal(win.open, undefined);
+  assert.equal(partial.length, 1);
+  assert.match(partial[0].reasons.join('｜'), /开窗写点不在数据层/);
+  // 还原：原数据 + 原证据 ⇒ 桥接回来
+  const back = convertCharacter('心', legacy, opts).bundle.resources.find((x) => x.key === 'chilingArm');
+  assert.equal(back.kind, 'window');
+  assert.equal(back.open.fromEngine.hook, '_consumeArm');
+});
+
+test('B1e：t=0 首拍 —— 秋水.mist / 莫特斐.mtWin 归一 -99 后首拍不在窗内（改回 0 立刻变红）', () => {
+  const conv = convertAll(legacy, opts);
+  for (const [chr, rid] of [['秋水', 'mist'], ['莫特斐', 'mtWin']]) {
+    const win = conv.characters.find((c) => c.chr === chr).bundle.resources.find((r) => r.key === rid);
+    assert.equal(win.kind, 'window', `${chr}.${rid} 应是窗口`);
+    assert.deepEqual(win.init, { mode: 'const', value: NEVER_OPEN_SENTINEL }, `${chr}.${rid} 的 init 必须是 -99 哨兵`);
+    // 读者表达式取自生产数据（不是测试自造）：`if` 里同时含 t 与 res.<rid>
+    const readRule = asArrayOf(legacy.states[chr].rules)
+      .find((r) => typeof r.if === 'string' && /t\s*<=/.test(r.if) && r.if.includes(`res.${rid}`));
+    assert.ok(readRule, `${chr} 应有一条 t <= res.${rid} 的读者规则`);
+    // 首拍 t=0：模型初值 -99 ⇒ 不在窗内
+    assert.equal(evalEngineExpr(readRule.if, { res: { [rid]: win.init.value }, t: 0 }), false,
+      `${chr}.${rid} 首拍不该在窗内（${readRule.if}）`);
+    // 反向自证：把初值改回 legacy 的 0（只在内存里）⇒ 首拍立刻「在窗内」= 这正是要归一掉的那个错
+    assert.equal(evalEngineExpr(readRule.if, { res: { [rid]: 0 }, t: 0 }), true,
+      `${chr}.${rid} init=0 会让首拍误判在窗内`);
+    // 判据不是恒假：真开窗后（open 写点 t + dur，取 t=1）确实在窗内
+    const dur = win.opens[0].dur;
+    const durVal = typeof dur === 'string' ? evalEngineExpr(dur, { chain: 0 }) : dur;
+    const until = 1 + durVal;
+    assert.equal(evalEngineExpr(readRule.if, { res: { [rid]: until }, t: 2 }), true, `${chr}.${rid} 开窗后应在窗内`);
+    // 莫特斐的动态时长来自生产表达式：链 4 = 17 秒（不是抹平成一个常数）
+    if (chr === '莫特斐') assert.equal(evalEngineExpr(dur, { chain: 4 }), 17);
+  }
+});
+
+test('B1e：弗洛洛 cmdUntil —— open.fromInit 起点由轴级输入决定；谢幕 / 切回两条提前结束成对', () => {
+  const conv = convertAll(legacy, opts);
+  const pkg = conv.characters.find((c) => c.chr === '弗洛洛').bundle;
+  const win = pkg.resources.find((r) => r.key === 'cmdUntil');
+  assert.equal(win.open.fromInit, true);
+  assert.equal(win.opens.length, 0);
+  // ① 起点：轴级输入默认 -1 ⇒ 不进窗；填 40 ⇒ 窗到 64（生产 init 表达式，不是常量）
+  const axis = (v) => (k) => (k === 'fllCmdAt' ? v : 0);
+  assert.equal(evalEngineExpr(win.init.value, { axisVal: axis(-1) }), -1);
+  assert.equal(evalEngineExpr(win.init.value, { axisVal: axis(40) }), 64);
+  // ② 提前结束：两条**事件驱动**的关窗写点（谢幕 r1 / 切回 fieldEnter），触发信息在 stateWrites 上
+  const closes = pkg.stateWrites.filter((w) => w.res === '弗洛洛.cmdUntil' && w.role === 'close');
+  assert.equal(closes.length, 2);
+  const bySkill = closes.find((w) => w.on === 'hit' && w.when && w.when.skill === 'r1');
+  const byField = closes.find((w) => w.on === 'fieldEnter');
+  assert.ok(bySkill, '谢幕(r1) 的关窗写点应在');
+  assert.ok(byField, '切回弗洛洛(fieldEnter) 的关窗写点应在');
+  assert.deepEqual(bySkill.gate, ['res.cmdUntil > 0']);
+  assert.deepEqual(byField.gate, ['res.cmdUntil > 0']);
+  // close.cond 只是门（不含时刻判据）⇒ 模型层告警点名：B2 不能把这条 cond 当关窗判据
+  assert.equal(win.close.when, 'cond');
+  assert.equal(win.close.cond, 'res.cmdUntil > 0');
+  // ③ 成对：同一读者 `t <= res.cmdUntil`，窗内 t=50
+  assert.equal(evalEngineExpr('t <= res.cmdUntil', { res: { cmdUntil: 64 }, t: 50 }), true, '未提前结束：仍在窗内');
+  assert.equal(evalEngineExpr('t <= res.cmdUntil', { res: { cmdUntil: -1 }, t: 50 }), false, '谢幕/切回后（写 -1）：已出窗');
+  // ④ 反向自证（摘掉生产数据）：删掉两条关窗写点 ⇒ role=close 写点 0 条，窗口退回 form（连窗都表达不了）
+  const healed = structuredClone(legacy.states['弗洛洛']);
+  healed.rules = healed.rules.filter((r) => !(r.set && r.set.cmdUntil === -1));
+  const after = convertCharacter('弗洛洛', { ...legacy, states: { ...legacy.states, 弗洛洛: healed } }, opts).bundle;
+  const win2 = after.resources.find((r) => r.key === 'cmdUntil');
+  assert.equal(after.stateWrites.filter((w) => w.res === '弗洛洛.cmdUntil' && w.role === 'close').length, 0);
+  assert.equal(win2.kind, 'form', '没有关窗写点就不再是窗口（不许留一个只有起点、没有终点的窗）');
+  assert.equal(win2.close, undefined);
+  // 还原复绿
+  assert.equal(convertCharacter('弗洛洛', legacy, opts).bundle.resources.find((r) => r.key === 'cmdUntil').close.when, 'cond');
+});
+
+test('B1e：可迁移包编译 —— 55 角色包 + 通用包过生产校验器；门槛全 0；两次编译逐字节相同', () => {
+  const a = compileModel({ ws: WS });
+  const b = compileModel({ ws: WS });
+  assert.deepEqual(a.gates.filter((g) => !g.ok), [], JSON.stringify(a.gates));
+  assert.deepEqual(a.errors, []);
+  assert.equal(a.readings.characters, 55);
+  assert.equal(a.readings.windowsPartial, 0);
+  assert.equal(a.readings.blocksB1c, 0);
+  assert.equal(a.readings.reconcile.mismatches, 0);
+  assert.equal(a.readings.windowsFromEngine, 1);
+  assert.equal(a.readings.windowsNormalizedFromZero, 16);
+  const chars = a.packages.filter((p) => p.scope === 'character');
+  assert.equal(chars.length, 55);
+  for (const p of a.packages) {
+    assert.equal(p.format, FORMAT);
+    assert.equal(p.migration.validated.ok, true, `${p.chr} 的包没过校验：${JSON.stringify(p.migration.validated.errors)}`);
+    if (!p.na) assert.equal(validateModel(p.bundle, opts).ok, true, `${p.chr} 包体不合法`);
+  }
+  assert.equal(a.texts.size, a.packages.length);
+  for (const [file, text] of a.texts) assert.equal(b.texts.get(file), text, `包 ${file} 两次编译不一致`);
+  // canonical：同一对象换键序再序列化，文本不变
+  const pkgText = a.texts.get(path.join('characters', '心.json'));
+  assert.equal(canonicalJson(JSON.parse(pkgText)), pkgText);
 });
 
 // ── 负例：适配器错误码逐个打到（fixture 只改坏一处）

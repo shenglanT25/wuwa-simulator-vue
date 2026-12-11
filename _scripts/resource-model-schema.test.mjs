@@ -153,6 +153,60 @@ test('B1d 窗口契约：动态 dur 与 open.fromInit 可用；缺来源 / 常�
   assert.match(r4.errors[0].path, /\.opens$/);
 });
 
+test('B1e 窗口契约：open.fromEngine（hook + 来源行 + writes + notModeled）可用；猜桶宽/与 fromInit 并存判红', () => {
+  const bridged = clone();
+  const w = pickRes(bridged, '卡卡罗.kkSAUntil');
+  w.opens = [];
+  w.open = {
+    fromEngine: {
+      hook: '_consumeArm', source: { file: '鸣潮伤害模拟器.html', line: 11803 },
+      writes: ['kkSAUntil'], notModeled: ['bucket', 'schedule'],
+    },
+  };
+  bridged.stateWrites = bridged.stateWrites.filter((x) => x.id !== '卡卡罗.kkSAUntil#set1');
+  assert.deepEqual(validateModel(bridged).errors, [], 'fromEngine 是合法写法');
+
+  // 反向 1：把「猜」的桶宽/间隔写进桥接 ⇒ C26（不许把猜伪装成已核事实）
+  const guessed = structuredClone(bridged);
+  pickRes(guessed, '卡卡罗.kkSAUntil').open.fromEngine.bucket = 1;
+  pickRes(guessed, '卡卡罗.kkSAUntil').open.fromEngine.interval = 1;
+  const rg = validateModel(guessed);
+  assert.deepEqual(codesOf(rg), ['C26']);
+  assert.ok(rg.errors.every((e) => /不许写 (bucket|interval)/.test(e.message)), JSON.stringify(rg.errors));
+
+  // 反向 2：fromEngine 与 opens[] 同时写 ⇒ C26（已有数据开窗就不再缺来源）
+  const both = clone();
+  pickRes(both, '卡卡罗.kkSAUntil').open = {
+    fromEngine: { hook: '_consumeArm', source: { file: '鸣潮伤害模拟器.html', line: 1 }, writes: ['kkSAUntil'], notModeled: ['bucket'] },
+  };
+  assert.deepEqual(codesOf(validateModel(both)), ['C26']);
+
+  // 反向 4：source.file 是绝对盘符路径 ⇒ C26（证据必须在仓库内；盘符在运行时拼，不写死绝对路径）
+  const driveAbs = structuredClone(bridged);
+  pickRes(driveAbs, '卡卡罗.kkSAUntil').open.fromEngine.source.file = ['C', ':/repo/a.html'].join('');
+  assert.deepEqual(codesOf(validateModel(driveAbs)), ['C26']);
+
+  // 反向 5：notModeled 留空 ⇒ C26（等于声称引擎那段已全部建模）
+  const empty = structuredClone(bridged);
+  pickRes(empty, '卡卡罗.kkSAUntil').open.fromEngine.notModeled = [];
+  assert.deepEqual(codesOf(validateModel(empty)), ['C26']);
+
+  // 还原复绿
+  assert.deepEqual(validateModel(bridged).errors, []);
+});
+
+test('B1e 告警：close.cond 只读本资源自身且无时刻判据 ⇒ W_WINDOW_CLOSE_GATE_ONLY（B2 别把它当触发）', () => {
+  const doc = clone();
+  pickRes(doc, '卡卡罗.kkSAUntil').close = { when: 'cond', cond: 'res.kkSAUntil > 0' };
+  const report = validateModel(doc);
+  assert.equal(report.ok, true, '只是告警，不判红');
+  assert.deepEqual(report.warnCodes, ['W_WINDOW_CLOSE_GATE_ONLY']);
+  // 含时刻判据（真到期式）就不告警
+  const withTime = clone();
+  pickRes(withTime, '卡卡罗.kkSAUntil').close = { when: 'cond', cond: 'res.kkSAUntil >= 0 && t > res.kkSAUntil' };
+  assert.deepEqual(validateModel(withTime).warnCodes, []);
+});
+
 test('C15 只禁 init 读资源；max / 阈值 / 窗口条件表达式读资源都合法', () => {
   const doc = clone();
   pickRes(doc, '西格莉卡.符文').max = { mode: 'expr', value: 'res.句点 >= 50 ? 4 : 2' };
@@ -291,6 +345,12 @@ test('元检查：每条硬规则与每条告警都至少被一条用例真打�
     ...validateModel((() => {
       const m = clone();
       pickRes(m, '卡卡罗.kkSAUntil').max = 500;
+      return m;
+    })()).warnings,
+    ...validateModel((() => {
+      const m = clone();
+      // B1e：close.cond 只读本资源自身且无时刻判据 = 纯存在门
+      pickRes(m, '卡卡罗.kkSAUntil').close = { when: 'cond', cond: 'res.kkSAUntil > 0' };
       return m;
     })()).warnings,
   ].map((w) => w.code));
