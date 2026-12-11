@@ -71,12 +71,12 @@
 - **可复用规则**：同文件改动**必须串行**；要并行就得按**文件职责**拆（如引擎 html 一批、数据 js 一批、UI 一批），而不是按角色拆。
 - **证据路径**：`机制交流\118-协作与交付规则-v2.1.md` §5。
 
-### #8 · CRLF 事故（2026-12-10）
+### #8 · 改文件未保原编码与行尾（2026-12-10）
 - **场景**：threshold-resource-buffs 批中途用 Python 整文件重写 `data/机制-状态.js`，把 CRLF 行尾全部变成 LF。
-- **根因**：Python 的 `open(..., 'w')` 默认写 LF（跨平台），而 Windows 项目文件要求 CRLF。
+- **根因**：把用户记忆误读成所有文件统一保 LF，未按该文件原有编码、BOM 与行尾处理。
 - **后果**：git diff 显示全文件变化（+10911 −10911），实际内容未变但行尾全换。
-- **可复用规则**：Python 改文件**必须保 LF**（用户记忆「Python改文件保LF」）或用 `edit` 工具局部修改（保持原编码）；整文件重写时必须显式指定行尾。
-- **证据路径**：`_memory\MEMORY.md` 2026-12-10 threshold-resource-buffs 条目 ⑩。
+- **可复用规则**：Python 改文件**必须保留该文件原有编码、BOM 与行尾；CRLF 文件不得转 LF，LF 文件也不得转 CRLF。局部修改优先 edit；整文件重写先读后写并核 sha256/字节/CRLF/bare-LF。**
+- **证据路径**：`机制交流\113-新测试编写规范.md` §8；`_work\agent-text-audit-final-2026-12-11.md`。
 
 ### #9 · preloadBuffs 不查 resGate 假绿（2026-12-10）
 - **场景**：threshold-resource-buffs 批给阈值 Buff 条目加 `resGate`，期望资源未达阈时 Buff 不生效。但 `TL.preloadBuffs` 只预加载 `dur>=999 && !b.skills`、且**不查 `resGate`**、命中遍也不复查。
@@ -84,6 +84,34 @@
 - **后果**：首版实测 68 张基准卡数值漂移（+8.31%），t=0 无条件生效。
 - **可复用规则**：给 `dur>=999` 的条目挂 `resGate` 时**必须同时补 `skills`（触发名单）+ 短 `dur`**，让 preloadBuffs 不预加载它。
 - **证据路径**：`_memory\MEMORY.md` 2026-12-10 threshold-resource-buffs 条目 ⑥。
+
+### #10 · active-context 规则与日志混装（2026-12-11）
+- **场景**：AGENTS/MEMORY/WORKLOG/113 开工必读合计 3.70 MB。
+- **根因**：逐版日志与规则同文件。
+- **后果**：上下文爆炸与过期分叉。
+- **可复用规则**：active docs 只留稳定事实/判断，历史进 Git 与报告，大小由 agent-text-lint 强制。
+- **证据路径**：`_work\agent-text-cleanup-main-integration.md`。
+
+### #11 · 消融 manifest 泄露条件标签（2026-12-11）
+- **场景**：18/18 任务会话从 manifest 看到 `condition_label`/`worktree`。
+- **根因**：manifest 未去条件元数据。
+- **后果**：任务模型非完全盲化，严格因果结论不成立。
+- **可复用规则**：消融工作树用中性名，manifest 不含条件标签/轮次，评分前审计实际 read 与产物路径。
+- **证据路径**：`ablation-open-file-audit.md` §6。
+
+### #12 · 盲化包漏采未跟踪文件（2026-12-11）
+- **场景**：AB2 R-06/R-12/R-16 新模块与测试未进 patch，分数被低估。
+- **根因**：只收 `git diff` tracked。
+- **后果**：把证据缺口误判成文本条件差异。
+- **可复用规则**：盲化包必须包含 new file mode，`git apply --check` 通过，缺失则修复后复评。
+- **证据路径**：`AB2-judge-report-repaired.md`。
+
+### #13 · reset gate 不清 `_work` 导致跨轮污染（2026-12-11）
+- **场景**：AB1 第 2 轮读到上一轮报告。
+- **根因**：reset 排除 `_work` 与临时探针。
+- **后果**：三轮作废重跑。
+- **可复用规则**：reset gate 必须检查报告/日志/探针不存在，且文本 hash 与 status 逐字节一致。
+- **证据路径**：`ab1-rep2-invalid-clean-reset.md`。
 
 ---
 
