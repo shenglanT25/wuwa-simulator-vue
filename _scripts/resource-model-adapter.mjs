@@ -183,6 +183,10 @@ const TIME_VAR = /(^|[^\w.$])t([^\w]|$)/;
 const OPEN_EXPR = /^\s*t\s*\+\s*([\d.]+)\s*$/;
 /** 保留式开窗：`max(res.<键>, t + N)`（已在窗内不刷新）。 */
 const KEEP_EXPR = /^\s*max\(\s*res\.([^\s,()]+)\s*,\s*t\s*\+\s*([\d.]+)\s*\)\s*$/;
+/** 保留式开窗（条件写法，与运行时 `_rmOpenSpecOf` 的同名分支逐字同源）：
+ *  `t <= res.<键> ? res.<键> : t + N` —— 窗内**保持原截止时刻**、过期才开 N 秒（比 max 写法更严：不延长）；
+ *  引用键必须是被写的这个资源本身（与 max 写法同一约束）。 */
+const KEEP_TERNARY = /^\s*t\s*<=\s*res\.([A-Za-z0-9_\u4e00-\u9fa5]+)\s*\?\s*res\.\1\s*:\s*t\s*\+\s*([\d.]+)\s*$/;
 /** `axisVal('<key>')` 单独成值 = 生成量未知。 */
 const AXIS_ONLY = /^\s*axisVal\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\)\s*$/;
 
@@ -779,7 +783,7 @@ const WINDOW_LABEL = /(截止|窗口|到期|结束|Until|End)/u;
 function formRoleOf({ rid, def, setWrites, readText }) {
   const reads = readPatterns(rid, readText);
   const label = String((def && def.label) || '');
-  const hasOpen = setWrites.some((w) => openSpecOf(w) !== null);
+  const hasOpen = setWrites.some((w) => openSpecOf(w, rid) !== null);
   const hasClose = setWrites.some((w) => { const n = numericOf(w.value); return n !== null && n <= 0; });
   const windowish = hasOpen || reads.lt || reads.lte || WINDOW_LABEL.test(label) || WINDOW_LABEL.test(rid);
   if (hasClose && windowish) {
@@ -800,14 +804,17 @@ function formRoleOf({ rid, def, setWrites, readText }) {
 /** 动态开窗时长：`t + (chain >= 4 ? 17 : 10)` —— 能识别，但 WindowDef.opens[].dur 只收正数（进 window.partial 待裁）。 */
 const DYN_OPEN = /^\s*t\s*\+\s*(.+)$/;
 
-/** 开窗写点 → {kind:'open'|'refresh', dur, durExpr?}；不是开窗写法返回 null。 */
-function openSpecOf(w) {
+/** 开窗写点 → {kind:'open'|'refresh', dur, durExpr?}；不是开窗写法返回 null。
+ *  `rid` 可选：给了就校验「保留式/条件式写法引用的是被写的这个键本身」（与运行时同一约束）。 */
+function openSpecOf(w, rid = null) {
   const v = w.value;
   if (typeof v !== 'string') return null;
   const m = v.match(OPEN_EXPR);
   if (m) return { kind: 'open', dur: Number(m[1]), refresh: 'reset' };
   const k = v.match(KEEP_EXPR);
-  if (k) return { kind: 'refresh', dur: Number(k[2]), refresh: 'keep' };
+  if (k && (rid === null || k[1] === rid)) return { kind: 'refresh', dur: Number(k[2]), refresh: 'keep' };
+  const kt = v.match(KEEP_TERNARY);
+  if (kt && (rid === null || kt[1] === rid)) return { kind: 'refresh', dur: Number(kt[2]), refresh: 'keep' };
   const dyn = v.match(DYN_OPEN);
   if (dyn && !/^\s*-/.test(dyn[1])) return { kind: 'open', dur: null, durExpr: String(dyn[1]).trim(), refresh: 'reset' };
   return null;
@@ -836,7 +843,7 @@ const numericOf = (v) => {
 
 /** 写点的机器类别：开窗 / 续期 / 关窗 / 纯时刻记录（表达不了返回 null）。 */
 function writeKindOf(rid, v) {
-  const spec = openSpecOf({ value: v });
+  const spec = openSpecOf({ value: v }, rid);
   if (spec) return spec.kind;
   const n = numericOf(v);
   if (n !== null && n <= 0) return 'close';
@@ -874,7 +881,7 @@ function windowPlan(chr, rid, def, writes, readText, engineOpen = null) {
   const rejected = [];
   for (const w of writes.set) {
     const k = writeKindOf(rid, w.value);
-    if (k === 'open' || k === 'refresh') { opens.push({ ...w, ...openSpecOf(w) }); continue; }
+    if (k === 'open' || k === 'refresh') { opens.push({ ...w, ...openSpecOf(w, rid) }); continue; }
     if (k === 'close') { closes.push(w); continue; }
     if (k === 'stamp') { stamps.push(w); continue; }
     rejected.push(w);

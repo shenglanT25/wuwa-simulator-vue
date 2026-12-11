@@ -42,7 +42,8 @@
  *   C22     通用包：scope="generic" 必须写 whenSet + instantiate；角色包不得写
  *   C23     ResGainDef：res 必须指向本包数值资源；分支 kind 唯一；cap/dur/icd 数值自洽
  *   C24     ManualFieldDef：id 必须是「<角色>.resCol」，且 label 不得与已有资源同名（防双入口）
- *   C25     WindowDef：opens[] 非空、每条 dur>0/refresh 合法；refresh 缺省取资源级
+ *   C25     WindowDef：opens[] 非空、每条 dur>0/refresh 合法；refresh 缺省取资源级；
+ *           窗口至少有一条 role="open"/"refresh" 的开窗写点（保留式续期写法也算开窗写原语）
  *
  * 告警（warnings，不判红）：C7 死资源、W14 死输入、W_UI_ENTRY 多主入口、W_SIG 指纹缺 resVintage、
  *   W_WINDOW_MAX 窗口哨兵上限过小。
@@ -1422,10 +1423,12 @@ function checkCrossRules(ctx, indexes) {
     }
     if (kind === 'window') {
       // C25：窗口的 opens[] 必须至少有一条对应的开窗写点，且每条开窗写点都必须指向窗口资源。
-      const openWrites = writes.filter((w) => w.role === 'open');
+      //  ★ 开窗写点 = role "open" 或 "refresh"：保留式/条件式写法（`max(res.k, t + N)`、`t <= res.k ? res.k : t + N`）
+      //    在窗已过期时同样开窗、窗内不刷新 —— 它的 StateWriteDef 一样带事件（on/phase/when），引擎有处可挂。
+      const openWrites = writes.filter((w) => w.role === 'open' || w.role === 'refresh');
       const opens = Array.isArray(meta.opens) ? meta.opens.length : 0;
       if (opens > 0 && openWrites.length === 0) {
-        ctx.err('C25', `${at}.opens`, `窗口写了 ${opens} 条 opens[]，但没有任何 StateWriteDef 的 role="open" —— 开窗点必须逐条落到写原语上（否则引擎无事件可挂）`);
+        ctx.err('C25', `${at}.opens`, `窗口写了 ${opens} 条 opens[]，但没有任何 StateWriteDef 的 role="open"/"refresh" —— 开窗点必须逐条落到写原语上（否则引擎无事件可挂）`);
       }
     }
     if (kind === 'flag') {
@@ -2288,6 +2291,18 @@ export const SELFTEST_CASES = [
   {
     name: 'C25：窗口有 opens[] 但没有任何 role="open" 写点', ok: false, codes: ['C25'],
     mutate: (m) => { m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1'); },
+  },
+  {
+    // ★ p0（2026-12-12）：保留式续期写点（role="refresh"）也是「引擎有事件可挂」的开窗写原语 ——
+    //   条件式 keep 写法（`t <= res.<键> ? res.<键> : t + N`）在窗已过期时同样开窗，所以 C25 只要求
+    //   「至少一条 open/refresh 写点」。据实：坎特蕾拉.ktlShelUntil 的生产声明就是这种形状。
+    name: 'C25（p0）：窗口只有保留式续期写点（role="refresh"、条件式 keep 写法）也算开窗有写原语', ok: true, codes: [],
+    mutate: (m) => {
+      const w = m.stateWrites.find((x) => x.id === '卡卡罗.kkSAUntil#set1');
+      w.role = 'refresh';
+      w.value = { mode: 'expr', value: 't <= res.kkSAUntil ? res.kkSAUntil : t + 11' };
+      pickRes(m, '卡卡罗.kkSAUntil').opens[0].refresh = 'keep';
+    },
   },
   {
     name: 'v2 正例：多开窗（不同技能不同时长）+ 逐条 refresh', ok: true, codes: [],

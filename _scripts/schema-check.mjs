@@ -2349,6 +2349,42 @@ for (const [cn, decl] of Object.entries(AXIS_FIELDS)) {
     }
   }
 }
+// ---------------------------------------------------------------- pilot/dmg-res-p0-3（2026-12-11）：资源「生成口径」与「轴级输入」两条契约
+//  为什么在契约层（而不是只写在报告里）：这两处漂移都是**不报错、只静默错**的那一类，
+//  而且统一资源模型（119 号草案）里这两条正好是 `ResourceDef.gen` / `ResourceDef.axisInput` 两个字段的语义：
+//    ① `gen:"unknown"` ⇒ **必须**有非空 `genWhy`：UI 的资源异常面板（`resourceAnomalySource`）会把带 gen 的资源
+//       整条纳入「生成量未知」提示，没有 `genWhy` 的话用户看到一条没有原因的红标、不知道该填哪个轴级输入；
+//    ② 数据侧表达式读 `axisVal('<key>')` ⇒ `_axis.fields` 必须有同名 key：否则**没有输入口**，
+//       那个默认 0 永远改不了（= 未知量被静默钉死，118 §B1 要求「轴级输入」而不是「写死」）。
+//  口径来源：`机制交流/119-资源机制统一模型（草案）.md` §1.2 的三档标签 + §1.6「未知量处理样板」。
+let genDeclared = 0, axisRefSeen = 0;
+{
+  const AXIS_DECL = new Set((((AXIS_FIELDS._axis || {}).fields) || []).map((f) => f && f.key).filter(Boolean));
+  for (const [cn, st] of Object.entries(STATES)) {
+    if (!st || typeof st !== "object" || !st.res) continue;
+    for (const [rid, def] of Object.entries(st.res)) {
+      if (!def || typeof def !== "object" || def.gen === undefined) continue;
+      genDeclared++;
+      const tag = `DATA_STATES.${cn}.res.${rid}`;
+      if (!["known", "unknown"].includes(String(def.gen))) {
+        hard("S5", `${tag}.gen="${def.gen}" 必须是 "known"（原文给了数）或 "unknown"（部分/全部未知）`);
+      }
+      if (String(def.gen) === "unknown" && !String(def.genWhy || "").trim()) {
+        hard("S5", `${tag}.gen="unknown" 但没写 genWhy —— 资源异常面板会报「生成量未知」却说不出为什么，`
+          + `也没告诉用户该填哪个轴级输入（119 §1.2）`);
+      }
+    }
+    // 表达式里的 `axisVal('<key>')` 全部要点名对账（整条状态树扫一遍：gain/take/set/if/buff/append 都可能读）
+    const keys = new Set([...JSON.stringify(st).matchAll(/axisVal\(\s*['"]([A-Za-z0-9_]+)['"]/g)].map((m) => m[1]));
+    for (const k of keys) {
+      axisRefSeen++;
+      if (!AXIS_DECL.has(k)) {
+        hard("S5", `DATA_STATES.${cn} 的表达式读了轴级输入 "${k}"，但 DATA_AXIS_FIELDS._axis.fields 里没有同名字段`
+          + ` —— 用户没有输入口，那个默认值永远改不了（118 §B1「未知量走轴级输入」）`);
+      }
+    }
+  }
+}
 // ★ multiplier-pool-resources（2026-12-10）：**获取侧（`DATA_RES_GAIN`）与声明侧资源的对账**
 //   为什么要有它：`DATA_RES_GAIN.<角色>.resKey` 是「引擎 RES_AUTO 把层数写到哪条 res 上」的唯一串线，
 //   而 `cap` 又是「池子上限」的第二处数字 —— 两处任一漂移都**不报错、只是静默错**：
