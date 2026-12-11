@@ -26,6 +26,28 @@ function snowAxis(extra = {}) {
   }
 }
 
+/** 今汐穿凝夜白霜：霜层只在通用套装块里声明，最能验证 stack.* 的生产合并口。 */
+function frostAxis() {
+  const input = getPresetInput('plan_jin')
+  return { ...input, loadout: { ...(input.loadout ?? {}), jin: { ...((input.loadout ?? {}).jin ?? {}), set: 'nybs' } } }
+}
+
+/** 洛瑟菈：胶卷/变焦同时有 res 与 stack 声明，必须只显示一行。 */
+function filmAxis() {
+  return {
+    version: 1, team: { main: '洛瑟菈', sub1: null, sub2: null },
+    rows: [row(1, '洛瑟菈', 'a21'), row(2, '洛瑟菈', 'a11')],
+  }
+}
+
+/** 莫特斐：加强音是 stack-only，且行内会真实叠层。 */
+function songAxis() {
+  return {
+    version: 1, team: { main: '莫特斐', sub1: null, sub2: null },
+    rows: [row(1, '莫特斐', 'r01'), row(2, '莫特斐', 'r11'), row(3, '莫特斐', 'r11')],
+  }
+}
+
 test('资源台账：每个轴行都有前/后快照，雪锈这类此前不可见的资源能看到层数变化', () => {
   const result = simulateAxis(snowAxis())
   const ledger = result.resourceStateLedger
@@ -50,11 +72,91 @@ test('资源台账：每个轴行都有前/后快照，雪锈这类此前不可�
   //   默认满值、本轴里会被消耗 ⇒ 出现在默认视图）；形态位（fxForm）与 C2 剩余次数（fxHy2）声明了
   //   `internal:true`（执行器簿记，不占资源面板），flag/时间戳键仍按启发式折叠。
   const visible = selectResourceFlow(settings)
-  assert.deepEqual(visible.map(item => item.key), ['雪锈', 'xn', 'hy', 'ws', 'ch', 'dg'])
+  assert.deepEqual(visible.map(item => item.key), ['雪锈', 'xn', 'hy', 'ws', 'ch', 'dg', '落雪'])
+  assert.equal(visible.find(item => item.key === '落雪').fromStack, true, '通用套装块的 stack.落雪 应进入默认视图')
   const all = selectResourceFlow(settings, { includeInternal: true })
   assert.ok(all.length >= 4)
   assert.equal(all.find(item => item.key === '雪锈').before, 2)
   assert.equal(all.find(item => item.key === '雪锈').after, 2)
+})
+
+test('stack 资源纳入流转表：霜层/胶卷/加强音可见，res-stack 同键不双算', () => {
+  const frost = frostAxis()
+  const frostResult = simulateAxis(frost)
+  const frostSettings = getRowSettings(frost, 0, frostResult)
+  const frostDecl = frostSettings.resourceStates.rows.filter(item => item.key === '霜层')
+  assert.equal(frostDecl.length, 1, '通用套装块的 stack.霜层 只声明一次')
+  assert.equal(frostDecl[0].max, 3)
+  assert.equal(frostDecl[0].fromStack, true)
+  const frostFlow = selectResourceFlow(frostSettings)
+  assert.equal(frostFlow.find(item => item.key === '霜层').before, 0)
+  assert.equal(frostFlow.some(item => item.key === 'jzUntil'), false, '时间戳默认折叠')
+  assert.equal(selectResourceFlow(frostSettings, { includeInternal: true }).some(item => item.key === 'jzUntil'), true)
+
+  const film = filmAxis()
+  const filmResult = simulateAxis(film)
+  const filmSettings = getRowSettings(film, 0, filmResult)
+  const filmDecl = filmSettings.resourceStates.rows
+  assert.equal(filmDecl.filter(item => item.key === 'juan').length, 1, 'res/stack 同键胶卷只显示一行')
+  assert.equal(filmDecl.find(item => item.key === 'juan').fromStack, false, '同键以 res 声明为准')
+  assert.equal(filmDecl.find(item => item.key === 'juan').max, 10)
+  assert.equal(filmDecl.filter(item => item.key === 'jiao').length, 1)
+  const filmFlow = selectResourceFlow(filmSettings)
+  assert.deepEqual(
+    [filmFlow.find(item => item.key === 'juan').before, filmFlow.find(item => item.key === 'juan').after,
+      filmFlow.find(item => item.key === 'juan').delta],
+    [10, 10, 0],
+  )
+
+  const song = songAxis()
+  const songResult = simulateAxis(song)
+  const songSettings = getRowSettings(song, 1, songResult)
+  const songDecl = songSettings.resourceStates.rows.filter(item => item.key === '加强音')
+  assert.equal(songDecl.length, 1)
+  assert.equal(songDecl[0].max, 50)
+  assert.equal(songDecl[0].fromStack, true)
+  const songFlow = selectResourceFlow(songSettings).find(item => item.key === '加强音')
+  assert.deepEqual([songFlow.before, songFlow.after, songFlow.delta], [0, 1, 1])
+  assert.equal(selectResourceFlow(songSettings).some(item => item.key === 'mtSongIcd'), false, 'ICD 时间戳默认折叠')
+  assert.equal(selectResourceFlow(songSettings, { includeInternal: true }).some(item => item.key === 'mtSongIcd'), true)
+
+  const jian = { version: 1, team: { main: '鉴心', sub1: null, sub2: null }, rows: [row(1, '鉴心', 'z1')] }
+  const jianResult = simulateAxis(jian)
+  const jianSettings = getRowSettings(jian, 0, jianResult)
+  assert.equal(selectResourceFlow(jianSettings).some(item => item.key === 'qx'), false, 'flag 默认折叠')
+  assert.equal(selectResourceFlow(jianSettings, { includeInternal: true }).some(item => item.key === 'qx'), true)
+})
+
+test('stack 覆盖保存：生产白名单接纳霜层/胶卷/加强音并按上限夹取', () => {
+  const frost = frostAxis()
+  const frostRow = parseRowOverrides(frost, 0, { resourceStateOverrides: { before: { 霜层: 9 } } })
+  assert.deepEqual(frostRow.resourceStateOverrides, { before: { 霜层: 3 } })
+  const frostInput = { ...frost, rows: frost.rows.map((item, index) => index === 0 ? frostRow : item) }
+  const frostRecord = simulateAxis(frostInput).resourceStateLedger[0]
+  assert.deepEqual(frostRecord.manualBefore, ['霜层'])
+  assert.equal(frostRecord.before['今汐'].霜层, 3)
+
+  const film = filmAxis()
+  const filmRow = parseRowOverrides(film, 0, { resourceStateOverrides: { before: { juan: 99 } } })
+  assert.deepEqual(filmRow.resourceStateOverrides, { before: { juan: 10 } }, 'res/stack 同键仍按 res.max 夹取')
+
+  const song = songAxis()
+  const songRow = parseRowOverrides(song, 1, { resourceStateOverrides: { before: { 加强音: 99 } } })
+  assert.deepEqual(songRow.resourceStateOverrides, { before: { 加强音: 50 } })
+  const songInput = { ...song, rows: song.rows.map((item, index) => index === 1 ? songRow : item) }
+  const songRecord = simulateAxis(songInput).resourceStateLedger[1]
+  assert.deepEqual(songRecord.manualBefore, ['加强音'])
+  assert.equal(songRecord.before['莫特斐'].加强音, 50)
+})
+
+test('旧轴兼容：无覆盖预设伤害不变且不注入 resourceStateOverrides', () => {
+  const input = getPresetInput('plan_jin')
+  const result = simulateAxis(input)
+  assert.equal(Math.round(result.total), 1134033)
+  assert.equal(Object.hasOwn(input.rows[0], 'resourceStateOverrides'), false)
+  const settings = getRowSettings(input, 0, result)
+  assert.equal(settings.resourceStates.rows.some(item => item.key === '惊蛰' && item.fromStack), true)
+  assert.equal(selectResourceFlow(settings).some(item => item.key === '惊蛰'), true)
 })
 
 test('手填覆盖：本行前值按资源上限夹取并真的改数字，默认无键 = 旧轴逐位相同', () => {
@@ -202,6 +304,31 @@ test('Buff 流转：多人 off 按目标 id 逐一消费，落空不吞后续受
   assert.deepEqual(old.map(window => [window.id, window.closeReason, window.closedAt, window.closeKnown]),
     [['aim_mode_千咲', 'off', 2, true], ['aim_mode_守岸人', 'off', 2, true]])
   assert.equal(old.some(window => window.closeReason === 'delete'), false)
+})
+
+test('stack 资源组件：霜层/胶卷/加强音均渲染，加强音覆盖保存走回调', async t => {
+  const server = await componentServer(t)
+  const { default: Section } = await server.ssrLoadModule('/src/rotation/ResourceFlowSection.vue.test-client.js')
+  for (const [key, input, index] of [['霜层', frostAxis(), 0], ['juan', filmAxis(), 0], ['加强音', songAxis(), 1]]) {
+    const result = simulateAxis(input)
+    const settings = getRowSettings(input, index, result)
+    const html = await renderToString(createSSRApp(Section, { settings, save: () => '' }))
+    assert.match(html, new RegExp(`data-resource="${key}"`), key)
+  }
+
+  const input = songAxis()
+  const result = simulateAxis(input)
+  const settings = getRowSettings(input, 1, result)
+  const label = settings.resourceStates.rows.find(item => item.key === '加强音').label
+  let submitted = null
+  const find = mountComponent(t, Section, { settings, save: patch => (submitted = patch, '') })
+  const before = find(node => node.props['aria-label'] === `${label} 本行前值`)
+  assert.ok(before, 'stack-only 资源必须可编辑')
+  before.props.onInput({ target: { value: '99' } })
+  await nextTick()
+  find(node => node.props['data-save-resource-state'] !== undefined).props.onClick()
+  assert.deepEqual(submitted, { resourceStateOverrides: { before: { 加强音: 99 } } })
+  assert.deepEqual(parseRowOverrides(input, 1, submitted).resourceStateOverrides, { before: { 加强音: 50 } })
 })
 
 test('资源流转组件：渲染前值/后值/差值与两个覆盖输入，保存走回调', async t => {

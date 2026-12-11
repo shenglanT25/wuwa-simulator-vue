@@ -1,7 +1,8 @@
 // 行检查器「资源流转 / Buff 流转」的纯选择器（无 Vue、无引擎依赖，便于单测）。
 //
 // 数据来源：
-//   · 资源流转 —— `rowSettings().resourceStates`（= `DATA_STATES[角色].res` 的声明）
+//   · 资源流转 —— `rowSettings().resourceStates`（= `DATA_STATES[角色].res` ＋ `stack.*` 的合并声明；
+//     res/stack 同键只保留 res 一行，通用套装块按生产 `Mech.genDefOf` 口径合并）
 //     ＋ `resourceStateRecords`（= `result.resourceStateLedger` 里本行的记录，可能多条，按行号聚合）
 //     ＋ `resourceStateOverrides`（= `row.resourceStateOverrides` 用户显式覆盖）。
 //   · Buff 流转 —— `result.buffWindowHistory`（ui-v2 构建旁路的全程窗口历史）。
@@ -67,6 +68,7 @@ export function selectResourceFlow(settings, { includeInternal = false, onlyChan
     if (onlyChanged && !changed && overrideBefore == null && overrideAfter == null) continue
     rows.push({
       key: item.key, label: item.label, max: item.max, flag: !!item.flag, internal: !!item.internal,
+      fromStack: !!item.fromStack,
       before, after, delta, changed, manualBefore, manualAfter, ignored,
       overrideBefore, overrideAfter,
     })
@@ -82,7 +84,7 @@ export function selectResourceFlow(settings, { includeInternal = false, onlyChan
     const overrideBefore = Object.hasOwn(beforeMap, key) ? beforeMap[key] : null
     const overrideAfter = Object.hasOwn(afterMap, key) ? afterMap[key] : null
     rows.push({
-      key, label: key, max: null, flag: false, internal: false,
+      key, label: key, max: null, flag: false, internal: false, fromStack: false,
       before: null, after: null, delta: 0, changed: false,
       manualBefore: overrideBefore != null, manualAfter: overrideAfter != null,
       ignored: true, overrideOnly: true, overrideBefore, overrideAfter,

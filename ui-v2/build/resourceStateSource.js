@@ -4,7 +4,7 @@
 // 台账是**只读观测**，覆盖是**用户显式行为**（`row.resourceStateOverrides` 只有用户填了才有键）。
 //
 // 三条口径（与审计 `_work/resource-editing-audit.md` §6 F6 对齐）：
-//   ① 每个轴行记「处理前 / 处理后」的角色资源快照（`DATA_STATES[角色].res` 的数值键）；
+//   ① 每个轴行记「处理前 / 处理后」的角色资源快照（`DATA_STATES[角色].res` 与 `stack.*` 合并后的数值键）；
 //      行边界 = 事件边界：快照在事件循环的最前（`stateTick` / `fieldStep` 之前）取，
 //      所以「本行变化」包含同一时刻的衰减与场地推进 —— 与用户看到的「这一行发生了什么」一致。
 //   ② 同一轴行的连续事件（动作起点 + 派生段 / 协同 / 定时序列）合并成一条记录；
@@ -33,22 +33,35 @@ export const resourceStateSource = String.raw`
       return null;
     }
     // 声明表：某个角色在 DATA_STATES 里声明过的**全部**资源（数据驱动，不写死角色/资源名）。
+    // ★ ui-stack-flow：stack.<id> 在引擎里本来就合成一份 res.<id>（res 与 stack 同键时以 res 为准），
+    //   行检查器必须 follow 同一条合并真身：先取角色自己的 res，再补 stack 独有的键；通用套装块走
+    //   Mech.genDefOf 的生产合并口，避免 UI 另写一套 whenSet / 同键优先级。通用块里没有 stack 的
+    //   res-only 键仍不擅自纳入本轮范围。
     function resourceStateDecl(cn) {
       const name = String(cn || "");
-      const def = (window.DATA_STATES || {})[name];
+      const own = (window.DATA_STATES || {})[name];
+      const merged = (window.Mech && Mech.genDefOf) ? Mech.genDefOf(name) : own;
       const rows = [], byKey = {};
-      if (def && def.res) {
-        for (const rid in def.res) {
-          const r = def.res[rid] || {};
-          const max = (typeof r.max === "number") ? r.max : null;
-          const row = {
-            key: rid, label: String(r.label || rid),
-            max: max, maxExpr: (typeof r.max === "string") ? String(r.max) : "",
-            init: (typeof r.init === "number") ? r.init : null,
-            flag: !!r.flag, internal: _rsInternal(rid, r),
-            note: String(r.note || ""),
-          };
-          rows.push(row); byKey[rid] = row;
+      const add = (rid, r, fromStack) => {
+        if (Object.hasOwn(byKey, rid)) return;
+        const max = (typeof r.max === "number") ? r.max : null;
+        const row = {
+          key: rid, label: String(r.label || rid),
+          max: max, maxExpr: (typeof r.max === "string") ? String(r.max) : "",
+          init: (typeof r.init === "number") ? r.init : null,
+          flag: !!r.flag, internal: _rsInternal(rid, r), fromStack: !!fromStack,
+          note: String(r.note || ""),
+        };
+        rows.push(row); byKey[rid] = row;
+      };
+      if (own && own.res) {
+        for (const rid in own.res) add(rid, own.res[rid] || {}, false);
+      }
+      if (merged && merged.stack) {
+        for (const rid in merged.stack) {
+          if (Object.hasOwn(byKey, rid)) continue;
+          const resDef = merged.res && merged.res[rid];
+          add(rid, resDef || Object.assign({}, merged.stack[rid] || {}, { init: 0 }), !resDef);
         }
       }
       return { chr: name, rows: rows, byKey: byKey };

@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| ui-stack-flow（本 lane · 独立克隆 `lane-ui-stack-flow`，分支 `parallel/ui-stack-flow`，起点 `45b80eac`） | 行检查器「资源流转」纳入 `stack.*`；行级覆盖白名单；res/stack 同键去重；UI 测试与指定全量 | ✅ 2026-12-12；456/456、759/759、1251/1251、422轴0差、291/291、H=0/W=72、lint 0/0/29、文档11/0、路径350/0；报告 `_work/ui-stack-flow.md`；未跑九闸/build/8787；未推送 |
 | dmg-dengdeng-linna-integration | 灯灯 `ec1ba73d`→`9a5ee188`、琳奈 `c0034858`→`308f6dfe` 按序合入；C758-760→C761-763／C758-759→C764-765；289 资源；758/1251/452；422 轴 0 差；九闸 9/0/0；dist 3789015 B／SW 8097a68c514a；8787 双地址一致 | ✅ 报告 `_work/dmg-dengdeng-linna-integration.md`；未推送 |
 | dmg-jingran-xingtu-integration | 1ddf5aa0→a30b9d58；284/284；753/1251/452；422轴0差；九闸9/0/0；dist 3765005 B／SW 6fd3f5baa1c7；8787✓ | ✅报告 _work/dmg-jingran-xingtu-integration.md；未推送 |
 | dmg-res-g4-integration | 源87c02bdd合入/验收/build/8787 | ✅ 2026-12-12；主库起点 `86e9e4c0`→`beac8fd2`；冲突 3 文件按主库口径解决；53 包/282 资源/282 准入；752/1251/452；422 轴 0 差异；九闸 9/0/0；dist 3,758,358 B／SW `6b2a2dd78b1f`；8787 双地址逐字节一致；报告 `_work/dmg-res-g4-integration.md`；未推送 |

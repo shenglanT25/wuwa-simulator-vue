@@ -9,8 +9,9 @@ import { overrideDraft, overridePayload, selectResourceFlow } from './resourceFl
 //
 // 输入 → 交互：
 //   · 「本行前 / 本行后」两列可编辑 = `row.resourceStateOverrides`（显式覆盖，默认空 = 不影响旧轴）；
-//     保存走 `parseRowOverrides`（按 `res.<key>.max` 夹取、未知资源拒绝），重算后本区与伤害一起刷新。
+//     保存走 `parseRowOverrides`（按 `res.max` / `stack.max` 夹取、未知资源拒绝），重算后本区与伤害一起刷新。
 //   · 「显示内部记账键」开关只影响展示（`flag` / 时间戳 / 世代 / ICD 这类键默认折叠）。
+//   · `stack.*` 与引擎同口径并入资源声明；res/stack 同键只显示一行，不重复累计。
 const props = defineProps({ settings: Object, save: Function })
 const includeInternal = ref(false)
 const draft = ref(overrideDraft(props.settings?.resourceStateOverrides))
@@ -49,7 +50,7 @@ function clearRow(row) {
   <section v-if="flow.length || settings?.resourceStates?.rows?.length" class="resource-flow" aria-label="资源流转（只读台账 + 显式覆盖）" data-resource-flow>
     <h3>资源流转 · {{ settings?.resourceStates?.chr }}</h3>
     <p class="rf-note">
-      前值 / 后值 = 本行处理前后的引擎读数（<code>DATA_STATES</code> 资源快照）；差值 = 后 − 前。
+      前值 / 后值 = 本行处理前后的引擎读数（<code>DATA_STATES</code> 的 <code>res</code> / <code>stack</code> 资源快照）；差值 = 后 − 前。
       「本行前 / 本行后」留空 = 不覆盖 —— 只填了才会在<b>行边界</b>写入引擎（按资源上限夹取）。
     </p>
     <table class="rf-table">
