@@ -1,4 +1,4 @@
-// 统一资源模型 · 构建期 pilot 包工具（B2b，**Node 侧**）。
+// 统一资源模型 · 构建期 pilot 包工具（B3，**Node 侧**）。
 //
 // ⚠ 本文件不得被浏览器/SSR 的模块图导入（它 import 编译器，里面的 `#!/usr/bin/env node` 与 node 内置
 //   模块在 Vite 的 SSR transform 里会被当普通模块处理）。分工：
@@ -8,8 +8,9 @@
 //
 // 三条口径：
 //   ① 编译器只在 Node 侧跑一次（vite 配置 / nodeFactory / 测试都一样：读生成件，不读编译器）；
-//   ② 内联的只是**投影**：pilot 资源本体 + 它的 sources / consumers / stateWrites / passives / anomalies，
-//      外加 `migration.pilot`（键、id、旧规则下标、整包 sha256）留痕；
+//   ② 内联的只是**投影**：**一角色一个包**（B3：多 pilot 单包多资源），包内是该角色全部 pilot 资源本体
+//      + 它们的 sources / consumers / stateWrites / passives / anomalies，外加 `migration.pilots[]`
+//      （键、id、旧规则下标、整包 sha256）留痕；同角色多资源共用一份包 = 不再一资源一包；
 //   ③ 确定性：canonical JSON（对象键递归排序、数组保持生产序）⇒ 同一份 `data/` 两次生成逐字节相同；
 //      生成件与现编投影不一致时 `--check`/C744 判红（生成件过期不可能悄悄进产物）。
 //
@@ -25,10 +26,10 @@ import { canonicalJson, compileModel } from '../../_scripts/resource-model-compi
 
 /**
  * pilot 名单（一行一个资源；**同一角色可以有多行** = B2c 的「一角色多 pilot」）。
- * 入选条件（三条同时成立，见 `_work/dmg-res-runtime-b2c.md` §3）：
+ * 入选条件（三条同时成立，见 `_work/dmg-res-runtime-b3.md` §3）：
  *   ① 主库已有声明（`DATA_STATES[chr].res` 或 `.stack`），不是本批新造；
- *   ② baseline 有覆盖（`_scripts/baseline/rotations` 里有对应链数的真 rotation）；
- *   ③ 本批要证明的形状至少占一条：多 pilot / 同规则 take→gain / target 写点 / 读者 / 未知生成量。
+ *   ② baseline 有覆盖（`_scripts/baseline/rotations` 里有对应链数的真 rotation；纯读者样例可用 test 轴）；
+ *   ③ 本批要证明的形状至少占一条：多 pilot / 同规则 take→gain / target 写点 / 读者四族 / 未知生成量。
  * 名单是**构建期常量**：换 pilot 必须改这里并重跑 `--write`，不改即无 pilot（不按环境变量/运行时输入猜）。
  */
 export const RESOURCE_MODEL_PILOTS = [
@@ -50,6 +51,14 @@ export const RESOURCE_MODEL_PILOTS = [
   { chr: '千咲', key: 'jiaoUntil', kind: 'window' },
   // B2c ⑤：未知生成量（unknown + 轴级输入 ktyJdGain，默认 0；异常声明 genUnknown）
   { chr: '卡提希娅', key: '决意', kind: 'count' },
+  // ★ B3：条件读者（conditional ×4：gate + who + presence 两半；容器层数恒 1）
+  { chr: '弗洛洛', key: 'cmdEff', kind: 'stack' },
+  // ★ B3：线性读者 + min 门（满 6 层才给每层 0.05；团队/自身两档）+ presence/ elemType 修饰
+  { chr: '西格莉卡', key: '祝福', kind: 'stack' },
+  // ★ B3：线性读者 + onlyTypes（声骸技能）+ team；同时验证 res+stack 双声明（container 也在 res 里）
+  { chr: '洛瑟菈', key: 'jiao', kind: 'stack' },
+  // ★ B3：线性读者 + forChr（露西/丽贝卡）+ min 2 + duration 120
+  { chr: '露西', key: '后门', kind: 'stack' },
 ]
 
 export const DATA_FILE = 'resourceModelPackagesData.js'
@@ -57,14 +66,21 @@ const WS = fileURLToPath(new URL('../../', import.meta.url))
 const sha256 = (text) => crypto.createHash('sha256').update(text, 'utf8').digest('hex')
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 
-/** 一个 pilot 包的投影：只留试点资源与挂在它身上的条目；整包 sha256 留痕（可逐位回查）。 */
-export function projectPilotPackage(pkg, key) {
+/** 一角色一包（B3）：把该角色的全部 pilot 资源投影进同一个包里（`migration.pilots[]` 多 pilot）。
+ *  包体只留 pilot 资源与挂在它们身上的条目；每个 pilot 各留一份整包 sha256（同一角色同一份源包 ⇒ 同一 sha）。 */
+export function projectCharacterPackage(pkg, pilotKeys) {
   if (!isObj(pkg) || !isObj(pkg.bundle) || !Array.isArray(pkg.bundle.resources)) {
-    throw new Error(`pilot 包投影失败（${key}）：包体缺少 bundle.resources`)
+    throw new Error(`角色包投影失败（${pkg && pkg.chr}）：包体缺少 bundle.resources`)
   }
-  const res = pkg.bundle.resources.find((item) => item && item.key === key)
-  if (!res) throw new Error(`pilot 包投影失败：${pkg.chr} 包里没有资源 ${key}`)
-  const pick = (list) => (Array.isArray(list) ? list.filter((item) => item && item.res === res.id) : [])
+  const keys = pilotKeys.slice()
+  const resList = keys.map((key) => {
+    const res = pkg.bundle.resources.find((item) => item && item.key === key)
+    if (!res) throw new Error(`pilot 包投影失败：${pkg.chr} 包里没有资源 ${key}`)
+    return res
+  })
+  const ids = new Set(resList.map((res) => res.id))
+  const pick = (list) => (Array.isArray(list) ? list.filter((item) => item && ids.has(item.res)) : [])
+  const sourceSha = sha256(canonicalJson(pkg))
   return {
     format: pkg.format,
     chr: pkg.chr,
@@ -72,7 +88,7 @@ export function projectPilotPackage(pkg, key) {
     schemaVersion: pkg.schemaVersion,
     na: false,
     bundle: {
-      resources: [res],
+      resources: resList,
       sources: pick(pkg.bundle.sources),
       consumers: pick(pkg.bundle.consumers),
       stateWrites: pick(pkg.bundle.stateWrites),
@@ -80,28 +96,44 @@ export function projectPilotPackage(pkg, key) {
       anomalies: pick(pkg.bundle.anomalies),
     },
     migration: {
-      pilot: {
-        key,
+      pilots: resList.map((res) => ({
+        key: res.key,
         rid: res.id,
         kind: res.kind,
         legacyRuleIndexes: res.legacy && Array.isArray(res.legacy.ruleIndexes) ? res.legacy.ruleIndexes.slice() : [],
-        sourcePackageSha256: sha256(canonicalJson(pkg)),
-      },
+        sourcePackageSha256: sourceSha,
+      })),
     },
   }
 }
 
-/** 编译一次 → 投影出全部 pilot 包（确定性数组，顺序 = RESOURCE_MODEL_PILOTS）。 */
+/** 单 pilot 视图（保留给探针/单元测试）：一资源一包，`migration.pilot` 单条。 */
+export function projectPilotPackage(pkg, key) {
+  const one = projectCharacterPackage(pkg, [key])
+  return {
+    ...one,
+    bundle: { ...one.bundle, resources: one.bundle.resources.slice() },
+    migration: { pilot: { ...one.migration.pilots[0] } },
+  }
+}
+
+/** 编译一次 → 按角色分组投影（确定性数组，顺序 = RESOURCE_MODEL_PILOTS 首次出现的角色序）。 */
 export function resourceModelPilotPackages({ ws = WS } = {}) {
   const compiled = compileModel({ ws })
   if (!compiled.ok) {
     const failed = compiled.gates.filter((gate) => !gate.ok).map((gate) => gate.name)
     throw new Error(`统一资源模型编译门槛未过（${failed.join('；')}）—— pilot 包不能内联`)
   }
-  return RESOURCE_MODEL_PILOTS.map((pilot) => {
-    const pkg = compiled.packages.find((item) => item.scope === 'character' && item.chr === pilot.chr)
-    if (!pkg) throw new Error(`编译器产物里没有角色包：${pilot.chr}`)
-    return projectPilotPackage(pkg, pilot.key)
+  const groups = []
+  const index = new Map()
+  for (const pilot of RESOURCE_MODEL_PILOTS) {
+    if (!index.has(pilot.chr)) { index.set(pilot.chr, groups.length); groups.push({ chr: pilot.chr, keys: [] }) }
+    groups[index.get(pilot.chr)].keys.push(pilot.key)
+  }
+  return groups.map((group) => {
+    const pkg = compiled.packages.find((item) => item.scope === 'character' && item.chr === group.chr)
+    if (!pkg) throw new Error(`编译器产物里没有角色包：${group.chr}`)
+    return projectCharacterPackage(pkg, group.keys)
   })
 }
 

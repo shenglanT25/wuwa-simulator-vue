@@ -51697,7 +51697,7 @@ let c548 = false, n548 = "";
   } catch (e) { n742 = "ERR " + (e && e.stack); }
   add("C742", "珂莱塔灵萃清空「充满」门(120清/60不清/摘if反向)", c742, n742);
 
-  // C743 B2c 资源模型·运行时 loader 的接线、默认关闭与正式写口（13 pilot / 多 pilot / 构建期内联包）
+  // C743 B3 资源模型·运行时 loader 的接线、默认关闭与正式写口（11 包 / 17 pilot / 读者四族 / 审计）
   //   功能十组（flag off 0 漂移 / flag on 逐击一致 / 模型变异必变 / 同规则 take→gain 有序 / 多 pilot 不串 /
   //   target 写点按目标分桶 / 旧轴兼容 / 坏包 fail-closed / env 回填实际量 / 读者与异常读数 / unknown+param）
   //   落在 `ui-v2/tests/resourceModelRuntime.test.js`：
@@ -51719,10 +51719,17 @@ let c548 = false, n548 = "";
     const { engineObservation } = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "engineObservation.js")).href);
     const src = String(loader.resourceModelRuntimeSource || "");
     const pilotList = packs.resourceModelPilotPackages();
+    const flatPilots = pilotList.flatMap((p) => p.migration.pilots || []);
     const defaultOff = /RESOURCE_MODEL_RUNTIME_DEFAULT = 0;/.test(src);
-    const pilotsOk = pilotList.length === 13
-      && pilotList.every((p) => src.includes(p.migration.pilot.rid))
+    // B3：一角色一包多 pilot —— 11 个角色包 / 17 条 pilot；每个 pilot 的 rid 都内联
+    const pilotsOk = pilotList.length === 11 && flatPilots.length === 17
+      && flatPilots.every((p) => src.includes(p.rid))
+      && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
+    // B3 静态契约：读者快照（四族）/ 只读不双算 / AxisIn.provided / 审计指纹 / 同键双包拒绝
+    const b3Ok = /function _rmPassiveSnapshot\(/.test(src) && /applied: false, owner: 'engine'/.test(src)
+      && /ai\.provided = function \(key\)/.test(src) && /fingerprint: fingerprint/.test(src)
+      && /同一资源键出现两次/.test(src) && /包内资源未列入 migration\.pilots/.test(src);
     const browserOk = !/\brequire\(|from ["']node:|process\.env|resource-model-compile/.test(src);
     const failClosedOk = /function _rmCheckPackage\(/.test(src) && /pack\.ok = true;/.test(src)
       && /pack\.ok = false;/.test(src) && /if \(!packs \|\| !packs\.length\) return;/.test(src);
@@ -51792,22 +51799,22 @@ let c548 = false, n548 = "";
         spawnNote = "status=" + r743.status + " pass=" + passN + " fail=" + failN;
       }
     } catch (e) { spawnSkip = "spawn 抛错：" + (e && e.message ? e.message : String(e)); }
-    const staticOk = defaultOff && pilotsOk && browserOk && failClosedOk && setOnlyOk && envBackfillOk
+    const staticOk = defaultOff && pilotsOk && b3Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认关闭=${defaultOff} 13 pilot 内联=${pilotsOk}（${pilotList.map((p) => p.migration.pilot.rid).join("/")}）`
-      + ` 无node依赖=${browserOk} fail-closed=${failClosedOk}`
+    n743 = `①源码：默认关闭=${defaultOff} 11 包/17 pilot 内联=${pilotsOk}（${flatPilots.map((p) => p.rid).join("/")}）`
+      + ` B3读者/审计/provided=${b3Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-  add("C743", "B2c资源模型运行时loader接线/默认关闭/正式写口(13pilot/多pilot/target落账)", c743, n743);
+  add("C743", "B3资源模型运行时loader接线/默认关闭/正式写口(11包17pilot/读者四族/审计)", c743, n743);
 
-  // C744 构建期内联包的确定性（B2c：浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
+  // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-  //        ③ 包门槛：13 个 pilot、kind 覆盖 count/stack/flag/window/form、一角色多 pilot（≥5 个角色两条以上）、
+  //        ③ 包门槛：11 包 / 17 pilot、kind 覆盖 count/stack/flag/window/form、一角色多 pilot（≥5 个角色）、单包多资源（≥5 个包）、
   //           每个 pilot 都留了整包 sha256。
   let c744 = false, n744 = "";
   try {
@@ -51815,6 +51822,7 @@ let c548 = false, n548 = "";
     const dataMod = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackagesData.js")).href);
     const { spawnSync } = await import("node:child_process");
     const pilots = packs.resourceModelPilotPackages();
+    const flatPilots = pilots.flatMap((p) => p.migration.pilots || []);
     const freshText = packs.resourceModelPackageText();
     const emitted = packs.resourceModelPackagesSource({ text: freshText });
     const evaluated = new Function(`${emitted}; return RESOURCE_MODEL_PACKAGES;`)();
@@ -51824,14 +51832,17 @@ let c548 = false, n548 = "";
     // 生成件（浏览器/SSR 实际读的那份）必须与现编投影逐字节一致 —— 过期不许悄悄进产物
     const drift = packs.checkPackagesData();
     const dataOk = drift.ok;
-    const kinds = [...new Set(pilots.map((p) => p.migration.pilot.kind))].sort();
+    const kinds = [...new Set(flatPilots.map((p) => p.kind))].sort();
     const byChr = new Map();
-    for (const item of pilots) byChr.set(item.chr, (byChr.get(item.chr) || 0) + 1);
+    for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
-    const kindsOk = pilots.length === 13
+    const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
+    const kindsOk = flatPilots.length === 17
+      && pilots.length === 11
       && JSON.stringify(kinds) === JSON.stringify(["count", "flag", "form", "stack", "window"])
-      && multiPilot >= 5
-      && pilots.every((p) => /^[0-9a-f]{64}$/.test(p.migration.pilot.sourcePackageSha256));
+      && multiPilot >= 5 && multiRes >= 5
+      && pilots.every((p) => p.bundle.resources.length === p.migration.pilots.length)
+      && flatPilots.every((p) => /^[0-9a-f]{64}$/.test(p.sourcePackageSha256));
     const script = `import crypto from 'node:crypto';`
       + `import { resourceModelPackagesSource } from ${JSON.stringify(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href)};`
       + `const text = resourceModelPackagesSource();`
@@ -51845,10 +51856,10 @@ let c548 = false, n548 = "";
     const skip = (a.error || b.error) ? String((a.error || b.error).code || "spawn") : "";
     c744 = sameAsProjection && dataOk && kindsOk && (skip ? false : crossOk);
     n744 = `①注入源码求值==生产投影：${sameAsProjection} 生成件==现编（${drift.bytes}B）：${dataOk}`
-      + `｜②pilot=${pilots.length} kind=${kinds.join("/")} 多pilot角色=${multiPilot} 整包sha256：${kindsOk}`
+      + `｜②包=${pilots.length} pilot=${flatPilots.length} kind=${kinds.join("/")} 多pilot角色=${multiPilot} 多资源包=${multiRes} 整包sha256：${kindsOk}`
       + `｜③跨进程两次构建：${skip ? "⚠ 起不到子进程（" + skip + "）⇒ 本条不通过" : (crossOk ? "sha256=" + outA.split(" ")[0].slice(0, 16) + "… bytes=" + outA.split(" ")[1] : "不一致/失败：" + outA + " vs " + outB)}`;
   } catch (e) { n744 = "ERR " + (e && e.stack); }
-  add("C744", "构建期内联资源模型包确定性(跨进程逐字节/kind矩阵/多pilot)", c744, n744);
+  add("C744", "构建期内联资源模型包确定性(跨进程逐字节/kind矩阵/多pilot/单包多资源)", c744, n744);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

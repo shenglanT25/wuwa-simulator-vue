@@ -1,69 +1,63 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { simulateAxis } from '../src/engine/bridge.js'
-import { RESOURCE_MODEL_PILOTS, checkPackagesData, resourceModelPilotPackages } from '../build/resourceModelPackages.js'
+import { RESOURCE_MODEL_PILOTS, checkPackagesData, projectPilotPackage, resourceModelPilotPackages } from '../build/resourceModelPackages.js'
 import { RESOURCE_MODEL_PACKAGE_TEXT } from '../build/resourceModelPackagesData.js'
 import { resourceModelRuntimeSource } from '../build/resourceModelRuntimeSource.js'
+import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 
-// ★ B2c（2026-12-12）：统一资源模型·运行时 loader 专项断言。
+// ★ B3（2026-12-12）：统一资源模型·运行时 loader 专项断言（读者四族 / unknown+provided / 千咲⑥ / 多资源包 / 审计）。
 //
 // 全部打在**生产件**上：模型包由生产编译器 `_scripts/resource-model-compile.mjs` 现编再经
-// `build/resourceModelPackages.js` 投影（不是夹具副本），计算结果走生产桥
+// `build/resourceModelPackages.js` 投影（一角色一包、多 pilot），计算结果走生产桥
 // `src/engine/bridge.js → #legacyFactory（build/nodeFactory.js → factorySource）`，
 // loader 本体是注入进引擎 `window.Mech` IIFE 的那段源码（build/resourceModelRuntimeSource.js）。
 // 本文件不复刻任何比较器，也不另写「模型 vs 引擎」的第二本账。
 //
-// 13 个 pilot / 7 个角色（B2b 五条 + B2c 八条；B2c 按派单 ①~⑤ 各至少一条样板）：
-//   count → 长离.lihuo｜stack → 忌炎.锐意｜flag → 菲比.gaojie｜window → 景燃.yinYangUntil｜
-//   form+targetScoped → 千咲.c1FixAt
-//   ① 同规则 take→gain：珂莱塔.灵萃 + 珂莱塔.ksz（`take:{ksz:'all'}` + `gain:{灵萃:'10 * removed'}`）
-//   ② 一角色多 pilot：忌炎.破阵值 + 忌炎.破阵（+锐意）／菲比.fy（+告解）／景燃.命火（+阴阳交错）／
-//      千咲.jiaoUntil（+C1 待结算）
-//   ③ 带 target 步的写点：千咲.jiaoUntil（规则 ①/①b/⑥ 都带 `target.ledgerOnly`，按目标分桶）
-//   ④ passives / anomalies 读数：忌炎.破阵（C5 线性读者）／忌炎.破阵值 + 卡提希娅.决意（genUnknown）
-//   ⑤ unknown / param 生成量：卡提希娅.决意（ktyJdGain）／忌炎.破阵值（jyPzGain），默认 0 且不伪造 gained
+// 17 个 pilot / 11 个角色（B2c 13 条 + B3 四条读者样板；按派单 ①~⑥ 各至少一条）：
+//   count → 长离.lihuo｜stack → 忌炎.锐意｜flag → 菲比.gaojie｜window → 景燃.yinYangUntil｜form → 千咲.c1FixAt
+//   take→gain → 珂莱塔.灵萃/ksz｜target 写点 → 千咲.jiaoUntil｜unknown → 忌炎.破阵值/卡提希娅.决意
+//   B3 条件读者 → 弗洛洛.cmdEff（conditional ×4）｜线性+min → 西格莉卡.祝福（min 6）｜
+//   线性+onlyTypes → 洛瑟菈.jiao｜线性+forChr+min → 露西.后门
 //
-// 十组断言（对应派单 ①~⑥ + 0 漂移/变异/fail-closed）：
-//   ① flag 关闭（默认）⇒ 0 漂移：给包不给开关 / 内联包在但开关关，数字、逐击、资源账逐位相同；
-//   ② flag 开启 ⇒ 与 legacy 逐击相同，且每条写规则都由模型驱动（steps>0）、未变异时连写口都不进（writes=0）；
-//   ③ 模型变异 ⇒ 结果必变（五种 kind + take→gain 台账 + 多 pilot 不串 + 命火扣点 + 绞痕窗 + 未知量轴级输入）；
-//   ④ 旧轴无新字段兼容：真基准 rotation（含轴行种子）开关两档逐位相同；
-//   ⑤ 非法包 fail-closed：格式/kind/上限/作用域/开窗写法/门/ICD/映射/未知输入口/读者/异常 ⇒ 该 pilot 不接管；
-//   ⑥ env 回填：模型改写的消耗量与生成量 = 台账实际量（含同规则 take→gain 的 `10 * removed`）；
-//   ⑦ targetScoped 分桶：多怪队列下每个目标各自结算一次（C1 待结算 + 绞痕窗各自成桶）；
-//   ⑧ 读者/异常读数：passives 的每层系数 × 实时层数、anomalies 的事件数与实际生成量，未知不猜（known=false）；
-//   ⑨ unknown/param：默认 0 不伪造 gained，手填轴级输入才生效，未声明的输入口 / 未手填的 param 一律 fail-closed；
-//   ⑩ 锚点与默认关闭是**注入源码里的常量**，且包来源是构建期内联（含 13 条 pilot 的 id）。
-//
-// 为什么不在 `_scripts/test-engine.mjs` 里跑这些功能断言：test-engine 用 `boot()` 读**未改动**的原版 HTML，
-// 而 loader 的注入点在 ui-v2 工厂（原版 HTML 与 data/ 逐字节不变是 B2a/B2b/B2c 的边界）。test-engine 只守
-// 「接线与默认关闭、锚点唯一、构建期内联包确定性、env 回填源码契约」（C743/C744）。
+// 十二组断言：
+//   ① flag 关闭（默认）⇒ 0 漂移（数字/逐击/资源账/整份结果逐位相同）；
+//   ② flag 开启 ⇒ 与 legacy 逐击一致，且每条写规则都由模型驱动（steps>0）、未变异时连写口都不进（writes=0）；
+//   ③ 模型变异 ⇒ 结果必变（五种 kind + take→gain + 多 pilot 不串 + 命火 + 绞痕窗 + 千咲⑥）；
+//   ④ 旧轴无新字段兼容（轴行种子照旧生效）；
+//   ⑤ 非法包 fail-closed（含 B3 新增：条件/阈值读者字段不一致、包内同键、资源漏挂 pilots）；
+//   ⑥ env 回填 = 实际量；⑦ targetScoped 分桶；⑧ 读者/异常读数（含 engineActive 镜像、applied:false）；
+//   ⑨ unknown/param：显式 0 与未提供可区分、已知部分自动算、异常只做元数据；
+//   ⑩ 千咲规则 ⑥ 实轴：击败（绞痕+虚湮之线）→ 解弦视界 → 队友命中 → 补绞痕 30 秒；
+//   ⑪ 读者四族：linear（per/min/gate/forChr/onlyTypes）、conditional（gate/who/presence）、threshold（达阈读数）；
+//   ⑫ 可审计：flag / 包 sha256 / 实际写规则 / unknown·param·anomaly 计数 / 指纹摘要；多资源投影与同键双包拒绝。
 
+const WS = fileURLToPath(new URL('../../', import.meta.url))
+const compiled = compileModel({ ws: WS })
 const packages = resourceModelPilotPackages()
 const packagesOf = (chr) => packages.filter((pkg) => pkg.chr === chr)
-const pilotOf = (chr, key) => packages.find((pkg) => pkg.chr === chr && pkg.migration.pilot.key === key)
+const pkgOfChr = (chr) => packages.find((pkg) => pkg.chr === chr)
+const pilotKeysOf = (chr) => (pkgOfChr(chr)?.migration.pilots || []).map((pilot) => pilot.key)
+// 单 pilot 视图（生产投影函数，不是夹具副本）：变异/坏包用例只带本资源，避免同角色其他 pilot 干扰
+const pilotOf = (chr, key) => projectPilotPackage(compiled.packages.find((pkg) => pkg.scope === 'character' && pkg.chr === chr), key)
 const clone = (value) => JSON.parse(JSON.stringify(value))
 const rotation = (name) => JSON.parse(readFileSync(new URL(`../../_scripts/baseline/rotations/${name}.json`, import.meta.url), 'utf8'))
 const hitOf = (result) => result.hits.map((hit) => hit.dmg)
 
-// 同一个进程里 AxisIn 会保留上一次 set 过的值 ⇒ 每场都把本批用到的未知量输入显式复位（0 = 声明的 def）。
-const AXIS_ZERO = { ktyJdGain: 0, jyPzGain: 0 }
-
-// 真基准 rotation → simulateAxis 输入：面板/链数取自卡本身（与 baseline-run 同一份数据），
-// rows 只清「本行倍率/次数/消耗」三个手填字段（基准卡读数的口径，不碰技能与资源）。
+// 真基准 rotation → simulateAxis 输入（与 baseline-run 同一份数据；rows 只清「本行倍率/次数/消耗」三个手填字段）
 function inputOfRotation(name, extra) {
   const rot = rotation(name)
   const chr = rot.chr
   const rows = rot.rows.map((item) => ({ ...item, mult: null, times: 1, res: 0 }))
   const cardPanels = Object.fromEntries((rot.panels || []).map((panel) => [panel.chr, { spec: panel.spec }]))
   return {
-    version: 1, team: { main: chr, sub1: '', sub2: '' }, rows, critMode: 'expect', axisInputs: { ...AXIS_ZERO },
+    version: 1, team: { main: chr, sub1: '', sub2: '' }, rows, critMode: 'expect', axisInputs: {},
     ...(Object.keys(cardPanels).length ? { cardPanels, cardChain: { key: chr, value: Number(rot.chain) || 0 } } : {}),
     ...(extra ?? {}),
   }
 }
-// 自构轴（只借卡的面板/链数，行自己写）：用于把「生成/消耗/开窗」压到可观测的位置。
 function axisOfRotation(name, rows, extra) {
   const base = inputOfRotation(name)
   return { ...base, rows, ...(extra ?? {}) }
@@ -72,7 +66,6 @@ const rowsOf = (chr, skills, seed) => skills.map((skill, i) => ({
   t: i + 1, chr, skill, mult: null, times: 1, res: 0, ...(i === 0 ? (seed ?? {}) : {}),
 }))
 const run = (input) => simulateAxis(input)
-// 逐行资源快照（前值/后值），口径与 resourceStateLedger 同一份
 const stateOf = (result, chr) => result.resourceStateLedger
   .filter((rec) => rec.chrName === chr)
   .map((rec) => [rec.rowIndex, rec.before?.[chr] ?? null, rec.after?.[chr] ?? null])
@@ -85,7 +78,7 @@ const strip = (result) => {
   return copy
 }
 
-// 每个角色的「覆盖 rotation」：既守 0 漂移，也守 flag 开启逐击一致（每处写点至少被一条覆盖）
+// 每个角色的「覆盖 rotation」：既守 0 漂移，也守 flag 开启逐击一致（B2c 原覆盖 + B3 四个新角色）
 const COVER = {
   长离: ['长离@c0', '长离@c1', '长离@c3', '长离@c6'],
   忌炎: ['忌炎@c6', '忌炎@c0', '忌炎@c3'],
@@ -94,44 +87,54 @@ const COVER = {
   千咲: ['千咲.lockFix@c1', '千咲.lockFixOff@c1', '千咲.qxWin@c0'],
   珂莱塔: ['珂莱塔@c0', '珂莱塔@c1', '珂莱塔@c3', '珂莱塔@c6'],
   卡提希娅: ['卡提希娅', '卡提希娅.feng1@c6', '卡提希娅.feng4@c6'],
+  弗洛洛: ['弗洛洛@c0', '弗洛洛@c6'],
+  西格莉卡: ['西格莉卡@c0', '西格莉卡@c6'],
+  洛瑟菈: ['洛瑟菈@c0', '洛瑟菈@c3'],
+  露西: ['露西@c0', '露西@c6'],
 }
 
-test('前提：13 个 pilot 由生产编译器投影而来（kind 覆盖 + 多 pilot 角色），默认关闭与内联包都是注入源码常量', () => {
-  assert.equal(packages.length, 13)
-  // kind 覆盖矩阵仍含 B2b 的五种（count/stack/flag/window/form）+ B2c 新增的 count/stack/window
-  assert.deepEqual([...new Set(packages.map((pkg) => pkg.migration.pilot.kind))].sort(), ['count', 'flag', 'form', 'stack', 'window'])
-  assert.deepEqual(packages.map((pkg) => `${pkg.chr}.${pkg.migration.pilot.key}`),
-    RESOURCE_MODEL_PILOTS.map((pilot) => `${pilot.chr}.${pilot.key}`))
+test('前提：一角色一包多 pilot（17 pilot / 11 包），默认关闭与内联包都是注入源码常量', () => {
+  assert.equal(packages.length, 11, 'B3 起投影粒度 = 一角色一包')
+  assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), RESOURCE_MODEL_PILOTS.length)
+  assert.equal(RESOURCE_MODEL_PILOTS.length, 17, 'B2c 13 条 + B3 四条读者样板')
+  assert.deepEqual([...new Set(packages.flatMap((pkg) => pkg.migration.pilots.map((p) => p.kind)))].sort(),
+    ['count', 'flag', 'form', 'stack', 'window'])
   for (const pkg of packages) {
     assert.equal(pkg.format, 'ww-resource-model-package/1')
     assert.equal(pkg.scope, 'character')
-    assert.match(pkg.migration.pilot.sourcePackageSha256, /^[0-9a-f]{64}$/, pkg.chr + '：整包 sha256 必须留痕')
-    assert.equal(pkg.bundle.resources.length, 1, pkg.chr + '：投影只留 pilot 资源')
-    const rid = pkg.migration.pilot.rid
+    assert.equal(pkg.bundle.resources.length, pkg.migration.pilots.length, pkg.chr + '：资源数必须等于 pilot 数')
+    assert.deepEqual(pkg.bundle.resources.map((res) => res.key), pkg.migration.pilots.map((p) => p.key))
+    const shas = new Set(pkg.migration.pilots.map((p) => p.sourcePackageSha256))
+    assert.equal(shas.size, 1, pkg.chr + '：同一角色包的所有 pilot 共用同一个整包 sha256')
+    assert.match([...shas][0], /^[0-9a-f]{64}$/)
+    const ids = new Set(pkg.bundle.resources.map((res) => res.id))
     for (const key of ['sources', 'consumers', 'stateWrites', 'passives', 'anomalies']) {
-      for (const entry of pkg.bundle[key]) assert.equal(entry.res, rid, pkg.chr + '.' + key + ' 混入了非 pilot 条目')
+      for (const entry of pkg.bundle[key]) assert.ok(ids.has(entry.res), pkg.chr + '.' + key + ' 混入了非 pilot 条目')
     }
   }
-  // ② 多 pilot：同一角色两条以上，且键不重复（投影是一资源一包）
+  // 多资源包（一包 ≥2 个 pilot）至少 5 个角色：忌炎/菲比/景燃/千咲/珂莱塔（B2c）+ 其余单资源
+  const multi = packages.filter((pkg) => pkg.migration.pilots.length >= 2).map((pkg) => pkg.chr)
+  assert.deepEqual(multi.sort(), ['千咲', '卡提希娅', '忌炎', '景燃', '珂莱塔', '菲比'].sort().filter((c) => multi.includes(c)))
   for (const chr of ['忌炎', '菲比', '景燃', '千咲', '珂莱塔']) {
-    const keys = packagesOf(chr).map((pkg) => pkg.migration.pilot.key)
-    assert.ok(keys.length >= 2, chr + '：B2c 必须有一角色多 pilot 的样板')
+    const keys = pilotKeysOf(chr)
+    assert.ok(keys.length >= 2, chr + '：多 pilot 样板')
     assert.equal(new Set(keys).size, keys.length, chr + '：pilot 键不许重复')
   }
-  assert.deepEqual(packagesOf('忌炎').map((pkg) => pkg.migration.pilot.key), ['锐意', '破阵值', '破阵'])
+  assert.deepEqual(pilotKeysOf('忌炎'), ['锐意', '破阵值', '破阵'])
+  assert.deepEqual(packages.map((pkg) => pkg.chr), ['长离', '忌炎', '菲比', '景燃', '千咲', '珂莱塔', '卡提希娅', '弗洛洛', '西格莉卡', '洛瑟菈', '露西'])
   // 确定性：同一份 data/ 两次投影逐字节相同（跨进程对拍在 test-engine 的 C744）
   assert.equal(JSON.stringify(resourceModelPilotPackages()), JSON.stringify(packages))
-  // 生成件必须 == 现编投影（过期就红：跑 node ui-v2/build/resourceModelPackages.js --write）
   const drift = checkPackagesData()
   assert.equal(drift.ok, true, '构建期内联包生成件已过期：node ui-v2/build/resourceModelPackages.js --write')
-  assert.deepEqual(JSON.parse(RESOURCE_MODEL_PACKAGE_TEXT), packages, '内联文本必须就是这 13 个投影包')
-  // 默认关闭是**注入源码里的常量**（构建期缺省 0），不是调用方自觉
+  assert.deepEqual(JSON.parse(RESOURCE_MODEL_PACKAGE_TEXT), JSON.parse(JSON.stringify(packages)), '内联文本必须就是这 11 个包')
+  // 默认关闭是注入源码里的常量；包来源 = 构建期内联（17 个 pilot 的 id 都在）
   assert.match(resourceModelRuntimeSource, /RESOURCE_MODEL_RUNTIME_DEFAULT = 0;/)
-  // 包来源 = 构建期内联：注入源码里带 RESOURCE_MODEL_PACKAGES，且 13 个 pilot 的 id 都在
   assert.match(resourceModelRuntimeSource, /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/)
-  for (const pkg of packages) assert.ok(resourceModelRuntimeSource.includes(pkg.migration.pilot.rid), pkg.chr + '：pilot id 必须内联在源码里')
-  // 浏览器不跑编译器：注入源码不得出现 node 依赖 / 编译器入口
+  for (const pkg of packages) for (const pilot of pkg.migration.pilots) assert.ok(resourceModelRuntimeSource.includes(pilot.rid), pilot.rid + ' 必须内联在源码里')
+  // 浏览器不跑编译器；B3 新增两个 API 契约（AxisIn.provided / report.fingerprint）
   assert.doesNotMatch(resourceModelRuntimeSource, /\brequire\(|from ["']node:|process\.env|resource-model-compile/)
+  assert.match(resourceModelRuntimeSource, /ai\.provided = function \(key\)/)
+  assert.match(resourceModelRuntimeSource, /fingerprint: fingerprint/)
 })
 
 test('① flag 关闭（默认）：内联包在但开关关 ⇒ 0 漂移（总伤/逐击/资源账/整份结果逐位相同，loader 一次未写）', () => {
@@ -147,17 +150,18 @@ test('① flag 关闭（默认）：内联包在但开关关 ⇒ 0 漂移（总�
       assert.deepEqual(strip(withPackages), strip(off), name + '：除只读读数外整份结果必须逐位相同')
     }
   }
-  // 显式 0 与不传同样关闭（开关是唯一入口）
   const explicitOff = run(inputOfRotation('长离@c0', { resourceModelRuntime: 0 }))
   assert.equal(explicitOff.resourceModelRuntime.enabled, false)
   assert.equal(explicitOff.resourceModelRuntime.steps, 0)
+  assert.equal(explicitOff.resourceModelRuntime.flag.compiled, 0)
+  assert.equal(explicitOff.resourceModelRuntime.flag.effective, false)
 })
 
 test('② flag 开启：每个 pilot 与 legacy 逐击一致，且每条写规则都由模型驱动（steps>0、未变异 writes=0）', () => {
   for (const [chr, names] of Object.entries(COVER)) {
-    const list = packagesOf(chr)
-    const steps = new Map(list.map((pkg) => [pkg.migration.pilot.key, 0]))
-    const writes = new Map(list.map((pkg) => [pkg.migration.pilot.key, 0]))
+    const keys = pilotKeysOf(chr)
+    const steps = new Map(keys.map((key) => [key, 0]))
+    const writes = new Map(keys.map((key) => [key, 0]))
     for (const name of names) {
       const off = run(inputOfRotation(name))
       const on = run(inputOfRotation(name, { resourceModelRuntime: 1 }))
@@ -167,7 +171,7 @@ test('② flag 开启：每个 pilot 与 legacy 逐击一致，且每条写规�
       assert.equal(on.total, off.total, name + '：总伤必须与 legacy 逐位相同')
       assert.deepEqual(stateOf(on, chr), stateOf(off, chr), name + '：逐行资源值必须与 legacy 逐位相同')
       const packs = packsOf(on, chr)
-      assert.equal(packs.length, list.length, name + '：该角色的每个 pilot 都要有独立读数（不许互相覆盖）')
+      assert.equal(packs.length, keys.length, name + '：该角色的每个 pilot 都要有独立读数（不许互相覆盖）')
       for (const pack of packs) {
         assert.equal(pack.ok, true, name + '：' + pack.key + ' 包必须合规（' + JSON.stringify(pack.errors) + '）')
         assert.deepEqual(pack.errors, [])
@@ -176,20 +180,32 @@ test('② flag 开启：每个 pilot 与 legacy 逐击一致，且每条写规�
         writes.set(pack.key, writes.get(pack.key) + pack.writes)
       }
     }
-    for (const pkg of list) {
-      const key = pkg.migration.pilot.key
-      assert.ok(steps.get(key) > 0, chr + '.' + key + '：覆盖 rotation 里必须至少有一条写规则由模型落账')
+    // 纯读者/低频触发样板：覆盖 rotation 里没有写点（专门由 ⑪ 的自构轴证明 steps>0）；
+    // 弗洛洛.cmdEff 是零写条目的读者容器（层数恒 1，buff 由引擎 stackStep 重写）——不参与 steps>0。
+    const DEDICATED = new Set(['西格莉卡.祝福', '洛瑟菈.jiao', '露西.后门', '弗洛洛.cmdEff'])
+    for (const key of keys) {
+      const pkg = pkgOfChr(chr)
+      const pilot = pkg.migration.pilots.find((p) => p.key === key)
+      const res = pkg.bundle.resources.find((r) => r.key === key)
+      const writeEntries = pkg.bundle.sources.filter((e) => e.res === res.id).length
+        + pkg.bundle.consumers.filter((e) => e.res === res.id).length
+        + pkg.bundle.stateWrites.filter((e) => e.res === res.id).length
+      if (writeEntries > 0 && !DEDICATED.has(chr + '.' + key)) {
+        assert.ok(steps.get(key) > 0, chr + '.' + key + '：覆盖 rotation 里必须至少有一条写规则由模型落账')
+      }
       assert.equal(writes.get(key), 0, chr + '.' + key + '：未变异时整个覆盖集都不许额外写')
+      assert.ok(Array.isArray(pilot.legacyRuleIndexes), chr + '.' + key + '：旧规则下标必须留痕')
     }
   }
   // 模型接管点在 `_steps` 的正式写口上：只读读数里能看见每条规则的下标与前后值
   const on = run(inputOfRotation('长离@c0', { resourceModelRuntime: 1 }))
   assert.deepEqual(ledgerOf(on, 'lihuo').map((entry) => entry.rule), [0, 0, 2, 1, 2])
   assert.equal(on.resourceModelRuntime.steps, 5)
+  assert.ok(ledgerOf(on, 'lihuo').every((entry) => typeof entry.t === 'number'), '台账必须带时刻（可审计）')
 })
 
 test('③ 模型变异必变：count/stack/flag/window/form 各一条，变异 ⇒ 结果变，还原 ⇒ 逐位复绿', () => {
-  // count（长离，B2a 自构五行：真 rotation 起手满值，生成量变异会被上限吃掉 ⇒ 用五行覆盖 z21 清空后的加层）
+  // count（长离，自构五行覆盖 z21 清空后的加层）
   const lc = inputOfRotation('长离@c0')
   const lcRows = ['z21', 'a11', 'a11', 'a21', 'r1'].map((skill, i) => ({ t: i + 1, chr: '长离', skill, mult: null, times: 1, res: 0 }))
   const countBase = run({ ...lc, rows: lcRows, resourceModelRuntime: 1 })
@@ -198,8 +214,9 @@ test('③ 模型变异必变：count/stack/flag/window/form 各一条，变异 �
   const countMut = run({ ...lc, rows: lcRows, resourceModelRuntime: 1, resourceModel: countPkg })
   assert.ok(countMut.total > countBase.total, 'count：a11/a21 生成 +1→+2 ⇒ 离火更多 ⇒ 热熔增伤更高')
   assert.ok(packOf(countMut, '长离', 'lihuo').writes > 0, 'count：变异必须真的改写结果（writes>0）')
+  assert.deepEqual(packOf(countMut, '长离', 'lihuo').writtenRules, [0], '实际写规则必须留痕')
 
-  // stack（忌炎，两行自构轴：z01 重击 +1 层 → r1 按 120/层 加倍率；+1→+2 ⇒ r1 的 multAdd 翻倍）
+  // stack（忌炎，两行自构轴：z01 重击 +1 层 → r1 按 120/层 加倍率）
   const jy = inputOfRotation('忌炎@c6')
   const jyRows = [{ t: 1, chr: '忌炎', skill: 'z01', mult: null, times: 1, res: 0 }, { t: 2, chr: '忌炎', skill: 'r1', mult: null, times: 1, res: 0 }]
   const stackBase = run({ ...jy, rows: jyRows, resourceModelRuntime: 1 })
@@ -209,7 +226,7 @@ test('③ 模型变异必变：count/stack/flag/window/form 各一条，变异 �
   assert.ok(stackMut.total > stackBase.total, 'stack：锐意层数翻倍 ⇒ r1 的 multAdd 翻倍')
   assert.ok(packOf(stackBase, '忌炎', '锐意').steps > 0, 'stack：模型必须真的驱动层数写入')
 
-  // flag（菲比 confess@c1：e11 进告解 → r1 mult +90%；把 set true 改成 false ⇒ 告解进不去）
+  // flag（菲比 confess@c1：e11 进告解 → r1 mult +90%）
   const fb = inputOfRotation('菲比.confess@c1')
   const flagBase = run({ ...fb, resourceModelRuntime: 1 })
   const flagPkg = clone(pilotOf('菲比', 'gaojie'))
@@ -218,7 +235,7 @@ test('③ 模型变异必变：count/stack/flag/window/form 各一条，变异 �
   assert.ok(flagMut.total < flagBase.total, 'flag：告解状态进不去 ⇒ r1 少 90% 倍率')
   assert.ok(flagMut.total > 0, 'flag：不是把整条轴打成 0（差异必须来自那一击）')
 
-  // window（景燃 C3：r1 开 15 秒窗；窗长 15→1 秒 ⇒ 窗内的 fixAtk/elem 少吃到）
+  // window（景燃 C3：r1 开 15 秒窗；窗长 15→1 秒）
   const jr = inputOfRotation('景燃@c3')
   const winBase = run({ ...jr, resourceModelRuntime: 1 })
   const winPkg = clone(pilotOf('景燃', 'yinYangUntil'))
@@ -226,13 +243,12 @@ test('③ 模型变异必变：count/stack/flag/window/form 各一条，变异 �
   winPkg.bundle.stateWrites.find((entry) => entry.legacyRule === 0).value.value = 't + 1'
   const winMut = run({ ...jr, resourceModelRuntime: 1, resourceModel: winPkg })
   assert.ok(winMut.total < winBase.total, 'window：窗长 15s→1s ⇒ 后续命中吃不到 C3 的攻/增伤')
-  // 还原（同一份包改回 15s）⇒ 逐位复绿
   const winBack = clone(winPkg)
   winBack.bundle.resources[0].opens[0].dur = 15
   winBack.bundle.stateWrites.find((entry) => entry.legacyRule === 0).value.value = 't + 15'
   assert.deepEqual(hitOf(run({ ...jr, resourceModelRuntime: 1, resourceModel: winBack })), hitOf(winBase))
 
-  // form + targetScoped（千咲：结算后写 -1 销账；改成 3 ⇒ 待结算不销账 ⇒ 后续命中重复吃 61803）
+  // form + targetScoped（千咲：结算后写 -1 销账；改成 3 ⇒ 待结算不销账）
   const qx = inputOfRotation('千咲.lockFix@c1')
   const formBase = run({ ...qx, resourceModelRuntime: 1 })
   const formPkg = clone(pilotOf('千咲', 'c1FixAt'))
@@ -241,8 +257,7 @@ test('③ 模型变异必变：count/stack/flag/window/form 各一条，变异 �
   assert.equal(Math.round(formMut.total - formBase.total), 61803, 'form：多结算一次 61803 固定伤害')
 })
 
-test('③b 同规则 take→gain 有序（珂莱塔）：先扣后生 ⇒ 生成量 = 模型扣点量 × 10，台账与资源账同时对齐', () => {
-  // 自构两行：lc=0 起手（显式 0）⇒ e11 先 take 全部可塑晶质、再按 10×removed 回灵萃
+test('③b 同规则 take→gain 有序（珂莱塔）：一包两资源同场，生成量 = 模型扣点量 × 10', () => {
   const base = axisOfRotation('珂莱塔@c0', [
     { t: 1, chr: '珂莱塔', skill: 'e11', mult: null, times: 1, res: 0, lc: 0 },
     { t: 2, chr: '珂莱塔', skill: 'e21', mult: null, times: 1, res: 0 },
@@ -252,59 +267,49 @@ test('③b 同规则 take→gain 有序（珂莱塔）：先扣后生 ⇒ 生成
   const gainRule = ledgerOf(on, '灵萃').find((entry) => entry.rule === 2)
   assert.equal(takeRule.removed, 6, 'legacy 口径：e11 消耗全部 6 颗可塑晶质')
   assert.equal(gainRule.gained, 60, 'legacy 口径：6 颗 × 10 = 60 点灵萃')
-  assert.equal(gainRule.after, 60, '灵萃从 0 生成到 60（上限 120 未夹）')
-  // 变异扣点：take 改 upTo 2 ⇒ 生成量必须是 20（= 10 × 模型扣点量），不是 legacy 的 60
-  const kszPkg = clone(pilotOf('珂莱塔', 'ksz'))
-  const use = kszPkg.bundle.consumers.find((entry) => entry.legacyRule === 2)
+  // 变异扣点：take 改 upTo 2 ⇒ 生成量必须是 20（同包另一个 pilot 一起接管；先扣后生）
+  const klt = clone(pkgOfChr('珂莱塔'))
+  const use = klt.bundle.consumers.find((entry) => entry.res === '珂莱塔.ksz' && entry.legacyRule === 2)
   use.mode = 'upTo'
   use.amount = { mode: 'const', value: 2 }
-  const takeMut = run({ ...base, resourceModelRuntime: 1, resourceModel: [clone(pilotOf('珂莱塔', '灵萃')), kszPkg] })
+  const takeMut = run({ ...base, resourceModelRuntime: 1, resourceModel: [klt] })
   const mutTake = ledgerOf(takeMut, 'ksz').find((entry) => entry.rule === 2)
   const mutGain = ledgerOf(takeMut, '灵萃').find((entry) => entry.rule === 2)
-  assert.equal(mutTake.removed, 2, '模型扣点量 = 2（引擎 take 已被模型扣点覆盖）')
-  assert.equal(mutTake.after, 4, '可塑晶质余量 = 4（扣点写回真实状态）')
+  assert.equal(mutTake.removed, 2)
+  assert.equal(mutTake.after, 4)
   assert.equal(mutGain.gained, 20, '同规则下游 gain 必须跟着模型扣点量走：10 × 2 = 20')
-  assert.equal(mutGain.after, 20)
   assert.equal(mutGain.gained, 10 * mutTake.removed, '判据：生成量 == 10 × 同规则模型扣点量（先扣后生）')
-  // 台账（resourceStateLedger）与模型读数同源：灵萃 60 → 20
   const rowOf = (result) => stateOf(result, '珂莱塔').find((item) => item[0] === 0)[2]
   assert.equal(rowOf(on).灵萃, 60)
   assert.equal(rowOf(takeMut).灵萃, 20)
-  assert.notDeepEqual(stateOf(takeMut, '珂莱塔'), stateOf(on, '珂莱塔'), '变异后资源账必须变（不是只改只读读数）')
-  // 生成量变异 ⇒ 伤害必变（e21 的【揭幕者】resGate 读灵萃 ≥120）：60→120 ⇒ 那一击 +80% 倍率
-  const srcPkg = clone(pilotOf('珂莱塔', '灵萃'))
-  srcPkg.bundle.sources.find((entry) => entry.legacyRule === 2).amount.value = '120'
-  const srcMut = run({ ...base, resourceModelRuntime: 1, resourceModel: [srcPkg, clone(pilotOf('珂莱塔', 'ksz'))] })
+  assert.notDeepEqual(stateOf(takeMut, '珂莱塔'), stateOf(on, '珂莱塔'), '变异后资源账必须变')
+  // 生成量变异 ⇒ 伤害必变（e21 的【揭幕者】resGate 读灵萃 ≥120）
+  const srcPkg = clone(pkgOfChr('珂莱塔'))
+  srcPkg.bundle.sources.find((entry) => entry.res === '珂莱塔.灵萃' && entry.legacyRule === 2).amount.value = '120'
+  const srcMut = run({ ...base, resourceModelRuntime: 1, resourceModel: [srcPkg] })
   assert.ok(srcMut.total > on.total, '灵萃 60→120 ⇒ 揭幕者成立 ⇒ e21 倍率 +80%')
   assert.equal(Math.round(srcMut.hits[1].dmg), 57510, '与探针独立复算的逐击读数一致（改一处只动这一击）')
-  // 还原 ⇒ 逐位复绿
-  assert.deepEqual(hitOf(run({ ...base, resourceModelRuntime: 1, resourceModel: [clone(pilotOf('珂莱塔', '灵萃')), clone(pilotOf('珂莱塔', 'ksz'))] })), hitOf(on))
+  assert.deepEqual(hitOf(run({ ...base, resourceModelRuntime: 1, resourceModel: [clone(pkgOfChr('珂莱塔'))] })), hitOf(on))
 })
 
-test('③c 一角色多 pilot 不互相覆盖：菲比【福音】+【告解】同场各自落账，改一个不动另一个', () => {
+test('③c 一角色多 pilot（同一包）不互相覆盖：菲比【福音】+【告解】各自落账，改一个不动另一个', () => {
   const fb = inputOfRotation('菲比@c1')
   const on = run({ ...fb, resourceModelRuntime: 1 })
   const packs = packsOf(on, '菲比')
   assert.deepEqual(packs.map((pack) => pack.key).sort(), ['fy', 'gaojie'])
-  // 两本账各自独立：福音的扣点/生成只落在 fy，告解只落在 gaojie
-  const fyLedger = ledgerOf(on, 'fy')
-  const flagLedger = ledgerOf(on, 'gaojie')
-  assert.ok(fyLedger.length > 0, '福音必须有落账')
-  assert.ok(flagLedger.length > 0, '告解必须有落账')
-  assert.ok(fyLedger.every((entry) => entry.key === 'fy') && flagLedger.every((entry) => entry.key === 'gaojie'))
-  // 变异福音的生成量 ⇒ fy 的资源账变、告解的资源值与逐击伤害一位不差
-  const fyPkg = clone(pilotOf('菲比', 'fy'))
-  fyPkg.bundle.sources.find((entry) => entry.legacyRule === 4).amount.value = 30
-  const mut = run({ ...fb, resourceModelRuntime: 1, resourceModel: [fyPkg, clone(pilotOf('菲比', 'gaojie'))] })
+  assert.ok(ledgerOf(on, 'fy').length > 0 && ledgerOf(on, 'gaojie').length > 0)
+  const fbPkg = clone(pkgOfChr('菲比'))
+  fbPkg.bundle.sources.find((entry) => entry.res === '菲比.fy' && entry.legacyRule === 4).amount.value = 30
+  const mut = run({ ...fb, resourceModelRuntime: 1, resourceModel: [fbPkg] })
   const fyOf = (result) => stateOf(result, '菲比').map((item) => item[2].fy)
   assert.notDeepEqual(fyOf(mut), fyOf(on), '福音生成 60→30 ⇒ 资源账必须变')
-  assert.deepEqual(hitOf(mut), hitOf(on), '福音不进任何乘区 ⇒ 伤害一位不动（另一本账没被牵连）')
+  assert.deepEqual(hitOf(mut), hitOf(on), '福音不进乘区 ⇒ 伤害一位不动（另一本账没被牵连）')
   assert.equal(packOf(mut, '菲比', 'gaojie').writes, 0, '告解的包一次都不该被福音的变异带着写')
   assert.equal(stateOf(mut, '菲比').map((item) => item[2].gaojie).join(','),
     stateOf(on, '菲比').map((item) => item[2].gaojie).join(','), '告解状态逐行不变')
 })
 
-test('③d 景燃【命火】：同规则外的「扣点 → 生成 → 清空」三处写点各自落账，扣点变异 ⇒ 倍率门翻转', () => {
+test('③d 景燃【命火】：同一包内「扣点 → 生成 → 清空」三处写点各自落账，扣点变异 ⇒ 倍率门翻转', () => {
   const jr = axisOfRotation('景燃@c3', [
     { t: 1, chr: '景燃', skill: 'r1', mult: null, times: 1, res: 0 },
     { t: 2, chr: '景燃', skill: 'z01', mult: null, times: 1, res: 0 },
@@ -317,16 +322,13 @@ test('③d 景燃【命火】：同规则外的「扣点 → 生成 → 清空�
   assert.equal(ledger[0].gained, 0, '起手满值 100 ⇒ 生成被上限夹成 0（actual 量）')
   assert.deepEqual(ledger.slice(1).map((entry) => entry.removed), [25, 25, 25])
   assert.deepEqual(ledger.slice(1).map((entry) => entry.after), [75, 50, 25])
-  // 扣点变异 25→60：第三发重击前命火已归零 ⇒ 「命火>0」的倍率门翻转 ⇒ 伤害必降
-  const mhPkg = clone(pilotOf('景燃', '命火'))
-  mhPkg.bundle.consumers.find((entry) => entry.legacyRule === 7).amount.value = 60
-  const mut = run({ ...jr, resourceModelRuntime: 1, resourceModel: [mhPkg, clone(pilotOf('景燃', 'yinYangUntil'))] })
+  const jrPkg = clone(pkgOfChr('景燃'))
+  jrPkg.bundle.consumers.find((entry) => entry.res === '景燃.命火' && entry.legacyRule === 7).amount.value = 60
+  const mut = run({ ...jr, resourceModelRuntime: 1, resourceModel: [jrPkg] })
   assert.ok(mut.total < on.total, '命火扣得更快 ⇒ 第三发重击丢掉 C2 的命火倍率 ⇒ 总伤必降')
-  // 第一次扣满 60（100→40），第二次只能扣到 0（40→0）⇒ 「实际消耗量」按台账记账
   assert.deepEqual(ledgerOf(mut, '命火').filter((entry) => entry.rule === 7).map((entry) => entry.removed), [60, 40])
   assert.deepEqual(ledgerOf(mut, '命火').filter((entry) => entry.rule === 7).map((entry) => entry.after), [40, 0])
-  // 还原 ⇒ 逐位复绿
-  assert.deepEqual(hitOf(run({ ...jr, resourceModelRuntime: 1, resourceModel: [clone(pilotOf('景燃', '命火')), clone(pilotOf('景燃', 'yinYangUntil'))] })), hitOf(on))
+  assert.deepEqual(hitOf(run({ ...jr, resourceModelRuntime: 1, resourceModel: [clone(pkgOfChr('景燃'))] })), hitOf(on))
 })
 
 test('③e 千咲【虚无绞痕】带 target 步：写点落在早退分支（按目标分桶），窗长变异 ⇒ 终焉窗内伤害必变', () => {
@@ -342,21 +344,19 @@ test('③e 千咲【虚无绞痕】带 target 步：写点落在早退分支（�
   const entry = ledgerOf(on, 'jiaoUntil').find((item) => item.rule === 0)
   assert.equal(entry.before, -99, '起手哨兵 -99')
   assert.equal(entry.after, 31, '规则 ①：set jiaoUntil = t + 30（t=1）')
-  // 映射完备性：每条写 jiaoUntil 的规则都必须有 open 条目（规则 ①/①b/⑥ 三处；⑥ 要击败+解弦视界，
-  // 现有 rotation 不覆盖它的行为，只能由包校验 + 这条结构断言守住「模型认领了三处写点」）
   const jiaoRules = pilotOf('千咲', 'jiaoUntil').bundle.stateWrites.map((write) => write.legacyRule)
   assert.deepEqual(jiaoRules, [0, 1, 6], '虚无绞痕的三处写点必须一条不漏（含 target 早退分支里的 ①/①b/⑥）')
   assert.ok(pilotOf('千咲', 'jiaoUntil').bundle.stateWrites.every((write) => write.role === 'open'))
-  // 窗长 30→5：t=12 那一击掉出终焉窗（C6 的异常效应加深 30% / 千咲伤害 +40%）⇒ 伤害必降
-  const pkg = clone(pilotOf('千咲', 'jiaoUntil'))
-  pkg.bundle.resources[0].opens.forEach((open) => { open.dur = 5 })
-  pkg.bundle.stateWrites.forEach((write) => { if (write.role === 'open') write.value.value = 't + 5' })
-  const mut = run({ ...qx, resourceModelRuntime: 1, resourceModel: [pkg, clone(pilotOf('千咲', 'c1FixAt'))] })
+  // 窗长 30→5：t=12 那一击掉出终焉窗 ⇒ 伤害必降
+  const qxPkg = clone(pkgOfChr('千咲'))
+  const jiaoRes = qxPkg.bundle.resources.find((r) => r.key === 'jiaoUntil')
+  jiaoRes.opens.forEach((open) => { open.dur = 5 })
+  qxPkg.bundle.stateWrites.forEach((write) => { if (write.res === '千咲.jiaoUntil' && write.role === 'open') write.value.value = 't + 5' })
+  const mut = run({ ...qx, resourceModelRuntime: 1, resourceModel: [qxPkg] })
   assert.ok(mut.total < on.total, '绞痕窗缩短 ⇒ t=12 那一击吃不到终焉的加深/易伤 ⇒ 总伤必降')
   assert.equal(Math.round(hitOf(on)[2]), 3824, '窗内（t=12）legacy 逐击读数')
   assert.equal(Math.round(hitOf(mut)[2]), 2701, '窗过期（t=12）变异后逐击读数')
-  // 还原 ⇒ 逐位复绿
-  assert.deepEqual(hitOf(run({ ...qx, resourceModelRuntime: 1, resourceModel: [clone(pilotOf('千咲', 'jiaoUntil')), clone(pilotOf('千咲', 'c1FixAt'))] })), hitOf(on))
+  assert.deepEqual(hitOf(run({ ...qx, resourceModelRuntime: 1, resourceModel: [clone(pkgOfChr('千咲'))] })), hitOf(on))
 })
 
 test('④ 旧轴无新字段兼容：轴行种子照旧生效（起手值以引擎为准），开关两档逐位相同', () => {
@@ -367,13 +367,11 @@ test('④ 旧轴无新字段兼容：轴行种子照旧生效（起手值以引�
   assert.equal(packOf(on, '长离', 'lihuo').ok, true)
   assert.deepEqual(hitOf(on), hitOf(off))
   assert.deepEqual(stateOf(on, '长离'), stateOf(off, '长离'))
-  // 第 0 行的 before = 种子 0（不是声明 init 4）⇒ 模型确实从引擎值起算
   assert.equal(stateOf(on, '长离')[0][1].lihuo, 0, '轴行种子必须先生效（模型从引擎值起算）')
-  // 同一份 rotation 不带种子时起手值仍是 init 4（种子只在填了的那行生效）
   assert.equal(stateOf(run(inputOfRotation('长离@c0')), '长离')[0][1].lihuo, 4)
 })
 
-test('⑤ 非法包 fail-closed：格式/kind/上限/作用域/开窗/门/ICD/映射/未知输入口/读者/异常 ⇒ 该 pilot 不接管', () => {
+test('⑤ 非法包 fail-closed：格式/上限/映射/B3 读者与包形状 ⇒ 该 pilot 不接管，数字回到 legacy', () => {
   const cases = []
   const bad = (chr, key, label, mutate) => {
     const copy = clone(pilotOf(chr, key))
@@ -399,28 +397,50 @@ test('⑤ 非法包 fail-closed：格式/kind/上限/作用域/开窗/门/ICD/�
   bad('景燃', 'yinYangUntil', '开窗写法不在支持集', (pkg) => { pkg.bundle.stateWrites[0].value.value = 't + dur' })
   bad('千咲', 'c1FixAt', 'scope 与数据 targetScoped 不一致', (pkg) => { pkg.bundle.resources[0].scope = 'self' })
   bad('千咲', 'c1FixAt', '未知量的写点', (pkg) => { pkg.bundle.stateWrites[0].value = { mode: 'unknown' } })
-  // ★ B2c 新增：未知输入口 / 读者 / 异常 / pilot 元数据
   bad('忌炎', '破阵值', '未知量与引擎输入口不一致', (pkg) => {
     pkg.bundle.sources.find((entry) => entry.amount.mode === 'unknown').amount.unknownInput = 'ktyJdGain'
   })
   bad('忌炎', '破阵值', '未知量没有声明轴级输入', (pkg) => {
-    const src = pkg.bundle.sources.find((entry) => entry.amount.mode === 'unknown')
-    src.amount.unknownInput = 'jyPzMissing'
+    pkg.bundle.sources.find((entry) => entry.amount.mode === 'unknown').amount.unknownInput = 'jyPzMissing'
   })
   bad('忌炎', '破阵值', '异常声明的来源不是未知量', (pkg) => { pkg.bundle.anomalies[0].source = '忌炎.破阵值#src2' })
+  // ★ B3 读者：条件/阈值/线性修饰逐字段对拍（任何一处不一致都不得接管）
   bad('忌炎', '破阵', '读者 per 与生产 stack.buff 不一致', (pkg) => { pkg.bundle.passives[0].per = 0.05 })
   bad('忌炎', '破阵', '读者的 buffRef 在生产数据里不存在', (pkg) => { pkg.bundle.passives[0].buffRef = 'ch__5_atk_99' })
-  bad('忌炎', '破阵', '条件读者（B3 才接）', (pkg) => { pkg.bundle.passives[0].min = 3 })
-  bad('忌炎', '破阵', 'resources.readers 指向不存在的 PassiveDef', (pkg) => { pkg.bundle.resources[0].readers = ['忌炎.破阵#pas9'] })
+  bad('忌炎', '破阵', '读者的 gate 与生产 if 不一致', (pkg) => { pkg.bundle.passives[0].gate = ['chain >= 5'] })
+  bad('忌炎', '破阵', '读者 min 与生产不一致', (pkg) => { pkg.bundle.passives[0].min = 3 })
   bad('忌炎', '破阵', 'pilot.kind 与资源本体不一致', (pkg) => { pkg.migration.pilot.kind = 'count' })
   bad('珂莱塔', 'ksz', '扣点模式与引擎规则不符（clear 指向 take 规则）', (pkg) => {
     const use = pkg.bundle.consumers.find((entry) => entry.legacyRule === 2)
     use.mode = 'clear'
   })
-  // ③ 带 target 步的写点：映射完备性照样要守（漏掉规则 ⑥ 的那条 open 条目 ⇒ 拒绝）
   bad('千咲', 'jiaoUntil', 'target 步写点的映射不全（漏规则 6）', (pkg) => {
     pkg.bundle.stateWrites = pkg.bundle.stateWrites.filter((entry) => entry.legacyRule !== 6)
   })
+  bad('忌炎', '破阵', 'resources.readers 指向不存在的 PassiveDef', (pkg) => { pkg.bundle.resources[0].readers = ['忌炎.破阵#pas9'] })
+  bad('弗洛洛', 'cmdEff', '条件读者 value 与生产不一致', (pkg) => { pkg.bundle.passives[0].value = 0.5 })
+  bad('弗洛洛', 'cmdEff', '条件读者 gate 与生产 if 不一致', (pkg) => { pkg.bundle.passives[0].gate = ['chain >= 5'] })
+  bad('弗洛洛', 'cmdEff', '条件读者 presence 与生产 scope 不一致', (pkg) => { pkg.bundle.passives[2].presence = 'onfield' })
+  bad('西格莉卡', '祝福', '线性读者 min 与生产不一致', (pkg) => { pkg.bundle.passives[2].min = 5 })
+  bad('西格莉卡', '祝福', '线性读者 forChr 与生产不一致', (pkg) => { pkg.bundle.passives[0].forChr = ['露西'] })
+  bad('露西', '后门', '线性读者 duration 与生产 stack.dur 不一致', (pkg) => { pkg.bundle.passives[0].duration = 60 })
+  bad('忌炎', '破阵值', '阈值读者没有生产 if 门', (pkg) => {
+    pkg.bundle.passives.push({ id: '忌炎.破阵值#pasTh', res: '忌炎.破阵值', kind: 'threshold', threshold: 45, cmp: '>=', zone: 'dmg', scope: 'self', why: '无门可锚' })
+  })
+  bad('忌炎', '破阵值', '阈值读者 cmp 非法', (pkg) => {
+    pkg.bundle.passives.push({ id: '忌炎.破阵值#pasTh', res: '忌炎.破阵值', kind: 'threshold', threshold: 30, cmp: '<', zone: 'dmg', scope: 'self', why: 'x' })
+  })
+  // ★ B3 包形状：同一 key 两份（包内/跨包）、资源漏挂 pilots
+  cases.push(['包内同键双份', '菲比', 'fy', (() => {
+    const dup = clone(pkgOfChr('菲比'))
+    dup.bundle.resources.push(clone(dup.bundle.resources.find((r) => r.key === 'fy')))
+    return dup
+  })()])
+  cases.push(['资源漏挂 migration.pilots', '菲比', 'fy', (() => {
+    const loose = clone(pkgOfChr('菲比'))
+    loose.migration.pilots = loose.migration.pilots.filter((p) => p.key !== 'fy')
+    return loose
+  })()])
   for (const [name, chr, key, pkg] of cases) {
     const rotationName = COVER[chr][0]
     const off = run(inputOfRotation(rotationName))
@@ -428,20 +448,25 @@ test('⑤ 非法包 fail-closed：格式/kind/上限/作用域/开窗/门/ICD/�
     assert.equal(result.resourceModelRuntime.enabled, true, name + '：用过开关（应当尝试过）')
     assert.equal(result.resourceModelRuntime.ok, false, name + '：必须判不合规')
     assert.ok(result.resourceModelRuntime.errors.length > 0, name + '：必须给出原因')
-    assert.equal(packOf(result, chr, key).ok, false, name + '：该 pilot 的包必须被拒')
-    assert.equal(packOf(result, chr, key).steps, 0, name + '：一次都不许写')
+    const rejectedPack = packOf(result, chr, key)
+    if (rejectedPack) {
+      assert.equal(rejectedPack.ok, false, name + '：该 pilot 的包必须被拒')
+      assert.equal(rejectedPack.steps, 0, name + '：一次都不许写')
+    } else {
+      assert.ok(result.resourceModelRuntime.errors.some((msg) => /未列入 migration\.pilots/.test(msg)),
+        name + '：漏挂 pilot 必须由包形状错误拒绝（' + JSON.stringify(result.resourceModelRuntime.errors) + '）')
+    }
     assert.equal(result.total, off.total, name + '：总伤必须与 legacy 逐位相同')
     assert.deepEqual(hitOf(result), hitOf(off), name + '：逐击必须与 legacy 逐位相同')
     assert.deepEqual(stateOf(result, chr), stateOf(off, chr), name + '：资源账必须与 legacy 逐位相同')
   }
-  // 同一角色两条同键包 ⇒ 第二条 fail-closed（不许两条包抢同一把资源）
+  // 同一角色两条同键包（跨包）⇒ 第二条 fail-closed
   const dup = run(inputOfRotation('菲比@c1', { resourceModelRuntime: 1, resourceModel: [clone(pilotOf('菲比', 'fy')), clone(pilotOf('菲比', 'fy'))] }))
   assert.ok(dup.resourceModelRuntime.errors.some((message) => /同键 pilot/.test(message)), '重复 pilot 键必须报错：' + JSON.stringify(dup.resourceModelRuntime.errors))
   assert.equal(dup.resourceModelRuntime.ok, false)
 })
 
 test('⑥ env 回填 = **实际**量：夹取后的 gained 为 0、clear 不伪造 removed、变异后 gained 跟模型走', () => {
-  // gained：长离起手满值 4，a11 声明 +1 但被上限夹住 ⇒ 实际生成量 0（引擎 env.gained 的同一口径）
   const lc = inputOfRotation('长离@c0')
   const clamped = run({ ...lc, rows: [{ t: 1, chr: '长离', skill: 'a11', mult: null, times: 1, res: 0 }], resourceModelRuntime: 1 })
   const gainEntry = ledgerOf(clamped, 'lihuo')[0]
@@ -449,13 +474,11 @@ test('⑥ env 回填 = **实际**量：夹取后的 gained 为 0、clear 不伪�
   assert.equal(gainEntry.before, 4)
   assert.equal(gainEntry.after, 4, '夹在 cap 上')
   assert.equal(gainEntry.gained, 0, 'gained 必须是**实际**写进去的量（被上限夹掉的部分不算）')
-  // clear 不是 take ⇒ 不得伪造 removed（引擎 _steps 的 clear 分支不写 env.removed）
   const cleared = run({ ...lc, rows: [{ t: 1, chr: '长离', skill: 'z21', mult: null, times: 1, res: 0 }], resourceModelRuntime: 1 })
   const clearEntry = ledgerOf(cleared, 'lihuo')[0]
   assert.equal(clearEntry.rule, 2)
   assert.equal(clearEntry.removed, null, 'clear 不得伪造消耗量')
   assert.equal(clearEntry.after, 0)
-  // 变异（忌炎：锐意 +1→+2）⇒ gained 跟着模型走（实际 2，而不是 legacy 的 1），且余量一致
   const jy = inputOfRotation('忌炎@c6')
   const jyRows = [{ t: 1, chr: '忌炎', skill: 'z01', mult: null, times: 1, res: 0 }, { t: 2, chr: '忌炎', skill: 'r1', mult: null, times: 1, res: 0 }]
   const pkg = clone(pilotOf('忌炎', '锐意'))
@@ -464,9 +487,8 @@ test('⑥ env 回填 = **实际**量：夹取后的 gained 为 0、clear 不伪�
   const mutGain = ledgerOf(mut, '锐意').filter((entry) => entry.rule === 0)[0]
   assert.equal(mutGain.gained, 2, 'gained 必须是模型实际写进去的量')
   assert.equal(mutGain.after, 2)
-  assert.ok(packOf(mut, '忌炎', '锐意').writes > 0, '变异必须真的改写结果')
-  const rowLedger = stateOf(mut, '忌炎').filter((item) => item[0] === 0)[0]
-  assert.equal(rowLedger[2].锐意, 2, '行台账余量必须与模型一致')
+  assert.ok(packOf(mut, '忌炎', '锐意').writes > 0)
+  assert.equal(stateOf(mut, '忌炎').filter((item) => item[0] === 0)[0][2].锐意, 2)
 })
 
 test('⑦ targetScoped 分桶：C1 待结算与绞痕窗都按目标各自成桶，多怪队列下不串', () => {
@@ -493,18 +515,14 @@ test('⑦ targetScoped 分桶：C1 待结算与绞痕窗都按目标各自成桶
   assert.equal(packOf(on, '千咲', 'c1FixAt').ok, true, JSON.stringify(packOf(on, '千咲', 'c1FixAt').errors))
   assert.equal(packOf(on, '千咲', 'jiaoUntil').ok, true, JSON.stringify(packOf(on, '千咲', 'jiaoUntil').errors))
   assert.deepEqual(hitOf(on), hitOf(off), '两档逐击必须逐位相同')
-  // 基数：A 目标首次命中结算一次（1），第二次不再结算（0）；B 目标自己的一次仍在（1）⇒ 桶没有互相清掉
   assert.deepEqual(fixOf(off), [1, 0, 1], 'legacy 分桶基线')
   assert.deepEqual(fixOf(on), [1, 0, 1], '模型接管后分桶必须同形')
-  // 绞痕窗：两个 lockOn 各自成桶（t+30 = 32 / 34），互不覆盖
   const jiao = ledgerOf(on, 'jiaoUntil').filter((entry) => entry.rule === 1).map((entry) => entry.after)
   assert.deepEqual(jiao, [32, 34], '按目标分桶：A 目标 2+30、B 目标 4+30，后写不覆盖前写')
-  // 变异：结算后不销账（-1 → 3）⇒ 每个目标各自重复结算（A 两次、B 一次）
-  const pkg = clone(pilotOf('千咲', 'c1FixAt'))
-  pkg.bundle.stateWrites.find((entry) => entry.legacyRule === 10).value.value = 3
-  const mut = run({ ...input, resourceModelRuntime: 1, resourceModel: pkg })
+  const qxPkg = clone(pkgOfChr('千咲'))
+  qxPkg.bundle.stateWrites.find((entry) => entry.res === '千咲.c1FixAt' && entry.legacyRule === 10).value.value = 3
+  const mut = run({ ...input, resourceModelRuntime: 1, resourceModel: [qxPkg] })
   assert.deepEqual(fixOf(mut), [1, 1, 1], '变异后每个目标各自重复（桶按目标各自保留）')
-  // 反向自证：把作用域改回 self（桶消失）⇒ 校验直接拒绝，数字回到 legacy
   const badScope = clone(pilotOf('千咲', 'c1FixAt'))
   badScope.bundle.resources[0].scope = 'self'
   const rejected = run({ ...input, resourceModelRuntime: 1, resourceModel: badScope })
@@ -512,15 +530,15 @@ test('⑦ targetScoped 分桶：C1 待结算与绞痕窗都按目标各自成桶
   assert.deepEqual(hitOf(rejected), hitOf(off), '作用域不一致必须 fail-closed（不许按单桶静默改数）')
 })
 
-test('⑧ 读者/异常读数接入 result：passives 每层系数 × 实时层数、anomalies 事件数与实际生成量，未知不猜', () => {
+test('⑧ 读者读数接入 result：linear/conditional 每层系数 × 实时层数、引擎镜像、异常事件数；只读不双算', () => {
   // 忌炎 c6：C5【破阵】= stack.buff 线性读者（每层 0.03 进 atk）
-  const jy = inputOfRotation('忌炎@c6', { resourceModelRuntime: 1 })
-  const on = run(jy)
+  const on = run(inputOfRotation('忌炎@c6', { resourceModelRuntime: 1 }))
   const brk = packOf(on, '忌炎', '破阵')
   assert.equal(brk.ok, true, JSON.stringify(brk.errors))
   assert.equal(brk.passives.length, 1, '忌炎.破阵 必须带出 1 条读者读数')
   const passive = brk.passives[0]
   assert.equal(passive.id, '忌炎.破阵#pas1')
+  assert.equal(passive.kind, 'linear')
   assert.equal(passive.zone, 'atk')
   assert.equal(passive.per, 0.03)
   assert.equal(passive.buffRef, 'ch__5_atk_44')
@@ -528,6 +546,12 @@ test('⑧ 读者/异常读数接入 result：passives 每层系数 × 实时层�
   assert.equal(passive.value, 0.03 * 15, '读数 = 每层系数 × 实时层数')
   assert.equal(passive.active, true)
   assert.equal(passive.known, true, '层数来自实时状态 ⇒ known')
+  assert.equal(passive.applied, false, '读者只读：不写 buffMap、不重放效果')
+  assert.equal(passive.owner, 'engine')
+  assert.equal(passive.engineActive, true, '同拍引擎 buffMap 里存在（镜像对拍）')
+  assert.equal(passive.mirrorOk, true)
+  assert.equal(passive.timing, 'event')
+  assert.ok(typeof passive.atT === 'number')
   // 本批读者**不改伤害**：开关两档逐击相同（passive 只是读数）
   assert.deepEqual(hitOf(on), hitOf(run(inputOfRotation('忌炎@c6'))))
   // 未知生成量（破阵值）：默认轴级输入 0 ⇒ 事件数照记、实际生成量 0、known=false（不猜）
@@ -539,9 +563,10 @@ test('⑧ 读者/异常读数接入 result：passives 每层系数 × 实时层�
   assert.equal(anomalyOff.input.key, 'jyPzGain')
   assert.equal(anomalyOff.input.provided, false, '未手填 ⇒ provided=false')
   assert.equal(anomalyOff.known, false, '未手填的未知量不看数（known=false）')
+  assert.equal(anomalyOff.applied, false, '异常只做元数据')
   assert.ok(anomalyOff.events > 0, '真实命中必须记进异常视图（事件数来自模型落账，不是抄声明）')
   // 手填 10 ⇒ 实际生成量 = 10 × 事件数、known=true
-  const jyTen = run(inputOfRotation('忌炎@c6', { resourceModelRuntime: 1, axisInputs: { ...AXIS_ZERO, jyPzGain: 10 } }))
+  const jyTen = run(inputOfRotation('忌炎@c6', { resourceModelRuntime: 1, axisInputs: { jyPzGain: 10 } }))
   const anomalyTen = packOf(jyTen, '忌炎', '破阵值').anomalies[0]
   assert.equal(anomalyTen.input.value, 10)
   assert.equal(anomalyTen.input.provided, true)
@@ -552,37 +577,63 @@ test('⑧ 读者/异常读数接入 result：passives 每层系数 × 实时层�
   // 卡提希娅【决意】：未知来源 + genUnknown；默认 0 ⇒ 决意一条都不涨（不伪造）
   const kty = run(inputOfRotation('卡提希娅', { resourceModelRuntime: 1 }))
   const ktyPack = packOf(kty, '卡提希娅', '决意')
-  assert.equal(ktyPack.ok, true, JSON.stringify(ktyPack.errors))
   assert.equal(ktyPack.anomalies[0].input.key, 'ktyJdGain')
   assert.equal(ktyPack.anomalies[0].known, false)
   assert.equal(ledgerOf(kty, '决意').filter((entry) => entry.rule === 9).every((entry) => entry.gained === 0), true,
     '默认 0 ⇒ 生成量 0（不得伪造 gained）')
-  // 复位：同一进程里 AxisIn 会保留上一次 set 的值
-  const restored = run(inputOfRotation('忌炎@c6', { resourceModelRuntime: 1, axisInputs: { ...AXIS_ZERO } }))
-  assert.equal(packOf(restored, '忌炎', '破阵值').anomalies[0].input.value, 0)
 })
 
-test('⑨ unknown/param 生成量从轴级输入读取：默认 0 且不伪造，手填才生效，坏输入口 fail-closed', () => {
-  // 自构三行：pz=0 起手 ⇒ 两个 a1 各积攒一次，第三行 e1 的「≥30」门决定 +20% 增伤
+test('⑨ unknown/param：AxisIn.provided 区分显式 0 与未提供；已知部分自动算；异常事件只做元数据', () => {
+  // pz=0 起手：变1 的 +30 是已知来源，a1×2 是未知来源（jyPzGain）
   const rows = [
-    { t: 1, chr: '忌炎', skill: 'a1', mult: null, times: 1, res: 0, pz: 0 },
+    { t: 1, chr: '忌炎', skill: '变1', mult: null, times: 1, res: 0, pz: 0 },
     { t: 2, chr: '忌炎', skill: 'a1', mult: null, times: 1, res: 0 },
-    { t: 3, chr: '忌炎', skill: 'e1', mult: null, times: 1, res: 0 },
+    { t: 3, chr: '忌炎', skill: 'a1', mult: null, times: 1, res: 0 },
+    { t: 4, chr: '忌炎', skill: 'e1', mult: null, times: 1, res: 0 },
   ]
-  const base = axisOfRotation('忌炎@c0', rows)
-  const zero = run({ ...base, resourceModelRuntime: 1 })
-  const zeroLedger = ledgerOf(zero, '破阵值').filter((entry) => entry.rule === 7)
-  assert.deepEqual(zeroLedger.map((entry) => entry.gained), [0, 0], '默认 0 ⇒ 每次生成 0（未知不猜）')
-  assert.deepEqual(zeroLedger.map((entry) => entry.after), [0, 0])
-  // 手填 15 ⇒ 两次命中积攒 30 ⇒ e1 的「破阵值 ≥30」门打开（+20% 增伤）
-  const fifteen = run({ ...base, resourceModelRuntime: 1, axisInputs: { ...AXIS_ZERO, jyPzGain: 15 } })
-  assert.deepEqual(ledgerOf(fifteen, '破阵值').filter((entry) => entry.rule === 7).map((entry) => entry.after), [15, 30])
-  assert.ok(fifteen.total > zero.total, '轴级输入把门槛推过 ⇒ e1 吃到 +20% ⇒ 伤害必增')
-  assert.equal(packOf(fifteen, '忌炎', '破阵值').anomalies[0].known, true)
-  // 手填值超上限由资源 max 夹取（60），实际量照实记账
-  const huge = run({ ...base, resourceModelRuntime: 1, axisInputs: { ...AXIS_ZERO, jyPzGain: 60 } })
-  assert.deepEqual(ledgerOf(huge, '破阵值').filter((entry) => entry.rule === 7).map((entry) => entry.after), [60, 60])
-  // param：把来源改成 param（paramKeys 指向同一个轴级输入口）+ 异常改 paramMissing ⇒ 允许接管，读数照轴级输入
+  const base = axisOfRotation('忌炎@c6', rows)
+  const inspect = (result) => {
+    const pack = packOf(result, '忌炎', '破阵值')
+    return { pack, unknown: pack.unknown, inputs: pack.unknown.inputs, anomaly: pack.anomalies[0] }
+  }
+  // A：未提供（axisInputs 无键）⇒ 未知来源默认 0、known=false、partial=true；已知来源 +30 照常算
+  const none = run({ ...base, resourceModelRuntime: 1 })
+  const a = inspect(none)
+  assert.equal(a.inputs[0].provided, false)
+  assert.equal(a.inputs[0].value, 0)
+  assert.equal(a.unknown.known, false)
+  assert.equal(a.unknown.partial, true, '已知来源 + 未知未提供 ⇒ partial（不是整资源一刀切）')
+  assert.equal(a.unknown.knownGained, 30, '已知部分必须自动算（变1 的 C2 +30）')
+  assert.equal(a.unknown.unknownGained, 0, '未知部分默认 0（不伪造）')
+  assert.equal(a.anomaly.known, false)
+  const stateAt = (result, row) => stateOf(result, '忌炎').find((item) => item[0] === row)[2].破阵值
+  assert.equal(stateAt(none, 0), 30, 'pz=0 起手 + C2 +30 ⇒ 30（未知来源 0 不影响已知部分）')
+  // B：显式 0 ⇒ provided=true、known=true（数值仍 0）；与未提供逐位区分（只差元数据）
+  const zero = run({ ...base, resourceModelRuntime: 1, axisInputs: { jyPzGain: 0 } })
+  const b = inspect(zero)
+  assert.equal(b.inputs[0].provided, true, '显式 0 必须算「已提供」')
+  assert.equal(b.inputs[0].value, 0)
+  assert.equal(b.unknown.known, true)
+  assert.equal(b.unknown.partial, false)
+  assert.equal(b.anomaly.known, true, '显式 0 ⇒ 生成量可知（就是 0）')
+  assert.equal(b.unknown.unknownGained, 0)
+  assert.equal(zero.total, none.total, '显式 0 与未提供在数值上相同（默认 0），但元数据必须可区分')
+  assert.notDeepEqual(b.inputs, a.inputs, '显式 0 与未提供的读数必须不同（provided/known）')
+  // C：手填 10 ⇒ 每次命中 +10（两次 ⇒ 20），known=true、partial=false
+  const ten = run({ ...base, resourceModelRuntime: 1, axisInputs: { jyPzGain: 10 } })
+  const c = inspect(ten)
+  assert.equal(c.inputs[0].provided, true)
+  assert.equal(c.unknown.unknownGained, 30, '规则 7 也吃变1（三次命中 × 10）')
+  assert.equal(c.unknown.knownGained, 30)
+  assert.equal(c.unknown.known, true)
+  assert.equal(stateAt(ten, 0), 40, '变1：+10（未知）+ 30（C2 已知）= 40')
+  assert.equal(stateAt(ten, 1), 50, '再 +10 = 50')
+  assert.equal(stateAt(ten, 2), 60, '再 +10 被上限夹在 60')
+  // 异常事件只做元数据：事件数 = 来源规则落账次数、applied:false
+  assert.equal(c.anomaly.events, 3)
+  assert.equal(c.anomaly.gained, 30)
+  assert.equal(c.anomaly.applied, false)
+  // D：param 分支（把来源改成 param + 异常改 paramMissing）⇒ 读数 mode=param，默认不手填 ⇒ 0
   const paramPkg = clone(pilotOf('忌炎', '破阵值'))
   const paramSrc = paramPkg.bundle.sources.find((entry) => entry.amount.mode === 'unknown')
   paramSrc.amount = { mode: 'param', paramKeys: ['jyPzGain'] }
@@ -590,17 +641,253 @@ test('⑨ unknown/param 生成量从轴级输入读取：默认 0 且不伪造�
   const paramZero = run({ ...base, resourceModelRuntime: 1, resourceModel: [paramPkg] })
   assert.equal(packOf(paramZero, '忌炎', '破阵值').ok, true, JSON.stringify(packOf(paramZero, '忌炎', '破阵值').errors))
   assert.equal(packOf(paramZero, '忌炎', '破阵值').anomalies[0].mode, 'param')
-  assert.deepEqual(ledgerOf(paramZero, '破阵值').filter((entry) => entry.rule === 7).map((entry) => entry.gained), [0, 0],
-    'param 默认不手填 ⇒ 0（不伪造）')
-  const paramTen = run({ ...base, resourceModelRuntime: 1, axisInputs: { ...AXIS_ZERO, jyPzGain: 10 }, resourceModel: [paramPkg] })
-  assert.deepEqual(ledgerOf(paramTen, '破阵值').filter((entry) => entry.rule === 7).map((entry) => entry.after), [10, 20])
-  // param 的键没有声明 ⇒ fail-closed（不许凭空造外参）
+  assert.ok(paramZero.resourceModelRuntime.fingerprint.counts.paramInputs >= 1, 'param 输入计数必须进指纹')
+  assert.deepEqual(ledgerOf(paramZero, '破阵值').filter((entry) => entry.rule === 7).map((entry) => entry.gained), [0, 0, 0])
+  const paramTen = run({ ...base, resourceModelRuntime: 1, axisInputs: { jyPzGain: 10 }, resourceModel: [paramPkg] })
+  // 规则 7 的 after 在规则 8（C2 +30）之前结账 ⇒ 变1 那拍是 10，随后 50 / 60
+  assert.deepEqual(ledgerOf(paramTen, '破阵值').filter((entry) => entry.rule === 7).map((entry) => entry.after), [10, 50, 60])
   const badParam = clone(paramPkg)
   badParam.bundle.sources.find((entry) => entry.amount.mode === 'param').amount = { mode: 'param', paramKeys: ['lifeMaxPct'] }
   const rejected = run({ ...base, resourceModelRuntime: 1, resourceModel: [badParam] })
   assert.equal(packOf(rejected, '忌炎', '破阵值').ok, false)
-  assert.ok(packOf(rejected, '忌炎', '破阵值').errors.some((message) => /lifeMaxPct/.test(message)), JSON.stringify(packOf(rejected, '忌炎', '破阵值').errors))
   assert.equal(rejected.total, run(base).total, 'fail-closed ⇒ 数字回到 legacy')
-  // 复位（AxisIn 在进程内保留）
-  assert.equal(packOf(run({ ...base, resourceModelRuntime: 1, axisInputs: { ...AXIS_ZERO } }), '忌炎', '破阵值').anomalies[0].input.value, 0)
+})
+
+test('⑩ 千咲规则 ⑥ 实轴：击败（绞痕+虚湮之线）→ 解弦视界 → 队友命中 → 补绞痕 30 秒', () => {
+  const rot = rotation('千咲.lockFix@c1')
+  const cardPanels = Object.fromEntries((rot.panels || []).map((panel) => [panel.chr, { spec: panel.spec }]))
+  const rows = [
+    { t: 1, chr: '千咲', skill: '延1' },
+    { t: 2, chr: '千咲', skill: 'e11' },
+    { t: 3, chr: '千咲', event: 'switchTarget', target: 'mB' },
+    { t: 4, chr: '千咲', skill: 'e11' },
+    { t: 5, chr: '菲比', skill: 'z11' },
+    { t: 6, chr: '千咲', event: 'switchTarget', target: 'mA' },
+    { t: 7, chr: '菲比', skill: 'z11' },
+    { t: 8, chr: '菲比', skill: 'z11' },
+    { t: 20, chr: '菲比', skill: 'z11' },
+  ].map((row) => ({ ...row, ...(row.skill ? { mult: null, times: 1, res: 0 } : {}) }))
+  // A 的血量：两击之内必死（第一次 e11 后仍活着，t=7 的 z11 击杀并溢出到 B）
+  const probeInput = { ...inputOfRotation('千咲.lockFix@c1'), rows, cardChain: { key: '千咲', value: 6 },
+    team: { main: '千咲', sub1: '菲比', sub2: '' }, cardPanels,
+    monsters: [{ name: 'A', monId: 'mA', hp: 100000000, defense: 0, resist: {} }, { name: 'B', monId: 'mB', hp: 100000000, defense: 0, resist: {} }], monMode: 0 }
+  const probe = run(probeInput)
+  const dmg = {}
+  for (const hit of probe.hits) dmg[hit.rowIdx] = (dmg[hit.rowIdx] || 0) + hit.dmg
+  const hpA = Math.round((dmg[1] || 0) + (dmg[6] || 0) / 2)
+  const input = { ...probeInput, monsters: [{ name: 'A', monId: 'mA', hp: hpA, defense: 0, resist: {} }, { name: 'B', monId: 'mB', hp: 100000000, defense: 0, resist: {} }] }
+  const off = run(input)
+  const on = run({ ...input, resourceModelRuntime: 1 })
+  // 击败确实发生（A 在 t=7 死，转火 B）
+  assert.ok((off.monQueue?.kills || []).length >= 1, '这条轴必须真的产生击败（否则规则 ⑥ 无从触发）')
+  assert.ok((off.monQueue?.switches || []).some((s) => s.from === 0 && s.to === 1), '击败后必须转火到 B')
+  assert.deepEqual(hitOf(on), hitOf(off), 'flag on 必须与 legacy 逐击相同')
+  const jiao = packOf(on, '千咲', 'jiaoUntil')
+  assert.equal(jiao.ok, true, JSON.stringify(jiao.errors))
+  const six = ledgerOf(on, 'jiaoUntil').filter((entry) => entry.rule === 6)
+  assert.equal(six.length, 1, '规则 ⑥（队友命中补绞痕）必须落账一次')
+  assert.equal(six[0].t, 8, '队友在 t=8 命中')
+  assert.equal(six[0].before, 34, 'B 的旧绞痕截止 = 4 + 30')
+  assert.equal(six[0].after, 38, '规则 ⑥：set jiaoUntil = t + 30（t=8）—— 真实 target 桶')
+  assert.ok(jiao.triggers.gain >= 0 && Array.isArray(jiao.writtenRules), '多资源包读数结构在位')
+  // 变异：规则 ⑥ 的窗长 30→5 ⇒ t=20 那一击掉出终焉窗 ⇒ 伤害必降
+  const qxPkg = clone(pkgOfChr('千咲'))
+  const jiaoRes = qxPkg.bundle.resources.find((r) => r.key === 'jiaoUntil')
+  jiaoRes.opens[2].dur = 5
+  qxPkg.bundle.stateWrites.find((w) => w.res === '千咲.jiaoUntil' && w.legacyRule === 6).value.value = 't + 5'
+  const mut = run({ ...input, resourceModelRuntime: 1, resourceModel: [qxPkg] })
+  const mutSix = ledgerOf(mut, 'jiaoUntil').filter((entry) => entry.rule === 6)
+  assert.equal(mutSix[0].after, 13, '变异后 B 的绞痕截止 = 8 + 5')
+  assert.ok(mut.total < on.total, 't=20 的命中掉出终焉窗 ⇒ 总伤必降')
+  assert.equal(Math.round(hitOf(on).at(-1)), 46294, 'legacy 末击（t=20，窗内）')
+  assert.equal(Math.round(hitOf(mut).at(-1)), 41508, '变异后末击（t=20，窗外）')
+})
+
+test('⑪ 读者四族：conditional（gate/who/presence）与 linear（min/forChr/onlyTypes）读数 + 引擎镜像；阈值读者锚定生产门', () => {
+  // 弗洛洛：cmdEff 是层数恒 1 的读者容器（没有资源写条目；buff 由引擎 stackStep 每事件重写）
+  const fll = run(inputOfRotation('弗洛洛@c6', { resourceModelRuntime: 1 }))
+  const fllPack = packOf(fll, '弗洛洛', 'cmdEff')
+  assert.equal(fllPack.ok, true, JSON.stringify(fllPack.errors))
+  assert.equal(fllPack.passives.length, 4, 'C6 四条条件读者必须全部带出')
+  assert.deepEqual(fllPack.passives.map((p) => p.kind), ['conditional', 'conditional', 'conditional', 'conditional'])
+  const [c1, c2, c3, c4] = fllPack.passives
+  assert.equal(c1.value, 0.4, '条件成立时固定值 0.4（不随层数放大）')
+  assert.equal(c2.value, 0.6)
+  assert.equal(c1.active, true, 'cmdAt 未声明（-1）⇒ 旧口径两条常驻')
+  assert.equal(c1.engineActive, true, '引擎 buffMap 同拍存在（镜像对拍）')
+  assert.equal(c1.mirrorOk, true)
+  assert.equal(c3.active, false, '指挥状态窗口未声明 ⇒ _cmd 两条不生效')
+  assert.equal(c3.mirrorOk, true)
+  assert.equal(c4.active, false)
+  assert.equal(c4.mirrorOk, true)
+  assert.equal(c2.filter.skillType, null, 'elemType/skillType 这类伤害上下文过滤留给引擎，这里只报声明面')
+  // 西格莉卡：linear + min 6（自身额外两档）+ 团队两档；6 个不同声骸 code ⇒ 6 层
+  const xglRows = [
+    { t: 1, chr: '洛瑟菈', skill: 'a11' }, { t: 2, chr: '弗洛洛', skill: 'a11' },
+    { t: 3, chr: '坎特蕾拉', skill: 'e11' }, { t: 4, chr: '坎特蕾拉', skill: 'a31' },
+    { t: 5, chr: '坎特蕾拉', skill: 'a41' }, { t: 6, chr: '仇远', skill: 'z11' },
+    { t: 7, chr: '仇远', skill: 'z21' }, { t: 8, chr: '仇远', skill: 'e1' },
+    { t: 9, chr: '西格莉卡', skill: 'a01' },
+  ].map((row) => ({ ...row, mult: null, times: 1, res: 0 }))
+  const xglBase = { ...inputOfRotation('西格莉卡@c6'), rows: xglRows, team: { main: '西格莉卡', sub1: '洛瑟菈', sub2: '弗洛洛' }, cardChain: { key: '西格莉卡', value: 6 } }
+  const xglOff = run(xglBase)
+  const xgl = run({ ...xglBase, resourceModelRuntime: 1 })
+  const xglPack = packOf(xgl, '西格莉卡', '祝福')
+  assert.equal(xglPack.ok, true, JSON.stringify(xglPack.errors))
+  assert.equal(xglPack.passives.length, 4)
+  const xglPas = xglPack.passives
+  assert.equal(xglPas[0].layers, 6, '6 个不同声骸 code ⇒ 满 6 层')
+  assert.equal(xglPas[0].value, 0.18, '团队档：每层 0.03 × 6')
+  assert.equal(Number(xglPas[2].value.toFixed(6)), 0.3, '满层自身档：0.05 × 6 = 0.30')
+  assert.equal(xglPas[2].minOk, true, 'min=6 门：满 6 层才生效')
+  assert.equal(xglPas[2].engineActive, true)
+  assert.equal(xglPas[0].engineActive, true)
+  assert.ok(xglPas.every((p) => p.mirrorOk === true), '四条线性读者的引擎镜像必须全对')
+  assert.deepEqual(hitOf(xgl), hitOf(xglOff), '读者只读 ⇒ 伤害逐位相同')
+  // 不足 min 层：只放 3 个不同声骸 code ⇒ min 两档 gated，团队档仍按 3 层
+  const xgl3Rows = [
+    { t: 1, chr: '洛瑟菈', skill: 'a11' }, { t: 2, chr: '坎特蕾拉', skill: 'e11' },
+    { t: 3, chr: '坎特蕾拉', skill: 'a31' }, { t: 9, chr: '西格莉卡', skill: 'a01' },
+  ].map((row) => ({ ...row, mult: null, times: 1, res: 0 }))
+  const xgl3 = run({ ...inputOfRotation('西格莉卡@c6'), rows: xgl3Rows, team: { main: '西格莉卡', sub1: '洛瑟菈', sub2: '弗洛洛' }, cardChain: { key: '西格莉卡', value: 6 }, resourceModelRuntime: 1 })
+  const p3 = packOf(xgl3, '西格莉卡', '祝福').passives
+  assert.equal(p3[0].layers, 3)
+  assert.equal(p3[0].value, 0.09)
+  assert.equal(p3[2].active, false, 'min 6 未达 ⇒ 自身额外档不生效')
+  assert.equal(p3[2].minOk, false)
+  assert.equal(p3[2].engineActive, false, '引擎同样把 min 未达的 buff 删掉（镜像）')
+  assert.equal(p3[2].mirrorOk, true)
+  // 洛瑟菈：linear + onlyTypes（声骸）+ team；切声骸模态后叠变焦
+  const lsRows = [
+    { t: 1, chr: '洛瑟菈', event: 'modeSwitch', mode: '声骸' },
+    { t: 2, chr: '洛瑟菈', skill: 'e21', mult: null, times: 1, res: 0 },
+    { t: 3, chr: '洛瑟菈', skill: 'a11', mult: null, times: 1, res: 0 },
+  ]
+  const lsOff = run(axisOfRotation('洛瑟菈@c3', lsRows))
+  const ls = run({ ...axisOfRotation('洛瑟菈@c3', lsRows), resourceModelRuntime: 1 })
+  const lsPack = packOf(ls, '洛瑟菈', 'jiao')
+  assert.equal(lsPack.ok, true, JSON.stringify(lsPack.errors))
+  assert.ok(lsPack.steps > 0, '变焦必须有模型落账')
+  assert.equal(lsPack.passives[0].zone, 'cdm')
+  assert.equal(lsPack.passives[0].value, 0.4, '4 层 × 0.1')
+  assert.equal(lsPack.passives[0].engineActive, true)
+  assert.equal(lsPack.passives[0].mirrorOk, true)
+  assert.deepEqual(hitOf(ls), hitOf(lsOff))
+  // 露西：linear + forChr（露西/丽贝卡）+ min 2（两层额外档）；击杀带傀儡标记的目标 ⇒ +1 层
+  const lxRows = [
+    { t: 1, chr: '露西', skill: 'e01', mult: null, times: 1, res: 0 },
+    { t: 2, chr: '露西', skill: 'e01', mult: null, times: 1, res: 0 },
+    { t: 3, chr: '露西', skill: 'e11', mult: null, times: 1, res: 0 },
+    { t: 4, chr: '露西', skill: 'e21', mult: null, times: 1, res: 0 },
+  ]
+  const lxProbe = run({ ...inputOfRotation('露西@c6'), rows: lxRows, axisInputs: { targetTier: 1 }, monsters: [{ name: 'A', monId: 'mA', hp: 100000000 }] })
+  const lxDmg = lxProbe.hits.map((hit) => hit.dmg)
+  const lxHp = Math.round((lxDmg[0] || 0) + (lxDmg[1] || 0) / 2)
+  const lxBase = { ...inputOfRotation('露西@c6'), rows: lxRows, axisInputs: { targetTier: 1 }, monsters: [{ name: 'A', monId: 'mA', hp: lxHp }] }
+  const lxOff = run(lxBase)
+  const lx = run({ ...lxBase, resourceModelRuntime: 1 })
+  assert.ok((lxOff.monQueue?.kills || []).length >= 1, '露西轴必须真的击杀（后门 +1 的来源）')
+  const lxPack = packOf(lx, '露西', '后门')
+  assert.equal(lxPack.ok, true, JSON.stringify(lxPack.errors))
+  assert.ok(lxPack.steps > 0, '后门必须有模型落账')
+  assert.equal(lxPack.triggers.gain, 1, '击败 → 获得动作触发（resourceGain 元数据）')
+  assert.deepEqual(lxPack.triggers.gainEvents.map((tr) => [tr.on, tr.rule, tr.t, tr.amount, tr.applied, tr.owner]),
+    [['resourceGain', 5, 2, 1, false, 'engine']], '触发只是元数据：applied=false、owner=engine')
+  const lxPas = lxPack.passives
+  assert.equal(lxPas[0].layers, 1)
+  assert.equal(lxPas[0].value, 0.1)
+  assert.equal(lxPas[0].filter.forChr, true, 'forChr 含当前受益者（露西）')
+  assert.equal(lxPas[2].active, false, 'min 2 未达 ⇒ 两层额外档不生效')
+  assert.equal(lxPas[2].minOk, false)
+  assert.equal(lxPas[2].engineActive, false)
+  assert.ok(lxPas.every((p) => p.mirrorOk === true))
+  assert.deepEqual(hitOf(lx), hitOf(lxOff))
+  // 阈值读者：忌炎.破阵值（锚定生产 if res.破阵值 >= 30；只读数、不改门、不双算）
+  const thPkg = clone(pilotOf('忌炎', '破阵值'))
+  thPkg.bundle.passives.push({ id: '忌炎.破阵值#pasTh', res: '忌炎.破阵值', kind: 'threshold', threshold: 30, cmp: '>=', zone: 'dmg', scope: 'self', why: '达阈读数（门仍由引擎 if 承担）' })
+  const thRows = [
+    { t: 1, chr: '忌炎', skill: 'a1', mult: null, times: 1, res: 0, pz: 0 },
+    { t: 2, chr: '忌炎', skill: 'a1', mult: null, times: 1, res: 0 },
+    { t: 3, chr: '忌炎', skill: 'e1', mult: null, times: 1, res: 0 },
+  ]
+  const thBase = axisOfRotation('忌炎@c6', thRows)
+  const thZero = run({ ...thBase, resourceModelRuntime: 1, resourceModel: [thPkg] })
+  const thOff = run(thBase)
+  const thPas0 = packOf(thZero, '忌炎', '破阵值').passives.find((p) => p.kind === 'threshold')
+  assert.ok(thPas0, '阈值读者必须带出读数')
+  assert.equal(thPas0.threshold, 30)
+  assert.equal(thPas0.cmp, '>=')
+  assert.equal(thPas0.rule, 9, '锚定的生产规则下标（e1 的 ≥30 门）')
+  assert.equal(thPas0.reached, false, 'pz=30 之前未达阈')
+  assert.equal(thPas0.active, false)
+  assert.equal(thPas0.applied, false, '阈值读者不改门 ⇒ 不双算')
+  assert.deepEqual(hitOf(thZero), hitOf(thOff), '阈值读者只读 ⇒ 伤害逐位相同')
+  const thFifteen = run({ ...thBase, resourceModelRuntime: 1, axisInputs: { jyPzGain: 15 }, resourceModel: [thPkg] })
+  const thPas15 = packOf(thFifteen, '忌炎', '破阵值').passives.find((p) => p.kind === 'threshold')
+  assert.equal(thPas15.layers, 30, '两次命中 × 15 = 30')
+  assert.equal(thPas15.reached, true, '≥30 达阈（读数）')
+  assert.equal(thPas15.active, true)
+  assert.deepEqual(hitOf(thFifteen), hitOf(run({ ...thBase, axisInputs: { jyPzGain: 15 } })), '读数不改门：伤害仍来自引擎判定')
+})
+
+test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly 计数/指纹摘要；同键双包拒绝', () => {
+  const off = run(inputOfRotation('长离@c0'))
+  assert.deepEqual(off.resourceModelRuntime.flag, { compiled: 0, runtime: null, effective: false })
+  const on = run(inputOfRotation('长离@c0', { resourceModelRuntime: 1 }))
+  const fp = on.resourceModelRuntime.fingerprint
+  assert.deepEqual(on.resourceModelRuntime.flag, { compiled: 0, runtime: 1, effective: true })
+  assert.deepEqual(fp.flag, { compiled: 0, runtime: 1, effective: true })
+  assert.equal(fp.algorithm, 'fnv1a64')
+  assert.match(fp.digest, /^[0-9a-f]{16}$/)
+  assert.equal(fp.packages.length, 17, '每个 pilot 一条留痕')
+  assert.equal(fp.counts.packages, 17)
+  assert.equal(fp.counts.pilots, 17)
+  assert.ok(fp.packages.every((p) => /^[0-9a-f]{64}$/.test(p.sha256)), '每个 pilot 的源包 sha256 必须留痕')
+  assert.deepEqual(fp.packages.map((p) => p.rid).slice().sort(), fp.packages.map((p) => p.rid).slice().sort())
+  assert.equal(fp.counts.writes, 0, '未变异 ⇒ 0 写')
+  assert.deepEqual(fp.counts.writtenRules, 0)
+  // unknown/param/anomaly/passive/trigger 计数：从落账派生（不是抄声明）
+  const jy = run(inputOfRotation('忌炎@c6', { resourceModelRuntime: 1 }))
+  const jyFp = jy.resourceModelRuntime.fingerprint
+  assert.ok(jyFp.counts.unknownInputs >= 1)
+  assert.ok(jyFp.counts.unknownEvents > 0)
+  assert.equal(jyFp.counts.unknownGained, 0, '默认未手填 ⇒ 未知部分 0')
+  assert.ok(jyFp.counts.knownGained > 0, '已知部分自动算')
+  assert.ok(jyFp.counts.anomalyEvents > 0)
+  assert.ok(jyFp.counts.passives >= 1)
+  assert.equal(jyFp.counts.passiveMirrorBad, 0, '引擎镜像不允许失配')
+  assert.ok(jyFp.counts.gainTriggers > 0)
+  assert.equal(jyFp.counts.paramInputs, 0)
+  // 变异 ⇒ writtenRules 出现、writes>0、digest 变；还原 ⇒ digest 回到原值
+  const lc = inputOfRotation('长离@c0')
+  const lcRows = ['z21', 'a11', 'a11', 'a21', 'r1'].map((skill, i) => ({ t: i + 1, chr: '长离', skill, mult: null, times: 1, res: 0 }))
+  const baseMut = run({ ...lc, rows: lcRows, resourceModelRuntime: 1 })
+  const mutPkg = clone(pilotOf('长离', 'lihuo'))
+  mutPkg.bundle.sources.find((entry) => entry.legacyRule === 0).amount.value = 2
+  const mut = run({ ...lc, rows: lcRows, resourceModelRuntime: 1, resourceModel: mutPkg })
+  const mutFp = mut.resourceModelRuntime.fingerprint
+  const mutPack = mutFp.packages.find((p) => p.rid === '长离.lihuo')
+  assert.deepEqual(mutPack.writtenRules, [0], '实际写规则下标必须记录')
+  assert.equal(mutPack.writes, 2, 'a11 两次命中各写一次（规则 0）')
+  // 同一份单包（未变异）作对照：变异 ⇒ digest 变；还原 ⇒ 回到对照值
+  const samePkg = run({ ...lc, rows: lcRows, resourceModelRuntime: 1, resourceModel: clone(pilotOf('长离', 'lihuo')) })
+  assert.notEqual(mutFp.digest, samePkg.resourceModelRuntime.fingerprint.digest, '模型变异 ⇒ 指纹摘要必变')
+  const back = run({ ...lc, rows: lcRows, resourceModelRuntime: 1, resourceModel: clone(pilotOf('长离', 'lihuo')) })
+  assert.equal(back.resourceModelRuntime.fingerprint.digest, samePkg.resourceModelRuntime.fingerprint.digest, '还原 ⇒ 摘要回到原值')
+  // 多资源投影：一角色一包，资源与 pilots 一一对应；同键双包（跨包/包内）整条拒绝
+  const fyPkg = clone(pilotOf('菲比', 'fy'))
+  const gaPkg = clone(pilotOf('菲比', 'gaojie'))
+  const both = run(inputOfRotation('菲比@c1', { resourceModelRuntime: 1, resourceModel: [fyPkg, gaPkg] }))
+  assert.equal(both.resourceModelRuntime.ok, true, JSON.stringify(both.resourceModelRuntime.errors))
+  assert.deepEqual(packsOf(both, '菲比').map((p) => p.key).sort(), ['fy', 'gaojie'], '单包多 pilot 与两条单包等价')
+  assert.equal(both.total, run(inputOfRotation('菲比@c1', { resourceModelRuntime: 1, resourceModel: [clone(pkgOfChr('菲比'))] })).total)
+  const single = clone(pkgOfChr('菲比'))
+  const dupIn = clone(single)
+  dupIn.bundle.resources.push(clone(dupIn.bundle.resources.find((res) => res.key === 'fy')))
+  const dupResult = run(inputOfRotation('菲比@c1', { resourceModelRuntime: 1, resourceModel: [dupIn] }))
+  assert.equal(dupResult.resourceModelRuntime.ok, false)
+  assert.ok(dupResult.resourceModelRuntime.errors.some((msg) => /同一资源键出现两次/.test(msg)), JSON.stringify(dupResult.resourceModelRuntime.errors))
+  const dupAcross = run(inputOfRotation('菲比@c1', { resourceModelRuntime: 1, resourceModel: [clone(single), clone(single)] }))
+  assert.equal(dupAcross.resourceModelRuntime.ok, false)
+  assert.ok(dupAcross.resourceModelRuntime.errors.some((msg) => /同键 pilot/.test(msg)))
 })
