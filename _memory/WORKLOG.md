@@ -16,6 +16,7 @@
 |---|---|---|
 | agent-t3-d-integration（本会话） | T3-D2 `baf37ed7` 与 T3-D3 `13426d85` 串行合入、指定检查、D-1/归档保护核对、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `e5d37e32`；来源 `baf37ed7`→主库 `9693615d`、`13426d85`→主库 `c70e3e1c`；九闸 9/0/0；报告 `_work/agent-t3-d-integration.md`） |
 | dmg-res-model-b1a-integration（本会话） | 来源 `3271d9e0` 串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `5573e133`；来源 `3271d9e0`→主库 `9ffa100a`；九闸 9/0/0；报告 `_work/dmg-res-model-b1a-integration.md`） |
+| dmg-res-model-b1b-integration（本会话） | 来源 `parallel/dmg-res-model-b1b` 四提交按实际顺序串行合入、适配器/dry-run 指定验收、九闸终验、B1c 缺口与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `7bec784d`；来源基点 `e5d37e32`；`7a37183d`→`3c598dcf`、`940b51d5`→`50374715`、`aed46f70`→`23299ac2`、`f1fc4599`→`9c11bb06`；自检 24/24、单测 20/20；dry-run 预期 exit 1（errors=0/violations=3）；九闸 9/0/0；报告 `_work/dmg-res-model-b1b-integration.md`） |
 | agent-t3-b-integration（本会话） | T3-B 8 份撤跟踪及引用修订串行合入、指定检查、九闸终验、C/D 保护核对、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `01507e24`；来源 `26d788ba`→主库 `6a90ef98`、`dded9462`→主库 `26b955f7`；九闸 9/0/0；报告 `_work/agent-t3-b-integration.md`） |
 | agent-paths-final-integration（本会话） | 历史路径清理批2/批3串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `d8961e00`；来源 `29e0e2bf`→`e99513e7`、`e0100ef6`→`d4a2ee45`；历史路径 79→0；九闸 9/0/0；报告 `_work/agent-paths-final-integration.md`） |
 | agent-t3-a-integration（本会话） | T3-A 169 份撤跟踪合入、指定检查、九闸终验、B/C/D 保护核对、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `298bf1ae`；来源 `240f15f7`→主库 `92e846b3`；九闸 9/0/0；报告 `_work/agent-t3-a-integration.md`） |
@@ -30,6 +31,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **B1b 统一资源模型迁移适配器集成**：来源四提交按实际父链顺序 `7a37183d`／`940b51d5`／`aed46f70`／`f1fc4599` 合入为主库 `3c598dcf`／`50374715`／`23299ac2`／`9c11bb06`，无冲突。自检 24/24、单测 20/20；dry-run 预期 exit 1，errors=0、violations=3（仅景燃 `lx` F4 数值写），reconcile 8 项 diff=0，两份数据文件哈希不变；完整九闸 9/0/0（fingerprint 4233/0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9）。B1c 必修缺口与提交边界见 `_work/dmg-res-model-b1b-integration.md`。
 
 - **T3-D2/D3 集成**：来源 `baf37ed7`／`13426d85` 已按序 cherry-pick 为主库 `9693615d`／`c70e3e1c`，无冲突。D-1 `机制交流/103-未建模机制盘点与分批计划.md` 保留 tracked 且 SHA-256 未变；D2 归档 19,109 B、D3 归档 6,155 B，均与来源归档哈希一致。指定检查全部 exit 0；完整九闸 9/0/0（fingerprint 4233/0、vs-archive 0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9；`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-t3-d-integration.md`。
 
