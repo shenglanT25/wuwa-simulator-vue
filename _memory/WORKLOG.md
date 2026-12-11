@@ -30,12 +30,15 @@
 | agent-text-checkers-batch1（本会话） | 第一批文本规则检查器、测试、113/118 指针、九闸验收与显式路径提交 | ✅ 完成（2026-12-11；起点 `884e4f27`；验收 `_work/verify/agent-text-checkers-batch1/`） |
 | agent-text-checkers-batch2-integration（本会话） | 第二批检查器与三份 README 串行合入、全量验收、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `5026af33`；来源 `45716251`→`70d86cba`、`17e79e5e`→`2f3ed027`；验收 `_work/verify/agent-text-checkers-integration/`） |
 | dmg-res-model-b1e-integration（本会话） | 来源 `c237ac96`／`9429eee3` 按序 cherry-pick、指定检查、adapter dry-run、compile 两次哈希、九闸终验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `eb51e621`；来源 `c237ac96`→`59b6ab08`、`9429eee3`→`270debf9`；自检 90/90、45/45、9/9，单测 54/54；dry-run exit 0 且 errors/violations/blocksB1c/windows.partial/reconcile mismatches 全 0；59 包编译、两次 61 文件逐字节一致；九闸 9/0/0；报告 `_work/dmg-res-model-b1e-integration.md`；未 build、未跑受限档、未推送） |
+| dmg-res-runtime-b2a（本会话） | B2a 运行时 loader（浏览器兼容独立源码 + 引擎注入、flag 默认关闭）接入 ui-v2 工厂、试点 长离·离火、五条断言（flag off 0 漂移／flag on 逐击一致／模型变异必变／旧轴无新字段兼容／非法包 fail-closed）、报告与显式路径提交 | ✅ 完成（2026-12-12；独立克隆 `lane-dmg-res-runtime-b2a`、分支 `parallel/dmg-res-runtime-b2a`、起点 `1aef84e0`；test-engine 740/740、baseline-run 1245/1245、schema H=0/W=72、runtime 专项 8/8、ui-v2 431/431；未 build／未跑九闸／未推送；报告 `_work/dmg-res-runtime-b2a.md`） |
 
 ## 3. 等待 / 阻塞
 
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **B2a 运行时 loader（试点 长离·离火）**：独立克隆 `lane-dmg-res-runtime-b2a`（`--no-hardlinks`、无 alternates、分支 `parallel/dmg-res-runtime-b2a`、起点 `1aef84e0`）。新增 `ui-v2/build/resourceModelRuntimeSource.js`（浏览器兼容 loader 源码 + 三个注入锚点）并接进 `factorySource`：模型条目按 `legacyRule` 映射到同一条引擎规则、在 `_steps()` 的同一时刻改写试点资源，**默认关闭**（`RESOURCE_MODEL_RUNTIME` 构建期缺省 0；运行期 `input.resourceModelRuntime`；只给包不给开关不接管）。flag 关闭：整份结果对象除新增只读读数外逐位相同、`steps=0`；flag 开启：5 行轴与真基准 rotation `长离@c0`（12 行）逐击/逐行逐位相同、`steps=5`（`rules=[2,0,0,0,1]`）。模型变异必变：generation `+1→+2` ⇒ `total +988.720737`、逐击 `Δ=[0,0,+155.7586,+192.0493,+640.9129]`；consumption `clear→扣3` ⇒ `total +1048.454715`；改回即 `Δ=0`。13 类非法包 fail-closed（`ok=false`、`steps=0`、数字与 legacy 逐位相同）。读数：test-engine 740/740（新增 C743）、baseline-run 1245/1245、schema H=0/W=72、runtime 专项 8/8、ui-v2 431/431；原版 HTML sha256 与 baseline manifest 逐字相同（生产件未动）。报告 `_work/dmg-res-runtime-b2a.md`。
 
 - **B1e 伤害资源统一模型集成验收**：来源 `c237ac96`／`9429eee3` 已按序 cherry-pick 为主库 `59b6ab08`／`270debf9`，无冲突。schema/adapter/compile 自检 90/90、45/45、9/9，`node --test` 54/54；adapter dry-run exit 0，errors=0、violations=0、blocksB1c=0、windows.partial=0、15 项 reconcile mismatches=0（unmapped=453，均不阻断）；59 包编译 9 项门槛全过，两次落盘 61 个文件逐字节一致（index `9534de04…`、manifest `9a8b3a2f…`）。完整九闸 9/0/0（fingerprint 4233/0、vs-archive 0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9；`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/dmg-res-model-b1e-integration.md`。
 

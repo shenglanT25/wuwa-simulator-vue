@@ -51697,6 +51697,78 @@ let c548 = false, n548 = "";
   } catch (e) { n742 = "ERR " + (e && e.stack); }
   add("C742", "珂莱塔灵萃清空「充满」门(120清/60不清/摘if反向)", c742, n742);
 
+  // C743 B2a 资源模型·运行时 loader 的接线与默认关闭（试点 长离·离火）
+  //   功能五条（flag off 0 漂移 / flag on 逐击一致 / 模型变异必变 / 旧轴无新字段兼容 / 非法包 fail-closed）落在
+  //   `ui-v2/tests/resourceModelRuntime.test.js`：loader 注入在 ui-v2 工厂，而本文件 boot() 读的是**未改动**的
+  //   原版 HTML（B2a 的边界就是原版 HTML 与 data/ 逐字节不变），所以结构性看不到注入。本条守 test-engine 吃得到的四件：
+  //   ① 源码契约：默认关闭常量 = 0 / 试点 id / 注入体内无 node 依赖（浏览器兼容）/ fail-closed 入口在位；
+  //   ② 接线契约：工厂真的 import + 嵌入 + 先 resourceState 后 modelRuntime + 开关在 simulate 之前 + 读数进返回值；
+  //   ③ 锚点契约：注入用的两段引擎锚点在原版 HTML 里逐字唯一；注入顺序用生产 engineObservation 真注入一遍；
+  //      反向自证：锚点缺失时必须抛错（橡皮图章式静默跳过 ⇒ 本条红）；
+  //   ④ 子判据：spawn 跑 runtime 专项测试（起不到子进程 ⇒ 明写跳过、不当通过；起得来但红 ⇒ 本条红）。
+  let c743 = false, n743 = "";
+  try {
+    const loader = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelRuntimeSource.js")).href);
+    const { engineObservation } = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "engineObservation.js")).href);
+    const src = String(loader.resourceModelRuntimeSource || "");
+    const defaultOff = /RESOURCE_MODEL_RUNTIME_DEFAULT = 0;/.test(src);
+    const pilotOk = /RESOURCE_MODEL_PILOT = \{ chr: '长离', key: 'lihuo', rid: '长离\.lihuo' \};/.test(src);
+    const browserOk = !/\brequire\(|from ["']node:|process\.env/.test(src);
+    const failClosedOk = /function _rmCheckPackage\(/.test(src) && /base\.ok = check\.ok;/.test(src)
+      && /if \(!list \|\| !list\.length\) return;/.test(src);
+    const factoryText = await fs.readFile(path.join(WS, "ui-v2", "build", "factorySource.js"), "utf8");
+    const factoryCode = factoryText.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
+    const wireImport = /from '\.\/resourceModelRuntimeSource\.js'/.test(factoryCode);
+    const iState = factoryCode.indexOf("observeResourceState(observation)");
+    const iModel = factoryCode.indexOf("observeResourceModelRuntime(observation)");
+    const wireOrder = iState >= 0 && iModel > iState;
+    const wireEmbed = /\$\{resourceModelRuntimeSource\}/.test(factoryText) && factoryCode.indexOf("resourceModelRuntimeSource") >= 0;
+    const iOpen = factoryCode.indexOf("_rmOpen(input);");
+    const wireOpen = iOpen >= 0 && iOpen < factoryCode.indexOf("simulateWithBuffOverrides(axis);");
+    const wireReport = /resourceModelRuntime: _rmReport\(\),/.test(factoryCode);
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const tailAnchor = "        return removed;\n      }\n      // 单条「目标状态」改动";
+    const countOf = (t, n) => t.split(n).length - 1;
+    const anchorOk = countOf(html, "let removed = 0;") === 1 && countOf(html, tailAnchor) === 1;
+    const sample = "let removed = 0;\n" + tailAnchor + "\n      _rsReset();\n";
+    const obs = engineObservation(sample);
+    loader.observeResourceModelRuntime(obs);
+    const out = obs.result();
+    const iHead = out.indexOf("const _rmBase = _rmCapture(st);");
+    const iSettle = out.indexOf("_rmSettle(st, rule, _rmBase, env);");
+    const iTailRet = out.indexOf("return removed;");
+    const iRs = out.indexOf("_rsReset();");
+    const iRm = out.indexOf("_rmReset();");
+    const orderOk = iHead > out.indexOf("let removed = 0;") && iSettle > iHead && iTailRet > iSettle && iRm > iRs;
+    let throwsOk = false;
+    try { loader.observeResourceModelRuntime(engineObservation("no anchors")); }
+    catch (e) { throwsOk = /锚点/.test(String(e && e.message)); }
+    let spawnSkip = "", spawnOk = false, spawnNote = "";
+    try {
+      const { spawnSync } = await import("node:child_process");
+      const cap = spawnSync(process.execPath, ["-e", "0"], { timeout: 30000, cwd: WS });
+      const capErr = cap.error ? String(cap.error.code || cap.error.name || cap.error.message).slice(0, 48)
+        : (cap.status === null ? "status=null／signal=" + cap.signal : "");
+      if (capErr) spawnSkip = capErr;
+      else {
+        const r743 = spawnSync(process.execPath, ["--test", "tests/resourceModelRuntime.test.js"], { encoding: "utf8", timeout: 300000, cwd: path.join(WS, "ui-v2") });
+        const txt743 = String(r743.stdout || "") + String(r743.stderr || "");
+        const passN = Number((txt743.match(/pass (\d+)/) || [])[1] || 0);
+        const failN = Number((txt743.match(/fail (\d+)/) || [])[1] || 0);
+        spawnOk = r743.status === 0 && passN >= 8 && failN === 0;
+        spawnNote = "status=" + r743.status + " pass=" + passN + " fail=" + failN;
+      }
+    } catch (e) { spawnSkip = "spawn 抛错：" + (e && e.message ? e.message : String(e)); }
+    const staticOk = defaultOff && pilotOk && browserOk && failClosedOk && wireImport && wireOrder && wireEmbed
+      && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
+    c743 = staticOk && (spawnSkip ? true : spawnOk);
+    n743 = `①源码：默认关闭=${defaultOff} 试点=${pilotOk} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
+      + `｜②接线：import=${wireImport} 顺序=${wireOrder} 嵌入=${wireEmbed} 开关=${wireOpen} 读数=${wireReport}`
+      + `｜③锚点唯一=${anchorOk} 注入顺序=${orderOk} 缺锚点必抛=${throwsOk}`
+      + `｜④runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
+  } catch (e) { n743 = "ERR " + (e && e.stack); }
+  add("C743", "B2a资源模型运行时loader接线与默认关闭(长离·离火)", c743, n743);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

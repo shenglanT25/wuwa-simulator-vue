@@ -6,6 +6,7 @@ import { buffWindowTraceSource, observeBuffWindowTrace } from './buffWindowTrace
 import { engineObservation } from './engineObservation.js'
 import { resourceLedgerSource, observeResourceLedger } from './resourceLedgerSource.js'
 import { resourceStateSource, observeResourceState } from './resourceStateSource.js'
+import { resourceModelRuntimeSource, observeResourceModelRuntime } from './resourceModelRuntimeSource.js'
 import { resourceAnomalySource } from './resourceAnomalySource.js'
 import { observeSpectro } from './spectroTraceSource.js'
 import { rowBuffCandidatesSource } from './rowBuffCandidatesSource.js'
@@ -23,6 +24,8 @@ export function factorySource({ data, body }) {
   observeSpectro(observation)
   observeResourceLedger(observation)
   observeResourceState(observation)
+  // ★ B2a：统一资源模型运行时 loader（默认关闭；锚点依赖 observeResourceState 先注入的 `_rsReset();`）
+  observeResourceModelRuntime(observation)
   return `function createLegacy() {
     const window = Object.create(null);
     const Engine = window.Engine = {};
@@ -158,6 +161,7 @@ export function factorySource({ data, body }) {
     ${resourceLedgerSource}
     ${resourceAnomalySource}
     ${resourceStateSource}
+    ${resourceModelRuntimeSource}
     ${blazeRowSource}
     ${rowOverridesSource}
     ${echoLoadoutSource}
@@ -288,6 +292,8 @@ export function factorySource({ data, body }) {
           ev.resourceGain = input.resourceRules?.[ev.skill];
           ev.blazeBefore = hasBlaze(ev) ? readBlazeBefore(row) : null;
         }
+        // ★ B2a：统一资源模型运行时（默认关闭）—— 只在这里开/关；flag 关闭时 _rm 为惰性诊断对象，引擎一次都不读模型。
+        _rmOpen(input);
         const res = simulateWithBuffOverrides(axis);
         const effect = res.effTotal || 0;
         return {
@@ -312,6 +318,8 @@ export function factorySource({ data, body }) {
           effectDetails: res.effDetail ?? [],
           spectroApplications: res.spectroApplications,
           resourceLedger: res.resourceLedger,
+          // ★ B2a：模型运行时读数（enabled/ok/errors/steps/ledger）—— 只读诊断，不参与任何数字。
+          resourceModelRuntime: _rmReport(),
           // ★ resource-buff-editing：逐行的资源流转台账（前值/后值/差值 + 覆盖痕迹）。
           resourceStateLedger: res.resourceStateLedger ?? [],
           // ★ resource-anomaly-consumption（2026-12-11）：**唯一判定**结果 ——
