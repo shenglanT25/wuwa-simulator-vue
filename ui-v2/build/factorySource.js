@@ -15,7 +15,9 @@ import { echoLoadoutSource } from './echoLoadoutSource.js'
 import { targetQueueSource } from './targetQueueSource.js'
 
 // 旧引擎使用可变全局。每场计算独立执行原始声明，外部只取得限定的读数接口。
-export function factorySource({ data, body }) {
+// `modelLoaderSource` 只给测试的「摘掉某个生产判据」用（默认 = 生产 loader 源码；改它会直接影响计算结果，
+// 所以生产路径不传 —— C743 的静态契约仍盯生产文件的默认值）。
+export function factorySource({ data, body, modelLoaderSource }) {
   const observation = engineObservation(sliceEngine(body))
   observeBlaze(observation)
   observeAutoSource(observation)
@@ -25,7 +27,7 @@ export function factorySource({ data, body }) {
   observeResourceLedger(observation)
   observeResourceState(observation)
   // ★ B2a：统一资源模型运行时 loader（默认关闭；锚点依赖 observeResourceState 先注入的 `_rsReset();`）
-  observeResourceModelRuntime(observation)
+  observeResourceModelRuntime(observation, modelLoaderSource)
   return `function createLegacy() {
     const window = Object.create(null);
     const Engine = window.Engine = {};

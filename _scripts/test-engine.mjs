@@ -51744,7 +51744,7 @@ let c548 = false, n548 = "";
     const factoryCode = factoryText.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
     const wireImport = /from '\.\/resourceModelRuntimeSource\.js'/.test(factoryCode);
     const iState = factoryCode.indexOf("observeResourceState(observation)");
-    const iModel = factoryCode.indexOf("observeResourceModelRuntime(observation)");
+    const iModel = factoryCode.indexOf("observeResourceModelRuntime(observation");
     const wireOrder = iState >= 0 && iModel > iState;
     const wireTopLevel = !/\$\{resourceModelRuntimeSource\}/.test(factoryText);
     const iOpen = factoryCode.indexOf("window.__ResourceModelRuntime.open(input);");
@@ -51819,7 +51819,7 @@ let c548 = false, n548 = "";
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
   //        ③ 包门槛：51 包 / 264 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-  //           每个资源都留了整包 sha256；④ 准入双份（supported 227 / blocked 37，与 loader 逐条一致）。
+  //           每个资源都留了整包 sha256；④ 准入双份（B5a 起 supported 264 / blocked 0，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);

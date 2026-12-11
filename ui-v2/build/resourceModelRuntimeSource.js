@@ -85,7 +85,7 @@ export const resourceModelRuntimeSource = String.raw`
     ${packagesInline}
     var RESOURCE_MODEL_LEDGER_MAX = 400;
     var RESOURCE_MODEL_KINDS = { count: 1, energy: 1, stack: 1, flag: 1, window: 1, form: 1, internal: 1 };
-    var RESOURCE_MODEL_ROLES = { open: 1, close: 1, stamp: 1 };
+    var RESOURCE_MODEL_ROLES = { open: 1, close: 1, stamp: 1, refresh: 1 };
     var RESOURCE_MODEL_ANOMALIES = { genUnknown: 1, paramMissing: 1, branchAmbiguous: 1 };
     var _rm = null;
 
@@ -182,7 +182,29 @@ export const resourceModelRuntimeSource = String.raw`
     }
     // 量的两种已知形态 + 两种未知形态：const / expr / unknown / param。
     // unknown 与 param 都必须落到引擎**已有的**轴级输入口（gain 必须是 axisVal('<同键>')），否则拒绝。
-    function _rmAmountSpec(amount, tag, push, gainSpec) {
+    // ★ B5a：expr 若读外参（axisVal / approxV / approx），必须带 amount.inputs（读数留痕）+ 键已声明；
+    //   求值仍走引擎同一份表达式求值器（_num），与引擎逐位同源。consume 的 unknown 允许
+    //   axisVal('k') 与 min(res.<本键>, axisVal('k')) 两种生产写法（引擎 take 语义 = min(当前, 输入)）。
+    var _rmExternRe = [/axisVal\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]/g,
+      /approxV\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]/g,
+      /approx\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]/g];
+    function _rmExternKeys(expr) {
+      var out = [], text = String(expr == null ? '' : expr);
+      for (var r = 0; r < _rmExternRe.length; r++) {
+        var re = _rmExternRe[r], m;
+        re.lastIndex = 0;
+        while ((m = re.exec(text)) !== null) if (out.indexOf(m[1]) < 0) out.push(m[1]);
+      }
+      return out.sort();
+    }
+    function _rmExternDeclared(key) {
+      if (_rmAxisFieldOf(key)) return true;
+      var approx = (typeof window !== 'undefined' && window && window.DATA_APPROX) ? window.DATA_APPROX : null;
+      var items = (approx && Array.isArray(approx.items)) ? approx.items : [];
+      for (var i = 0; i < items.length; i++) if (items[i] && String(items[i].id) === String(key)) return true;
+      return false;
+    }
+    function _rmAmountSpec(amount, tag, push, engineSpec, resKey) {
       if (!_rmIsObj(amount)) { push(tag + ' 缺 amount'); return null; }
       var mode = String(amount.mode || '');
       if (mode === 'const') {
@@ -193,8 +215,21 @@ export const resourceModelRuntimeSource = String.raw`
       if (mode === 'expr') {
         var expr = String(amount.value == null ? '' : amount.value);
         if (!expr.trim()) { push(tag + ' amount 是 expr 但表达式为空'); return null; }
-        if (/axisVal\(|approxV?\(/.test(expr)) { push(tag + ' 表达式读了轴级输入/外参（请写成 unknown/param，读数要留痕）'); return null; }
-        return { kind: 'expr', value: expr };
+        var externKeys = _rmExternKeys(expr);
+        var inputs = Array.isArray(amount.inputs) ? amount.inputs.map(String) : [];
+        if (externKeys.length) {
+          if (!inputs.length) {
+            push(tag + ' 表达式读了外参（' + externKeys.join('/') + '）但没写 amount.inputs —— 读数必须留痕');
+            return null;
+          }
+          for (var ii = 0; ii < externKeys.length; ii++) {
+            if (inputs.indexOf(externKeys[ii]) < 0) { push(tag + ' 的外参 ' + externKeys[ii] + ' 不在 amount.inputs 里'); return null; }
+            if (!_rmExternDeclared(externKeys[ii])) push(tag + ' 的外参 ' + externKeys[ii] + ' 没有声明口（轴级输入 / DATA_APPROX.items）');
+          }
+        } else if (inputs.length) {
+          push(tag + ' 写了 amount.inputs，但表达式没有读任何外参');
+        }
+        return { kind: 'expr', value: expr, inputs: externKeys };
       }
       if (mode === 'unknown' || mode === 'param') {
         var keys = (mode === 'unknown')
@@ -202,8 +237,13 @@ export const resourceModelRuntimeSource = String.raw`
           : (Array.isArray(amount.paramKeys) ? amount.paramKeys.map(String) : []);
         keys = keys.filter(function (k) { return String(k).trim() !== ''; });
         if (!keys.length) { push(tag + ' amount.' + (mode === 'unknown' ? 'unknownInput' : 'paramKeys') + ' 缺失'); return null; }
-        var engineKey = _rmAxisKey(gainSpec);
-        if (engineKey === null) { push(tag + ' 是 ' + mode + '，但引擎规则的 gain 不是 axisVal 输入口（不许凭空造输入）'); return null; }
+        var engineKey = _rmAxisKey(engineSpec);
+        if (engineKey === null && typeof engineSpec === 'string' && resKey) {
+          var wrapped = String(engineSpec).trim().match(
+            /^min\(\s*res\.([A-Za-z0-9_\u4e00-\u9fa5]+)\s*,\s*axisVal\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\)\s*\)$/);
+          if (wrapped && wrapped[1] === String(resKey)) engineKey = wrapped[2];
+        }
+        if (engineKey === null) { push(tag + ' 是 ' + mode + '，但引擎规则里没有对应的 axisVal 输入口（不许凭空造输入）'); return null; }
         if (keys.indexOf(engineKey) < 0) {
           push(tag + ' 的输入口（' + keys.join('/') + '）与引擎 axisVal(' + engineKey + ') 不一致');
           return null;
@@ -222,14 +262,22 @@ export const resourceModelRuntimeSource = String.raw`
       if (amt.kind === 'expr') { var v = Number(_num(amt.value, env)); return Number.isFinite(v) ? v : 0; }
       return _rmAxisVal(amt.key);   // unknown / param：轴级输入（缺省 = 声明的 def，未手填即 0）
     }
-    // 开窗写法的两种形状（与 adapter 的开窗识别同源）；返回 {refresh,dur}，认不出 = null（fail-closed）
+    // 开窗写法的形状（与 adapter 的开窗识别同源）；返回 {refresh,dur,durExpr}，认不出 = null（fail-closed）。
+    //   · t + N                    → reset / dur=N
+    //   · t <= res.k ? res.k : t+N → keep / dur=N（三元 keep 写法）
+    //   · max(res.k, t + N)        → keep / dur=N（生产数据里达妮娅「熵变强化」的续期写法：不缩短既有窗口）
+    //   · t + (cond ? A : B)       → reset / durExpr（凌阳 5/10 秒、莫特斐 10/17 秒的分档窗长）
     function _rmOpenSpecOf(value, key) {
       if (!_rmIsObj(value) || String(value.mode || '') !== 'expr') return null;
       var expr = String(value.value == null ? '' : value.value).trim();
       var reset = expr.match(/^t\s*\+\s*(\d+(?:\.\d+)?)$/);
-      if (reset) return { refresh: 'reset', dur: Number(reset[1]) };
+      if (reset) return { refresh: 'reset', dur: Number(reset[1]), durExpr: null };
       var keep = expr.match(/^t\s*<=\s*res\.([A-Za-z0-9_\u4e00-\u9fa5]+)\s*\?\s*res\.\1\s*:\s*t\s*\+\s*(\d+(?:\.\d+)?)$/);
-      if (keep && keep[1] === key) return { refresh: 'keep', dur: Number(keep[2]) };
+      if (keep && keep[1] === key) return { refresh: 'keep', dur: Number(keep[2]), durExpr: null };
+      var maxKeep = expr.match(/^max\(\s*res\.([A-Za-z0-9_\u4e00-\u9fa5]+)\s*,\s*t\s*\+\s*(\d+(?:\.\d+)?)\s*\)$/);
+      if (maxKeep && maxKeep[1] === key) return { refresh: 'keep', dur: Number(maxKeep[2]), durExpr: null };
+      var dyn = expr.match(/^t\s*\+\s*(\(.+\))$/);
+      if (dyn) return { refresh: 'reset', dur: null, durExpr: dyn[1] };
       return null;
     }
     // pilot 名单：包内 'migration.pilots[]'（多 pilot）→ 'migration.pilot'（单条）→ 内联名单里同角色的全部。
@@ -565,7 +613,7 @@ export const resourceModelRuntimeSource = String.raw`
     }
     // 条目级校验：触发条件（on/phase/when/gate/icd/anyChr）必须与引擎规则逐字相同；条目必须覆盖全部写点。
     function _rmBuildModel(pkg, res, ctx) {
-      var push = ctx.push, key = ctx.key, rid = ctx.rid, kind = ctx.kind;
+      var push = ctx.push, key = ctx.key, rid = ctx.rid, kind = ctx.kind, chr = ctx.chr;
       var setDim = ctx.setDim;
       var rules = Array.isArray(ctx.own.rules) ? ctx.own.rules : [];
       setDim('write');
@@ -580,8 +628,29 @@ export const resourceModelRuntimeSource = String.raw`
       // ★ B3：读者容器（如 弗洛洛.cmdEff：层数恒 1、没有资源写条目，buff 由引擎 stackStep 每事件重写）
       //   允许「零写条目 + 至少一条本资源读者」；否则仍按「死资源」拒绝。
       var hasReader = Array.isArray(bundle.passives) && bundle.passives.some(function (p) { return p && String(p.res) === rid; });
-      if (!srcs.length && !uses.length && !sets.length && !hasReader) push('试点资源没有任何写条目');
-      if (kind === 'flag' && (srcs.length || uses.length)) push('flag 资源不得有数值生成/消耗条目（C8）');
+      // ★ B5a：零写条目资源的三种「模型不接管写入」形态（每条都当场校验证据，不是白名单）：
+      //   engineGain（引擎内联 DATA_RES_GAIN）/ inputOnly（纯轴级输入）/ param（声明级参数，被其它写表达式读）。
+      if (!srcs.length && !uses.length && !sets.length && !hasReader) {
+        var externalOk = false;
+        if (String(res.engineGain || '') === 'DATA_RES_GAIN') {
+          var gainTbl = (typeof window !== 'undefined' && window) ? window.DATA_RES_GAIN : null;
+          var gainCfg = gainTbl ? gainTbl[chr] : null;
+          externalOk = !!(gainCfg && String(gainCfg.resKey || '') === key);
+          if (!externalOk) push('engineGain=DATA_RES_GAIN，但生产 DATA_RES_GAIN[' + chr + '].resKey 不是 ' + key + '（证据不存在）');
+        } else if (res.inputOnly === true) {
+          var initSpec = res.init;
+          externalOk = !!(initSpec && String(initSpec.mode || '') === 'expr' && /axisVal\s*\(/.test(String(initSpec.value || '')));
+          if (!externalOk) push('inputOnly 资源必须带读 axisVal 的 init 表达式（纯轴级输入的原样拷贝）');
+        } else if (res.param === true) {
+          externalOk = _rmParamReadByWrite(pkg, res, key);
+          if (!externalOk) push('param 资源必须被包内其它资源的写表达式以 res.' + key + ' 读取（没有证据）');
+        }
+        if (!externalOk) push('试点资源没有任何写条目');
+      }
+      // ★ B5a：flag 的 clear（写 false）不是数值消耗 —— 与 schema C8「flag 只允许 mode=clear 的消耗」同一口径。
+      var badFlagUses = 0;
+      for (var fu = 0; fu < uses.length; fu++) if (String(uses[fu].mode || '') !== 'clear') badFlagUses++;
+      if (kind === 'flag' && (srcs.length || badFlagUses)) push('flag 资源不得有数值生成/消耗条目（C8；消耗只允许 clear）');
       var entries = [];
       var srcById = {};
       var trigger = function (entry, tag) {
@@ -617,7 +686,7 @@ export const resourceModelRuntimeSource = String.raw`
         if (gainOfRule === null) push(stag + ' 指向的引擎规则没有 gain.' + key);
         var srcMode = String((entry.amount && entry.amount.mode) || '');
         setDim(srcMode === 'unknown' || srcMode === 'param' ? 'unknown' : 'write');
-        amt = _rmAmountSpec(entry.amount, stag, push, gainOfRule);
+        amt = _rmAmountSpec(entry.amount, stag, push, gainOfRule, key);
         if (!amt) continue;
         entries.push({ op: 'src', rule: ri, amount: amt, seq: i, id: String(entry.id) });
         srcById[String(entry.id)] = { rule: ri, amount: amt };
@@ -634,13 +703,17 @@ export const resourceModelRuntimeSource = String.raw`
         } else if (!(_rmIsObj(rules[ri].take) && Object.prototype.hasOwnProperty.call(rules[ri].take, key))) {
           push(utag + ' 指向的引擎规则没有 take.' + key);
         }
-        if (entry.amount && (String(entry.amount.mode) === 'unknown' || String(entry.amount.mode) === 'param')) {
+        // ★ B5a：消耗量的四种形态与来源同一口径 —— const/expr/unknown 都接管（unknown 必须落引擎同键 axisVal）；
+        //   param 消耗量仍不接管（生产数据没有这种写法，不提前造语义）。
+        var useMode = String((entry.amount && entry.amount.mode) || '');
+        if (useMode === 'param') {
           setDim('unknown');
-          push(utag + ' 的消耗量是未知量（B2c 不接管未知消耗）');
+          push(utag + ' 的消耗量是 param（消耗量只支持 const/expr/unknown）');
           continue;
         }
-        setDim('write');
-        amt = (mode === 'clear' || mode === 'all') ? null : _rmAmountSpec(entry.amount, utag, push, null);
+        setDim(useMode === 'unknown' ? 'unknown' : 'write');
+        amt = (mode === 'clear' || mode === 'all') ? null
+          : _rmAmountSpec(entry.amount, utag, push, (_rmIsObj(rules[ri].take) ? rules[ri].take[key] : null), key);
         if ((mode === 'upTo' || mode === 'fixed') && !amt) continue;
         entries.push({ op: 'use', mode: mode, rule: ri, amount: amt, seq: i, id: String(entry.id) });
       }
@@ -648,7 +721,7 @@ export const resourceModelRuntimeSource = String.raw`
         entry = sets[i];
         wtag = '写点 ' + String(entry.id);
         role = String(entry.role || '');
-        setDim(role === 'open' ? 'window' : 'write');
+        setDim(role === 'open' || role === 'refresh' ? 'window' : 'write');
         if (String(entry.op || 'set') !== 'set') { push(wtag + ' op 必须是 set'); continue; }
         ri = trigger(entry, wtag);
         if (ri < 0) continue;
@@ -656,23 +729,33 @@ export const resourceModelRuntimeSource = String.raw`
           push(wtag + ' 指向的引擎规则没有 set.' + key);
         }
         if (role !== '' && !RESOURCE_MODEL_ROLES[role]) push(wtag + ' role 不支持：' + role);
-        if (role === 'open') {
-          if (kind !== 'window') push(wtag + ' role=open 只允许出现在 window 资源');
+        if (role === 'open' || role === 'refresh') {
+          // ★ B5a：refresh（续期）与 open 同属窗口写点 —— 都按 opens[] 逐条对账。
+          //   role="refresh" 的 set 值仍是引擎表达式（max(res.k, t + N)），求值走 _rmAmountValue（与引擎逐字同源）。
+          if (kind !== 'window') push(wtag + ' role=' + role + ' 只允许出现在 window 资源');
           spec = _rmOpenSpecOf(entry.value, key);
-          if (!spec) { push(wtag + ' 开窗写法不在支持集（只认 t + N 与 keep 写法）'); continue; }
+          if (!spec) { push(wtag + ' 开窗/续期写法不在支持集（只认 t + N、t + (表达式)、keep 三种）'); continue; }
           op = opens[openSeen] || null;
           openSeen++;
           if (!op) { push(wtag + ' 模型 opens[] 缺对应条目'); continue; }
           if (_rmCanon(op.when || null) !== _rmCanon(rules[ri].when || null)) push(wtag + ' opens.when 与引擎规则不一致');
           var opGate = (Array.isArray(op.gate) ? op.gate : []).map(String);
           if (opGate.join('\n') !== _rmRuleGateList(rules[ri]).join('\n')) push(wtag + ' opens.gate 与引擎规则不一致');
-          if (_rmNumOf(op.dur) === null) { push(wtag + ' opens.dur 必须是数值'); continue; }
-          if (Number(op.dur) !== spec.dur) push(wtag + ' opens.dur（' + String(op.dur) + '）与开窗表达式（' + String(spec.dur) + '）不一致');
+          if (spec.dur !== null) {
+            if (_rmNumOf(op.dur) === null) { push(wtag + ' opens.dur 必须是数值'); continue; }
+            if (Number(op.dur) !== spec.dur) push(wtag + ' opens.dur（' + String(op.dur) + '）与开窗表达式（' + String(spec.dur) + '）不一致');
+          } else if (String(op.dur == null ? '' : op.dur) !== String(spec.durExpr)) {
+            push(wtag + ' opens.dur 与开窗时长表达式不一致（模型 ' + String(op.dur) + ' ≠ 写法 ' + String(spec.durExpr) + '）');
+          }
           var wantRefresh = String(op.refresh || res.refresh || 'reset');
           if (wantRefresh !== spec.refresh) push(wtag + ' refresh 与开窗写法不一致（模型 ' + wantRefresh + ' ≠ 写法 ' + spec.refresh + '）');
-          entries.push({ op: 'set', rule: ri, set: { role: 'open', refresh: wantRefresh, dur: Number(op.dur) }, seq: i, id: String(entry.id) });
+          // ★ B5a：refresh（role="refresh"）的 set 值仍要按引擎表达式逐条留下（apply 时求值同一份表达式）；
+          //   open 的求值走 t + dur（dur 可能是表达式），value 只作留痕与写法对账。
+          var wval = _rmAmountSpec(entry.value, wtag, push, (_rmIsObj(rules[ri].set) ? rules[ri].set[key] : null), key);
+          if (!wval) continue;
+          entries.push({ op: 'set', rule: ri, set: { role: role, refresh: wantRefresh, dur: op.dur, value: wval }, seq: i, id: String(entry.id) });
         } else {
-          val = _rmAmountSpec(entry.value, wtag, push, (_rmIsObj(rules[ri].set) ? rules[ri].set[key] : null));
+          val = _rmAmountSpec(entry.value, wtag, push, (_rmIsObj(rules[ri].set) ? rules[ri].set[key] : null), key);
           if (!val) continue;
           entries.push({ op: 'set', rule: ri, set: { role: role || 'set', value: val }, seq: i, id: String(entry.id) });
         }
@@ -884,6 +967,31 @@ export const resourceModelRuntimeSource = String.raw`
     }
     // 当前值：**不读 env.res** —— buff-token 档的 env 带着命中前快照（token.snap），读它会拿到旧值；
     // 唯一真值 = 状态侧（与 _set 的写点同源）：非 targetScoped = st.res，targetScoped = 本次事件目标的桶。
+    // ★ B5a：param 资源 → 被包内其它资源的写表达式以 res.<键> 读取（声明级参数，如莫宁.jingGain）。
+    //   不用正则拼键（loader 是 String.raw 源码模板，字符类里的美元花括号会被当插值）—— 按字面量找 res.<键> 并判前后边界。
+    function _rmParamReadByWrite(pkg, res, key) {
+      var needle = 'res.' + String(key);
+      var lists = [pkg.bundle.sources, pkg.bundle.consumers, pkg.bundle.stateWrites];
+      var word = /[A-Za-z0-9_$]/;
+      for (var a = 0; a < lists.length; a++) {
+        var list = Array.isArray(lists[a]) ? lists[a] : [];
+        for (var i = 0; i < list.length; i++) {
+          var e = list[i];
+          if (!e || String(e.res) === String(res.id)) continue;
+          var amt = e.amount || e.value || null;
+          if (!amt || String(amt.mode || '') !== 'expr') continue;
+          var text = String(amt.value == null ? '' : amt.value);
+          var at = text.indexOf(needle);
+          while (at >= 0) {
+            var before = at === 0 ? '' : text.charAt(at - 1);
+            var after = text.charAt(at + needle.length);
+            if (!word.test(before) && !word.test(after)) return true;
+            at = text.indexOf(needle, at + 1);
+          }
+        }
+      }
+      return false;
+    }
     function _rmRead(st, env, key) {
       var def = _resDefOf(st, key);
       var raw = (def && def.targetScoped)
@@ -990,7 +1098,10 @@ export const resourceModelRuntimeSource = String.raw`
       }
       if (entry.set.role === 'open') {
         if (entry.set.refresh === 'keep' && value >= t) return value;   // 「已在窗内不刷新」
-        return t + entry.set.dur;
+        // ★ B5a：窗长可以是表达式（t + (chain >= 4 ? 17 : 10)）—— 与引擎 set 表达式同一份求值器。
+        var dur = entry.set.dur;
+        if (typeof dur === 'string') dur = Number(_num(dur, env));
+        return t + (Number.isFinite(Number(dur)) ? Number(dur) : 0);
       }
       return _rmAmountValue(entry.set.value, env);
     }
@@ -1408,8 +1519,8 @@ export const resourceModelRuntimeSource = String.raw`
 //   · ⑤ 'rule.targets' 循环后（targets 早退分支）同上；
 //   · ⑥ 普通返回路径的最后 'return removed;' 前落整条规则的模型数值；
 //   · ⑦ '_rsReset();'（每场一次）后重置模型状态，经 window 门面（该处不在 IIFE 作用域内）。
-export function observeResourceModelRuntime(observation) {
-  observation.before('      function _steps(st, rule, env, t, targetState, hooks) {', resourceModelRuntimeSource)
+export function observeResourceModelRuntime(observation, source = resourceModelRuntimeSource) {
+  observation.before('      function _steps(st, rule, env, t, targetState, hooks) {', source)
   observation.after('let removed = 0;', '        const _rmBase = _rmCapture(st, env);')
   observation.after('          env.removed = removed;', '          _rmSettle(st, rule, _rmBase, env, \'take\');')
   observation.replace('          _applyTargetStep(rule.target, st, t, targetState, hooks, env);\n          return removed;',

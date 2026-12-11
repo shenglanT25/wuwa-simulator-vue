@@ -72,9 +72,9 @@ test('反向自证：C13 / C14 / C15 / C16 改坏必红、还原复绿，且错�
   assert.deepEqual(codesOf(r13b), ['C13']);
   assert.match(r13b.errors[0].path, /^resources\[\d+\]\.determinism$/);
 
-  // C14：axisVal('<key>') 没有同名字段
+  // C14：axisVal('<key>') 没有同名字段（B5a：expr 读外参必须列 inputs；声明口仍由 C14 报）
   const badAxis = clone();
-  pickSrc(badAxis, '西格莉卡.句点#src1').amount = { mode: 'expr', value: "axisVal('nobody')" };
+  pickSrc(badAxis, '西格莉卡.句点#src1').amount = { mode: 'expr', value: "axisVal('nobody')", inputs: ['nobody'] };
   const r14 = validateModel(badAxis);
   assert.equal(r14.ok, false);
   assert.deepEqual(codesOf(r14), ['C14']);

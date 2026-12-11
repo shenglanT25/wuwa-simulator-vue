@@ -157,7 +157,14 @@ export function compileModel({ ws = process.cwd(), allowGenParamNa = false } = {
   const legacy = loadLegacy(ws);
   const eventEnum = deriveEventEnum(legacy);
   const zoneEnum = deriveZoneEnum(legacy);
-  const modelOpts = { eventEnum: eventEnum.events, zoneEnum: zoneEnum.zones, ...(allowGenParamNa ? { allowGenParamNa } : {}) };
+  const modelOpts = {
+    eventEnum: eventEnum.events,
+    zoneEnum: zoneEnum.zones,
+    // ★ B5a：approx 键的声明口（schema 的 amount.inputs 逐键核对：axisVal → axisInputs；approx → DATA_APPROX.items）。
+    approxKeys: (Array.isArray((legacy.approx || {}).items) ? legacy.approx.items : [])
+      .map((item) => item && item.id).filter((id) => typeof id === 'string'),
+    ...(allowGenParamNa ? { allowGenParamNa } : {}),
+  };
   const conv = convertAll(legacy, { ...modelOpts, note: 'B1e 可迁移包（compiled）' });
   const rec = reconcile(conv);
   const errors = [];
@@ -397,7 +404,13 @@ const CASES = [
       try {
         const a = runCompile({ ws, out: dir });
         const legacy = loadLegacy(ws);
-        const modelOpts = { eventEnum: deriveEventEnum(legacy).events, zoneEnum: deriveZoneEnum(legacy).zones };
+        const modelOpts = {
+          eventEnum: deriveEventEnum(legacy).events,
+          zoneEnum: deriveZoneEnum(legacy).zones,
+          // ★ B5a：approx 键的声明口（与 compileModel 的 modelOpts 同源，selftest 也按生产口径校验包体）。
+          approxKeys: (Array.isArray((legacy.approx || {}).items) ? legacy.approx.items : [])
+            .map((item) => item && item.id).filter((id) => typeof id === 'string'),
+        };
         const idx = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
         const per = idx.packages.map((p) => {
           const text = fs.readFileSync(path.join(dir, p.file), 'utf8');

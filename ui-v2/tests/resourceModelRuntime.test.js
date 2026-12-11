@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { runInThisContext } from 'node:vm'
 import test from 'node:test'
 import { simulateAxis } from '../src/engine/bridge.js'
 import { checkPackagesData, projectPilotPackage, resourceModelPackages } from '../build/resourceModelPackages.js'
 import { RESOURCE_MODEL_PACKAGE_TEXT } from '../build/resourceModelPackagesData.js'
 import { resourceModelRuntimeSource } from '../build/resourceModelRuntimeSource.js'
+import { factorySource } from '../build/factorySource.js'
+import { legacySources } from '../build/legacySource.js'
 import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 
 // ★ B3（2026-12-12）：统一资源模型·运行时 loader 专项断言（读者四族 / unknown+provided / 千咲⑥ / 多资源包 / 审计）。
@@ -415,7 +418,10 @@ test('⑤ 非法包 fail-closed：格式/上限/映射/B3 读者与包形状 ⇒
   bad('长离', 'lihuo', '映射不全（漏一条写规则）', (pkg) => { pkg.bundle.sources = pkg.bundle.sources.filter((entry) => entry.legacyRule !== 1) })
   bad('长离', 'lihuo', '映射错位（指向不写该资源的规则）', (pkg) => { pkg.bundle.sources[0].legacyRule = 3 })
   bad('长离', 'lihuo', '消耗方式不在子集', (pkg) => { pkg.bundle.consumers[0].mode = 'ambiguous' })
-  bad('长离', 'lihuo', '消耗量是未知量', (pkg) => { pkg.bundle.consumers[0].amount = { mode: 'unknown', unknownInput: 'jyPzGain' } })
+  // ★ B5a：unknown 消耗已接管（必须落引擎同键 axisVal）；坏形态改为「输入口与引擎不一致」——仍必须 fail-closed。
+  bad('千咲', '锯环残响', '消耗量未知但输入口与引擎不一致', (pkg) => {
+    pkg.bundle.consumers.find((entry) => entry.mode === 'upTo').amount = { mode: 'unknown', unknownInput: 'qxSawHit' }
+  })
   bad('忌炎', '锐意', 'stack 上限表达式不一致', (pkg) => { pkg.bundle.resources[0].max.value = 'chain >= 6 ? 3 : 0' })
   bad('忌炎', '锐意', 'gate 与引擎规则不一致', (pkg) => { pkg.bundle.sources[0].gate = ['chain >= 5'] })
   bad('忌炎', '锐意', 'icd 与引擎规则不一致', (pkg) => { pkg.bundle.sources[0].icd = 1 })
@@ -874,8 +880,8 @@ test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly �
   assert.equal(fp.packages.length, 264, 'B4：全库资源逐条留痕')
   assert.equal(fp.counts.packages, 264)
   assert.equal(fp.counts.pilots, 264)
-  assert.equal(fp.counts.admitted, 227, 'B4 准入实测：227 条资源结构合规（改数要进 deny 名单评审）')
-  assert.equal(fp.counts.blocked, 37)
+  assert.equal(fp.counts.admitted, 264, 'B5a 准入实测：264 条资源全部结构合规（改数必须回写报告并重跑 417 轴双跑）')
+  assert.equal(fp.counts.blocked, 0, 'B5a：blocked 清零（B4 的 37 条已逐条清；任何新增 blocked 都必须重新评审）')
   assert.equal(fp.counts.admitted + fp.counts.blocked, 264)
   assert.ok(fp.packages.every((p) => /^[0-9a-f]{64}$/.test(p.sha256)), '每个 pilot 的源包 sha256 必须留痕')
   assert.deepEqual(fp.packages.map((p) => p.rid).slice().sort(), fp.packages.map((p) => p.rid).slice().sort())
@@ -936,8 +942,8 @@ test('⑬ B4 准入：55 包六维逐项标记、未准入资源不得被 flag �
   const adm = on.resourceModelRuntime.admission
   assert.equal(adm.total, 264, '全库资源条数')
   assert.equal(adm.total, adm.supported + adm.blocked)
-  assert.equal(adm.supported, 227, 'B4 准入实测（改数必须改 deny 名单并回写报告）')
-  assert.equal(adm.blocked, 37)
+  assert.equal(adm.supported, 264, 'B5a 准入实测：B4 的 37 条 blocked 已按七类根因逐条清理（逐条处置见 _work/dmg-res-runtime-b5a.md）')
+  assert.equal(adm.blocked, 0, 'B5a：blocked=0；真歧义必须逐条 pending 并停止，不许强行清零')
   assert.equal(on.resourceModelRuntime.counts.admitted, adm.supported)
   assert.equal(on.resourceModelRuntime.counts.blocked, adm.blocked)
   // 六维 + admission 一维：每维三段互斥且覆盖全量（supported / blocked / na）
@@ -1026,6 +1032,37 @@ test('⑬ B4 准入：55 包六维逐项标记、未准入资源不得被 flag �
       { t: 2, chr: '忌炎', skill: 'e1', mult: null, times: 1, res: 0 },
     ],
   })).total, '镜像读者不得改变任何数字')
+})
+
+test('⑬b _rmRuleKeyOrder 成对断言：摘掉同规则跨资源排序 ⇒ 卡提希娅 3 条轴必红，还原 ⇒ 逐位复绿', () => {
+  // 生产事实（B4 §9.1 / B5a 复跑）：同一规则里多个资源必须按引擎 op 序处理 ——
+  //   卡提希娅规则 0 同时写「决意层 = min(4, floor(res.决意/30))」与「决意 = 0」；若按包序先清后算，
+  //   层数会塌成 0。摘掉 `_rmRuleKeyOrder`（恒定返回 9000 = 不排序）后，这 3 条轴必须出现差异；
+  //   换回生产 loader 源码必须逐位相同（改坏必红、还原复绿，113 §3）。
+  const AXES = ['卡提希娅.feng1@c6', '卡提希娅.feng4@c6', '卡提希娅']
+  const src = legacySources()
+  const brokenLoader = resourceModelRuntimeSource.replace(
+    'function _rmRuleKeyOrder(rule, key) {',
+    'function _rmRuleKeyOrder(rule, key) { return 9000;')
+  assert.notEqual(brokenLoader, resourceModelRuntimeSource, '摘掉判据必须真的改到生产源码')
+  const makeFactory = (loader) => runInThisContext(
+    `(${factorySource({ ...src, modelLoaderSource: loader })})`, { filename: 'legacy-engine-keyorder.test.js' })
+  const createProd = makeFactory(resourceModelRuntimeSource)
+  const createBroken = makeFactory(brokenLoader)
+  for (const name of AXES) {
+    const input = inputOfRotation(name)
+    const legacy = run(input)
+    const prod = run({ ...input, resourceModelRuntime: 1 })
+    assert.deepEqual(strip(prod), strip(legacy), name + '：生产 loader 必须与 legacy 逐位一致')
+    const broken = createBroken().calculate(clone({ ...input, resourceModelRuntime: 1 }))
+    assert.notEqual(broken.total, legacy.total, name + '：摘掉 _rmRuleKeyOrder 后总伤必须变（否则这条断言守不住次序）')
+    assert.notDeepEqual(hitOf(broken), hitOf(legacy), name + '：摘掉排序后逐击必须变')
+    // 还原（生产 loader）再跑一遍：差异必须消失 —— 排除「这条轴本来就有别的漂移」
+    const restored = createProd().calculate(clone({ ...input, resourceModelRuntime: 1 }))
+    assert.equal(restored.total, legacy.total, name + '：还原 _rmRuleKeyOrder 后总伤必须复绿')
+    assert.deepEqual(restored.hits.map((hit) => hit.dmg), hitOf(legacy), name + '：还原后逐击必须复绿')
+    assert.deepEqual(restored.resourceStateLedger, legacy.resourceStateLedger, name + '：还原后资源账必须复绿')
+  }
 })
 
 test('⑭ 旧轴/方案/轴卡往返兼容：没有模型字段 ⇒ 旧路径；导出不凭空添字段', async () => {

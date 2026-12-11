@@ -30,7 +30,11 @@ const WS = path.resolve(path.dirname(scriptPath), '..');
 const legacy = loadLegacy(WS);
 const eventEnum = deriveEventEnum(legacy).events;
 const zoneEnum = deriveZoneEnum(legacy).zones;
-const opts = { eventEnum, zoneEnum };
+const opts = {
+  eventEnum, zoneEnum,
+  // ★ B5a：approx 键的声明口（DATA_APPROX.items）—— amount.inputs 里允许出现的 approx 键。
+  approxKeys: ((legacy.approx || {}).items || []).map((item) => item && item.id).filter((id) => typeof id === 'string'),
+};
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const freeze = (v) => structuredClone(v);
 const present = (v) => v !== undefined && v !== null;

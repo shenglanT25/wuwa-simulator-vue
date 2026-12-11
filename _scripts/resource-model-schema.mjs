@@ -153,6 +153,8 @@ export const WARN_RULES = [
 ];
 
 const AXIS_CALL = /axisVal\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\)/g;
+/** B5a：表达式里的近似项读取（approxV('<id>', …) / approx('<id>')）—— 与 axisVal 一样属于「外参」。 */
+const APPROX_CALL = /(?:approxV|approx)\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]/g;
 // 表达式里的资源引用（res.<键>）：键允许中文/下划线/数字，遇空格与运算符即止。
 const RES_REF = /(?<![\w$])res\s*\.\s*([^\s.()[\]{},;:+\-*/%<>=!&|?'"]+)/gu;
 // init 里出现任何 res.<key> / res['x'] 都算跨资源读（C15）。
@@ -512,7 +514,9 @@ function checkMax(ctx, def, at, kind, keys) {
     if (isNum(mx) && mx < 1000) ctx.warn('W_WINDOW_MAX', `${at}.max`, `窗口哨兵上限只有 ${mx}（生产件多为 9999/1e9）—— 太小会把开窗时刻夹掉`);
     return;
   }
-  if (NUMERIC_KINDS.includes(kind)) {
+  if (NUMERIC_KINDS.includes(kind) || kind === 'internal') {
+    // B5a：internal 是「内部簿记的数值」（形态 0/1、剩余次数 0/2），生产数据与引擎 `_set` 都按 max 夹取
+    // （穗穗.ssForm / 绯雪.fxForm / fxHy2 实测有 max）⇒ 与数值资源同一条校验，不再落到 PLAIN_KINDS 的「不得有 max」。
     const max = objectField(ctx, def, 'max', at, { allowed: ['mode', 'value'], code: 'C1' });
     if (!max) return;
     const mode = enumField(ctx, max, 'mode', `${at}.max`, MAX_MODES, { code: 'C1' });
@@ -526,7 +530,7 @@ function checkMax(ctx, def, at, kind, keys) {
   }
   if (PLAIN_KINDS.includes(kind) && present(def.max)) {
     ctx.err('C1', `${at}.max`,
-      `kind="${kind}" 不得有 max（flag/form/internal 不是数值资源，不参与满值与异常）—— §3.15 C1 会把现状 40 条无 max 的资源逼出真身`);
+      `kind="${kind}" 不得有 max（flag/form 不是数值资源，不参与满值与异常）—— §3.15 C1 会把现状 40 条无 max 的资源逼出真身`);
   }
 }
 
@@ -555,7 +559,7 @@ function validateResource(ctx, def, at, indexes) {
   if (!isObj(def)) { ctx.err('SCHEMA', at, 'ResourceDef 必须是对象'); return null; }
   unknownKeys(ctx, def, at, ['id', 'chr', 'key', 'label', 'kind', 'max', 'init', 'unit', 'unlock',
     'determinism', 'scope', 'pool', 'readers', 'noReaderWhy', 'ui', 'legacy', 'note',
-    'stack', 'form', 'opens', 'open', 'refresh', 'close']);
+    'stack', 'form', 'opens', 'open', 'refresh', 'close', 'engineGain', 'inputOnly', 'param']);
   ctx.stats.resources++;
 
   const id = stringField(ctx, def, 'id', at);
@@ -584,6 +588,25 @@ function validateResource(ctx, def, at, indexes) {
   }
 
   checkDeterminism(ctx, def, at);
+  // ★ B5a：零写条目资源的三种「模型不接管写入」标记 —— 每条都必须有数据/引擎证据，语义互斥。
+  //   · engineGain：生成在引擎内联 `DATA_RES_GAIN.<角色>.resKey`（RES_AUTO 经 Mech.stateSet 写本键）；
+  //   · inputOnly ：init 是轴级输入的原样拷贝（`axisVal('<键>')`），资源只被 if/读者使用；
+  //   · param     ：声明级参数（被其它资源的写表达式以 res.<键> 读取，原文未给数）。
+  //   三者的运行时语义都是 steps=0（loader 一次都不写）——标记只解释「为什么不写」，不放宽任何数字。
+  const engineGain = stringField(ctx, def, 'engineGain', at, { optional: true });
+  if (engineGain && engineGain !== 'DATA_RES_GAIN') {
+    ctx.err('C2', `${at}.engineGain`, `engineGain 只支持 "DATA_RES_GAIN"（引擎内联 RES_AUTO 的唯一数据源），当前 "${engineGain}"`);
+  }
+  const inputOnly = boolField(ctx, def, 'inputOnly', at, { optional: true });
+  const param = boolField(ctx, def, 'param', at, { optional: true });
+  const externalFlags = [engineGain !== '', inputOnly === true, param === true].filter(Boolean).length;
+  if (externalFlags > 1) ctx.err('C2', at, 'engineGain / inputOnly / param 只能写一个（三种「不接管写入」的语义互斥）');
+  if (inputOnly === true) {
+    const init = isObj(def.init) ? def.init : null;
+    if (!init || init.mode !== 'expr' || typeof init.value !== 'string' || !/axisVal\s*\(/.test(init.value)) {
+      ctx.err('C2', `${at}.inputOnly`, 'inputOnly 要求 init 是读 axisVal 的表达式（纯轴级输入的原样拷贝）');
+    }
+  }
   enumField(ctx, def, 'scope', at, SCOPES);
 
   const pool = objectField(ctx, def, 'pool', at, { optional: true, allowed: ['skillPool', 'resName', 'resPerPoint', 'resMax'] });
@@ -871,10 +894,10 @@ function checkFormFields(ctx, def, at, kind) {
 }
 
 function checkSourceAmount(ctx, src, at, indexes) {
-  const amount = objectField(ctx, src, 'amount', at, { allowed: ['mode', 'value', 'expr', 'unknownInput', 'paramKeys'], code: 'C2' });
+  const amount = objectField(ctx, src, 'amount', at, { allowed: ['mode', 'value', 'expr', 'unknownInput', 'paramKeys', 'inputs'], code: 'C2' });
   if (!amount) return;
   const mode = enumField(ctx, amount, 'mode', `${at}.amount`, AMOUNT_MODES, { code: 'C2' });
-  const forbid = { const: ['expr', 'unknownInput', 'paramKeys'], expr: ['unknownInput', 'paramKeys'], unknown: ['value', 'expr', 'paramKeys'], param: ['value', 'expr', 'unknownInput'] }[mode];
+  const forbid = { const: ['expr', 'unknownInput', 'paramKeys', 'inputs'], expr: ['unknownInput', 'paramKeys'], unknown: ['value', 'expr', 'paramKeys', 'inputs'], param: ['value', 'expr', 'unknownInput', 'inputs'] }[mode];
   if (forbid) {
     for (const k of forbid) {
       if (present(amount[k])) ctx.err('SCHEMA', `${at}.amount.${k}`, `mode="${mode}" 时不写 ${k}`);
@@ -886,7 +909,10 @@ function checkSourceAmount(ctx, src, at, indexes) {
     if (present(amount.value) && present(amount.expr)) ctx.err('SCHEMA', `${at}.amount`, 'value 与 expr 只能写一个');
     const expr = typeof amount.value === 'string' ? amount.value : (typeof amount.expr === 'string' ? amount.expr : '');
     if (!expr.trim()) ctx.err('SCHEMA', `${at}.amount`, 'mode="expr" 必须给表达式字符串（value 或 expr）');
-    else checkExprRefs(ctx, expr, `${at}.amount`, keysOfRes(indexes, src.res));
+    else {
+      checkExprRefs(ctx, expr, `${at}.amount`, keysOfRes(indexes, src.res));
+      checkAmountInputs(ctx, amount, `${at}.amount`, expr, indexes);
+    }
   } else if (mode === 'unknown') {
     stringField(ctx, amount, 'unknownInput', `${at}.amount`, { code: 'C14' });
   } else if (mode === 'param') {
@@ -894,6 +920,44 @@ function checkSourceAmount(ctx, src, at, indexes) {
     if (keys.length === 0) ctx.err('C2', `${at}.amount.paramKeys`, 'mode="param" 必须列出 paramKeys（缺哪些外参）');
     keys.forEach((k, i) => { if (typeof k !== 'string' || !k.trim()) ctx.err('SCHEMA', `${at}.amount.paramKeys[${i}]`, '外参名必须非空字符串'); });
   }
+}
+
+/**
+ * B5a：`amount.inputs` —— 表达式读了外参就必须逐条留痕（读数可审计，不猜）。
+ * 双向判据：读了没列 = 红；列了没读 = 红；列了但外参没有声明口 = 红。
+ * 声明口：axisVal 键 → axisInputs（现库 `DATA_AXIS_FIELDS._axis`）；approx/approxV 键 → DATA_APPROX.items。
+ */
+function checkAmountInputs(ctx, amount, at, expr, indexes) {
+  const inputs = arrayField(ctx, amount, 'inputs', at, { optional: true, code: 'C2' });
+  const actual = externKeysOfExpr(expr);
+  const axisKeysInExpr = new Set([...String(expr).matchAll(AXIS_CALL)].map((m) => m[1]));
+  const approxKeys = Array.isArray(ctx.opts.approxKeys) ? ctx.opts.approxKeys : [];
+  const declared = [];
+  inputs.forEach((k, i) => {
+    if (typeof k !== 'string' || !k.trim()) { ctx.err('C2', `${at}.inputs[${i}]`, '外参名必须是非空字符串'); return; }
+    if (declared.includes(k)) { ctx.err('C2', `${at}.inputs[${i}]`, `外参 "${k}" 重复列了`); return; }
+    declared.push(k);
+    if (!actual.has(k)) ctx.err('C2', `${at}.inputs[${i}]`, `表达式没有读 "${k}" —— inputs 必须逐条是表达式里真实出现的外参`);
+    if (!indexes.axisKeys.has(k) && !approxKeys.includes(k) && !axisKeysInExpr.has(k)) {
+      // axisVal 键的声明口由 C14 统一判（同一条错误不重复报两条码）；approx 键在这里判（C14 不扫 approx）。
+      ctx.err('C2', `${at}.inputs[${i}]`, `approx 外参 "${k}" 没有声明口（DATA_APPROX.items）`);
+    }
+  });
+  if (actual.size !== declared.length) {
+    ctx.err('C2', at, `表达式读了外参 ${[...actual].sort().join('/') || '(无)'}，但 inputs 列的是 ${declared.join('/') || '(空)'} —— 读数必须逐条留痕`);
+  }
+}
+
+/** 表达式里的外参键（axisVal / approxV / approx，同一 id 只留一次，排序确定性）。 */
+export function externKeysOfExpr(expr) {
+  const out = new Set();
+  const text = String(expr || '');
+  for (const re of [AXIS_CALL, APPROX_CALL]) {
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(text)) !== null) out.add(m[1]);
+  }
+  return out;
 }
 
 function checkEntityId(ctx, id, res, suffix, at) {
@@ -967,15 +1031,23 @@ function validateConsumer(ctx, use, at, indexes) {
 
   const mode = enumField(ctx, use, 'mode', at, CONSUMER_MODES, { code: 'C4' });
   if (mode === 'fixed' || mode === 'upTo') {
-    const amount = objectField(ctx, use, 'amount', at, { allowed: ['mode', 'value'], code: 'C4' });
+    // B5a：unknown 消耗量允许落到轴级输入（`axisVal('<键>')` / `min(res.<本键>, axisVal('<键>'))`），
+    //   与 source 的 unknown 同一个留痕口径（unknownInput 必须声明）。
+    const amount = objectField(ctx, use, 'amount', at, { allowed: ['mode', 'value', 'unknownInput', 'inputs'], code: 'C4' });
     if (amount) {
       const am = enumField(ctx, amount, 'mode', `${at}.amount`, CONSUMER_AMOUNT_MODES, { code: 'C4' });
       if (am === 'const') numberField(ctx, amount, 'value', `${at}.amount`, { code: 'C4', min: 0 });
       else if (am === 'expr') {
         const expr = stringField(ctx, amount, 'value', `${at}.amount`, { code: 'C4' });
-        if (expr) checkExprRefs(ctx, expr, `${at}.amount.value`, keysOfRes(indexes, res));
-      } else if (am === 'unknown' && present(amount.value)) {
-        ctx.err('C4', `${at}.amount.value`, 'mode="unknown" 不写 value（消耗量由用户手填，走资源列入口）');
+        if (expr) {
+          checkExprRefs(ctx, expr, `${at}.amount.value`, keysOfRes(indexes, res));
+          checkAmountInputs(ctx, amount, `${at}.amount`, expr, indexes);
+        }
+      } else if (am === 'unknown') {
+        if (present(amount.value)) {
+          ctx.err('C4', `${at}.amount.value`, 'mode="unknown" 不写 value（消耗量由轴级输入/资源列给）');
+        }
+        stringField(ctx, amount, 'unknownInput', `${at}.amount`, { code: 'C14' });
       }
     }
   } else if (mode && present(use.amount)) {
@@ -1110,7 +1182,7 @@ function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
  */
 function validateStateWrite(ctx, wr, at, indexes) {
   if (!isObj(wr)) { ctx.err('SCHEMA', at, 'StateWriteDef 必须是对象'); return null; }
-  unknownKeys(ctx, wr, at, ['id', 'res', 'op', 'value', 'on', 'phase', 'when', 'gate', 'role',
+  unknownKeys(ctx, wr, at, ['id', 'res', 'op', 'value', 'on', 'phase', 'when', 'gate', 'role', 'icd',
     'clamp', 'thisHit', 'attribution', 'anyChr', 'why', 'legacyRule', 'note'], 'C17');
   ctx.stats.stateWrites++;
 
@@ -1132,6 +1204,8 @@ function validateStateWrite(ctx, wr, at, indexes) {
   }
   enumField(ctx, wr, 'phase', at, PHASES);
   objectField(ctx, wr, 'when', at, { optional: true });
+  // B5a：set 写点的 icd（引擎 `_steps` 的 icd 门对 set 同样生效；漏同步会让模型与引擎的“这条何时能再触发”不一致）。
+  numberField(ctx, wr, 'icd', at, { optional: true, min: 0 });
   arrayField(ctx, wr, 'gate', at, { optional: true }).forEach((g, i) => {
     if (typeof g !== 'string' || !g.trim()) ctx.err('SCHEMA', `${at}.gate[${i}]`, '门必须是表达式字符串');
     else checkExprRefs(ctx, g, `${at}.gate[${i}]`, keysOfRes(indexes, res));
@@ -1162,7 +1236,7 @@ function validateStateWrite(ctx, wr, at, indexes) {
       }
     }
   } else if (op === 'set') {
-    const value = objectField(ctx, wr, 'value', at, { allowed: ['mode', 'value'], code: 'C17' });
+    const value = objectField(ctx, wr, 'value', at, { allowed: ['mode', 'value', 'inputs'], code: 'C17' });
     if (value) {
       const vm = enumField(ctx, value, 'mode', `${at}.value`, ['const', 'expr'], { code: 'C17' });
       if (vm === 'const') {
@@ -1179,6 +1253,7 @@ function validateStateWrite(ctx, wr, at, indexes) {
         const expr = stringField(ctx, value, 'value', `${at}.value`, { code: 'C17' });
         if (expr) {
           checkExprRefs(ctx, expr, `${at}.value.value`, keysOfRes(indexes, res));
+          checkAmountInputs(ctx, value, `${at}.value`, expr, indexes);
           // 数值字面量表达式写进 flag 是「数值写」的伪装形态（如 set:"1"），F4 同口径拒绝。
           if (kind === 'flag' && /^[\s\d.]+$/.test(expr)) {
             ctx.err('C8', `${at}.value.value`, `flag 的 set 表达式是纯数字字面量（"${expr}"）—— 这是数值写，flag 只接受布尔（INV-10）`);
@@ -1404,10 +1479,12 @@ function checkCrossRules(ctx, indexes) {
   }
 
   // C7（告警）：无 UI 入口、无来源、无写入、无读者的死资源。
+  // B5a：带 engineGain / inputOnly / param 证据标记的「模型不接管写入」资源不是死资源（标记本身要过 C2 校验）。
   for (const [rid, meta] of indexes.resourceMeta) {
     const { at, kind, ui } = meta;
     if (kind === 'window' || kind === 'internal') continue;
     if (ui && (present(ui.internal) && ui.internal === true)) continue;
+    if (meta.external) continue;
     const hasUi = ui && ['rowField', 'axisField', 'axisKey', 'resCol', 'condTerm'].some((k) => present(ui[k]) && String(ui[k]).trim());
     const srcs = indexes.sourcesByRes.get(rid) || [];
     const writes = indexes.writesByRes.get(rid) || [];
@@ -1513,6 +1590,7 @@ export function validateModel(doc, options = {}) {
       gen: isObj(def.determinism) ? def.determinism.gen : undefined,
       poolResName: isObj(def.pool) ? def.pool.resName : undefined,
       opens: Array.isArray(def.opens) ? def.opens : null,
+      external: (typeof def.engineGain === 'string' && def.engineGain !== '') || def.inputOnly === true || def.param === true,
     });
     indexes.readerCount.set(meta.id, Array.isArray(def.readers) ? def.readers.length : 0);
   });
@@ -1989,7 +2067,7 @@ export const SELFTEST_CASES = [
   {
     name: 'C14：axisVal 读了未声明的轴级输入', ok: false, codes: ['C14'],
     mutate: (m) => {
-      pickSrc(m, '西格莉卡.句点#src1').amount = { mode: 'expr', value: "axisVal('ssFfxMissing')" };
+      pickSrc(m, '西格莉卡.句点#src1').amount = { mode: 'expr', value: "axisVal('ssFfxMissing')", inputs: ['ssFfxMissing'] };
     },
   },
   {

@@ -460,6 +460,8 @@ export function loadLegacy(ws, { files = DATA_FILES } = {}) {
     fields: asArray(W.DATA_FIELDS),
     duet: W.DATA_DUET || {},
     zones: W.DATA_ZONES || {},
+    // ★ B5a：近似项表（DATA_APPROX.items）—— 表达式 `approxV('<id>', …)`/`approx('<id>')` 的声明口。
+    approx: W.DATA_APPROX || {},
   };
 }
 
@@ -563,6 +565,25 @@ function countReadSites(def, rid) {
   return n;
 }
 
+/**
+ * ★ B5a：声明级参数资源的**强证据** —— 被其它资源的**写表达式**（gain/take/set 的值）读 `res.<键>`。
+ * 只读在 `if` 里的资源不算参数（那属于纯输入/门控，另由 inputOnly 表达）。
+ * 例：莫宁.jingGain 被 `gain.jing = "(approx('moning_energy') ? res.jingGain : 0) * max(1,segs)"` 读取。
+ */
+function paramReadByWriteExpr(rules, rid) {
+  for (const rule of asArray(rules)) {
+    if (!isObj(rule)) continue;
+    for (const op of ['gain', 'take', 'set']) {
+      const spec = rule[op];
+      if (!isObj(spec)) continue;
+      for (const value of Object.values(spec)) {
+        if (typeof value === 'string' && isSelfRef(rid, value)) return true;
+      }
+    }
+  }
+  return false;
+}
+
 // ────────────────────────────────────────────────────────────── 资源分类
 
 const numericKindOf = (def) => {
@@ -639,12 +660,46 @@ function toInit(def, kind, { surface, maxKept, at }) {
   return { mode: 'const', value: def.init };
 }
 
-function amountOf(value, at) {
+/**
+ * 表达式里的「外参键」（B5a）：`axisVal('<k>')` / `approxV('<id>', …)` / `approx('<id>')`。
+ * 这些键**不是**资源、也不是同一份状态机里的数 —— 模型求值必须交给引擎同一份表达式求值器
+ * （loader 侧 `_num`），但「读了哪些外参」要写进 `amount.inputs` 供审计与 schema 逐键核声明。
+ * 同一 id 三类写法只留一次（排序后确定性）。
+ */
+export function externInputsOf(expr) {
+  const out = new Set();
+  const text = String(expr);
+  const patterns = [
+    /axisVal\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]/g,
+    /approxV\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]/g,
+    /approx\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]/g,
+  ];
+  for (const re of patterns) {
+    let m;
+    while ((m = re.exec(text)) !== null) out.add(m[1]);
+  }
+  return [...out].sort();
+}
+
+/**
+ * 量的写法（B5a 扩两处，均为**生产写法逐字可核**的等价识别，不猜语义）：
+ *   · 纯 `axisVal('k')` ⇒ unknown（读数留痕；引擎侧 gain 必须就是同键 axisVal）；
+ *   · take 的 `min(res.<本键>, axisVal('k'))` ⇒ unknown（引擎 take 语义 = min(当前, 输入)，upTo 同义）；
+ *   · 其余表达式若读外参（axisVal/approxV/approx）⇒ `expr + inputs[]`（loader 校验 inputs 键已声明，
+ *     求值走引擎同一表达式求值器 —— 与引擎逐位同源）。
+ */
+function amountOf(value, at, rid = null) {
   if (isNum(value)) return { mode: 'const', value };
   if (typeof value === 'string' && value.trim()) {
     const m = value.match(AXIS_ONLY);
     if (m) return { mode: 'unknown', unknownInput: m[1] };
-    return { mode: 'expr', value };
+    if (rid) {
+      const wrapped = value.trim().match(new RegExp(
+        `^min\\(\\s*res\\.${escapeRe(rid)}\\s*,\\s*axisVal\\(\\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\\s*\\)\\s*\\)$`, 'u'));
+      if (wrapped) return { mode: 'unknown', unknownInput: wrapped[1] };
+    }
+    const inputs = externInputsOf(value);
+    return inputs.length ? { mode: 'expr', value, inputs } : { mode: 'expr', value };
   }
   throw new AdapterError(ADAPTER_CODES.SCHEMA, at,
     `生成/消耗量必须是数字或非空表达式（当前 ${typeName(value)}：${JSON.stringify(value)}）`);
@@ -1119,7 +1174,7 @@ function stateWriteOf(chr, rid, kind, w, n, formRole) {
   const num = numericOf(v);
   const value = typeof v === 'boolean' ? { mode: 'const', value: v }
     : num !== null ? { mode: 'const', value: num }
-      : { mode: 'expr', value: String(v).trim() };
+      : amountOf(v, `${chr}.rules[${w.ruleIndex}].set.${rid}`, rid);
   const gates = gateExprs(w.rule, `${chr}.rules[${w.ruleIndex}]`);
   const role = writeRoleOf(rid, kind, w, formRole);
   const wr = {
@@ -1134,6 +1189,9 @@ function stateWriteOf(chr, rid, kind, w, n, formRole) {
     legacyRule: w.ruleIndex,
     note: '旧 rules[].set = 覆盖式赋值（引擎 `_set` 按 max 夹取、对 flag 走 !!v）',
   };
+  // ★ B5a：写点/来源的 icd 必须随规则落进条目（引擎 `_steps` 的 icd 门对 set 同样生效）。
+  //   漏掉时 loader 判「模型 null ≠ 引擎 N」并把该资源整条 fail-closed（心.txy / 景燃.gh/lx / 达妮娅.cores）。
+  if (present(w.rule.icd)) wr.icd = w.rule.icd;
   if (w.rule.when) wr.when = clone(w.rule.when);
   if (gates.length) wr.gate = gates;
   if (w.rule.anyChr === true) wr.anyChr = true;
@@ -1209,13 +1267,22 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
       cls = { kind: 'stack', basis: rres ? 'res+stack 同键（层数声明）' : 'DATA_STATES.stack 声明' };
     } else {
       cls = classifyKind({ rid, def: view, surface: rres ? 'res' : 'stack', setWrites: w.set });
+      // ★ B5a（数据面优先）：label 含「层/枚」只说明**名字像层数**，不等于数据里有层数宿。
+      //   生产数据只有 `res`（没有同名 `stack`）时，引擎没有 stack 的 dur/decay/buff 语义 ⇒ 它是计数型数值资源。
+      //   仍判 stack 会让 loader 对不上 `stack.<键>`（卡提希娅.集意层 / 安可.stk / 尤诺.stacks / 景燃.ghx /
+      //   爱弥斯.aimStar·aimBlast·trailSave / 秧秧·玄翎.xyPre / 赞妮.conv / 穗穗.ssForm / 绯雪.fxForm·fxHy2）。
+      if (cls.kind === 'stack' && !rstack) {
+        cls = { kind: 'count', basis: 'label 含层/枚但 DATA_STATES.stack 没有同名宿 ⇒ count（B5a：数据面优先）' };
+      }
     }
 
     violations.push(...assertFlagWrites(chr, rid, cls.kind, w));
 
     const label = reqString(view.label, ADAPTER_CODES.SCHEMA, at, 'label');
     const id = `${chr}.${rid}`;
-    const maxKept = ['energy', 'stack', 'count', 'window'].includes(cls.kind);
+    // ★ B5a：internal 也保留 max —— 生产数据的 internal 资源（穗穗.ssForm / 绯雪.fxForm / fxHy2）
+    //   在引擎里同样走 `_set` 的 max 夹取；loader 对 internal 也要求 max 与数据一位不差。
+    const maxKept = ['energy', 'stack', 'count', 'window', 'internal'].includes(cls.kind);
     const resource = { id, chr, key: rid, label, kind: cls.kind };
 
     if (maxKept) resource.max = toMax(view, at);
@@ -1349,6 +1416,30 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
     };
     if (present(view.note)) resource.note = String(view.note);
 
+    // ★ B5a：零写条目资源的三种「模型不接管写入」形态（每条都要有数据/引擎证据，不许为了准入硬塞）：
+    //   ① engineGain —— 生成在引擎内联的 `DATA_RES_GAIN.<角色>.resKey`（RES_AUTO 经 Mech.stateSet 写本键）；
+    //   ② inputOnly  —— init 表达式是轴级输入的原样拷贝（`axisVal('<键>')`），资源只被 if/读者使用；
+    //   ③ param      —— 声明级参数：被其它资源的**写表达式**以 `res.<键>` 读取（占位值，原文未给数）。
+    //   三者的共同语义 = **loader 一次都不写**（steps=0），因此不可能改动任何数字；它们仍要过 schema/loader 的
+    //   逐条证据校验（数据源存在 / 轴级输入已声明 / 参数被写表达式引用），不是「死资源白名单」。
+    const noWriteOps = !w.gain.length && !w.take.length && !w.clear.length && !w.set.length;
+    if (noWriteOps && readerIds.length === 0) {
+      const gainCfg = (legacy.resGain || {})[chr];
+      const gainKey = (gainCfg && typeof gainCfg.resKey === 'string') ? gainCfg.resKey : '';
+      if (gainKey && gainKey === rid) {
+        resource.engineGain = 'DATA_RES_GAIN';
+        notes.push('零写条目：生成侧在引擎内联 RES_AUTO（DATA_RES_GAIN.resKey）⇒ 模型只声明、不接管写入（B5a）');
+      } else if (typeof view.init === 'string' && /axisVal\s*\(/.test(view.init)) {
+        resource.inputOnly = true;
+        const axisKey = (view.init.match(/axisVal\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\)/) || [])[1];
+        if (axisKey) resource.ui = { ...(resource.ui || {}), axisKey };
+        notes.push(`零写条目：纯轴级输入（init = ${view.init}）⇒ 模型只声明、不接管写入（B5a）`);
+      } else if (paramReadByWriteExpr(rules, rid)) {
+        resource.param = true;
+        notes.push('零写条目：声明级参数（被其它资源的写表达式以 res.<键> 读取）⇒ 模型只声明、不接管写入（B5a）');
+      }
+    }
+
     resources.push(resource);
     resMeta.set(rid, { resource, kind: cls.kind, surface, writes: w, def: view, res: rres, stack: rstack });
     mapping.push({
@@ -1462,7 +1553,7 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
         res: resId,
         on: rule.on,
         phase: phaseOf(rule),
-        amount: amountOf(value, `${at}.gain.${rid}`),
+        amount: amountOf(value, `${at}.gain.${rid}`, rid),
         per: perOf(rule),
         attribution: clone(attribution),
         why,
@@ -1505,8 +1596,10 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
         note: '旧 take 语义 = min(当前, N)（引擎 `_steps` 先算 amt、再由 `_set` 夹 0）⇒ upTo',
       };
       if (mode === 'upTo') {
-        use.amount = amountOf(value, `${at}.take.${rid}`);
-        if (use.amount.mode === 'unknown') use.amount = { mode: 'expr', value: String(value).trim() };
+        // ★ B5a：`axisVal('k')` / `min(res.<本键>, axisVal('k'))` 保留为 unknown（读数留痕、轴级输入默认 0），
+        //   不再降级成 expr（loader 对 expr 读 axisVal 会整条 fail-closed：千咲.锯环残响 / 嘉贝莉娜.ember /
+        //   椿.蕊 / 秧秧·玄翎.流响）。
+        use.amount = amountOf(value, `${at}.take.${rid}`, rid);
       }
       if (when) use.when = when;
       if (gate.length) use.gate = gate;
@@ -1946,7 +2039,12 @@ export function convertAll(legacy, opts = {}) {
     if (!unmappedSummary.has(code)) unmappedSummary.set(code, []);
     unmappedSummary.get(code).push(entry);
   };
-  const modelOpts = { eventEnum, zoneEnum, ...(opts.allowGenParamNa ? { allowGenParamNa: true } : {}) };
+  // ★ B5a：approxKeys 也要透传给 validateModel（amount.inputs 的 approx 键声明口来自 DATA_APPROX.items）。
+  const modelOpts = {
+    eventEnum, zoneEnum,
+    ...(Array.isArray(opts.approxKeys) ? { approxKeys: opts.approxKeys } : {}),
+    ...(opts.allowGenParamNa ? { allowGenParamNa: true } : {}),
+  };
 
   for (const chr of chars) {
     try {
@@ -2335,7 +2433,10 @@ export function runDryRun({ ws = process.cwd(), out = OUT_DEFAULT, allowGenParam
   const legacy = loadLegacy(ws);
   const eventEnum = deriveEventEnum(legacy);
   const zoneEnum = deriveZoneEnum(legacy);
-  const conv = convertAll(legacy, { allowGenParamNa, eventEnum: eventEnum.events, zoneEnum: zoneEnum.zones, note });
+  // ★ B5a：approx 键的声明口（DATA_APPROX.items）—— amount.inputs 里允许出现的 approx 键。
+  const approxKeys = ((legacy.approx || {}).items || [])
+    .map((item) => item && item.id).filter((id) => typeof id === 'string');
+  const conv = convertAll(legacy, { allowGenParamNa, eventEnum: eventEnum.events, zoneEnum: zoneEnum.zones, approxKeys, note });
   const rec = reconcile(conv);
   const outDir = guardOut(ws, out);
 

@@ -56,7 +56,9 @@ test('只读状态开启：enabled/effective/准入数字/主角色包 sha/前�
   assert.equal(s.blocked, ON.admission.blocked)
   assert.equal(s.total, ON.admission.total)
   assert.ok(s.supported > 0, '至少一个资源被准入')
-  assert.ok(s.blocked > 0, '生产件里仍有未准入资源（这是状态块存在的理由）')
+  // ★ B5a：B4 的 37 条 blocked 已逐条清理 ⇒ 生产件 blocked=0（真歧义必须逐条 pending，不许硬清；
+  //   读数的「未准入原因」分支仍由下面构造的 blockedRuntime 守，映射不因当前为 0 而失真）。
+  assert.equal(s.blocked, 0, 'B5a 起生产件 blocked=0')
   assert.ok(s.supported + s.blocked <= s.total)
   assert.equal(s.admissionLabel, `${ON.admission.supported} / ${ON.admission.blocked}`)
   const own = ON.packages.find(item => item.chr === '长离')
@@ -64,9 +66,15 @@ test('只读状态开启：enabled/effective/准入数字/主角色包 sha/前�
   assert.equal(s.packageSha, own.sha256.slice(0, 12), '主角色某一包的源 sha 前 12 位')
   assert.equal(s.packageShaSource, '源包')
   assert.match(s.digest, DIGEST16)
-  assert.ok(s.blockedTop.length > 0 && s.blockedTop.length <= 2)
-  assert.ok(s.blockedTop.every((item, i) => i === 0 || s.blockedTop[i - 1].count >= item.count), '按次数降序取前二')
-  assert.equal(s.blockedSummary, s.blockedTop.map(item => `${item.label} ${item.count}`).join(' · '))
+  assert.deepEqual(s.blockedTop, [], 'blocked=0 时没有原因可列')
+  assert.equal(s.blockedSummary, '')
+  // 构造一份带未准入的结果：映射仍要按次数降序取前二（UI 分支不能因为当前为 0 而失去守）
+  const blockedView = runtimeStatusOf({
+    ...ON,
+    admission: { ...ON.admission, blocked: 2, blockedReasons: { write: 3, kind: 1 } },
+  }, '长离')
+  assert.deepEqual(blockedView.blockedTop.map(item => item.label), ['写口', '类型'])
+  assert.equal(blockedView.blockedSummary, '写口 3 · 类型 1')
   // 主角色换人 ⇒ 包 sha 跟着换（不是写死一个值）
   const other = ON.packages.find(item => item.chr !== '长离' && item.ok)
   assert.notEqual(runtimeStatusOf(ON, other.chr).packageSha, s.packageSha)
@@ -129,7 +137,18 @@ test('状态块：SSR 开/关两态可读，小屏靠换行流式布局（无固
   assert.match(on, new RegExp(s.admissionLabel.replace(' / ', ' / ')))
   assert.match(on, new RegExp(s.digest))
   assert.match(on, /开关：运行期=1/)
-  assert.match(on, /未准入原因：/)
+  // B5a：生产件 blocked=0 ⇒ 不显示原因行；「未准入原因」分支用构造的 blockedRuntime 单独守。
+  assert.doesNotMatch(on, /未准入原因/)
+  const blockedView = runtimeStatusOf({
+    ...ON,
+    admission: { ...ON.admission, blocked: 2, blockedReasons: { write: 3, kind: 1 } },
+  }, '长离')
+  const blockedHtml = await render({
+    ...ON,
+    admission: { ...ON.admission, blocked: 2, blockedReasons: { write: 3, kind: 1 } },
+  })
+  assert.match(blockedHtml, /未准入原因：/)
+  assert.match(blockedHtml, new RegExp(blockedView.blockedSummary.replace(/ /g, '\\s*')))
   const off = await render(OFF)
   assert.match(off, /关闭[\s\S]{0,12}未接管/)
   assert.match(off, /开关：构建期关闭/)

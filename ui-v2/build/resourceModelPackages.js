@@ -52,7 +52,8 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 
 /** 运行时视图：只留 loader 校验/落账真正读的字段（见文件头 ③）。 */
 const RESOURCE_FIELDS = ['id', 'chr', 'key', 'label', 'kind', 'max', 'init', 'unlock', 'determinism', 'scope',
-  'pool', 'readers', 'ui', 'stack', 'open', 'opens', 'close', 'refresh', 'form', 'admission']
+  'pool', 'readers', 'ui', 'stack', 'open', 'opens', 'close', 'refresh', 'form', 'admission',
+  'engineGain', 'inputOnly', 'param']
 const ENTRY_FIELDS = ['id', 'res', 'on', 'phase', 'when', 'gate', 'icd', 'anyChr', 'legacyRule', 'amount',
   'mode', 'cap', 'clamp', 'op', 'role', 'value', 'target', 'targets', 'targetScoped', 'thisHit']
 const PASSIVE_FIELDS = ['id', 'res', 'kind', 'zone', 'buffRef', 'scope', 'duration', 'thisHit', 'gate', 'min',
