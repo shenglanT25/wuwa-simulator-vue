@@ -32,12 +32,15 @@
 | agent-text-checkers-batch2-integration（本会话） | 第二批检查器与三份 README 串行合入、全量验收、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `5026af33`；来源 `45716251`→`70d86cba`、`17e79e5e`→`2f3ed027`；验收 `_work/verify/agent-text-checkers-integration/`） |
 | dmg-res-model-b1e-integration（本会话） | 来源 `c237ac96`／`9429eee3` 按序 cherry-pick、指定检查、adapter dry-run、compile 两次哈希、九闸终验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `eb51e621`；来源 `c237ac96`→`59b6ab08`、`9429eee3`→`270debf9`；自检 90/90、45/45、9/9，单测 54/54；dry-run exit 0 且 errors/violations/blocksB1c/windows.partial/reconcile mismatches 全 0；59 包编译、两次 61 文件逐字节一致；九闸 9/0/0；报告 `_work/dmg-res-model-b1e-integration.md`；未 build、未跑受限档、未推送） |
 | dmg-res-runtime-b2a（本会话） | B2a 运行时 loader（浏览器兼容独立源码 + 引擎注入、flag 默认关闭）接入 ui-v2 工厂、试点 长离·离火、五条断言（flag off 0 漂移／flag on 逐击一致／模型变异必变／旧轴无新字段兼容／非法包 fail-closed）、报告与显式路径提交 | ✅ 完成（2026-12-12；独立克隆 `lane-dmg-res-runtime-b2a`、分支 `parallel/dmg-res-runtime-b2a`、起点 `1aef84e0`；test-engine 740/740、baseline-run 1245/1245、schema H=0/W=72、runtime 专项 8/8、ui-v2 431/431；未 build／未跑九闸／未推送；报告 `_work/dmg-res-runtime-b2a.md`） |
+| dmg-res-runtime-b2b（本 lane · 独立克隆 `lane-dmg-res-runtime-b2b`，分支 `parallel/dmg-res-runtime-b2b`，起点 `2d3e6233`） | loader 扩到 energy/stack/flag/window/form + gate/icd/targetScoped、落账改走正式写口 `_set`（禁止直写 `st.res`）、`env.removed/gained` 回填实际量、包来源改构建期内联生成件（`resourceModelPackages.js --write/--check`）、五个 pilot（长离·离火／忌炎·锐意／菲比·告解／景燃·阴阳交错／千咲·C1 待结算）、runtime 专项八组、test-engine C743/C744、报告与显式路径提交 | ✅ 完成（2026-12-12；runtime 专项 8/8、ui-v2 431/431、test-engine 741/741、baseline-run 1245/1245（漂移 0）、schema H=0/W=72、lint 0/0、文档漂移 0、路径 0；未 build／未跑九闸与 8787／未推送；报告 `_work/dmg-res-runtime-b2b.md`） |
 
 ## 3. 等待 / 阻塞
 
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **B2b 运行时 loader 扩展**：`ui-v2/build/resourceModelRuntimeSource.js` 从 count/self/const 扩到 energy/stack/flag/window/form + gate/icd/targetScoped；落账只走引擎正式写口 `_set`（flag 布尔化／目标桶／层数簿记／声明级门／上限夹取全由它承担），未变异时连 `_set` 都不进；`env.removed/gained` 回填**实际**量；包来源改为构建期内联生成件（`ui-v2/build/resourceModelPackages.js --write`，`--check` 与 C744 守漂移）。五个 pilot 各证 flag off 0 漂移、flag on 逐击一致、变异必变、坏包 fail-closed；runtime 专项 8/8、test-engine 741/741、ui-v2 431/431、baseline-run 1245/1245。报告 `_work/dmg-res-runtime-b2b.md`。
 
 - **B2a 伤害资源统一模型运行时 loader 集成验收**：来源克隆 `C:\002START\ww-parallel\lane-dmg-res-runtime-b2a` 的 `281b9e3e` 已 cherry-pick 为主库 `f3a98a68`，无冲突。loader 在 ui-v2 工厂按 `legacyRule` 同刻改写试点资源，flag 构建期缺省 0、运行期须 `resourceModelRuntime=1` 且带包；试点为长离·离火 `count`（max 4，a11/a21 +1、r1 +4、z21 清空）。专项 8/8、ui-v2 431/431、test-engine 740/740、baseline-run 1245/1245（漂移 0）、schema H=0/W=72；完整九闸 9/0/0（fingerprint 4233/0、vs-archive 0、⑥⑦=0、真分支 0、踩点 0、domtest 9/9；`test-engine@sandbox` 按派单不跑，skipLedger 1）。build 223 modules，`dist/index.html` 3124130 B／SHA-256 `a5d27c56f0ef205679fda250f38189d88f47eb49c7f6cbdeb2ac05ea7af567bf`，SW 版本 `a5d27c56f0ef`；`http://127.0.0.1:8787/` 与 `http://10.114.48.130:8787/` 均 200 且逐字节等于 dist。报告 `_work/dmg-res-runtime-b2a-integration.md`；未提交 dist、未推送。
 
