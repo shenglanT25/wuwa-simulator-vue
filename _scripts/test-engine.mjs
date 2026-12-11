@@ -51697,49 +51697,69 @@ let c548 = false, n548 = "";
   } catch (e) { n742 = "ERR " + (e && e.stack); }
   add("C742", "珂莱塔灵萃清空「充满」门(120清/60不清/摘if反向)", c742, n742);
 
-  // C743 B2a 资源模型·运行时 loader 的接线与默认关闭（试点 长离·离火）
-  //   功能五条（flag off 0 漂移 / flag on 逐击一致 / 模型变异必变 / 旧轴无新字段兼容 / 非法包 fail-closed）落在
-  //   `ui-v2/tests/resourceModelRuntime.test.js`：loader 注入在 ui-v2 工厂，而本文件 boot() 读的是**未改动**的
-  //   原版 HTML（B2a 的边界就是原版 HTML 与 data/ 逐字节不变），所以结构性看不到注入。本条守 test-engine 吃得到的四件：
-  //   ① 源码契约：默认关闭常量 = 0 / 试点 id / 注入体内无 node 依赖（浏览器兼容）/ fail-closed 入口在位；
-  //   ② 接线契约：工厂真的 import + 嵌入 + 先 resourceState 后 modelRuntime + 开关在 simulate 之前 + 读数进返回值；
-  //   ③ 锚点契约：注入用的两段引擎锚点在原版 HTML 里逐字唯一；注入顺序用生产 engineObservation 真注入一遍；
+  // C743 B2b 资源模型·运行时 loader 的接线、默认关闭与正式写口（五 pilot / 构建期内联包）
+  //   功能八条（flag off 0 漂移 / flag on 逐击一致 / 模型变异必变 / 旧轴兼容 / 坏包 fail-closed /
+  //   env 回填实际量 / targetScoped 分桶）落在 `ui-v2/tests/resourceModelRuntime.test.js`：
+  //   loader 注入在 ui-v2 工厂，而本文件 boot() 读的是**未改动**的原版 HTML（原版 HTML 与 data/ 逐字节不变
+  //   是 B2a/B2b 的边界），所以结构性看不到注入。本条守 test-engine 吃得到的五件：
+  //   ① 源码契约：默认关闭常量 = 0 / 五个 pilot 的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 /
+  //      fail-closed 入口在位；
+  //   ② 写口契约：落账只走 `_set(`，**不许**再出现直写 `st.res[...] =`；env.removed / env.gained 回填在位
+  //      （"优先复用正式写口、禁止直写"由本条结构守，行为由 runtime 专项的 ledger 断言守）；
+  //   ③ 接线契约：工厂真的 import + 先 resourceState 后 modelRuntime + 开关在 simulate 之前 + 读数进返回值；
+  //   ④ 锚点契约：四个锚点在原版 HTML 里逐字唯一；用生产 engineObservation 真注入一遍并核四段顺序；
   //      反向自证：锚点缺失时必须抛错（橡皮图章式静默跳过 ⇒ 本条红）；
-  //   ④ 子判据：spawn 跑 runtime 专项测试（起不到子进程 ⇒ 明写跳过、不当通过；起得来但红 ⇒ 本条红）。
+  //   ⑤ 子判据：spawn 跑 runtime 专项测试（起不到子进程 ⇒ 明写跳过、不当通过；起得来但红 ⇒ 本条红）。
   let c743 = false, n743 = "";
   try {
     const loader = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelRuntimeSource.js")).href);
+    const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
     const { engineObservation } = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "engineObservation.js")).href);
     const src = String(loader.resourceModelRuntimeSource || "");
+    const pilotList = packs.resourceModelPilotPackages();
     const defaultOff = /RESOURCE_MODEL_RUNTIME_DEFAULT = 0;/.test(src);
-    const pilotOk = /RESOURCE_MODEL_PILOT = \{ chr: '长离', key: 'lihuo', rid: '长离\.lihuo' \};/.test(src);
-    const browserOk = !/\brequire\(|from ["']node:|process\.env/.test(src);
-    const failClosedOk = /function _rmCheckPackage\(/.test(src) && /base\.ok = check\.ok;/.test(src)
+    const pilotsOk = pilotList.length === 5
+      && pilotList.every((p) => src.includes(p.migration.pilot.rid))
+      && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
+    const browserOk = !/\brequire\(|from ["']node:|process\.env|resource-model-compile/.test(src);
+    const failClosedOk = /function _rmCheckPackage\(/.test(src) && /pack\.ok = checked\.ok;/.test(src)
       && /if \(!list \|\| !list\.length\) return;/.test(src);
+    const settleBody = src.slice(src.indexOf("function _rmSettle("), src.indexOf("function _rmReport("));
+    const setOnlyOk = settleBody.includes("_set(st, pack.key") && !/st\.res\[[^\]]*\]\s*=/.test(settleBody);
+    const envBackfillOk = /env\.removed = removed;/.test(settleBody) && /env\.gained\[pack\.key\] = gained;/.test(settleBody);
     const factoryText = await fs.readFile(path.join(WS, "ui-v2", "build", "factorySource.js"), "utf8");
     const factoryCode = factoryText.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
     const wireImport = /from '\.\/resourceModelRuntimeSource\.js'/.test(factoryCode);
     const iState = factoryCode.indexOf("observeResourceState(observation)");
     const iModel = factoryCode.indexOf("observeResourceModelRuntime(observation)");
     const wireOrder = iState >= 0 && iModel > iState;
-    const wireEmbed = /\$\{resourceModelRuntimeSource\}/.test(factoryText) && factoryCode.indexOf("resourceModelRuntimeSource") >= 0;
-    const iOpen = factoryCode.indexOf("_rmOpen(input);");
+    const wireTopLevel = !/\$\{resourceModelRuntimeSource\}/.test(factoryText);
+    const iOpen = factoryCode.indexOf("window.__ResourceModelRuntime.open(input);");
     const wireOpen = iOpen >= 0 && iOpen < factoryCode.indexOf("simulateWithBuffOverrides(axis);");
-    const wireReport = /resourceModelRuntime: _rmReport\(\),/.test(factoryCode);
+    const wireReport = /resourceModelRuntime: window\.__ResourceModelRuntime\.report\(\),/.test(factoryCode);
     const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
     const tailAnchor = "        return removed;\n      }\n      // 单条「目标状态」改动";
     const countOf = (t, n) => t.split(n).length - 1;
-    const anchorOk = countOf(html, "let removed = 0;") === 1 && countOf(html, tailAnchor) === 1;
-    const sample = "let removed = 0;\n" + tailAnchor + "\n      _rsReset();\n";
+    const stepAnchor = "      function _steps(st, rule, env, t, targetState, hooks) {";
+    // 前三个锚点在原版 HTML 里逐字唯一；`_rsReset();` 是 resourceStateSource 注入的**调用点**（原版 HTML 里没有），
+    // 所以它只在「已经注入过 observeResourceState」的源码里数唯一性 —— 与真实注入顺序一致。
+    const htmlCounts = [countOf(html, stepAnchor), countOf(html, "let removed = 0;"), countOf(html, tailAnchor)];
+    const preSample = "function _rsReset() {}\n_rsReset();\n";
+    const anchorCounts = [...htmlCounts, countOf(preSample, "_rsReset();")];
+    const anchorOk = htmlCounts.every((n) => n === 1) && anchorCounts[3] === 1;
+    const sample = stepAnchor + "\nlet removed = 0;\n" + tailAnchor + "\n" + preSample;
     const obs = engineObservation(sample);
     loader.observeResourceModelRuntime(obs);
     const out = obs.result();
-    const iHead = out.indexOf("const _rmBase = _rmCapture(st);");
+    const iLoader = out.indexOf("function _rmSettle(");
+    const iStep = out.indexOf(stepAnchor);
+    const iHead = out.indexOf("const _rmBase = _rmCapture(st, env);");
     const iSettle = out.indexOf("_rmSettle(st, rule, _rmBase, env);");
     const iTailRet = out.indexOf("return removed;");
     const iRs = out.indexOf("_rsReset();");
-    const iRm = out.indexOf("_rmReset();");
-    const orderOk = iHead > out.indexOf("let removed = 0;") && iSettle > iHead && iTailRet > iSettle && iRm > iRs;
+    const iRm = out.indexOf("window.__ResourceModelRuntime.reset();");
+    const orderOk = iLoader >= 0 && iLoader < iStep && iHead > out.indexOf("let removed = 0;")
+      && iSettle > iHead && iTailRet > iSettle && iRm > iRs;
     let throwsOk = false;
     try { loader.observeResourceModelRuntime(engineObservation("no anchors")); }
     catch (e) { throwsOk = /锚点/.test(String(e && e.message)); }
@@ -51759,15 +51779,55 @@ let c548 = false, n548 = "";
         spawnNote = "status=" + r743.status + " pass=" + passN + " fail=" + failN;
       }
     } catch (e) { spawnSkip = "spawn 抛错：" + (e && e.message ? e.message : String(e)); }
-    const staticOk = defaultOff && pilotOk && browserOk && failClosedOk && wireImport && wireOrder && wireEmbed
-      && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
+    const staticOk = defaultOff && pilotsOk && browserOk && failClosedOk && setOnlyOk && envBackfillOk
+      && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认关闭=${defaultOff} 试点=${pilotOk} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
-      + `｜②接线：import=${wireImport} 顺序=${wireOrder} 嵌入=${wireEmbed} 开关=${wireOpen} 读数=${wireReport}`
-      + `｜③锚点唯一=${anchorOk} 注入顺序=${orderOk} 缺锚点必抛=${throwsOk}`
-      + `｜④runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
+    n743 = `①源码：默认关闭=${defaultOff} 五 pilot 内联=${pilotsOk}（${pilotList.map((p) => p.migration.pilot.rid).join("/")}）`
+      + ` 无node依赖=${browserOk} fail-closed=${failClosedOk}`
+      + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
+      + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
+      + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk} 缺锚点必抛=${throwsOk}`
+      + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-  add("C743", "B2a资源模型运行时loader接线与默认关闭(长离·离火)", c743, n743);
+  add("C743", "B2b资源模型运行时loader接线/默认关闭/正式写口(五pilot)", c743, n743);
+
+  // C744 构建期内联包的确定性（B2b：浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
+  //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
+  //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
+  //        ③ 包门槛：五个 pilot 的 kind 覆盖 count/stack/flag/window/form，且都留了整包 sha256。
+  let c744 = false, n744 = "";
+  try {
+    const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
+    const dataMod = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackagesData.js")).href);
+    const { spawnSync } = await import("node:child_process");
+    const pilots = packs.resourceModelPilotPackages();
+    const freshText = packs.resourceModelPackageText();
+    const emitted = packs.resourceModelPackagesSource({ text: freshText });
+    const evaluated = new Function(`${emitted}; return RESOURCE_MODEL_PACKAGES;`)();
+    // 文本级逐字节对拍（canonical JSON ⇒ 同一份 data/ 的两份文本要么完全相同、要么就是漂了）
+    const sameAsProjection = dataMod.RESOURCE_MODEL_PACKAGE_TEXT === freshText
+      && JSON.stringify(evaluated) === JSON.stringify(JSON.parse(freshText));
+    // 生成件（浏览器/SSR 实际读的那份）必须与现编投影逐字节一致 —— 过期不许悄悄进产物
+    const drift = packs.checkPackagesData();
+    const dataOk = drift.ok;
+    const kindsOk = JSON.stringify(pilots.map((p) => p.migration.pilot.kind)) === JSON.stringify(["count", "stack", "flag", "window", "form"])
+      && pilots.every((p) => /^[0-9a-f]{64}$/.test(p.migration.pilot.sourcePackageSha256));
+    const script = `import crypto from 'node:crypto';`
+      + `import { resourceModelPackagesSource } from ${JSON.stringify(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href)};`
+      + `const text = resourceModelPackagesSource();`
+      + `process.stdout.write(crypto.createHash('sha256').update(text, 'utf8').digest('hex') + ' ' + text.length);`;
+    const runOnce = () => spawnSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8", timeout: 300000, cwd: WS });
+    const a = runOnce();
+    const b = runOnce();
+    const outA = String(a.stdout || "").trim();
+    const outB = String(b.stdout || "").trim();
+    const crossOk = a.status === 0 && b.status === 0 && outA === outB && /^[0-9a-f]{64} \d+$/.test(outA);
+    const skip = (a.error || b.error) ? String((a.error || b.error).code || "spawn") : "";
+    c744 = sameAsProjection && dataOk && kindsOk && (skip ? false : crossOk);
+    n744 = `①注入源码求值==生产投影：${sameAsProjection} 生成件==现编（${drift.bytes}B）：${dataOk}｜②kind 覆盖+整包 sha256：${kindsOk}`
+      + `｜③跨进程两次构建：${skip ? "⚠ 起不到子进程（" + skip + "）⇒ 本条不通过" : (crossOk ? "sha256=" + outA.split(" ")[0].slice(0, 16) + "… bytes=" + outA.split(" ")[1] : "不一致/失败：" + outA + " vs " + outB)}`;
+  } catch (e) { n744 = "ERR " + (e && e.stack); }
+  add("C744", "构建期内联资源模型包确定性(跨进程逐字节/kind矩阵)", c744, n744);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

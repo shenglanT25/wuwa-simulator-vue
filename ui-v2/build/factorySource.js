@@ -6,7 +6,7 @@ import { buffWindowTraceSource, observeBuffWindowTrace } from './buffWindowTrace
 import { engineObservation } from './engineObservation.js'
 import { resourceLedgerSource, observeResourceLedger } from './resourceLedgerSource.js'
 import { resourceStateSource, observeResourceState } from './resourceStateSource.js'
-import { resourceModelRuntimeSource, observeResourceModelRuntime } from './resourceModelRuntimeSource.js'
+import { observeResourceModelRuntime } from './resourceModelRuntimeSource.js'
 import { resourceAnomalySource } from './resourceAnomalySource.js'
 import { observeSpectro } from './spectroTraceSource.js'
 import { rowBuffCandidatesSource } from './rowBuffCandidatesSource.js'
@@ -161,7 +161,8 @@ export function factorySource({ data, body }) {
     ${resourceLedgerSource}
     ${resourceAnomalySource}
     ${resourceStateSource}
-    ${resourceModelRuntimeSource}
+    // ★ B2b：loader 本体不在工厂顶层注入 —— 它必须是 window.Mech 那个 IIFE 的局部函数，
+    //   才能复用正式写口 _set / 表达式求值器 _num（见 resourceModelRuntimeSource.js 的锚点 ①）。
     ${blazeRowSource}
     ${rowOverridesSource}
     ${echoLoadoutSource}
@@ -293,7 +294,7 @@ export function factorySource({ data, body }) {
           ev.blazeBefore = hasBlaze(ev) ? readBlazeBefore(row) : null;
         }
         // ★ B2a：统一资源模型运行时（默认关闭）—— 只在这里开/关；flag 关闭时 _rm 为惰性诊断对象，引擎一次都不读模型。
-        _rmOpen(input);
+        window.__ResourceModelRuntime.open(input);
         const res = simulateWithBuffOverrides(axis);
         const effect = res.effTotal || 0;
         return {
@@ -319,7 +320,7 @@ export function factorySource({ data, body }) {
           spectroApplications: res.spectroApplications,
           resourceLedger: res.resourceLedger,
           // ★ B2a：模型运行时读数（enabled/ok/errors/steps/ledger）—— 只读诊断，不参与任何数字。
-          resourceModelRuntime: _rmReport(),
+          resourceModelRuntime: window.__ResourceModelRuntime.report(),
           // ★ resource-buff-editing：逐行的资源流转台账（前值/后值/差值 + 覆盖痕迹）。
           resourceStateLedger: res.resourceStateLedger ?? [],
           // ★ resource-anomaly-consumption（2026-12-11）：**唯一判定**结果 ——
