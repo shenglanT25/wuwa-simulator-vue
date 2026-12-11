@@ -43782,7 +43782,7 @@ let c548 = false, n548 = "";
     //   其余段严格相等；declOnly（灯灯已进 `DECL_ONLY`）不参与两档对拍，等价性由 `--vs-archive` 承担。
     // ★ dmg-mofei-layers（2026-12-12）：90 → **93**（+3）—— 莫特斐 @1/@3/@6 三段 cum 重锁：
     //   固有【节奏自由】的加强音层数接成真层数（1.5%/层、≤50、窗末重置），e11@3.8 的加强音各吃 1 层
-    //   （增伤区 +0.015）⇒ cum 与 fp 都变、行数不变。逐行归因见 `_work\dmg-mofei-layers.md` §4。
+    //   （增伤区 +0.015）⇒ cum 与 fp 都变、行数不变。逐行归因见 `_work\dmg-mofei-integration.md` §5。
     const rebOk = fpSkip672 ? true : (rebaselined.length === 93 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
