@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| dmg-res-runtime-b4-integration（本会话） | 来源 `56628dac`／`f639cdc0`／`706f9483`／`1b0a36f7` 按序 cherry-pick、指定检查、九闸终验、ui-v2 build、8787 两地址字节核验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-12；主库起点 `7523e2cb`；来源依次映射 `d699e61f`／`39196aa4`／`874bf222`／`ac81a710`；19/7/449/742/1246；417 轴 0 差异；准入 227/264；九闸 9/0/0；dist 3681163 B／SHA-256 `5e16a5f8addc…09bd84`／SW `5e16a5f8addc`；8787 双地址 200 且逐字节等于 dist；报告 `_work/dmg-res-runtime-b4-integration.md`；未跑受限档、未推送） |
 | dmg-res-runtime-b4（克隆 `lane-dmg-res-runtime-b4`，分支 `parallel/dmg-res-runtime-b4`，起点 `7523e2cb`） | B4：55 生产包（51 包/264 资源）+ 六维准入、规则门 threshold 镜像、千咲⑥ 正式卡、UI 状态+开关、旧轴兼容、C743/C744 扩+C745 | ✅ 完成（2026-12-12；19/449/742/1246；准入 227/264；报告 `_work/dmg-res-runtime-b4.md`） |
 | dmg-res-runtime-b3-integration | 来源 `abe0035d` 合入、检查、九闸、build、8787、报告与显式路径提交 | ✅ 完成（2026-12-12；`abe0035d`→`9896f17e`；17/440/741/1245；九闸 9/0/0；dist 3235727 B／SW `9ffaf143c0d8`；8787 双地址逐字节一致；未推送） |
 | dmg-res-runtime-b3（本 lane · 独立克隆 `lane-dmg-res-runtime-b3`，分支 `parallel/dmg-res-runtime-b3`，起点 `7e320177`） | loader B3（读者四族 linear/conditional/threshold/获得触发、`AxisIn.provided` 区分显式0与未提供、千咲⑥ 实轴、一角色一包多资源、`report().fingerprint` 审计）、pilot 13→17、runtime 专项十六组（17 条）、test-engine C743/C744、报告与显式路径提交 | ✅ 完成（2026-12-12；runtime 17/17、ui-v2 440/440、test-engine 741/741（C743 子进程 pass=17）、baseline-run 1245/1245（漂移 0／未核 0／exempt 1／闸2 19 类）、schema H=0/W=72、lint 0/0/29、文档漂移 0、路径 0；生成件 89,767 B sha256 `df039ff3…`；未跑九闸／未 build／未跑 8787／未推送；报告 `_work/dmg-res-runtime-b3.md`） |
@@ -44,6 +45,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **B4 伤害资源统一模型集成验收**：来源 `56628dac`／`f639cdc0`／`706f9483`／`1b0a36f7` 已按序 cherry-pick 为主库 `d699e61f`／`39196aa4`／`874bf222`／`ac81a710`，无冲突。55 个编译角色包（51 个有偿包 / 264 资源 + 4 个 N/A）全部内联；逐资源准入 **supported 227 / blocked 37**，未准入 fail-closed；规则门抽 16 条 `threshold` 只读镜像；千咲⑥正式卡 `cum 375489`、`rule 6 t=8 34→38`；UI 增只读状态与实验开关，默认关闭。runtime 19/19、UI 专项 7/7、ui-v2 449/449、test-engine 742/742、baseline-run 1246/1246（漂移 0）、schema H=0/W=72、lint 0/0/29、文档漂移 0、路径 0；全库 417 轴 flag 关=开逐位一致。完整九闸 **9/0/0**（`test-engine@sandbox` 按派单不跑，skipLedger 1）。build 226 modules，`dist/index.html` 3681163 B／SHA-256 `5e16a5f8addc48aaddf33748280c125d7c9d1c402b680bcc3edeed6cae09bd84`／SW `5e16a5f8addc`；8787 双地址 200 且逐字节等于 dist。报告 `_work/dmg-res-runtime-b4-integration.md`；未提交 dist、未推送。
 
 - **B4 伤害资源统一模型（生产包全覆盖 + 迁移准入 + UI/旧轴兼容，仍默认关闭）**：独立克隆 `C:\002START\ww-parallel\lane-dmg-res-runtime-b4`（`--no-hardlinks`、无 alternates、分支 `parallel/dmg-res-runtime-b4`、起点 `7523e2cb`）。投影从 17 条 pilot 样板扩到**全库 51 个角色包 / 264 条资源**（`b4-runtime/1` 视图只留 loader 契约字段，内联件 587,669 B），loader 新增**逐资源准入**（kind/写口/读者/unknown/target/window 六维 + 构建期 deny，`supported 227 / blocked 37`，未准入 fail-closed 且数字回 legacy）；adapter 从**规则门**抽 16 条 `threshold` 只读镜像（`enforcedBy:'ruleGate'`，schema 禁 per/value/buffRef ⇒ 与引擎 if 二选一），reconcile 增「规则门 ↔ 镜像」一对；修掉一处真缺陷——同规则多资源处理次序必须按引擎 op 序（卡提希娅 决意层/决意 曾差 3 条轴，修后归零）；补 `千咲.qxRule6@c6` 正式输出轴卡（9 步/链 6/双怪，cum 375489，`rule 6 t=8 34→38`）；UI 增只读状态 + 可选开关（默认关闭、小屏换行流式）；旧轴/方案/轴卡无模型字段一律走旧路径。读数：runtime 19/19、UI 专项 7/7、ui-v2 449/449、test-engine 742/742（C743/C744 扩 + 新增 C745 全库双跑）、baseline-run **1246/1246**（漂移 0）、schema H=0/W=72、lint 0/0、文档漂移 0、路径 0；`--verify` 417 轴 flag 关=开逐位一致。未跑九闸／build／8787／未推送；报告 `_work/dmg-res-runtime-b4.md`。
 
