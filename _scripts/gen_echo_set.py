@@ -8,10 +8,17 @@
      zones    —— 标注适用的属性/机制（沿用旧字段，HTML 未强依赖）
      DATA_SET_4C —— {合鸣id: [声骸中文名, ...]}，供 4C 下拉过滤
 """
-import io, json, re, collections
+import io, json, os, re, collections
 
-W = r"C:\001-game-ww\鸣潮Wiki数据"
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, "data")
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    if not _EXT:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return _EXT
 
 
 def strip(h):
@@ -48,6 +55,7 @@ def new_id(nm):
 
 
 def main():
+    W = os.path.join(_ext_root(), "鸣潮Wiki数据")
     # ---------- 读合鸣 ----------
     res = json.load(io.open(W + r"\合鸣效果_Resonance.json", encoding="utf-8"))
     echoes = {}

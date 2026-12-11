@@ -7,10 +7,11 @@
 """
 import io, json, os, re, sys
 
-sys.path.insert(0, r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_scripts")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from chain_skills import CHAIN_SKILLS
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = ROOT
 
 # ---------- 1) 补齐清宵缺失的链解锁技能（据官方原文）----------
 # 清宵3链：重击·天钧荡煞·昙体仙身（倍率按 4★/5★? 官方给 695.9 已在 md 中，此处沿用）

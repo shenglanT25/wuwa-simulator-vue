@@ -13,7 +13,8 @@ import io, sys, os, re
 
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 APPLY = "--apply" in sys.argv
-HTML = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\鸣潮伤害模拟器.html"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HTML = os.path.join(ROOT, "鸣潮伤害模拟器.html")
 
 # 强化条目（与 SKILLS_DB 的推导结果一一对照）
 STRONG = {

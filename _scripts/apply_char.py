@@ -7,10 +7,8 @@ import io, json, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import emit_table as E
 
-FILES = [
-    r"C:\001-game-ww\数据-新\角色-技能.js",
-    r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data\角色-技能.js",
-]
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FILES = [os.path.join(ROOT, "data", "角色-技能.js")]
 
 
 def span_of_key(s, name):

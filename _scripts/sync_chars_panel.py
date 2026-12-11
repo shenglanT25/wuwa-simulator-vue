@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """把 DATA_CHARS（10 个手写角色）的 atk/life/def/crit/cdm 同步为官方 WIKI 90 级值。"""
-import io, re, json, sys
-sys.path.insert(0, r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_scripts")
+import io, os, re, json, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, "data")
 src = io.open(D + r"\角色-面板.js", encoding="utf-8").read()
 off = None
 m = re.search(r"window\.OFFICIAL_CHAR_PANEL\s*=\s*(\{.*?\});", io.open(D + r"\角色-官方面板.js", encoding="utf-8").read(), flags=re.S) if False else None

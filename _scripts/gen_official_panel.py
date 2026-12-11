@@ -3,12 +3,24 @@
    并把官方值同步进 data/角色-面板.js 的 DATA_CHAR_DB（保留 k/elem/wt/role）。
    只依赖中文官方数据，不引入任何外文站点数值。
 """
-import io, json, re, sys
-sys.path.insert(0, r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_scripts")
+import io, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_panel_wiki import get_stats, pct_of, num_of
 
-JP = r"C:\001-game-ww\鸣潮Wiki数据\角色_Characters.json"
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _ext_root():
+    p = os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+_EXT = _ext_root()
+W = os.path.join(_EXT, "鸣潮Wiki数据")
+JP = os.path.join(W, "角色_Characters.json")
+D = os.path.join(ROOT, "data")
 
 data = json.load(io.open(JP, encoding="utf-8"))
 off = {}

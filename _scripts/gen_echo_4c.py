@@ -15,10 +15,17 @@
   · 自身<技能类型>伤害加成提升 N%  -> first.skill[类型] += N
   · 带「额外提升」的句子跳过（那是有条件的触发效果，不是常驻首位加成）
 """
-import io, json, re
+import io, json, os, re
 
-W = r"C:\001-game-ww\鸣潮Wiki数据"
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, "data")
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    if not _EXT:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return _EXT
 
 ELEMS = ["气动", "衍射", "湮灭", "热熔", "冷凝", "导电"]
 # 长名在前，避免"共鸣技能"被更短的词抢先匹配
@@ -104,6 +111,7 @@ def q_of(desc):
 
 
 def main():
+    W = os.path.join(_ext_root(), "鸣潮Wiki数据")
     # 旧数据（拿 who/stype/elem）
     old_js = io.open(D + r"\声骸-首位.js", encoding="utf-8").read()
     m = re.search(r"window\.DATA_ECHO_4C_DB\s*=\s*(\[.*?\]);", old_js, flags=re.S)

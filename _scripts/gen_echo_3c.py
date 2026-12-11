@@ -3,12 +3,23 @@
    解析规则与 4C 完全相同（复用 gen_echo_4c 里的函数）。
    输出到 data/声骸-首位.js（追加两个 window 变量）。
 """
-import io, json, re, collections, sys
-sys.path.insert(0, r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_scripts")
+import io, json, os, re, collections, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_echo_4c import strip, parse_skill_5star, first_bonus, q_of, ELEMS
 
-W = r"C:\001-game-ww\鸣潮Wiki数据"
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _ext_root():
+    p = os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+_EXT = _ext_root()
+W = os.path.join(_EXT, "鸣潮Wiki数据")
+D = os.path.join(ROOT, "data")
 
 
 def norm(s):

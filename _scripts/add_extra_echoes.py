@@ -2,9 +2,10 @@
 """把官方 JSON 里没有、但旧数据里存在且已确认正确的合鸣补回 声骸-套装.js。
    这 3 个是 3.x 版本新增（合鸣效果_Resonance.json 抓取时可能还没收录）。
 """
-import io, re
+import io, os, re
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, "data")
 p = D + r"\声骸-套装.js"
 s = io.open(p, encoding="utf-8").read()
 

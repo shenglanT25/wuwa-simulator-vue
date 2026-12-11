@@ -17,10 +17,22 @@ import io, sys, os, json, re, html as _html, shutil
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 DRY = "--dry-run" in sys.argv
 
-HTML = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\鸣潮伤害模拟器.html"
-JSONF = r"C:\001-game-ww\鸣潮Wiki数据\角色_Characters.json"
-MDF = r"C:\001-game-ww\鸣潮wiki目录\鸣潮\鸣潮角色"
-OUTDIR = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_docs"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _ext_root():
+    p = os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+_EXT = _ext_root()
+W = os.path.join(_EXT, "鸣潮Wiki数据")
+HTML = os.path.join(ROOT, "鸣潮伤害模拟器.html")
+JSONF = os.path.join(W, "角色_Characters.json")
+MDF = os.path.join(_EXT, "鸣潮wiki目录", "鸣潮", "鸣潮角色")
+OUTDIR = os.path.join(ROOT, "_docs")
 os.makedirs(OUTDIR, exist_ok=True)
 
 # ================= A. 自动推导 =================

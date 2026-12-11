@@ -4,9 +4,10 @@
    · DATA_WEAPON_DB  = 按类型分组（含 reso）
    · 10 把手写专武（DATA_WEAPONS）保留不动
 """
-import io, json, re, collections
+import io, json, os, re, collections
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = ROOT
 out = json.load(io.open(D + r"\_scripts\_weapon_full.json", encoding="utf-8"))
 
 # DB2：扁平（n/t/s/w/k/v/reso）
