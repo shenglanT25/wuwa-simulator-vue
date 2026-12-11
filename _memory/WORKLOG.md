@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| agent-paths-final-integration（本会话） | 历史路径清理批2/批3串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `d8961e00`；来源 `29e0e2bf`→`e99513e7`、`e0100ef6`→`d4a2ee45`；历史路径 79→0；九闸 9/0/0；报告 `_work/agent-paths-final-integration.md`） |
 | agent-t3-a-integration（本会话） | T3-A 169 份撤跟踪合入、指定检查、九闸终验、B/C/D 保护核对、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `298bf1ae`；来源 `240f15f7`→主库 `92e846b3`；九闸 9/0/0；报告 `_work/agent-t3-a-integration.md`） |
 | agent-paths-batch1b-integration（本会话） | 批1b 两提交串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `7d0bc2eb`；来源 `517f90ff`→`76b0c450`、`ad63418b`→`357454f9`；九闸 9/0/0；报告 `_work/agent-paths-batch1b-integration.md`） |
 | agent-paths-safe-main-integration（本会话） | 安全批 0＋1a 两提交串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `8752ce27`；来源 `5c1262d6`→`963e865f`、`47cc9724`->`77c65076`；九闸 9/0/0；报告 `_work/agent-paths-safe-integration.md`） |
@@ -26,6 +27,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **历史路径清理最终集成**：来源 `29e0e2bf`／`e0100ef6` 已逐笔 cherry-pick 为主库 `e99513e7`／`d4a2ee45`；历史路径累计 79→0，allowlist 为空，plain 与显式 allowlist 均 0 违规。指定检查全部 rc0；11 个 Python 与 3 个 MJS 语法检查通过；ui-v2 423/423 且锁文件不变；完整九闸 9/0/0。报告 `_work/agent-paths-final-integration.md`。
 
 - **T3-A 撤跟踪集成**：来源 `240f15f7` 已 cherry-pick 为主库 `92e846b3`，仅 169 个删除；归档 169/169 哈希一致，B/C/D 31 份保护文件 0 变化。指定检查全部 exit 0；完整九闸 9/0/0（`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-t3-a-integration.md`。
 
