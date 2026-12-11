@@ -302,11 +302,18 @@ export const resourceModelRuntimeSource = String.raw`
       }
       return errors;
     }
+    // ★ B4：准入维度（派单 ①「每资源 kind/写口/读者/unknown/target/window 逐项标记」）。
+    //   每个错误都挂一个维度，report 里逐资源给出 supported/blocked/na —— 未准入资源在运行时**不被接管**
+    //   （fail-closed 按资源隔离，同批其他资源照常），这条判据比「包形状对」更靠前，是 B4 的准入闸。
+    var RESOURCE_MODEL_DIMS = ['kind', 'write', 'reader', 'unknown', 'target', 'window'];
     // 包校验（共享面）：格式 / 作用域 / N-A / 资源本体与生产数据逐项对齐。任何一条不过 = 该 pilot 不接管。
     function _rmCheckPackage(pkg, pilot, dataStates) {
       var errors = [];
-      var push = function (msg) { errors.push(String(msg)); };
-      var fail = function () { return { ok: false, errors: errors, model: null }; };
+      var blocked = [];
+      var dim = 'kind';
+      var setDim = function (d) { dim = String(d); };
+      var push = function (msg) { errors.push(String(msg)); blocked.push({ dim: dim, msg: String(msg) }); };
+      var fail = function () { return { ok: false, errors: errors, blocked: blocked, model: null }; };
       if (!_rmIsObj(pkg)) { push('模型包不是对象'); return fail(); }
       if (pkg.format !== RESOURCE_MODEL_FORMAT) push('format 必须是 ' + RESOURCE_MODEL_FORMAT);
       if (pkg.scope !== 'character') push('scope 必须是 character');
@@ -337,14 +344,22 @@ export const resourceModelRuntimeSource = String.raw`
       var res = resList[key] || null;
       if (!res) { push('包内没有试点资源 ' + rid); return fail(); }
       if (res.id !== rid) push('资源 id 不符：' + String(res.id));
+      // ★ B4：构建期准入标记（等价性准入：结构合规但基线对不上的资源在这里被点名拒绝）。缺省 = 参与运行时准入。
+      if (_rmIsObj(res.admission) && String(res.admission.status || '') !== 'supported') {
+        setDim('admission');
+        push('构建期准入拒绝（' + String(res.admission.status || 'blocked') + '）：' + String(res.admission.reason || res.admission.dimension || '未给原因'));
+        setDim('kind');
+      }
       var kind = String(res.kind || '');
       if (!RESOURCE_MODEL_KINDS[kind]) push('kind 不在支持集：' + kind);
       var scope = String(res.scope || '');
       if (scope !== 'self' && scope !== 'target') push('scope 只支持 self/target（实际 ' + scope + '）');
       // 与生产数据逐项对齐：kind / 作用域 / 门 / 上限。上限一位不差，否则「模型 max 与引擎 max 同源」不成立。
       if (dataRes) {
+        setDim('target');
         if (!!dataRes.flag !== (kind === 'flag')) push('kind 与生产数据 flag 不一致（kind=' + kind + '）');
         if (!!dataRes.targetScoped !== (scope === 'target')) push('scope 与生产数据 targetScoped 不一致（scope=' + scope + '）');
+        setDim('kind');
         // ★ B3：res+stack 双声明是合法形状（容器/簿记在 res、层数/衰减/buff 在 stack）——改成一致性校验：
         if (dataStack && kind !== 'stack') push('生产数据在 stack 里声明了 ' + key + '，模型必须按 stack 接管（实际 ' + kind + '）');
         if (!dataStack && kind === 'stack') push('模型声明 stack，但生产数据没有 stack.' + key);
@@ -377,7 +392,8 @@ export const resourceModelRuntimeSource = String.raw`
           push('模型 max 与生产数据不一致（模型 ' + String(modelMax) + ' ≠ 数据 ' + String(dataMax) + '）');
         }
       }
-      var ctx = { chr: chr, key: key, rid: rid, kind: kind, scope: scope, modelMax: modelMax, own: own, res: res, errors: errors, push: push };
+      var ctx = { chr: chr, key: key, rid: rid, kind: kind, scope: scope, modelMax: modelMax, own: own, res: res,
+        errors: errors, blocked: blocked, setDim: setDim, push: push };
       return _rmBuildModel(pkg, res, ctx);
     }
     // 读者（PassiveDef）：B3 接四族 —— linear / conditional / threshold / 获得动作触发（由落账派生，不在此处）。
@@ -387,6 +403,7 @@ export const resourceModelRuntimeSource = String.raw`
       var out = [];
       var list = Array.isArray(pkg.bundle.passives) ? pkg.bundle.passives : [];
       var push = ctx.push, rid = ctx.rid, key = ctx.key;
+      ctx.setDim('reader');
       var stack = (_rmIsObj(ctx.own.stack) && _rmIsObj(ctx.own.stack[key])) ? ctx.own.stack[key] : null;
       var buffs = (stack && Array.isArray(stack.buff)) ? stack.buff : [];
       var declOf = function (ref) {
@@ -412,8 +429,14 @@ export const resourceModelRuntimeSource = String.raw`
           push(tag + ' 的 kind 不在 linear/conditional/threshold 里：' + kind);
           continue;
         }
+        var mirror = String(entry.enforcedBy || '') === 'ruleGate';
+        if (String(entry.enforcedBy || '') !== '' && !mirror) push(tag + ' 的 enforcedBy 只支持 ruleGate（实际 ' + String(entry.enforcedBy) + '）');
+        if (mirror && kind !== 'threshold') push(tag + ' 的 enforcedBy=ruleGate 只允许 kind=threshold');
+        if (mirror && (entry.per != null || entry.value != null || String(entry.buffRef || '') !== '')) {
+          push(tag + ' 是规则门镜像（enforcedBy=ruleGate），不得挂 per/value/buffRef（会与引擎同门双算）');
+        }
         var zone = String(entry.zone || '');
-        if (!zone) push(tag + ' 缺 zone（读者必须点名乘区）');
+        if (!zone && !mirror) push(tag + ' 缺 zone（读者必须点名乘区）');
         var ref = String(entry.buffRef == null ? '' : entry.buffRef);
         var decl = ref ? declOf(ref) : null;
         var model = { id: String(entry.id == null ? '' : entry.id), kind: kind, res: rid, zone: zone, buffRef: ref,
@@ -435,11 +458,13 @@ export const resourceModelRuntimeSource = String.raw`
           var cmp = String(entry.cmp || '>=');
           if (cmp !== '>=' && cmp !== '>') { push(tag + ' cmp 只支持 >= / >（实际 ' + cmp + '）'); continue; }
           // 锚定生产门：必须有一条真实规则 'if res.<key> <cmp> <th>'（否则就是凭空造阈值）
+          //   比较前先抹掉空白：'res.x  >=  6' 与 'res.x >= 6' 是同一道门（只影响写法，不影响语义）。
           var want = 'res.' + key + (cmp === '>' ? ' > ' : ' >= ') + String(th);
+          var wantKey = want.replace(/\s+/g, '');
           var anchor = -1;
           for (var r = 0; r < rules.length; r++) {
             if (!rules[r] || rules[r].if == null) continue;
-            if (String(rules[r].if).trim() !== want.trim()) continue;
+            if (String(rules[r].if).replace(/\s+/g, '') !== wantKey) continue;
             if (!_rmWritesKey(rules[r], key)) continue;
             anchor = r;
             break;
@@ -503,6 +528,7 @@ export const resourceModelRuntimeSource = String.raw`
         for (var o = 0; o < out.length; o++) if (out[o].id === wid) found = true;
         if (!found) push('资源声明了 reader「' + wid + '」但包里没有对应 PassiveDef');
       }
+      ctx.setDim('write');
       return out;
     }
     // DATA_BUFFS 里是否有这个 id（threshold 的 buffRef 可指向静态条目）
@@ -516,6 +542,7 @@ export const resourceModelRuntimeSource = String.raw`
       var out = [];
       var list = Array.isArray(pkg.bundle.anomalies) ? pkg.bundle.anomalies : [];
       var push = ctx.push, rid = ctx.rid, scope = ctx.scope;
+      ctx.setDim('unknown');
       for (var i = 0; i < list.length; i++) {
         var entry = list[i];
         if (!entry || String(entry.res) !== rid) continue;
@@ -539,7 +566,9 @@ export const resourceModelRuntimeSource = String.raw`
     // 条目级校验：触发条件（on/phase/when/gate/icd/anyChr）必须与引擎规则逐字相同；条目必须覆盖全部写点。
     function _rmBuildModel(pkg, res, ctx) {
       var push = ctx.push, key = ctx.key, rid = ctx.rid, kind = ctx.kind;
+      var setDim = ctx.setDim;
       var rules = Array.isArray(ctx.own.rules) ? ctx.own.rules : [];
+      setDim('write');
       var bundle = pkg.bundle;
       var pick = function (list) {
         var out = [];
@@ -586,6 +615,8 @@ export const resourceModelRuntimeSource = String.raw`
         if (ri < 0 || kind === 'flag') continue;
         var gainOfRule = (_rmIsObj(rules[ri].gain) && Object.prototype.hasOwnProperty.call(rules[ri].gain, key)) ? rules[ri].gain[key] : null;
         if (gainOfRule === null) push(stag + ' 指向的引擎规则没有 gain.' + key);
+        var srcMode = String((entry.amount && entry.amount.mode) || '');
+        setDim(srcMode === 'unknown' || srcMode === 'param' ? 'unknown' : 'write');
         amt = _rmAmountSpec(entry.amount, stag, push, gainOfRule);
         if (!amt) continue;
         entries.push({ op: 'src', rule: ri, amount: amt, seq: i, id: String(entry.id) });
@@ -604,9 +635,11 @@ export const resourceModelRuntimeSource = String.raw`
           push(utag + ' 指向的引擎规则没有 take.' + key);
         }
         if (entry.amount && (String(entry.amount.mode) === 'unknown' || String(entry.amount.mode) === 'param')) {
+          setDim('unknown');
           push(utag + ' 的消耗量是未知量（B2c 不接管未知消耗）');
           continue;
         }
+        setDim('write');
         amt = (mode === 'clear' || mode === 'all') ? null : _rmAmountSpec(entry.amount, utag, push, null);
         if ((mode === 'upTo' || mode === 'fixed') && !amt) continue;
         entries.push({ op: 'use', mode: mode, rule: ri, amount: amt, seq: i, id: String(entry.id) });
@@ -614,13 +647,14 @@ export const resourceModelRuntimeSource = String.raw`
       for (i = 0; i < sets.length; i++) {
         entry = sets[i];
         wtag = '写点 ' + String(entry.id);
+        role = String(entry.role || '');
+        setDim(role === 'open' ? 'window' : 'write');
         if (String(entry.op || 'set') !== 'set') { push(wtag + ' op 必须是 set'); continue; }
         ri = trigger(entry, wtag);
         if (ri < 0) continue;
         if (!(_rmIsObj(rules[ri].set) && Object.prototype.hasOwnProperty.call(rules[ri].set, key))) {
           push(wtag + ' 指向的引擎规则没有 set.' + key);
         }
-        role = String(entry.role || '');
         if (role !== '' && !RESOURCE_MODEL_ROLES[role]) push(wtag + ' role 不支持：' + role);
         if (role === 'open') {
           if (kind !== 'window') push(wtag + ' role=open 只允许出现在 window 资源');
@@ -662,7 +696,7 @@ export const resourceModelRuntimeSource = String.raw`
       for (i = 0; i < entries.length; i++) {
         if (entries[i].op === 'src' && entries[i].amount && entries[i].amount.kind !== 'unknown' && entries[i].amount.kind !== 'param') knownSources++;
       }
-      if (ctx.errors.length) return { ok: false, errors: ctx.errors, model: null };
+      if (ctx.errors.length) return { ok: false, errors: ctx.errors, blocked: ctx.blocked, model: null };
       // 应用次序 = 引擎 _steps 的固定序：take → gain → set → clear（同序内按规则下标、条目序）。
       // 「take」是 B2c 的分相标记：take 相在引擎 take 块之后落账（模型先扣点、回填 env.removed），其余相在规则尾。
       var rankOf = function (e) { return e.op === 'use' ? (e.mode === 'clear' ? 3 : 0) : (e.op === 'src' ? 1 : 2); };
@@ -671,17 +705,63 @@ export const resourceModelRuntimeSource = String.raw`
       for (i = 0; i < entries.length; i++) {
         (byRule[entries[i].rule] = byRule[entries[i].rule] || []).push(entries[i]);
       }
-      return { ok: true, errors: [], model: {
+      return { ok: true, errors: [], blocked: ctx.blocked, model: {
         chr: ctx.chr, key: key, rid: rid, kind: kind, scope: ctx.scope, flag: kind === 'flag',
         max: ctx.modelMax, byRule: byRule, entries: entries.length, passives: passives, anomalies: anomalies,
         inputs: inputs, knownSources: knownSources,
       } };
+    }
+    // ★ B4：逐资源准入矩阵 —— 六个维度各自 supported / blocked / na。
+    //   「适用性」只看声明面（有没有写条目、读者、未知量、目标态、窗），不看运行时值；
+    //   被拒的那一维 = blocked（原因见 blocked[]），其余适用维 = supported（该维全部校验通过）。
+    function _rmAdmissionOf(pkg, res, pilot, errors, blocked) {
+      var rid = String((res && res.id) || (pilot && pilot.rid) || '');
+      var key = String((res && res.key) || (pilot && pilot.key) || '');
+      var bundle = (pkg && _rmIsObj(pkg.bundle)) ? pkg.bundle : {};
+      var ofRes = function (list) {
+        var out = [];
+        if (!Array.isArray(list)) return out;
+        for (var i = 0; i < list.length; i++) if (list[i] && String(list[i].res) === rid) out.push(list[i]);
+        return out;
+      };
+      var srcs = ofRes(bundle.sources), uses = ofRes(bundle.consumers), sets = ofRes(bundle.stateWrites);
+      var pas = ofRes(bundle.passives), anm = ofRes(bundle.anomalies);
+      var unknownSrc = false;
+      for (var i = 0; i < srcs.length; i++) {
+        var mode = String((srcs[i].amount && srcs[i].amount.mode) || '');
+        if (mode === 'unknown' || mode === 'param') unknownSrc = true;
+      }
+      var targetWrite = false;
+      var all = srcs.concat(uses, sets);
+      for (var j = 0; j < all.length; j++) if (all[j] && (all[j].target || all[j].targets || all[j].targetScoped)) targetWrite = true;
+      var applies = {
+        kind: true,
+        write: (srcs.length + uses.length + sets.length) > 0,
+        reader: pas.length > 0,
+        unknown: unknownSrc || anm.length > 0,
+        target: String((res && res.scope) || '') === 'target' || targetWrite,
+        window: String((res && res.kind) || '') === 'window' || !!(res && (res.open || res.opens)),
+      };
+      var bad = {};
+      for (var k = 0; k < blocked.length; k++) bad[String(blocked[k].dim)] = true;
+      var dims = {};
+      for (var d = 0; d < RESOURCE_MODEL_DIMS.length; d++) {
+        var name = RESOURCE_MODEL_DIMS[d];
+        dims[name] = bad[name] ? 'blocked' : (applies[name] ? 'supported' : 'na');
+      }
+      // 构建期准入（deny 名单）：不算六维里的任何一维，单列 admission —— 它拒的是「整条资源」。
+      dims.admission = bad.admission ? 'blocked' : 'na';
+      var reasons = [];
+      for (var r = 0; r < blocked.length; r++) reasons.push({ dim: String(blocked[r].dim), msg: String(blocked[r].msg) });
+      return { rid: rid, key: key, kind: String((res && res.kind) || (pilot && pilot.kind) || ''),
+        status: (errors && errors.length) ? 'blocked' : 'supported', dimensions: dims, reasons: reasons };
     }
     // 每场 calculate 创建一次（输入换包 = 换运行时）；flag 关闭 / 无包时也留一份可读的诊断。
     function _rmOpen(input) {
       _rmEnsureAxisProvided();
       var base = { enabled: false, ok: false, errors: [], steps: 0, writes: 0, ledger: [], packages: [],
         byChr: {}, chr: null, key: null, max: null, digest: null,
+        admission: _rmAdmissionSummary([]),
         flag: { compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: false } };
       var explicit = input ? input.resourceModel : null;
       var list = explicit ? (Array.isArray(explicit) ? explicit.slice() : [explicit]) : (RESOURCE_MODEL_PACKAGES || []);
@@ -696,20 +776,30 @@ export const resourceModelRuntimeSource = String.raw`
       base.enabled = true;
       base.flag.effective = true;
       var dataStates = window.DATA_STATES || {};
+      var resOf = function (p, pilot) {
+        var b = (p && _rmIsObj(p.bundle)) ? p.bundle : null;
+        if (!b || !Array.isArray(b.resources)) return null;
+        for (var q = 0; q < b.resources.length; q++) {
+          if (b.resources[q] && String(b.resources[q].key) === String(pilot && pilot.key)) return b.resources[q];
+        }
+        return null;
+      };
       for (var i = 0; i < list.length; i++) {
         var pkg = list[i];
         var shapeErrors = _rmPackageShapeErrors(pkg);
         var pilots = _rmPilotsOf(pkg);
         if (!pilots.length) {
-          base.packages.push(_rmNewPack(pkg, null, ['定位不到 pilot（缺 migration.pilot(s)，且内联名单里没有该角色）']));
+          base.packages.push(_rmNewPack(pkg, null, ['定位不到 pilot（缺 migration.pilot(s)，且内联名单里没有该角色）'],
+            [{ dim: 'kind', msg: '定位不到 pilot' }]));
           base.errors.push(String((pkg && pkg.chr) || '(无角色)') + '：定位不到 pilot');
           continue;
         }
         for (var p = 0; p < pilots.length; p++) {
           var checked = shapeErrors.length
-            ? { ok: false, errors: shapeErrors.slice(), model: null }
+            ? { ok: false, errors: shapeErrors.slice(), blocked: [{ dim: 'kind', msg: shapeErrors[0] }], model: null }
             : _rmCheckPackage(pkg, pilots[p], dataStates);
-          var pack = _rmNewPack(pkg, pilots[p], checked.errors);
+          var pack = _rmNewPack(pkg, pilots[p], checked.errors, checked.blocked);
+          pack.admission = _rmAdmissionOf(pkg, resOf(pkg, pilots[p]), pilots[p], checked.errors, checked.blocked || []);
           if (checked.ok) {
             var model = checked.model;
             pack.key = model.key; pack.rid = model.rid; pack.kind = model.kind; pack.scope = model.scope;
@@ -722,6 +812,8 @@ export const resourceModelRuntimeSource = String.raw`
               if (same[s] && same[s].key === model.key) {
                 pack.ok = false;
                 pack.errors.push('同一角色出现两条同键 pilot 包：' + model.chr + '.' + model.key);
+                pack.admission.status = 'blocked';
+                pack.admission.reasons.push({ dim: 'admission', msg: '同键双包' });
               }
             }
             if (pack.ok) { same.push(pack); }
@@ -729,19 +821,44 @@ export const resourceModelRuntimeSource = String.raw`
             pack.ok = false;
           }
           base.packages.push(pack);
-          if (!pack.ok) for (var j = 0; j < pack.errors.length; j++) base.errors.push(pack.chr + '：' + pack.errors[j]);
+          // ★ B4：blocked 明细不再全量塞进 errors（55 包 × 逐资源会淹没诊断）；只留**未准入**资源的点名。
+          if (!pack.ok) base.errors.push(pack.chr + '.' + pack.key + '：未准入（' + pack.errors.slice(0, 3).join('；') + '）');
         }
       }
-      var okCount = 0;
-      for (i = 0; i < base.packages.length; i++) if (base.packages[i].ok) okCount++;
-      base.ok = okCount > 0 && okCount === base.packages.length;
+      var okCount = 0, blockedCount = 0;
+      for (i = 0; i < base.packages.length; i++) { if (base.packages[i].ok) okCount++; else blockedCount++; }
+      // ★ B4：ok = 「至少有一个资源被准入」（不是「全部合规」）—— 未准入资源逐个 fail-closed，
+      //   同批其他资源照常接管；全库 blocked 数在 admission 里点名，不把整场计算判死。
+      base.ok = okCount > 0;
+      base.admission = _rmAdmissionSummary(base.packages);
       if (base.packages.length) { base.chr = base.packages[0].chr; base.key = base.packages[0].key; base.max = base.packages[0].max; }
       _rm = base;
     }
-    function _rmNewPack(pkg, pilot, errors) {
+    function _rmAdmissionSummary(packages) {
+      var out = { supported: 0, blocked: 0, total: packages.length, dimensions: {}, blockedReasons: {} };
+      for (var d = 0; d < RESOURCE_MODEL_DIMS.length; d++) out.dimensions[RESOURCE_MODEL_DIMS[d]] = { supported: 0, blocked: 0, na: 0 };
+      out.dimensions.admission = { supported: 0, blocked: 0, na: 0 };
+      for (var i = 0; i < packages.length; i++) {
+        var a = packages[i].admission;
+        if (!a) continue;
+        if (a.status === 'supported') out.supported++; else out.blocked++;
+        for (var name in a.dimensions) {
+          if (!Object.prototype.hasOwnProperty.call(a.dimensions, name)) continue;
+          var bucket = out.dimensions[name] || (out.dimensions[name] = { supported: 0, blocked: 0, na: 0 });
+          bucket[a.dimensions[name]]++;
+        }
+        for (var r = 0; r < a.reasons.length; r++) {
+          var dim = String(a.reasons[r].dim || 'other');
+          out.blockedReasons[dim] = (out.blockedReasons[dim] || 0) + 1;
+        }
+      }
+      return out;
+    }
+    function _rmNewPack(pkg, pilot, errors, blocked) {
       return { chr: String((pkg && pkg.chr) || ''), key: pilot ? String(pilot.key) : null,
         rid: pilot ? String(pilot.rid) : null, kind: pilot ? String(pilot.kind || '') : null,
         sha: pilot ? String(pilot.sha || '') : '', scope: null, ok: false, errors: errors.slice(),
+        admission: null, blocked: (blocked || []).slice(),
         steps: 0, writes: 0, writtenRules: [], value: null, last: null, byRule: null, flag: false, max: null,
         passives: [], anomalies: [], inputs: [], knownSources: 0, st: null, lastT: 0, srcStats: {},
         passiveSnap: null, triggers: { gain: [], spend: [], gainEvents: 0, spendEvents: 0, gainedTotal: 0, spentTotal: 0 } };
@@ -877,6 +994,29 @@ export const resourceModelRuntimeSource = String.raw`
       }
       return _rmAmountValue(entry.set.value, env);
     }
+    // ★ B4：同一条规则里多个资源（模型包）的**处理次序**必须与引擎一致 —— 否则「同规则 take→gain / 派生」
+    //   会互相污染：引擎按 take → gain → set → clear 的对象键声明序处理；loader 若按包序处理，
+    //   'set 决意层 = floor(res.决意/30)' 可能读到同规则里另一个包刚写进去的 0（卡提希娅规则 0 的实测差异）。
+    //   排序键 = 该资源在这条规则里的 op 段位 × 1000 + 该段内的键下标；不在本规则里写的资源排最后。
+    function _rmRuleKeyOrder(rule, key) {
+      if (!rule) return 9000;
+      var specs = [rule.take, rule.gain, rule.set];
+      for (var i = 0; i < specs.length; i++) {
+        var spec = specs[i];
+        if (!spec) continue;
+        if (Array.isArray(spec)) {
+          var at = spec.indexOf(key);
+          if (at >= 0) return i * 1000 + at;
+        } else if (Object.prototype.hasOwnProperty.call(spec, key)) {
+          return i * 1000 + Object.keys(spec).indexOf(key);
+        }
+      }
+      if (Array.isArray(rule.clear)) {
+        var ci = rule.clear.indexOf(key);
+        if (ci >= 0) return 3000 + ci;
+      }
+      return 9000;
+    }
     // 落账：phase === 'take' 只跑扣点条目（'take' 相，引擎 take 块之后），否则跑 src/set/clear（规则尾）。
     // 写口 = 引擎正式 '_set'；未变异（模型值 == 引擎值）时连 '_set' 都不调用。
     function _rmSettle(st, rule, base, env, phase) {
@@ -892,8 +1032,13 @@ export const resourceModelRuntimeSource = String.raw`
       var t = Number((env && env.t) || 0);
       var removed = 0, hadTake = false, settled = 0;
       var i, j, pack, list, entry, prev, next, cap, engine, target, got, isTake, gained, hadGain;
-      for (i = 0; i < packs.length; i++) {
-        pack = packs[i];
+      // 处理次序 = 引擎次序（见 _rmRuleKeyOrder）：同规则里「先写谁」决定派生读到的值。
+      var ordered = packs.slice().sort(function (a, b) {
+        return (_rmRuleKeyOrder(rule, a.key) - _rmRuleKeyOrder(rule, b.key))
+          || (String(a.key) < String(b.key) ? -1 : (String(a.key) > String(b.key) ? 1 : 0));
+      });
+      for (var oi = 0; oi < ordered.length; oi++) {
+        pack = ordered[oi];
         if (!pack.ok) continue;
         list = pack.byRule ? pack.byRule[idx] : null;
         var touched = !!(list && list.length);
@@ -1178,11 +1323,12 @@ export const resourceModelRuntimeSource = String.raw`
       if (!_rm) {
         return { enabled: false, ok: false, flag: { compiled: 0, runtime: null, effective: false }, chr: null, key: null, max: null,
           steps: 0, writes: 0, ledger: [], packages: [], errors: ['loader 未创建（本场没有 calculate）'],
-          fingerprint: { flag: { compiled: 0, runtime: null, effective: false }, packages: [], counts: {}, digest: '' } };
+          admission: _rmAdmissionSummary([]),
+          fingerprint: { flag: { compiled: 0, runtime: null, effective: false }, packages: [], counts: {}, digest: '', packageSetDigest: '' } };
       }
       var packs = [];
       var fingerprintPacks = [];
-      var counts = { packages: 0, pilots: 0, ok: 0, steps: 0, writes: 0, writtenRules: 0,
+      var counts = { packages: 0, pilots: 0, ok: 0, admitted: 0, blocked: 0, steps: 0, writes: 0, writtenRules: 0,
         unknownInputs: 0, unknownEvents: 0, unknownGained: 0, knownGained: 0,
         paramInputs: 0, anomalyEvents: 0, anomalyDeclared: 0, passives: 0, passiveActive: 0, passiveMirrorBad: 0,
         gainTriggers: 0, spendTriggers: 0 };
@@ -1190,12 +1336,13 @@ export const resourceModelRuntimeSource = String.raw`
         var pack = _rm.packages[i];
         var audit = _rmPackAudit(pack);
         packs.push({ chr: pack.chr, key: pack.key, rid: pack.rid, kind: pack.kind, scope: pack.scope,
-          ok: pack.ok, errors: pack.errors.slice(), steps: pack.steps, writes: pack.writes, max: pack.max,
+          ok: pack.ok, errors: pack.errors.slice(), admission: pack.admission,
+          steps: pack.steps, writes: pack.writes, max: pack.max,
           sha256: pack.sha, writtenRules: audit.writtenRules,
           passives: audit.passives.items, anomalies: audit.anomalies.items, unknown: audit.unknown, triggers: audit.triggers });
         counts.packages++;
         counts.pilots++;
-        if (pack.ok) counts.ok++;
+        if (pack.ok) { counts.ok++; counts.admitted++; } else counts.blocked++;
         counts.steps += pack.steps; counts.writes += pack.writes;
         counts.writtenRules += audit.writtenRules.length;
         counts.unknownInputs += audit.unknown.unknownInputs;
@@ -1224,8 +1371,15 @@ export const resourceModelRuntimeSource = String.raw`
         counts: counts,
       };
       fingerprint.digest = _rmDigest(_rmCanon(fingerprint));
+      // ★ B4：包集合摘要（rid + 源包 sha256，按 rid 排序）—— UI 只读状态里的「包 sha」用它，
+      //   与单包 sha256 分开：前者是**这一场用到的包集合**，后者是**某个角色资源的源包**。
+      var setText = [];
+      for (var q = 0; q < fingerprintPacks.length; q++) setText.push(fingerprintPacks[q].rid + '=' + fingerprintPacks[q].sha256);
+      fingerprint.packageSetDigest = _rmDigest(setText.join('\n'));
       return { enabled: _rm.enabled, ok: _rm.ok, flag: _rm.flag, chr: _rm.chr, key: _rm.key, max: _rm.max,
         steps: _rm.steps, writes: _rm.writes, ledger: _rm.ledger.slice(), packages: packs, errors: _rm.errors.slice(),
+        admission: _rm.admission || _rmAdmissionSummary(packs),
+        counts: counts,
         fingerprint: fingerprint };
     }
     // 确定性摘要（浏览器无 crypto；用 FNV-1a 64 位，16 位十六进制）。包级真值仍是源码里的 sha256。

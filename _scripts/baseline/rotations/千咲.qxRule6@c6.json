@@ -1,0 +1,600 @@
+{
+  "schema": "ww-baseline/1",
+  "id": "rotation/千咲.qxRule6@c6",
+  "chr": "千咲",
+  "key": "千咲",
+  "chain": 6,
+  "multiChain": false,
+  "panels": [
+    {
+      "chr": "千咲",
+      "spec": {
+        "key": "千咲",
+        "set": "mlhy",
+        "setName": "命理崩毁之弦",
+        "setAlt": [
+          "幽夜隐匿之帷",
+          "沉日劫明"
+        ],
+        "weaponName": "昙切",
+        "mains": [
+          "1★攻击%",
+          "1★攻击%",
+          "3★湮灭增伤",
+          "3★湮灭增伤",
+          "4★暴击伤害"
+        ],
+        "subTier": 7,
+        "fixedAtk": true,
+        "echo4c": true,
+        "slots": [
+          {
+            "star": 1,
+            "main": "攻击%",
+            "subs": [
+              {
+                "k": "生命%",
+                "t": 3
+              },
+              {
+                "k": "重击增伤",
+                "t": 5
+              },
+              {
+                "k": "暴击伤害",
+                "t": 5
+              },
+              {
+                "k": "暴击率",
+                "t": 2
+              },
+              {
+                "k": "攻击%",
+                "t": 5
+              }
+            ]
+          },
+          {
+            "star": 1,
+            "main": "攻击%",
+            "subs": [
+              {
+                "k": "重击增伤",
+                "t": 7
+              },
+              {
+                "k": "暴击率",
+                "t": 8
+              },
+              {
+                "k": "攻击%",
+                "t": 3
+              },
+              {
+                "k": "暴击伤害",
+                "t": 1
+              },
+              {
+                "k": "共鸣技能增伤",
+                "t": 6
+              }
+            ]
+          },
+          {
+            "star": 3,
+            "main": "湮灭增伤",
+            "subs": [
+              {
+                "k": "攻击%",
+                "t": 5
+              },
+              {
+                "k": "暴击伤害",
+                "t": 1
+              },
+              {
+                "k": "暴击率",
+                "t": 3
+              },
+              {
+                "k": "生命%",
+                "t": 7
+              },
+              {
+                "k": "重击增伤",
+                "t": 4
+              }
+            ]
+          },
+          {
+            "star": 3,
+            "main": "湮灭增伤",
+            "subs": [
+              {
+                "k": "暴击伤害",
+                "t": 5
+              },
+              {
+                "k": "暴击率",
+                "t": 1
+              },
+              {
+                "k": "生命%",
+                "t": 8
+              },
+              {
+                "k": "重击增伤",
+                "t": 3
+              },
+              {
+                "k": "攻击%",
+                "t": 3
+              }
+            ]
+          },
+          {
+            "star": 4,
+            "main": "暴击伤害",
+            "subs": [
+              {
+                "k": "攻击%",
+                "t": 3
+              },
+              {
+                "k": "攻击固定",
+                "t": 4
+              },
+              {
+                "k": "暴击伤害",
+                "t": 8
+              },
+              {
+                "k": "重击增伤",
+                "t": 5
+              },
+              {
+                "k": "暴击率",
+                "t": 7
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "chr": "菲比",
+      "spec": {
+        "key": "菲比",
+        "set": "yongzhu",
+        "setName": "此间永驻之光",
+        "setAlt": [
+          "轻云出月"
+        ],
+        "weaponName": "和光回唱",
+        "mains": [
+          "1★攻击%",
+          "1★攻击%",
+          "3★衍射伤害加成 > 衍射伤害加成+攻击",
+          "3★衍射伤害加成 > 衍射伤害加成+攻击",
+          "4★暴击伤害"
+        ],
+        "subTier": 7,
+        "fixedAtk": true,
+        "echo4c": true,
+        "slots": [
+          {
+            "star": 1,
+            "main": "攻击%",
+            "subs": [
+              {
+                "k": "生命%",
+                "t": 3
+              },
+              {
+                "k": "重击增伤",
+                "t": 5
+              },
+              {
+                "k": "暴击伤害",
+                "t": 5
+              },
+              {
+                "k": "暴击率",
+                "t": 2
+              },
+              {
+                "k": "攻击%",
+                "t": 5
+              }
+            ]
+          },
+          {
+            "star": 1,
+            "main": "攻击%",
+            "subs": [
+              {
+                "k": "重击增伤",
+                "t": 7
+              },
+              {
+                "k": "暴击率",
+                "t": 8
+              },
+              {
+                "k": "攻击%",
+                "t": 3
+              },
+              {
+                "k": "暴击伤害",
+                "t": 1
+              },
+              {
+                "k": "共鸣技能增伤",
+                "t": 6
+              }
+            ]
+          },
+          {
+            "star": 3,
+            "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+            "subs": [
+              {
+                "k": "攻击%",
+                "t": 5
+              },
+              {
+                "k": "暴击伤害",
+                "t": 1
+              },
+              {
+                "k": "暴击率",
+                "t": 3
+              },
+              {
+                "k": "生命%",
+                "t": 7
+              },
+              {
+                "k": "重击增伤",
+                "t": 4
+              }
+            ]
+          },
+          {
+            "star": 3,
+            "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+            "subs": [
+              {
+                "k": "暴击伤害",
+                "t": 5
+              },
+              {
+                "k": "暴击率",
+                "t": 1
+              },
+              {
+                "k": "生命%",
+                "t": 8
+              },
+              {
+                "k": "重击增伤",
+                "t": 3
+              },
+              {
+                "k": "攻击%",
+                "t": 3
+              }
+            ]
+          },
+          {
+            "star": 4,
+            "main": "暴击伤害",
+            "subs": [
+              {
+                "k": "攻击%",
+                "t": 3
+              },
+              {
+                "k": "攻击固定",
+                "t": 4
+              },
+              {
+                "k": "暴击伤害",
+                "t": 8
+              },
+              {
+                "k": "重击增伤",
+                "t": 5
+              },
+              {
+                "k": "暴击率",
+                "t": 7
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "rows": [
+    {
+      "t": 1,
+      "chr": "千咲",
+      "skill": "延1"
+    },
+    {
+      "t": 2,
+      "chr": "千咲",
+      "skill": "e11"
+    },
+    {
+      "t": 3,
+      "chr": "千咲",
+      "event": "switchTarget",
+      "target": "mB"
+    },
+    {
+      "t": 4,
+      "chr": "千咲",
+      "skill": "e11"
+    },
+    {
+      "t": 5,
+      "chr": "菲比",
+      "skill": "z11"
+    },
+    {
+      "t": 6,
+      "chr": "千咲",
+      "event": "switchTarget",
+      "target": "mA"
+    },
+    {
+      "t": 7,
+      "chr": "菲比",
+      "skill": "z11"
+    },
+    {
+      "t": 8,
+      "chr": "菲比",
+      "skill": "z11"
+    },
+    {
+      "t": 20,
+      "chr": "菲比",
+      "skill": "z11"
+    }
+  ],
+  "monsters": [
+    {
+      "name": "A",
+      "monId": "mA",
+      "hp": 104692,
+      "defense": 0,
+      "resist": {}
+    },
+    {
+      "name": "B",
+      "monId": "mB",
+      "hp": 100000000,
+      "defense": 0,
+      "resist": {}
+    }
+  ],
+  "monMode": 0,
+  "why": "统一资源模型 B4 派单 ③：千咲规则 ⑥（队友命中补【虚无绞痕】）的正式轴——击败（带绞痕 + 虚湮之线）开【解弦视界】3 秒，队友菲比在解弦视界内命中目标 ⇒ 千咲对目标再附加 30 秒【虚无绞痕】；t=20 的队友命中作为「窗内/窗外」对照。A 的血量按两次命中现算（同样两击之内必死，第一次 e11 后仍活着），击杀后转火 B。",
+  "expect": {
+    "cum": 375489,
+    "cumRaw": 375489.407,
+    "hits": [
+      {
+        "sid": "延1",
+        "idx": 1,
+        "dmg": 0,
+        "buffIds": [
+          "ch__2_defIgnore_6",
+          "ch__2_elem_7",
+          "wp:千咲:top:atk",
+          "wp:千咲:top:elem:ALL"
+        ]
+      },
+      {
+        "sid": "e11",
+        "idx": 2,
+        "dmg": 77929.557,
+        "buffIds": [
+          "ch__2_defIgnore_6",
+          "ch__2_elem_7",
+          "ch__6_effectdeep_8",
+          "ch__6_vuln_9",
+          "qx_c1_atk",
+          "qx_c1_fix",
+          "wp:千咲:top:atk",
+          "wp:千咲:top:elem:ALL"
+        ]
+      },
+      {
+        "sid": "e11",
+        "idx": 3,
+        "dmg": 79089.511,
+        "buffIds": [
+          "ch__2_defIgnore_6",
+          "ch__2_elem_7",
+          "ch__6_effectdeep_8",
+          "ch__6_vuln_9",
+          "mlhy_p3a_千咲",
+          "mlhy_p3b_千咲",
+          "qx_c1_atk",
+          "qx_c1_fix",
+          "qx_yj_effcap",
+          "wp:千咲:top:atk",
+          "wp:千咲:top:elem:ALL"
+        ]
+      },
+      {
+        "sid": "z11",
+        "idx": 4,
+        "dmg": 46236.006,
+        "buffIds": [
+          "ch__2_elem_7",
+          "ch__6_effectdeep_8",
+          "fei_echo_elem",
+          "qx_yj_effcap",
+          "wp:fei:0",
+          "wp:fei:top:atk"
+        ]
+      },
+      {
+        "sid": "z11",
+        "idx": 5,
+        "dmg": 53524.394,
+        "buffIds": [
+          "ch__2_elem_7",
+          "ch__6_effectdeep_8",
+          "fei_echo_elem",
+          "fei_pass_dyn",
+          "qx_yj_effcap",
+          "wp:fei:0",
+          "wp:fei:top:atk",
+          "yongzhu_p5a_菲比"
+        ]
+      },
+      {
+        "sid": "z11",
+        "idx": 6,
+        "dmg": 59014.782,
+        "buffIds": [
+          "ch__2_elem_7",
+          "ch__6_effectdeep_8",
+          "fei_echo_elem",
+          "fei_pass_dyn",
+          "qx_line_菲比",
+          "qx_yj_effcap",
+          "wp:fei:0",
+          "wp:fei:top:atk",
+          "yongzhu_p5a_菲比"
+        ]
+      },
+      {
+        "sid": "z11",
+        "idx": 7,
+        "dmg": 59695.157,
+        "buffIds": [
+          "ch__2_elem_7",
+          "ch__6_effectdeep_8",
+          "fei_echo_elem",
+          "fei_pass_dyn",
+          "qx_line_菲比",
+          "qx_yj_effcap",
+          "wp:fei:0",
+          "wp:fei:top:atk",
+          "yongzhu_p5a_菲比"
+        ]
+      }
+    ],
+    "hitCount": 7,
+    "effTotal": 0,
+    "eventCount": 2,
+    "events": [
+      {
+        "row": {
+          "t": 3,
+          "chr": "千咲",
+          "event": "switchTarget",
+          "target": "mB"
+        },
+        "log": {
+          "kind": "switchTarget",
+          "t": 3,
+          "chr": "千咲",
+          "target": "mB#1",
+          "rules": 0,
+          "cleared": [],
+          "windows": [],
+          "mode": "",
+          "fromTarget": "mA#0",
+          "switched": true,
+          "switchReason": "ok",
+          "switchToIdx": 1,
+          "attached": []
+        }
+      },
+      {
+        "row": {
+          "t": 6,
+          "chr": "千咲",
+          "event": "switchTarget",
+          "target": "mA"
+        },
+        "log": {
+          "kind": "switchTarget",
+          "t": 6,
+          "chr": "千咲",
+          "target": "mA#0",
+          "rules": 0,
+          "cleared": [],
+          "windows": [],
+          "mode": "",
+          "fromTarget": "mB#1",
+          "switched": true,
+          "switchReason": "ok",
+          "switchToIdx": 0,
+          "attached": []
+        }
+      }
+    ],
+    "mon": {
+      "idx": 1,
+      "kills": [
+        [
+          7,
+          "hit",
+          "A"
+        ]
+      ],
+      "switches": [
+        [
+          0,
+          1,
+          3
+        ],
+        [
+          1,
+          0,
+          6
+        ],
+        [
+          0,
+          1,
+          7
+        ]
+      ],
+      "clears": [
+        [
+          3,
+          1
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "queue": [
+        [
+          104692,
+          true
+        ],
+        [
+          100000000,
+          false
+        ]
+      ]
+    }
+  },
+  "verified": "pending",
+  "verifyNote": "整轴累计按 Math.round 比；逐命中按 3 位小数 + buffIds 完整数组比；多怪证明比队列/击杀/转火。这条轴守的是「规则 ⑥ 的写点落在 anyChr 的 target 早退分支之后」——摘掉那条写点或改窗长，t=20 的命中会掉出终焉窗，cum 必降。"
+}

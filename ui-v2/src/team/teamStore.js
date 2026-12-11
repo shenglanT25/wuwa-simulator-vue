@@ -133,6 +133,12 @@ export function createTeamStore(initialRules = null, initialSegmentOverrides = n
         }
       }
       if (has('critMode')) input.critMode = settings.critMode
+      // 统一资源模型运行时（实验）：显式用户选择，随 input 进方案/工作区。关闭时必须删键——
+      // 留 undefined 会污染旧输入（"逐位不变" 是硬要求），也躲不过 JSON 往返之外的键扫描。
+      if (has('resourceModelRuntime')) {
+        if (settings.resourceModelRuntime === 1 || settings.resourceModelRuntime === true) input.resourceModelRuntime = 1
+        else delete input.resourceModelRuntime
+      }
       if (has('axisInputs')) input.axisInputs = settings.axisInputs
       if (has('conditions')) input.conditions = settings.conditions
       return input

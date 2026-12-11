@@ -1008,7 +1008,7 @@ function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
   if (!isObj(pas)) { ctx.err('SCHEMA', at, 'PassiveDef 必须是对象'); return null; }
   unknownKeys(ctx, pas, at, ['id', 'res', 'kind', 'threshold', 'cmp', 'per', 'value', 'min', 'gate',
     'onlySkills', 'onlyTypes', 'skillType', 'forChr', 'who', 'presence', 'elemType', 'effect', 'zone', 'buffRef',
-    'scope', 'duration', 'thisHit', 'why', 'legacyRule', 'note']);
+    'scope', 'duration', 'thisHit', 'why', 'legacyRule', 'note', 'enforcedBy']);
   ctx.stats.passives++;
 
   const id = stringField(ctx, pas, 'id', at);
@@ -1073,7 +1073,21 @@ function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
   for (const k of ['skillType', 'elemType', 'effect', 'who']) stringField(ctx, pas, k, at, { optional: true });
   if (present(pas.presence)) enumField(ctx, pas, 'presence', at, PRESENCES, { code: 'C20' });
 
-  const zone = stringField(ctx, pas, 'zone', at);
+  // ★ B4：`enforcedBy:'ruleGate'` = 从规则门抽出来的**只读镜像**（阈值门仍由引擎 `if` 判定，模型不产乘区）。
+  //   这类条目不点名乘区（zone 可省），也**不得**挂 per/value/buffRef —— 否则就成了第二本账。
+  const enforcedBy = stringField(ctx, pas, 'enforcedBy', at, { optional: true });
+  if (enforcedBy && enforcedBy !== 'ruleGate') {
+    ctx.err('SCHEMA', `${at}.enforcedBy`, `enforcedBy="${enforcedBy}" 只支持 ruleGate（模型侧没有其他执法面）`);
+  }
+  const ruleGateMirror = enforcedBy === 'ruleGate';
+  if (ruleGateMirror && kind !== 'threshold') {
+    ctx.err('SCHEMA', `${at}.enforcedBy`, 'enforcedBy="ruleGate" 只允许 kind="threshold"（门镜像不承载线性/条件增益）');
+  }
+  if (ruleGateMirror && (present(pas.per) || present(pas.value) || present(pas.buffRef))) {
+    ctx.err('SCHEMA', `${at}.enforcedBy`, 'enforcedBy="ruleGate" 的阈值读者不得写 per/value/buffRef（会与引擎同门双算）');
+  }
+
+  const zone = stringField(ctx, pas, 'zone', at, { optional: ruleGateMirror });
   if (zone && Array.isArray(ctx.opts.zoneEnum) && !ctx.opts.zoneEnum.includes(zone)) {
     ctx.err('SCHEMA', `${at}.zone`, `zone="${zone}" 不在乘区词表（${ctx.opts.zoneEnum.join(' / ')}）—— 写错会被静默丢弃`);
   }

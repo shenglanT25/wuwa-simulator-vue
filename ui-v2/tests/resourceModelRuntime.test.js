@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { simulateAxis } from '../src/engine/bridge.js'
-import { RESOURCE_MODEL_PILOTS, checkPackagesData, projectPilotPackage, resourceModelPilotPackages } from '../build/resourceModelPackages.js'
+import { checkPackagesData, projectPilotPackage, resourceModelPackages } from '../build/resourceModelPackages.js'
 import { RESOURCE_MODEL_PACKAGE_TEXT } from '../build/resourceModelPackagesData.js'
 import { resourceModelRuntimeSource } from '../build/resourceModelRuntimeSource.js'
 import { compileModel } from '../../_scripts/resource-model-compile.mjs'
@@ -22,6 +22,9 @@ import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 //   B3 条件读者 → 弗洛洛.cmdEff（conditional ×4）｜线性+min → 西格莉卡.祝福（min 6）｜
 //   线性+onlyTypes → 洛瑟菈.jiao｜线性+forChr+min → 露西.后门
 //
+// ★ B4（2026-12-12）：投影从「17 条 pilot 样板」扩到**全部 55 角色 / 264 条资源的生产包**，
+//   准入由 loader 逐资源判定（kind/写口/读者/unknown/target/window 六维），未准入资源 fail-closed。
+//
 // 十二组断言：
 //   ① flag 关闭（默认）⇒ 0 漂移（数字/逐击/资源账/整份结果逐位相同）；
 //   ② flag 开启 ⇒ 与 legacy 逐击一致，且每条写规则都由模型驱动（steps>0）、未变异时连写口都不进（writes=0）；
@@ -32,11 +35,12 @@ import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 //   ⑨ unknown/param：显式 0 与未提供可区分、已知部分自动算、异常只做元数据；
 //   ⑩ 千咲规则 ⑥ 实轴：击败（绞痕+虚湮之线）→ 解弦视界 → 队友命中 → 补绞痕 30 秒；
 //   ⑪ 读者四族：linear（per/min/gate/forChr/onlyTypes）、conditional（gate/who/presence）、threshold（达阈读数）；
-//   ⑫ 可审计：flag / 包 sha256 / 实际写规则 / unknown·param·anomaly 计数 / 指纹摘要；多资源投影与同键双包拒绝。
+//   ⑫ 可审计：flag / 包 sha256 / 实际写规则 / unknown·param·anomaly 计数 / 指纹摘要；多资源投影与同键双包拒绝；
+//   ⑬ B4 准入：55 包全覆盖 / 六维矩阵（supported·blocked·na）/ 未准入资源必被拒绝 / 规则门镜像与引擎同门二选一。
 
 const WS = fileURLToPath(new URL('../../', import.meta.url))
 const compiled = compileModel({ ws: WS })
-const packages = resourceModelPilotPackages()
+const packages = resourceModelPackages()
 const packagesOf = (chr) => packages.filter((pkg) => pkg.chr === chr)
 const pkgOfChr = (chr) => packages.find((pkg) => pkg.chr === chr)
 const pilotKeysOf = (chr) => (pkgOfChr(chr)?.migration.pilots || []).map((pilot) => pilot.key)
@@ -93,41 +97,52 @@ const COVER = {
   露西: ['露西@c0', '露西@c6'],
 }
 
-test('前提：一角色一包多 pilot（17 pilot / 11 包），默认关闭与内联包都是注入源码常量', () => {
-  assert.equal(packages.length, 11, 'B3 起投影粒度 = 一角色一包')
-  assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), RESOURCE_MODEL_PILOTS.length)
-  assert.equal(RESOURCE_MODEL_PILOTS.length, 17, 'B2c 13 条 + B3 四条读者样板')
+test('前提：生产包全覆盖（55 角色 / 264 资源），默认关闭与内联包都是注入源码常量', () => {
+  const charPkgs = compiled.packages.filter((pkg) => pkg.scope === 'character' && pkg.bundle.resources.length)
+  assert.equal(packages.length, charPkgs.length, 'B4 起：有资源的角色全部出包（不再维护 pilot 名单）')
+  assert.equal(packages.length, 51, '55 个角色里 4 个没有资源声明（N/A），其余 51 个出包')
+  assert.deepEqual(packages.map((pkg) => pkg.chr).sort(), charPkgs.map((pkg) => pkg.chr).sort())
+  assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), 264, '全库资源条数（B4 实测）')
   assert.deepEqual([...new Set(packages.flatMap((pkg) => pkg.migration.pilots.map((p) => p.kind)))].sort(),
-    ['count', 'flag', 'form', 'stack', 'window'])
+    ['count', 'energy', 'flag', 'form', 'internal', 'stack', 'window'])
   for (const pkg of packages) {
     assert.equal(pkg.format, 'ww-resource-model-package/1')
     assert.equal(pkg.scope, 'character')
+    assert.equal(pkg.view, 'b4-runtime/1', pkg.chr + '：浏览器视图口径')
     assert.equal(pkg.bundle.resources.length, pkg.migration.pilots.length, pkg.chr + '：资源数必须等于 pilot 数')
     assert.deepEqual(pkg.bundle.resources.map((res) => res.key), pkg.migration.pilots.map((p) => p.key))
     const shas = new Set(pkg.migration.pilots.map((p) => p.sourcePackageSha256))
-    assert.equal(shas.size, 1, pkg.chr + '：同一角色包的所有 pilot 共用同一个整包 sha256')
+    assert.equal(shas.size, 1, pkg.chr + '：同一角色包的所有资源共用同一个整包 sha256')
     assert.match([...shas][0], /^[0-9a-f]{64}$/)
     const ids = new Set(pkg.bundle.resources.map((res) => res.id))
     for (const key of ['sources', 'consumers', 'stateWrites', 'passives', 'anomalies']) {
-      for (const entry of pkg.bundle[key]) assert.ok(ids.has(entry.res), pkg.chr + '.' + key + ' 混入了非 pilot 条目')
+      for (const entry of pkg.bundle[key]) assert.ok(ids.has(entry.res), pkg.chr + '.' + key + ' 混入了非本包资源的条目')
+    }
+    // 运行时视图瘦身：人类可读字段不进内联件（改白名单 = 改契约，见 build/resourceModelPackages.js ③）
+    for (const entry of [...pkg.bundle.sources, ...pkg.bundle.consumers, ...pkg.bundle.stateWrites]) {
+      assert.equal(entry.why, undefined, pkg.chr + '.' + entry.id + '：why 不进运行时视图')
+      assert.equal(entry.attribution, undefined, pkg.chr + '.' + entry.id + '：attribution 不进运行时视图')
+    }
+    for (const res of pkg.bundle.resources) {
+      assert.equal(res.legacy, undefined, pkg.chr + '.' + res.key + '：legacy 留痕不进运行时视图')
+      assert.equal(res.noReaderWhy, undefined)
     }
   }
-  // 多资源包（一包 ≥2 个 pilot）至少 5 个角色：忌炎/菲比/景燃/千咲/珂莱塔（B2c）+ 其余单资源
-  const multi = packages.filter((pkg) => pkg.migration.pilots.length >= 2).map((pkg) => pkg.chr)
-  assert.deepEqual(multi.sort(), ['千咲', '卡提希娅', '忌炎', '景燃', '珂莱塔', '菲比'].sort().filter((c) => multi.includes(c)))
+  // 多资源包（一包 ≥2 个资源）与单资源包都必须在（B4 不再只有 pilot 样板）
+  assert.ok(packages.filter((pkg) => pkg.migration.pilots.length >= 2).length >= 30, '多资源包是常态')
   for (const chr of ['忌炎', '菲比', '景燃', '千咲', '珂莱塔']) {
     const keys = pilotKeysOf(chr)
     assert.ok(keys.length >= 2, chr + '：多 pilot 样板')
     assert.equal(new Set(keys).size, keys.length, chr + '：pilot 键不许重复')
   }
-  assert.deepEqual(pilotKeysOf('忌炎'), ['锐意', '破阵值', '破阵'])
-  assert.deepEqual(packages.map((pkg) => pkg.chr), ['长离', '忌炎', '菲比', '景燃', '千咲', '珂莱塔', '卡提希娅', '弗洛洛', '西格莉卡', '洛瑟菈', '露西'])
+  assert.deepEqual(pilotKeysOf('忌炎'), ['破阵值', '锐意', '破阵'])
+  assert.ok(packages.some((pkg) => pkg.chr === '长离') && packages.some((pkg) => pkg.chr === '露西'))
   // 确定性：同一份 data/ 两次投影逐字节相同（跨进程对拍在 test-engine 的 C744）
-  assert.equal(JSON.stringify(resourceModelPilotPackages()), JSON.stringify(packages))
+  assert.equal(JSON.stringify(resourceModelPackages()), JSON.stringify(packages))
   const drift = checkPackagesData()
   assert.equal(drift.ok, true, '构建期内联包生成件已过期：node ui-v2/build/resourceModelPackages.js --write')
-  assert.deepEqual(JSON.parse(RESOURCE_MODEL_PACKAGE_TEXT), JSON.parse(JSON.stringify(packages)), '内联文本必须就是这 11 个包')
-  // 默认关闭是注入源码里的常量；包来源 = 构建期内联（17 个 pilot 的 id 都在）
+  assert.deepEqual(JSON.parse(RESOURCE_MODEL_PACKAGE_TEXT), JSON.parse(JSON.stringify(packages)), '内联文本必须就是这 51 个包')
+  // 默认关闭是注入源码里的常量；包来源 = 构建期内联（264 条资源的 id 都在）
   assert.match(resourceModelRuntimeSource, /RESOURCE_MODEL_RUNTIME_DEFAULT = 0;/)
   assert.match(resourceModelRuntimeSource, /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/)
   for (const pkg of packages) for (const pilot of pkg.migration.pilots) assert.ok(resourceModelRuntimeSource.includes(pilot.rid), pilot.rid + ' 必须内联在源码里')
@@ -166,15 +181,21 @@ test('② flag 开启：每个 pilot 与 legacy 逐击一致，且每条写规�
       const off = run(inputOfRotation(name))
       const on = run(inputOfRotation(name, { resourceModelRuntime: 1 }))
       assert.equal(on.resourceModelRuntime.enabled, true, name + '：开关打开即接管')
-      assert.equal(on.resourceModelRuntime.ok, true, name + '：' + chr + ' 的包必须全合规（' + JSON.stringify(on.resourceModelRuntime.errors) + '）')
+      assert.equal(on.resourceModelRuntime.ok, true, name + '：至少一条资源被准入（' + JSON.stringify(on.resourceModelRuntime.errors.slice(0, 3)) + '）')
       assert.deepEqual(hitOf(on), hitOf(off), name + '：逐击必须与 legacy 逐位相同')
       assert.equal(on.total, off.total, name + '：总伤必须与 legacy 逐位相同')
       assert.deepEqual(stateOf(on, chr), stateOf(off, chr), name + '：逐行资源值必须与 legacy 逐位相同')
       const packs = packsOf(on, chr)
-      assert.equal(packs.length, keys.length, name + '：该角色的每个 pilot 都要有独立读数（不许互相覆盖）')
+      assert.equal(packs.length, keys.length, name + '：该角色的每个资源都要有独立读数（不许互相覆盖）')
       for (const pack of packs) {
-        assert.equal(pack.ok, true, name + '：' + pack.key + ' 包必须合规（' + JSON.stringify(pack.errors) + '）')
-        assert.deepEqual(pack.errors, [])
+        // B4：逐资源准入 —— 准入的必须 0 写（未变异），未准入的必须一次都不写（fail-closed）
+        assert.equal(pack.errors.length === 0, pack.ok, name + '：' + pack.key + ' 的 ok 与 errors 必须自洽')
+        if (!pack.ok) {
+          assert.equal(pack.steps, 0, name + '：未准入的 ' + pack.key + ' 一次都不许落账（fail-closed）')
+          assert.notEqual(pack.admission.status, 'supported', name + '：未准入必须有 admission 记录')
+          continue
+        }
+        assert.equal(pack.admission.status, 'supported', name + '：' + pack.key + ' 准入必须留痕')
         assert.equal(pack.writes, 0, name + '：未变异时连 _set 都不进（' + pack.key + '）')
         steps.set(pack.key, steps.get(pack.key) + pack.steps)
         writes.set(pack.key, writes.get(pack.key) + pack.writes)
@@ -183,6 +204,13 @@ test('② flag 开启：每个 pilot 与 legacy 逐击一致，且每条写规�
     // 纯读者/低频触发样板：覆盖 rotation 里没有写点（专门由 ⑪ 的自构轴证明 steps>0）；
     // 弗洛洛.cmdEff 是零写条目的读者容器（层数恒 1，buff 由引擎 stackStep 重写）——不参与 steps>0。
     const DEDICATED = new Set(['西格莉卡.祝福', '洛瑟菈.jiao', '露西.后门', '弗洛洛.cmdEff'])
+    // B4：steps>0 的强判据只落在 B2c/B3 的 pilot 样板（其余资源只守「准入 ⇒ steps 非负、未准入 ⇒ steps=0」，
+    //   因为它们未必被这条覆盖 rotation 触发；全库等价由 `_scripts/resource-model-runtime-verify.mjs` 逐轴守）
+    const CORE = {
+      长离: ['lihuo'], 忌炎: ['锐意', '破阵值', '破阵'], 菲比: ['fy', 'gaojie'], 景燃: ['yinYangUntil', '命火'],
+      千咲: ['c1FixAt', 'jiaoUntil'], 珂莱塔: ['灵萃', 'ksz'], 卡提希娅: ['决意'], 弗洛洛: ['cmdEff'],
+      西格莉卡: ['祝福'], 洛瑟菈: ['jiao'], 露西: ['后门'],
+    }
     for (const key of keys) {
       const pkg = pkgOfChr(chr)
       const pilot = pkg.migration.pilots.find((p) => p.key === key)
@@ -190,7 +218,8 @@ test('② flag 开启：每个 pilot 与 legacy 逐击一致，且每条写规�
       const writeEntries = pkg.bundle.sources.filter((e) => e.res === res.id).length
         + pkg.bundle.consumers.filter((e) => e.res === res.id).length
         + pkg.bundle.stateWrites.filter((e) => e.res === res.id).length
-      if (writeEntries > 0 && !DEDICATED.has(chr + '.' + key)) {
+      const core = (CORE[chr] || []).includes(key)
+      if (core && writeEntries > 0 && !DEDICATED.has(chr + '.' + key)) {
         assert.ok(steps.get(key) > 0, chr + '.' + key + '：覆盖 rotation 里必须至少有一条写规则由模型落账')
       }
       assert.equal(writes.get(key), 0, chr + '.' + key + '：未变异时整个覆盖集都不许额外写')
@@ -198,7 +227,8 @@ test('② flag 开启：每个 pilot 与 legacy 逐击一致，且每条写规�
     }
   }
   // 模型接管点在 `_steps` 的正式写口上：只读读数里能看见每条规则的下标与前后值
-  const on = run(inputOfRotation('长离@c0', { resourceModelRuntime: 1 }))
+  // （B4 起内联包覆盖全库 ⇒ 这里显式只给 长离.lihuo 一个包，steps 才能逐位守住 5）
+  const on = run(inputOfRotation('长离@c0', { resourceModelRuntime: 1, resourceModel: [pilotOf('长离', 'lihuo')] }))
   assert.deepEqual(ledgerOf(on, 'lihuo').map((entry) => entry.rule), [0, 0, 2, 1, 2])
   assert.equal(on.resourceModelRuntime.steps, 5)
   assert.ok(ledgerOf(on, 'lihuo').every((entry) => typeof entry.t === 'number'), '台账必须带时刻（可审计）')
@@ -296,7 +326,7 @@ test('③c 一角色多 pilot（同一包）不互相覆盖：菲比【福音】
   const fb = inputOfRotation('菲比@c1')
   const on = run({ ...fb, resourceModelRuntime: 1 })
   const packs = packsOf(on, '菲比')
-  assert.deepEqual(packs.map((pack) => pack.key).sort(), ['fy', 'gaojie'])
+  assert.deepEqual(packs.map((pack) => pack.key).sort(), ['fy', 'gaojie', 'qy', 'shuzui'])
   assert.ok(ledgerOf(on, 'fy').length > 0 && ledgerOf(on, 'gaojie').length > 0)
   const fbPkg = clone(pkgOfChr('菲比'))
   fbPkg.bundle.sources.find((entry) => entry.res === '菲比.fy' && entry.legacyRule === 4).amount.value = 30
@@ -460,10 +490,12 @@ test('⑤ 非法包 fail-closed：格式/上限/映射/B3 读者与包形状 ⇒
     assert.deepEqual(hitOf(result), hitOf(off), name + '：逐击必须与 legacy 逐位相同')
     assert.deepEqual(stateOf(result, chr), stateOf(off, chr), name + '：资源账必须与 legacy 逐位相同')
   }
-  // 同一角色两条同键包（跨包）⇒ 第二条 fail-closed
+  // 同一角色两条同键包（跨包）⇒ 只接管第一条，第二条 fail-closed（B4：ok = 至少一条被准入）
   const dup = run(inputOfRotation('菲比@c1', { resourceModelRuntime: 1, resourceModel: [clone(pilotOf('菲比', 'fy')), clone(pilotOf('菲比', 'fy'))] }))
   assert.ok(dup.resourceModelRuntime.errors.some((message) => /同键 pilot/.test(message)), '重复 pilot 键必须报错：' + JSON.stringify(dup.resourceModelRuntime.errors))
-  assert.equal(dup.resourceModelRuntime.ok, false)
+  assert.equal(dup.resourceModelRuntime.counts.admitted, 1, '同键只接管第一条')
+  assert.equal(dup.resourceModelRuntime.counts.blocked, 1, '第二条必须 fail-closed')
+  assert.equal(dup.total, run(inputOfRotation('菲比@c1')).total, '同键双包不得改变任何数字')
 })
 
 test('⑥ env 回填 = **实际**量：夹取后的 gained 为 0、clear 不伪造 removed、变异后 gained 跟模型走', () => {
@@ -839,9 +871,12 @@ test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly �
   assert.deepEqual(fp.flag, { compiled: 0, runtime: 1, effective: true })
   assert.equal(fp.algorithm, 'fnv1a64')
   assert.match(fp.digest, /^[0-9a-f]{16}$/)
-  assert.equal(fp.packages.length, 17, '每个 pilot 一条留痕')
-  assert.equal(fp.counts.packages, 17)
-  assert.equal(fp.counts.pilots, 17)
+  assert.equal(fp.packages.length, 264, 'B4：全库资源逐条留痕')
+  assert.equal(fp.counts.packages, 264)
+  assert.equal(fp.counts.pilots, 264)
+  assert.equal(fp.counts.admitted, 227, 'B4 准入实测：227 条资源结构合规（改数要进 deny 名单评审）')
+  assert.equal(fp.counts.blocked, 37)
+  assert.equal(fp.counts.admitted + fp.counts.blocked, 264)
   assert.ok(fp.packages.every((p) => /^[0-9a-f]{64}$/.test(p.sha256)), '每个 pilot 的源包 sha256 必须留痕')
   assert.deepEqual(fp.packages.map((p) => p.rid).slice().sort(), fp.packages.map((p) => p.rid).slice().sort())
   assert.equal(fp.counts.writes, 0, '未变异 ⇒ 0 写')
@@ -885,9 +920,144 @@ test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly �
   const dupIn = clone(single)
   dupIn.bundle.resources.push(clone(dupIn.bundle.resources.find((res) => res.key === 'fy')))
   const dupResult = run(inputOfRotation('菲比@c1', { resourceModelRuntime: 1, resourceModel: [dupIn] }))
-  assert.equal(dupResult.resourceModelRuntime.ok, false)
+  assert.equal(dupResult.resourceModelRuntime.ok, false, '整个包形状坏 ⇒ 包内所有资源都不接管')
   assert.ok(dupResult.resourceModelRuntime.errors.some((msg) => /同一资源键出现两次/.test(msg)), JSON.stringify(dupResult.resourceModelRuntime.errors))
   const dupAcross = run(inputOfRotation('菲比@c1', { resourceModelRuntime: 1, resourceModel: [clone(single), clone(single)] }))
-  assert.equal(dupAcross.resourceModelRuntime.ok, false)
+  assert.equal(dupAcross.resourceModelRuntime.counts.admitted, 4, '同一份包的第二份整条拒绝：第一份的 4 条资源照常接管')
+  assert.equal(dupAcross.resourceModelRuntime.counts.blocked, 4)
   assert.ok(dupAcross.resourceModelRuntime.errors.some((msg) => /同键 pilot/.test(msg)))
+  assert.equal(dupAcross.total, run(inputOfRotation('菲比@c1')).total, '同一份包重复给不得改数字')
+})
+
+test('⑬ B4 准入：55 包六维逐项标记、未准入资源不得被 flag 开启、规则门镜像与引擎同门二选一', () => {
+  const base = inputOfRotation('长离@c0')
+  const off = run(base)
+  const on = run({ ...base, resourceModelRuntime: 1 })
+  const adm = on.resourceModelRuntime.admission
+  assert.equal(adm.total, 264, '全库资源条数')
+  assert.equal(adm.total, adm.supported + adm.blocked)
+  assert.equal(adm.supported, 227, 'B4 准入实测（改数必须改 deny 名单并回写报告）')
+  assert.equal(adm.blocked, 37)
+  assert.equal(on.resourceModelRuntime.counts.admitted, adm.supported)
+  assert.equal(on.resourceModelRuntime.counts.blocked, adm.blocked)
+  // 六维 + admission 一维：每维三段互斥且覆盖全量（supported / blocked / na）
+  for (const dim of ['kind', 'write', 'reader', 'unknown', 'target', 'window', 'admission']) {
+    const one = adm.dimensions[dim]
+    assert.ok(one, '缺少维度 ' + dim)
+    assert.equal(one.supported + one.blocked + one.na, adm.total, dim + '：三段必须覆盖全量')
+  }
+  // 每资源：supported ⇒ 没有任何维 blocked；blocked ⇒ 至少一维 blocked 且有原因
+  for (const pack of on.resourceModelRuntime.packages) {
+    const dims = pack.admission.dimensions
+    assert.deepEqual(Object.keys(dims).sort(), ['admission', 'kind', 'reader', 'target', 'unknown', 'window', 'write'])
+    const blockedDims = Object.values(dims).filter((v) => v === 'blocked')
+    if (pack.admission.status === 'supported') {
+      assert.equal(blockedDims.length, 0, pack.rid + '：准入的资源不许有 blocked 维')
+      assert.deepEqual(pack.admission.reasons, [], pack.rid + '：准入的资源不许留原因')
+    } else {
+      assert.ok(blockedDims.length > 0, pack.rid + '：未准入必须有 blocked 维')
+      assert.ok(pack.admission.reasons.length > 0, pack.rid + '：未准入必须给原因')
+      assert.equal(pack.steps, 0, pack.rid + '：未准入资源一次都不许落账')
+    }
+  }
+  // 维度语义抽样：window 维必有判据（景燃阴阳交错走 window），unknown 维（忌炎破阵值/卡提希娅决意）
+  assert.equal(adm.dimensions.window.supported >= 40, true, '窗口资源过半准入')
+  assert.ok(adm.dimensions.unknown.supported >= 8, '未知量资源必须被逐条判过')
+  assert.ok(adm.dimensions.target.supported >= 2, 'targetScoped 资源必须被逐条判过')
+  // 未准入资源不得被 flag 开启：逐条只给它一个包，必须 fail-closed（steps=0、数字逐位回到 legacy）
+  const blocked = on.resourceModelRuntime.packages.filter((pack) => !pack.ok)
+  const charsWithCover = new Set(Object.keys(COVER))
+  for (const pack of blocked) {
+    const rotationName = charsWithCover.has(pack.chr) ? COVER[pack.chr][0] : '长离@c0'
+    const solo = pilotOf(pack.chr, pack.key)
+    const legacy = run(inputOfRotation(rotationName))
+    const denied = run(inputOfRotation(rotationName, { resourceModelRuntime: 1, resourceModel: [solo] }))
+    const one = packOf(denied, pack.chr, pack.key)
+    assert.equal(one.ok, false, pack.rid + '：未准入资源不得被 flag 开启')
+    assert.equal(one.steps, 0, pack.rid + '：一次都不许落账')
+    assert.equal(one.writes, 0, pack.rid + '：一处都不许写')
+    assert.equal(denied.total, legacy.total, pack.rid + '：数字必须逐位回到 legacy')
+    assert.deepEqual(hitOf(denied), hitOf(legacy), pack.rid + '：逐击必须逐位回到 legacy')
+  }
+  // 规则门镜像（threshold PassiveDef）：从规则门抽取、与引擎同门**二选一**、只读不产乘区
+  const mirrors = packages.flatMap((pkg) => pkg.bundle.passives
+    .filter((p) => p.enforcedBy === 'ruleGate')
+    .map((p) => ({ chr: pkg.chr, ...p })))
+  assert.ok(mirrors.length >= 14, '规则门镜像必须逐条落进生产包')
+  for (const m of mirrors) {
+    assert.equal(m.kind, 'threshold')
+    assert.equal(m.per, undefined, m.id + '：镜像不写 per')
+    assert.equal(m.value, undefined, m.id + '：镜像不写 value')
+    assert.equal(m.buffRef, undefined, m.id + '：镜像不挂 buffRef')
+    assert.equal(m.zone, undefined, m.id + '：镜像不点名乘区（不产第二本账）')
+    assert.equal(typeof m.threshold, 'number')
+    assert.ok(m.cmp === '>=' || m.cmp === '>')
+  }
+  // 出处（why / legacyRule）在**编译产物**里逐条可查（运行时视图只留契约字段）
+  const compiledMirrors = compiled.packages
+    .filter((pkg) => pkg.scope === 'character')
+    .flatMap((pkg) => (pkg.bundle.passives || []).filter((p) => p.enforcedBy === 'ruleGate'))
+  assert.equal(compiledMirrors.length, mirrors.length, '编译产物与运行时视图的镜像条数必须一致')
+  for (const m of compiledMirrors) {
+    assert.match(m.why, /规则 .*rules\[/)
+    assert.equal(typeof m.legacyRule, 'number')
+  }
+  // 达阈读数与引擎同门同拍：忌炎 e1（规则 9 的 if res.破阵值 >= 30）
+  const jy = run(inputOfRotation('忌炎@c6', {
+    rows: [
+      { t: 1, chr: '忌炎', skill: 'a1', mult: null, times: 1, res: 0 },
+      { t: 2, chr: '忌炎', skill: 'e1', mult: null, times: 1, res: 0 },
+    ],
+    resourceModelRuntime: 1, resourceModel: [pilotOf('忌炎', '破阵值')],
+  }))
+  const jyPack = packOf(jy, '忌炎', '破阵值')
+  const th = jyPack.passives.find((p) => p.kind === 'threshold')
+  assert.ok(th, '忌炎.破阵值 必须带规则门镜像')
+  assert.equal(th.threshold, 30)
+  assert.equal(th.cmp, '>=')
+  assert.equal(th.rule, 9, '锚定的规则下标必须留痕')
+  assert.equal(th.applied, false, '只读：不写回、不产乘区')
+  assert.equal(th.owner, 'engine', '达阈判定归引擎')
+  assert.ok(th.reached === true || th.reached === null)
+  assert.equal(th.mirrorOk !== false, true, '引擎镜像不许失配')
+  assert.equal(jy.total, run(inputOfRotation('忌炎@c6', {
+    rows: [
+      { t: 1, chr: '忌炎', skill: 'a1', mult: null, times: 1, res: 0 },
+      { t: 2, chr: '忌炎', skill: 'e1', mult: null, times: 1, res: 0 },
+    ],
+  })).total, '镜像读者不得改变任何数字')
+})
+
+test('⑭ 旧轴/方案/轴卡往返兼容：没有模型字段 ⇒ 旧路径；导出不凭空添字段', async () => {
+  const { getCatalog } = await import('../src/engine/bridge.js')
+  const { importAxisCard } = await import('../src/rotation/importAxisCard.js')
+  const { encodePlan, readPlan } = await import('../src/plans/planFile.js')
+  const catalog = getCatalog()
+  // ① 存量轴卡（含 B4 新补的千咲⑥卡）导入：不带模型字段 ⇒ 开关缺省关闭、数字仍等于卡上锁定的 cum
+  for (const name of ['千咲.lockFix@c1', '千咲.qxRule6@c6', '长离@c0']) {
+    const card = rotation(name)
+    const text = readFileSync(new URL(`../../_scripts/baseline/rotations/${name}.json`, import.meta.url), 'utf8')
+    const input = importAxisCard(text, catalog)
+    assert.equal(Object.hasOwn(input, 'resourceModelRuntime'), false, name + '：旧卡导入不得凭空带模型开关')
+    const result = run(input)
+    assert.equal(result.resourceModelRuntime.enabled, false, name + '：缺省走旧路径')
+    assert.equal(result.resourceModelRuntime.steps, 0, name + '：旧路径一次都不进模型')
+    assert.equal(Math.round(result.direct), card.expect.cum, name + '：旧卡仍复现卡上锁定的整轴累计')
+  }
+  // ② 方案往返：不带字段 ⇒ 导入/导出都不凭空添键（逐位等于原输入）
+  const legacyInput = inputOfRotation('长离@c0')
+  const encoded = encodePlan('旧方案', { input: legacyInput, source: null })
+  assert.equal(encoded.includes('resourceModelRuntime'), false, '导出的方案不得凭空写模型字段')
+  const back = readPlan(JSON.parse(encoded))
+  assert.deepEqual(back.input, JSON.parse(JSON.stringify(legacyInput)), '旧方案往返必须逐位相同')
+  assert.equal(Object.hasOwn(back.input, 'resourceModelRuntime'), false)
+  // ③ 显式开启的方案：字段原样往返（用户显式选择，不是默认），且开关仍然只在有包时接管
+  const tuned = { ...legacyInput, resourceModelRuntime: 1 }
+  const tunedBack = readPlan(JSON.parse(encodePlan('开着', { input: tuned, source: null })))
+  assert.equal(tunedBack.input.resourceModelRuntime, 1, '显式开关必须原样往返')
+  assert.equal(run(tunedBack.input).resourceModelRuntime.enabled, true)
+  // ④ 关掉再导出：显式 0 与「没有字段」都走旧路径（数值逐位相同）
+  const offByZero = { ...legacyInput, resourceModelRuntime: 0 }
+  assert.equal(run(offByZero).total, run(legacyInput).total)
+  assert.deepEqual(hitOf(run(offByZero)), hitOf(run(legacyInput)))
 })

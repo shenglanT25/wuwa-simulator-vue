@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import SingleTargetSettings from './SingleTargetSettings.vue'
 import MonsterQueueSettings from './MonsterQueueSettings.vue'
+import ResourceModelRuntimeStatus from './ResourceModelRuntimeStatus.vue'
 import { targetAxisKeys, targetDraft, targetPatch } from './targetSettings.js'
 import { gateDraft, queueDraft, queuePatch, selectEntry } from './monsterQueue.js'
 
@@ -29,6 +30,8 @@ watch(mode, value => {
 
 const axisFields = computed(() => props.catalog.axisInputs.filter(field => !targetAxisKeys.includes(field.key)))
 const settings = computed(() => props.snapshot.result.calculationSettings)
+// 统一资源模型运行时（实验）：只有显式开启（input 里带 1）才回填「开启」，其余一律回填关闭。
+const runtimeChoice = computed(() => (props.snapshot.input?.resourceModelRuntime === 1 ? '1' : '0'))
 // 字段增量在持有 ref 的这一层合并（同步、永远新值），子组件不基于旧 props 拼整份草稿。
 function patchEntry(index, values) {
   queueDrafts.value = queueDrafts.value.map((entry, i) => i === index ? { ...entry, ...values } : entry)
@@ -70,7 +73,11 @@ function apply(event) {
     const value = data.get(`condition:${key}`)
     return value === '' ? [] : [[key, Number(value)]]
   }))
-  emit('apply', { target, replaceTarget, monsters, monMode, critMode: data.get('critMode'), axisInputs, conditions })
+  // 运行时开关：开启时随 input 带 1；关闭时带 null，由 teamStore 负责删键（旧输入逐位不变）。
+  const resourceModelRuntime = data.get('resourceModelRuntime') === '1' ? 1 : null
+  emit('apply', {
+    target, replaceTarget, monsters, monMode, critMode: data.get('critMode'), axisInputs, conditions, resourceModelRuntime,
+  })
 }
 </script>
 
@@ -96,6 +103,17 @@ function apply(event) {
             <option value="expect">期望值</option><option value="crit">全暴击</option>
           </select>
         </label>
+      </fieldset>
+      <fieldset>
+        <legend>统一资源模型运行时（实验）</legend>
+        <p>开启后本次计算由统一资源模型接管资源读写；关闭 = 走原路径。开关随方案保存，可随时关回。</p>
+        <label>运行期开关
+          <select name="resourceModelRuntime" :value="runtimeChoice" aria-label="统一资源模型运行时">
+            <option value="0">关闭</option>
+            <option value="1">开启（实验）</option>
+          </select>
+        </label>
+        <ResourceModelRuntimeStatus :snapshot="snapshot" :title="false" />
       </fieldset>
       <fieldset>
         <legend>轴级输入</legend>

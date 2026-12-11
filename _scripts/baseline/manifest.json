@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 420
+  "rotations": 421
  },
  "files": [
   {
@@ -563,6 +563,10 @@
   {
    "path": "_scripts/baseline/rotations/千咲.qxNoWin@c0.json",
    "sha256": "d7e4218543bd32e85ef6c82d0bc8fd5959b6eedb04c43696b60e7d652a9a3531"
+  },
+  {
+   "path": "_scripts/baseline/rotations/千咲.qxRule6@c6.json",
+   "sha256": "1c836a3ee15e20e482d8ad15403e9e84c2842df462fe22731cd9cf1b8a7e6b99"
   },
   {
    "path": "_scripts/baseline/rotations/千咲.qxWin@c0.json",

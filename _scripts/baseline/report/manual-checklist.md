@@ -1189,6 +1189,7 @@
 - `rotation/千咲@c0.qxLineExpire`（输出轴 3 步 / 链 0）：整轴 65090，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/千咲@c0.qxLineWin`（输出轴 3 步 / 链 0）：整轴 96618，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/千咲@c0.qxNoWin`（输出轴 3 步 / 链 0）：整轴 11391，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/千咲.qxRule6@c6`（输出轴 9 步 / 链 6）：整轴 375489，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/千咲@c0.qxWin`（输出轴 3 步 / 链 0）：整轴 66468，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/卜灵`（输出轴 5 步 / 链 5）：整轴 21938，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/卡卡罗@c0.ckOff`（输出轴 8 步 / 链 0）：整轴 169195，pending —— 核「这条轴是不是这个角色的正常打法」
@@ -1555,4 +1556,4 @@
 - `rotation/plan_zanfei`（预设方案镜像 2496994）：与 `test-engine.mjs` 的 C5 BASELINE 必须一致
 - `rotation/plan_zanfei_50s_ref`（参考轴 5627049）：**本卡实测即权威**（不是 C5 双基线）—— 核「这条长轴是不是 Wu 校准的那一版」
 
-**合计待人工核 1245 条**
+**合计待人工核 1246 条**

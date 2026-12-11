@@ -1029,6 +1029,63 @@ function legacyPassiveFacts(rid, stackDefs, rules) {
   return found.length === 1 ? found[0] : null;
 }
 
+/** 单比较子资源门：`res.<键> >= N` / `res.<键> > N`（其余（复合门/表达式/近似量）一律不认）。 */
+const RES_THRESHOLD_RE = /^res\.([A-Za-z0-9_\u4e00-\u9fa5]+)\s*(>=|>)\s*(\d+(?:\.\d+)?)$/u;
+
+/**
+ * ★ B4：规则门 → `PassiveDef{kind:'threshold'}`（**只读镜像**，不产乘区）。
+ *
+ * 为什么要从**规则门**抽而不是从 `res.passive` 散文抽：散文只有 {what,kind}，缺 threshold/zone，
+ * 抽出来只好猜；规则门是生产件里真正生效的那一条 `if`，阈值与比较子都是字面量，可逐字对拍。
+ *
+ * **二选一（防双算）**四条：
+ *   ① 只认「规则 if 恰好只有一个比较子，且比较对象就是本资源」的窄形状；
+ *   ② 该规则必须**自己写本资源**（gain/take/set/clear）—— 阈值属于「这条规则何时开工」，不是别处的状态；
+ *   ③ 同一资源的读者若已声明同一门表达式，不再重复声明（`seenGates`）；
+ *   ④ 产出的条目不写 per/value/buffRef/zone，只写 `threshold/cmp/enforcedBy:'ruleGate'` ——
+ *      引擎 `if` 仍是唯一判定，模型侧**没有第二本账**可算。
+ * 同阈值多条规则合并成一条（`legacyRule` 记首条，全部下标写进 `note`）。
+ */
+function thresholdReadersOf({ chr, rid, kind, rules, passives, resourceId }) {
+  if (!['count', 'energy', 'stack'].includes(kind)) return [];
+  const seenGates = new Set();
+  for (const pas of passives) {
+    if (!isObj(pas) || pas.res !== resourceId) continue;
+    for (const g of asArray(pas.gate)) seenGates.add(String(g).trim());
+  }
+  const groups = new Map();
+  asArray(rules).forEach((rule, i) => {
+    if (!isObj(rule) || typeof rule.if !== 'string') return;
+    const expr = rule.if.trim();
+    const m = expr.match(RES_THRESHOLD_RE);
+    if (!m || m[1] !== rid) return;
+    const writes = ['gain', 'take', 'set'].some((op) => isObj(rule[op]) && Object.prototype.hasOwnProperty.call(rule[op], rid))
+      || (Array.isArray(rule.clear) && rule.clear.includes(rid));
+    if (!writes) return;
+    if (seenGates.has(expr)) return;
+    const cmp = m[2];
+    const threshold = Number(m[3]);
+    if (!Number.isFinite(threshold)) return;
+    const sig = `${cmp}${threshold}`;
+    if (!groups.has(sig)) groups.set(sig, { cmp, threshold, rules: [], expr });
+    groups.get(sig).rules.push(i);
+  });
+  return [...groups.values()].map((g) => ({
+    id: null,
+    res: resourceId,
+    kind: 'threshold',
+    threshold: g.threshold,
+    cmp: g.cmp,
+    enforcedBy: 'ruleGate',
+    scope: 'self',
+    legacyRule: g.rules[0],
+    why: `规则 ${g.rules.map((i) => `rules[${i}]`).join('/')} 的门「${g.expr}」—— 资源达阈才开工`
+      + `（达阈判定仍由引擎这一条 if 承担；本 PassiveDef 只读数，不另挂乘区）`,
+    note: `B4 从规则门安全抽取：cmp=${g.cmp} / threshold=${g.threshold}；规则下标 ${g.rules.join(',')}。`
+      + '二选一：引擎 if 是唯一判据，模型侧 applied:false、无 per/value/buffRef ⇒ 结构上不可能双算',
+  }));
+}
+
 /** 生成 `legacy-to-model.json` 里单条资源的字段对照。 */
 function fieldsOf(rdef, resource, { rid, surface, maxKept, scope, cls, ui }) {
   const out = [];
@@ -1123,6 +1180,7 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
 
   const resources = [];
   const passives = [];
+  let thresholdMirrors = 0;
   const resMeta = new Map();
   const windows = [];
 
@@ -1252,6 +1310,24 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
           legacy: `stack.${rid}.buff[${bi}]`, model: `passives[${passives.length - 1}]`, id: built.reader.id,
           fields: [{ name: 'kind/per|value', transform: built.reader.kind === 'linear' ? `linear per=${built.reader.per}` : `conditional value=${built.reader.value}` }],
         });
+      });
+    }
+    // ★ B4：从**规则门**抽 threshold PassiveDef（派单第 2 条）。判据（安全抽取，四条全成立才出条目）：
+    //   ① 规则 `if` **只有一个比较子**且正好是 `res.<本资源> >= N` / `> N`（其余修饰一律不认 —— 复合门交给人工）；
+    //   ② 该规则**自己写本资源**（gain/take/set/clear）—— 阈值是「这条规则的入口」而不是别处的散文；
+    //   ③ 同一资源的**读者**里没有已声明同一门表达式（同一条门只声明一次）；
+    //   ④ 阈值可判（数值），cmp 显式。
+    //   **二选一 / 防双算**：条目标 `enforcedBy:'ruleGate'` 且**不带 per/value/buffRef**（不产任何乘区），
+    //   引擎的 `if` 仍是唯一判定；loader 侧只读数（`applied:false`）不改门。同阈值多条规则合并成一条并列出全部规则下标。
+    for (const th of thresholdReadersOf({ chr, rid, kind: cls.kind, rules, passives, resourceId: id })) {
+      const n = passives.filter((p) => p.res === id).length + 1;
+      th.id = `${id}#pas${n}`;
+      passives.push(th);
+      thresholdMirrors++;
+      readerIds.push(th.id);
+      mapping.push({
+        legacy: th.legacyRule, model: `passives[${passives.length - 1}]`, id: th.id,
+        fields: [{ name: 'kind/threshold', transform: `threshold ${th.cmp} ${th.threshold}（规则门只读镜像，enforcedBy=ruleGate）` }],
       });
     }
     resource.readers = readerIds;
@@ -1587,7 +1663,7 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
 
   return {
     na: false, bundle: null, resources, passives, windows, resMeta, stateWrites, sources, consumers, anomalies,
-    mapping, unmapped, violations, ruleOpIndex, counts: null,
+    mapping, unmapped, violations, ruleOpIndex, thresholdMirrors, counts: null,
   };
 }
 
@@ -1633,7 +1709,7 @@ export function convertCharacter(chr, legacy, opts = {}) {
       },
       mapping: [], unmapped: naUnmapped, windows: [], ruleOpIndex: [], violations: [],
       counts: {
-        resources: 0, resKeys: 0, stackKeys: 0, sources: 0, consumers: 0, passives: 0, anomalies: 0,
+        resources: 0, resKeys: 0, stackKeys: 0, sources: 0, consumers: 0, passives: 0, thresholdMirrors: 0, anomalies: 0,
         axisInputs: 0, windows: 0, stateWrites: 0, manualFields: 0, resGain: 0, unmapped: naUnmapped.length, outOfScopeRules: rules.length,
       },
     };
@@ -1755,6 +1831,7 @@ export function convertCharacter(chr, legacy, opts = {}) {
       sources: surface.sources.length,
       consumers: surface.consumers.length,
       passives: surface.passives.length,
+      thresholdMirrors: surface.thresholdMirrors || 0,
       anomalies: surface.anomalies.length,
       axisInputs: bundle.axisInputs.length,
       windows: surface.resources.filter((r) => r.kind === 'window').length,
@@ -1845,7 +1922,8 @@ export function convertGenericBlock(block, legacy, opts = {}) {
     ruleOpIndex: surface.ruleOpIndex,
     counts: {
       resources: surface.resources.length, sources: surface.sources.length, consumers: surface.consumers.length,
-      stateWrites: surface.stateWrites.length, passives: surface.passives.length, anomalies: surface.anomalies.length,
+      stateWrites: surface.stateWrites.length, passives: surface.passives.length,
+      thresholdMirrors: surface.thresholdMirrors || 0, anomalies: surface.anomalies.length,
       axisInputs: bundle.axisInputs.length, windows: surface.resources.filter((r) => r.kind === 'window').length,
     },
   };
@@ -1949,8 +2027,8 @@ export function convertAll(legacy, opts = {}) {
 
 /** 所有「声明面」：角色包 + 通用块包（对账与统计都按同一口径遍历）。 */
 const surfacesOf = (conv) => [
-  ...conv.characters.filter((c) => c.bundle).map((c) => ({ chr: c.chr, bundle: c.bundle, ruleOpIndex: c.ruleOpIndex || [], unmapped: c.unmapped || [], windows: c.windows || [] })),
-  ...conv.generics.filter((g) => g.bundle).map((g) => ({ chr: g.id, bundle: g.bundle, ruleOpIndex: g.ruleOpIndex || [], unmapped: g.unmapped || [], windows: [] })),
+  ...conv.characters.filter((c) => c.bundle).map((c) => ({ chr: c.chr, bundle: c.bundle, ruleOpIndex: c.ruleOpIndex || [], unmapped: c.unmapped || [], windows: c.windows || [], counts: c.counts || null })),
+  ...conv.generics.filter((g) => g.bundle).map((g) => ({ chr: g.id, bundle: g.bundle, ruleOpIndex: g.ruleOpIndex || [], unmapped: g.unmapped || [], windows: [], counts: g.counts || null })),
 ];
 
 function summarize(characters, generics, errors, legacy, eventEnum, zoneEnum, unmappedGroups) {
@@ -2055,6 +2133,7 @@ export function reconcile(conversion) {
 
   let gain = 0, take = 0, clear = 0, setOps = 0, setMapped = 0;
   let modelSrc = 0, modelUse = 0, modelAnm = 0, modelWin = 0, modelPas = 0, modelWrites = 0, unknownGain = 0;
+  let modelMirrors = 0, mirrorsLegacy = 0;
   let gatesLegacy = 0, gatesModel = 0, icdLegacy = 0, icdModel = 0;
   let durLegacy = 0, durModel = 0, anyChrLegacy = 0;
   const anyChrRules = new Set();
@@ -2065,6 +2144,8 @@ export function reconcile(conversion) {
     modelUse += c.bundle.consumers.length;
     modelAnm += c.bundle.anomalies.length;
     modelPas += c.bundle.passives.length;
+    for (const p of c.bundle.passives) if (String(p.enforcedBy || '') === 'ruleGate') modelMirrors++;
+    mirrorsLegacy += (c.counts && Number(c.counts.thresholdMirrors)) || 0;
     modelWrites += (c.bundle.stateWrites || []).length;
     for (const r of c.bundle.resources) {
       if (r.kind === 'window') modelWin++;
@@ -2162,7 +2243,12 @@ export function reconcile(conversion) {
     .reduce((n, g) => n + g.n, 0);
   add('stack.buff ↔ PassiveDef + 未映射',
     conversion.summary.legacy.stackBuffs + conversion.summary.legacy.genericStackBuffs,
-    modelPas + unmappedStackBuff);
+    modelPas + unmappedStackBuff - modelMirrors);
+
+  // ★ B4：规则门 ↔ threshold 只读镜像（enforcedBy=ruleGate）。这一对是「二选一」的机器判据：
+  //   adapter 从规则门抽出的条数必须恰好等于模型里带 enforcedBy 的条数（不多、不少），
+  //   且这些条目按 schema 不承载 per/value/buffRef（不另立乘区）。
+  add('规则门 ↔ threshold 只读镜像', mirrorsLegacy, modelMirrors);
 
   // 窗口：每个 WindowDef 必须至少一条 role=open|refresh 的写点，或显式 open.fromInit（起点由 init 表达式决定），
   // 或 open.fromEngine（开窗在引擎内联钩子，B1e typed 桥接）；每条这类写点必须指向窗口资源
@@ -2563,13 +2649,18 @@ export const SELFTEST_CASES = [
       const ember = r.bundle.resources.find((x) => x.key === '余烬');
       const iced = r.bundle.resources.find((x) => x.key === '灼冷');
       const stackRes = r.bundle.resources.find((x) => x.key === '层数');
+      // ★ B4：passives 2 → 3 —— 新增的是「规则门镜像」（`if res.余烬 >= 10` + take 余烬 ⇒ threshold 10，
+      //   enforcedBy=ruleGate、只读、不产乘区）；原两条 stack.buff 读者不变。
+      const mirror = r.bundle.passives.find((p) => p.enforcedBy === 'ruleGate');
       const ok = v.ok
         && r.bundle.resources.length === 5
         && r.bundle.sources.length === 4
         && r.bundle.consumers.length === 2
         && r.bundle.stateWrites.length === 5
         && r.bundle.anomalies.length === 1
-        && r.bundle.passives.length === 2
+        && r.bundle.passives.length === 3
+        && mirror && mirror.res === '甲.余烬' && mirror.threshold === 10 && mirror.cmp === '>='
+        && mirror.per === undefined && mirror.value === undefined && mirror.buffRef === undefined
         && r.bundle.manualFields.length === 1
         && r.bundle.resGain && r.bundle.resGain.branches.length === 2
         && win.kind === 'window' && win.opens.length === 1 && win.opens[0].dur === 15 && win.opens[0].gate[0] === 'chain >= 1'
@@ -3045,7 +3136,11 @@ export const SELFTEST_CASES = [
       const by = entries.length === 1 ? entries[0].resolvedBy : null;
       const ok = !!by && by.threshold === 30 && by.per === 0.1 && by.zone === 'elem' && by.cap === 3
         && by.stack === '甲.层数' && /已由现有结构完整表达/.test(entries[0].reason)
-        && !r.bundle.passives.some((p) => p.res === '甲.余烬');
+        // ★ B4：散文本身不产 PassiveDef —— 判据收窄为「没有**非镜像**读者挂在余烬上」；
+        //   余烬上那条 enforcedBy=ruleGate 的 threshold 来自规则门 `res.余烬 >= 10`（见上面的 fixture 用例），
+        //   不是这段散文，也不带 per/value/buffRef。
+        && !r.bundle.passives.some((p) => p.res === '甲.余烬' && !p.enforcedBy)
+        && !r.bundle.passives.some((p) => p.res === '甲.余烬' && p.threshold === 30);
       return { ok, detail: JSON.stringify({ entries }) };
     },
   },
