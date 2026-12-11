@@ -15,6 +15,8 @@
 
 `npm test` 使用原版入口核对轴卡：角色卡比较命中序号、时间、伤害、倍率、Buff 账本及直伤／效应／总伤；预设卡比较总伤与命中数。开发服务器已把 `/api` 代理到 8787，开发版也可配合存档服务使用。
 
+命令真值见 `ui-v2/package.json`；`doc-code-drift-check` 强制 README 中的 npm 脚本存在，`ci-gates` 强制安装后运行 `npm test`。
+
 ## 2. 页面入口
 
 桌面自 1024 px 起显示左侧配置栏与吸顶总览；窄屏通过队员文字头像打开半屏抽屉。≤720 px 时总览默认只显示总伤害、平均 DPS、耗时，点「展开更多」查看三窗口指标与占比，再点「收起」恢复；桌面始终完整显示。
@@ -126,6 +128,6 @@
 | 部署方式 | 操作 |
 |---|---|
 | 手动上传 | 上传 `ui-v2/dist/` 全部内容到仓库根或 `docs/`，Pages 分别选择 `/ (root)` 或 `/docs`；不要只传 `index.html`。 |
-| Actions | 首次在 Pages 将 Source 设为 `GitHub Actions`；推送 `main` 或手动运行工作流时，用 Node 20 执行安装与构建并部署。 |
+| Actions | 首次在 Pages 将 Source 设为 `GitHub Actions`；推送 `main` 或手动运行工作流时，按 `deploy-pages.yml` 先跑测试再构建并部署。 |
 
 手动上传与 Actions 不要同时保留旧发布源。页面地址形如 `https://<user>.github.io/<repo>/`，无需域名、公网 IP 或运行时服务器。本页不替代实际浏览器、真机安装或布局验收；jsdom／构建通过也不能证明这些层面已通过。

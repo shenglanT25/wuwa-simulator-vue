@@ -16,23 +16,11 @@ node _vendor/domtest/run-all.mjs
 
 外部依赖为 jsdom（见本目录 `package.json`）。缺失时在 `_vendor/domtest` 执行 `npm ci`；依赖目录与缓存不纳入版本控制。
 
-**静态检查必须先于行为测试。** 数据清单未对齐时，后续 DOM 断言不可信，`run-all` 默认立即停止；`--keep-going` 仅用于排查，不能作为通过依据。
+**静态检查必须先于行为测试。** 该顺序由 `run-all` 强制执行；数据清单未对齐时后续 DOM 断言不可信，`--keep-going` 仅用于排查，不能作为通过依据。
 
-## 2. 九支脚本职责
+## 2. 脚本清单与公共底座
 
-下表与 `run-all.mjs` 的 `SUITE` 顺序一致。
-
-| 脚本 | 类型 | 当前职责 |
-|---|---|---|
-| `check-paths.mjs` | 静态 | 剥离注释后检查本目录代码，禁止硬编码绝对盘符路径。 |
-| `check-data-list.mjs` | 静态 | 对账磁盘 `data/*.js`、`data/_manifest.js` 的 `files[]`、HTML 的 `<script src="data/…">` 与引擎 `DATA_FILES`；登记却未加载的缺口直接失败。 |
-| `smoke.mjs` | 行为 | 检查装载错误、KPI、累计曲线逐点等于引擎结果、修改后等一帧即时变化、改回逐位还原，以及序列化缺全局时拒写。 |
-| `run.mjs` | 行为 | 检查数据内联与核心表、入口调用、弹窗节点、轴表行数，以及 `file://` 源可装载计算。 |
-| `click.mjs` | 行为 | 在初始页面点击本行诊断、手动开关、编辑源数据与技能编辑器，验证能打开和关闭。 |
-| `verify-css.mjs` | 行为 | 验证 `.modal-mask` 的固定定位、默认隐藏、`.open` 后弹性布局，并确认选择器仍在样式表中。 |
-| `structure.mjs` | 行为 | 对照结构基线（缺省 `_backup/v350-tq.html`，缺失时须传参），检查关键锚点祖先链与 body 子项顺序。 |
-| `withstate.mjs` | 行为 | 从空档调用保存生成档，再带档重启，检查轴行数、KPI 与入口可用性。 |
-| `withstate2.mjs` | 行为 | 带档重启后原样写回，除 `ts` 时间戳外逐字相同，并验证技能编辑器。 |
+脚本清单、顺序与数量以 `run-all.mjs` 的 `SUITE` 为准，本文不维护第二份清单。
 
 `lib/domtest.mjs` 是公共底座：路径自推导、`parseDataScripts(html)`、ECharts 桩与调用记账、`bootDom()`、数据清单审计 `auditDataLists()` 和断言累加器 `makeReporter()`。
 
@@ -48,9 +36,9 @@ node _vendor/domtest/run-all.mjs
 
 三条硬规矩：
 
-1. 不另写数据文件硬清单；统一从 HTML 解析并对账。
-2. 不写绝对盘符；路径从公共底座获取。
-3. 不把 jsdom 的降级或跳过当作完整交互证据，保留实际退出码与 `RESULT` 原文。
+1. 数据清单真值由 `check-data-list.mjs` / `auditDataLists()` 强制，不另写硬清单。
+2. 代码路径由 `_scripts/check-paths.mjs` 强制，不写绝对盘符。
+3. jsdom 的降级或跳过不构成完整交互证据；保留实际退出码与 `RESULT` 原文，边界仍须人工判断。
 
 ## 4. jsdom 能测与不能测
 

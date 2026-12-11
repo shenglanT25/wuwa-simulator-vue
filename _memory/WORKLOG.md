@@ -32,6 +32,8 @@
 
 ## 4. 最近完成摘要
 
+- **B 类活跃文本最终清理（bclean）**：39 段完成分类（15 过期／12 工具化／9 判断／3 资源语义），主库既有 WORKLOG 历史全部保留；来源报告 `_work/agent-docs-final-bclean.md`。
+
 - **B1b 统一资源模型迁移适配器集成**：来源四提交按实际父链顺序 `7a37183d`／`940b51d5`／`aed46f70`／`f1fc4599` 合入为主库 `3c598dcf`／`50374715`／`23299ac2`／`9c11bb06`，无冲突。自检 24/24、单测 20/20；dry-run 预期 exit 1，errors=0、violations=3（仅景燃 `lx` F4 数值写），reconcile 8 项 diff=0，两份数据文件哈希不变；完整九闸 9/0/0（fingerprint 4233/0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9）。B1c 必修缺口与提交边界见 `_work/dmg-res-model-b1b-integration.md`。
 
 - **T3-D2/D3 集成**：来源 `baf37ed7`／`13426d85` 已按序 cherry-pick 为主库 `9693615d`／`c70e3e1c`，无冲突。D-1 `机制交流/103-未建模机制盘点与分批计划.md` 保留 tracked 且 SHA-256 未变；D2 归档 19,109 B、D3 归档 6,155 B，均与来源归档哈希一致。指定检查全部 exit 0；完整九闸 9/0/0（fingerprint 4233/0、vs-archive 0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9；`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-t3-d-integration.md`。

@@ -20,8 +20,11 @@
 | 测试编写 | `机制交流/113-新测试编写规范.md` |
 | 协作与交付 | `机制交流/118-协作与交付规则-v2.1.md` |
 | 资源语义 | `机制交流/119-资源机制统一模型（草案）.md`（草案） |
-| 九闸验收 | `node _scripts/verify-all.mjs --tag <标签> --json` |
-| 文本与链接 lint | `node _scripts/agent-text-lint.mjs --root <仓库根> --json` |
+| 九闸验收 | `node _scripts/verify-all.mjs --tag <标签> --final --metrics --json` |
+| 文本与链接 lint | `node _scripts/agent-text-lint.mjs --root <仓库根> --json --strict-path-refs` |
+| 环境与跳过台账 | `node _scripts/env-probe.mjs`、`verify-all` 的 `skipLedger` |
+| 路径与文档漂移 | `node _scripts/check-paths.mjs`、`node _scripts/doc-code-drift-check.mjs` |
+| 资源不变量登记 | `node _scripts/resource-invariant-runner.mjs --check`（partial 不因 exit 0 升级） |
 | 结构契约 | `node _scripts/schema-check.mjs` |
 | 基准与预设 | `node _scripts/baseline-run.mjs`、`_scripts/test-engine.mjs` 的 `BASELINE` 与 C5 |
 | 伤害语义与代码定位 | `_memory/MECHANICS-CORE.md`；以当前生产源码复核 |
@@ -31,4 +34,4 @@
 
 - 历史 ENOENT 的已复核主因是路径拼写/旧副本，而非 Node 间歇失效；先核完整绝对路径，再查拼写与文件是否存在。
 - 真正的沙箱 ACL 故障表现为 `SetNamedSecurityInfoW failed (Win32 5)` 或权限拒绝；按当前运行环境申请所需权限，不把权限绕过当修复。
-- 受限令牌下的 `spawn EPERM` / `[SKIP]` 必须保留原文并补验；跳过不等于通过。
+- 环境能力与跳过台账由 `node _scripts/env-probe.mjs` 与 `verify-all` 的 `skipLedger` 强制；SKIP/EPERM 不计 PASS，须在允许权限档补验。环境根因仍按现场证据判断，不以探测替代归因。

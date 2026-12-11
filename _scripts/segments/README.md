@@ -7,47 +7,33 @@
 ### 抽帧：`extract-frames.mjs`
 
 ```powershell
-node _scripts/segments/extract-frames.mjs `
-  --video "<源视频.mp4>" `
-  --out ".jxai/tmp/segments-frames/<样本>" `
-  --fps 60 --from 0 --to 1
+node _scripts/segments/extract-frames.mjs --help
 ```
 
-| 参数 | 口径 |
-|---|---|
-| `--video` | 只读源视频。 |
-| `--out` | 输出目录；写在仓库外或 `.jxai/tmp/`，不写进跟踪目录。 |
-| `--fps` | 输出帧率，缺省 60。 |
-| `--from`／`--to` | 单位为秒；缺省 0／视频末尾，给了 `--to` 只抽该区间。 |
-
-产物为 `<out>/<frame:06d>.png` 与 `<out>/frames.json`。`frame` 是输出帧号，`--from` 时从 `round(from × outFps)` 起算；`t = round(frame / outFps, 6)`。源帧率与输出帧率不同时标记 `interpolated:true` 并警告。抽取前清理输出目录旧的六位数字 PNG，避免残帧混入。
+参数、缺省值与产物字段以脚本为准；抽帧产物写在仓库外或 `.jxai/tmp/`，不写进跟踪目录。产物为 `<out>/<frame:06d>.png` 与 `<out>/frames.json`。`frame` 是输出帧号，`--from` 时从 `round(from × outFps)` 起算；`t = round(frame / outFps, 6)`。源帧率与输出帧率不同时标记 `interpolated:true` 并警告。抽取前清理输出目录旧的六位数字 PNG，避免残帧混入。
 
 ### hits 换帧：`hits-to-segments.mjs`
 
 ```powershell
-node _scripts/segments/hits-to-segments.mjs `
-  --hits ".jxai/tmp/video-parse/<样本>/hits.jsonl" `
-  --fps 60 --out ".jxai/tmp/segments-frames/<样本>-60fps.json"
-
-node _scripts/segments/hits-to-segments.mjs `
-  --hits ".jxai/tmp/video-parse/<样本>/hits.jsonl" `
-  --fps 60 --out ".jxai/tmp/segments-frames/<样本>-draft.json" `
-  --emit-segments
+node _scripts/segments/hits-to-segments.mjs --help
 ```
+
+需要段草稿时加 `--emit-segments`；参数与输出字段以脚本为准。
 
 换算：`sec = frames[0] / srcFps` → `frame60 = round(sec × outFps)`；以 `frames[0]` 为真源，不用一位小数的 `t`。源帧率按 `--src-fps`、同目录 `meta.json`、报错取值，不猜。
 
 输出含 `srcFps`、`outFps`、`events`、`attribution`、`stats`；事件保留时间、帧号、数值、元素、源帧与角色／技能提示。
 
-**归属闸：** 使用 `--emit-segments` 时，所有事件必须具有非空 `skillHint`；任一缺失即退出码 1，提示「缺少技能归属，拒绝生成（不得猜常数）」，不写任何文件。归属齐备时只生成段草稿：`damageFrame` 来自实测帧，起手、收招与取消窗留 `null`，必须人工逐帧补齐，禁止照抄伤害帧。
+**归属闸：** 使用 `--emit-segments` 时，所有事件必须具有非空 `skillHint`；缺失即非零退出且不写文件，由脚本强制。归属齐备时只生成段草稿：`damageFrame` 来自实测帧，起手、收招与取消窗留 `null`，必须人工逐帧补齐，禁止照抄伤害帧。
 
 ### 合成 fixture：`make-fixture.mjs`
 
 ```powershell
-node _scripts/segments/make-fixture.mjs
+node _scripts/segments/make-fixture.mjs --help
 node _scripts/segments/make-fixture.mjs --check
-node _scripts/segments/make-fixture.mjs --check-file <段表.json> [<更多段表.json>...]
 ```
+
+`--check-file <段表.json> [<更多段表.json>...]` 校验任意文件；参数以脚本为准。
 
 产物在 `_scripts/segments/fixtures/`，覆盖绯雪 `r11`、千咲 `r21`、赞妮 `z13`、坎特蕾拉 `变11`。默认生成并校验；`--check` 只校验；`--check-file` 校验任意文件。
 

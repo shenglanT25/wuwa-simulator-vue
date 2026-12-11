@@ -1,6 +1,6 @@
 # AGENTS.md · 鸣潮伤害模拟器
 
-项目主工作区：`C:\002START\鸣潮伤害模拟器2`；并行任务只写入各自独立克隆，由唯一集成会话合入主库。
+项目主工作区：`C:\002START\鸣潮伤害模拟器2`；并行任务只写入各自独立克隆，由唯一集成会话合入主库。代码路径纪律由 `node _scripts/check-paths.mjs` 强制，文档路径由 `agent-text-lint --strict-path-refs` 强制。
 
 ## 1. 文档优先级与必读
 
@@ -20,24 +20,20 @@
 5. **计算准确、编辑方便**：以选中轴行为入口，查看本次命中实际生效的 Buff、资源来源、动作前后余量与消耗；修改后重算并核对异常效应、Debuff 与其他状态变化。
 6. **诊断不编造**：以原版账本和可靠快照为准；明确区分可编辑项、只读实测值与引擎未记录内容。来源、时序或归属缺失时保留未知，并登记所需读数。
 
-## 3. 一键验收与两条护栏
+## 3. 一键验收边界
 
-从当前仓库根运行：
+正式验收从当前仓库根运行：
 
 ```powershell
-node _scripts/verify-all.mjs --tag <批次标签> --json
+node _scripts/verify-all.mjs --tag <批次标签> --final --metrics --json
 ```
 
-九闸明细落在 `_work/verify/<标签>/`。需要调试时可用 `--only`，正式验收不得少跑闸；常见参数与判定细节用 `--help` 或查 118。
-
-**护栏一：不许为省 token 少跑闸。** 输出重定向只减少进入上下文的明细，不减少闸的条数与范围；验收读末行、失败项和归因所需行。`test-engine@sandbox` 的 `[SKIP]` 或 `spawn EPERM` 是跳过，不是通过，须在允许的权限档补验。
-
-**护栏二：归因仍全量。** 定向子集只用于快速定位改坏后的红项；逐条隔离、基线归因和提交前复绿必须在最终件上跑完整全量。跑绿不等于看见，仍须核覆盖面与鉴别力。
+`--final` 强制完整九闸并拒绝 `--only`；`skipLedger` 记录 SKIP/EPERM 且不计 PASS。定向子集只用于定位；跑绿不等于看见，覆盖面与鉴别力仍须人工核。
 
 ## 4. 文本 lint 入口
 
 ```powershell
-node _scripts/agent-text-lint.mjs --root <仓库根> --json
+node _scripts/agent-text-lint.mjs --root <仓库根> --json --strict-path-refs
 node _scripts/agent-text-lint.mjs --selftest
 node --test _scripts/agent-text-lint.test.mjs
 ```
