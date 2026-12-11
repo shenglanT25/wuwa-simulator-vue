@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| dmg-dengdeng-linna-integration | 灯灯 `ec1ba73d`→`9a5ee188`、琳奈 `c0034858`→`308f6dfe` 按序合入；C758-760→C761-763／C758-759→C764-765；289 资源；758/1251/452；422 轴 0 差；九闸 9/0/0；dist 3789015 B／SW 8097a68c514a；8787 双地址一致 | ✅ 报告 `_work/dmg-dengdeng-linna-integration.md`；未推送 |
 | dmg-jingran-xingtu-integration | 1ddf5aa0→a30b9d58；284/284；753/1251/452；422轴0差；九闸9/0/0；dist 3765005 B／SW 6fd3f5baa1c7；8787✓ | ✅报告 _work/dmg-jingran-xingtu-integration.md；未推送 |
 | dmg-res-g4-integration | 源87c02bdd合入/验收/build/8787 | ✅ 2026-12-12；主库起点 `86e9e4c0`→`beac8fd2`；冲突 3 文件按主库口径解决；53 包/282 资源/282 准入；752/1251/452；422 轴 0 差异；九闸 9/0/0；dist 3,758,358 B／SW `6b2a2dd78b1f`；8787 双地址逐字节一致；报告 `_work/dmg-res-g4-integration.md`；未推送 |
 | dmg-cardo-c3-integration | 源347964ad合入、验收/build/8787 | ✅ 2026-12-12；347964ad→ac63fe59；748/1251/452；422轴0差；九闸9/0/0；8787一致；_work/dmg-cardo-c3-integration.md；未推送 |
@@ -48,6 +49,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **灯灯+琳奈双批集成**：ec1ba73d→9a5ee188、c0034858→308f6dfe；C758-760→C761-763、C758-759→C764-765；灯灯4卡重锁+11,005.433×3、+26,981.349；琳奈0漂移；289资源/289准入；758/1251/452；422轴0差；九闸9/0/0；dist 3,789,015 B／SW 8097a68c514a；8787双地址逐字节一致；报告 _work/dmg-dengdeng-linna-integration.md；未推送。
 
 - **G4 缺失资源集成**：87c02bdd→beac8fd2；9资源/21规则，53包/282资源/282准入；752/1251/452，422轴0差；九闸9/0/0；dist 3,758,358 B／SW 6b2a2dd78b1f；8787 双地址一致；报告 _work/dmg-res-g4-integration.md；未推送。
 
