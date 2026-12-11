@@ -17638,7 +17638,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fxOutAt: AxisIn.val('fxOutAt'), ssSyxHit: AxisIn.val('ssSyxHit'), ssFfxHit: AxisIn.val('ssFfxHit'), fxHyHit: AxisIn.val('fxHyHit'), ddHuangHit: AxisIn.val('ddHuangHit'), ddHongHit: AxisIn.val('ddHongHit'), linYcHit: AxisIn.val('linYcHit'), mtNuHit: AxisIn.val('mtNuHit'), mtNuExtra: AxisIn.val('mtNuExtra'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), segMode: AxisIn.val('segMode'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv'), qxSawHit: AxisIn.val('qxSawHit'), qxSawUse: AxisIn.val('qxSawUse'), ktlWater5: AxisIn.val('ktlWater5'), yyLxUse: AxisIn.val('yyLxUse'), wdDyHit: AxisIn.val('wdDyHit'), wdTnHit: AxisIn.val('wdTnHit'), wdCwHit: AxisIn.val('wdCwHit'), wdAlHit: AxisIn.val('wdAlHit'),
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fxOutAt: AxisIn.val('fxOutAt'), ssSyxHit: AxisIn.val('ssSyxHit'), ssFfxHit: AxisIn.val('ssFfxHit'), fxHyHit: AxisIn.val('fxHyHit'), ddHuangHit: AxisIn.val('ddHuangHit'), ddHongHit: AxisIn.val('ddHongHit'), linYcHit: AxisIn.val('linYcHit'), linFlowDir: AxisIn.val('linFlowDir'), linChargeTicks: AxisIn.val('linChargeTicks'), mtNuHit: AxisIn.val('mtNuHit'), mtNuExtra: AxisIn.val('mtNuExtra'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), segMode: AxisIn.val('segMode'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv'), qxSawHit: AxisIn.val('qxSawHit'), qxSawUse: AxisIn.val('qxSawUse'), ktlWater5: AxisIn.val('ktlWater5'), yyLxUse: AxisIn.val('yyLxUse'), wdDyHit: AxisIn.val('wdDyHit'), wdTnHit: AxisIn.val('wdTnHit'), wdCwHit: AxisIn.val('wdCwHit'), wdAlHit: AxisIn.val('wdAlHit'),
       lbkKhHit: AxisIn.val('lbkKhHit'), ktyJdGain: AxisIn.val('ktyJdGain'), gblEmberHit: AxisIn.val('gblEmberHit'),
       jyPzGain: AxisIn.val('jyPzGain'), chunRuiUse: AxisIn.val('chunRuiUse') };
       var clip = {};
@@ -17682,7 +17682,8 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,ddHuangHit,ddHongHit,linYcHit,mtNuHit,mtNuExtra,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linChargeTicks,mtNuHit,mtNuExtra,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit"
+      && o.defs.linFlowDir === 1 && o.defs.linChargeTicks === 0
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       // ★ critical-resource-fix（2026-12-10）：绯雪【无常世】脱战时刻 + 三条「单次回复量原文未给」的输入
       //   （穗穗水云息/芳菲信、绯雪寒意）全部默认 **-1 / 0** —— 缺外参 ⇒ 轴级输入 + 固定默认，**不许猜数字**。
@@ -17752,6 +17753,9 @@ export async function runAll() {
       + "；`lbkKhHit`·`ktyJdGain`·`gblEmberHit` 是 threshold-resource-buffs（2026-12-10）加的（丽贝卡【狂热】每次回复 / "
       + "卡提希娅【决意】每次获得 / 嘉贝莉娜【净炼火】每次消耗 —— 三条原文都只写「回复/获得/消耗」、**没给单次量**，"
       + "全部默认 0 = 不凭空造数字，填了才生效）"
+      + "；`linFlowDir`（默认 **1** = 回复 20%/秒 = 巡游的地面移动常态）·`linChargeTicks`（默认 **0** = 不转换）"
+      + " 是 dmg-linna-patrol（2026-12-12）加的（琳奈【流光】每秒 ±20% 的方向档与蓄力转换节拍数 —— "
+      + "方向/时长都是轴里没有的实时状态或玩家操作，见 `data\\机制-状态.js` 的 `_axis` 注释）"
       + "）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
@@ -51723,7 +51727,7 @@ let c548 = false, n548 = "";
   //   loader 注入在 ui-v2 工厂，而本文件 boot() 读的是**未改动**的原版 HTML（原版 HTML 与 data/ 逐字节不变
   //   是 B2a/B2b/B2c 的边界），所以结构性看不到注入。本条守 test-engine 吃得到的五件：
   //   ① 源码契约：★ B5c 构建期默认 = 1（默认开启）/ 显式关闭仍回 legacy（_rmFlagValue 缺省回落到构建期常量）/
-  //      flag 0/1 读数 / 287 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
+  //      flag 0/1 读数 / 289 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
   //   ② 写口契约：落账只走 `_set(`，**不许**再出现直写 `st.res[...] =`；env.removed / env.gained 回填在位
   //      （"优先复用正式写口、禁止直写"由本条结构守，行为由 runtime 专项的 ledger 断言守）；
   //   ③ 接线契约：工厂真的 import + 先 resourceState 后 modelRuntime + 开关在 simulate 之前 + 读数进返回值；
@@ -51745,10 +51749,11 @@ let c548 = false, n548 = "";
       && /RESOURCE_MODEL_RUNTIME_DEFAULT : raw;/.test(src)
       && /flag: \{ compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 \}/.test(src)
       && /base\.flag\.effective = 1;/.test(src);
-    // B4：生产包全覆盖 —— 53 个有资源的角色包 / 287 条资源；每条资源的 rid 都内联
+    // B4：生产包全覆盖 —— 53 个有资源的角色包 / 289 条资源；每条资源的 rid 都内联
     //   ★ dmg-jingran-xingtu（2026-12-12）：282 → 284（景燃【行途 3 层】+【行途截止时刻】）；
     //   ★ dmg-dengdeng-light（2026-12-12）：284 → 287（灯灯 `ddSeg`／`ddJgLeft`／`blocked`，三处同步）。
-    const pilotsOk = pilotList.length === 53 && flatPilots.length === 287
+    //   ★ dmg-linna-patrol（2026-12-12）：287 → 289（琳奈 `linPatrol`／`linLgLast`，同上三处同步）。
+    const pilotsOk = pilotList.length === 53 && flatPilots.length === 289
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -51832,20 +51837,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 53 包/287 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 53 包/289 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(53包287资源/读者四族/准入六维/审计)", c743, n743);
+  add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(53包289资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-  //        ③ 包门槛：53 包 / 287 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-  //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 287 / blocked 0，与 loader 逐条一致）。
+  //        ③ 包门槛：53 包 / 289 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+  //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -51867,7 +51872,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(53包
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-const kindsOk = flatPilots.length === 287
+    const kindsOk = flatPilots.length === 289
       && pilots.length === 53
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -52969,6 +52974,166 @@ const kindsOk = flatPilots.length === 287
       + "｜⑤逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n763 = "ERR " + (e && e.stack); }
   add("C763", "灯灯满光能替换门(可得性诊断·不吞技能·反向)", c763, n763);
+
+  // ============================================================
+  //  C764~C765（dmg-linna-patrol · 2026-12-12）：琳奈【绮彩巡游】**状态位** ＋【流光】每秒 ±20%
+  //    ＋ 退出巡游清空【流光】/【本色】 ＋ C6 巡游中变奏 +120 ＋ 蓄力转换（15 点【溢彩】→ 上限 12.5% 的【流光】/0.2 秒）。
+  //    ★ 集成改号：lane 内原为 C758~C759，主库 C758（景燃行途）与 C761–C763（灯灯）已占用 ⇒ 顺延为 C764~C765。
+  //  原文（`_scripts\_appfeng-cache\1509.json`，逐字）：
+  //    skill[2]「绮彩巡游」段「琳奈施放普攻·灵感碰撞时，进入绮彩巡游状态。」；
+  //    skill[2]「【流光】」段「…每秒回复20%的【流光】…每秒失去20%的【流光】…不处于上述状态时，【流光】不会
+  //      持续回复或失去。退出绮彩巡游时清除所有【流光】。」；
+  //    skill[0]「普攻·灵感碰撞」段「蓄力期间，每0.2秒将15点【溢彩】转换为12.5%的【流光】」＋「3级：当前【流光】=100%」；
+  //    skill[5]（延奏·有空一起兜风！）「施放延奏技能时，退出绮彩巡游状态」；
+  //    mingzuo[5]（C6）「施放延奏技能·有空一起兜风！时，琳奈不会退出绮彩巡游状态…【流光】上限由120提升至360…
+  //      施放变奏技能时，若处于绮彩巡游状态，回复120点【流光】。」
+  //  ★ 这两条是**记账 + 状态机**断言：数字侧 0 漂移（【流光】/【本色】目前没有乘区读者，见 C756 的读者核对与
+  //    报告「数字归因」），守的是「进/出巡游、整秒补齐、上限夹取、C6 分支、转换节拍」这些**时序**行为。
+  // ============================================================
+  let c764 = false, n764 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('琳奈');
+      var S = window.DATA_STATES['琳奈'];
+      var BASE = JSON.stringify(S);
+      function cfg(chain){ var x = ECHO_CONFIG['琳奈'] = ECHO_CONFIG['琳奈'] || {}; x.chain = (chain === undefined ? 0 : chain); delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '琳奈', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, chain){ cfg(chain); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['琳奈'] || {}); }
+      var D = (window.DATA_AXIS_FIELDS || {})._axis || {};
+      var fld = {}; (D.fields || []).forEach(function(f){ fld[f.key] = f; });
+      var out = { decl: { flag: S.res.linPatrol.flag, init: S.res.linPatrol.init,
+                          lastMax: S.res.linLgLast.max, lastInit: S.res.linLgLast.init,
+                          dirDef: AxisIn.val('linFlowDir'), dirOpts: ((fld.linFlowDir || {}).opts || []).length,
+                          tickDef: AxisIn.val('linChargeTicks'), tickMax: (fld.linChargeTicks || {}).max } };
+      // ① 进入 / 不进入
+      var e1 = stOf(sim([mk('a11', 1, { yc: 0 })]));
+      out.enter = { patrol: e1.linPatrol, lg: e1['流光'], yc: e1['溢彩'] };
+      out.noEnter = stOf(sim([mk('a01', 1, { yc: 0 })])).linPatrol;
+      // ② 每秒 +20% 上限（1 → 4.5 秒 = 3 整秒；0 链 24/秒、6 链 72/秒）
+      out.plus = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a01', 4.5)]))['流光'];
+      out.plusC6 = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a01', 4.5)], 6))['流光'];
+      out.partial = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a01', 1.9)]))['流光'];
+      out.clamp = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a01', 30)]))['流光'];
+      // ③ 方向档：0 不结算 / 2 失去（同一行同一顺序、同一起手 100 点，只改轴级输入 ⇒ 逐档可分辨）
+      AxisIn.set('linFlowDir', 2); out.dir2 = stOf(sim([mk('a11', 1, { yc: 0, lg: 100 }), mk('a01', 4.5)]))['流光'];
+      AxisIn.set('linFlowDir', 0); out.dir0 = stOf(sim([mk('a11', 1, { yc: 0, lg: 100 }), mk('a01', 4.5)]))['流光'];
+      AxisIn.reset();
+      // ④ 退出清空（0 链退、6 链不退）
+      var ex0 = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a51', 1.5), mk('a01', 2.5), mk('延1', 3)]));
+      out.exit0 = { lg: ex0['流光'], bs: ex0['本色'], patrol: ex0.linPatrol };
+      var ex6 = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a51', 1.5), mk('a01', 2.5), mk('延1', 3)], 6));
+      out.exit6 = { lg: ex6['流光'], bs: ex6['本色'], patrol: ex6.linPatrol };
+      // ⑤ C6 巡游中变奏 +120（0 链只吃每秒回复）
+      out.bian6 = stOf(sim([mk('a11', 1, { yc: 0 }), mk('变1', 2)], 6))['流光'];
+      out.bian0 = stOf(sim([mk('a11', 1, { yc: 0 }), mk('变1', 2)]))['流光'];
+      // ⑥ 反向自证：摘「进入」/「退出 clear」/「C6 gain」/「每秒回复」，各判一次再还原
+      var R = S.rules, iEnter = -1, iExit = -1, iC6 = -1, iTick = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (iEnter < 0 && r.set && r.set.linPatrol === true) iEnter = i;
+        if (iExit < 0 && r.when && r.when.skill === '延1') iExit = i;
+        if (iC6 < 0 && r.gain && r.gain['流光'] === 120) iC6 = i;
+        if (iTick < 0 && r.gain && typeof r.gain['流光'] === 'string' && r.gain['流光'].indexOf('floor(') >= 0
+            && String(r.if || '').indexOf("linFlowDir') === 1") >= 0) iTick = i;
+      }
+      var rev = { idx: [iEnter, iExit, iC6, iTick] };
+      if (iEnter >= 0) { var bE = R[iEnter].set; R[iEnter].set = {};
+        rev.noEnter = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a01', 4.5)]))['流光']; R[iEnter].set = bE; }
+      rev.noEnterBack = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a01', 4.5)]))['流光'];
+      if (iExit >= 0) { var bC = R[iExit].clear; R[iExit].clear = [];
+        rev.noClear = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a51', 1.5), mk('a01', 2.5), mk('延1', 3)]))['流光'];
+        R[iExit].clear = bC; }
+      rev.noClearBack = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a51', 1.5), mk('a01', 2.5), mk('延1', 3)]))['流光'];
+      if (iC6 >= 0) { var bG = R[iC6].gain; R[iC6].gain = {};
+        rev.noC6 = stOf(sim([mk('a11', 1, { yc: 0 }), mk('变1', 2)], 6))['流光']; R[iC6].gain = bG; }
+      rev.noC6Back = stOf(sim([mk('a11', 1, { yc: 0 }), mk('变1', 2)], 6))['流光'];
+      if (iTick >= 0) { var bT = R[iTick].gain; R[iTick].gain = {};
+        rev.noTick = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a01', 4.5)]))['流光']; R[iTick].gain = bT; }
+      rev.noTickBack = stOf(sim([mk('a11', 1, { yc: 0 }), mk('a01', 4.5)]))['流光'];
+      out.rev = rev;
+      AxisIn.reset();
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, E = o.enter || {}, X0 = o.exit0 || {}, X6 = o.exit6 || {}, R = o.rev || {};
+    const declOk = d.flag === true && d.init === false && d.lastMax === 1e9 && d.lastInit === 0
+      && d.dirDef === 1 && d.dirOpts === 3 && d.tickDef === 0 && d.tickMax === 8;
+    const enterOk = E.patrol === true && E.lg === 0 && E.yc === 0 && o.noEnter === false;
+    const tickOk = o.plus === 72 && o.plusC6 === 216 && o.partial === 0 && o.clamp === 120;
+    const dirOk = o.dir2 === 28 && o.dir0 === 100;
+    const exitOk = X0.lg === 0 && X0.bs === 0 && X0.patrol === false
+      && X6.lg === 72 && X6.bs === 1 && X6.patrol === true;
+    const c6Ok = o.bian6 === 192 && o.bian0 === 24;
+    const revOk = R.noEnter === 0 && R.noEnterBack === 72
+      && R.noClear === 24 && R.noClearBack === 0
+      && R.noC6 === 72 && R.noC6Back === 192
+      && R.noTick === 0 && R.noTickBack === 72 && o.restore === true;
+    c764 = !!declOk && enterOk && tickOk && dirOk && exitOk && c6Ok && revOk;
+    n764 = "①声明 linPatrol flag=" + d.flag + "/init " + d.init + "、linLgLast max " + d.lastMax + "/init " + d.lastInit
+      + "、linFlowDir 默认 " + d.dirDef + "（opts " + d.dirOpts + "）、linChargeTicks 默认 " + d.tickDef + "/上限 " + d.tickMax
+      + "｜②进入：a11 ⇒ 巡游 " + E.patrol + "（流光 " + E.lg + "、溢彩 " + E.yc + "）；a01 ⇒ " + o.noEnter
+      + "｜③每秒 20% 上限：a11@1→a01@4.5（3 整秒）⇒ " + o.plus + "（0 链 24×3）、6 链 ⇒ " + o.plusC6 + "（72×3）；"
+      + "不足 1 秒 ⇒ " + o.partial + "；a01@30 夹上限 ⇒ " + o.clamp
+      + "｜④方向档：起手 100 点、失去 ⇒ " + o.dir2 + "（100−72）、不结算 ⇒ " + o.dir0
+      + "｜⑤退出：0 链 a11→a51→a01→延1 ⇒ 流光 " + X0.lg + "/本色 " + X0.bs + "/巡游 " + X0.patrol
+      + "；6 链同轴 ⇒ 流光 " + X6.lg + "/本色 " + X6.bs + "/巡游 " + X6.patrol
+      + "｜⑥C6 变奏：6 链 72+120 ⇒ " + o.bian6 + "、0 链 ⇒ " + o.bian0
+      + "｜⑦反向：摘进入 ⇒ " + R.noEnter + "（还原 " + R.noEnterBack + "）、摘退出 clear ⇒ " + R.noClear + "（还原 " + R.noClearBack + "）、"
+      + "摘 C6 gain ⇒ " + R.noC6 + "（还原 " + R.noC6Back + "）、摘每秒回复 ⇒ " + R.noTick + "（还原 " + R.noTickBack + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n764 = "ERR " + (e && e.stack); }
+  add("C764", "琳奈绮彩巡游状态位(流光每秒±20%·退出清空·C6变奏+120·反向)", c764, n764);
+
+  let c765 = false, n765 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('琳奈');
+      var S = window.DATA_STATES['琳奈'];
+      var BASE = JSON.stringify(S);
+      function cfg(chain){ var x = ECHO_CONFIG['琳奈'] = ECHO_CONFIG['琳奈'] || {}; x.chain = (chain === undefined ? 0 : chain); delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '琳奈', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, chain){ cfg(chain); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ var s = ((r.mech || {})['琳奈'] || {}); return { lg: s['流光'], yc: s['溢彩'], patrol: s.linPatrol }; }
+      var out = {};
+      // ① a13 = 满蓄 8 拍（原文「3级：当前【流光】=100%」+ 8×12.5% = 100% + 8×15 = 120 = 溢彩满值 ⇒ 可推）
+      out.a13 = stOf(sim([mk('a13', 1)]));
+      out.a13c6 = stOf(sim([mk('a13', 1)], 6));
+      // ② a11 默认 0 拍（轴级输入默认 0 = 不凭空造数字）
+      out.a11 = stOf(sim([mk('a11', 1)]));
+      // ③ a12 + 手填 4 拍 ⇒ 60 点（4×15=60 溢彩 → 4×12.5%×120=60 流光）
+      AxisIn.set('linChargeTicks', 4);
+      out.a12 = stOf(sim([mk('a12', 1)]));
+      // ④ 溢彩不足：显式 0 起 + 只攒 30 点 ⇒ 按实际扣（2 拍），流光 30
+      out.a12short = stOf(sim([mk('a12', 1, { yc: 30 })]));
+      AxisIn.reset();
+      // ⑤ 反向：摘「蓄力转换」（take+gain）⇒ 流光 0；还原逐位
+      var R = S.rules, iConv = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.take && r.take['溢彩'] && r.when && r.when.skills && r.when.skills.indexOf('a13') >= 0) iConv = i; }
+      out.rev = { idx: iConv };
+      if (iConv >= 0) { var bt = R[iConv].take, bg = R[iConv].gain; R[iConv].take = {}; R[iConv].gain = {};
+        out.rev.noConv = stOf(sim([mk('a13', 1)])); R[iConv].take = bt; R[iConv].gain = bg; }
+      out.rev.noConvBack = stOf(sim([mk('a13', 1)]));
+      AxisIn.reset();
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const A = o.a13 || {}, A6 = o.a13c6 || {}, B = o.a11 || {}, C = o.a12 || {}, D = o.a12short || {}, R = o.rev || {};
+    const fullOk = A.lg === 120 && A.yc === 0 && A.patrol === true && A6.lg === 360 && A6.yc === 0;
+    const zeroOk = B.lg === 0 && B.yc === 0 && B.patrol === true;
+    const fillOk = C.lg === 60 && C.yc === 0;
+    const shortOk = D.lg === 30 && D.yc === 0;
+    const revOk = R.noConv && R.noConv.lg === 0 && R.noConv.yc === 0
+      && R.noConvBack && R.noConvBack.lg === 120 && R.noConvBack.yc === 0 && o.restore === true;
+    c765 = !!fullOk && zeroOk && fillOk && shortOk && revOk;
+    n765 = "①a13 满蓄（8 拍）：0 链 ⇒ 流光 " + A.lg + "/溢彩 " + A.yc + "、6 链（成对臂）⇒ " + A6.lg + "/" + A6.yc
+      + "｜②a11 默认 0 拍 ⇒ 流光 " + B.lg + "/溢彩 " + B.yc
+      + "｜③a12 + 4 拍 ⇒ 流光 " + C.lg + "/溢彩 " + C.yc
+      + "｜④溢彩只有 30 ⇒ 按实际 2 拍 ⇒ 流光 " + D.lg + "/溢彩 " + D.yc
+      + "｜⑤反向：摘蓄力转换 ⇒ 流光 " + (R.noConv || {}).lg + "（还原 " + (R.noConvBack || {}).lg + "）"
+      + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n765 = "ERR " + (e && e.stack); }
+  add("C765", "琳奈蓄力转换(15溢彩→12.5%流光/0.2秒·a13=8拍·按实际扣·反向)", c765, n765);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

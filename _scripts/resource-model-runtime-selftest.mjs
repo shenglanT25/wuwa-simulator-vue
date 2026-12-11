@@ -2,8 +2,9 @@
 /**
  * resource-model-runtime-selftest.mjs — B5b-1 常驻反向自证。
  *
-* 正臂：B5a 七类 `--chars` 定向轴子集全部走生产桥，flag off/on 逐位一致且准入 287/287
- *       （284 = dmg-jingran-xingtu 收口；+3 = dmg-dengdeng-light 的 灯灯 `ddSeg`／`ddJgLeft`／`blocked`）。
+ * 正臂：B5a 七类 `--chars` 定向轴子集全部走生产桥，flag off/on 逐位一致且准入 289/289
+ *       （284 = dmg-jingran-xingtu 收口；+3 = dmg-dengdeng-light 的 灯灯 `ddSeg`／`ddJgLeft`／`blocked`；
+ *        +2 = dmg-linna-patrol 的 琳奈 `linPatrol`／`linLgLast`）。
  * 反臂：逐类摘掉一项 B5a 修复（模型包证据/形状），同角色见证轴必须出现数字差异或 admission blocked；
  *       随后从规范化原文逐字节还原包，并逐字节复跑见证轴结果。
  *
@@ -127,7 +128,7 @@ function runOne(rotation, pkg, targetKey) {
   return { ...compared, blocked, target }
 }
 
-function assertGreen(reading, label, expectedSupported = 287) {
+function assertGreen(reading, label, expectedSupported = 289) {
   assert.equal(reading.ok, true, `${label}：flag off/on 数字必须逐位一致（${reading.problems.join('；')}）`)
   assert.equal(reading.blocked, false, `${label}：准入必须无 blocked`)
   assert.equal(reading.on.resourceModelRuntime.admission.supported, expectedSupported, `${label}：准入 supported 必须为 ${expectedSupported}`)
@@ -183,7 +184,7 @@ function runClass(spec, rotations, packages) {
   // 七类子集在还原包上再完整复绿一次（其它角色仍走生产包；目标角色显式还原包）。
   const restoredSubset = classRotations.map((item) => runOne(item, item.rot.chr === spec.chr ? restored : undefined, spec.key))
   restoredSubset.forEach((reading, index) => assertGreen(reading, `${spec.id} restored-subset ${classRotations[index].id}`,
-classRotations[index].rot.chr === spec.chr ? pkg.migration.pilots.length : 287))
+classRotations[index].rot.chr === spec.chr ? pkg.migration.pilots.length : 289))
 
   return {
     id: spec.id,
