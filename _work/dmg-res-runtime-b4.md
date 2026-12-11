@@ -269,7 +269,7 @@ runtime 专项 ⑬ 对每条 blocked 资源单独成包（`projectPilotPackage`�
 | 1 | `node --test ui-v2/tests/resourceModelRuntime.test.js` | **tests 19 / pass 19 / fail 0** |
 | 2 | `node --test ui-v2/tests/resourceModelRuntimeUi.test.js` | **tests 7 / pass 7 / fail 0** |
 | 3 | `cd ui-v2 && npm test` | **tests 449 / pass 449 / fail 0** |
-| 4 | `node _scripts/test-engine.mjs` | **全部通过 (742 项)**（C743：51 包/264 资源内联、B4 准入/门镜像 true、缺锚点必抛 true、runtime 专项子进程 pass=18→本轮 19；C744：生成件==现编 587,669 B、跨进程 sha256 一致；C745：轴 417 / 差异 0 / 准入 227/264） |
+| 4 | `node _scripts/test-engine.mjs` | **全部通过 (742 项)**（C743：51 包/264 资源内联、B4 准入/门镜像 true、缺锚点必抛 true、runtime 专项子进程 **pass=19 fail=0**；C744：生成件==现编 587,669 B、跨进程 sha256 一致；C745：轴 417 / 差异 0 / 准入 227/264） |
 | 5 | `node _scripts/baseline-run.mjs` | **1246/1246 通过** ｜ 权威漂移 0 ｜ 未核漂移 0 ｜ exempt 1 ｜ 闸0 ✓ ｜ 闸1b 三处逐字相等 ｜ 闸2 19/19 |
 | 6 | `node _scripts/schema-check.mjs` | **H=0 / W=72**（S0/S0b/S1/S2/S5 全 0；S3 71；S4 1） |
 | 7 | `node _scripts/agent-text-lint.mjs` | **RESULT: PASS ｜ errors=0 warnings=0 failedChecks=0** |
