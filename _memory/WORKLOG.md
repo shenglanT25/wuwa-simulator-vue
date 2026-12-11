@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| dmg-res-runtime-b4（克隆 `lane-dmg-res-runtime-b4`，分支 `parallel/dmg-res-runtime-b4`，起点 `7523e2cb`） | B4：55 生产包（51 包/264 资源）+ 六维准入、规则门 threshold 镜像、千咲⑥ 正式卡、UI 状态+开关、旧轴兼容、C743/C744 扩+C745 | ✅ 完成（2026-12-12；19/449/742/1246；准入 227/264；报告 `_work/dmg-res-runtime-b4.md`） |
 | dmg-res-runtime-b3-integration | 来源 `abe0035d` 合入、检查、九闸、build、8787、报告与显式路径提交 | ✅ 完成（2026-12-12；`abe0035d`→`9896f17e`；17/440/741/1245；九闸 9/0/0；dist 3235727 B／SW `9ffaf143c0d8`；8787 双地址逐字节一致；未推送） |
 | dmg-res-runtime-b3（本 lane · 独立克隆 `lane-dmg-res-runtime-b3`，分支 `parallel/dmg-res-runtime-b3`，起点 `7e320177`） | loader B3（读者四族 linear/conditional/threshold/获得触发、`AxisIn.provided` 区分显式0与未提供、千咲⑥ 实轴、一角色一包多资源、`report().fingerprint` 审计）、pilot 13→17、runtime 专项十六组（17 条）、test-engine C743/C744、报告与显式路径提交 | ✅ 完成（2026-12-12；runtime 17/17、ui-v2 440/440、test-engine 741/741（C743 子进程 pass=17）、baseline-run 1245/1245（漂移 0／未核 0／exempt 1／闸2 19 类）、schema H=0/W=72、lint 0/0/29、文档漂移 0、路径 0；生成件 89,767 B sha256 `df039ff3…`；未跑九闸／未 build／未跑 8787／未推送；报告 `_work/dmg-res-runtime-b3.md`） |
 | dmg-res-runtime-b2c-integration（本会话） | 来源 `0da9b119`／`861f8025` 按序 cherry-pick、指定检查、九闸终验、ui-v2 build、8787 两地址字节核验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-12；主库起点 `17d0787a`；来源 `0da9b119`→主库 `1babef52`、`861f8025`→`a3176bdb`；runtime 专项 14/14、ui-v2 437/437、test-engine 741/741、baseline-run 1245/1245（漂移 0）、schema H=0/W=72；九闸 9/0/0；build `dist/index.html` 3202915 B／SHA-256 `4709089179ab…07bec`／SW `4709089179ab`；8787 两地址 200 且逐字节等于 dist；报告 `_work/dmg-res-runtime-b2c-integration.md`；未跑受限档、未推送） |
@@ -25,7 +26,6 @@
 | dmg-res-model-b1c-integration（本会话） | 来源 `1a7d5cbc` cherry-pick、指定检查、adapter dry-run、九闸终验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `fa121934`；来源 `1a7d5cbc`→主库 `93d9c08f`；自检 67/67、36/36，单测 43/43；dry-run 预期 exit 1（errors=0/violations=3/unmapped=478/blocksB1c=23/reconcile mismatches=0）；九闸 9/0/0；报告 `_work/dmg-res-model-b1c-integration.md`） |
 | agent-text-audit-completion（本会话） | 来源 `f6869d78`／`22ff589e` 串行合入、WORKLOG 冲突按派单保留主库、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `997fa532`；`f6869d78`→`a25b5024`、`22ff589e`→`005dfade`；九闸 9/0/0；报告 `_work/agent-text-audit-completion-2026-12-11.md`） |
 | agent-t3-d-integration（本会话） | T3-D2 `baf37ed7` 与 T3-D3 `13426d85` 串行合入、指定检查、D-1/归档保护核对、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `e5d37e32`；来源 `baf37ed7`→主库 `9693615d`、`13426d85`→主库 `c70e3e1c`；九闸 9/0/0；报告 `_work/agent-t3-d-integration.md`） |
-| dmg-res-model-b1a-integration（本会话） | 来源 `3271d9e0` 串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `5573e133`；来源 `3271d9e0`→主库 `9ffa100a`；九闸 9/0/0；报告 `_work/dmg-res-model-b1a-integration.md`） |
 | dmg-res-model-b1b-integration（本会话） | 来源 `parallel/dmg-res-model-b1b` 四提交按实际顺序串行合入、适配器/dry-run 指定验收、九闸终验、B1c 缺口与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `7bec784d`；来源基点 `e5d37e32`；`7a37183d`→`3c598dcf`、`940b51d5`→`50374715`、`aed46f70`→`23299ac2`、`f1fc4599`→`9c11bb06`；自检 24/24、单测 20/20；dry-run 预期 exit 1（errors=0/violations=3）；九闸 9/0/0；报告 `_work/dmg-res-model-b1b-integration.md`） |
 | agent-t3-b-integration（本会话） | T3-B 8 份撤跟踪及引用修订串行合入、指定检查、九闸终验、C/D 保护核对、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `01507e24`；来源 `26d788ba`→主库 `6a90ef98`、`dded9462`→主库 `26b955f7`；九闸 9/0/0；报告 `_work/agent-t3-b-integration.md`） |
 | agent-paths-final-integration（本会话） | 历史路径清理批2/批3串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `d8961e00`；来源 `29e0e2bf`→`e99513e7`、`e0100ef6`→`d4a2ee45`；历史路径 79→0；九闸 9/0/0；报告 `_work/agent-paths-final-integration.md`） |
@@ -33,7 +33,7 @@
 | agent-paths-batch1b-integration（本会话） | 批1b 两提交串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `7d0bc2eb`；来源 `517f90ff`→`76b0c450`、`ad63418b`→`357454f9`；九闸 9/0/0；报告 `_work/agent-paths-batch1b-integration.md`） |
 | agent-paths-safe-main-integration（本会话） | 安全批 0＋1a 两提交串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `8752ce27`；来源 `5c1262d6`→`963e865f`、`47cc9724`->`77c65076`；九闸 9/0/0；报告 `_work/agent-paths-safe-integration.md`） |
 | agent-text-cleanup-main-integration（本会话） | 三提交合入、lint/九闸、白名单核对、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `e7598cf8`，三提交 `c9734f53`／`5fc807b1`／`ee2d23cf`） |
-| agent-text-checkers-batch1（本会话） | 第一批文本规则检查器、测试、113/118 指针、九闸验收与显式路径提交 | ✅ 完成（2026-12-11；起点 `884e4f27`；验收 `_work/verify/agent-text-checkers-batch1/`） |
+| agent-text-checkers-batch1（本会话） | 第一批文本规则检查器、测试、113/118 指针、九闸验收 | ✅ 完成（2026-12-11；起点 `884e4f27`） |
 | agent-text-checkers-batch2-integration（本会话） | 第二批检查器与三份 README 串行合入、全量验收、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `5026af33`；来源 `45716251`→`70d86cba`、`17e79e5e`→`2f3ed027`；验收 `_work/verify/agent-text-checkers-integration/`） |
 | dmg-res-model-b1e-integration（本会话） | 来源 `c237ac96`／`9429eee3` 按序 cherry-pick、指定检查、adapter dry-run、compile 两次哈希、九闸终验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `eb51e621`；来源 `c237ac96`→`59b6ab08`、`9429eee3`→`270debf9`；自检 90/90、45/45、9/9，单测 54/54；dry-run exit 0 且 errors/violations/blocksB1c/windows.partial/reconcile mismatches 全 0；59 包编译、两次 61 文件逐字节一致；九闸 9/0/0；报告 `_work/dmg-res-model-b1e-integration.md`；未 build、未跑受限档、未推送） |
 | dmg-res-runtime-b2a（本会话） | B2a 运行时 loader（浏览器兼容独立源码 + 引擎注入、flag 默认关闭）接入 ui-v2 工厂、试点 长离·离火、五条断言（flag off 0 漂移／flag on 逐击一致／模型变异必变／旧轴无新字段兼容／非法包 fail-closed）、报告与显式路径提交 | ✅ 完成（2026-12-12；独立克隆 `lane-dmg-res-runtime-b2a`、分支 `parallel/dmg-res-runtime-b2a`、起点 `1aef84e0`；test-engine 740/740、baseline-run 1245/1245、schema H=0/W=72、runtime 专项 8/8、ui-v2 431/431；未 build／未跑九闸／未推送；报告 `_work/dmg-res-runtime-b2a.md`） |
@@ -44,6 +44,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **B4 伤害资源统一模型（生产包全覆盖 + 迁移准入 + UI/旧轴兼容，仍默认关闭）**：独立克隆 `C:\002START\ww-parallel\lane-dmg-res-runtime-b4`（`--no-hardlinks`、无 alternates、分支 `parallel/dmg-res-runtime-b4`、起点 `7523e2cb`）。投影从 17 条 pilot 样板扩到**全库 51 个角色包 / 264 条资源**（`b4-runtime/1` 视图只留 loader 契约字段，内联件 587,669 B），loader 新增**逐资源准入**（kind/写口/读者/unknown/target/window 六维 + 构建期 deny，`supported 227 / blocked 37`，未准入 fail-closed 且数字回 legacy）；adapter 从**规则门**抽 16 条 `threshold` 只读镜像（`enforcedBy:'ruleGate'`，schema 禁 per/value/buffRef ⇒ 与引擎 if 二选一），reconcile 增「规则门 ↔ 镜像」一对；修掉一处真缺陷——同规则多资源处理次序必须按引擎 op 序（卡提希娅 决意层/决意 曾差 3 条轴，修后归零）；补 `千咲.qxRule6@c6` 正式输出轴卡（9 步/链 6/双怪，cum 375489，`rule 6 t=8 34→38`）；UI 增只读状态 + 可选开关（默认关闭、小屏换行流式）；旧轴/方案/轴卡无模型字段一律走旧路径。读数：runtime 19/19、UI 专项 7/7、ui-v2 449/449、test-engine 742/742（C743/C744 扩 + 新增 C745 全库双跑）、baseline-run **1246/1246**（漂移 0）、schema H=0/W=72、lint 0/0、文档漂移 0、路径 0；`--verify` 417 轴 flag 关=开逐位一致。未跑九闸／build／8787／未推送；报告 `_work/dmg-res-runtime-b4.md`。
 
 - **B3 集成验收**：来源 `abe0035d` 已 cherry-pick 为 `9896f17e`。四族读者、`provided`、千咲⑥、多资源与审计接入。runtime 17/17、ui-v2 440/440、test-engine 741/741、baseline 1245/1245（漂移 0）、schema H=0/W=72；九闸 9/0/0。dist 3235727 B／SHA-256 `9ffaf143c0d8…f1845`／SW `9ffaf143c0d8`；8787 双地址逐字节一致。报告 `_work/dmg-res-runtime-b3-integration.md`；未推送。
 
@@ -73,27 +75,6 @@
 
 - **B1b 统一资源模型迁移适配器集成**：来源四提交按实际父链顺序 `7a37183d`／`940b51d5`／`aed46f70`／`f1fc4599` 合入为主库 `3c598dcf`／`50374715`／`23299ac2`／`9c11bb06`，无冲突。自检 24/24、单测 20/20；dry-run 预期 exit 1，errors=0、violations=3（仅景燃 `lx` F4 数值写），reconcile 8 项 diff=0，两份数据文件哈希不变；完整九闸 9/0/0（fingerprint 4233/0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9）。B1c 必修缺口与提交边界见 `_work/dmg-res-model-b1b-integration.md`。
 
-- **T3-D2/D3 集成**：来源 `baf37ed7`／`13426d85` 已按序 cherry-pick 为主库 `9693615d`／`c70e3e1c`，无冲突。D-1 `机制交流/103-未建模机制盘点与分批计划.md` 保留 tracked 且 SHA-256 未变；D2 归档 19,109 B、D3 归档 6,155 B，均与来源归档哈希一致。指定检查全部 exit 0；完整九闸 9/0/0（fingerprint 4233/0、vs-archive 0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9；`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-t3-d-integration.md`。
-
-- **B1a 统一资源模型 schema 集成**：来源 `3271d9e0` 已 cherry-pick 为主库 `9ffa100a`，仅新增 `resource-model-schema.mjs`、对应 14 项单测与来源报告，未改生产数据/引擎/UI。指定检查全部 exit 0；自证 28/28、单测 14/14；完整九闸 9/0/0（fingerprint 4233/0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、domtest 9/9）。报告 `_work/dmg-res-model-b1a-integration.md`。
-
-- **T3-B 撤跟踪集成**：来源 `26d788ba`／`dded9462` 已逐笔 cherry-pick 为主库 `6a90ef98`／`26b955f7`；8 份报告删除且归档 8/8 哈希一致，C 类 20 份、D 类 3 份保护文件 0 变化。指定检查全部 exit 0；完整九闸 9/0/0（`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-t3-b-integration.md`。
-
-- **历史路径清理最终集成**：来源 `29e0e2bf`／`e0100ef6` 已逐笔 cherry-pick 为主库 `e99513e7`／`d4a2ee45`；历史路径累计 79→0，allowlist 为空，plain 与显式 allowlist 均 0 违规。指定检查全部 rc0；11 个 Python 与 3 个 MJS 语法检查通过；ui-v2 423/423 且锁文件不变；完整九闸 9/0/0。报告 `_work/agent-paths-final-integration.md`。
-
-- **T3-A 撤跟踪集成**：来源 `240f15f7` 已 cherry-pick 为主库 `92e846b3`，仅 169 个删除；归档 169/169 哈希一致，B/C/D 31 份保护文件 0 变化。指定检查全部 exit 0；完整九闸 9/0/0（`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-t3-a-integration.md`。
-
-- **历史路径清理批1b集成**：来源 `517f90ff`／`ad63418b` 已逐笔 cherry-pick 为主库 `76b0c450`／`357454f9`；allowlist 61→26，plain 保留 26 条历史红，allowlist 0 违规。路径单测 6/6、lint 0/0、文档漂移 0、17 个 Python 文件编译通过；完整九闸 9/0/0（`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-paths-batch1b-integration.md`。
-
-- **第二批文本规则检查器集成**：来源 `45716251`／`17e79e5e` 已逐笔 cherry-pick 为 `70d86cba`／`2f3ed027`；恢复 `deploy-pages.yml` 的 `ui-v2` 工作目录契约以兼容既有 PWA 测试。检查器单测 18/18、四个 selftest 26/26；资源 runner 为 7 covered／11 partial／0 missing（23/23 命令通过，partial 保持 partial）；ui-v2 423/423；三个 workflow PyYAML 校验 0 违规；完整九闸 9/0/0（`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-text-checkers-integration.md`。
-
-- **第一批文本规则检查器**：新增 `env-probe`、全仓 `check-paths`（含 79 条历史路径显式基线）与 `doc-code-drift-check`；`agent-text-lint` 的 DOC-LINK/PATH-REF 扩展到全部 activeDocs；`verify-all` 新增 `--metrics`、`--final` 与 `skipLedger`。定向测试 37/37，lint selftest 16/16，verify-all selftest 30/30；完整九闸 9/0/0（指纹 4233/0、baseline 1245/1245、test-engine 739、domtest 9/9）。详细证据见 `_work/verify/agent-text-checkers-batch1/`。
-
-- **文本清理已合入主库**：来源三提交 `d973dc81`（lint+CI）、`16eb70b1`（第一批文档清理）、`5f71e5a2`（修正数据权威顺序）已逐笔 cherry-pick 为主库 `c9734f53`／`5fc807b1`／`ee2d23cf`；合并前 HEAD `e7598cf8`。验收：文本 lint exit 0（errors=0／warnings=0）、selftest 14/14、node --test 15/15；九闸 `agent-text-cleanup-main-integ` **9 通过／0 失败／0 跳过**（指纹 4233／差 0，vs-archive 差 0，baseline 1245/1245，test-engine 739，schema H=0，⑥⑦=0，真分支 0，踩点 0，domtest 9/9；完全访问档 EPERM 0）。四个既有未跟踪项未夹带；报告 `_work/agent-text-cleanup-main-integration.md`。
-
-- **B0 集成**：真缺陷修复与语义合并已集成，提交 `e8cfaf47`；交付 HEAD 文档提交 `e7598cf8`。证据见 `_work/b0-final-integration.md` 与对应 `verify-all` 日志。
-- **协作规范 v2.1**：118 方法论正文、CASES、ADR 与 119 草案已落地；现行入口见 `机制交流/118-协作与交付规则-v2.1.md`。
-- **文本审计与 lint**：盘点、消融预登记和 `_scripts/agent-text-lint.mjs` 已建立；配置锁定 active-context 预算与三件测试台输入哈希。施工依据见 `_work/agent-text-cleanup-plan.md`（审计 lane）。
 - **第一批文本清理**：精简 AGENTS/MEMORY/WORKLOG/113，更新 118，删除过期技能草稿与旧协作约定；结果与提交见 `_work/agent-text-cleanup-batch1.md`。
 
 ## 5. 归档指针
