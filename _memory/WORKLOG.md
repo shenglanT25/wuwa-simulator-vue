@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| agent-paths-safe-main-integration（本会话） | 安全批 0＋1a 两提交串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `8752ce27`；来源 `5c1262d6`→`963e865f`、`47cc9724`->`77c65076`；九闸 9/0/0；报告 `_work/agent-paths-safe-integration.md`） |
 | agent-text-cleanup-main-integration（本会话） | 三提交合入、lint/九闸、白名单核对、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `e7598cf8`，三提交 `c9734f53`／`5fc807b1`／`ee2d23cf`） |
 | agent-text-checkers-batch1（本会话） | 第一批文本规则检查器、测试、113/118 指针、九闸验收与显式路径提交 | ✅ 完成（2026-12-11；起点 `884e4f27`；验收 `_work/verify/agent-text-checkers-batch1/`） |
 | agent-text-checkers-batch2-integration（本会话） | 第二批检查器与三份 README 串行合入、全量验收、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `5026af33`；来源 `45716251`→`70d86cba`、`17e79e5e`→`2f3ed027`；验收 `_work/verify/agent-text-checkers-integration/`） |
