@@ -21,6 +21,7 @@ _backup/
 # _work\  视频逐帧解析产物与 .deps 虚拟环境（约 399 MB）
 _tmp/
 _work/
+_scripts/afyg/报告-技能面板diff.md
 
 # ---- 第三方依赖 / 离线镜像 / 缓存（可重新获取，约 946 MB / 2.2 万文件）----
 # ★ v439（审视 R6 遗留②）：`_vendor/` 整目录被忽略 ⇒ 刚复活的 **DOM 级常驻回归 `_vendor\domtest\`

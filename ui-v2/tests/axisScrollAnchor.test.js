@@ -28,7 +28,7 @@ function axisItems() {
   return items
 }
 
-// 浏览器实测外高（Edge file:// 1024×800，见 _work/ui-axis-scroll-jump-deepcheck.md §3）：
+// 浏览器实测外高（Edge file:// 1024×800，见 git show 2f3ed027:_work/ui-axis-scroll-jump-deepcheck.md §3）：
 // 技能列换行的行 55.891px（38 行）、带派生小结的行 48.813px、普通行 48px、派生小行 30px。
 // 虚拟占位常量只认 48／30，差 7.891／0.813px。
 function realHeightTable() {
