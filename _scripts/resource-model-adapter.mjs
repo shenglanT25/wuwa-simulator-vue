@@ -1434,8 +1434,11 @@ export function runDryRun({ ws = process.cwd(), out = OUT_DEFAULT, allowGenParam
   const rec = reconcile(conv);
   const outDir = guardOut(ws, out);
 
+  // 逐角色包：先清掉上一次运行的残文件（例如已并入别的角色的旧包），避免「陈包冒充本次产物」
+  const modelDir = path.join(outDir, 'model');
+  fs.rmSync(modelDir, { recursive: true, force: true });
   for (const c of conv.characters) {
-    if (c.bundle) writeJson(path.join(outDir, 'model', `${c.chr}.json`), c.bundle);
+    if (c.bundle) writeJson(path.join(modelDir, `${c.chr}.json`), c.bundle);
   }
 
   writeJson(path.join(outDir, 'legacy-to-model.json'), {
