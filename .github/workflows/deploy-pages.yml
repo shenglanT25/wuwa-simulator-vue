@@ -27,9 +27,11 @@ jobs:
           cache: npm
           cache-dependency-path: ui-v2/package-lock.json
       - name: ui-v2 npm ci
-        run: npm --prefix ui-v2 ci
+        working-directory: ui-v2
+        run: npm ci
       - name: ui-v2 npm test
-        run: npm --prefix ui-v2 test
+        working-directory: ui-v2
+        run: npm test
       - name: agent-text-lint selftest
         run: node _scripts/agent-text-lint.mjs --selftest
       - name: agent-text-lint
@@ -88,9 +90,11 @@ jobs:
           cache: npm
           cache-dependency-path: ui-v2/package-lock.json
       - name: ui-v2 npm ci
-        run: npm --prefix ui-v2 ci
+        working-directory: ui-v2
+        run: npm ci
       - name: ui-v2 build
-        run: npm --prefix ui-v2 run build
+        working-directory: ui-v2
+        run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

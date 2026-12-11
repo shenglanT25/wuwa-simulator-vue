@@ -16,12 +16,15 @@
 |---|---|---|
 | agent-text-cleanup-main-integration（本会话） | 三提交合入、lint/九闸、白名单核对、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `e7598cf8`，三提交 `c9734f53`／`5fc807b1`／`ee2d23cf`） |
 | agent-text-checkers-batch1（本会话） | 第一批文本规则检查器、测试、113/118 指针、九闸验收与显式路径提交 | ✅ 完成（2026-12-11；起点 `884e4f27`；验收 `_work/verify/agent-text-checkers-batch1/`） |
+| agent-text-checkers-batch2-integration（本会话） | 第二批检查器与三份 README 串行合入、全量验收、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `5026af33`；来源 `45716251`→`70d86cba`、`17e79e5e`→`2f3ed027`；验收 `_work/verify/agent-text-checkers-integration/`） |
 
 ## 3. 等待 / 阻塞
 
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **第二批文本规则检查器集成**：来源 `45716251`／`17e79e5e` 已逐笔 cherry-pick 为 `70d86cba`／`2f3ed027`；恢复 `deploy-pages.yml` 的 `ui-v2` 工作目录契约以兼容既有 PWA 测试。检查器单测 18/18、四个 selftest 26/26；资源 runner 为 7 covered／11 partial／0 missing（23/23 命令通过，partial 保持 partial）；ui-v2 423/423；三个 workflow PyYAML 校验 0 违规；完整九闸 9/0/0（`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-text-checkers-integration.md`。
 
 - **第一批文本规则检查器**：新增 `env-probe`、全仓 `check-paths`（含 79 条历史路径显式基线）与 `doc-code-drift-check`；`agent-text-lint` 的 DOC-LINK/PATH-REF 扩展到全部 activeDocs；`verify-all` 新增 `--metrics`、`--final` 与 `skipLedger`。定向测试 37/37，lint selftest 16/16，verify-all selftest 30/30；完整九闸 9/0/0（指纹 4233/0、baseline 1245/1245、test-engine 739、domtest 9/9）。详细证据见 `_work/verify/agent-text-checkers-batch1/`。
 
