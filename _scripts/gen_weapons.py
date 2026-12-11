@@ -6,10 +6,19 @@
    Lv90 白值 >=500 -> 5★ ; 400~499 -> 4★ ; 其余 3★
    同时用「已联网核实的 15 把」做交叉校验
 """
-import io, json, re
+import io, json, os, re
 
-W = r"C:\001-game-ww\鸣潮Wiki数据"
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    p = _EXT or os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+W = os.path.join(_ext_root(), "鸣潮Wiki数据")
 
 
 def clean(h):

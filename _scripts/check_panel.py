@@ -4,8 +4,19 @@
 """
 import io, os, re, sys, json
 
-MD = r"C:\001-game-ww\鸣潮wiki目录\鸣潮\鸣潮角色"
-JS = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data\角色-面板.js"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    p = _EXT or os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+MD = os.path.join(_ext_root(), "鸣潮wiki目录", "鸣潮", "鸣潮角色")
+JS = os.path.join(ROOT, "data", "角色-面板.js")
 
 
 def load_db():

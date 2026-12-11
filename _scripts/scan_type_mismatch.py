@@ -6,10 +6,21 @@
       B 官方明文与 type 一致  -> 名实不符（正常，不动）
       C 无官方明文            -> 仅命名推断（低置信，需人工）
 """
-import io, json, re
+import io, json, os, re
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
-W = r"C:\001-game-ww\鸣潮Wiki数据"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    p = _EXT or os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+D = ROOT
+W = os.path.join(_ext_root(), "鸣潮Wiki数据")
 
 
 def clean(h):

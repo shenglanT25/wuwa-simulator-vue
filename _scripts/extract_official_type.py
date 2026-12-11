@@ -3,11 +3,22 @@
    扫描所有角色的所有组件，提取「(技能名)…此次/本次伤害为 XX 伤害」的权威型别
    输出 _scripts/_official_type.json  供核对
 """
-import io, json, re
+import io, json, os, re
 from collections import defaultdict
 
-W = r"C:\001-game-ww\鸣潮Wiki数据"
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    p = _EXT or os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+W = os.path.join(_ext_root(), "鸣潮Wiki数据")
+D = ROOT
 
 
 def clean(h):

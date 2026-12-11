@@ -1,10 +1,20 @@
 # -*- coding: utf-8 -*-
 """全量校验 DATA_CHAR_DB vs 官方 Wiki JSON（取 90 级 tab）。"""
-import io, json, re, sys
-sys.path.insert(0, r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_scripts")
+import io, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_panel_wiki import get_stats, pct_of, num_of, load_js
 
-JP = r"C:\001-game-ww\鸣潮Wiki数据\角色_Characters.json"
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    p = _EXT or os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+JP = os.path.join(_ext_root(), "鸣潮Wiki数据", "角色_Characters.json")
 data = json.load(io.open(JP, encoding="utf-8"))
 byname = {}
 for k, v in data.items():

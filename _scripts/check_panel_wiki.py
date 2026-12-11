@@ -2,10 +2,24 @@
 """从官方 Wiki JSON 提取 90 级（满突破）面板 + 突破加成，校验 DATA_CHAR_DB。
    属性表位置: content.modules[0].components[N] 里 title=="角色统计" 的 tabs-component
 """
-import io, json, re, sys
+import io, json, os, re, sys
 
-JP = r"C:\001-game-ww\鸣潮Wiki数据\角色_Characters.json"
-JS = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data\角色-面板.js"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    p = _EXT or os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+def _ext_path(*parts):
+    return os.path.join(_ext_root(), *parts)
+
+
+JS = os.path.join(ROOT, "data", "角色-面板.js")
 
 
 def strip(h):
@@ -77,7 +91,7 @@ def load_js():
 
 
 def main(names):
-    data = json.load(io.open(JP, encoding="utf-8"))
+    data = json.load(io.open(_ext_path("鸣潮Wiki数据", "角色_Characters.json"), encoding="utf-8"))
     byname = {}
     for k, v in data.items():
         if isinstance(v, dict) and v.get("name"):

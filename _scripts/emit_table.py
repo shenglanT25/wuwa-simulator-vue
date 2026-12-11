@@ -5,14 +5,29 @@
 
 用法：
     python emit_table.py 坎特蕾拉
-结果写到 C:\\Users\\MYW\\AppData\\Local\\Temp\\table_out.txt（Markdown 表）
+结果写到系统临时目录 table_out.txt（Markdown 表）
 """
-import io, re, sys, json
+import io, os, re, sys, json, tempfile
 import parse_skills as P
 import type_override as TO
 
-OUT = r"C:\Users\MYW\AppData\Local\Temp\table_out.txt"
-CUR_DB = r"C:\001-game-ww\数据-新\角色-技能.js"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    p = _EXT or os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+def _ext_path(*parts):
+    return os.path.join(_ext_root(), *parts)
+
+
+OUT = os.path.join(tempfile.gettempdir(), "table_out.txt")
+CUR_DB2 = os.path.join(ROOT, "data", "角色-面板.js")
 
 ELEMS = ["衍射", "热熔", "冷凝", "导电", "湮灭", "气动", "物理"]
 TYPES = ["普攻", "重击", "共鸣技能", "共鸣解放", "变奏", "协奏", "声骸"]
@@ -80,10 +95,6 @@ def sname_fallback(rn, tab):
     return ""            # 推不出就交给调用方用 tab 名（变奏/延奏 tab 名就是技能名）
 
 
-CUR_DB2 = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data\角色-面板.js"
-
-
-RAW_JSON = r"C:\001-game-ww\鸣潮Wiki数据\角色_Characters.json"
 _ELEM_CACHE = {}
 
 
@@ -102,7 +113,7 @@ def char_elem_of(name):
     if not val:
         try:
             import json as _json
-            db = _json.load(io.open(RAW_JSON, encoding="utf-8"))
+            db = _json.load(io.open(_ext_path("鸣潮Wiki数据", "角色_Characters.json"), encoding="utf-8"))
             for v in db.values():
                 if (v.get("name") or "").strip() == name.strip():
                     for mod in v["content"].get("modules") or []:
@@ -127,7 +138,7 @@ def char_elem_of(name):
 def cur_of(name):
     """从现有 角色-技能.js 读该角色（返回 {code: row}）"""
     try:
-        s = io.open(CUR_DB, encoding="utf-8").read()
+        s = io.open(_ext_path("数据-新", "角色-技能.js"), encoding="utf-8").read()
     except Exception:
         return []
     i = s.find('"%s"' % name)

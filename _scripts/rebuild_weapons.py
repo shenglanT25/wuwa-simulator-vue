@@ -5,10 +5,21 @@
    ③ 写 DATA_WEAPON_DB2（扁平）+ DATA_WEAPON_DB（按类型分组）
    DATA_WEAPONS（手写专武）保持不动
 """
-import io, json, re, collections
+import io, json, os, re, collections
 
-W = r"C:\001-game-ww\鸣潮Wiki数据"
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    p = _EXT or os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+W = os.path.join(_ext_root(), "鸣潮Wiki数据")
+D = ROOT
 
 def clean(h):
     h = h.replace("&middot;", "·").replace("&nbsp;", " ").replace("&amp;", "&")

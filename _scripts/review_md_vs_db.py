@@ -3,8 +3,19 @@
 import io, sys, os, re, json
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
-D = r"C:\001-game-ww\鸣潮wiki目录\鸣潮\鸣潮角色"
-HTML = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\鸣潮伤害模拟器.html"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_EXT = os.environ.get("WW_EXT_ROOT")
+
+
+def _ext_root():
+    p = _EXT or os.environ.get("WW_EXT_ROOT")
+    if not p:
+        raise SystemExit("需设置 WW_EXT_ROOT 指向外部数据根（其下应有 鸣潮Wiki数据 / 鸣潮wiki目录 / 数据-新）")
+    return p
+
+
+D = os.path.join(_ext_root(), "鸣潮wiki目录", "鸣潮", "鸣潮角色")
+HTML = os.path.join(ROOT, "鸣潮伤害模拟器.html")
 s = open(HTML, encoding="utf-8").read()
 i = s.index("const SKILLS_DB = "); j = s.index("\n", i)
 db = json.loads(s[i+len("const SKILLS_DB = "):j].rstrip(";"))
