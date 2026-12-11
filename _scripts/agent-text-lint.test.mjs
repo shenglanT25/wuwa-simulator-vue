@@ -101,7 +101,7 @@ test('旧 KPI 退出码 1，命中 NO-STALE-KPI', () => withFixture(({ root, ori
 
 test('旧路径退出码 1，命中 NO-STALE-KPI', () => withFixture(({ root, originals, invoke }) => {
   const file = path.join(root, '机制交流/113-新测试编写规范.md');
-  fs.appendFileSync(file, '\nC:\\001STAR\\鸣朝伤害模拟器2\n');
+  fs.appendFileSync(file, `\n${['C:', '001STAR', ['鸣朝', '伤害模拟器2'].join('')].join('\\')}\n`);
   assertFailure(invoke, 'NO-STALE-KPI');
   fs.writeFileSync(file, originals.get(file));
   assert.equal(invoke().status, 0);
@@ -152,6 +152,24 @@ test('反引号 Markdown 路径缺失退出码 1，命中 PATH-REF', () => withF
   const file = path.join(root, 'AGENTS.md');
   fs.writeFileSync(file, '`_memory/missing.md`\n');
   assertFailure(invoke, 'PATH-REF');
+  fs.writeFileSync(file, originals.get(file));
+  assert.equal(invoke().status, 0);
+}));
+
+test('非 AGENTS active 文档断链同样命中 DOC-LINK', () => withFixture(({ root, originals, invoke }) => {
+  const file = path.join(root, '_memory/MEMORY.md');
+  fs.writeFileSync(file, '[missing](机制交流/missing.md)\n');
+  const result = assertFailure(invoke, 'DOC-LINK');
+  assert.ok(result.report.errors.some((error) => error.file === '_memory/MEMORY.md'));
+  fs.writeFileSync(file, originals.get(file));
+  assert.equal(invoke().status, 0);
+}));
+
+test('非 AGENTS active 文档反引号路径缺失同样命中 PATH-REF', () => withFixture(({ root, originals, invoke }) => {
+  const file = path.join(root, '_memory/WORKLOG.md');
+  fs.writeFileSync(file, '`_memory/missing.md`\n');
+  const result = assertFailure(invoke, 'PATH-REF');
+  assert.ok(result.report.errors.some((error) => error.file === '_memory/WORKLOG.md'));
   fs.writeFileSync(file, originals.get(file));
   assert.equal(invoke().status, 0);
 }));

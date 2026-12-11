@@ -140,7 +140,7 @@ function checkLinks(root, sourceRel, text, report) {
   }
 }
 
-function checkBacktickPaths(root, text, report) {
+function checkBacktickPaths(root, sourceRel, text, report) {
   for (const match of text.matchAll(/`+([^`\r\n]+)`+/g)) {
     const raw = match[1].trim();
     const normalized = raw.replaceAll('\\', '/');
@@ -148,12 +148,12 @@ function checkBacktickPaths(root, text, report) {
     if (/^(?:[a-z]:|\/)/i.test(normalized) || normalized.includes('*') || normalized.includes('{') || normalized.startsWith('git show ')) continue;
     const clean = normalized.replace(/:\d+(?::\d+)?$/, '');
     if (!clean || clean.includes('${') || clean.includes('<') || clean.includes('>')) {
-      report.warnings.push(fail('PATH-REF-WARNING', `反引号路径无法解析：${raw}`, 'AGENTS.md', lineAt(text, match.index)));
+      report.warnings.push(fail('PATH-REF-WARNING', `反引号路径无法解析：${raw}`, sourceRel, lineAt(text, match.index)));
       continue;
     }
     const target = path.resolve(root, clean);
-    if (!isInside(root, target)) report.errors.push(fail('PATH-REF', `反引号路径逃逸仓库根：${raw}`, 'AGENTS.md', lineAt(text, match.index)));
-    else if (!fs.existsSync(target)) report.errors.push(fail('PATH-REF', `反引号路径不存在：${raw}`, 'AGENTS.md', lineAt(text, match.index)));
+    if (!isInside(root, target)) report.errors.push(fail('PATH-REF', `反引号路径逃逸仓库根：${raw}`, sourceRel, lineAt(text, match.index)));
+    else if (!fs.existsSync(target)) report.errors.push(fail('PATH-REF', `反引号路径不存在：${raw}`, sourceRel, lineAt(text, match.index)));
   }
 }
 
@@ -264,12 +264,13 @@ export function lintRepo(root, config, { strictPathRefs = false } = {}) {
     check('HARNESS-HASH', ok, rel);
   }
 
-  const agents = documents.get('AGENTS.md');
-  if (agents) {
-    checkLinks(root, 'AGENTS.md', agents.text, report);
-    checkBacktickPaths(root, agents.text, report);
-    check('DOC-LINK', !report.errors.some((e) => e.rule === 'DOC-LINK' || e.rule === 'DOC-LINK-ESCAPE'), 'AGENTS.md');
-    check('PATH-REF', !report.errors.some((e) => e.rule === 'PATH-REF'), 'AGENTS.md');
+  for (const rel of config.activeDocs) {
+    const doc = documents.get(rel);
+    if (!doc) continue;
+    checkLinks(root, rel, doc.text, report);
+    checkBacktickPaths(root, rel, doc.text, report);
+    check('DOC-LINK', !report.errors.some((e) => e.file === rel && (e.rule === 'DOC-LINK' || e.rule === 'DOC-LINK-ESCAPE')), rel);
+    check('PATH-REF', !report.errors.some((e) => e.file === rel && e.rule === 'PATH-REF'), rel);
   }
 
   if (strictPathRefs) {
@@ -358,7 +359,7 @@ export function runSelftest(sourceConfig = loadConfig(DEFAULT_CONFIG_PATH)) {
     define('over-lines', ({ root }) => fs.writeFileSync(path.join(root, 'AGENTS.md'), Array.from({ length: 201 }, (_, i) => `line ${i}`).join('\n')), 'ACTIVE-SIZE');
     define('history-title', ({ root }) => fs.appendFileSync(path.join(root, '_memory/MEMORY.md'), '\n## 最新进度\n'), 'NO-HISTORY-TITLE');
     define('stale-kpi', ({ root }) => fs.appendFileSync(path.join(root, '_memory/WORKLOG.md'), '\n1,089,427\n'), 'NO-STALE-KPI');
-    define('stale-path', ({ root }) => fs.appendFileSync(path.join(root, '机制交流/113-新测试编写规范.md'), '\nC:\\001STAR\\old\n'), 'NO-STALE-KPI');
+    define('stale-path', ({ root }) => fs.appendFileSync(path.join(root, '机制交流/113-新测试编写规范.md'), `\n${['C:', '001STAR', 'old'].join('\\')}\n`), 'NO-STALE-KPI');
     define('missing-harness', ({ root }) => fs.rmSync(path.join(root, '机制交流/98-近似机制清单.md')), 'HARNESS-EXISTS');
     define('changed-harness', ({ root }) => fs.appendFileSync(path.join(root, '机制交流/段数与能量-全角色.json'), ' '), 'HARNESS-HASH');
     define('stale-skill', ({ root }) => {
@@ -368,6 +369,8 @@ export function runSelftest(sourceConfig = loadConfig(DEFAULT_CONFIG_PATH)) {
     define('broken-link', ({ root }) => fs.writeFileSync(path.join(root, 'AGENTS.md'), '[missing](机制交流/missing.md)\n'), 'DOC-LINK');
     define('escape-link', ({ root }) => fs.writeFileSync(path.join(root, 'AGENTS.md'), '[escape](../outside.md)\n'), 'DOC-LINK-ESCAPE');
     define('broken-backtick', ({ root }) => fs.writeFileSync(path.join(root, 'AGENTS.md'), '`_memory/missing.md`\n'), 'PATH-REF');
+    define('non-agents-broken-link', ({ root }) => fs.writeFileSync(path.join(root, '_memory/MEMORY.md'), '[missing](机制交流/missing.md)\n'), 'DOC-LINK');
+    define('non-agents-broken-backtick', ({ root }) => fs.writeFileSync(path.join(root, '_memory/WORKLOG.md'), '`_memory/missing.md`\n'), 'PATH-REF');
     define('basic-total', ({ root }) => {
       fs.writeFileSync(path.join(root, 'AGENTS.md'), 'x'.repeat(20480));
       fs.writeFileSync(path.join(root, '_memory/MEMORY.md'), 'x'.repeat(20480));

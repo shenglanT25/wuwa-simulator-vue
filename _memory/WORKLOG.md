@@ -15,12 +15,15 @@
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
 | agent-text-cleanup-main-integration（本会话） | 三提交合入、lint/九闸、白名单核对、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `e7598cf8`，三提交 `c9734f53`／`5fc807b1`／`ee2d23cf`） |
+| agent-text-checkers-batch1（本会话） | 第一批文本规则检查器、测试、113/118 指针、九闸验收与显式路径提交 | ✅ 完成（2026-12-11；起点 `884e4f27`；验收 `_work/verify/agent-text-checkers-batch1/`） |
 
 ## 3. 等待 / 阻塞
 
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **第一批文本规则检查器**：新增 `env-probe`、全仓 `check-paths`（含 79 条历史路径显式基线）与 `doc-code-drift-check`；`agent-text-lint` 的 DOC-LINK/PATH-REF 扩展到全部 activeDocs；`verify-all` 新增 `--metrics`、`--final` 与 `skipLedger`。定向测试 37/37，lint selftest 16/16，verify-all selftest 30/30；完整九闸 9/0/0（指纹 4233/0、baseline 1245/1245、test-engine 739、domtest 9/9）。详细证据见 `_work/verify/agent-text-checkers-batch1/`。
 
 - **文本清理已合入主库**：来源三提交 `d973dc81`（lint+CI）、`16eb70b1`（第一批文档清理）、`5f71e5a2`（修正数据权威顺序）已逐笔 cherry-pick 为主库 `c9734f53`／`5fc807b1`／`ee2d23cf`；合并前 HEAD `e7598cf8`。验收：文本 lint exit 0（errors=0／warnings=0）、selftest 14/14、node --test 15/15；九闸 `agent-text-cleanup-main-integ` **9 通过／0 失败／0 跳过**（指纹 4233／差 0，vs-archive 差 0，baseline 1245/1245，test-engine 739，schema H=0，⑥⑦=0，真分支 0，踩点 0，domtest 9/9；完全访问档 EPERM 0）。四个既有未跟踪项未夹带；报告 `_work/agent-text-cleanup-main-integration.md`。
 

@@ -13,12 +13,14 @@
 //
 //   跑法：
 //     node _scripts\verify-all.mjs [--tag v490] [--only baseline-run,test-engine] [--quiet]
-//                                  [--json] [--vs-archive <存档>] [--intent-diff <登记.json>]
+//                                  [--json] [--metrics] [--final] [--vs-archive <存档>] [--intent-diff <登记.json>]
 //                                  [--timeout 600]
 //     --tag          明细目录名（默认 <YYYYMMDD-HHmmss>）
 //     --only         只跑指定闸（逗号分隔，调试用；名字见下方 GATES）
 //     --quiet        终端只输出最后一行汇总
 //     --json         另存 `_work\verify\<tag>\summary.json`（机器可读，给未来机械判定留口子）
+//     --metrics      另存 `_work\verify\<tag>\metrics.json`（M1~M5；缺失写 null）
+//     --final        正式验收模式；不得与 --only 同用（同时给则 exit 2）
 //     --vs-archive   指定存档；不传则自动找 `_backup\**\fp-archive-*.json` 里 mtime 最新的那个
 //     --intent-diff  （可选）把有意的差异登记文件转给 `migrate-fingerprint --intent-diff`；
 //                     **这是被测工具自己的归因机制**，本脚本不新造白名单，登记内容与被测工具逐字同一份
@@ -65,7 +67,13 @@ const hasFlag = (name) => process.argv.includes(name);
 
 const QUIET = hasFlag("--quiet");
 const AS_JSON = hasFlag("--json");
+const METRICS = hasFlag("--metrics");
+const FINAL = hasFlag("--final");
 const ONLY = argOf("--only", null);
+if (FINAL && ONLY) {
+  console.error("--final 不能与 --only 同用；正式验收必须跑完整九闸。");
+  process.exit(finalOnlyExitCode(FINAL, ONLY));
+}
 const VS_ARCHIVE_ARG = argOf("--vs-archive", null);
 const INTENT_FILE = argOf("--intent-diff", null);
 const TIMEOUT_SEC = Number(argOf("--timeout", "600")) || 600;
@@ -350,7 +358,18 @@ function runSelftest() {
     if (!ok) bad++;
     console.log(`${ok ? "✓" : "✗"} ${name.padEnd(20)} exit ${String(code).padEnd(3)} 期望 ${want.padEnd(4)} 实得 ${String(v.status).padEnd(4)} ｜ ${String(v.detail || "").slice(0, 90)}`);
   }
-  console.log(`\nRESULT: ${bad ? "FAIL" : "PASS"} —— ${bad} 条判定与期望不符（共 ${SELFTEST.length} 条）`);
+  const runnerChecks = [
+    ["final+only", finalOnlyExitCode(true, "fingerprint") === 2],
+    ["final-full", finalOnlyExitCode(true, null) === 0],
+    ["skip-not-pass", (() => { const s = summarizeResults([{ name: "x", status: "SKIP", detail: "spawn EPERM", code: "EPERM" }]); return s.tally.PASS === 0 && s.tally.SKIP === 1 && s.skipLedger[0].countsAsPass === false; })()],
+    ["metrics-missing-null", (() => { const m = buildMetrics([{ name: "fingerprint", status: "PASS" }]); return m.M1 === null && m.M2 === null && m.M3 === null && m.M4 === null && m.M5 === null; })()],
+  ];
+  for (const [name, ok] of runnerChecks) {
+    if (!ok) bad++;
+    console.log(`${ok ? "✓" : "✗"} ${name.padEnd(20)} runner 期望 PASS 实得 ${ok ? "PASS" : "FAIL"}`);
+  }
+  const total = SELFTEST.length + runnerChecks.length;
+  console.log(`\nRESULT: ${bad ? "FAIL" : "PASS"} —— ${bad} 条判定与期望不符（共 ${total} 条）`);
   process.exit(bad ? 1 : 0);
 }
 if (hasFlag("--selftest")) runSelftest();
@@ -389,6 +408,9 @@ function runGate(g) {
   }
   const isErr = r.error && r.error.code !== "ETIMEDOUT";
   if (isErr && r.status === null) {
+    if (r.error.code === "EPERM") {
+      return { ...base, status: "SKIP", detail: "spawn EPERM", why: `子进程被环境拒绝（${r.error.message}）—— 跳过≠通过，须在允许的权限档补验` };
+    }
     return { ...base, status: "FAIL", detail: `spawn 失败 ${r.error.code}`, why: `子进程起不来（${r.error.message}）—— 受限令牌沙箱会 EPERM，属环境不属代码；**跳过≠通过**，要判它必须换标准执行环境` };
   }
   const v = g.judge({ code: r.status, out: out + err, timedOut });
@@ -431,7 +453,146 @@ function failContext(res, gate) {
   return out;
 }
 
+// ---------------------------------------------------------------- 摘要与指标（可单测）
+export function finalOnlyExitCode(final, only) {
+  return final && only ? 2 : 0;
+}
+
+export function summarizeResults(results) {
+  const tally = { PASS: 0, FAIL: 0, SKIP: 0, WARN: 0, TIMEOUT: 0 };
+  for (const result of results) tally[result.status] = (tally[result.status] || 0) + 1;
+  const failedTotal = tally.FAIL + tally.TIMEOUT;
+  const skipLedger = results
+    .filter((result) => result.status === "SKIP" || result.code === "EPERM" || /EPERM/.test(result.detail || ""))
+    .map((result) => ({
+      name: result.name,
+      status: result.status,
+      code: result.code ?? null,
+      reason: result.why || result.detail || "环境能力缺失",
+      remediation: "在允许的权限档补验；未补验前不得计为通过",
+      countsAsPass: false,
+    }));
+  return { tally, failedTotal, skipLedger };
+}
+
+function parseDrift(result) {
+  if (!result || result.status !== "PASS") return null;
+  const out = result.out || "";
+  const verified = /权威\(verified\) 漂移 (\d+) 条/.exec(out);
+  const pending = /未核\(pending\) 漂移 (\d+) 条/.exec(out);
+  const exempt = /不适用\(exempt\) (\d+) 条/.exec(out);
+  if (!verified || !pending || !exempt) return null;
+  return {
+    verified: num(verified[1]),
+    pending: num(pending[1]),
+    exempt: num(exempt[1]),
+    total: num(verified[1]) + num(pending[1]),
+  };
+}
+
+export function buildMetrics(results, { baselineReport = null, activeDocsSavings = null } = {}) {
+  const { tally, failedTotal, skipLedger } = summarizeResults(results);
+  const fullNine = results.length === 9 && new Set(results.map((result) => result.name)).size === 9;
+  const baseline = results.find((result) => result.name === "baseline-run");
+  const testEngine = results.find((result) => result.name === "test-engine");
+  const testEngineMatch = testEngine ? /全部通过 *[（(] *(\d+) *项[)）]/.exec(testEngine.out || "") : null;
+  return {
+    schema: "ww-verify-metrics/1",
+    M1: fullNine ? {
+      passed: tally.PASS,
+      total: 9,
+      failed: failedTotal,
+      skipped: tally.SKIP,
+      warnings: tally.WARN,
+      passRate: tally.PASS / 9,
+    } : null,
+    M2: parseDrift(baseline),
+    M3: Array.isArray(baselineReport?.selftest) ? baselineReport.selftest.length : null,
+    M4: testEngineMatch ? num(testEngineMatch[1]) : null,
+    M5: activeDocsSavings,
+    skipLedger,
+    notes: [
+      "缺失或未运行的指标写 null，不按历史值补齐。",
+      "M1 仅在完整九闸运行时给出；--only 调试结果不冒充九闸通过率。",
+      "M3 只是现有 baseline 报告 selftest 登记数，不证明本批每次改动已完成 ≥2 发反向自证。",
+      "SKIP/EPERM 永不计 PASS。",
+    ],
+  };
+}
+
+export function readBaselineReport(root) {
+  try {
+    const report = JSON.parse(fs.readFileSync(path.join(root, "_scripts", "baseline", "report", "latest.json"), "utf8"));
+    return Array.isArray(report.selftest) ? report : null;
+  } catch {
+    return null;
+  }
+}
+
+function gitObjectBytes(root, spec) {
+  const result = spawnSync("git", ["show", spec], {
+    cwd: root,
+    encoding: "buffer",
+    windowsHide: true,
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  if (result.error) {
+    return { bytes: null, error: result.error.code === "ENOBUFS" ? "ENOBUFS：对象超过 8 MiB 读取上限" : `${result.error.code || "ERROR"}：${result.error.message}` };
+  }
+  if (result.status !== 0) return { bytes: null, error: `git show exit ${result.status}` };
+  return { bytes: result.stdout ? result.stdout.length : 0, error: null };
+}
+
+export function readActiveDocsSavings(root) {
+  try {
+    const config = JSON.parse(fs.readFileSync(path.join(root, "_scripts", "agent-text-lint.config.json"), "utf8"));
+    if (!Array.isArray(config.activeDocs) || typeof config.sourceBaseSha !== "string" || !config.sourceBaseSha) return null;
+    const documents = [];
+    let sourceComplete = true;
+    let headComplete = true;
+    let currentComplete = true;
+    for (const rel of config.activeDocs) {
+      const currentFile = path.join(root, rel);
+      const currentBytes = fs.existsSync(currentFile) ? fs.statSync(currentFile).size : null;
+      const source = gitObjectBytes(root, `${config.sourceBaseSha}:${rel}`);
+      const head = gitObjectBytes(root, `HEAD:${rel}`);
+      const previousBytes = source.bytes;
+      const headBytes = head.bytes;
+      if (currentBytes == null || previousBytes == null) sourceComplete = false;
+      if (currentBytes == null || headBytes == null) headComplete = false;
+      if (currentBytes == null) currentComplete = false;
+      documents.push({
+        file: rel,
+        previousBytes,
+        headBytes,
+        currentBytes,
+        previousError: source.error,
+        headError: head.error,
+        savedBytes: currentBytes == null || previousBytes == null ? null : previousBytes - currentBytes,
+        batchSavedBytes: currentBytes == null || headBytes == null ? null : headBytes - currentBytes,
+      });
+    }
+    const sum = (key) => documents.reduce((total, item) => total + item[key], 0);
+    const previousActiveDocsBytes = sourceComplete ? sum("previousBytes") : null;
+    const activeDocsBytes = currentComplete ? sum("currentBytes") : null;
+    const headActiveDocsBytes = headComplete ? sum("headBytes") : null;
+    return {
+      baseline: config.sourceBaseSha,
+      previousActiveDocsBytes,
+      activeDocsBytes,
+      savedBytes: previousActiveDocsBytes == null || activeDocsBytes == null ? null : previousActiveDocsBytes - activeDocsBytes,
+      batchBaseline: "HEAD",
+      batchPreviousActiveDocsBytes: headActiveDocsBytes,
+      batchSavedBytes: headActiveDocsBytes == null || activeDocsBytes == null ? null : headActiveDocsBytes - activeDocsBytes,
+      documents,
+    };
+  } catch {
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------- 主流程
+function main() {
 const t0 = Date.now();
 const only = ONLY ? String(ONLY).split(",").map((s) => s.trim()).filter(Boolean) : null;
 const ALIAS = {
@@ -472,32 +633,46 @@ for (const g of selected) {
 
 // ---------------------------------------------------------------- 汇总
 const ms = Date.now() - t0;
-const tally = { PASS: 0, FAIL: 0, SKIP: 0, WARN: 0, TIMEOUT: 0 };
-for (const r of results) tally[r.status] = (tally[r.status] || 0) + 1;
-const failedTotal = tally.FAIL + tally.TIMEOUT;
+const { tally, failedTotal, skipLedger: gateSkipLedger } = summarizeResults(results);
+const fixedSkips = [{ name: "test-engine@sandbox", reason: "需独立受限令牌子会话（跳过≠通过）" }];
+const skipLedger = [
+  ...gateSkipLedger,
+  ...fixedSkips.map((item) => ({ ...item, status: "SKIP", code: null, remediation: "由独立受限令牌子会话补验", countsAsPass: false })),
+];
 const bad = results.filter((r) => r.status === "FAIL" || r.status === "TIMEOUT" || r.status === "WARN");
 const summaryLine = `${results.length} 项：${tally.PASS} 通过 / ${failedTotal} 失败 / ${tally.SKIP} 跳过`
   + (tally.WARN ? ` / ${tally.WARN} 需人工确认` : "")
+  + `｜skipLedger ${skipLedger.length}`
   + `｜耗时 ${(ms / 1000).toFixed(1)}s`
   + (only ? `｜（--only 只跑 ${results.length} 道）` : "");
 
-if (AS_JSON) {
+const metrics = METRICS ? buildMetrics(results, {
+  baselineReport: results.find((result) => result.name === "baseline-run")?.status === "PASS" ? readBaselineReport(WS) : null,
+  activeDocsSavings: readActiveDocsSavings(WS),
+}) : null;
+
+if (AS_JSON || METRICS) {
   fs.mkdirSync(OUTDIR, { recursive: true });
-  const doc = {
-    schema: "ww-verify-all/1",
-    tag: TAG, at: new Date().toISOString(), ms,
-    project: WS,
-    archive: ARCHIVE ? relOf(ARCHIVE) : null,
-    archiveFrom: ARCHIVE_SRC,
-    intentDiff: INTENT_FILE ? relOf(absOf(INTENT_FILE)) : null,
-    totals: { items: results.length, ...tally, failedTotal, elapsedMs: ms },
-    items: results.map((r) => ({
-      name: r.name, status: r.status, detail: r.detail || "", why: r.why || "",
-      exitCode: r.code, ms: r.ms, log: r.logRel,
-    })),
-    fixedSkips: [{ name: "test-engine@sandbox", reason: "需独立受限令牌子会话（跳过≠通过）" }],
-  };
-  fs.writeFileSync(path.join(OUTDIR, "summary.json"), JSON.stringify(doc, null, 1) + "\n", "utf8");
+  if (AS_JSON) {
+    const doc = {
+      schema: "ww-verify-all/2",
+      tag: TAG, at: new Date().toISOString(), ms,
+      project: WS,
+      archive: ARCHIVE ? relOf(ARCHIVE) : null,
+      archiveFrom: ARCHIVE_SRC,
+      intentDiff: INTENT_FILE ? relOf(absOf(INTENT_FILE)) : null,
+      totals: { items: results.length, ...tally, failedTotal, elapsedMs: ms },
+      items: results.map((r) => ({
+        name: r.name, status: r.status, detail: r.detail || "", why: r.why || "",
+        exitCode: r.code, ms: r.ms, log: r.logRel,
+      })),
+      fixedSkips,
+      skipLedger,
+      metricsFile: METRICS ? relOf(path.join(OUTDIR, "metrics.json")) : null,
+    };
+    fs.writeFileSync(path.join(OUTDIR, "summary.json"), JSON.stringify(doc, null, 1) + "\n", "utf8");
+  }
+  if (METRICS) fs.writeFileSync(path.join(OUTDIR, "metrics.json"), JSON.stringify(metrics, null, 1) + "\n", "utf8");
 }
 
 if (!QUIET) console.log("\n─────────────────────────────");
@@ -506,6 +681,9 @@ else if (bad.length) {
   for (const r of bad) console.log(`[${r.status}] ${r.name.padEnd(21)}${r.detail || ""}${r.why ? `   → ${r.why}` : ""}`);
 }
 console.log(summaryLine);
-if (!QUIET) console.log(`明细：${relOf(OUTDIR)}\\*.log${AS_JSON ? "（含 summary.json）" : ""}`);
+if (!QUIET) console.log(`明细：${relOf(OUTDIR)}\\*.log${AS_JSON ? "（含 summary.json）" : ""}${METRICS ? "（含 metrics.json）" : ""}`);
 
-process.exit(failedTotal > 0 || tally.WARN > 0 ? 1 : 0);
+process.exit(failedTotal > 0 || tally.WARN > 0 || tally.SKIP > 0 ? 1 : 0);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) main();
