@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| agent-text-audit-completion（本会话） | 来源 `f6869d78`／`22ff589e` 串行合入、WORKLOG 冲突按派单保留主库、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `997fa532`；`f6869d78`→`a25b5024`、`22ff589e`→`005dfade`；九闸 9/0/0；报告 `_work/agent-text-audit-completion-2026-12-11.md`） |
 | agent-t3-d-integration（本会话） | T3-D2 `baf37ed7` 与 T3-D3 `13426d85` 串行合入、指定检查、D-1/归档保护核对、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `e5d37e32`；来源 `baf37ed7`→主库 `9693615d`、`13426d85`→主库 `c70e3e1c`；九闸 9/0/0；报告 `_work/agent-t3-d-integration.md`） |
 | dmg-res-model-b1a-integration（本会话） | 来源 `3271d9e0` 串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `5573e133`；来源 `3271d9e0`→主库 `9ffa100a`；九闸 9/0/0；报告 `_work/dmg-res-model-b1a-integration.md`） |
 | dmg-res-model-b1b-integration（本会话） | 来源 `parallel/dmg-res-model-b1b` 四提交按实际顺序串行合入、适配器/dry-run 指定验收、九闸终验、B1c 缺口与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `7bec784d`；来源基点 `e5d37e32`；`7a37183d`→`3c598dcf`、`940b51d5`→`50374715`、`aed46f70`→`23299ac2`、`f1fc4599`→`9c11bb06`；自检 24/24、单测 20/20；dry-run 预期 exit 1（errors=0/violations=3）；九闸 9/0/0；报告 `_work/dmg-res-model-b1b-integration.md`） |
@@ -31,6 +32,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **智能体文本审计收尾集成**：来源 `f6869d78`／`22ff589e` 已按序 cherry-pick 为 `a25b5024`／`005dfade`；第一笔仅 `_memory/WORKLOG.md` 冲突，按派单保留主库全文并追加 bclean 摘要。指定检查全部 exit 0；最终九闸 9/0/0（fingerprint 4233/0、vs-archive 0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9；`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-text-audit-completion-2026-12-11.md`。
 
 - **B 类活跃文本最终清理（bclean）**：39 段完成分类（15 过期／12 工具化／9 判断／3 资源语义），主库既有 WORKLOG 历史全部保留；来源报告 `_work/agent-docs-final-bclean.md`。
 
