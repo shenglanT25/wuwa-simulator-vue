@@ -1148,6 +1148,40 @@ function thresholdReadersOf({ chr, rid, kind, rules, passives, resourceId }) {
   }));
 }
 
+/**
+ * 窗口读者：rules[].buff + `if: t <= res.<窗口>` → PassiveDef{kind:'conditional'}。
+ * 只认窄形状：单个窗口比较门、chainMin 可选、buff 有固定 value/zone/id、start/end 指向本窗；
+ * 不猜时长、不复制第二个判定。模型侧 applied:false，引擎规则仍是唯一生效入口。
+ */
+function windowBuffReadersOf({ chr, rid, kind, rules, passives, resourceId }) {
+  if (!['window', 'form'].includes(kind)) return []; // form 在此阶段尚未升 WindowDef；窗口读者先登记，后面再升级 kind
+  const seen = new Set((passives || []).filter((p) => p && p.res === resourceId).map((p) => p.buffRef).filter(Boolean));
+  const gate = `t <= res.${rid}`;
+  const out = [];
+  asArray(rules).forEach((rule, i) => {
+    if (!isObj(rule) || String(rule.if || '').trim() !== gate || !Array.isArray(rule.buff)) return;
+    for (const buff of rule.buff) {
+      if (!isObj(buff) || !isNum(buff.value) || !present(buff.zone) || !present(buff.id)) continue;
+      if (present(buff.per) || seen.has(String(buff.id))) continue;
+      if (String(buff.start || '') !== 't' || String(buff.end || '') !== `res.${rid}`) continue;
+      const reader = {
+        id: null, res: resourceId, kind: 'conditional', value: buff.value,
+        zone: String(buff.zone), scope: buff.scope === 'team' ? 'team' : 'self',
+        gate: [gate], buffRef: String(buff.id), legacyRule: i, rule: 'windowBuff',
+        why: `rules[${i}] 的窗口读者「${buff.id}」：${gate} 时固定 ${buff.value} 进 ${buff.zone} 乘区`,
+        note: '窗口乘区仍由引擎 rules[].buff 唯一承担；模型只登记读数，applied:false，不另挂增益',
+      };
+      if (present(rule.chainMin)) reader.gate.push(`chain >= ${rule.chainMin}`);
+      if (present(buff.elemType)) reader.elemType = String(buff.elemType);
+      if (present(buff.forChr)) reader.forChr = asArray(buff.forChr).map(String);
+      if (present(buff.onlySkills)) reader.onlySkills = asArray(buff.onlySkills).map(String);
+      out.push(reader);
+      seen.add(String(buff.id));
+    }
+  });
+  return out;
+}
+
 /** 生成 `legacy-to-model.json` 里单条资源的字段对照。 */
 function fieldsOf(rdef, resource, { rid, surface, maxKept, scope, cls, ui }) {
   const out = [];
@@ -1402,6 +1436,17 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
       mapping.push({
         legacy: th.legacyRule, model: `passives[${passives.length - 1}]`, id: th.id,
         fields: [{ name: 'kind/threshold', transform: `threshold ${th.cmp} ${th.threshold}（规则门只读镜像，enforcedBy=ruleGate）` }],
+      });
+    }
+    // 窗口乘区读者（卡卡罗 C3）：只读镜像，不复制引擎的窗口判定或增益。
+    for (const wr of windowBuffReadersOf({ chr, rid, kind: cls.kind, rules, passives, resourceId: id })) {
+      const n = passives.filter((p) => p.res === id).length + 1;
+      wr.id = `${id}#pas${n}`;
+      passives.push(wr);
+      readerIds.push(wr.id);
+      mapping.push({
+        legacy: wr.legacyRule, model: `passives[${passives.length - 1}]`, id: wr.id,
+        fields: [{ name: 'kind/value', transform: `conditional value=${wr.value}（窗口读者只读镜像）` }],
       });
     }
     resource.readers = readerIds;
@@ -2238,7 +2283,7 @@ export function reconcile(conversion) {
 
   let gain = 0, take = 0, clear = 0, setOps = 0, setMapped = 0;
   let modelSrc = 0, modelUse = 0, modelAnm = 0, modelWin = 0, modelPas = 0, modelWrites = 0, unknownGain = 0;
-  let modelMirrors = 0, mirrorsLegacy = 0;
+  let modelMirrors = 0, mirrorsLegacy = 0, modelWindowBuffs = 0, legacyWindowBuffs = 0;
   let gatesLegacy = 0, gatesModel = 0, icdLegacy = 0, icdModel = 0;
   let durLegacy = 0, durModel = 0, anyChrLegacy = 0;
   const anyChrRules = new Set();
@@ -2249,7 +2294,10 @@ export function reconcile(conversion) {
     modelUse += c.bundle.consumers.length;
     modelAnm += c.bundle.anomalies.length;
     modelPas += c.bundle.passives.length;
-    for (const p of c.bundle.passives) if (String(p.enforcedBy || '') === 'ruleGate') modelMirrors++;
+    for (const p of c.bundle.passives) {
+      if (String(p.enforcedBy || '') === 'ruleGate') modelMirrors++;
+      if (String(p.note || '').startsWith('窗口乘区仍由引擎 rules[].buff')) modelWindowBuffs++;
+    }
     mirrorsLegacy += (c.counts && Number(c.counts.thresholdMirrors)) || 0;
     modelWrites += (c.bundle.stateWrites || []).length;
     for (const r of c.bundle.resources) {
@@ -2326,6 +2374,9 @@ export function reconcile(conversion) {
       if (rule.anyChr === true && inFace) anyChrLegacy++;
     }
     for (const spec of Object.values(state.stack || {})) if (present(spec.dur)) durLegacy++;
+    for (const rid of Object.keys(state.res || {})) {
+      legacyWindowBuffs += windowBuffReadersOf({ chr: '', rid, kind: 'form', rules: state.rules, passives: [], resourceId: rid }).length;
+    }
   }
 
   add('res 键 ↔ ResourceDef', conversion.summary.legacy.res, conversion.summary.resKeys);
@@ -2348,7 +2399,8 @@ export function reconcile(conversion) {
     .reduce((n, g) => n + g.n, 0);
   add('stack.buff ↔ PassiveDef + 未映射',
     conversion.summary.legacy.stackBuffs + conversion.summary.legacy.genericStackBuffs,
-    modelPas + unmappedStackBuff - modelMirrors);
+    modelPas + unmappedStackBuff - modelMirrors - modelWindowBuffs);
+  add('窗口规则 buff ↔ 条件读者（只读镜像）', legacyWindowBuffs, modelWindowBuffs);
 
   // ★ B4：规则门 ↔ threshold 只读镜像（enforcedBy=ruleGate）。这一对是「二选一」的机器判据：
   //   adapter 从规则门抽出的条数必须恰好等于模型里带 enforcedBy 的条数（不多、不少），
@@ -2406,7 +2458,7 @@ export function reconcile(conversion) {
     totals: {
       gain, take, clear, setOps, setMapped, unknownGain, modelSrc, modelUse, modelAnm, modelWin, modelPas, modelWrites,
       gatesLegacy, gatesModel, icdLegacy, icdModel, anyChrLegacy, anyChrModel: anyChrRules.size,
-      durLegacy, durModel, unmappedStackBuff,
+      durLegacy, durModel, unmappedStackBuff, legacyWindowBuffs, modelWindowBuffs,
     },
   };
 }

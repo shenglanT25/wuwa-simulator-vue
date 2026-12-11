@@ -1405,7 +1405,6 @@ window.DATA_BUFFS = [
   { id:"ags_outro_deep", chr:"奥古斯塔", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true,
     name:"奥古斯塔延奏·下一位登场角色全伤害加深15%(14s)", who:"奥古斯塔" },
   { id:"ch__4_atk_20", chr:"奥古斯塔", chain:4, skill:"变1", dur:30, zone:"atk", value:0.2, team:1, name:"奥古斯塔4链·变奏后全队攻击+20%(30s)", who:"奥古斯塔" },
-  { id:"kk_c3_elem", chr:"卡卡罗", chain:3, dur:999, needFlag:true, zone:"elem", elemType:"导电", value:0.25, name:"卡卡罗3链·杀戮武装期间导电+25%(条件)", cond:{"杀戮武装":{op:">=",v:1}}, condText:"共鸣解放【杀戮武装】状态持续期间", who:"卡卡罗" },
   { id:"ch__3_skilldeep_23", chr:"弗洛洛", chain:3, skill:"任意", dur:999, zone:"skilldeep", value:0.8, type:"声骸技能", name:"弗洛洛3链·声骸技能加深+80%", who:"弗洛洛" },
   { id:"ch__4_elem_24", chr:"弗洛洛", chain:4, skill:"q", dur:30, zone:"elem", elemType:"ALL", value:0.2, team:1, name:"弗洛洛4链·声骸技能后全队全属性+20%(30s)", who:"弗洛洛" },
   // ★ parallel/j130（C685 · J-130）：弗洛洛 C6 的两条**互斥形态**已从静态表搬进
@@ -1485,8 +1484,8 @@ window.DATA_BUFFS = [
   { id:"mca_pass_kongdu", chr:"漂泊者-气动", skill:"变1", dur:10, zone:"atk", value:0.20, name:"漂气固有·空渡浮尘·变奏后攻击+20%(10s)", who:"漂泊者-气动" },
   // 鉴心4链为涤净力场范围+33%，无伤害倍率，不再保留占位增伤
   // 卡卡罗2/4链由 kk_c2_skill / kk_c4_team 承担（带触发）
-  // v356 去双算：卡卡罗3链「杀戮武装期间导电+25%」保留手动门 kk_c3_elem；
-  //             ch__3_elem_49 是无条件的同值副本（常驻 +25%），已删。
+  // v356 去双算：删掉无条件同值副本 ch__3_elem_49；手动门 kk_c3_elem 也已移除，
+  //   C3 现由 data\机制-状态.js 的 res.kkSAUntil 真窗口读者承担（窗外不生效，无双入口）。
   // 卡卡罗4链见 kk_c4_team（延1触发）
   { id:"ch__4_elem_51", chr:"安可", chain:4, skill:"r11", dur:30, zone:"elem", elemType:"热熔", value:0.2, team:1, name:"安可4链·黑咩暴走之炎后全队热熔+20%(30s)", who:"安可" },
   { id:"ch__5_skill_52", chr:"安可", chain:5, dur:999, zone:"skill", value:0.35, type:"共鸣技能", name:"安可5链·共鸣技能 技能增伤+35.0%", who:"安可" },

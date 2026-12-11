@@ -8,6 +8,7 @@ import { scanRoleBranches } from "./role-branch-scan.mjs";
 // ★ v460（26 号 §4.63 D220）：**「rule 字段 × 引擎档位」支持矩阵**的唯一一份表（schema-check S5 共用）
 import { scanPhaseFields, PHASE_READS, PHASE_FIELD_EXEMPT, bucketOf } from "./phase-fields.mjs";
 import fs from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -9140,8 +9141,9 @@ export async function runAll() {
     //     「15 人里除真条件门之外、一条需要勾选的门都没有」）；
     //     同时 **B-30 白芷【泛音区间】** 是新增的真条件门（「拾取天籁」无事件源 ⇒ `cond:{天籁}` + `needFlag`，链 = null）。
     //   ★ B0（2026-12-11 · W-26）：`丹瑾C4|dj_c4_crit` 已删（静态条目下线，C4 只剩 `DATA_MODS` 一条入口）
+    //   ★ parallel/dmg-cardo-c3：`卡卡罗C3|kk_c3_elem` 手动门删除，改由 kkSAUntil 真窗口读者承担。
     const want = ['安可C1|ake_c1_elem','白芷C2|ch__2_elem_71','白芷C6|ch__6_elem_72','丹瑾C2|dj_c2_dmg',
-                  '丹瑾C5|dj_c5_low','卡卡罗C3|kk_c3_elem','散华C3|sh_c3_dmg',
+                  '丹瑾C5|dj_c5_low','散华C3|sh_c3_dmg',
                   '吟霖C5|yl_c5_mult',
                   '丹瑾C-|dj_pass_gz','吟霖C-|yl_pass_focus_atk','吟霖C-|yl_pass_focus_dmg',
                   '白芷C-|bz_pass_harmony'].sort();
@@ -10600,7 +10602,7 @@ export async function runAll() {
       //     ⇒ 它们不再是「条件门」⇒ 本清单按事实缩到 8 条（判据语义不变：这 8 条必须仍是 cond + needFlag）；
       //     同时把本批新增的真条件门 B-30 bz_pass_harmony（「拾取天籁」无事件源 ⇒ cond:{天籁} + needFlag）点名进来。
       //   ★ B0（2026-12-11 · W-26）：『dj_c4_crit』已删 ⇒ 清单剩 8 条（判据语义不变）
-      var ten = ['kk_c3_elem','ake_c1_elem','ch__2_elem_71','ch__6_elem_72','dj_c2_dmg',
+      var ten = ['ake_c1_elem','ch__2_elem_71','ch__6_elem_72','dj_c2_dmg',
                  'dj_c5_low','sh_c3_dmg','bz_pass_harmony'];
       var tenOk = ten.filter(function(id){ var b = BUFFS.filter(function(x){ return x.id === id; })[0]; return !!(b && b.cond && b.needFlag); });
       var stillFlag = BUFFS.filter(function(b){ return b.needFlag && b.zone !== 'utility' && !b.cond; }).map(function(b){ return b.id; });
@@ -10611,11 +10613,11 @@ export async function runAll() {
           return b ? { flag: !!b.needFlag, cond: b.cond || null, text: b.condText || '' } : null; })() });
     })()`));
     c316 = o.badTerm.length === 0 && o.badOp.length === 0 && o.missText.length === 0
-      && o.ten === 8 && o.stillFlag.length === 0
-      && o.gated >= 19 && o.terms >= 17
+      && o.ten === 7 && o.stillFlag.length === 0
+      && o.gated >= 18 && o.terms >= 17
       && !!o.yl && o.yl.flag === true && !!o.yl.cond && !!o.yl.cond["缚罪标记"] && /缚罪标记/.test(o.yl.text);
     n316 = "术语表 " + o.terms + " 个术语｜带条件门的条目 " + o.gated + " 条（全部写了 condText、术语/比较符都合法）"
-      + "｜56 号 §6 的真条件门 + v494 新增，共 " + o.ten + "/8 已改成 cond（凌阳 C3 两条 v494 已搬到规则侧；"
+      + "｜56 号 §6 的真条件门 + v494 新增，共 " + o.ten + "/7 已改成 cond（卡卡罗 C3 已搬到 kkSAUntil 真窗口；凌阳 C3 两条 v494 已搬到规则侧；"
       + "丹瑾 C4 `dj_c4_crit` B0·W-26 已删）｜" +
       "「有伤害/乘区却只靠勾选」的残留 " + o.stillFlag.length + " 条（应 0）｜utility 记录类仍带勾选 " + o.utilFlag + " 条（不进伤害，保持原样）"
       + "｜吟霖 C5 = needFlag:" + o.yl.flag + " + cond「缚罪标记≥1」（" + o.yl.text + "）";
@@ -10659,7 +10661,7 @@ export async function runAll() {
     })()`));
     c317 = o.at60 === true && o.at59 === false && o.nofill === null
       && o.flip === false && o.back === true && o.backSpec === true
-      && o.bad.length === 0 && o.pairs >= 20;
+      && o.bad.length === 0 && o.pairs >= 19;
     n317 = "丹瑾 C2「朱蚀之刻≥1」：填 1 → 真／填 0 → 假／不填 → 交回勾选（null）"
       + "｜反向自证：阈值改 2 → 填 1 变假（抓到 ✓）→ 还原后逐位复原 " + o.backSpec
       + "｜全部 " + o.pairs + " 个条件项按「阈值侧真 / 阈值±1 侧假 / 不填 null」自推，异常 " + o.bad.length + " 项";
@@ -43762,7 +43764,7 @@ let c548 = false, n548 = "";
     //   奥古斯塔（以众愿为冕起手满）/ 珂莱塔（灵萃 z11·z21 消耗）/ 布兰特（ER→固定攻击）/
     //   忌炎（破阵值）/ 椿（含苞窗 + 酣梦）。判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows`
     //   恰等于重录值，其余段严格相等。
-    const rebOk = fpSkip672 ? true : (rebaselined.length === 84 && rebaselined.every((r) => {
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 86 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -44473,7 +44475,7 @@ let c548 = false, n548 = "";
       // ★ threshold-resource-buffs（2026-12-10）：57 → **64**（同 C672：丽贝卡 4 段 cum 重锁 +
       //   珂莱塔 3 段纯账本；期间修正 `TL.preloadBuffs` 不查 resGate 的结构性问题后，心那 4 段回到原值、
       //   不进本表；同键替换不叠加）。
-      const rebOk678 = rebaselined678.length === 84 && rebaselined678.every((r) => {
+      const rebOk678 = rebaselined678.length === 86 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
           && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -49408,7 +49410,7 @@ let c548 = false, n548 = "";
       });
       return JSON.stringify({ dead: dead.sort(), bad: bad });
     })()`));
-    const want = ["决意", "烟岚攻击提升", "狮子奋迅", "小孩子才做选择", "彤华"].sort();
+    const want = ["决意", "烟岚攻击提升", "狮子奋迅", "小孩子才做选择", "彤华", "杀戮武装"].sort();
     const b711 = [];
     if (o.bad.length) b711.push(`未标 _deprecated 的死术语：${o.bad.join("、")}`);
     if (o.dead.join("|") !== want.join("|")) b711.push(`死术语集合变了：${o.dead.join("、") || "（空）"}（期望 ${want.join("、")}）`);
@@ -51877,7 +51879,7 @@ let c548 = false, n548 = "";
   } catch (e) { n744 = "ERR " + (e && e.stack); }
   add("C744", "构建期内联资源模型包确定性(跨进程逐字节/kind矩阵/多pilot/单包多资源)", c744, n744);
 
-  // C745 B4 准入的全库实测（派单 ⑥）：421 条基线轴 **flag 关 / flag 开 双跑**，逐击逐位一致才算通过。
+  // C745 B4 准入的全库实测（派单 ⑥）：422 条真轴 **flag 关 / flag 开 双跑**，逐击逐位一致才算通过。
   //   ★ B5c：同一次子进程里再加一条「默认臂 vs 显式关闭臂」（`--default-vs-explicit-off`）——
   //   输入不带开关（跟随构建期常量 = 1）与输入带 0（显式关闭 = legacy）必须逐位一致，且读数
   //   默认臂 compiled=1/effective=1、关闭臂 compiled=1/effective=0；默认切换后的回滚路径由它常驻守。
@@ -51895,15 +51897,15 @@ let c548 = false, n548 = "";
       const sum = parsed && parsed.summary;
       const defOff = sum && sum.defaultVsExplicitOff;
       const okRun = out.status === 0 && sum;
-      c745 = !!(okRun && sum.diffs === 0 && sum.rotations === 417 && sum.admission && sum.admission.supported > 0
-        && defOff && defOff.rotations === 417 && defOff.diffs === 0);
+      c745 = !!(okRun && sum.diffs === 0 && sum.rotations === 422 && sum.admission && sum.admission.supported > 0
+        && defOff && defOff.rotations === 422 && defOff.diffs === 0);
       n745 = okRun
-        ? `轴 ${sum.rotations}（421 张输出轴卡 − 4 张预设方案卡）｜ 差异 ${sum.diffs} ｜ 准入 supported ${sum.admission.supported}/${sum.admission.total}（blocked ${sum.admission.blocked}）`
+        ? `轴 ${sum.rotations}（426 张轴卡 − 4 张无 rows 预设方案卡）｜ 差异 ${sum.diffs} ｜ 准入 supported ${sum.admission.supported}/${sum.admission.total}（blocked ${sum.admission.blocked}）`
           + `｜ 默认臂 vs 显式关闭：轴 ${defOff ? defOff.rotations : "缺"} 差异 ${defOff ? defOff.diffs : "缺"}（compiled=1/effective=1 vs 1/0）｜ exit 0`
         : `exit ${out.status}；首差异 ${sum ? JSON.stringify(sum.flagged.slice(0, 3)) : "(无 JSON)"}；输出 ${String(out.stdout || "").slice(0, 240)}`;
     }
   } catch (e) { n745 = "ERR " + (e && e.stack); }
-  add("C745", "B4资源模型准入全库实测(421轴 flag关=开逐位一致/默认1=显式0/未准入fail-closed)", c745, n745);
+  add("C745", "B4资源模型准入全库实测(422轴 flag关=开逐位一致/默认1=显式0/未准入fail-closed)", c745, n745);
 
   // ==========================================================================
   //  pilot/dmg-res-p0-3（2026-12-11）· C746–C749：**四角色资源机制接真**
@@ -52283,6 +52285,81 @@ let c548 = false, n548 = "";
       + "｜逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n749 = "ERR " + (e && e.stack); }
   add("C749", "西格莉卡符文4/句点100(上限随句点·满值·显式0·清空·W-01·反向)", c749, n749);
+
+  // C750 卡卡罗 C3：杀戮武装 11 秒窗读者（窗内/边界有、窗外/0链无、手填不双算、反向）
+  let c750 = false, n750 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('卡卡罗');
+      var S = window.DATA_STATES['卡卡罗'], BASE = JSON.stringify(S);
+      function mk(sk,t,extra){ return Object.assign({t:t,chr:'卡卡罗',skill:sk,mult:null,times:1,res:0,note:''},extra||{}); }
+      function sim(rows,c){ ECHO_CONFIG['卡卡罗'].chain=c; Mon.resetRun(); return runSimulation(rows); }
+      function zrows(r){ return (r.hits||[]).filter(function(h){return h.sid==='z11';}).map(function(h){return {dmg:h.dmg,has:h.buffIds.indexOf('kk_c3_elem')>=0};}); }
+      var rows=[mk('变01',1),mk('z11',5),mk('z11',12),mk('z11',12.001)];
+      var c3=zrows(sim(rows,3)), c0=zrows(sim(rows,0));
+      var manual=zrows(sim([mk('z11',5,{cond:{'杀戮武装':1}})],3));
+      var R=S.rules, idx=-1, i;
+      for(i=0;i<R.length;i++) if(R[i].buff && R[i].buff.some(function(b){return b.id==='kk_c3_elem';})) idx=i;
+      var rev={idx:idx};
+      if(idx>=0){ var bb=R[idx].buff; R[idx].buff=[]; rev.noBuff=zrows(sim(rows,3)); R[idx].buff=bb; }
+      rev.noBuffBack=zrows(sim(rows,3));
+      if(idx>=0){ var bc=R[idx].chainMin; R[idx].chainMin=0; rev.noChain=zrows(sim(rows,0)); R[idx].chainMin=bc; }
+      rev.noChainBack=zrows(sim(rows,0));
+      return JSON.stringify({staticCount:BUFFS.filter(function(b){return b.id==='kk_c3_elem';}).length,
+        rule:S.rules[idx]||null,c3:c3,c0:c0,manual:manual,rev:rev,restore:JSON.stringify(S)===BASE});
+    })()`));
+    const z = o.c3 || [], z0 = o.c0 || [], R = o.rev || {};
+    const shapeOk = o.staticCount === 0 && o.rule && o.rule.chainMin === 3 && o.rule.if === 't <= res.kkSAUntil'
+      && o.rule.buff && o.rule.buff[0].zone === 'elem' && o.rule.buff[0].elemType === '导电' && o.rule.buff[0].value === 0.25;
+    const pairOk = z.length === 3 && z[0].has === true && z[1].has === true && z[2].has === false
+      && z0.length === 3 && z0.every(x => x.has === false)
+      && o.manual && o.manual.length === 1 && o.manual[0].has === false
+      // runFull 的中性面板属性增伤基座为 1.00 ⇒ +0.25 后比值恰 1.25（不抄带配装实测）。
+      && Math.abs(z[0].dmg / z[2].dmg - 1.25) < 0.00001;
+    const revOk = R.noBuff && R.noBuff[0] && R.noBuff[0].has === false && R.noBuffBack[0].has === true
+      && R.noChain && R.noChain[0] && R.noChain[0].has === true && R.noChainBack[0].has === false
+      && o.restore === true;
+    c750 = !!shapeOk && !!pairOk && !!revOk;
+    n750 = "静态同 id " + o.staticCount + "（应 0）｜规则 chain=" + (o.rule && o.rule.chainMin) + " if=" + (o.rule && o.rule.if)
+      + "｜C3 z11 窗内/边界/窗外 " + JSON.stringify(z) + "｜C0 " + JSON.stringify(z0)
+      + "｜窗外手填 cond.杀戮武装=1 " + JSON.stringify(o.manual)
+      + "｜反向 摘 buff 窗内 has=" + (R.noBuff && R.noBuff[0] && R.noBuff[0].has) + " 还原=" + (R.noBuffBack && R.noBuffBack[0] && R.noBuffBack[0].has)
+      + "、chainMin→0 的 C0 has=" + (R.noChain && R.noChain[0] && R.noChain[0].has) + " 还原=" + (R.noChainBack && R.noChainBack[0] && R.noChainBack[0].has)
+      + "｜逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n750 = "ERR " + (e && e.stack); }
+  add("C750", "卡卡罗C3杀戮武装窗读者(窗内/边界/窗外/0链/防双算/反向)", c750, n750);
+
+  // C751 覆盖卡契约：卡卡罗 C3 成对轴 + 坎特蕾拉 z11/蜃境窗三轴；窗口真值走生产 mech 读数。
+  let c751 = false, n751 = "";
+  try {
+    const rotDir = path.join(WS, "_scripts", "baseline", "rotations");
+    const readRot = name => JSON.parse(readFileSync(path.join(rotDir, name), "utf8"));
+    const ki = readRot("卡卡罗.kkC3In@c3.json"), ko = readRot("卡卡罗.kkC3Out@c3.json");
+    const kz = readRot("坎特蕾拉.ktlZ11@c1.json"), si = readRot("坎特蕾拉.ktlShelIn@c1.json"), so = readRot("坎特蕾拉.ktlShelOut@c1.json");
+    const mech = JSON.parse(runFull(`(function(){
+      ensureChar('坎特蕾拉'); ECHO_CONFIG['坎特蕾拉'].chain=1;
+      function mk(sk,t){return {t:t,chr:'坎特蕾拉',skill:sk,mult:null,times:1,res:0,note:''};}
+      function sim(rows){Mon.resetRun();var r=runSimulation(rows);return {win:(r.mech['坎特蕾拉']||{}).ktlShelUntil,mist:(r.mech['坎特蕾拉']||{}).迷离};}
+      return JSON.stringify({in:sim([mk('z11',1),mk('a31',5)]),out:sim([mk('z11',1),mk('a31',10)])});
+    })()`));
+    const c3Ok = ki.chain === 3 && ko.chain === 3 && ki.rows[0].skill === '变01' && ko.rows[0].skill === '变01'
+      && ki.rows[1].t === ko.rows[1].t && ki.rows[2].t === 12 && ko.rows[2].t === 12.001
+      && ko.rows[2].cond['杀戮武装'] === 1
+      && ki.expect.hits.filter(h => h.sid === 'z11')[0].buffIds.includes('kk_c3_elem')
+      && ki.expect.hits.filter(h => h.sid === 'z11')[1].buffIds.includes('kk_c3_elem')
+      && !ko.expect.hits.filter(h => h.sid === 'z11')[1].buffIds.includes('kk_c3_elem');
+    const ktlOk = kz.chain === 1 && si.chain === 1 && so.chain === 1
+      && kz.rows.map(r => r.skill).join(',') === 'z11,a31,a31'
+      && si.rows[2].t === 5 && so.rows[2].t === 10
+      && mech.in.win === 9 && mech.out.win === 9 && mech.in.mist === mech.out.mist;
+    c751 = !!c3Ok && !!ktlOk;
+    n751 = "卡卡罗 C3 卡 链 " + ki.chain + "/" + ko.chain + " 末行 " + ki.rows[2].t + "/" + ko.rows[2].t
+      + " buffIds 窗内 " + ki.expect.hits.filter(h => h.sid === 'z11').map(h => h.buffIds.includes('kk_c3_elem')).join('/')
+      + " 窗外 " + ko.expect.hits.filter(h => h.sid === 'z11').map(h => h.buffIds.includes('kk_c3_elem')).join('/')
+      + "｜坎特蕾拉 z11/窗内/窗外卡 " + kz.rows.map(r => r.skill).join(',') + " / " + si.rows[2].t + " / " + so.rows[2].t
+      + "｜mech 窗 " + mech.in.win + "/" + mech.out.win + " 迷离 " + mech.in.mist + "/" + mech.out.mist;
+  } catch (e) { n751 = "ERR " + (e && e.stack); }
+  add("C751", "C3与蜃境覆盖卡契约(轴行/边界buffIds/生产窗口读数)", c751, n751);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

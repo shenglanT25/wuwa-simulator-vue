@@ -28,7 +28,7 @@ import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 // ★ B4（2026-12-12）：投影从「17 条 pilot 样板」扩到**全部 55 角色 / 273 条资源的生产包**，
 //   准入由 loader 逐资源判定（kind/写口/读者/unknown/target/window 六维），未准入资源 fail-closed。
 //
-// 十二组断言：
+// 十三组断言：
 //   ① 默认开启 + 显式关闭两臂（B5c）：不带开关 ⇒ 跟随构建期常量 1（接管），显式 0 ⇒ legacy，
 //      两臂数字/逐击/资源账/整份结果逐位相同（默认切换不改任何数字，回滚路径仍然有效）；
 //   ② flag 开启 ⇒ 与 legacy 逐击一致，且每条写规则都由模型驱动（steps>0）、未变异时连写口都不进（writes=0）；
@@ -40,7 +40,8 @@ import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 //   ⑩ 千咲规则 ⑥ 实轴：击败（绞痕+虚湮之线）→ 解弦视界 → 队友命中 → 补绞痕 30 秒；
 //   ⑪ 读者四族：linear（per/min/gate/forChr/onlyTypes）、conditional（gate/who/presence）、threshold（达阈读数）；
 //   ⑫ 可审计：flag / 包 sha256 / 实际写规则 / unknown·param·anomaly 计数 / 指纹摘要；多资源投影与同键双包拒绝；
-//   ⑬ B4 准入：55 包全覆盖 / 六维矩阵（supported·blocked·na）/ 未准入资源必被拒绝 / 规则门镜像与引擎同门二选一。
+//   ⑬ B4 准入：55 包全覆盖 / 六维矩阵（supported·blocked·na）/ 未准入资源必被拒绝 / 规则门镜像与引擎同门二选一；
+//   ⑪b 窗口规则读者：卡卡罗 C3 固定值读 kkSAUntil，窗内/窗外只读镜像，不乘时刻、不改伤害。
 
 const WS = fileURLToPath(new URL('../../', import.meta.url))
 const compiled = compileModel({ ws: WS })
@@ -99,6 +100,8 @@ const COVER = {
   西格莉卡: ['西格莉卡@c0', '西格莉卡@c6'],
   洛瑟菈: ['洛瑟菈@c0', '洛瑟菈@c3'],
   露西: ['露西@c0', '露西@c6'],
+  卡卡罗: ['卡卡罗.kkC3In@c3', '卡卡罗.kkC3Out@c3'],
+  坎特蕾拉: ['坎特蕾拉.ktlZ11@c1', '坎特蕾拉.ktlShelIn@c1', '坎特蕾拉.ktlShelOut@c1'],
 }
 
 test('前提：生产包全覆盖（55 角色 / 273 资源），默认开启与内联包都是注入源码常量', () => {
@@ -883,6 +886,28 @@ test('⑪ 读者四族：conditional（gate/who/presence）与 linear（min/forC
   assert.equal(thPas15.reached, true, '≥30 达阈（读数）')
   assert.equal(thPas15.active, true)
   assert.deepEqual(hitOf(thFifteen), hitOf(run({ ...thBase, resourceModelRuntime: 0, axisInputs: { jyPzGain: 15 } })), '读数不改门：伤害仍来自引擎判定')
+})
+
+test('⑪b 窗口规则读者：卡卡罗 C3 读 kkSAUntil，固定 0.25、窗内 true/窗外 false，只读不双算', () => {
+  const inside = run(inputOfRotation('卡卡罗.kkC3In@c3', { resourceModelRuntime: 1 }))
+  const outside = run(inputOfRotation('卡卡罗.kkC3Out@c3', { resourceModelRuntime: 1 }))
+  const insideOff = run(inputOfRotation('卡卡罗.kkC3In@c3', { resourceModelRuntime: 0 }))
+  const outsideOff = run(inputOfRotation('卡卡罗.kkC3Out@c3', { resourceModelRuntime: 0 }))
+  const ip = packOf(inside, '卡卡罗', 'kkSAUntil')
+  const op = packOf(outside, '卡卡罗', 'kkSAUntil')
+  assert.equal(ip.ok, true, JSON.stringify(ip.errors))
+  assert.equal(op.ok, true, JSON.stringify(op.errors))
+  assert.equal(ip.passives.length, 1)
+  assert.equal(ip.passives[0].rule, 6, '锚定 C3 规则下标')
+  assert.equal(ip.passives[0].windowReader, true)
+  assert.equal(ip.passives[0].value, 0.25, '窗口条件读者是固定值，不乘截止时刻')
+  assert.equal(ip.passives[0].active, true, '窗内/边界命中 active=true')
+  assert.equal(ip.passives[0].until, 12)
+  assert.equal(op.passives[0].active, false, '窗外命中 active=false')
+  assert.equal(op.passives[0].until, 12)
+  assert.equal(ip.passives[0].applied, false, '模型只读，增益仍由引擎规则唯一承担')
+  assert.deepEqual(hitOf(inside), hitOf(insideOff), '窗内读者不改数字')
+  assert.deepEqual(hitOf(outside), hitOf(outsideOff), '窗外读者不改数字')
 })
 
 test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly 计数/指纹摘要；同键双包拒绝', () => {

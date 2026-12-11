@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-10T21:26:25.739Z",
+ "generatedAt": "2026-12-11T21:48:53.798Z",
  "engine": {
-  "git": "53ebe7d",
+  "git": "57c264c",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750",
   "testBaseline": {
@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 421
+  "rotations": 426
  },
  "files": [
   {
@@ -114,7 +114,7 @@
   },
   {
    "path": "_scripts/baseline/cards/卡卡罗.json",
-   "sha256": "360bfbe3c0311b19f35ecc53a1ccc887a2ab9ca9c1ba4ee13f435dfbf696250a"
+   "sha256": "dbdd7bf5546d88cef46221f07b4e4dae84e394a013f8fe3f84db7d64eb41444c"
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
@@ -130,7 +130,7 @@
   },
   {
    "path": "_scripts/baseline/cards/坎特蕾拉.json",
-   "sha256": "d781a808e40cbcc6b57a0c5e834d3025b117647671176bab7266d513a0e5e0ba"
+   "sha256": "bb53b588a3ff58ba7933ff763e1ce8e028bfc01b511e4434a5e0f225656e8658"
   },
   {
    "path": "_scripts/baseline/cards/夏空.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "354f0591de536e8035e6db416304798a968a90f61aef3df77b91d96233a709ff"
+   "sha256": "3a5ef221760b07a423903224b037ba7e8c5874d9279973b7214d827e7af3921f"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -581,6 +581,14 @@
    "sha256": "9d221c659e461885c9653dfb383ea79ff7ded4e1d3cc2686ffefc2f0d46d4337"
   },
   {
+   "path": "_scripts/baseline/rotations/卡卡罗.kkC3In@c3.json",
+   "sha256": "4e65c86e8126d906d6278c3d4d81f74bcbef003b9da926498873ef6d4a8d5c78"
+  },
+  {
+   "path": "_scripts/baseline/rotations/卡卡罗.kkC3Out@c3.json",
+   "sha256": "9fba5e7beb0916ec7ac7d266be3dc49b0b9cebb5d29688565fbc8668f180879f"
+  },
+  {
    "path": "_scripts/baseline/rotations/卡卡罗.kkSklIn@c0.json",
    "sha256": "7647c13f7cdcf01d230e241c0ff7cec5944415d1bd9e169aff23a12b73f06a1e"
   },
@@ -598,11 +606,11 @@
   },
   {
    "path": "_scripts/baseline/rotations/卡卡罗@c3.json",
-   "sha256": "24f024ea9ce7dba4f8492892763d48cbfc8c976602b9d62a01762f8b654017fe"
+   "sha256": "7b9bd998606b8501650b5eabf2e25a70cf43ddb02f814b2a39bf23b41cb9852a"
   },
   {
    "path": "_scripts/baseline/rotations/卡卡罗@c6.json",
-   "sha256": "5c4c39c61d703e13f79704e85b7e82dab3c8406fac5fb89fe91283e5bd44619f"
+   "sha256": "fa7844efa1f63ca2a7f104a3b33ea133def899674676a3bb80a29dbb0ebc906a"
   },
   {
    "path": "_scripts/baseline/rotations/卡提希娅.feng1@c6.json",
@@ -671,6 +679,18 @@
   {
    "path": "_scripts/baseline/rotations/坎特蕾拉.healOn@c0.json",
    "sha256": "6f9738ea7bdef58cec5ce980e11264188ef5e98e9e54c3b87ade6f0f9bf4781c"
+  },
+  {
+   "path": "_scripts/baseline/rotations/坎特蕾拉.ktlShelIn@c1.json",
+   "sha256": "16f353b0fc0958ca1ba13bb6caf3e83979bf269a73f1eddc40391b12ea3acdcf"
+  },
+  {
+   "path": "_scripts/baseline/rotations/坎特蕾拉.ktlShelOut@c1.json",
+   "sha256": "e04618c3b5c873a0babb5b97746b0bb7179fdcd3be446a6d134a7ff118ef1d2e"
+  },
+  {
+   "path": "_scripts/baseline/rotations/坎特蕾拉.ktlZ11@c1.json",
+   "sha256": "fc72d1f40d0f1b22f8dce1fca9496941a88eb4c870d7425c6d5521643d9612ee"
   },
   {
    "path": "_scripts/baseline/rotations/坎特蕾拉@c0.json",
@@ -2014,34 +2034,268 @@
   }
  ],
  "relock": {
-  "mode": "verified",
-  "reason": "B0 集成（2026-12-11）：W-15 黄金的裁量 resGate/enter 语义改正（cut 卡回 91,762）、W-02 爱弥斯 C3 25% 两臂模态互斥（回旧值）、W-06 椿 C6 两分句、W-23 布兰特 ER→fixAtk 互斥、W-16 珂莱塔灵萃充满门、W-31 坎特蕾拉治疗门等 21 条真缺陷修复；comp/忌炎~莫特斐/e1/noEat 比值末位重录 1.096728691→1.096728707",
-  "at": "2026-12-10T21:26:25.874Z",
+  "mode": "pending",
+  "reason": "parallel/dmg-cardo-c3: 蜃境窗对照卡补足3步结构门槛；保留首次新增轴oldValues与原因",
+  "at": "2026-12-11T21:48:53.886Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/cards/忌炎.json",
-    "id": "panel/忌炎",
-    "changed": 3,
+    "file": "_scripts/baseline/rotations/坎特蕾拉.ktlShelIn@c1.json",
+    "id": "rotation/坎特蕾拉@c1.ktlShelIn",
+    "changed": 8,
     "changes": [
      {
-      "path": "comps[1].expect.expectExact",
-      "from": 1.096729,
-      "to": 1.096729
+      "path": "rows[0].t",
+      "from": 1,
+      "to": 0.5
      },
      {
-      "path": "comps[1].expect.expectRange[0]",
-      "from": 1.096729,
-      "to": 1.096729
+      "path": "rows[1].t",
+      "from": 5,
+      "to": 1
      },
      {
-      "path": "comps[1].expect.expectRange[1]",
-      "from": 1.096729,
-      "to": 1.096729
+      "path": "expect.cum",
+      "from": 130048,
+      "to": 134933
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 130048.393,
+      "to": 134932.528
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 6979.607,
+      "to": 4884.135
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 123068.786,
+      "to": 6979.607
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "ktrl_c1_mult/wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk",
+      "to": "wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk"
+     },
+     {
+      "path": "expect.hitCount",
+      "from": 2,
+      "to": 3
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/坎特蕾拉.ktlShelOut@c1.json",
+    "id": "rotation/坎特蕾拉@c1.ktlShelOut",
+    "changed": 8,
+    "changes": [
+     {
+      "path": "rows[0].t",
+      "from": 1,
+      "to": 0.5
+     },
+     {
+      "path": "rows[1].t",
+      "from": 10,
+      "to": 1
+     },
+     {
+      "path": "expect.cum",
+      "from": 130048,
+      "to": 134933
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 130048.393,
+      "to": 134932.528
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 6979.607,
+      "to": 4884.135
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 123068.786,
+      "to": 6979.607
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "ktrl_c1_mult/wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk",
+      "to": "wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk"
+     },
+     {
+      "path": "expect.hitCount",
+      "from": 2,
+      "to": 3
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-11T21:48:53.890Z",
+    "mode": "pending",
+    "reason": "parallel/dmg-cardo-c3: 蜃境窗对照卡补足3步结构门槛；保留首次新增轴oldValues与原因",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/坎特蕾拉.ktlShelIn@c1.json",
+      "id": "rotation/坎特蕾拉@c1.ktlShelIn",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "rows[0].t",
+        "from": 1,
+        "to": 0.5
+       },
+       {
+        "path": "rows[1].t",
+        "from": 5,
+        "to": 1
+       },
+       {
+        "path": "expect.cum",
+        "from": 130048,
+        "to": 134933
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 130048.393,
+        "to": 134932.528
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 6979.607,
+        "to": 4884.135
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 123068.786,
+        "to": 6979.607
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "ktrl_c1_mult/wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk",
+        "to": "wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk"
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 2,
+        "to": 3
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/坎特蕾拉.ktlShelOut@c1.json",
+      "id": "rotation/坎特蕾拉@c1.ktlShelOut",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "rows[0].t",
+        "from": 1,
+        "to": 0.5
+       },
+       {
+        "path": "rows[1].t",
+        "from": 10,
+        "to": 1
+       },
+       {
+        "path": "expect.cum",
+        "from": 130048,
+        "to": 134933
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 130048.393,
+        "to": 134932.528
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 6979.607,
+        "to": 4884.135
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 123068.786,
+        "to": 6979.607
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "ktrl_c1_mult/wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk",
+        "to": "wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk"
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 2,
+        "to": 3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "at": "2026-12-11T21:41:16.547Z",
+    "mode": "pending",
+    "reason": "parallel/dmg-cardo-c3: C3改读kkSAUntil真窗口；补卡卡罗C3窗内外与坎特蕾拉z11/蜃境窗覆盖卡；旧卡无数值变化时oldValues为空",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/卡卡罗@c3.json",
+      "id": "rotation/卡卡罗@c3",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 192029,
+        "to": 195713
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 192028.592,
+        "to": 195712.652
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 31240.833,
+        "to": 34924.893
+       },
+       {
+        "path": "expect.hits[7].buffIds",
+        "from": "ckml_p5a_卡卡罗/ckml_p5b_卡卡罗/kk_c2_skill/kk_pass_skill/wp:卡卡罗:0/wp:卡卡罗:top:er",
+        "to": "ckml_p5a_卡卡罗/ckml_p5b_卡卡罗/kk_c2_skill/kk_c3_elem/kk_pass_skill/wp:卡卡罗:0/wp:卡卡罗:top:er"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/卡卡罗@c6.json",
+      "id": "rotation/卡卡罗@c6",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 219615,
+        "to": 223299
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 219614.569,
+        "to": 223298.629
+       },
+       {
+        "path": "expect.hits[9].dmg",
+        "from": 34188.081,
+        "to": 37872.141
+       },
+       {
+        "path": "expect.hits[9].buffIds",
+        "from": "ckml_p5a_卡卡罗/ckml_p5b_卡卡罗/kk_c2_skill/kk_c4_team/kk_pass_skill/wp:卡卡罗:0/wp:卡卡罗:top:er",
+        "to": "ckml_p5a_卡卡罗/ckml_p5b_卡卡罗/kk_c2_skill/kk_c3_elem/kk_c4_team/kk_pass_skill/wp:卡卡罗:0/wp:卡卡罗:top:er"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-10T21:26:25.953Z",
     "mode": "verified",
@@ -6770,56 +7024,6 @@
         "path": "comps[6].expect.soloParts[0].dmg",
         "from": 31447.292,
         "to": 27752.331
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-10T13:44:14.784Z",
-    "mode": "pending",
-    "reason": "default-full-resources 2026-12-10: §4.1 玩家资源默认满值（init=max）+ chainMin/onlyMode 门 + 行级显式 0 通道（对比卡背景资源钉 0）",
-    "oldValues": []
-   },
-   {
-    "at": "2026-12-10T13:34:33.210Z",
-    "mode": "pending",
-    "reason": "default-full-resources 2026-12-10: §4.1 玩家资源默认满值（init=max）+ chainMin/onlyMode 门 + 行级显式 0 通道（对比卡背景资源钉 0）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/弗洛洛.json",
-      "id": "panel/弗洛洛",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "comps[0].axis[0].ys",
-        "from": 0,
-        "to": 10
-       },
-       {
-        "path": "comps[0].soloAxis[0].ys",
-        "from": 0,
-        "to": 10
-       },
-       {
-        "path": "comps[0].expect.soloDmg",
-        "from": 44349.205,
-        "to": 110333.91
-       },
-       {
-        "path": "comps[0].expect.soloParts[0].mult",
-        "from": 660.16,
-        "to": 1485.66
-       },
-       {
-        "path": "comps[0].expect.soloParts[0].dmg",
-        "from": 44349.205,
-        "to": 110333.91
-       },
-       {
-        "path": "comps[0].expect.ratio",
-        "from": 2.98564,
-        "to": 1.200091
        }
       ]
      }

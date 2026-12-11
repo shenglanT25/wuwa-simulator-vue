@@ -1081,7 +1081,7 @@ function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
   if (!isObj(pas)) { ctx.err('SCHEMA', at, 'PassiveDef 必须是对象'); return null; }
   unknownKeys(ctx, pas, at, ['id', 'res', 'kind', 'threshold', 'cmp', 'per', 'value', 'min', 'gate',
     'onlySkills', 'onlyTypes', 'skillType', 'forChr', 'who', 'presence', 'elemType', 'effect', 'zone', 'buffRef',
-    'scope', 'duration', 'thisHit', 'why', 'legacyRule', 'note', 'enforcedBy']);
+    'scope', 'duration', 'thisHit', 'why', 'legacyRule', 'note', 'enforcedBy', 'rule']);
   ctx.stats.passives++;
 
   const id = stringField(ctx, pas, 'id', at);
@@ -1148,6 +1148,15 @@ function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
 
   // ★ B4：`enforcedBy:'ruleGate'` = 从规则门抽出来的**只读镜像**（阈值门仍由引擎 `if` 判定，模型不产乘区）。
   //   这类条目不点名乘区（zone 可省），也**不得**挂 per/value/buffRef —— 否则就成了第二本账。
+  const ruleHost = stringField(ctx, pas, 'rule', at, { optional: true });
+  if (ruleHost && ruleHost !== 'windowBuff') {
+    ctx.err('SCHEMA', `${at}.rule`, `rule="${ruleHost}" 只支持 windowBuff（窗口规则读者）`);
+  }
+  if (ruleHost === 'windowBuff') {
+    if (kind !== 'conditional') ctx.err('C20', `${at}.rule`, 'windowBuff 只允许 kind="conditional"（固定值窗口读者）');
+    if (!present(pas.buffRef)) ctx.err('SCHEMA', `${at}.buffRef`, 'windowBuff 必须点名生产 rules[].buff 的 buffRef');
+    if (!Number.isInteger(pas.legacyRule)) ctx.err('SCHEMA', `${at}.legacyRule`, 'windowBuff 必须给真实 rules[] 下标');
+  }
   const enforcedBy = stringField(ctx, pas, 'enforcedBy', at, { optional: true });
   if (enforcedBy && enforcedBy !== 'ruleGate') {
     ctx.err('SCHEMA', `${at}.enforcedBy`, `enforcedBy="${enforcedBy}" 只支持 ruleGate（模型侧没有其他执法面）`);

@@ -58,7 +58,7 @@ const ENTRY_FIELDS = ['id', 'res', 'on', 'phase', 'when', 'gate', 'icd', 'anyChr
   'mode', 'cap', 'clamp', 'op', 'role', 'value', 'target', 'targets', 'targetScoped', 'thisHit']
 const PASSIVE_FIELDS = ['id', 'res', 'kind', 'zone', 'buffRef', 'scope', 'duration', 'thisHit', 'gate', 'min',
   'onlySkills', 'onlyTypes', 'skillType', 'elemType', 'effect', 'forChr', 'who', 'presence', 'per', 'value',
-  'threshold', 'cmp', 'rule', 'enforcedBy']
+  'threshold', 'cmp', 'rule', 'legacyRule', 'enforcedBy']
 const ANOMALY_FIELDS = ['id', 'res', 'kind', 'source', 'resolveBy', 'blockingRule', 'sigKeys', 'pinAllowed',
   'targetScoped', 'ui']
 

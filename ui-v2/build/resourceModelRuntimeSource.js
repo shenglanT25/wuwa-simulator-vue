@@ -537,6 +537,34 @@ export const resourceModelRuntimeSource = String.raw`
           out.push(model);
           continue;
         }
+        // 窗口规则读者：宿主是 WindowDef + rules[].buff，不是 stack.buff。
+        //   仍只读：逐字段锚定真实规则/窗口门，applied:false；引擎规则是唯一生效入口。
+        if (String(entry.rule || '') === 'windowBuff') {
+          if (ctx.kind !== 'window') push(tag + ' 的 windowBuff 宿主不是 window 资源');
+          var wa = Number(entry.legacyRule), wr = rules[wa];
+          var wd = null;
+          if (wr && Array.isArray(wr.buff)) {
+            for (var wb = 0; wb < wr.buff.length; wb++) if (wr.buff[wb] && String(wr.buff[wb].id || '') === ref) wd = wr.buff[wb];
+          }
+          if (!wr || !wd) { push(tag + ' 的 windowBuff 锚点/ buffRef 在生产 rules[] 里找不到'); continue; }
+          var wgate = 't <= res.' + key;
+          if (String(wr.if || '').trim() !== wgate) push(tag + ' 的窗口门与生产 rules[].if 不一致');
+          var wg = [wgate];
+          if (wr.chainMin != null) wg.push('chain >= ' + wr.chainMin);
+          if (!sameArray(model.gate, wg)) push(tag + ' 的 gate 与窗口规则/chainMin 不一致');
+          if (String(wd.zone || '') !== zone) push(tag + ' 的 zone 与窗口规则 buff 不一致');
+          if (!sameNumOrExpr(entry.value, wd.value)) push(tag + ' 的 value 与窗口规则 buff 不一致');
+          if (!sameArray(model.elemType, wd.elemType == null ? null : String(wd.elemType))) push(tag + ' 的 elemType 与窗口规则 buff 不一致');
+          if (!sameArray(model.forChr, wd.forChr || null)) push(tag + ' 的 forChr 与窗口规则 buff 不一致');
+          if (String(wd.start || '') !== 't' || String(wd.end || '') !== 'res.' + key) push(tag + ' 的窗口起止与生产 buff 不一致');
+          var wteam = String(wd.scope || '') === 'team';
+          if ((model.scope === 'team') !== wteam) push(tag + ' 的 scope 与窗口规则 buff 不一致');
+          model.value = entry.value;
+          model.rule = wa;
+          model.windowReader = true;
+          out.push(model);
+          continue;
+        }
         // linear / conditional：必须点名一条生产 stack.buff（宿主必须是 stack，B2c 同口径）
         if (!stack) { push(tag + ' 的宿主不是 stack.buff（linear/conditional 只接 stack.buff 读者）'); continue; }
         if (!ref || !decl) { push(tag + ' 的 buffRef「' + (ref || '(空)') + '」在生产 stack.buff 里找不到'); continue; }
@@ -1287,9 +1315,10 @@ export const resourceModelRuntimeSource = String.raw`
           try { amount = (typeof p.value === 'string') ? Number(_num(p.value, env)) : Number(p.value); } catch (e) { amount = null; }
           if (!Number.isFinite(amount)) amount = null;
         }
-        var value = (amount === null || layers === null) ? null : amount * layers;
+        var value = p.windowReader ? amount : ((amount === null || layers === null) ? null : amount * layers);
         var active;
-        if (p.kind === 'threshold') active = (reached === null) ? null : (!!reached && gateOk !== false);
+        if (p.windowReader) active = gateOk === null ? null : gateOk === true;
+        else if (p.kind === 'threshold') active = (reached === null) ? null : (!!reached && gateOk !== false);
         else active = (layers === null) ? null : (layers > 0 && gateOk === true && minOk !== false);
         // 引擎镜像：buffMap 里同拍是否存在 / 窗口是否覆盖（只认带 .on 的真实现；缺 buffMap 的档位报 null 不猜）
         var engineActive = null, engineWindow = null;
@@ -1315,7 +1344,10 @@ export const resourceModelRuntimeSource = String.raw`
           filter.forChr = ben ? p.forChr.indexOf(String(ben)) >= 0 : null;
         }
         var until = null, windowOk = null, remaining = null;
-        if (st && st.stk && st.stk[key] && Object.prototype.hasOwnProperty.call(st.stk, key)) {
+        if (p.windowReader) {
+          until = layers; // 窗口资源的实时值就是截止时刻，不是层数
+          if (until !== null) { windowOk = t <= until; remaining = until - t; }
+        } else if (st && st.stk && st.stk[key] && Object.prototype.hasOwnProperty.call(st.stk, key)) {
           until = _rmNumOf(st.stk[key].until);
           if (until !== null) { windowOk = t <= until; remaining = until - t; }
         }
@@ -1324,6 +1356,7 @@ export const resourceModelRuntimeSource = String.raw`
           id: p.id, kind: p.kind, res: rid, zone: p.zone, buffRef: p.buffRef || null,
           scope: p.scope, per: p.per == null ? null : p.per, fixed: p.value == null ? null : p.value,
           threshold: p.threshold == null ? null : p.threshold, cmp: p.cmp || null, rule: p.rule,
+          windowReader: !!p.windowReader,
           layers: layers, amount: amount, value: value, active: active, known: known,
           gateOk: gateOk, gateWhy: gateWhy, minOk: minOk, reached: reached, thresholdValue: thVal,
           duration: p.duration, until: until, windowOk: windowOk, remaining: remaining,
@@ -1345,6 +1378,7 @@ export const resourceModelRuntimeSource = String.raw`
         out.push({ id: p.id, kind: p.kind, res: p.res, zone: p.zone, buffRef: p.buffRef || null,
           scope: p.scope, per: p.per == null ? null : p.per, fixed: p.value == null ? null : p.value,
           threshold: p.threshold == null ? null : p.threshold, cmp: p.cmp || null, rule: p.rule,
+          windowReader: !!p.windowReader,
           layers: null, amount: null, value: null, active: null, known: false,
           gateOk: null, gateWhy: '', minOk: null, reached: null, thresholdValue: null,
           duration: p.duration, until: null, windowOk: null, remaining: null,
