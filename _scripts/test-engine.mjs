@@ -43769,7 +43769,11 @@ let c548 = false, n548 = "";
     //   奥古斯塔（以众愿为冕起手满）/ 珂莱塔（灵萃 z11·z21 消耗）/ 布兰特（ER→固定攻击）/
     //   忌炎（破阵值）/ 椿（含苞窗 + 酣梦）。判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows`
     //   恰等于重录值，其余段严格相等。
-    const rebOk = fpSkip672 ? true : (rebaselined.length === 86 && rebaselined.every((r) => {
+    // ★ dmg-dengdeng-light（2026-12-12）：86 → **90**（+4）—— 灯灯 @0/@1/@3/@6 四段 **cum/rows 重锁**：
+    //   本批补【强光穿射段数】（延1 真消耗 → 段数派生，轴行 a32 追加 ddSeg-1 段），每段多 3 条命中行
+    //   （12 → 15）、累计随之上行。判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值，
+    //   其余段严格相等；declOnly（灯灯已进 `DECL_ONLY`）不参与两档对拍，等价性由 `--vs-archive` 承担。
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 90 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -44480,7 +44484,9 @@ let c548 = false, n548 = "";
       // ★ threshold-resource-buffs（2026-12-10）：57 → **64**（同 C672：丽贝卡 4 段 cum 重锁 +
       //   珂莱塔 3 段纯账本；期间修正 `TL.preloadBuffs` 不查 resGate 的结构性问题后，心那 4 段回到原值、
       //   不进本表；同键替换不叠加）。
-      const rebOk678 = rebaselined678.length === 86 && rebaselined678.every((r) => {
+      // ★ dmg-dengdeng-light（2026-12-12）：86 → **90**（+4，同 C672：灯灯 @0/@1/@3/@6 cum/rows 重锁 —— 强光穿射段数派生）。
+      //   判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值。
+      const rebOk678 = rebaselined678.length === 90 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
           && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -51717,7 +51723,7 @@ let c548 = false, n548 = "";
   //   loader 注入在 ui-v2 工厂，而本文件 boot() 读的是**未改动**的原版 HTML（原版 HTML 与 data/ 逐字节不变
   //   是 B2a/B2b/B2c 的边界），所以结构性看不到注入。本条守 test-engine 吃得到的五件：
   //   ① 源码契约：★ B5c 构建期默认 = 1（默认开启）/ 显式关闭仍回 legacy（_rmFlagValue 缺省回落到构建期常量）/
-  //      flag 0/1 读数 / 284 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
+  //      flag 0/1 读数 / 287 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
   //   ② 写口契约：落账只走 `_set(`，**不许**再出现直写 `st.res[...] =`；env.removed / env.gained 回填在位
   //      （"优先复用正式写口、禁止直写"由本条结构守，行为由 runtime 专项的 ledger 断言守）；
   //   ③ 接线契约：工厂真的 import + 先 resourceState 后 modelRuntime + 开关在 simulate 之前 + 读数进返回值；
@@ -51739,9 +51745,10 @@ let c548 = false, n548 = "";
       && /RESOURCE_MODEL_RUNTIME_DEFAULT : raw;/.test(src)
       && /flag: \{ compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 \}/.test(src)
       && /base\.flag\.effective = 1;/.test(src);
-    // B4：生产包全覆盖 —— 53 个有资源的角色包 / 283 条资源；每条资源的 rid 都内联
-    //   ★ dmg-jingran-xingtu（2026-12-12）：景燃新增【行途 3 层】+【行途截止时刻】⇒ 282 → 284（两处同步）。
-    const pilotsOk = pilotList.length === 53 && flatPilots.length === 284
+    // B4：生产包全覆盖 —— 53 个有资源的角色包 / 287 条资源；每条资源的 rid 都内联
+    //   ★ dmg-jingran-xingtu（2026-12-12）：282 → 284（景燃【行途 3 层】+【行途截止时刻】）；
+    //   ★ dmg-dengdeng-light（2026-12-12）：284 → 287（灯灯 `ddSeg`／`ddJgLeft`／`blocked`，三处同步）。
+    const pilotsOk = pilotList.length === 53 && flatPilots.length === 287
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -51825,20 +51832,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 53 包/284 资源内联=${pilotsOk}`
+n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 53 包/287 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-  add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(53包284资源/读者四族/准入六维/审计)", c743, n743);
+add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(53包287资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-  //        ③ 包门槛：53 包 / 284 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-  //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 282 / blocked 0，与 loader 逐条一致）。
+  //        ③ 包门槛：53 包 / 287 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+  //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 287 / blocked 0，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -51860,7 +51867,7 @@ let c548 = false, n548 = "";
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 284
+const kindsOk = flatPilots.length === 287
       && pilots.length === 53
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -52766,6 +52773,202 @@ let c548 = false, n548 = "";
       + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n758 = "ERR " + (e && e.stack); }
   add("C758", "景燃行途3层15秒(r1+3·重击−1并+200炁·到期清空·W-01·反向)", c758, n758);
+
+  // ==========================================================================
+  //  dmg-dengdeng-light（2026-12-12）· C761–C763：灯灯 强光穿射段数 / 聚光退出计数 / 替换门可得性
+  //    ★ 集成改号：lane 内原为 C758–C760，主库 C758 已被 dmg-jingran-xingtu 占用 ⇒ 整块顺延为 C761–C763。
+  //    原文（`_scripts\_appfeng-cache\1504.json` skill[2]「信号闪耀」逐字）：
+  //      「灯灯施放延奏技能时，消耗当前模式的全部【光能】。消耗的【光能】大于等于25点时，可施放强光穿射，
+  //        造成导电伤害，此次伤害为普攻伤害。每25点【光能】可使强光穿射的伤害段数加1，最多4段。」
+  //      「施放4次普攻或重击后，退出红灯聚光模式。」「施放6次强光后，退出黄灯聚光模式。」
+  //      「当【黄灯光能】满时，共鸣技能替换为强化·前扑」「当【红灯光能】满时，共鸣技能替换为强化·后撤」
+  //    口径（Wu 已拍）：段数按**真消耗量**派生（不读轴级输入）；聚光计数与替换门**只记账/只诊断**，
+  //      资源不足/未满**不吞技能**（W-01）—— 所以 C763 专门核「未满时伤害与满时逐位相同」。
+  //    每条四件套：生产调用（runSimulation）/ 成对臂（满 ↔ 显式 0、4 段 ↔ 1 段）/ 现场改坏必红 / 逐字节还原。
+  // ==========================================================================
+  let c761 = false, n761 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('灯灯');
+      var S = window.DATA_STATES['灯灯'], BASE = JSON.stringify(S);
+      function cfg(chain){ var x = ECHO_CONFIG['灯灯'] = ECHO_CONFIG['灯灯'] || {}; x.chain = (chain === undefined ? 0 : chain); delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '灯灯', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, chain){ cfg(chain); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['灯灯'] || {}); }
+      function a32Of(r){ return (r.hits || []).filter(function(h){ return String(h.sid) === 'a32'; }); }
+      function seg(rows, chain){
+        var r = sim(rows, chain), h = a32Of(r), st = stOf(r);
+        return { n: h.length, dmg: h.reduce(function(a, x){ return a + (Number(x.dmg) || 0); }, 0),
+                 ddSeg: st['ddSeg'], ddJgLeft: st['ddJgLeft'], blocked: st['blocked'] };
+      }
+      var out = { decl: { seg: [S.res['ddSeg'].max, S.res['ddSeg'].init, !!S.res['ddSeg'].internal],
+                          jg: [S.res['ddJgLeft'].max, S.res['ddJgLeft'].init],
+                          blk: [S.res['blocked'].max, S.res['blocked'].init] } };
+      // ① 只有 a32（没有延奏）⇒ ddSeg 0、只结算轴行那 1 段
+      var alone = seg([mk('a32', 1)]);
+      out.alone = { n: alone.n, ddSeg: alone.ddSeg };
+      // ② 红灯分支：延1 实消 100 ⇒ ddSeg 4 ⇒ 4 段（轴行 1 + 追加 3，追加段逐段独立记账）
+      var redFull = seg([mk('延1', 1), mk('a32', 2)]);
+      out.redFull = { n: redFull.n, ddSeg: redFull.ddSeg, dmg: redFull.dmg };
+      // ③ 实消 25 ⇒ ddSeg 1 ⇒ 1 段（不追加）
+      var red25 = seg([mk('延1', 1, { ddR: 25 }), mk('a32', 2)]);
+      out.red25 = { n: red25.n, ddSeg: red25.ddSeg };
+      // ④ 实消 75 ⇒ ddSeg 3 ⇒ 3 段
+      var red75 = seg([mk('延1', 1, { ddR: 75 }), mk('a32', 2)]);
+      out.red75 = { n: red75.n, ddSeg: red75.ddSeg };
+      // ⑤ 黄灯分支（e11 先进黄灯 ⇒ 延1 清黄灯光能 100）⇒ ddSeg 4
+      var yel = seg([mk('e11', 1), mk('延1', 2), mk('a32', 3)]);
+      out.yellow = { n: yel.n, ddSeg: yel.ddSeg };
+      // ⑥ W-01：实消 0（显式 0 起步）⇒ ddSeg 0，轴行 a32 仍按 1 段结算（不吞技能）
+      var zero = seg([mk('延1', 1, { ddR: 0 }), mk('a32', 2)]);
+      out.zero = { n: zero.n, ddSeg: zero.ddSeg, dmg: zero.dmg };
+      // ⑦ 反向自证：摘 append ⇒ 4 段回 1 段（ddSeg 仍是 4）；摘延1 的 ddSeg 派生 ⇒ ddSeg 0 ⇒ 只剩轴行 1 段
+      //   ★ 延1 的两条取池规则按模式二选一：默认红灯 ⇒ 命中的是 if: "res.ddRed" 那条，反向必须摘它。
+      var R = S.rules, iApp = -1, iSetSeg = -1;
+      for (var i = 0; i < R.length; i++) {
+        if (R[i].append && String(R[i].append.skill) === 'a32' && iApp < 0) iApp = i;
+        if (R[i].set && R[i].set['ddSeg'] != null && R[i].when && String(R[i].when.skill) === '延1'
+            && String(R[i].if) === 'res.ddRed' && iSetSeg < 0) iSetSeg = i;
+      }
+      var rev = { idx: [iApp, iSetSeg] };
+      if (iApp >= 0) { var ba = R[iApp].append; R[iApp].append = null;
+        var rv1 = seg([mk('延1', 1), mk('a32', 2)]); rev.noApp = { n: rv1.n, ddSeg: rv1.ddSeg }; R[iApp].append = ba; }
+      var rb1 = seg([mk('延1', 1), mk('a32', 2)]); rev.noAppBack = { n: rb1.n, ddSeg: rb1.ddSeg };
+      if (iSetSeg >= 0) { var bs = R[iSetSeg].set; R[iSetSeg].set = {};
+        var rv2 = seg([mk('延1', 1), mk('a32', 2)]); rev.noSet = { n: rv2.n, ddSeg: rv2.ddSeg }; R[iSetSeg].set = bs; }
+      var rb2 = seg([mk('延1', 1), mk('a32', 2)]); rev.noSetBack = { n: rb2.n, ddSeg: rb2.ddSeg };
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, A = o.alone || {}, F = o.redFull || {}, T25 = o.red25 || {},
+      T75 = o.red75 || {}, Y = o.yellow || {}, Z = o.zero || {}, R = o.rev || {};
+    const shapeOk = d.seg && d.seg[0] === 4 && d.seg[1] === 0 && d.seg[2] === true;
+    const aloneOk = A.n === 1 && A.ddSeg === 0;
+    const fullOk = F.n === 4 && F.ddSeg === 4;
+    const tierOk = T25.n === 1 && T25.ddSeg === 1 && T75.n === 3 && T75.ddSeg === 3;
+    const yellowOk = Y.n === 4 && Y.ddSeg === 4;
+    const w01Ok = Z.n === 1 && Z.ddSeg === 0 && Z.dmg > 0;
+    const revOk = R.noApp && R.noApp.n === 1 && R.noApp.ddSeg === 4
+      && R.noAppBack && R.noAppBack.n === 4 && R.noAppBack.ddSeg === 4
+      && R.noSet && R.noSet.n === 1 && R.noSet.ddSeg === 0
+      && R.noSetBack && R.noSetBack.n === 4 && R.noSetBack.ddSeg === 4 && o.restore === true;
+    c761 = !!shapeOk && aloneOk && fullOk && tierOk && yellowOk && w01Ok && revOk;
+    n761 = "①声明 ddSeg[" + JSON.stringify(d.seg) + "]（max/init/internal）"
+      + "｜②只有 a32 ⇒ ddSeg " + A.ddSeg + "、段数 " + A.n
+      + "｜③延1 实消 100 ⇒ ddSeg " + F.ddSeg + "、段数 " + F.n + "（累计 " + (F.dmg || 0).toFixed(3) + "）"
+      + "｜④实消 25/75 ⇒ ddSeg " + T25.ddSeg + "/" + T75.ddSeg + "、段数 " + T25.n + "/" + T75.n
+      + "｜⑤黄灯分支（e11→延1）⇒ ddSeg " + Y.ddSeg + "、段数 " + Y.n
+      + "｜⑥W-01 实消 0 ⇒ ddSeg " + Z.ddSeg + "、轴行仍 " + Z.n + " 段（伤害 " + (Z.dmg || 0).toFixed(3) + "）"
+      + "｜⑦反向：摘 append ⇒ " + JSON.stringify(R.noApp) + "（还原 " + JSON.stringify(R.noAppBack) + "）、"
+      + "摘延1 派生 ⇒ " + JSON.stringify(R.noSet) + "（还原 " + JSON.stringify(R.noSetBack) + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n761 = "ERR " + (e && e.stack); }
+  add("C761", "灯灯强光穿射段数(读真消耗量·每25+1·≤4·W-01·反向)", c761, n761);
+
+  let c762 = false, n762 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('灯灯');
+      var S = window.DATA_STATES['灯灯'], BASE = JSON.stringify(S);
+      function cfg(chain){ var x = ECHO_CONFIG['灯灯'] = ECHO_CONFIG['灯灯'] || {}; x.chain = (chain === undefined ? 0 : chain); delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '灯灯', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, chain){ cfg(chain); Mon.resetRun(); return runSimulation(rows); }
+      function left(rows){ return ((sim(rows).mech || {})['灯灯'] || {})['ddJgLeft']; }
+      function seq(trigger, list){
+        var out = [];
+        for (var k = 1; k <= list.length; k++) {
+          var rows = [mk(trigger, 1)];
+          for (var j = 0; j < k; j++) rows.push(mk(list[j], 2 + j));
+          out.push(left(rows));
+        }
+        return out;
+      }
+      var out = {};
+      out.enter = { red: left([mk('a41', 1)]), yellow: left([mk('a51', 1)]), none: left([mk('a01', 1)]) };
+      // 红灯聚光：4 次普攻/重击后退出（第 5 次不再减）
+      out.redSeq = seq('a41', ['a14', 'a15', 'a16', 'z11', 'a14']);
+      // 黄灯聚光：6 次强光后退出（第 7 次不再减）
+      out.yellowSeq = seq('a51', ['a31', 'a31', 'a31', 'a31', 'a31', 'a31', 'a31']);
+      // 侧别门：黄灯聚光里施放红灯聚光技能 a14 **不**扣黄灯计数
+      out.crossSide = left([mk('a51', 1), mk('a14', 2)]);
+      // 反向自证：摘 a41 的 ddJgLeft 写 ⇒ 计数不进（0），后续 a14 也不会减
+      var R = S.rules, iEnter = -1;
+      for (var i = 0; i < R.length; i++) {
+        if (R[i].set && R[i].set['ddJgLeft'] != null && R[i].when && String(R[i].when.skill) === 'a41' && iEnter < 0) iEnter = i;
+      }
+      var rev = { idx: [iEnter] };
+      if (iEnter >= 0) {
+        var bset = R[iEnter].set; R[iEnter].set = {};
+        rev.noEnter = left([mk('a41', 1), mk('a14', 2), mk('a14', 3)]);
+        R[iEnter].set = bset;
+      }
+      rev.noEnterBack = left([mk('a41', 1), mk('a14', 2), mk('a14', 3)]);
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const E = o.enter || {}, RS = o.redSeq || [], YS = o.yellowSeq || [], R = o.rev || {};
+    const shapeOk = E.red === 4 && E.yellow === 6 && E.none === 0;
+    const redOk = JSON.stringify(RS) === JSON.stringify([3, 2, 1, 0, 0]);
+    const yellowOk = JSON.stringify(YS) === JSON.stringify([5, 4, 3, 2, 1, 0, 0]);
+    const sideOk = o.crossSide === 6;
+    const revOk = R.noEnter === 0 && R.noEnterBack === 2 && o.restore === true;
+    c762 = !!shapeOk && redOk && yellowOk && sideOk && revOk;
+    n762 = "①进入聚光：a41 ⇒ " + E.red + "、a51 ⇒ " + E.yellow + "、无强化技 ⇒ " + E.none
+      + "｜②红灯聚光逐次（a14/a15/a16/z11/a14）⇒ " + JSON.stringify(RS) + "（应 [3,2,1,0,0]）"
+      + "｜③黄灯聚光逐次（6×a31 后第 7 次）⇒ " + JSON.stringify(YS) + "（应 [5,4,3,2,1,0,0]）"
+      + "｜④侧别门：黄灯聚光里施放 a14 ⇒ " + o.crossSide + "（应 6，不扣）"
+      + "｜⑤反向：摘 a41 写 ⇒ " + R.noEnter + "（应 0，还原 " + R.noEnterBack + "）"
+      + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n762 = "ERR " + (e && e.stack); }
+  add("C762", "灯灯聚光退出计数(红4/黄6·到0退出·只记账·反向)", c762, n762);
+
+  let c763 = false, n763 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('灯灯');
+      var S = window.DATA_STATES['灯灯'], BASE = JSON.stringify(S);
+      function cfg(chain){ var x = ECHO_CONFIG['灯灯'] = ECHO_CONFIG['灯灯'] || {}; x.chain = (chain === undefined ? 0 : chain); delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '灯灯', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, chain){ cfg(chain); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['灯灯'] || {}); }
+      function dmgOf(r, sid){ return (r.hits || []).filter(function(h){ return String(h.sid) === sid; })
+        .reduce(function(a, x){ return a + (Number(x.dmg) || 0); }, 0); }
+      var out = { decl: [S.res['blocked'].max, S.res['blocked'].init] };
+      // 强化·前扑 a41：黄灯光能满 = 可得；显式 0 = 未满（记一笔，伤害照算）
+      var full41 = sim([mk('a41', 1)]), empty41 = sim([mk('a41', 1, { ddH: 0 })]);
+      out.a41 = { full: stOf(full41)['blocked'], empty: stOf(empty41)['blocked'],
+                  dmgFull: dmgOf(full41, 'a41'), dmgEmpty: dmgOf(empty41, 'a41') };
+      // 强化·后撤 a51：红灯光能满 = 可得；显式 0 = 未满
+      var full51 = sim([mk('a51', 1)]), empty51 = sim([mk('a51', 1, { ddR: 0 })]);
+      out.a51 = { full: stOf(full51)['blocked'], empty: stOf(empty51)['blocked'],
+                  dmgFull: dmgOf(full51, 'a51'), dmgEmpty: dmgOf(empty51, 'a51') };
+      // 反向自证：摘 a41 的可得性诊断规则 ⇒ 未满时不再记 blocked
+      var R = S.rules, iBlk = -1;
+      for (var i = 0; i < R.length; i++) {
+        if (R[i].gain && R[i].gain['blocked'] != null && R[i].when && String(R[i].when.skill) === 'a41' && iBlk < 0) iBlk = i;
+      }
+      var rev = { idx: [iBlk] };
+      if (iBlk >= 0) { var bg = R[iBlk].gain; R[iBlk].gain = {}; rev.noBlk = stOf(sim([mk('a41', 1, { ddH: 0 })]))['blocked']; R[iBlk].gain = bg; }
+      rev.noBlkBack = stOf(sim([mk('a41', 1, { ddH: 0 })]))['blocked'];
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const D = o.decl || [], A = o.a41 || {}, B = o.a51 || {}, R = o.rev || {};
+    const shapeOk = D[0] === 999 && D[1] === 0;
+    const a41Ok = A.full === 0 && A.empty === 1 && A.dmgFull > 0 && Math.abs(A.dmgFull - A.dmgEmpty) < 1e-6;
+    const a51Ok = B.full === 0 && B.empty === 1 && B.dmgFull > 0 && Math.abs(B.dmgFull - B.dmgEmpty) < 1e-6;
+    const revOk = R.noBlk === 0 && R.noBlkBack === 1 && o.restore === true;
+    c763 = !!shapeOk && a41Ok && a51Ok && revOk;
+    n763 = "①声明 blocked[" + JSON.stringify(D) + "]（max/init）"
+      + "｜②a41：满 ⇒ blocked " + A.full + "、显式 0 ⇒ " + A.empty + "（伤害 " + (A.dmgFull || 0).toFixed(3) + " ↔ " + (A.dmgEmpty || 0).toFixed(3) + "，应逐位同 = W-01 不吞技能）"
+      + "｜③a51：满 ⇒ " + B.full + "、显式 0 ⇒ " + B.empty + "（伤害 " + (B.dmgFull || 0).toFixed(3) + " ↔ " + (B.dmgEmpty || 0).toFixed(3) + "）"
+      + "｜④反向：摘 a41 诊断 ⇒ " + R.noBlk + "（应 0，还原 " + R.noBlkBack + "）"
+      + "｜⑤逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n763 = "ERR " + (e && e.stack); }
+  add("C763", "灯灯满光能替换门(可得性诊断·不吞技能·反向)", c763, n763);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

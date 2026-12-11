@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 284,
-    "total": 284
+    "supported": 287,
+    "total": 287
   },
   "resources": [
     {
@@ -4412,9 +4412,75 @@
         "window": "na",
         "write": "supported"
       },
+      "key": "blocked",
+      "kind": "count",
+      "packageSha256": "061b407962ace6005c50b8cf496cd364b7a783b407b1c0de5173d14b4608fa4b",
+      "reasons": [],
+      "rid": "灯灯.blocked",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          13,
+          14
+        ],
+        "resource": "bundle.resources[key=\"blocked\"]",
+        "sources": [
+          "灯灯.blocked#src1",
+          "灯灯.blocked#src2"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "灯灯",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "ddJgLeft",
+      "kind": "internal",
+      "packageSha256": "061b407962ace6005c50b8cf496cd364b7a783b407b1c0de5173d14b4608fa4b",
+      "reasons": [],
+      "rid": "灯灯.ddJgLeft",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          10,
+          11,
+          12,
+          9
+        ],
+        "resource": "bundle.resources[key=\"ddJgLeft\"]",
+        "sources": [],
+        "stateWrites": [
+          "灯灯.ddJgLeft#set1",
+          "灯灯.ddJgLeft#set2",
+          "灯灯.ddJgLeft#set3",
+          "灯灯.ddJgLeft#set4"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "灯灯",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
       "key": "ddRed",
       "kind": "flag",
-      "packageSha256": "79ad30634da8bd29af710ebd27a5bbddf475b16ad3f0dc67cb8407781f0c9144",
+      "packageSha256": "061b407962ace6005c50b8cf496cd364b7a783b407b1c0de5173d14b4608fa4b",
       "reasons": [],
       "rid": "灯灯.ddRed",
       "sourceAnchors": {
@@ -4443,13 +4509,44 @@
         "kind": "supported",
         "reader": "na",
         "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "ddSeg",
+      "kind": "internal",
+      "packageSha256": "061b407962ace6005c50b8cf496cd364b7a783b407b1c0de5173d14b4608fa4b",
+      "reasons": [],
+      "rid": "灯灯.ddSeg",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          6,
+          7
+        ],
+        "resource": "bundle.resources[key=\"ddSeg\"]",
+        "sources": [],
+        "stateWrites": [
+          "灯灯.ddSeg#set1",
+          "灯灯.ddSeg#set2"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "灯灯",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
         "unknown": "supported",
         "window": "na",
         "write": "supported"
       },
       "key": "红灯光能",
       "kind": "count",
-      "packageSha256": "79ad30634da8bd29af710ebd27a5bbddf475b16ad3f0dc67cb8407781f0c9144",
+      "packageSha256": "061b407962ace6005c50b8cf496cd364b7a783b407b1c0de5173d14b4608fa4b",
       "reasons": [],
       "rid": "灯灯.红灯光能",
       "sourceAnchors": {
@@ -4481,7 +4578,7 @@
       },
       "key": "黄灯光能",
       "kind": "count",
-      "packageSha256": "79ad30634da8bd29af710ebd27a5bbddf475b16ad3f0dc67cb8407781f0c9144",
+      "packageSha256": "061b407962ace6005c50b8cf496cd364b7a783b407b1c0de5173d14b4608fa4b",
       "reasons": [],
       "rid": "灯灯.黄灯光能",
       "sourceAnchors": {
@@ -9126,9 +9223,9 @@
       }
     },
     "data": {
-      "bytes": 1115642,
+      "bytes": 1124573,
       "file": "data/机制-状态.js",
-      "sha256": "92054deee01eadaae97b377f4816ff910c4ebed21e46fa33f3ca996fd35f3bd9"
+      "sha256": "5b19d38e196cb72b0edda9a8f7b2a2076f8ad4b0e10e8e7ec4f7544a07eaa192"
     },
     "engine": {
       "bytes": 1424107,
@@ -9136,14 +9233,14 @@
       "sha256": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750"
     },
     "generator": {
-      "bytes": 23907,
+      "bytes": 23934,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "3b95e3fb119aeec366e0b5cb9a931377c596ed9b09ac2ea57d3b1336764bcb23"
+      "sha256": "607a992cbfc9268c07e295a04e8217d24718e096b0ce165da99d373e00769f9c"
     },
     "packages": {
-      "bytes": 640762,
+      "bytes": 647297,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "d0ce512543007b07c91a0b28f3aac5381d8a83ad6a82d29ec1bb5c78b749c874"
+      "sha256": "ebd7e05f4f0040e2b1d4e8de54771c9ac579f0f5f962f4310c2fcec71b1a640d"
     },
     "runtime": {
       "bytes": 104800,
@@ -9162,41 +9259,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 284,
+        "na": 287,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 284
+        "supported": 287
       },
       "reader": {
         "blocked": 0,
-        "na": 247,
+        "na": 250,
         "supported": 37
       },
       "target": {
         "blocked": 0,
-        "na": 281,
+        "na": 284,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 268,
+        "na": 271,
         "supported": 16
       },
       "window": {
         "blocked": 0,
-        "na": 228,
+        "na": 231,
         "supported": 56
       },
       "write": {
         "blocked": 0,
         "na": 6,
-        "supported": 278
+        "supported": 281
       }
     },
-    "supported": 284,
-    "total": 284
+    "supported": 287,
+    "total": 287
   }
 }

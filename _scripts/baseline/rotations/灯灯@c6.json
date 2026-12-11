@@ -223,8 +223,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 175422,
-  "cumRaw": 175421.745,
+  "cum": 202403,
+  "cumRaw": 202403.094,
   "hits": [
    {
     "sid": "a01",
@@ -389,9 +389,57 @@
      "wp:灯灯:0",
      "wp:灯灯:top:er"
     ]
+   },
+   {
+    "sid": "a32",
+    "idx": 13,
+    "dmg": 8993.783,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "ckml_p5b_灯灯",
+     "dd_t_atk",
+     "dd_t_elem",
+     "mu_25",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
+   },
+   {
+    "sid": "a32",
+    "idx": 14,
+    "dmg": 8993.783,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "ckml_p5b_灯灯",
+     "dd_t_atk",
+     "dd_t_elem",
+     "mu_25",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
+   },
+   {
+    "sid": "a32",
+    "idx": 15,
+    "dmg": 8993.783,
+    "buffIds": [
+     "ch__4_skill_64",
+     "ch__6_atk_65",
+     "ckml_p5b_灯灯",
+     "dd_t_atk",
+     "dd_t_elem",
+     "mu_25",
+     "st_dd_c1",
+     "wp:灯灯:0",
+     "wp:灯灯:top:er"
+    ]
    }
   ],
-  "hitCount": 12,
+  "hitCount": 15,
   "effTotal": 0
  },
  "verified": "pending",
