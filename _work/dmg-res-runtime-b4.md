@@ -300,6 +300,6 @@ runtime 专项 ⑬ 对每条 blocked 资源单独成包（`projectPilotPackage`�
 ## 12. 提交
 
 - 实现提交：**`56628dac`**（16 文件，+1708/−148），显式路径 `git add`，**未推送**。
-- 文档提交：本报告 + `_memory/WORKLOG.md`（紧随其后的一条）。
+- 文档/测试收尾提交：`f639cdc0`（本报告 + WORKLOG）→ `706f9483`（C743 读数回写）→ 本条（UI 测试的 SSR 组件宿主显式挂 vue 插件 + 本行说明）。
 - 只提交：§2 列表 + `_work/dmg-res-runtime-b4.md`（`_work/` 被忽略，显式 `-f`）+ `_memory/WORKLOG.md`。
 - 未提交：`ui-v2/dist/`（未构建）、`ui-v2/node_modules/`（本地复制，gitignore）、`.jxai/tmp/`（探针）、`_export/` 等既有未跟踪项。

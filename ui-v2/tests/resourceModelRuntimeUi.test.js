@@ -7,6 +7,7 @@ import { simulateAxis } from '../src/engine/bridge.js'
 import { runtimeBlockedTop, runtimeFlagLabel, runtimeStatusOf } from '../src/calculation/resourceModelRuntimeStatus.js'
 import { createTeamStore } from '../src/team/teamStore.js'
 import { componentServer, mountComponent } from './helpers/componentHost.js'
+import vue from '@vitejs/plugin-vue'
 
 const SHA12 = /^[0-9a-f]{12}$/
 const DIGEST16 = /^[0-9a-f]{16}$/
@@ -115,7 +116,7 @@ test('teamStore：开关随 input 走；关闭（null/空串/false）必须显�
 })
 
 test('状态块：SSR 开/关两态可读，小屏靠换行流式布局（无固定宽度/无绝对定位）', async t => {
-  const server = await componentServer(t)
+  const server = await componentServer(t, { configFile: false, plugins: [vue()] })
   const { default: Block } = await server.ssrLoadModule('/src/calculation/ResourceModelRuntimeStatus.vue')
   const render = runtime => renderToString(createSSRApp(Block, {
     snapshot: { input: { team: { main: '长离' } }, result: { resourceModelRuntime: runtime } },
@@ -143,7 +144,7 @@ test('状态块：SSR 开/关两态可读，小屏靠换行流式布局（无固
 })
 
 test('计算口径表单：实验开关默认关闭、可切开启，提交随 patch 带 1 / null，状态块就地显示', async t => {
-  const server = await componentServer(t)
+  const server = await componentServer(t, { configFile: false, plugins: [vue()] })
   const { default: Settings } = await server.ssrLoadModule('/src/calculation/CalculationSettings.vue')
   const { default: ClientSettings } = await server.ssrLoadModule('/src/calculation/CalculationSettings.vue.test-client.js')
   // 真目录 + 真输入：表单里还挂着目标/多怪/轴级输入三段，用残缺 catalog 渲染会失真（那不是被测对象）
