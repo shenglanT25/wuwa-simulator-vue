@@ -84,6 +84,22 @@
 - **理由**：B0 是修 bug，不是改架构；混在一起会增加风险。
 - **影响**：B0 handover（`resource-b0-handover`）的 4 条红项在旧结构上继续修；统一模型的 `ResourceDef/SourceDef/ConsumerDef` 五实体不在 B0 引入。
 
+### ADR-8 · `scope:"target"` 的所有 state 类型都按目标分桶（W-20 裁定）
+- **状态**：accepted
+- **日期**：2026-12-11
+- **背景**：B1c 的冻结口径 F3 只对**数值资源**（energy/stack/count）按目标分桶，把 window/flag/form/internal 视为「只声明 scope、不分桶」。但引擎事实相反：`_set` 只判 `resDef[rid].targetScoped`，flag 与时刻戳和数值资源一样写进 `st.tres[key]`；读侧 `_resTargetView` / `_targetResValue` 也按同一把 key 取。现库 3 条非数值 targetScoped（千咲 2 时刻戳 + 1 flag）因此在模型与引擎之间产生账本差异（B1c 登记为 `targetScoped.nonNumeric`，待裁）。
+- **决策**：`scope:"target"` 时**所有** state 类型（energy/stack/count/flag/form/internal/window）一律按目标分桶（`bucket=perTarget`）；模型不再产出 `targetScoped.nonNumeric` 差异类。W-20（赞妮【烈阳余烬】按目标分箱）与本裁定同源：分箱是 scope 的函数，与 kind 无关。
+- **理由**：模型口径必须描述引擎真实账本，而不是反过来要求引擎改；按 kind 分桶会让「同一目标下的 flag/时刻戳」在迁移后串账。
+- **影响**：`_scripts/resource-model-adapter.mjs` 的 `bucketOf` 与 FROZEN F3；B1d dry-run 的 3 条登记清零；B1e 迁移 UI/账本时按目标分箱不再需要 kind 特例。证据：`鸣潮伤害模拟器.html` 的 `_set`/`_targetResValue`/`seedAxis`。
+
+### ADR-9 · 窗口 `init:0` 在模型层归一为 -99 哨兵（生产数据不动）
+- **状态**：accepted
+- **日期**：2026-12-11
+- **背景**：B1d 的 19 条窗口候选里 16 条是 legacy `init:0`。窗口语义的地基是**负数哨兵**（负数 = 进场时窗已关）；`0` 与「未开窗」同形，`t <= res.x` 这类读法在 t=0 会把未开窗误判成窗内。
+- **决策**：适配器产物（模型层）把窗口 `init` 的 `0` 归一为 `-99` 哨兵，逐条写进 `legacy.notes`；**生产数据这一批不改**（dry-run 只读，运行时不产生任何漂移）。B1e 迁移数据时随迁移一并改成 -99，并在迁移批的 baseline 上核 t=0 边界。
+- **理由**：0 是历史默认值而不是语义值；模型先统一口径，避免 B1e 把「0 = 合法未开窗」写进新数据。只改模型层可以把「口径变更」与「数字变更」拆成两批，各自可验收。
+- **影响**：`resource-model-adapter.mjs` 的 `windowPlan`、`resource-model-schema.mjs` 的 `NEVER_OPEN_SENTINEL`；16 条窗口的 `legacy.notes` 带「哨兵归一」；`window.partial` 从 19 条降到 1 条（只剩开窗写点在引擎内联的心·chilingArm）。
+
 ---
 
 *本文件只追加，不删除。*

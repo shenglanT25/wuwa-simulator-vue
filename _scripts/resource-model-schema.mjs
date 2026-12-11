@@ -130,7 +130,7 @@ export const HARD_RULES = [
   { code: 'C13', title: 'gen ∈ known|unknown 且 unknown 必须带非空 why（旧 genWhy）', doc: '§3.15 C13 · pilot schema S5' },
   { code: 'C14', title: "axisVal('<key>') / unknownInput 必须有同名 axisInputs 声明", doc: '§3.15 C14 · pilot schema S5' },
   { code: 'C15', title: 'init 表达式不得引用资源（res.<key>）', doc: '§3.15 C15 · §3.16 K2' },
-  { code: 'C16', title: 'WindowDef 必填 opens[](非空)/close；init 负数哨兵；非窗口不得有窗口字段', doc: '§3.2b · B1c 缺口 9' },
+  { code: 'C16', title: 'WindowDef 必填 opens[](非空，或 open.fromInit:true)/close；init 负哨兵（fromInit 走带哨兵的表达式）；非窗口不得有窗口字段', doc: '§3.2b · B1c 缺口 9 · B1d' },
   { code: 'C17', title: 'StateWriteDef 原语与值类型自洽（flag 布尔 / 数值），clear 不带值', doc: 'B1c 缺口 1 · §3.15 C8' },
   { code: 'C19', title: 'kind 附属结构：stack{dur,decay} 只给 stack，form{role} 只给 form', doc: 'B1c 缺口 4' },
   { code: 'C20', title: 'PassiveDef 扩展：linear 有 per 无 value；conditional 有 value 无 per/threshold', doc: 'B1c 缺口 5' },
@@ -138,7 +138,7 @@ export const HARD_RULES = [
   { code: 'C22', title: '通用包 scope:"generic" 必写 whenSet + instantiate，角色包不得写', doc: 'B1c 缺口 7' },
   { code: 'C23', title: 'ResGainDef：res 指向本包数值资源、分支 kind 唯一、cap/dur/icd 自洽', doc: 'B1c 缺口 6' },
   { code: 'C24', title: 'ManualFieldDef：id=<角色>.resCol，label 不得与资源同名', doc: 'B1c 缺口 12' },
-  { code: 'C25', title: 'WindowDef opens[] 每条 dur>0 / refresh 合法', doc: 'B1c 缺口 9' },
+  { code: 'C25', title: 'WindowDef opens[] 每条 dur>0（正数或表达式，表达式里的 res/axisVal 必须可解析）/ refresh 合法', doc: 'B1c 缺口 9 · B1d' },
 ];
 
 /** 告警表：只提示，不判红。 */
@@ -155,6 +155,14 @@ const AXIS_CALL = /axisVal\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\)/g;
 const RES_REF = /(?<![\w$])res\s*\.\s*([^\s.()[\]{},;:+\-*/%<>=!&|?'"]+)/gu;
 // init 里出现任何 res.<key> / res['x'] 都算跨资源读（C15）。
 const INIT_RES_HINT = /(?<![\w$])res\s*[.[]/;
+/**
+ * B1d：`open.fromInit` 的窗口 init 表达式必须自带**负数哨兵分支**（`… ? axisVal('x') + 24 : -1`），
+ * 否则「未开窗」没有可判状态（进场默认 0 = t=0 就在窗内）。
+ * 只认分支/参数位置上的负数字面量：`x - 1` 这类减法不算（前一个非空白字符必须是 `:`、`,`、`(` 或行首）。
+ */
+export const NEG_SENTINEL = /(?:^|[:,(])\s*-\s*\d/;
+/** B1d：窗口「从未开窗」的模型侧哨兵（legacy `init:0` 在模型层归一成它，生产数据不改）。 */
+export const NEVER_OPEN_SENTINEL = -99;
 
 // ────────────────────────────────────────────────────────────── 小工具
 
@@ -415,6 +423,25 @@ function checkInit(ctx, def, at, kind, keys) {
   if (kind === 'window') {
     // §3.2b + v2：负哨兵 = 「进场时窗在过去（已关）」。生产件用 -99 / -1 两种写法，
     // 0 或正数会让「未开窗」看起来像「窗内」—— 这条是窗口语义的地基，不能放宽。
+    // B1d：`open.fromInit:true` 的窗口起点由 init 表达式决定（如 `axisVal('fllCmdAt') >= 0 ? … + 24 : -1`），
+    // 此时 init 必须是**带负数哨兵分支的表达式**；常量 init 一律仍按负哨兵校验（常量 = 窗永不靠 init 打开）。
+    const fromInit = isObj(def.open) && def.open.fromInit === true;
+    if (fromInit) {
+      if (mode !== 'expr') {
+        ctx.err('C16', `${at}.init`,
+          'open.fromInit 要求窗口 init 是表达式（起点由轴级输入/初值决定）；常量 init 配 fromInit 自相矛盾 —— 常量哨兵表示「窗永远不打开」');
+        return;
+      }
+      const expr = stringField(ctx, init, 'value', `${at}.init`, { code: 'C16' });
+      if (!expr) return;
+      checkInitRefs(ctx, expr, `${at}.init.value`);
+      if (!NEG_SENTINEL.test(expr)) {
+        ctx.err('C16', `${at}.init.value`,
+          'open.fromInit 的 init 表达式必须自带负数哨兵分支（如 `axisVal(\'x\') >= 0 ? axisVal(\'x\') + 24 : -1`）'
+          + '—— 没有哨兵时「未开窗」会被当成 t=0 就在窗内');
+      }
+      return;
+    }
     if (mode !== 'const' || !isNum(init.value) || init.value > -1) {
       ctx.err('C16', `${at}.init`, '窗口的 init 必须是负数哨兵 {mode:"const", value:-99|-1|…}（负数 = 进场时窗已关）');
     }
@@ -495,7 +522,7 @@ function validateResource(ctx, def, at, indexes) {
   if (!isObj(def)) { ctx.err('SCHEMA', at, 'ResourceDef 必须是对象'); return null; }
   unknownKeys(ctx, def, at, ['id', 'chr', 'key', 'label', 'kind', 'max', 'init', 'unit', 'unlock',
     'determinism', 'scope', 'pool', 'readers', 'noReaderWhy', 'ui', 'legacy', 'note',
-    'stack', 'form', 'opens', 'refresh', 'close']);
+    'stack', 'form', 'opens', 'open', 'refresh', 'close']);
   ctx.stats.resources++;
 
   const id = stringField(ctx, def, 'id', at);
@@ -593,30 +620,74 @@ function validateResource(ctx, def, at, indexes) {
   return { id, kind, at };
 }
 
+/**
+ * opens[].dur（B1d）：窗口时长可以是**正数**，也可以是**表达式**（旧库 `t + (chain >= 4 ? 17 : 10)`）。
+ * 表达式里的 `res.<键>` 必须能在本角色解析（REF）；`axisVal('<key>')` 由全局 C14 兜底。
+ * 纯数字字符串（"0"/"-1"）不当表达式：那是数值写法的伪装，正负都该直接写数字。
+ */
+function durField(ctx, holder, key, at, keys) {
+  const p = `${at}.${key}`;
+  const v = holder[key];
+  if (!present(v)) { ctx.err('C25', p, '缺 dur（窗口时长：正数或表达式）'); return undefined; }
+  if (isNum(v)) {
+    if (!(v > 0)) ctx.err('C25', p, `dur 必须大于 0（当前 ${v}）`);
+    return v;
+  }
+  if (typeof v === 'string') {
+    const expr = v.trim();
+    if (!expr) { ctx.err('C25', p, 'dur 表达式不能为空'); return undefined; }
+    if (/^-?\s*\d+(\.\d+)?$/.test(expr)) {
+      ctx.err('C25', p, `dur 写成了字符串数字（"${v}"）—— 常量时长请直接写数字，表达式必须是真表达式`);
+      return undefined;
+    }
+    checkExprRefs(ctx, expr, p, keys);
+    return expr;
+  }
+  ctx.err('C25', p, `dur 必须是正数或非空表达式（当前 ${typeName(v)}）`);
+  return undefined;
+}
+
 /** §3.2b + v2：窗口 = 时刻资源；opens[] / refresh / close 三条语义必须显式声明（C16 / C25）。 */
 function checkWindowFields(ctx, def, at, kind, keys) {
-  const WINDOW_KEYS = ['opens', 'refresh', 'close'];
+  const WINDOW_KEYS = ['opens', 'open', 'refresh', 'close'];
+  const WHY_OUTSIDE = {
+    opens: '普通资源的开/关请用 StateWriteDef/Source/Consumer（opens[] 只属窗口）',
+    open: 'open{fromInit} 只描述「窗口起点由 init 表达式决定」，只属 kind="window"',
+    refresh: 'refresh 是窗口的续期口径（reset/keep），普通资源请用 stack.decay',
+    close: 'close 是窗口的关窗口径（expire/cond），普通资源请用 StateWriteDef.role="close"',
+  };
   if (kind !== 'window') {
     for (const k of WINDOW_KEYS) {
       if (present(def[k])) {
-        ctx.err('C16', `${at}.${k}`,
-          `${k} 只允许写在 kind="window" 的资源上（普通资源的开/关请用 StateWriteDef/Source/Consumer；`
-          + '旧 `open` 写法已并入 `opens[]`）');
+        ctx.err('C16', `${at}.${k}`, `${k} 只允许写在 kind="window" 的资源上 —— ${WHY_OUTSIDE[k]}`);
       }
     }
     return;
   }
   // v2：多开窗是常态（同一窗被 2~4 个技能以不同时长打开），单点写法用长度 1 的 opens[]。
   const opens = arrayField(ctx, def, 'opens', at, { code: 'C16' });
-  if (opens.length === 0) {
-    ctx.err('C16', `${at}.opens`, '窗口至少要写一条开窗（opens[] 非空）—— 没有开窗写点的时刻资源是 form/icd，不是窗口');
+  // B1d：close-only 窗口（起点由 init 表达式/轴级输入决定）用 open.fromInit 表达，此时 opens[] 可以为空。
+  const open = objectField(ctx, def, 'open', at, { optional: true, allowed: ['fromInit', 'note'], code: 'C16' });
+  let fromInit = false;
+  if (open) {
+    const fi = boolField(ctx, open, 'fromInit', `${at}.open`, { code: 'C16' });
+    if (fi !== true) {
+      ctx.err('C16', `${at}.open.fromInit`, 'open.fromInit 只能写 true（没有「由 init 决定的起点」就不要写 open）');
+    }
+    fromInit = fi === true;
+    stringField(ctx, open, 'note', `${at}.open`, { optional: true, allowEmpty: true });
+  }
+  if (opens.length === 0 && !fromInit) {
+    ctx.err('C16', `${at}.opens`,
+      '窗口至少要写一条开窗（opens[] 非空，或 open.fromInit:true 表示起点由 init 表达式决定）—— '
+      + '没有任何开窗来源的时刻资源是 form/icd，不是窗口');
   }
   opens.forEach((o, i) => {
     const oAt = `${at}.opens[${i}]`;
     if (!isObj(o)) { ctx.err('C16', oAt, '开窗项必须是对象 {on, when?, gate?, dur, refresh?}'); return; }
     unknownKeys(ctx, o, oAt, ['on', 'when', 'gate', 'dur', 'refresh'], 'C16');
     stringField(ctx, o, 'on', oAt, { code: 'C16' });
-    numberField(ctx, o, 'dur', oAt, { code: 'C25', positive: true });
+    durField(ctx, o, 'dur', oAt, keys);
     if (present(o.when) && !isObj(o.when)) ctx.err('C16', `${oAt}.when`, 'when 必须是对象（与 SourceDef.when 同形）');
     arrayField(ctx, o, 'gate', oAt, { code: 'C16', optional: true }).forEach((g, gi) => {
       if (typeof g !== 'string' || !g.trim()) ctx.err('C16', `${oAt}.gate[${gi}]`, '门必须是非空表达式字符串');
@@ -2023,6 +2094,75 @@ export const SELFTEST_CASES = [
   {
     name: 'v2 正例：开窗带 gate（旧 `if` 不再让窗口候选被拒）', ok: true, codes: [],
     mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens[0].gate = ['chain >= 1']; },
+  },
+  // ── B1d：动态开窗时长（C25 放宽到表达式）与 close-only 窗口（C16 open.fromInit）
+  {
+    name: 'B1d 正例：开窗时长写表达式（链分档，旧 t + (chain >= 4 ? 17 : 10) 的形状）', ok: true, codes: [],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens[0].dur = '(chain >= 4 ? 17 : 10)'; },
+  },
+  {
+    name: 'B1d 正例：开窗时长表达式可读本角色资源', ok: true, codes: [],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens[0].dur = '(res.剑势 > 0 ? 12 : 8)'; },
+  },
+  {
+    name: 'C25：开窗时长表达式读了未声明资源（REF，不是静默 0）', ok: false, codes: ['REF'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens[0].dur = '(res.不存在 > 0 ? 12 : 8)'; },
+  },
+  {
+    name: 'C25：开窗时长写成字符串数字 "0"（数值写法伪装成表达式）', ok: false, codes: ['C25'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens[0].dur = '0'; },
+  },
+  {
+    name: 'C25：开窗时长写成负数字符串 "-1"', ok: false, codes: ['C25'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens[0].dur = ' -1 '; },
+  },
+  {
+    name: 'B1d 正例：close-only 窗口（opens=[] + open.fromInit + 带哨兵的 init 表达式）', ok: true, codes: [],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.init = { mode: 'expr', value: "axisVal('ktlMist') >= 0 ? axisVal('ktlMist') + 24 : -1" };
+      r.opens = [];
+      r.open = { fromInit: true, note: '起点由轴级输入 ktlMist 决定（旧库 axisVal 表达式）' };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'B1d 正例：fromInit 窗口同样允许事件再开窗（init 表达式 + opens[]）', ok: true, codes: [],
+    mutate: (m) => {
+      pickRes(m, '卡卡罗.kkSAUntil').init = { mode: 'expr', value: "axisVal('ktlMist') >= 0 ? axisVal('ktlMist') + 24 : -1" };
+      pickRes(m, '卡卡罗.kkSAUntil').open = { fromInit: true };
+    },
+  },
+  {
+    name: 'C16：opens 为空又没写 open.fromInit（窗口没有开窗来源）', ok: false, codes: ['C16'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens = []; },
+  },
+  {
+    name: 'C16：open.fromInit 配常量 init（常量 = 窗永不靠 init 打开，自相矛盾）', ok: false, codes: ['C16'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.opens = [];
+      r.open = { fromInit: true };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C16：open.fromInit 的 init 表达式没有负数哨兵分支', ok: false, codes: ['C16'],
+    mutate: (m) => {
+      const r = pickRes(m, '卡卡罗.kkSAUntil');
+      r.init = { mode: 'expr', value: "axisVal('ktlMist') + 24" };
+      r.opens = [];
+      r.open = { fromInit: true };
+      m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+    },
+  },
+  {
+    name: 'C16：open.fromInit 写 false（字段在、语义空）', ok: false, codes: ['C16'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').open = { fromInit: false }; },
+  },
+  {
+    name: 'C16：非窗口资源写了 open', ok: false, codes: ['C16'],
+    mutate: (m) => { pickRes(m, '卡卡罗.残忍').open = { fromInit: true }; },
   },
 ];
 

@@ -17,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { validateModel } from './resource-model-schema.mjs';
+import { validateModel, NEVER_OPEN_SENTINEL } from './resource-model-schema.mjs';
 import {
   ADAPTER_CODES, FROZEN, UNMAPPED_CLASSES, SELFTEST_CASES,
   loadLegacy, deriveEventEnum, deriveZoneEnum, classifyKind, bucketOf,
@@ -134,14 +134,18 @@ test('生产件：千咲的 targetScoped / 未知生成 / 倍率池 各自落到
   const v = validateModel(r.bundle, opts);
   assert.equal(v.ok, true, JSON.stringify(v.errors));
 
-  // F3：3 条 targetScoped 全是非数值（2 时刻戳 + 1 flag）⇒ scope=target 但不分桶，且逐条登记差异
+  // F3（B1d · W-20 裁定）：3 条 targetScoped 全是非数值（2 时刻戳 + 1 flag），按引擎 st.tres 事实**都**分桶
   const scoped = r.bundle.resources.filter((x) => x.scope === 'target');
   assert.equal(scoped.length, 3);
   for (const res of scoped) {
-    assert.equal(bucketOf(res.kind, res.scope), 'scopeOnly', `${res.id} 不该进 perTarget 桶`);
-    assert.ok(res.legacy.notes.some((n) => n.includes('分桶=scopeOnly')));
+    assert.equal(bucketOf(res.kind, res.scope), 'perTarget', `${res.id} 应进 perTarget 桶（引擎 _set 对非数值也写 st.tres）`);
+    assert.ok(res.legacy.notes.some((n) => n.includes('分桶=perTarget')));
   }
-  assert.equal(r.unmapped.filter((u) => u.class === 'targetScoped.nonNumeric').length, 3);
+  // 反向自证：把 scope 改回 self，桶必须退回 self（判据不是恒真）
+  assert.equal(bucketOf(scoped[0].kind, 'self'), 'self');
+  const allConv = convertAll(legacy, opts);
+  assert.equal(allConv.unmappedGroups.filter((g) => g.code === 'targetScoped.nonNumeric').length, 0,
+    'W-20 之后不该再有非数值 targetScoped 差异登记');
 
   // 未知生成（锯环残响）：determinism=unknown + 一条 AnomalyDef 挂在具体来源上
   const saw = r.bundle.resources.find((x) => x.key === '锯环残响');
@@ -157,23 +161,29 @@ test('生产件：千咲的 targetScoped / 未知生成 / 倍率池 各自落到
   assert.deepEqual(saw.pool, { skillPool: true });
 });
 
-test('生产件：景燃.lx 的 flag 数值写被 F4 拒绝（violation，不致命），改成布尔后消失（反向自证）', () => {
-  const strict = convertCharacter('景燃', legacy, opts);
-  assert.equal(validateModel(strict.bundle, opts).ok, true, '拒绝该写后包仍应合法');
-  const v = strict.violations.filter((x) => x.code === ADAPTER_CODES.FLAG_NUMERIC_WRITE);
-  assert.ok(v.length >= 1, '景燃.lx 的 1/0 写必须被登记');
-  assert.ok(v.every((x) => x.chr === '景燃' && x.at === '景燃.lx.set'));
-  for (const x of v) assert.ok(strict.ruleOpIndex.every((op) => !(op.op === 'set' && op.ruleIndex === x.ruleIndex && op.rid === 'lx' && op.entity)));
+test('生产件：景燃.lx 已是布尔写（0 violation）；改回 1/0 立刻被 F4 抓住（反向自证）', () => {
+  const good = convertCharacter('景燃', legacy, opts);
+  assert.equal(validateModel(good.bundle, opts).ok, true, '包应合法');
+  assert.equal(good.violations.filter((x) => x.code === ADAPTER_CODES.FLAG_NUMERIC_WRITE).length, 0,
+    'B1d 已把 lx 的 1/1/0 改成 true/true/false，生产数据不该再有 flag 数值写');
+  const lxWrites = good.bundle.stateWrites.filter((w) => w.res === '景燃.lx');
+  assert.equal(lxWrites.length, 3);
+  assert.ok(lxWrites.every((w) => w.value.mode === 'const' && typeof w.value.value === 'boolean'),
+    `lx 的三条写必须都是布尔常量：${JSON.stringify(lxWrites.map((w) => w.value))}`);
+  assert.deepEqual(lxWrites.map((w) => w.value.value).sort(), [false, true, true]);
 
-  // 还原成布尔写 = 0 violation（同一个角色，只改这一处）
-  const fixed = freeze(legacy.states['景燃']);
-  for (const rule of fixed.rules) {
-    if (rule.set && typeof rule.set.lx !== 'undefined') rule.set.lx = rule.set.lx === 1 || rule.set.lx === true;
+  // 反向自证：把这三处改回 1/1/0（只在内存克隆里）⇒ violation 必须回来，且写点退化成「无归宿」
+  const broken = freeze(legacy.states['景燃']);
+  for (const rule of broken.rules) {
+    if (rule.set && typeof rule.set.lx !== 'undefined') rule.set.lx = rule.set.lx === true ? 1 : 0;
   }
-  const healed = { ...legacy, states: { ...legacy.states, 景燃: fixed } };
+  const healed = { ...legacy, states: { ...legacy.states, 景燃: broken } };
   const r2 = convertCharacter('景燃', healed, opts);
-  assert.equal(r2.violations.length, 0);
-  assert.equal(r2.bundle.resources.length, strict.bundle.resources.length, '改布尔写不应改变资源数');
+  const v2 = r2.violations.filter((x) => x.code === ADAPTER_CODES.FLAG_NUMERIC_WRITE);
+  assert.equal(v2.length, 3, '改回数值写必须逐条报 3 处');
+  assert.ok(v2.every((x) => x.chr === '景燃' && x.at === '景燃.lx.set'));
+  for (const x of v2) assert.ok(r2.ruleOpIndex.every((op) => !(op.op === 'set' && op.ruleIndex === x.ruleIndex && op.rid === 'lx' && op.entity)));
+  assert.equal(r2.bundle.resources.length, good.bundle.resources.length, '改回数值写不应改变资源数（只拒绝该写）');
 });
 
 test('未知生成缺 why / 缺来源：两条硬错误分别报（C13 / C2 的双向）', () => {
@@ -259,7 +269,7 @@ test('未映射清单：所有出现的 class 都在 UNMAPPED_CLASSES 里声明�
   for (const g of conv.unmappedGroups) assert.ok(declared.has(g.code), `未声明的未映射类别：${g.code}`);
   const fired = new Set(conv.unmappedGroups.map((g) => g.code));
   for (const must of ['reader.expression', 'rule.op.outOfResourceFace', 'res.max.dropped', 'axisInput.extraFields',
-    'window.partial', 'targetScoped.nonNumeric', 'flag.numericWrite', 'passive.legacyProse', 'genericRule.outOfFace',
+    'window.partial', 'passive.legacyProse', 'genericRule.outOfFace',
     'condTerm.deprecated']) {
     assert.ok(fired.has(must), `未映射清单缺关键类别：${must}`);
   }
@@ -267,6 +277,11 @@ test('未映射清单：所有出现的 class 都在 UNMAPPED_CLASSES 里声明�
   for (const gone of ['stateWrite.numeric', 'stateWrite.flag', 'stateWrite.form', 'window.rejected', 'stack.duration',
     'consumer.gate', 'consumer.icd', 'rule.anyChr', 'genericBlock', 'resGain.branch', 'resCol.noResource']) {
     assert.ok(!fired.has(gone), `B1c 已映射的类别不该再出现：${gone}`);
+  }
+  // B1d 已收口的类别同样不允许复活：targetScoped.nonNumeric（W-20 裁定）、flag.numericWrite（数据卫生已改布尔）
+  for (const gone of ['targetScoped.nonNumeric', 'flag.numericWrite']) {
+    assert.ok(!fired.has(gone), `B1d 已收口的类别不该再出现：${gone}`);
+    assert.ok(declared.has(gone), `${gone} 的类别声明必须保留（防静默删除口径）`);
   }
   // 每个类别都必须写清 nature/blocksB1c（报告按这两列归类，缺了就是黑箱）
   for (const c of UNMAPPED_CLASSES) {
@@ -293,7 +308,7 @@ test('转换是确定性的：同一份旧声明跑两次，模型包逐字节�
 test('v2 StateWriteDef：旧 set 全部落成写原语，且「摘掉一条 set」后实体数精确减 1（反向自证）', () => {
   const conv = convertAll(legacy, opts);
   const writes = conv.summary.stateWritesTotal;
-  const flagDropped = conv.unmappedGroups.find((g) => g.code === 'flag.numericWrite').n;
+  const flagDropped = (conv.unmappedGroups.find((g) => g.code === 'flag.numericWrite') || { n: 0 }).n;
   assert.equal(writes + flagDropped, legacySetCount(legacy), '旧 set 条数 = 写原语 + flag 数值写登记（不重不漏）');
   const rec = reconcile(conv);
   const setCheck = rec.checks.find((c) => c.name === 'set ↔ StateWriteDef + flag 数值写登记');
@@ -407,7 +422,7 @@ test('v2 ManualFieldDef：两个「资源列无同名资源」进手工列（丹
   assert.ok(withUi.length >= 4, `同名资源列仍应落到 ui.resCol：${withUi.length}`);
 });
 
-test('v2 窗口收窄：冷却戳不升窗（role=icd）、候选不足进 window.partial，且窗口对账 diff=0', () => {
+test('v2 窗口：冷却戳不升窗（role=icd）、B1d 三类放宽生效、剩余 window.partial 逐条写原因', () => {
   const conv = convertAll(legacy, opts);
   const all = [...conv.characters, ...conv.generics].flatMap((c) => c.windows || []);
   const icd = all.filter((w) => w.role === 'icd').map((w) => w.rid);
@@ -415,12 +430,50 @@ test('v2 窗口收窄：冷却戳不升窗（role=icd）、候选不足进 windo
     assert.ok(icd.includes(must), `${must} 是冷却戳，不该被当窗口`);
   }
   const promoted = all.filter((w) => w.candidate && w.ok);
-  assert.ok(promoted.length >= 30, `升窗太少：${promoted.length}`);
-  assert.ok(promoted.every((w) => w.openRules.length >= 1));
+  assert.ok(promoted.length >= 50, `升窗太少：${promoted.length}`);
+  // 每个升窗都要有「开窗来源」：事件开窗写点，或 open.fromInit（起点由 init 表达式决定）
+  assert.ok(promoted.every((w) => w.openRules.length >= 1 || (w.plan.open && w.plan.open.fromInit === true)),
+    '升窗必须有开窗来源');
+  assert.equal(promoted.filter((w) => w.plan.open && w.plan.open.fromInit === true).map((w) => w.rid).join(','), 'cmdUntil');
   const partial = conv.unmappedGroups.find((g) => g.code === 'window.partial');
   assert.ok(partial && partial.entries.every((e) => e.reasons.length >= 1), 'window.partial 必须逐条写原因');
-  const rec = reconcile(conv).checks.find((c) => c.name === '窗口 ↔ 开窗写点');
+  const rec = reconcile(conv).checks.find((c) => c.name.startsWith('窗口 ↔ 开窗写点'));
   assert.equal(rec.diff, 0);
+  assert.ok(rec.initOpened.includes('弗洛洛.cmdUntil'), `open.fromInit 的窗必须进对账白名单：${JSON.stringify(rec.initOpened)}`);
+});
+
+test('B1d 生产件：23 条阻塞逐条收口（window.partial 19→1、targetScoped.nonNumeric 3→0、passive 1→已结构化），剩余 1 条点名原因', () => {
+  const conv = convertAll(legacy, opts);
+  const byCode = Object.fromEntries(conv.unmappedGroups.map((g) => [g.code, g.n]));
+  assert.equal(byCode['window.partial'], 1);
+  assert.equal(byCode['targetScoped.nonNumeric'], undefined);
+  assert.equal(byCode['flag.numericWrite'], undefined);
+  assert.equal(byCode['passive.legacyProse'], 1);
+  assert.equal(conv.summary.blocksB1c, 1, `blocksB1c 应只剩 1 条：${JSON.stringify(conv.summary.blockingByClass)}`);
+
+  // 唯一剩下的 window.partial = 心.chilingArm（开窗写点在引擎内联，数据层没有）
+  const partial = conv.unmappedGroups.find((g) => g.code === 'window.partial');
+  assert.deepEqual(partial.entries.map((e) => e.at), ['心.chilingArm']);
+  assert.match(partial.entries[0].reasons.join('｜'), /开窗写点不在数据层/);
+
+  // passive 散文：卡提希娅·决意 已被现有 rules/stack 结构化（机械核对出 threshold/per/zone/cap/dur/decay）
+  const pas = conv.unmappedGroups.find((g) => g.code === 'passive.legacyProse');
+  assert.deepEqual(pas.entries.map((e) => e.at), ['卡提希娅.决意']);
+  assert.deepEqual(pas.entries[0].resolvedBy, {
+    ruleIndex: 0, stack: '卡提希娅.决意层', buffId: 'ch__1_cdm_30',
+    threshold: 30, per: 0.25, zone: 'cdm', cap: 4, dur: 15, decay: 'layer',
+  });
+
+  // init=0 的 16 条窗口在模型层归一 -99（生产数据未改，ds 仍 0）；动态时长 2 条；fromInit 1 条
+  const all = [...conv.characters, ...conv.generics].flatMap((c) => c.windows || []);
+  const norm = all.filter((w) => w.candidate && w.ok && /哨兵归一/.test(w.initNote || ''));
+  assert.equal(norm.length, 16, `init 0 归一 -99 的窗口应为 16 条：${JSON.stringify(norm.map((w) => w.rid))}`);
+  assert.ok(norm.every((w) => w.plan.init.mode === 'const' && w.plan.init.value === NEVER_OPEN_SENTINEL));
+  const exprDur = all.filter((w) => w.candidate && w.ok && w.plan.opens.some((o) => typeof o.dur === 'string'));
+  assert.deepEqual(exprDur.map((w) => w.rid).sort(), ['xing', 'mtWin'].sort());
+  const fromInit = all.filter((w) => w.plan && w.plan.open && w.plan.open.fromInit === true);
+  assert.deepEqual(fromInit.map((w) => w.rid), ['cmdUntil']);
+  assert.match(fromInit[0].plan.init.value, /\?.*:\s*-1\s*$/);
 });
 
 // ── 负例：适配器错误码逐个打到（fixture 只改坏一处）
@@ -492,7 +545,7 @@ test('dry-run：产物只落 .jxai/tmp；data/ 关键文件 sha256 前后不变�
     assert.deepEqual(watch.map(sha256), before, 'dry-run 改了生产数据');
     assert.equal(summary.errors.length, 0);
     assert.equal(summary.reconcile.ok, true);
-    assert.equal(summary.failed, summary.violations.length > 0 || !summary.reconcile.ok);
+    assert.equal(summary.failed, summary.violations.length > 0 || !summary.reconcile.ok || summary.blocksB1c > 0);
     // 每个模型包都能被 B1a 校验器接受
     const bundle = JSON.parse(fs.readFileSync(path.join(out, 'model', '千咲.json'), 'utf8'));
     assert.equal(validateModel(bundle, opts).ok, true);

@@ -116,6 +116,43 @@ test('反向自证：C13 / C14 / C15 / C16 改坏必红、还原复绿，且错�
   assert.equal(validateModel(clone()).ok, true);
 });
 
+test('B1d 窗口契约：动态 dur 与 open.fromInit 可用；缺来源 / 常量 init / 无哨兵表达式判红', () => {
+  // 正例 1：动态时长（链分档）
+  const dyn = clone();
+  pickRes(dyn, '卡卡罗.kkSAUntil').opens[0].dur = '(chain >= 4 ? 17 : 10)';
+  assert.deepEqual(validateModel(dyn).errors, []);
+
+  // 正例 2：close-only 窗口 —— opens=[] + open.fromInit + 带负数哨兵分支的 init 表达式
+  const fromInit = clone();
+  const w2 = pickRes(fromInit, '卡卡罗.kkSAUntil');
+  w2.opens = [];
+  w2.init = { mode: 'expr', value: "axisVal('ktlMist') >= 0 ? axisVal('ktlMist') + 24 : -1" };
+  w2.open = { fromInit: true, note: '起点由轴级输入决定' };
+  fromInit.stateWrites = fromInit.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1');
+  assert.deepEqual(validateModel(fromInit).errors, []);
+
+  // 反向 1：摘掉哨兵分支 ⇒ C16 点 init.value（没有「未开窗」可判状态）
+  const noSentinel = structuredClone(fromInit);
+  pickRes(noSentinel, '卡卡罗.kkSAUntil').init = { mode: 'expr', value: "axisVal('ktlMist') + 24" };
+  const r2 = validateModel(noSentinel);
+  assert.deepEqual(codesOf(r2), ['C16']);
+  assert.match(r2.errors[0].path, /\.init\.value$/);
+
+  // 反向 2：常量 init 配 fromInit ⇒ C16 点 init（常量 = 窗永不靠 init 打开）
+  const constInit = structuredClone(fromInit);
+  pickRes(constInit, '卡卡罗.kkSAUntil').init = { mode: 'const', value: -99 };
+  const r3 = validateModel(constInit);
+  assert.deepEqual(codesOf(r3), ['C16']);
+  assert.match(r3.errors[0].path, /\.init$/);
+
+  // 反向 3：opens=[] 又没写 fromInit ⇒ C16 点 opens（窗口没有开窗来源）
+  const noSource = clone();
+  pickRes(noSource, '卡卡罗.kkSAUntil').opens = [];
+  const r4 = validateModel(noSource);
+  assert.deepEqual(codesOf(r4), ['C16']);
+  assert.match(r4.errors[0].path, /\.opens$/);
+});
+
 test('C15 只禁 init 读资源；max / 阈值 / 窗口条件表达式读资源都合法', () => {
   const doc = clone();
   pickRes(doc, '西格莉卡.符文').max = { mode: 'expr', value: 'res.句点 >= 50 ? 4 : 2' };

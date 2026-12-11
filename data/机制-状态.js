@@ -8245,12 +8245,12 @@ window.DATA_STATES = {
       },
       {
         on: "enter", icd: 4,
-        set: { lx: 1 },
+        set: { lx: true },
         why: "1212.json skill[7]【敛神】「每次进入战斗时，景燃获得敛神，每4秒可触发1次」",
       },
       {
         on: "hit", phase: "pre", when: { skill: "延1" },
-        set: { lx: 1 },
+        set: { lx: true },
         why: "1212.json skill[7]【敛神】「施放延奏技能·收山出煞时，景燃获得敛神」——景燃的延奏技能 code = `延1`"
           + "（`data\\角色-技能.js`：延1 = 收山出煞，施放类型 延奏）",
       },
@@ -8270,7 +8270,7 @@ window.DATA_STATES = {
       {
         // ③ 同一次「队友获盾」若持着【敛神】→ 一次给 15 点并移除敛神（一次性，靠 `res.lx` 门，不写 ICD）
         on: "shieldTeam", if: "res.lx",
-        gain: { gh: 15 }, set: { lx: 0 },
+        gain: { gh: 15 }, set: { lx: false },
         why: "1212.json skill[7]【敛神】「附近队伍中除景燃以外的角色获得护盾时，景燃获得15点【鬼护】，并移除敛神」"
           + "（原文这一句没有 0.5 秒 ICD ⇒ 只由【敛神】本身保证一次性；与 ② 是**两条并列的条款**，同一事件各算各的）",
       },
