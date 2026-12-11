@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 289,
-    "total": 289
+    "supported": 291,
+    "total": 291
   },
   "resources": [
     {
@@ -7170,7 +7170,7 @@
       },
       "key": "mtIcd",
       "kind": "form",
-      "packageSha256": "bf455b067db076cd547d7f1e434f927483a80c51e65dcbe16423f6ed297c83f7",
+      "packageSha256": "3be8c3a0a8c21ea83f97c3ffda558ce2cb4f95f6c76d014dbecedfb71082b078",
       "reasons": [],
       "rid": "莫特斐.mtIcd",
       "sourceAnchors": {
@@ -7201,7 +7201,7 @@
       },
       "key": "mtRageUntil",
       "kind": "window",
-      "packageSha256": "bf455b067db076cd547d7f1e434f927483a80c51e65dcbe16423f6ed297c83f7",
+      "packageSha256": "3be8c3a0a8c21ea83f97c3ffda558ce2cb4f95f6c76d014dbecedfb71082b078",
       "reasons": [],
       "rid": "莫特斐.mtRageUntil",
       "sourceAnchors": {
@@ -7225,12 +7225,49 @@
         "reader": "na",
         "target": "na",
         "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "mtSongIcd",
+      "kind": "form",
+      "packageSha256": "3be8c3a0a8c21ea83f97c3ffda558ce2cb4f95f6c76d014dbecedfb71082b078",
+      "reasons": [],
+      "rid": "莫特斐.mtSongIcd",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "resource": "bundle.resources[key=\"mtSongIcd\"]",
+        "sources": [],
+        "stateWrites": [
+          "莫特斐.mtSongIcd#set1",
+          "莫特斐.mtSongIcd#set2",
+          "莫特斐.mtSongIcd#set3",
+          "莫特斐.mtSongIcd#set4",
+          "莫特斐.mtSongIcd#set5"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "莫特斐",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
         "window": "supported",
         "write": "supported"
       },
       "key": "mtWin",
       "kind": "window",
-      "packageSha256": "bf455b067db076cd547d7f1e434f927483a80c51e65dcbe16423f6ed297c83f7",
+      "packageSha256": "3be8c3a0a8c21ea83f97c3ffda558ce2cb4f95f6c76d014dbecedfb71082b078",
       "reasons": [],
       "rid": "莫特斐.mtWin",
       "sourceAnchors": {
@@ -7251,6 +7288,43 @@
       "dimensions": {
         "admission": "na",
         "kind": "supported",
+        "reader": "supported",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "加强音",
+      "kind": "stack",
+      "packageSha256": "3be8c3a0a8c21ea83f97c3ffda558ce2cb4f95f6c76d014dbecedfb71082b078",
+      "reasons": [],
+      "rid": "莫特斐.加强音",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "resource": "bundle.resources[key=\"加强音\"]",
+        "sources": [
+          "莫特斐.加强音#src1",
+          "莫特斐.加强音#src2",
+          "莫特斐.加强音#src3",
+          "莫特斐.加强音#src4",
+          "莫特斐.加强音#src5"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "莫特斐",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
         "reader": "na",
         "target": "na",
         "unknown": "supported",
@@ -7259,7 +7333,7 @@
       },
       "key": "怒气",
       "kind": "count",
-      "packageSha256": "bf455b067db076cd547d7f1e434f927483a80c51e65dcbe16423f6ed297c83f7",
+      "packageSha256": "3be8c3a0a8c21ea83f97c3ffda558ce2cb4f95f6c76d014dbecedfb71082b078",
       "reasons": [],
       "rid": "莫特斐.怒气",
       "sourceAnchors": {
@@ -9304,9 +9378,9 @@
       }
     },
     "data": {
-      "bytes": 1136985,
+      "bytes": 1143553,
       "file": "data/机制-状态.js",
-      "sha256": "43a53bee993c3d24bc9ac47cec23ed5bc24ebe8952696278c1e9cb6ba18e05f8"
+      "sha256": "2a7b892936585f2b1b127bc06eb5904c4410e2db11aa6dc93289f9ac5df690b0"
     },
     "engine": {
       "bytes": 1424107,
@@ -9314,14 +9388,14 @@
       "sha256": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750"
     },
     "generator": {
-      "bytes": 24008,
+      "bytes": 24202,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "d6878d454ed13ada81bb06e0e4784feb71f130712b644bceda0455b26b1223d9"
+      "sha256": "5af130387cb8ace550e7aa6256f4284059869772b22604b24d16d8739d70d58d"
     },
     "packages": {
-      "bytes": 655331,
+      "bytes": 663290,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "df5829d4a16dbbc9b28b7dee731e574d6d11c6744331ab37587b2f54cdaf10de"
+      "sha256": "a25cbed8032aefb26971d649dc1688cf9536ee690d34feb2224dc7039cf83b8d"
     },
     "runtime": {
       "bytes": 104800,
@@ -9340,41 +9414,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 289,
+        "na": 291,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 289
+        "supported": 291
       },
       "reader": {
         "blocked": 0,
-        "na": 252,
-        "supported": 37
+        "na": 253,
+        "supported": 38
       },
       "target": {
         "blocked": 0,
-        "na": 286,
+        "na": 288,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 273,
+        "na": 275,
         "supported": 16
       },
       "window": {
         "blocked": 0,
-        "na": 233,
+        "na": 235,
         "supported": 56
       },
       "write": {
         "blocked": 0,
         "na": 6,
-        "supported": 283
+        "supported": 285
       }
     },
-    "supported": 289,
-    "total": 289
+    "supported": 291,
+    "total": 291
   }
 }

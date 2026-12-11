@@ -42135,8 +42135,11 @@ let c548 = false, n548 = "";
       // ★ parallel/j130（C685）：再 +1 条 `decay:"none"`（弗洛洛.cmdEff，指挥状态 C6 两条互斥窗的容器）
       //   ⇒ 全库 25→**26** 条、none 4→**5**。layer 两名与 tick 一名仍逐字不动、refresh 18 不动
       //   （本批只新增容器，没有把任何既有资源改成别的衰减方式）。
-      && sh.n === 28
-      && (sh.byMode.refresh || []).length === 20 && layerNames.length === 2 && (sh.byMode.none || []).length === 5
+      // ★ dmg-mofei-layers（2026-12-12）：全库 28 → **29** 条、refresh 20 → **21**
+      //   （新增 `莫特斐.加强音`：0~50 层、`decay:"refresh"` + `dur:"res.mtWin - t"` = 窗末对齐浮翼狂想结束时刻）。
+      //   三个非 refresh 名（layer 两名 / tick 一名）逐字不动，判据仍精确、不是放宽。
+      && sh.n === 29
+      && (sh.byMode.refresh || []).length === 21 && layerNames.length === 2 && (sh.byMode.none || []).length === 5
       // ★ B0（2026-12-11）：全库 26 → **28** 条、refresh 18 → **20**（新增 `椿.蕾` 15 秒刷新 与 `布兰特.燃焰` 12 秒刷新）；
       //   layer 两名与 tick 一名逐字不动（判据仍精确，不是放宽）。
       && J(sh.byMode.tick || []) === J(["赞妮.ember"])
@@ -43773,11 +43776,14 @@ let c548 = false, n548 = "";
     //   奥古斯塔（以众愿为冕起手满）/ 珂莱塔（灵萃 z11·z21 消耗）/ 布兰特（ER→固定攻击）/
     //   忌炎（破阵值）/ 椿（含苞窗 + 酣梦）。判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows`
     //   恰等于重录值，其余段严格相等。
-    // ★ dmg-dengdeng-light（2026-12-12）：86 → **90**（+4）—— 灯灯 @0/@1/@3/@6 四段 **cum/rows 重锁**：
+// ★ dmg-dengdeng-light（2026-12-12）：86 → **90**（+4）—— 灯灯 @0/@1/@3/@6 四段 **cum/rows 重锁**：
     //   本批补【强光穿射段数】（延1 真消耗 → 段数派生，轴行 a32 追加 ddSeg-1 段），每段多 3 条命中行
     //   （12 → 15）、累计随之上行。判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值，
     //   其余段严格相等；declOnly（灯灯已进 `DECL_ONLY`）不参与两档对拍，等价性由 `--vs-archive` 承担。
-    const rebOk = fpSkip672 ? true : (rebaselined.length === 90 && rebaselined.every((r) => {
+    // ★ dmg-mofei-layers（2026-12-12）：90 → **93**（+3）—— 莫特斐 @1/@3/@6 三段 cum 重锁：
+    //   固有【节奏自由】的加强音层数接成真层数（1.5%/层、≤50、窗末重置），e11@3.8 的加强音各吃 1 层
+    //   （增伤区 +0.015）⇒ cum 与 fp 都变、行数不变。逐行归因见 `_work\dmg-mofei-layers.md` §4。
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 93 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -44490,7 +44496,9 @@ let c548 = false, n548 = "";
       //   不进本表；同键替换不叠加）。
       // ★ dmg-dengdeng-light（2026-12-12）：86 → **90**（+4，同 C672：灯灯 @0/@1/@3/@6 cum/rows 重锁 —— 强光穿射段数派生）。
       //   判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值。
-      const rebOk678 = rebaselined678.length === 90 && rebaselined678.every((r) => {
+      // ★ dmg-mofei-layers（2026-12-12）：90 → **93**（+3，与 C672 同一批、同一个 fixture）：
+      //   莫特斐 @1/@3/@6 的加强音层数接入 ⇒ cum/fp 重锁、行数不变。
+      const rebOk678 = rebaselined678.length === 93 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
           && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -51727,7 +51735,7 @@ let c548 = false, n548 = "";
   //   loader 注入在 ui-v2 工厂，而本文件 boot() 读的是**未改动**的原版 HTML（原版 HTML 与 data/ 逐字节不变
   //   是 B2a/B2b/B2c 的边界），所以结构性看不到注入。本条守 test-engine 吃得到的五件：
   //   ① 源码契约：★ B5c 构建期默认 = 1（默认开启）/ 显式关闭仍回 legacy（_rmFlagValue 缺省回落到构建期常量）/
-  //      flag 0/1 读数 / 289 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
+//      flag 0/1 读数 / 291 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
   //   ② 写口契约：落账只走 `_set(`，**不许**再出现直写 `st.res[...] =`；env.removed / env.gained 回填在位
   //      （"优先复用正式写口、禁止直写"由本条结构守，行为由 runtime 专项的 ledger 断言守）；
   //   ③ 接线契约：工厂真的 import + 先 resourceState 后 modelRuntime + 开关在 simulate 之前 + 读数进返回值；
@@ -51749,11 +51757,12 @@ let c548 = false, n548 = "";
       && /RESOURCE_MODEL_RUNTIME_DEFAULT : raw;/.test(src)
       && /flag: \{ compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 \}/.test(src)
       && /base\.flag\.effective = 1;/.test(src);
-    // B4：生产包全覆盖 —— 53 个有资源的角色包 / 289 条资源；每条资源的 rid 都内联
+// B4：生产包全覆盖 —— 53 个有资源的角色包 / 291 条资源；每条资源的 rid 都内联
     //   ★ dmg-jingran-xingtu（2026-12-12）：282 → 284（景燃【行途 3 层】+【行途截止时刻】）；
     //   ★ dmg-dengdeng-light（2026-12-12）：284 → 287（灯灯 `ddSeg`／`ddJgLeft`／`blocked`，三处同步）。
     //   ★ dmg-linna-patrol（2026-12-12）：287 → 289（琳奈 `linPatrol`／`linLgLast`，同上三处同步）。
-    const pilotsOk = pilotList.length === 53 && flatPilots.length === 289
+    //   ★ dmg-mofei-layers（2026-12-12）：289 → 291（莫特斐【节奏自由】的 `加强音` 层数 + `mtSongIcd`，同上三处同步）。
+    const pilotsOk = pilotList.length === 53 && flatPilots.length === 291
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -51837,20 +51846,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 53 包/289 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 53 包/291 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-  add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(53包289资源/读者四族/准入六维/审计)", c743, n743);
+  add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(53包291资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-  //        ③ 包门槛：53 包 / 289 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-  //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，与 loader 逐条一致）。
+//        ③ 包门槛：53 包 / 291 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+  //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -51872,7 +51881,7 @@ let c548 = false, n548 = "";
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 289
+    const kindsOk = flatPilots.length === 291
       && pilots.length === 53
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -53134,6 +53143,137 @@ let c548 = false, n548 = "";
       + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n765 = "ERR " + (e && e.stack); }
   add("C765", "琳奈蓄力转换(15溢彩→12.5%流光/0.2秒·a13=8拍·按实际扣·反向)", c765, n765);
+  //  C766 · dmg-mofei-layers：莫特斐固有【节奏自由】的**加强音层数**（真层数 → 增伤区读者）
+  // --------------------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1204.json` skill[7]「节奏自由」逐字）：
+  //    「共鸣解放浮翼狂想持续期间，每次共鸣解放加强音命中后，都会使下次的共鸣解放加强音伤害提升1.5%，
+  //      每0.35秒可触发1次，上限50层。共鸣解放浮翼狂想结束后重置效果层数。」
+  //  落法（数据见 `DATA_STATES.莫特斐`）：`stack.加强音`（0~50、`dur:"res.mtWin - t"` = 窗末对齐浮翼狂想结束）
+  //    + 每层 `zone:"dmg"` / `onlySkills:["r11"]` 的 buff；叠层点 = 四条 `append` 加强音的规则 + 轴里显式的 r11 行
+  //    （追加段不重跑 `Mech.post`，所以只能挂在触发点上）；0.35 秒间隔记在 `res.mtSongIcd`。
+  //  判据（113 号四件套）：① 生产调用（真 `runSimulation` / `Mech.initTeam`+`seedAxis`/`Mech.stateSet`+`Mech.stackStep`）
+  //    ② 成对臂（窗内/窗外、1 层/3 层、0 层 vs 满层、加强音 vs 非加强音）
+  //    ③ 反向自证（per=0 / 摘 if 门 / dur=999 三处改坏必红）④ 逐字节还原。
+  let c766 = false, n766 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('莫特斐');
+      var S = window.DATA_STATES['莫特斐'];
+      var BASE = JSON.stringify(S);
+      var ST = S.stack['加强音'];
+      function cfg(chain){ var x = ECHO_CONFIG['莫特斐'] = ECHO_CONFIG['莫特斐'] || {}; x.chain = (chain == null ? 0 : chain); delete x.mode; }
+      function mk(sk, t){ return { t: t, chr: '莫特斐', skill: sk, mult: null, times: 1, res: 0, note: '' }; }
+      function sim(rows, chain){ cfg(chain); Mon.resetRun(); return runSimulation(rows, null); }
+      function st(r){ return ((r.mech || {})['莫特斐'] || {}); }
+      function r11(r){ return (r.hits || []).filter(function(h){ return h.sid === 'r11'; }); }
+      function song(r){ var l = (r.buffs || []).filter(function(b){ return b && b.id === 'mtf_song_dmg'; }); return l.length ? l[0] : null; }
+      var out = {};
+      out.decl = { max: ST.max, decay: String(ST.decay), dur: String(ST.dur), zone: ST.buff[0].zone,
+        per: ST.buff[0].per, only: (ST.buff[0].onlySkills || []).join(','), icdInit: S.res.mtSongIcd.init };
+      // ② 初始 0（层数只能由窗内命中生成；原文「结束后重置」⇒ 默认 0 才是原文口径，不是满值）
+      out.init0 = (function(){ cfg(0); var m = Mech.initTeam(['莫特斐'], null);
+        Mech.seedAxis(m, [{ t: 1, chr: '莫特斐', skill: '', mult: null, times: 1, res: 0, note: '', event: '' }]);
+        return { v: (m.get('莫特斐') || {}).res['加强音'], live: Mech.stackLive(m, '莫特斐', '加强音', 1) }; })();
+      // ③ 窗内叠层 + 0.35 秒 ICD（r01@1 开窗 1~11）
+      function seq(rows){ var r = sim(rows); return { v: st(r)['加强音'], icd: st(r).mtSongIcd, buf: song(r) }; }
+      out.win = seq([mk('r01', 1), mk('a1', 2)]);                                  // 普攻 1 发 → +1
+      out.icd = seq([mk('r01', 1), mk('a1', 2), mk('a1', 2.2)]);                   // 0.2 秒内 → 不叠
+      out.ok35 = seq([mk('r01', 1), mk('a1', 2), mk('a1', 2.4)]);                  // 0.4 秒后 → 叠
+      out.heavy = seq([mk('r01', 1), mk('a1', 2), mk('a5', 3)]);                   // 重击 2 发 → 同一拍只叠 1
+      out.explicit = seq([mk('r01', 1), mk('a1', 2), mk('r11', 4)]);               // 轴里显式写的加强音行
+      // ③b 队友触发面（原文「队伍中登场角色的普攻/重击命中」）：丹瑾的普攻/重击也叠莫特斐的层
+      out.team = (function(){ ensureChar('丹瑾');
+        var r = sim([mk('r01', 1), { t: 2, chr: '丹瑾', skill: 'a1', mult: null, times: 1, res: 0, note: '' },
+          { t: 3, chr: '丹瑾', skill: 'z11', mult: null, times: 1, res: 0, note: '' }]);
+        return { v: st(r)['加强音'], hits: r11(r).map(function(h){ return [h.t, h.detail.dmgMult]; }) }; })();
+      out.outWin = seq([mk('r01', 1), mk('a1', 2), mk('a1', 12)]);                 // 窗外（窗末 11）→ 不叠且层清零
+      // ④「下次的」+ 每层 1.5%（dmgMult 是「增伤区」的乘子：1.94 起，每层 +0.015）
+      function dm(rows){ var r = sim(rows); return r11(r).map(function(h){ return [h.t, h.detail.dmgMult, (h.buffIds || []).indexOf('mtf_song_dmg') >= 0]; }); }
+      out.dm0 = dm([mk('r01', 1), mk('a1', 2)]);                                   // 打出第 1 层的那一击自己不吃
+      out.dm3 = dm([mk('r01', 1), mk('a1', 2), mk('a1', 2.4), mk('a1', 3), mk('r11', 4)]);   // 1/2/3 层
+      // ⑤ 上限 50：生产写口夹取 + 50 层的 buff 值（= 0.75）
+      out.cap = (function(){ cfg(0); var m = Mech.initTeam(['莫特斐'], null); var z = m.get('莫特斐');
+        z.res.mtWin = 11; var back = Mech.stateSet(m, '莫特斐', '加强音', 80, 1);
+        var bm = new Map(); Mech.stackStep(m, 2, bm); var bf = bm.get('mtf_song_dmg') || null;
+        return { set: back, live: Mech.stackLive(m, '莫特斐', '加强音', 2), value: bf ? bf.value : null,
+          start: bf ? bf.start : null, end: bf ? bf.end : null }; })();
+      // ⑥ W-01：不吞技能（0 层与满层发数相同）+ 窗外的 C5 四发照打 + 只对加强音生效（非加强音两臂逐位相同）
+      var armA = sim([mk('r01', 1), mk('a1', 2), mk('e01', 3), mk('e11', 4)], 6);
+      ST.buff[0].per = 0;
+      var armZ = sim([mk('r01', 1), mk('a1', 2), mk('e01', 3), mk('e11', 4)], 6);
+      ST.buff[0].per = 0.015;
+      function nonSong(r){ return (r.hits || []).filter(function(h){ return h.sid !== 'r11'; }).map(function(h){ return Math.round(h.dmg * 1e6); }); }
+      out.w01 = { hits: r11(armA).length, hitsZero: r11(armZ).length, c5Out: r11(sim([mk('e11', 2)], 6)).length,
+        nonSongSame: JSON.stringify(nonSong(armA)) === JSON.stringify(nonSong(armZ)), songChanged: JSON.stringify(r11(armA).map(function(h){ return h.dmg; })) !== JSON.stringify(r11(armZ).map(function(h){ return h.dmg; })) };
+      // ⑦ 反向自证（三处改坏，逐处还原）
+      var bak = { per: ST.buff[0].per, dur: ST.dur, rules: (S.rules || []).map(function(r){ return r.if; }) };
+      var rev = {};
+      function dmm(rows){ var r = sim(rows); return r11(r).map(function(h){ return h.detail.dmgMult; }); }
+      ST.buff[0].per = 0;
+      rev.per0 = dmm([mk('r01', 1), mk('a1', 2), mk('r11', 4)]);
+      ST.buff[0].per = bak.per;
+      rev.perBack = dmm([mk('r01', 1), mk('a1', 2), mk('r11', 4)]);
+      (S.rules || []).forEach(function(r){ if (r.gain && r.gain['加强音'] && r.if) r.if = ''; });
+      rev.noGate = seq([mk('r01', 1), mk('a1', 2), mk('a1', 2.2)]).v;
+      (S.rules || []).forEach(function(r, i){ if (r.gain && r.gain['加强音']) r.if = bak.rules[i]; });
+      rev.noGateBack = seq([mk('r01', 1), mk('a1', 2), mk('a1', 2.2)]).v;
+      ST.dur = 999;
+      rev.dur999 = seq([mk('r01', 1), mk('a1', 2), mk('a1', 12)]);
+      ST.dur = bak.dur;
+      rev.durBack = seq([mk('r01', 1), mk('a1', 2), mk('a1', 12)]);
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, I = o.init0 || {}, C = o.cap || {}, W = o.w01 || {}, R = o.rev || {};
+    const shapeOk = d.max === 50 && d.decay === 'refresh' && d.dur === 'res.mtWin - t' && d.zone === 'dmg'
+      && Math.abs(d.per - 0.015) < 1e-12 && d.only === 'r11' && d.icdInit === -99;
+    const initOk = I.v === 0 && I.live === 0;
+    const gainOk = (o.win || {}).v === 1 && (o.icd || {}).v === 1 && (o.ok35 || {}).v === 2
+      && (o.heavy || {}).v === 2 && (o.explicit || {}).v === 2;
+    // 队友触发面：丹瑾普攻 → 莫特斐加强音 1 发（当拍 0 层）、丹瑾重击 → 2 发（吃 1 层）；层数 2
+    const teamHits = (o.team || {}).hits || [];
+    const winOk = (o.outWin || {}).v === 0;
+    const buf = (o.icd || {}).buf || {};
+    const bufOk = Math.abs((buf.value || 0) - 0.015) < 1e-12 && buf.zone === 'dmg'
+      && (buf.onlySkills || []).indexOf('r11') >= 0 && Math.abs(buf.start - 2) < 1e-9 && Math.abs(buf.end - 11) < 1e-9;
+    // ★ 基线乘子不写死（`runFull` 的夹具口径与 openEngine 不同：1.12 vs 1.94）——
+    //   改成「以 dm0 那一击为基，每层严格 +0.015」，判据仍精确到 1e-9。
+    const baseDm = (o.dm0 && o.dm0[0] ? o.dm0[0][1] : NaN);
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    const dm3 = o.dm3 || [];
+    const nextOk = Number.isFinite(baseDm) && (o.dm0 || []).length === 1 && o.dm0[0][2] === false
+      && dm3.length === 4 && dm3[0][1] === baseDm && dm3[0][2] === false
+      && near(dm3[1][1], baseDm + 0.015) && dm3[1][2] === true
+      && near(dm3[2][1], baseDm + 0.030) && dm3[2][2] === true
+      && near(dm3[3][1], baseDm + 0.045) && dm3[3][2] === true;
+    const capOk = C.set === 50 && C.live === 50 && Math.abs((C.value || 0) - 0.75) < 1e-12
+      && Math.abs(C.start - 1) < 1e-9 && Math.abs(C.end - 11) < 1e-9;
+    const w01Ok = W.hits === W.hitsZero && W.hits >= 6 && W.c5Out === 4 && W.nonSongSame === true && W.songChanged === true;
+    const teamOk = (o.team || {}).v === 2 && teamHits.length === 3
+      && near(teamHits[0][1], baseDm) && near(teamHits[1][1], baseDm + 0.015) && near(teamHits[2][1], baseDm + 0.015);
+    const revOk = Array.isArray(R.per0) && R.per0.length === 2
+      && near(R.per0[0], baseDm) && near(R.per0[1], baseDm)
+      && Array.isArray(R.perBack) && R.perBack.length === 2
+      && near(R.perBack[0], baseDm) && near(R.perBack[1], baseDm + 0.015)
+      && R.noGate === 2 && R.noGateBack === 1
+      && R.dur999 && R.dur999.v === 1 && R.dur999.buf && near(R.dur999.buf.end, 1001)
+      && R.durBack && R.durBack.v === 0 && o.restore === true;
+    c766 = !!shapeOk && initOk && gainOk && winOk && bufOk && nextOk && capOk && w01Ok && teamOk && revOk;
+    n766 = "分组[形状/初始/叠层/窗外/buff/下次/上限/W-01/队友/反向]=" + JSON.stringify([shapeOk, initOk, gainOk, winOk, bufOk, nextOk, capOk, w01Ok, teamOk, revOk])
+      + "｜①声明 加强音/ICD " + JSON.stringify([d.max, d.decay, d.dur, d.zone, d.per, d.only, d.icdInit])
+      + "｜②初始 " + JSON.stringify(I)
+      + "｜③窗内叠层 r01→a1 " + (o.win || {}).v + "、0.2s 内 " + (o.icd || {}).v + "、0.4s 后 " + (o.ok35 || {}).v
+      + "、重击 a5 " + (o.heavy || {}).v + "、显式 r11 " + (o.explicit || {}).v + "；buff " + JSON.stringify([buf.value, buf.start, buf.end, buf.onlySkills])
+      + "｜④窗外（窗末 11）t=12 → " + (o.outWin || {}).v
+      + "｜⑤下次的：dm0 " + JSON.stringify(o.dm0) + "、dm3 " + JSON.stringify(o.dm3)
+      + "｜⑥上限 50：stateSet(80) ⇒ " + C.set + "、stackLive " + C.live + "、buff " + C.value
+      + "｜⑦W-01 加强音发数 0层/满层 " + W.hits + "/" + W.hitsZero + "、窗外 C5 " + W.c5Out + "、非加强音两臂逐位同 " + W.nonSongSame
+      + "｜⑧队友触发面 丹瑾普攻/重击 → 层 " + (o.team || {}).v + "、加强音 " + JSON.stringify(teamHits)
+      + "｜⑨反向：摘 per ⇒ " + JSON.stringify(R.per0) + "（还原 " + JSON.stringify(R.perBack) + "）、摘 if 门 ⇒ 0.2s 也叠 " + R.noGate + "（还原 " + R.noGateBack + "）、dur=999 ⇒ 窗外层 " + ((R.dur999 || {}).v) + "/窗末 " + ((R.dur999 || {}).buf || {}).end + "（还原 " + ((R.durBack || {}).v) + "）"
+      + "｜⑩逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n766 = "ERR " + (e && e.stack); }
+  add("C766", "莫特斐加强音层数(1.5%/层·≤50·0.35s·窗末重置·下次语义·W-01·反向)", c766, n766);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
