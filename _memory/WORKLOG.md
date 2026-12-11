@@ -14,7 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
-| dmg-cardo-c3（clone lane-dmg-cardo-c3） | C3真窗+5卡+模型准入 | ✅ 2026-12-12；748/1251/452；422轴0差；报告 _work/dmg-cardo-c3.md；未推送 |
+| dmg-cardo-c3-integration | 源347964ad合入、验收/build/8787 | ✅ 2026-12-12；347964ad→ac63fe59；748/1251/452；422轴0差；九闸9/0/0；8787一致；_work/dmg-cardo-c3-integration.md；未推送 |
 | dmg-res-runtime-b5c-integration（本会话） | 来源 `0341a7ab` cherry-pick、指定检查、九闸终验、build、8787 两地址字节核验、WORKLOG/集成报告与显式路径提交 | ✅ 2026-12-12；主库起点 `8614617c`；来源 `0341a7ab`→`75f956db`，无冲突；28/451/742/1246；417 轴默认=显式关闭 0 差异；准入 264/264/0；七类自证 7/7；九闸 9/0/0；dist 3685672 B／SHA-256 `449b81f5…88dca`／SW `449b81f5091a`；8787 双地址 200 且逐字节一致；报告 `_work/dmg-res-runtime-b5c-integration.md`；未跑受限档、未推送 |
 | dmg-res-runtime-b5c（本 lane · 独立克隆 `lane-dmg-res-runtime-b5c`，分支 `parallel/dmg-res-runtime-b5c`，起点 `8614617c`） | B5c 正式默认开启（保留显式关闭）：`RESOURCE_MODEL_RUNTIME_DEFAULT` 0→1、UI 默认选项跟随 `flag.compiled`、显式关闭落 0 回 legacy、`--default-vs-explicit-off` 全库对拍、C743/C745 扩、准入重冻结 | ✅ 完成（2026-12-12；417 轴默认=显式关闭 0 差异、28/28、451/451、742/742、1246/1246、schema H=0/W=72；报告 `_work/dmg-res-runtime-b5c.md`；未 build/8787/推送） |
 | b5b1 | 准入冻结/自证/CI/验收/提交 | ✅ _work/dmg-res-runtime-b5b1.md |
