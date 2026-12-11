@@ -25,7 +25,7 @@ import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 //   B3 条件读者 → 弗洛洛.cmdEff（conditional ×4）｜线性+min → 西格莉卡.祝福（min 6）｜
 //   线性+onlyTypes → 洛瑟菈.jiao｜线性+forChr+min → 露西.后门
 //
-// ★ B4（2026-12-12）：投影从「17 条 pilot 样板」扩到**全部 56 角色 / 282 条资源的生产包**，
+// ★ B4（2026-12-12）：投影从「17 条 pilot 样板」扩到**全部 56 角色 / 284 条资源的生产包**，
 //   准入由 loader 逐资源判定（kind/写口/读者/unknown/target/window 六维），未准入资源 fail-closed。
 //
 // 十三组断言：
@@ -104,12 +104,12 @@ const COVER = {
   坎特蕾拉: ['坎特蕾拉.ktlZ11@c1', '坎特蕾拉.ktlShelIn@c1', '坎特蕾拉.ktlShelOut@c1'],
 }
 
-test('前提：生产包全覆盖（56 角色 / 282 资源），默认开启与内联包都是注入源码常量', () => {
+test('前提：生产包全覆盖（56 角色 / 284 资源），默认开启与内联包都是注入源码常量', () => {
   const charPkgs = compiled.packages.filter((pkg) => pkg.scope === 'character' && pkg.bundle.resources.length)
   assert.equal(packages.length, charPkgs.length, 'B4 起：有资源的角色全部出包（不再维护 pilot 名单）')
   assert.equal(packages.length, 53, '56 个角色里 4 个没有资源声明（N/A），其余 52 个出包；dmg-res-g4 起灯灯也有资源 ⇒ 53')
   assert.deepEqual(packages.map((pkg) => pkg.chr).sort(), charPkgs.map((pkg) => pkg.chr).sort())
-  assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), 282, '全库资源条数（B4 实测 264 + p0 四角色 9 + dmg-res-g4 四角色 9）')
+  assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), 284, '全库资源条数（B4 实测 264 + p0 四角色 9 + dmg-res-g4 四角色 9 + dmg-jingran-xingtu 景燃 2）')
   assert.deepEqual([...new Set(packages.flatMap((pkg) => pkg.migration.pilots.map((p) => p.kind)))].sort(),
     ['count', 'energy', 'flag', 'form', 'internal', 'stack', 'window'])
   for (const pkg of packages) {
@@ -149,7 +149,7 @@ test('前提：生产包全覆盖（56 角色 / 282 资源），默认开启与�
   const drift = checkPackagesData()
   assert.equal(drift.ok, true, '构建期内联包生成件已过期：node ui-v2/build/resourceModelPackages.js --write')
   assert.deepEqual(JSON.parse(RESOURCE_MODEL_PACKAGE_TEXT), JSON.parse(JSON.stringify(packages)), '内联文本必须就是这 53 个包')
-  // ★ B5c：构建期默认 = 1（默认开启）；包来源 = 构建期内联（282 条资源的 id 都在）
+  // ★ B5c：构建期默认 = 1（默认开启）；包来源 = 构建期内联（284 条资源的 id 都在）
   assert.match(resourceModelRuntimeSource, /RESOURCE_MODEL_RUNTIME_DEFAULT = 1;/)
   // 显式关闭仍回 legacy：缺省值只在输入没写开关时才生效
   assert.match(resourceModelRuntimeSource, /\(raw === undefined \|\| raw === null \|\| raw === ''\) \? RESOURCE_MODEL_RUNTIME_DEFAULT : raw/)
@@ -370,16 +370,19 @@ test('③d 景燃【命火】：同一包内「扣点 → 生成 → 清空」�
   ])
   const on = run({ ...jr, resourceModelRuntime: 1 })
   const ledger = ledgerOf(on, '命火')
-  assert.deepEqual(ledger.map((entry) => entry.rule), [8, 7, 7, 7], '规则 8 生成 100、规则 7 每次重击扣 25')
+  // ★ dmg-jingran-xingtu（2026-12-12）：景燃 rules 表插入两条（①⑤b【行途】15 秒到期清零 = 下标 5；
+  //   ⑧b r1 获得 3 层行途 = 下标 10）⇒ 命火的「生成 100」从规则 8 移到 **9**、「每次扣 25」从 7 移到 **8**。
+  //   只改下标，判据/期望值一位不动（数字与账本顺序仍由生产包实测）。
+  assert.deepEqual(ledger.map((entry) => entry.rule), [9, 8, 8, 8], '规则 9 生成 100、规则 8 每次重击扣 25')
   assert.equal(ledger[0].gained, 0, '起手满值 100 ⇒ 生成被上限夹成 0（actual 量）')
   assert.deepEqual(ledger.slice(1).map((entry) => entry.removed), [25, 25, 25])
   assert.deepEqual(ledger.slice(1).map((entry) => entry.after), [75, 50, 25])
   const jrPkg = clone(pkgOfChr('景燃'))
-  jrPkg.bundle.consumers.find((entry) => entry.res === '景燃.命火' && entry.legacyRule === 7).amount.value = 60
+  jrPkg.bundle.consumers.find((entry) => entry.res === '景燃.命火' && entry.legacyRule === 8).amount.value = 60
   const mut = run({ ...jr, resourceModelRuntime: 1, resourceModel: [jrPkg] })
   assert.ok(mut.total < on.total, '命火扣得更快 ⇒ 第三发重击丢掉 C2 的命火倍率 ⇒ 总伤必降')
-  assert.deepEqual(ledgerOf(mut, '命火').filter((entry) => entry.rule === 7).map((entry) => entry.removed), [60, 40])
-  assert.deepEqual(ledgerOf(mut, '命火').filter((entry) => entry.rule === 7).map((entry) => entry.after), [40, 0])
+  assert.deepEqual(ledgerOf(mut, '命火').filter((entry) => entry.rule === 8).map((entry) => entry.removed), [60, 40])
+  assert.deepEqual(ledgerOf(mut, '命火').filter((entry) => entry.rule === 8).map((entry) => entry.after), [40, 0])
   assert.deepEqual(hitOf(run({ ...jr, resourceModelRuntime: 1, resourceModel: [clone(pkgOfChr('景燃'))] })), hitOf(on))
 })
 
@@ -925,12 +928,12 @@ test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly �
   assert.deepEqual(fp.flag, { compiled: 1, runtime: 1, effective: 1 })
   assert.equal(fp.algorithm, 'fnv1a64')
   assert.match(fp.digest, /^[0-9a-f]{16}$/)
-  assert.equal(fp.packages.length, 282, 'B4：全库资源逐条留痕')
-  assert.equal(fp.counts.packages, 282)
-  assert.equal(fp.counts.pilots, 282)
-  assert.equal(fp.counts.admitted, 282, 'B5a/p0/g4 准入实测：282 条资源全部结构合规（改数必须回写报告并重跑 417 轴双跑）')
+  assert.equal(fp.packages.length, 284, 'B4：全库资源逐条留痕')
+  assert.equal(fp.counts.packages, 284)
+  assert.equal(fp.counts.pilots, 284)
+  assert.equal(fp.counts.admitted, 284, 'B5a/p0/g4/jingran 准入实测：284 条资源全部结构合规（改数必须回写报告并重跑 422 轴双跑）')
   assert.equal(fp.counts.blocked, 0, 'B5a：blocked 清零（B4 的 37 条已逐条清；任何新增 blocked 都必须重新评审）')
-  assert.equal(fp.counts.admitted + fp.counts.blocked, 282)
+  assert.equal(fp.counts.admitted + fp.counts.blocked, 284)
   assert.ok(fp.packages.every((p) => /^[0-9a-f]{64}$/.test(p.sha256)), '每个 pilot 的源包 sha256 必须留痕')
   assert.deepEqual(fp.packages.map((p) => p.rid).slice().sort(), fp.packages.map((p) => p.rid).slice().sort())
   assert.equal(fp.counts.writes, 0, '未变异 ⇒ 0 写')
@@ -990,9 +993,9 @@ test('⑬ B4 准入：55 包六维逐项标记、未准入资源不得被 flag �
   const on = run({ ...base, resourceModelRuntime: 1 })
   assert.equal(on.total, off.total, '显式开启与显式关闭在这条轴上必须逐位相同')
   const adm = on.resourceModelRuntime.admission
-  assert.equal(adm.total, 282, '全库资源条数')
+  assert.equal(adm.total, 284, '全库资源条数')
   assert.equal(adm.total, adm.supported + adm.blocked)
-  assert.equal(adm.supported, 282, 'B5a/p0/g4 准入实测：B4 的 37 条 blocked 已按七类根因清理（B5a）；p0 新增 9 条、g4 新增 9 条资源全部 supported')
+  assert.equal(adm.supported, 284, 'B5a/p0/g4/jingran 准入实测：B4 的 37 条 blocked 已按七类根因清理（B5a）；p0 新增 9 条、g4 新增 9 条、jingran 新增 2 条资源全部 supported')
   assert.equal(adm.blocked, 0, 'B5a：blocked=0；真歧义必须逐条 pending 并停止，不许强行清零')
   assert.equal(on.resourceModelRuntime.counts.admitted, adm.supported)
   assert.equal(on.resourceModelRuntime.counts.blocked, adm.blocked)

@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 282,
-    "total": 282
+    "supported": 284,
+    "total": 284
   },
   "resources": [
     {
@@ -3003,18 +3003,18 @@
       },
       "key": "gh",
       "kind": "count",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.gh",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          10,
-          13,
-          14,
+          12,
           15,
           16,
-          17
+          17,
+          18,
+          19
         ],
         "resource": "bundle.resources[key=\"gh\"]",
         "sources": [
@@ -3043,13 +3043,13 @@
       },
       "key": "ghx",
       "kind": "count",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.ghx",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          17
+          19
         ],
         "resource": "bundle.resources[key=\"ghx\"]",
         "sources": [],
@@ -3072,13 +3072,13 @@
       },
       "key": "ghxUntil",
       "kind": "window",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.ghxUntil",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          17
+          19
         ],
         "resource": "bundle.resources[key=\"ghxUntil\"]",
         "sources": [],
@@ -3101,15 +3101,15 @@
       },
       "key": "lx",
       "kind": "flag",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.lx",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          11,
-          12,
-          15
+          13,
+          14,
+          17
         ],
         "resource": "bundle.resources[key=\"lx\"]",
         "sources": [],
@@ -3134,13 +3134,13 @@
       },
       "key": "whLast",
       "kind": "form",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.whLast",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          8,
+          11,
           9
         ],
         "resource": "bundle.resources[key=\"whLast\"]",
@@ -3165,13 +3165,13 @@
       },
       "key": "whN",
       "kind": "count",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.whN",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          8,
+          11,
           9
         ],
         "resource": "bundle.resources[key=\"whN\"]",
@@ -3196,13 +3196,13 @@
       },
       "key": "whUntil",
       "kind": "window",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.whUntil",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          8
+          9
         ],
         "resource": "bundle.resources[key=\"whUntil\"]",
         "sources": [],
@@ -3223,16 +3223,47 @@
         "window": "supported",
         "write": "supported"
       },
+      "key": "xtUntil",
+      "kind": "window",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
+      "reasons": [],
+      "rid": "景燃.xtUntil",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          10,
+          5
+        ],
+        "resource": "bundle.resources[key=\"xtUntil\"]",
+        "sources": [],
+        "stateWrites": [
+          "景燃.xtUntil#set1",
+          "景燃.xtUntil#set2"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "景燃",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
       "key": "yhUntil",
       "kind": "window",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.yhUntil",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
           4,
-          8
+          9
         ],
         "resource": "bundle.resources[key=\"yhUntil\"]",
         "sources": [],
@@ -3256,7 +3287,7 @@
       },
       "key": "yinYangUntil",
       "kind": "window",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.yinYangUntil",
       "sourceAnchors": {
@@ -3285,7 +3316,7 @@
       },
       "key": "命火",
       "kind": "count",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.命火",
       "sourceAnchors": {
@@ -3295,8 +3326,8 @@
         ],
         "legacyRules": [
           4,
-          7,
-          8
+          8,
+          9
         ],
         "resource": "bundle.resources[key=\"命火\"]",
         "sources": [
@@ -3319,7 +3350,7 @@
       },
       "key": "炁",
       "kind": "count",
-      "packageSha256": "34f7bf2cdb3ca6a9540e1ad07a9c6b9ad4e9c0a86a8e4bbdb687a55024cdb298",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
       "reasons": [],
       "rid": "景燃.炁",
       "sourceAnchors": {
@@ -3327,16 +3358,52 @@
           "景燃.炁#use1"
         ],
         "legacyRules": [
-          20,
-          21,
           22,
-          8
+          23,
+          24,
+          25,
+          9
         ],
         "resource": "bundle.resources[key=\"炁\"]",
         "sources": [
           "景燃.炁#src1",
           "景燃.炁#src2",
-          "景燃.炁#src3"
+          "景燃.炁#src3",
+          "景燃.炁#src4"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "景燃",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "supported",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "行途",
+      "kind": "count",
+      "packageSha256": "05c195fab92b8c9cd81c952c6099f8942f1615a600e5734c888a5772144f40b1",
+      "reasons": [],
+      "rid": "景燃.行途",
+      "sourceAnchors": {
+        "consumers": [
+          "景燃.行途#use1",
+          "景燃.行途#use2"
+        ],
+        "legacyRules": [
+          10,
+          25,
+          5
+        ],
+        "resource": "bundle.resources[key=\"行途\"]",
+        "sources": [
+          "景燃.行途#src1"
         ],
         "stateWrites": []
       },
@@ -9059,9 +9126,9 @@
       }
     },
     "data": {
-      "bytes": 1108963,
+      "bytes": 1115642,
       "file": "data/机制-状态.js",
-      "sha256": "a18de9c472338c3c09ba810976301b783a03f1fa1463e905e27e50a3cff087e9"
+      "sha256": "92054deee01eadaae97b377f4816ff910c4ebed21e46fa33f3ca996fd35f3bd9"
     },
     "engine": {
       "bytes": 1424107,
@@ -9069,14 +9136,14 @@
       "sha256": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750"
     },
     "generator": {
-      "bytes": 23823,
+      "bytes": 23907,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "15a3a71cbfcebe05ae4637964f72fb177c1fd7a485ee36d1b42b34a5d2d14c4f"
+      "sha256": "3b95e3fb119aeec366e0b5cb9a931377c596ed9b09ac2ea57d3b1336764bcb23"
     },
     "packages": {
-      "bytes": 635644,
+      "bytes": 640762,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "58390da227f084609d2852a0058ef68eb3d00237f481eaf964c358ce946cbb66"
+      "sha256": "d0ce512543007b07c91a0b28f3aac5381d8a83ad6a82d29ec1bb5c78b749c874"
     },
     "runtime": {
       "bytes": 104800,
@@ -9095,41 +9162,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 282,
+        "na": 284,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 282
+        "supported": 284
       },
       "reader": {
         "blocked": 0,
-        "na": 246,
-        "supported": 36
+        "na": 247,
+        "supported": 37
       },
       "target": {
         "blocked": 0,
-        "na": 279,
+        "na": 281,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 266,
+        "na": 268,
         "supported": 16
       },
       "window": {
         "blocked": 0,
-        "na": 227,
-        "supported": 55
+        "na": 228,
+        "supported": 56
       },
       "write": {
         "blocked": 0,
         "na": 6,
-        "supported": 276
+        "supported": 278
       }
     },
-    "supported": 282,
-    "total": 282
+    "supported": 284,
+    "total": 284
   }
 }

@@ -385,7 +385,7 @@ export async function runAll() {
     "琳奈": ["yudiao", "xzcai", "溢彩"], "相里要": ["yansuan", "chaosuan", "huanfang"], "莫宁": ["jing", "xiang"],
     "西格莉卡": ["tianfu", "deling", "符文", "句点"], "赞妮": ["ember", "yan"], "达妮娅": ["vpor", "conformal", "jian"], "长离": ["lihuo"],
     "陆·赫斯": ["layers", "energy"], "露帕": ["huntLv"], "露西": ["sql"],
-    "景燃": ["gh", "ghx", "命火", "炁"], "秧秧·玄翎": ["zgLeft", "fengxi", "流响"],
+    "景燃": ["gh", "ghx", "命火", "炁", "行途"], "秧秧·玄翎": ["zgLeft", "fengxi", "流响"],
     "心": ["zx5Left", "ying", "zhao", "txy", "chiling"], "锁暝": ["wangzhi"], "吟霖": ["c6n"],
     // ★ integrate/dmg-res-p0（2026-12-12）：本批新接的默认满值资源也进夹具口径（机制断言一律从 0 起，
     //   要看产品默认值的用 `runFull()`）—— 卡卡罗【残忍 3】/【杀意 5】、卜灵【卦象 4】。
@@ -51717,7 +51717,7 @@ let c548 = false, n548 = "";
   //   loader 注入在 ui-v2 工厂，而本文件 boot() 读的是**未改动**的原版 HTML（原版 HTML 与 data/ 逐字节不变
   //   是 B2a/B2b/B2c 的边界），所以结构性看不到注入。本条守 test-engine 吃得到的五件：
   //   ① 源码契约：★ B5c 构建期默认 = 1（默认开启）/ 显式关闭仍回 legacy（_rmFlagValue 缺省回落到构建期常量）/
-  //      flag 0/1 读数 / 282 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
+  //      flag 0/1 读数 / 284 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
   //   ② 写口契约：落账只走 `_set(`，**不许**再出现直写 `st.res[...] =`；env.removed / env.gained 回填在位
   //      （"优先复用正式写口、禁止直写"由本条结构守，行为由 runtime 专项的 ledger 断言守）；
   //   ③ 接线契约：工厂真的 import + 先 resourceState 后 modelRuntime + 开关在 simulate 之前 + 读数进返回值；
@@ -51739,8 +51739,9 @@ let c548 = false, n548 = "";
       && /RESOURCE_MODEL_RUNTIME_DEFAULT : raw;/.test(src)
       && /flag: \{ compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 \}/.test(src)
       && /base\.flag\.effective = 1;/.test(src);
-    // B4：生产包全覆盖 —— 53 个有资源的角色包 / 282 条资源；每条资源的 rid 都内联
-    const pilotsOk = pilotList.length === 53 && flatPilots.length === 282
+    // B4：生产包全覆盖 —— 53 个有资源的角色包 / 283 条资源；每条资源的 rid 都内联
+    //   ★ dmg-jingran-xingtu（2026-12-12）：景燃新增【行途 3 层】+【行途截止时刻】⇒ 282 → 284（两处同步）。
+    const pilotsOk = pilotList.length === 53 && flatPilots.length === 284
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -51824,19 +51825,19 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 53 包/282 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 53 包/284 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-  add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(53包282资源/读者四族/准入六维/审计)", c743, n743);
+  add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(53包284资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-  //        ③ 包门槛：53 包 / 282 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+  //        ③ 包门槛：53 包 / 284 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
   //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 282 / blocked 0，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
@@ -51859,7 +51860,7 @@ let c548 = false, n548 = "";
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 282
+    const kindsOk = flatPilots.length === 284
       && pilots.length === 53
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -52404,7 +52405,10 @@ let c548 = false, n548 = "";
                    e11: resOf([mk('e11', { qi: 0 })], '炁'), e31: resOf([mk('e31', { qi: 0 })], '炁'),
                    bian: resOf([mk('变1', { qi: 0 })], '炁'), r1: resOf([mk('r1', { qi: 0 })], '炁') };
       out.cap = resOf([mk('s01', { qi: 0 }), mk('s01', { t: 2, qi: 0 }), mk('s01', { t: 3, qi: 0 })], '炁');
-      var zf = sim([mk('z01')]), zz = sim([mk('z01', { qi: 0 })]);
+      // ★ dmg-jingran-xingtu（2026-12-12）：z01/z11 自本批起还会在**持有【行途】**时 +200 炁
+      //   ⇒ 本条的「消耗 = min(300, 炁)」两臂一律显式 xt:0 把【行途】清掉，只留 −300 这一支；
+      //   行途 → +200 炁 的联动由 **C758** 单独守（成对臂 + 到期 + 反向）。
+      var zf = sim([mk('z01', { xt: 0 })]), zz = sim([mk('z01', { qi: 0, xt: 0 })]);
       out.take = { full: stOf(zf)['炁'], zero: stOf(zz)['炁'] };
       out.dmgSame = JSON.stringify((zf.hits || []).filter(function(h){ return h.sid === 'z01'; }).map(function(h){ return h.dmg; }))
         === JSON.stringify((zz.hits || []).filter(function(h){ return h.sid === 'z01'; }).map(function(h){ return h.dmg; }));
@@ -52416,8 +52420,8 @@ let c548 = false, n548 = "";
       var rev = { idx: [iGain, iTake] };
       if (iGain >= 0) { var bg = R[iGain].gain; R[iGain].gain = {}; rev.noGain = resOf([mk('a03', { qi: 0 })], '炁'); R[iGain].gain = bg; }
       rev.noGainBack = resOf([mk('a03', { qi: 0 })], '炁');
-      if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; rev.noTake = stOf(sim([mk('z01')]))['炁']; R[iTake].take = bt; }
-      rev.noTakeBack = stOf(sim([mk('z01')]))['炁'];
+      if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; rev.noTake = stOf(sim([mk('z01', { xt: 0 })]))['炁']; R[iTake].take = bt; }
+      rev.noTakeBack = stOf(sim([mk('z01', { xt: 0 })]))['炁'];
       out.rev = rev;
       out.restore = JSON.stringify(S) === BASE;
       return JSON.stringify(out);
@@ -52662,6 +52666,106 @@ let c548 = false, n548 = "";
       + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n757 = "ERR " + (e && e.stack); }
   add("C757", "莫特斐怒气100(未知量轴级输入·5秒窗·怒火赋格清空·W-01·反向)", c757, n757);
+
+  // ==========================================================================
+  //  dmg-jingran-xingtu（2026-12-12）· C758：景燃【行途 3 层 / 15 秒】接真
+  //    原文（`_scripts\_appfeng-cache\1212.json` skill[3]「万鬼同葬」桶，逐字）：
+  //      「施放后获得下述效果。…·获得3层行途。·进入荧惑状态，持续15秒。」
+  //      【行途】「行途上限为3层，施放重击·劫魄或重击·踏罡时，获得200点【炁】，并减少1层行途，持续15秒。」
+  //    四件套（113 号规范）：
+  //      ① **生产调用**：`runSimulation` 真跑，读数取 `result.mech['景燃']` 的实时资源；
+  //         初值走生产 `Mech.initTeam` + `Mech.seedAxis`（轴行 `xt` 的显式 0 通道）。
+  //      ② **成对臂**：默认满值 3 ↔ 显式 `xt:0`；持有 ↔ 0 层（第 4 次重击起）；
+  //         窗内 t=16（`t <= 到期` 成立）↔ 窗外 t=16.001（`t > 到期` 成立）——边界两侧各一臂。
+  //      ③ **现场改坏必红**：摘 r1 的 `gain:{行途:3}` / 摘到期 `clear:["行途"]` / 摘 +200 `gain:{炁:200}`，
+  //         三处各改一次并复跑，读数必须变；随后逐位还原。
+  //      ④ **逐字节还原**：`JSON.stringify(DATA_STATES['景燃'])` 改前 ↔ 还原后相等。
+  //    ★ 全部走 `runFull()`：夹具有 FULL_KEYS 把默认满值资源归零，产品默认初值要看真值。
+  //    ★ 数字归因：本资源**没有乘区读者**（只写炁账本 + 重击次数）⇒ 3 层与 0 层下 z01 伤害必须逐位相同
+  //      （W-01「资源不足不抹技能」同批钉住）。
+  // ==========================================================================
+  let c758 = false, n758 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('景燃');
+      var S = window.DATA_STATES['景燃'], F = window.DATA_AXIS_FIELDS['景燃'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(){ var x = ECHO_CONFIG['景燃'] = ECHO_CONFIG['景燃'] || {}; x.chain = 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: (t == null ? 1 : t), chr: '景燃', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows){ cfg(); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['景燃'] || {}); }
+      function pick(st){ return { xt: st['行途'], until: st.xtUntil, qi: st['炁'] }; }
+      function initOf(row){
+        cfg(); var m = Mech.initTeam(['景燃'], null);
+        var r = { t: 1, chr: '景燃', skill: '', mult: null, times: 1, res: 0, note: '', event: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        var st = (m.get('景燃') || {}).res || {};
+        return { xt: st['行途'], until: st.xtUntil };
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { xt: [S.res['行途'].max, S.res['行途'].init], until: [S.res.xtUntil.max, S.res.xtUntil.init],
+                          map: (S.initFromAxis || {})['行途'], fields: fields['行途'] },
+                  init: initOf(null), zero: initOf({ xt: 0 }) };
+      out.r1 = pick(stOf(sim([mk('r1', 1, { xt: 0, qi: 0 })])));
+      out.r1Twice = pick(stOf(sim([mk('r1', 1, { xt: 0, qi: 0 }), mk('r1', 2, { xt: 0, qi: 0 })])));
+      // ★ 这两臂**不写 xt**：要的是产品默认初值 3 层（满值口径），验「每发重击 −1 层 + 持有则 +200 炁」。
+      out.heavy1 = pick(stOf(sim([mk('z01', 1, { qi: 0 })])));
+      out.heavy4 = pick(stOf(sim([mk('z01', 1, { qi: 0 }), mk('z01', 2, { qi: 0 }),
+                                  mk('z01', 3, { qi: 0 }), mk('z01', 4, { qi: 0 })])));
+      out.winIn = pick(stOf(sim([mk('r1', 1, { xt: 0, qi: 0 }), mk('z01', 2, { xt: 0, qi: 0 }), mk('z01', 16, { xt: 0, qi: 0 })])));
+      out.winOut = pick(stOf(sim([mk('r1', 1, { xt: 0, qi: 0 }), mk('z01', 2, { xt: 0, qi: 0 }), mk('z01', 16.001, { xt: 0, qi: 0 })])));
+      function dmg(rows){ return (sim(rows).hits || []).filter(function(h){ return h.sid === 'z01'; }).map(function(h){ return h.dmg; }); }
+      out.dmgSame = JSON.stringify(dmg([mk('z01', 1, { qi: 0 })])) === JSON.stringify(dmg([mk('z01', 1, { qi: 0, xt: 0 })]));
+      var R = S.rules, iGain = -1, iExpire = -1, iHeavy = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.gain && r.gain['行途'] === 3 && r.when && r.when.skill === 'r1') iGain = i;
+        if (r.clear && r.clear.indexOf('行途') >= 0) iExpire = i;
+        if (r.gain && r.gain['炁'] === 200 && r.when && r.when.skills && r.when.skills.indexOf('z01') >= 0) iHeavy = i;
+      }
+      var rev = { idx: [iGain, iExpire, iHeavy] };
+      if (iGain >= 0) { var bg = R[iGain].gain; R[iGain].gain = {}; rev.noGain = pick(stOf(sim([mk('r1', 1, { xt: 0, qi: 0 })]))); R[iGain].gain = bg; }
+      rev.noGainBack = pick(stOf(sim([mk('r1', 1, { xt: 0, qi: 0 })])));
+      if (iExpire >= 0) { var bc = R[iExpire].clear; R[iExpire].clear = [];
+        rev.noExpire = pick(stOf(sim([mk('r1', 1, { xt: 0, qi: 0 }), mk('z01', 2, { xt: 0, qi: 0 }), mk('z01', 17, { xt: 0, qi: 0 })])));
+        R[iExpire].clear = bc; }
+      rev.noExpireBack = pick(stOf(sim([mk('r1', 1, { xt: 0, qi: 0 }), mk('z01', 2, { xt: 0, qi: 0 }), mk('z01', 17, { xt: 0, qi: 0 })])));
+      if (iHeavy >= 0) { var bh = R[iHeavy].gain; R[iHeavy].gain = {}; rev.noHeavy = pick(stOf(sim([mk('z01', 1, { qi: 0 })]))); R[iHeavy].gain = bh; }
+      rev.noHeavyBack = pick(stOf(sim([mk('z01', 1, { qi: 0 })])));
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, I = o.init || {}, Z = o.zero || {}, A = o.r1 || {}, B = o.r1Twice || {};
+    const H1 = o.heavy1 || {}, H4 = o.heavy4 || {}, WI = o.winIn || {}, WO = o.winOut || {}, R = o.rev || {};
+    const shapeOk = d.xt && d.xt[0] === 3 && d.xt[1] === 3 && d.until && d.until[0] === 1e9 && d.until[1] === -1
+      && d.map === 'xt' && d.fields && d.fields[0] === 'xt' && d.fields[1] === 3 && d.fields[2] === 3;
+    const initOk = I.xt === 3 && I.until === -1 && Z.xt === 0;
+    const r1Ok = A.xt === 3 && A.until === 16 && A.qi === 200;
+    const capOk = B.xt === 3 && B.until === 17 && B.qi === 300;
+    const takeOk = H1.xt === 2 && H1.qi === 200 && H4.xt === 0 && H4.qi === 0;
+    const winOk = WI.xt === 1 && WI.qi === 200 && WO.xt === 0 && WO.qi === 0;
+    const w01 = o.dmgSame === true;
+    const revOk = R.noGain && R.noGain.xt === 0 && R.noGainBack && R.noGainBack.xt === 3
+      && R.noExpire && R.noExpire.xt === 1 && R.noExpire.qi === 200
+      && R.noExpireBack && R.noExpireBack.xt === 0 && R.noExpireBack.qi === 0
+      && R.noHeavy && R.noHeavy.xt === 2 && R.noHeavy.qi === 0
+      && R.noHeavyBack && R.noHeavyBack.xt === 2 && R.noHeavyBack.qi === 200
+      && o.restore === true;
+    c758 = !!shapeOk && initOk && r1Ok && capOk && takeOk && winOk && w01 && revOk;
+    n758 = "①声明 行途/窗 " + JSON.stringify([d.xt, d.until]) + "、轴行 " + JSON.stringify(d.fields) + "／map " + d.map
+      + "｜②满值 " + JSON.stringify(I) + " / 显式0 " + JSON.stringify(Z)
+      + "｜③r1@1 ⇒ 行途 " + A.xt + "、窗 " + A.until + "、炁 " + A.qi + "；r1 两连 ⇒ 行途 " + B.xt + "（上限夹）、窗 " + B.until
+      + "｜④重击 −1：1 发 ⇒ 行途 " + H1.xt + "/炁 " + H1.qi + "；4 发 ⇒ 行途 " + H4.xt + "/炁 " + H4.qi + "（第 4 发起无 +200）"
+      + "｜⑤窗边界：t=16 行途 " + WI.xt + "/炁 " + WI.qi + "；t=16.001 行途 " + WO.xt + "/炁 " + WO.qi
+      + "｜⑥W-01 伤害逐位同 " + w01
+      + "｜⑦反向：摘 r1 gain ⇒ 行途 " + (R.noGain || {}).xt + "（应 0，还原 " + (R.noGainBack || {}).xt + "）、"
+      + "摘到期 clear ⇒ " + JSON.stringify([(R.noExpire || {}).xt, (R.noExpire || {}).qi]) + "（应 [1,200]，还原 "
+      + JSON.stringify([(R.noExpireBack || {}).xt, (R.noExpireBack || {}).qi]) + "）、"
+      + "摘 +200 gain ⇒ 炁 " + (R.noHeavy || {}).qi + "（应 0，还原 " + (R.noHeavyBack || {}).qi + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n758 = "ERR " + (e && e.stack); }
+  add("C758", "景燃行途3层15秒(r1+3·重击−1并+200炁·到期清空·W-01·反向)", c758, n758);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -13,7 +13,7 @@
  *   ② `--admission`：只跑一次，打印逐资源准入矩阵（kind/写口/读者/unknown/target/window 六维 +
  *      supported/blocked 与原因），供报告与人工复核。
  *   ③ `--admission --write/--check`：把同一份现算矩阵冻结到 `_scripts/resource-model-admission.json`；
- *      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 282 supported / 0 blocked。
+ *      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 284 supported / 0 blocked（dmg-jingran-xingtu 起 282→284：【行途】+【行途截止时刻】两条）。
  *
  * 口径：两条跑的都是 ui-v2 生产桥 `src/engine/bridge.js`（= 浏览器同一份工厂源码 + 同一份内联包）；
  *   本脚本不复刻比较器，也不另建第二本账 —— 差异就是差异。
@@ -24,7 +24,7 @@
  *   node _scripts/resource-model-runtime-verify.mjs --admission [--json]
  *   node _scripts/resource-model-runtime-verify.mjs --admission --write
  *   node _scripts/resource-model-runtime-verify.mjs --admission --check
- * 退出码：0 = 全绿（无可解释差异、准入 282/282、冻结件无漂移）；1 = 有差异 / 有未准入资源 / 冻结件漂移；2 = 用法或环境错误。
+ * 退出码：0 = 全绿（无可解释差异、准入 284/284、冻结件无漂移）；1 = 有差异 / 有未准入资源 / 冻结件漂移；2 = 用法或环境错误。
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -38,7 +38,7 @@ const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ROT_DIR = path.join(WS, '_scripts', 'baseline', 'rotations')
 const ADMISSION_FILE = path.join(WS, '_scripts', 'resource-model-admission.json')
 const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
-const ADMISSION_POLICY = Object.freeze({ total: 282, supported: 282, blocked: 0 })
+const ADMISSION_POLICY = Object.freeze({ total: 284, supported: 284, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)
