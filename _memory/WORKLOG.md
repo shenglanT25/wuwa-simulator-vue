@@ -14,13 +14,15 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
-| agent-text-cleanup-batch1 | 精简 active-context 文档、更新 118、删除过期草稿、文本 lint 与九闸 | 已完成（提交号见报告） |
+| agent-text-cleanup-main-integration（本会话） | 三提交合入、lint/九闸、白名单核对、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `e7598cf8`，三提交 `c9734f53`／`5fc807b1`／`ee2d23cf`） |
 
 ## 3. 等待 / 阻塞
 
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **文本清理已合入主库**：来源三提交 `d973dc81`（lint+CI）、`16eb70b1`（第一批文档清理）、`5f71e5a2`（修正数据权威顺序）已逐笔 cherry-pick 为主库 `c9734f53`／`5fc807b1`／`ee2d23cf`；合并前 HEAD `e7598cf8`。验收：文本 lint exit 0（errors=0／warnings=0）、selftest 14/14、node --test 15/15；九闸 `agent-text-cleanup-main-integ` **9 通过／0 失败／0 跳过**（指纹 4233／差 0，vs-archive 差 0，baseline 1245/1245，test-engine 739，schema H=0，⑥⑦=0，真分支 0，踩点 0，domtest 9/9；完全访问档 EPERM 0）。四个既有未跟踪项未夹带；报告 `_work/agent-text-cleanup-main-integration.md`。
 
 - **B0 集成**：真缺陷修复与语义合并已集成，提交 `e8cfaf47`；交付 HEAD 文档提交 `e7598cf8`。证据见 `_work/b0-final-integration.md` 与对应 `verify-all` 日志。
 - **协作规范 v2.1**：118 方法论正文、CASES、ADR 与 119 草案已落地；现行入口见 `机制交流/118-协作与交付规则-v2.1.md`。
