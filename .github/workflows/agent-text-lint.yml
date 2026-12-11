@@ -1,0 +1,24 @@
+name: agent-text-lint
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: selftest
+        run: node _scripts/agent-text-lint.mjs --selftest
+      - name: lint
+        run: node _scripts/agent-text-lint.mjs
+      - name: node test
+        run: node --test _scripts/agent-text-lint.test.mjs

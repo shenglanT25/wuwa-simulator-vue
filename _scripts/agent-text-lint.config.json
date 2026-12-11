@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "sourceBaseSha": "e7598cf8e3dbf1d8849373c9c50a586a45958bf1",
+  "bytesPerKiB": 1024,
+  "limits": {
+    "files": {
+      "AGENTS.md": { "maxBytes": 20480, "maxLines": 200 },
+      "_memory/MEMORY.md": { "maxBytes": 20480 },
+      "_memory/WORKLOG.md": { "maxBytes": 30720 },
+      "机制交流/113-新测试编写规范.md": { "maxBytes": 16384 }
+    },
+    "basicTotalBytes": 43008,
+    "testTotalBytes": 61440
+  },
+  "activeDocs": [
+    "AGENTS.md",
+    "_memory/MEMORY.md",
+    "_memory/WORKLOG.md",
+    "机制交流/113-新测试编写规范.md"
+  ],
+  "basicDocs": [
+    "AGENTS.md",
+    "_memory/MEMORY.md",
+    "_memory/WORKLOG.md"
+  ],
+  "forbiddenHistoryTitles": [
+    "## 最新进度",
+    "## 已回滚",
+    "## 变更日志",
+    "现行基线"
+  ],
+  "forbiddenActiveTerms": [
+    "1,089,427",
+    "2,339,258",
+    "540 项",
+    "1173/1173",
+    "约 340 KB",
+    "C:\\001STAR",
+    "鸣朝伤害模拟器2"
+  ],
+  "forbiddenSkillDrafts": [
+    "技能草稿/ww-change-acceptance/SKILL.md",
+    "技能草稿/ww-mechanic-intake/SKILL.md"
+  ],
+  "harnessInputs": {
+    "机制交流/98-近似机制清单.md": {
+      "bytes": 382052,
+      "sha256": "0D2B8FDE64813EA047005D36FD78DACD6710236AC59A8D594CDC62B168DD96EA"
+    },
+    "机制交流/段数与能量-全角色.json": {
+      "bytes": 308672,
+      "sha256": "4B0547AEDE2A806425572673F2E6E3603959F99ECAC3E440311857656C021E8E"
+    },
+    "_docs/archive/武器DB2-84把-归档.json": {
+      "bytes": 42666,
+      "sha256": "AB6050FE6AE0BE206C73FDAAC03AE387EC775BD8DA508072BA8C7C5A509E07A1"
+    }
+  },
+  "reviewPolicy": "测试台输入哈希变化必须另开显式 review：改测试、归因、重锁；不得仅为绿灯更新哈希。"
+}
