@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| dmg-res-runtime-b2b-integration（本会话） | 来源 `24f477ce`／`21daad52` 按序 cherry-pick、指定检查、九闸终验、ui-v2 build、8787 两地址字节核验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-12；主库起点 `2d3e6233`；来源 `24f477ce`→主库 `d9d2d281`、`21daad52`→`f0b85b9a`；runtime 专项 8/8、ui-v2 431/431、test-engine 741/741、baseline-run 1245/1245（漂移 0）、schema H=0/W=72；九闸 9/0/0；build `dist/index.html` 3150321 B／SHA-256 `58a5270d…73fe`／SW `58a5270df574`；8787 两地址 200 且逐字节等于 dist；报告 `_work/dmg-res-runtime-b2b-integration.md`；未跑受限档、未推送） |
 | dmg-res-runtime-b2a-integration（本会话） | 来源 `281b9e3e` cherry-pick、指定检查、九闸终验、ui-v2 build、8787 两地址字节核验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-12；主库起点 `1aef84e0`；来源 `281b9e3e`→主库 `f3a98a68`；runtime 专项 8/8、ui-v2 431/431、test-engine 740/740、baseline-run 1245/1245、schema H=0/W=72；九闸 9/0/0；build `dist/index.html` 3124130 B／SHA-256 `a5d27c56…67bf`／SW `a5d27c56f0ef`；8787 两地址 200 且逐字节等于 dist；报告 `_work/dmg-res-runtime-b2a-integration.md`；未跑受限档、未推送） |
 | dmg-res-model-b1e（本 lane · 独立克隆 `lane-dmg-res-model-b1e`，分支 `parallel/dmg-res-model-b1e`，起点 `eb51e621`） | `心.chilingArm` 处置（typed `open.fromEngine` 桥接）、16 条 `init:0` 在模型包继续 -99、秋水 `mist`／莫特斐 `mtWin` t=0 首拍、弗洛洛 `cmdUntil` 提前结束成对、新增 `resource-model-compile.mjs`（55 包 validate + 确定性编译）、schema/adapter/test/selftest 更新、报告与显式路径提交 | ✅ 完成（2026-12-11；schema 自检 90/90、adapter 45/45、compile 9/9；`node --test` 54/54；dry-run exit 0，errors=0／violations=0／blocksB1c=0／windows.partial=0／reconcile mismatches=0；编译 59 包；报告 `_work/dmg-res-model-b1e.md`；未跑九闸/build、未推送） |
 | dmg-res-model-b1d-integration（本会话） | 来源 `2615bee0`／`3f029fee` 按序 cherry-pick、指定检查、adapter dry-run、九闸终验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `c211f35d`；来源 `2615bee0`→主库 `6f017fe1`、`3f029fee`→主库 `f4d7b779`；自检 79/79、41/41，单测 45/45；dry-run 预期 exit 1（errors=0/violations=0/unmapped=454/blocksB1c=1/reconcile mismatches=0）；九闸 9/0/0；报告 `_work/dmg-res-model-b1d-integration.md`） |
@@ -39,6 +40,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **B2b 伤害资源统一模型运行时扩展集成验收**：来源克隆 `C:\002START\ww-parallel\lane-dmg-res-runtime-b2b` 的 `24f477ce`／`21daad52` 已按序 cherry-pick 为主库 `d9d2d281`／`f0b85b9a`，无冲突。loader 支持 count/energy/stack/flag/window/form/internal、self/target、const/expr、clear/all/upTo/fixed 与 open/close/stamp 写点；落账只走正式 `_set`，未变异时连 `_set` 都不进；`env.removed/gained` 按夹取后的实际量回填；浏览器包来自构建期内联 canonical JSON。五个 pilot 为长离·离火／忌炎·锐意／菲比·告解／景燃·阴阳交错／千咲·C1 待结算。runtime 专项 8/8、ui-v2 431/431、test-engine 741/741、baseline-run 1245/1245（漂移 0）、schema H=0/W=72；完整九闸 9/0/0（fingerprint 4233/0、vs-archive 0、⑥⑦=0、真分支 0、踩点 0、domtest 9/9；`test-engine@sandbox` 按派单不跑，skipLedger 1）。build 223 modules，`dist/index.html` 3150321 B／SHA-256 `58a5270df574019c31c651e24416727f19fbc2af0fc340dec5f0e2436af873fe`，SW 版本 `58a5270df574`；`http://127.0.0.1:8787/` 与 `http://10.114.48.130:8787/` 均 200 且逐字节等于 dist。报告 `_work/dmg-res-runtime-b2b-integration.md`；未提交 dist、未推送。
 
 - **B2b 运行时 loader 扩展**：`ui-v2/build/resourceModelRuntimeSource.js` 从 count/self/const 扩到 energy/stack/flag/window/form + gate/icd/targetScoped；落账只走引擎正式写口 `_set`（flag 布尔化／目标桶／层数簿记／声明级门／上限夹取全由它承担），未变异时连 `_set` 都不进；`env.removed/gained` 回填**实际**量；包来源改为构建期内联生成件（`ui-v2/build/resourceModelPackages.js --write`，`--check` 与 C744 守漂移）。五个 pilot 各证 flag off 0 漂移、flag on 逐击一致、变异必变、坏包 fail-closed；runtime 专项 8/8、test-engine 741/741、ui-v2 431/431、baseline-run 1245/1245。报告 `_work/dmg-res-runtime-b2b.md`。
 
