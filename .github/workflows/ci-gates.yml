@@ -215,6 +215,24 @@ jobs:
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
 
+      - name: resource-model-admission check
+        id: resource-model-admission
+        run: |
+          set +e
+          node _scripts/resource-model-runtime-verify.mjs --admission --check
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: resource-model-runtime selftest
+        id: resource-model-runtime-selftest
+        run: |
+          set +e
+          node _scripts/resource-model-runtime-selftest.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
       - name: ui-v2 npm test
         id: ui-v2-npm-test
         run: |

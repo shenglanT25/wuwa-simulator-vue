@@ -14,7 +14,8 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
-| dmg-res-runtime-b5a-integration | acb50bef→c216168e；20/7/450/742/1246；九闸9/0/0；dist/8787见报告 | ✅ 2026-12-12；_work/dmg-res-runtime-b5a-integration.md |
+| b5b1 | 准入冻结/自证/CI/验收/提交 | ✅ _work/dmg-res-runtime-b5b1.md |
+| dmg-res-runtime-b5a-integration | 20/7/450/742/1246；九闸9/0/0 | ✅ 2026-12-12；_work/dmg-res-runtime-b5a-integration.md |
 | dmg-res-runtime-b4-integration（本会话） | 来源 `56628dac`／`f639cdc0`／`706f9483`／`1b0a36f7` 按序 cherry-pick、指定检查、九闸终验、ui-v2 build、8787 两地址字节核验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-12；主库起点 `7523e2cb`；来源依次映射 `d699e61f`／`39196aa4`／`874bf222`／`ac81a710`；19/7/449/742/1246；417 轴 0 差异；准入 227/264；九闸 9/0/0；dist 3681163 B／SHA-256 `5e16a5f8addc…09bd84`／SW `5e16a5f8addc`；8787 双地址 200 且逐字节等于 dist；报告 `_work/dmg-res-runtime-b4-integration.md`；未跑受限档、未推送） |
 | dmg-res-runtime-b4（克隆 `lane-dmg-res-runtime-b4`，分支 `parallel/dmg-res-runtime-b4`，起点 `7523e2cb`） | B4：55 生产包（51 包/264 资源）+ 六维准入、规则门 threshold 镜像、千咲⑥ 正式卡、UI 状态+开关、旧轴兼容、C743/C744 扩+C745 | ✅ 完成（2026-12-12；19/449/742/1246；准入 227/264；报告 `_work/dmg-res-runtime-b4.md`） |
 | dmg-res-runtime-b3-integration | 来源 `abe0035d` 合入、检查、九闸、build、8787、报告与显式路径提交 | ✅ 完成（2026-12-12；`abe0035d`→`9896f17e`；17/440/741/1245；九闸 9/0/0；dist 3235727 B／SW `9ffaf143c0d8`；8787 双地址逐字节一致；未推送） |
