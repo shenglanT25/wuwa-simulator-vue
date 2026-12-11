@@ -2,7 +2,7 @@
 import fs from "node:fs/promises";
 import vm from "node:vm";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 // 2026-11-08：工作区迁到 C:\002START。路径不再写死，按本文件位置推导到项目根
 // （_scripts/ 的上一级），以后整目录搬家不用再改这里。
@@ -61,7 +61,7 @@ export async function boot(file = "鸣潮伤害模拟器.html") {
     },
     localStorage: { _d: new Map(), getItem(k){ return this._d.has(k) ? this._d.get(k) : null; }, setItem(k,v){ this._d.set(k, String(v)); }, removeItem(k){ this._d.delete(k); }, clear(){ this._d.clear(); } },
     navigator: { userAgent: "node", language: "zh-CN" },
-    location: { href: "file:///C:/x.html", search: "", hash: "" },
+    location: { href: pathToFileURL(path.join(WS, "x.html")).href, search: "", hash: "" },
     setTimeout: () => 0, clearTimeout(){}, setInterval: () => 0, clearInterval(){},
     requestAnimationFrame: () => 0, cancelAnimationFrame(){},
     matchMedia: () => ({ matches: false, addEventListener(){} }),

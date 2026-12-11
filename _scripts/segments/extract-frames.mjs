@@ -39,8 +39,9 @@ function run(bin, args) {
 
 const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
-// 本机 ffmpeg 默认位置（可用 --ffmpeg / --ffprobe 或环境变量 FFMPEG / FFPROBE 覆盖）
-const LOCAL_BIN = 'C:\\Users\\MYW\\AppData\\Local\\ffmpeg\\ffmpeg-master-latest-win64-gpl\\bin';
+// 本机 ffmpeg bin 目录（FFMPEG_BIN 指定目录，否则用 LOCALAPPDATA 兜底；单工具仍可用 --ffmpeg/--ffprobe 或 FFMPEG/FFPROBE 覆盖）
+const LOCAL_BIN = process.env.FFMPEG_BIN
+  ?? path.join(process.env.LOCALAPPDATA ?? "", "ffmpeg", "ffmpeg-master-latest-win64-gpl", "bin");
 
 function parseArgs(argv) {
   const out = { _: [] };

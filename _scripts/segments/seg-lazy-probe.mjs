@@ -3,7 +3,7 @@
 // 这是「旧轴 0 漂移」的第四层证据：不只默认关，连强行打开也不动旧卡。
 import fs from "node:fs";
 import path from "node:path";
-import { boot } from "file:///C:/002START/ww-parallel/lane-skill-segments/_scripts/%E5%9B%9E%E5%BD%92%E6%8E%A2%E9%92%88.mjs";
+import { boot } from "../回归探针.mjs";
 
 const ROT = path.resolve("_scripts/baseline/rotations");
 const files = fs.readdirSync(ROT).filter((f) => f.endsWith(".json"));

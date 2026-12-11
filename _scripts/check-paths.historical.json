@@ -4,9 +4,5 @@
   "baselineTag": "agent-text-checkers-batch1",
   "reason": "2026-12-11 第一批文本规则检查器落地前已存在的历史路径；本批未授权批量修改旧脚本。",
   "reviewPolicy": "仅抑制完全匹配 file/line/rule/value 的历史条目；文件行号、规则或值漂移以及新增违规继续判红。清理旧脚本须单独授权，清理后同步移除对应条目。",
-  "allowlist": [
-    {"file": "_scripts/segments/extract-frames.mjs", "line": 43, "rule": "ABS-DRIVE", "value": "C:\\"},
-    {"file": "_scripts/segments/seg-lazy-probe.mjs", "line": 6, "rule": "ABS-DRIVE", "value": "C:/"},
-    {"file": "_scripts/回归探针.mjs", "line": 64, "rule": "ABS-DRIVE", "value": "C:/"}
-  ]
+  "allowlist": []
 }
