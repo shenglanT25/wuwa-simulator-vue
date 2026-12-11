@@ -2,9 +2,10 @@
 """mult 映射 v3：修「与」误拆 + 支持列举式；生成 BUFFS 记录
    注：技能库有 s{索引+1} 规则，BUFFS.onlySkills 用的就是该 id
 """
-import io, json, re
+import io, json, re, os
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = ROOT
 js = io.open(D + r"\data\角色-技能.js", encoding="utf-8").read()
 m = re.search(r"window\.DATA_SKILLS_DB\s*=\s*\{", js)
 i = m.end() - 1

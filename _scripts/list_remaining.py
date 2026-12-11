@@ -1,6 +1,6 @@
 ﻿# -*- coding: utf-8 -*-
-import io, sys, re, os
-sys.path.insert(0, r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_scripts")
+import io, sys, re, os, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parse_skills as P
 import emit_table as E
 db = P.load_db()
@@ -19,5 +19,5 @@ for nm in names:
 o.append("JSON 里共 %d 个角色" % len(names))
 o.append("无素材/无法解析（%d）：%s" % (len(nodata), ", ".join(nodata)))
 o.append("解析出 0 条（%d）：%s" % (len(empty), ", ".join(empty)))
-io.open(r"C:\Users\MYW\AppData\Local\Temp\remaining.txt","w",encoding="utf-8",newline="\n").write("\n".join(o))
+io.open(os.path.join(tempfile.gettempdir(), "remaining.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(o))
 print("\n".join(o))

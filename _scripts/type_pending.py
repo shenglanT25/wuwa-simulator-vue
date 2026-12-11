@@ -4,8 +4,9 @@
    2) 「段号归属」再收：desc 那句若带「第N段」而本行段号不同/本行无段号 -> 属于别行，不算冲突
    3) 本行有段号、desc 那句也带同样段号 -> 才认为那句属于本行
 """
-import io, re, sys, collections
-sys.path.insert(0, r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_scripts")
+import io, re, sys, collections, os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parse_skills as P
 import emit_table as E
 try:
@@ -92,7 +93,7 @@ def run():
         o.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % r)
     o.append("")
     o.append("BAD = desc 明说与 type 冲突（候选真错）；SUSP = desc 无明说且 sname 线索与 type 矛盾")
-    io.open(r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_docs\type待核.md",
+    io.open(os.path.join(ROOT, "_docs", "type待核.md"),
             "w", encoding="utf-8", newline="\n").write("\n".join(o))
     return collections.Counter(x[0] for x in rows)
 

@@ -3,8 +3,8 @@
    输出：C:\\Users\\MYW\\AppData\\Local\\Temp\\susp.txt
    用途：改解析器后只需看这份清单是否变化，不必全量回归。
 """
-import io, sys, re, collections
-sys.path.insert(0, r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_scripts")
+import io, sys, re, collections, os, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parse_skills as P
 import emit_table as E
 
@@ -55,7 +55,7 @@ def scan(write=True):
     o.append("")
     for row in susp:
         o.append("  [%s] %s %s | sname=%r type=%s 来源=%s" % row)
-    io.open(r"C:\Users\MYW\AppData\Local\Temp\susp.txt", "w", encoding="utf-8", newline="\n").write("\n".join(o))
+    io.open(os.path.join(tempfile.gettempdir(), "susp.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(o))
     return src_cnt, susp
 
 

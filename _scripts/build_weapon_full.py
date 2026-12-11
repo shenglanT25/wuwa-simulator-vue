@@ -4,9 +4,10 @@
                               elem:{属性:值}；skill:{类型:值}；deep/res/... 数字（同名相加）
    有条件 → reso[阶].eff = [ {z,k?,v,trig?,dur?,ly?} ]
 """
-import io, json, collections
+import io, json, collections, os
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = ROOT
 rows = json.load(io.open(D + r"\_scripts\_weapon_reso.json", encoding="utf-8"))
 
 NUM_ZONE = {"atk", "crit", "cdm", "defIgnore", "er", "hp", "def", "deep", "res"}

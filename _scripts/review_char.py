@@ -6,10 +6,10 @@
     python review_char.py 景燃              # 打印审查表
     python review_char.py 景燃 --raw        # 附带原始（未过滤）行
 """
-import io, re, sys, json
+import io, re, sys, json, os, tempfile
 import parse_skills as P
 
-OUT = r"C:\Users\MYW\AppData\Local\Temp\review_out.txt"
+OUT = os.path.join(tempfile.gettempdir(), "review_out.txt")
 
 # 需要删除的非伤害行（规则：只保留可造成攻击伤害的倍率）
 DROP_RE = re.compile(

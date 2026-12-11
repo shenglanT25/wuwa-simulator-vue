@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """校验 DATA_CHARS（10 个手写）与 DATA_CHAR_DB 的面板是否一致。"""
-import io, re, json
+import io, re, json, os
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\data"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, "data")
 src = io.open(D + r"\角色-面板.js", encoding="utf-8").read()
 m = re.search(r"window\.DATA_CHAR_DB\s*=\s*(\[.*?\]);", src, flags=re.S)
 db = {x["k"]: x for x in json.loads(m.group(1))}

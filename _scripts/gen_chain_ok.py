@@ -4,9 +4,10 @@
    · 队伍类加 team
    · id 唯一（chr + chain + zone + 序号）
 """
-import io, json, re
+import io, json, re, os
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = ROOT
 rows = json.load(io.open(D + r"\_scripts\_chain_parsed.json", encoding="utf-8"))
 
 ZONE_N = {"atk":"攻击", "elem":"属性增伤", "skill":"技能增伤", "crit":"暴击", "cdm":"爆伤",

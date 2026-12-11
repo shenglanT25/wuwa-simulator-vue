@@ -1,6 +1,6 @@
 ﻿# -*- coding: utf-8 -*-
-import io, sys, re
-sys.path.insert(0, r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器\_scripts")
+import io, sys, re, os, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import parse_skills as P
 import emit_table as E
 db = P.load_db()
@@ -24,5 +24,5 @@ for nm in names:
         if m and len(m.group(2)) >= 2:
             multi += 1
     o.append("%-18s %3d 条  两位编号 %3d" % (nm, len(ents), multi))
-io.open(r"C:\Users\MYW\AppData\Local\Temp\allchars.txt","w",encoding="utf-8",newline="\n").write("\n".join(o))
+io.open(os.path.join(tempfile.gettempdir(), "allchars.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(o))
 print("共", len(names), "个")

@@ -5,9 +5,10 @@
    · 连携技能名（如"共鸣技能·阴蚀骨"）暂不绑定 -> 用 skill:"任意"（备注保留原文）
    输出 _scripts/_chain_buffs.js 片段
 """
-import io, json, re
+import io, json, re, os
 
-D = r"C:\Users\MYW\Doubao\chats\2026-09-26\new-chat-2\鸣潮伤害模拟器"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = ROOT
 cand = json.load(io.open(D + r"\_scripts\_chain_candidates.json", encoding="utf-8"))
 DONE = {"赞妮","菲比","守岸人","椿","洛可可","今汐","折枝","清宵","达妮娅","莫宁","景燃","绯雪",
         "穗穗","秧秧·玄翎","洛瑟菈","露西","丽贝卡","西格莉卡","珂莱塔","陆·赫斯","爱弥斯"}
