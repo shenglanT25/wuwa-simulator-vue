@@ -8424,37 +8424,37 @@
       },
       "admission": {
         "file": "ui-v2/build/resourceModelRuntimeSource.js",
-        "line": 800,
+        "line": 808,
         "needle": "function _rmAdmissionOf("
       },
       "admissionSummary": {
         "file": "ui-v2/build/resourceModelRuntimeSource.js",
-        "line": 920,
+        "line": 930,
         "needle": "function _rmAdmissionSummary("
       },
       "amountInputs": {
         "file": "ui-v2/build/resourceModelRuntimeSource.js",
-        "line": 207,
+        "line": 215,
         "needle": "function _rmAmountSpec("
       },
-      "defaultClosed": {
+      "defaultOn": {
         "file": "ui-v2/build/resourceModelRuntimeSource.js",
-        "line": 83,
+        "line": 91,
         "needle": "var RESOURCE_MODEL_RUNTIME_DEFAULT ="
       },
       "openShapes": {
         "file": "ui-v2/build/resourceModelRuntimeSource.js",
-        "line": 270,
+        "line": 278,
         "needle": "function _rmOpenSpecOf("
       },
       "refreshRole": {
         "file": "ui-v2/build/resourceModelRuntimeSource.js",
-        "line": 88,
+        "line": 96,
         "needle": "var RESOURCE_MODEL_ROLES ="
       },
       "ruleOrder": {
         "file": "ui-v2/build/resourceModelRuntimeSource.js",
-        "line": 1112,
+        "line": 1122,
         "needle": "function _rmRuleKeyOrder("
       },
       "schemaAmountInputs": {
@@ -8469,7 +8469,7 @@
       },
       "zeroWriteEvidence": {
         "file": "ui-v2/build/resourceModelRuntimeSource.js",
-        "line": 972,
+        "line": 982,
         "needle": "function _rmParamReadByWrite("
       }
     },
@@ -8484,9 +8484,9 @@
       "sha256": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750"
     },
     "generator": {
-      "bytes": 17940,
+      "bytes": 23823,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "1d0fb59665fafbf443aa53625b79944d8d42a5e1049ab48c46c7288c2258aa4e"
+      "sha256": "1cd1e6d73ff29d87814b58ce40a26f99faf6e184810ea72ea8d10ed18cb60ebe"
     },
     "packages": {
       "bytes": 588917,
@@ -8494,9 +8494,9 @@
       "sha256": "9b9b02fc5ce4fcd62b7852f5984b7ffcc335f544339ba5e2f15223748eb12455"
     },
     "runtime": {
-      "bytes": 101190,
+      "bytes": 102348,
       "file": "ui-v2/build/resourceModelRuntimeSource.js",
-      "sha256": "d110b75b1e60dbecfe918196ce9758ad3fce9178f6a6810d94a5d945f6a33c27"
+      "sha256": "0e8da923724ff93c343cba45f03f1600f5460afc27005d2f0351a9181d727d0d"
     },
     "schema": {
       "bytes": 143624,

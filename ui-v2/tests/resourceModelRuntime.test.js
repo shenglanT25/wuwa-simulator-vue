@@ -29,7 +29,8 @@ import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 //   准入由 loader 逐资源判定（kind/写口/读者/unknown/target/window 六维），未准入资源 fail-closed。
 //
 // 十二组断言：
-//   ① flag 关闭（默认）⇒ 0 漂移（数字/逐击/资源账/整份结果逐位相同）；
+//   ① 默认开启 + 显式关闭两臂（B5c）：不带开关 ⇒ 跟随构建期常量 1（接管），显式 0 ⇒ legacy，
+//      两臂数字/逐击/资源账/整份结果逐位相同（默认切换不改任何数字，回滚路径仍然有效）；
 //   ② flag 开启 ⇒ 与 legacy 逐击一致，且每条写规则都由模型驱动（steps>0）、未变异时连写口都不进（writes=0）；
 //   ③ 模型变异 ⇒ 结果必变（五种 kind + take→gain + 多 pilot 不串 + 命火 + 绞痕窗 + 千咲⑥）；
 //   ④ 旧轴无新字段兼容（轴行种子照旧生效）；
@@ -100,7 +101,7 @@ const COVER = {
   露西: ['露西@c0', '露西@c6'],
 }
 
-test('前提：生产包全覆盖（55 角色 / 264 资源），默认关闭与内联包都是注入源码常量', () => {
+test('前提：生产包全覆盖（55 角色 / 264 资源），默认开启与内联包都是注入源码常量', () => {
   const charPkgs = compiled.packages.filter((pkg) => pkg.scope === 'character' && pkg.bundle.resources.length)
   assert.equal(packages.length, charPkgs.length, 'B4 起：有资源的角色全部出包（不再维护 pilot 名单）')
   assert.equal(packages.length, 51, '55 个角色里 4 个没有资源声明（N/A），其余 51 个出包')
@@ -145,8 +146,10 @@ test('前提：生产包全覆盖（55 角色 / 264 资源），默认关闭与�
   const drift = checkPackagesData()
   assert.equal(drift.ok, true, '构建期内联包生成件已过期：node ui-v2/build/resourceModelPackages.js --write')
   assert.deepEqual(JSON.parse(RESOURCE_MODEL_PACKAGE_TEXT), JSON.parse(JSON.stringify(packages)), '内联文本必须就是这 51 个包')
-  // 默认关闭是注入源码里的常量；包来源 = 构建期内联（264 条资源的 id 都在）
-  assert.match(resourceModelRuntimeSource, /RESOURCE_MODEL_RUNTIME_DEFAULT = 0;/)
+  // ★ B5c：构建期默认 = 1（默认开启）；包来源 = 构建期内联（264 条资源的 id 都在）
+  assert.match(resourceModelRuntimeSource, /RESOURCE_MODEL_RUNTIME_DEFAULT = 1;/)
+  // 显式关闭仍回 legacy：缺省值只在输入没写开关时才生效
+  assert.match(resourceModelRuntimeSource, /\(raw === undefined \|\| raw === null \|\| raw === ''\) \? RESOURCE_MODEL_RUNTIME_DEFAULT : raw/)
   assert.match(resourceModelRuntimeSource, /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/)
   for (const pkg of packages) for (const pilot of pkg.migration.pilots) assert.ok(resourceModelRuntimeSource.includes(pilot.rid), pilot.rid + ' 必须内联在源码里')
   // 浏览器不跑编译器；B3 新增两个 API 契约（AxisIn.provided / report.fingerprint）
@@ -155,24 +158,37 @@ test('前提：生产包全覆盖（55 角色 / 264 资源），默认关闭与�
   assert.match(resourceModelRuntimeSource, /fingerprint: fingerprint/)
 })
 
-test('① flag 关闭（默认）：内联包在但开关关 ⇒ 0 漂移（总伤/逐击/资源账/整份结果逐位相同，loader 一次未写）', () => {
+test('① 默认开启 + 显式关闭双臂（B5c）：默认臂接管且与显式关闭臂逐位相同（总伤/逐击/资源账/整份结果）', () => {
   for (const [chr, names] of Object.entries(COVER)) {
     for (const name of names) {
-      const off = run(inputOfRotation(name))
-      const withPackages = run(inputOfRotation(name, { resourceModel: packagesOf(chr) }))
-      assert.equal(withPackages.resourceModelRuntime.enabled, false, name + '：只给包不给开关 ⇒ 不接管')
-      assert.equal(withPackages.resourceModelRuntime.steps, 0, name + '：flag 关闭时模型一次都不写')
-      assert.equal(withPackages.total, off.total, name + '：总伤必须逐位相同')
-      assert.deepEqual(hitOf(withPackages), hitOf(off), name + '：逐击必须逐位相同')
-      assert.deepEqual(stateOf(withPackages, chr), stateOf(off, chr), name + '：资源账必须逐位相同')
-      assert.deepEqual(strip(withPackages), strip(off), name + '：除只读读数外整份结果必须逐位相同')
+      const input = inputOfRotation(name)
+      // 默认臂：输入**不带**开关 ⇒ 跟随构建期常量（B5c = 1，接管）
+      const def = run(input)
+      assert.equal(def.resourceModelRuntime.enabled, true, name + '：默认（构建期 1）必须接管')
+      assert.deepEqual(def.resourceModelRuntime.flag, { compiled: 1, runtime: null, effective: 1 }, name + '：默认臂读数必须留痕')
+      // 显式关闭臂：0 ⇒ legacy（这条臂是回滚路径，也是"默认切换不改任何数字"的对照）
+      const off = run({ ...input, resourceModelRuntime: 0 })
+      assert.equal(off.resourceModelRuntime.enabled, false, name + '：显式 0 ⇒ 不接管')
+      assert.deepEqual(off.resourceModelRuntime.flag, { compiled: 1, runtime: 0, effective: 0 }, name + '：关闭臂读数必须留痕')
+      assert.equal(off.resourceModelRuntime.steps, 0, name + '：显式关闭时模型一次都不写')
+      assert.equal(def.total, off.total, name + '：总伤必须逐位相同')
+      assert.deepEqual(hitOf(def), hitOf(off), name + '：逐击必须逐位相同')
+      assert.deepEqual(stateOf(def, chr), stateOf(off, chr), name + '：资源账必须逐位相同')
+      assert.deepEqual(strip(def), strip(off), name + '：除只读读数外整份结果必须逐位相同')
+      // 只给包不给开关：默认开启下仍按构建期常量接管（开关是唯一入口，但缺省值不再是 0）
+      const withPackages = run({ ...input, resourceModel: packagesOf(chr) })
+      assert.equal(withPackages.resourceModelRuntime.enabled, true, name + '：默认开启时只给包也按构建期常量接管')
     }
   }
+  const defaultArm = run(inputOfRotation('长离@c0'))
+  assert.equal(defaultArm.resourceModelRuntime.flag.compiled, 1, '构建期常量必须留痕 = 1')
+  assert.equal(defaultArm.resourceModelRuntime.fingerprint.flag.compiled, 1, 'fingerprint 里的构建期常量同样 = 1')
+  assert.equal(defaultArm.resourceModelRuntime.fingerprint.flag.effective, 1, 'fingerprint 必须明确"这一场真的接管了"')
   const explicitOff = run(inputOfRotation('长离@c0', { resourceModelRuntime: 0 }))
   assert.equal(explicitOff.resourceModelRuntime.enabled, false)
   assert.equal(explicitOff.resourceModelRuntime.steps, 0)
-  assert.equal(explicitOff.resourceModelRuntime.flag.compiled, 0)
-  assert.equal(explicitOff.resourceModelRuntime.flag.effective, false)
+  assert.equal(explicitOff.resourceModelRuntime.flag.compiled, 1, '输入不许改构建期常量')
+  assert.equal(explicitOff.resourceModelRuntime.flag.effective, 0)
 })
 
 test('② flag 开启：每个 pilot 与 legacy 逐击一致，且每条写规则都由模型驱动（steps>0、未变异 writes=0）', () => {
@@ -181,7 +197,7 @@ test('② flag 开启：每个 pilot 与 legacy 逐击一致，且每条写规�
     const steps = new Map(keys.map((key) => [key, 0]))
     const writes = new Map(keys.map((key) => [key, 0]))
     for (const name of names) {
-      const off = run(inputOfRotation(name))
+      const off = run(inputOfRotation(name, { resourceModelRuntime: 0 }))
       const on = run(inputOfRotation(name, { resourceModelRuntime: 1 }))
       assert.equal(on.resourceModelRuntime.enabled, true, name + '：开关打开即接管')
       assert.equal(on.resourceModelRuntime.ok, true, name + '：至少一条资源被准入（' + JSON.stringify(on.resourceModelRuntime.errors.slice(0, 3)) + '）')
@@ -479,7 +495,8 @@ test('⑤ 非法包 fail-closed：格式/上限/映射/B3 读者与包形状 ⇒
   })()])
   for (const [name, chr, key, pkg] of cases) {
     const rotationName = COVER[chr][0]
-    const off = run(inputOfRotation(rotationName))
+    // ★ B5c：legacy 参照 = 显式关闭臂（不带开关现在是默认开启）
+    const off = run(inputOfRotation(rotationName, { resourceModelRuntime: 0 }))
     const result = run(inputOfRotation(rotationName, { resourceModelRuntime: 1, resourceModel: [pkg] }))
     assert.equal(result.resourceModelRuntime.enabled, true, name + '：用过开关（应当尝试过）')
     assert.equal(result.resourceModelRuntime.ok, false, name + '：必须判不合规')
@@ -501,7 +518,7 @@ test('⑤ 非法包 fail-closed：格式/上限/映射/B3 读者与包形状 ⇒
   assert.ok(dup.resourceModelRuntime.errors.some((message) => /同键 pilot/.test(message)), '重复 pilot 键必须报错：' + JSON.stringify(dup.resourceModelRuntime.errors))
   assert.equal(dup.resourceModelRuntime.counts.admitted, 1, '同键只接管第一条')
   assert.equal(dup.resourceModelRuntime.counts.blocked, 1, '第二条必须 fail-closed')
-  assert.equal(dup.total, run(inputOfRotation('菲比@c1')).total, '同键双包不得改变任何数字')
+  assert.equal(dup.total, run(inputOfRotation('菲比@c1', { resourceModelRuntime: 0 })).total, '同键双包不得改变任何数字')
 })
 
 test('⑥ env 回填 = **实际**量：夹取后的 gained 为 0、clear 不伪造 removed、变异后 gained 跟模型走', () => {
@@ -590,8 +607,8 @@ test('⑧ 读者读数接入 result：linear/conditional 每层系数 × 实时�
   assert.equal(passive.mirrorOk, true)
   assert.equal(passive.timing, 'event')
   assert.ok(typeof passive.atT === 'number')
-  // 本批读者**不改伤害**：开关两档逐击相同（passive 只是读数）
-  assert.deepEqual(hitOf(on), hitOf(run(inputOfRotation('忌炎@c6'))))
+  // 本批读者**不改伤害**：开关两档逐击相同（passive 只是读数；B5c 起参照用显式关闭臂）
+  assert.deepEqual(hitOf(on), hitOf(run(inputOfRotation('忌炎@c6', { resourceModelRuntime: 0 }))))
   // 未知生成量（破阵值）：默认轴级输入 0 ⇒ 事件数照记、实际生成量 0、known=false（不猜）
   const pzOff = packOf(on, '忌炎', '破阵值')
   const anomalyOff = pzOff.anomalies[0]
@@ -865,16 +882,22 @@ test('⑪ 读者四族：conditional（gate/who/presence）与 linear（min/forC
   assert.equal(thPas15.layers, 30, '两次命中 × 15 = 30')
   assert.equal(thPas15.reached, true, '≥30 达阈（读数）')
   assert.equal(thPas15.active, true)
-  assert.deepEqual(hitOf(thFifteen), hitOf(run({ ...thBase, axisInputs: { jyPzGain: 15 } })), '读数不改门：伤害仍来自引擎判定')
+  assert.deepEqual(hitOf(thFifteen), hitOf(run({ ...thBase, resourceModelRuntime: 0, axisInputs: { jyPzGain: 15 } })), '读数不改门：伤害仍来自引擎判定')
 })
 
 test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly 计数/指纹摘要；同键双包拒绝', () => {
-  const off = run(inputOfRotation('长离@c0'))
-  assert.deepEqual(off.resourceModelRuntime.flag, { compiled: 0, runtime: null, effective: false })
+  // ★ B5c：三态读数用 0/1——默认臂（不带开关）compiled=1/effective=1，显式关闭 compiled=1/effective=0，
+  //   显式开启 runtime=1；fingerprint.flag 与 result.flag 同源（审计只看一处也能定论）。
+  const def = run(inputOfRotation('长离@c0'))
+  assert.deepEqual(def.resourceModelRuntime.flag, { compiled: 1, runtime: null, effective: 1 })
+  assert.deepEqual(def.resourceModelRuntime.fingerprint.flag, { compiled: 1, runtime: null, effective: 1 })
+  const off = run(inputOfRotation('长离@c0', { resourceModelRuntime: 0 }))
+  assert.deepEqual(off.resourceModelRuntime.flag, { compiled: 1, runtime: 0, effective: 0 })
+  assert.deepEqual(off.resourceModelRuntime.fingerprint.flag, { compiled: 1, runtime: 0, effective: 0 })
   const on = run(inputOfRotation('长离@c0', { resourceModelRuntime: 1 }))
   const fp = on.resourceModelRuntime.fingerprint
-  assert.deepEqual(on.resourceModelRuntime.flag, { compiled: 0, runtime: 1, effective: true })
-  assert.deepEqual(fp.flag, { compiled: 0, runtime: 1, effective: true })
+  assert.deepEqual(on.resourceModelRuntime.flag, { compiled: 1, runtime: 1, effective: 1 })
+  assert.deepEqual(fp.flag, { compiled: 1, runtime: 1, effective: 1 })
   assert.equal(fp.algorithm, 'fnv1a64')
   assert.match(fp.digest, /^[0-9a-f]{16}$/)
   assert.equal(fp.packages.length, 264, 'B4：全库资源逐条留痕')
@@ -932,13 +955,15 @@ test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly �
   assert.equal(dupAcross.resourceModelRuntime.counts.admitted, 4, '同一份包的第二份整条拒绝：第一份的 4 条资源照常接管')
   assert.equal(dupAcross.resourceModelRuntime.counts.blocked, 4)
   assert.ok(dupAcross.resourceModelRuntime.errors.some((msg) => /同键 pilot/.test(msg)))
-  assert.equal(dupAcross.total, run(inputOfRotation('菲比@c1')).total, '同一份包重复给不得改数字')
+  assert.equal(dupAcross.total, run(inputOfRotation('菲比@c1', { resourceModelRuntime: 0 })).total, '同一份包重复给不得改数字')
 })
 
 test('⑬ B4 准入：55 包六维逐项标记、未准入资源不得被 flag 开启、规则门镜像与引擎同门二选一', () => {
   const base = inputOfRotation('长离@c0')
-  const off = run(base)
+  // ★ B5c：legacy 参照 = 显式关闭臂；显式开启臂必须与它逐位相同
+  const off = run({ ...base, resourceModelRuntime: 0 })
   const on = run({ ...base, resourceModelRuntime: 1 })
+  assert.equal(on.total, off.total, '显式开启与显式关闭在这条轴上必须逐位相同')
   const adm = on.resourceModelRuntime.admission
   assert.equal(adm.total, 264, '全库资源条数')
   assert.equal(adm.total, adm.supported + adm.blocked)
@@ -976,7 +1001,8 @@ test('⑬ B4 准入：55 包六维逐项标记、未准入资源不得被 flag �
   for (const pack of blocked) {
     const rotationName = charsWithCover.has(pack.chr) ? COVER[pack.chr][0] : '长离@c0'
     const solo = pilotOf(pack.chr, pack.key)
-    const legacy = run(inputOfRotation(rotationName))
+    // ★ B5c：legacy 参照 = 显式关闭臂
+    const legacy = run(inputOfRotation(rotationName, { resourceModelRuntime: 0 }))
     const denied = run(inputOfRotation(rotationName, { resourceModelRuntime: 1, resourceModel: [solo] }))
     const one = packOf(denied, pack.chr, pack.key)
     assert.equal(one.ok, false, pack.rid + '：未准入资源不得被 flag 开启')
@@ -1051,7 +1077,8 @@ test('⑬b _rmRuleKeyOrder 成对断言：摘掉同规则跨资源排序 ⇒ 卡
   const createBroken = makeFactory(brokenLoader)
   for (const name of AXES) {
     const input = inputOfRotation(name)
-    const legacy = run(input)
+    // ★ B5c：legacy 参照必须是显式关闭臂（不带开关 = 默认开启，就不是 legacy 了）
+    const legacy = run({ ...input, resourceModelRuntime: 0 })
     const prod = run({ ...input, resourceModelRuntime: 1 })
     assert.deepEqual(strip(prod), strip(legacy), name + '：生产 loader 必须与 legacy 逐位一致')
     const broken = createBroken().calculate(clone({ ...input, resourceModelRuntime: 1 }))
@@ -1065,21 +1092,27 @@ test('⑬b _rmRuleKeyOrder 成对断言：摘掉同规则跨资源排序 ⇒ 卡
   }
 })
 
-test('⑭ 旧轴/方案/轴卡往返兼容：没有模型字段 ⇒ 旧路径；导出不凭空添字段', async () => {
+test('⑭ 旧轴/方案/轴卡往返兼容：没有模型字段 ⇒ 跟随构建期默认；导出不凭空添字段', async () => {
   const { getCatalog } = await import('../src/engine/bridge.js')
   const { importAxisCard } = await import('../src/rotation/importAxisCard.js')
   const { encodePlan, readPlan } = await import('../src/plans/planFile.js')
   const catalog = getCatalog()
-  // ① 存量轴卡（含 B4 新补的千咲⑥卡）导入：不带模型字段 ⇒ 开关缺省关闭、数字仍等于卡上锁定的 cum
+  // ① 存量轴卡（含 B4 新补的千咲⑥卡）导入：不带模型字段 ⇒ 跟随构建期默认（B5c = 接管），数字仍等于卡上锁定的 cum；
+  //    显式关闭臂（0）必须逐位回到同一批数字 —— 旧卡没有被默认切换改坏，也仍然关得掉。
   for (const name of ['千咲.lockFix@c1', '千咲.qxRule6@c6', '长离@c0']) {
     const card = rotation(name)
     const text = readFileSync(new URL(`../../_scripts/baseline/rotations/${name}.json`, import.meta.url), 'utf8')
     const input = importAxisCard(text, catalog)
     assert.equal(Object.hasOwn(input, 'resourceModelRuntime'), false, name + '：旧卡导入不得凭空带模型开关')
     const result = run(input)
-    assert.equal(result.resourceModelRuntime.enabled, false, name + '：缺省走旧路径')
-    assert.equal(result.resourceModelRuntime.steps, 0, name + '：旧路径一次都不进模型')
-    assert.equal(Math.round(result.direct), card.expect.cum, name + '：旧卡仍复现卡上锁定的整轴累计')
+    assert.equal(result.resourceModelRuntime.enabled, true, name + '：缺省跟随构建期默认（B5c = 开启）')
+    assert.deepEqual(result.resourceModelRuntime.flag, { compiled: 1, runtime: null, effective: 1 }, name + '：默认臂读数')
+    assert.equal(Math.round(result.direct), card.expect.cum, name + '：默认臂仍复现卡上锁定的整轴累计')
+    const legacy = run({ ...input, resourceModelRuntime: 0 })
+    assert.equal(legacy.resourceModelRuntime.enabled, false, name + '：显式 0 仍走旧路径')
+    assert.equal(legacy.resourceModelRuntime.steps, 0, name + '：旧路径一次都不进模型')
+    assert.equal(Math.round(legacy.direct), card.expect.cum, name + '：显式关闭臂同样复现卡上锁定的整轴累计')
+    assert.deepEqual(hitOf(result), hitOf(legacy), name + '：两臂逐击必须逐位相同')
   }
   // ② 方案往返：不带字段 ⇒ 导入/导出都不凭空添键（逐位等于原输入）
   const legacyInput = inputOfRotation('长离@c0')
@@ -1088,13 +1121,17 @@ test('⑭ 旧轴/方案/轴卡往返兼容：没有模型字段 ⇒ 旧路径；
   const back = readPlan(JSON.parse(encoded))
   assert.deepEqual(back.input, JSON.parse(JSON.stringify(legacyInput)), '旧方案往返必须逐位相同')
   assert.equal(Object.hasOwn(back.input, 'resourceModelRuntime'), false)
+  assert.equal(run(back.input).resourceModelRuntime.enabled, true, '旧方案（无字段）也跟随构建期默认')
   // ③ 显式开启的方案：字段原样往返（用户显式选择，不是默认），且开关仍然只在有包时接管
   const tuned = { ...legacyInput, resourceModelRuntime: 1 }
   const tunedBack = readPlan(JSON.parse(encodePlan('开着', { input: tuned, source: null })))
   assert.equal(tunedBack.input.resourceModelRuntime, 1, '显式开关必须原样往返')
   assert.equal(run(tunedBack.input).resourceModelRuntime.enabled, true)
-  // ④ 关掉再导出：显式 0 与「没有字段」都走旧路径（数值逐位相同）
+  // ④ 显式关闭的方案：0 必须原样往返（默认开启后删键 = 回到开启，用户就关不掉了）
   const offByZero = { ...legacyInput, resourceModelRuntime: 0 }
-  assert.equal(run(offByZero).total, run(legacyInput).total)
-  assert.deepEqual(hitOf(run(offByZero)), hitOf(run(legacyInput)))
+  const offBack = readPlan(JSON.parse(encodePlan('关着', { input: offByZero, source: null })))
+  assert.equal(offBack.input.resourceModelRuntime, 0, '显式关闭必须原样往返')
+  assert.equal(run(offBack.input).resourceModelRuntime.enabled, false, '往返后仍然走旧路径')
+  assert.equal(run(offByZero).total, run({ ...legacyInput, resourceModelRuntime: 0 }).total, '显式关闭与旧路径数值相同')
+  assert.deepEqual(hitOf(run(offByZero)), hitOf(run({ ...legacyInput, resourceModelRuntime: 0 })))
 })

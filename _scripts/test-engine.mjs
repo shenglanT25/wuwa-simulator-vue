@@ -51697,14 +51697,14 @@ let c548 = false, n548 = "";
   } catch (e) { n742 = "ERR " + (e && e.stack); }
   add("C742", "珂莱塔灵萃清空「充满」门(120清/60不清/摘if反向)", c742, n742);
 
-  // C743 B3 资源模型·运行时 loader 的接线、默认关闭与正式写口（11 包 / 17 pilot / 读者四族 / 审计）
+  // C743 B3 资源模型·运行时 loader 的接线、默认开关与正式写口（11 包 / 17 pilot / 读者四族 / 审计）
   //   功能十组（flag off 0 漂移 / flag on 逐击一致 / 模型变异必变 / 同规则 take→gain 有序 / 多 pilot 不串 /
   //   target 写点按目标分桶 / 旧轴兼容 / 坏包 fail-closed / env 回填实际量 / 读者与异常读数 / unknown+param）
   //   落在 `ui-v2/tests/resourceModelRuntime.test.js`：
   //   loader 注入在 ui-v2 工厂，而本文件 boot() 读的是**未改动**的原版 HTML（原版 HTML 与 data/ 逐字节不变
   //   是 B2a/B2b/B2c 的边界），所以结构性看不到注入。本条守 test-engine 吃得到的五件：
-  //   ① 源码契约：默认关闭常量 = 0 / 13 个 pilot 的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 /
-  //      fail-closed 入口在位；
+  //   ① 源码契约：★ B5c 构建期默认 = 1（默认开启）/ 显式关闭仍回 legacy（_rmFlagValue 缺省回落到构建期常量）/
+  //      flag 0/1 读数 / 264 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
   //   ② 写口契约：落账只走 `_set(`，**不许**再出现直写 `st.res[...] =`；env.removed / env.gained 回填在位
   //      （"优先复用正式写口、禁止直写"由本条结构守，行为由 runtime 专项的 ledger 断言守）；
   //   ③ 接线契约：工厂真的 import + 先 resourceState 后 modelRuntime + 开关在 simulate 之前 + 读数进返回值；
@@ -51720,7 +51720,12 @@ let c548 = false, n548 = "";
     const src = String(loader.resourceModelRuntimeSource || "");
     const pilotList = packs.resourceModelPackages();
     const flatPilots = pilotList.flatMap((p) => p.migration.pilots || []);
-    const defaultOff = /RESOURCE_MODEL_RUNTIME_DEFAULT = 0;/.test(src);
+    const defaultOn = /RESOURCE_MODEL_RUNTIME_DEFAULT = 1;/.test(src);
+    // ★ B5c：显式关闭仍回 legacy + flag 0/1 读数（compiled=构建期 1、effective=本场是否接管）
+    const explicitOffOk = /function _rmFlagValue\(input\) \{/.test(src)
+      && /RESOURCE_MODEL_RUNTIME_DEFAULT : raw;/.test(src)
+      && /flag: \{ compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 \}/.test(src)
+      && /base\.flag\.effective = 1;/.test(src);
     // B4：生产包全覆盖 —— 51 个有资源的角色包 / 264 条资源；每条资源的 rid 都内联
     const pilotsOk = pilotList.length === 51 && flatPilots.length === 264
       && flatPilots.every((p) => src.includes(p.rid))
@@ -51803,17 +51808,17 @@ let c548 = false, n548 = "";
         spawnNote = "status=" + r743.status + " pass=" + passN + " fail=" + failN;
       }
     } catch (e) { spawnSkip = "spawn 抛错：" + (e && e.message ? e.message : String(e)); }
-    const staticOk = defaultOff && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
+    const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认关闭=${defaultOff} 51 包/264 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 51 包/264 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-  add("C743", "B4资源模型运行时loader接线/默认关闭/正式写口(51包264资源/读者四族/准入六维/审计)", c743, n743);
+  add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(51包264资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
@@ -51867,26 +51872,32 @@ let c548 = false, n548 = "";
   add("C744", "构建期内联资源模型包确定性(跨进程逐字节/kind矩阵/多pilot/单包多资源)", c744, n744);
 
   // C745 B4 准入的全库实测（派单 ⑥）：421 条基线轴 **flag 关 / flag 开 双跑**，逐击逐位一致才算通过。
+  //   ★ B5c：同一次子进程里再加一条「默认臂 vs 显式关闭臂」（`--default-vs-explicit-off`）——
+  //   输入不带开关（跟随构建期常量 = 1）与输入带 0（显式关闭 = legacy）必须逐位一致，且读数
+  //   默认臂 compiled=1/effective=1、关闭臂 compiled=1/effective=0；默认切换后的回滚路径由它常驻守。
   //   为什么用子进程：全库双跑约 30~40s，塞进本进程会把 test-engine 的主流程拖慢且难以定位；
   //   起不到子进程 ⇒ 明写跳过、不当通过（113 §6）。未准入资源逐条 fail-closed 由 runtime 专项守。
   let c745 = false, n745 = "";
   try {
     const { spawnSync } = await import("node:child_process");
-    const out = spawnSync(process.execPath, [path.join(WS, "_scripts", "resource-model-runtime-verify.mjs"), "--json"], { encoding: "utf8", timeout: 900000, cwd: WS });
+    const out = spawnSync(process.execPath, [path.join(WS, "_scripts", "resource-model-runtime-verify.mjs"), "--json", "--default-vs-explicit-off"], { encoding: "utf8", timeout: 900000, cwd: WS });
     if (out.error) {
       n745 = "⚠ 起不到子进程（" + String(out.error.code || out.error.message || "spawn") + "）⇒ 跳过 ≠ 通过，换标准档复跑";
     } else {
       let parsed = null;
       try { parsed = JSON.parse(String(out.stdout || "")); } catch (e) { parsed = null; }
       const sum = parsed && parsed.summary;
+      const defOff = sum && sum.defaultVsExplicitOff;
       const okRun = out.status === 0 && sum;
-      c745 = !!(okRun && sum.diffs === 0 && sum.rotations === 417 && sum.admission && sum.admission.supported > 0);
+      c745 = !!(okRun && sum.diffs === 0 && sum.rotations === 417 && sum.admission && sum.admission.supported > 0
+        && defOff && defOff.rotations === 417 && defOff.diffs === 0);
       n745 = okRun
-        ? `轴 ${sum.rotations}（421 张输出轴卡 − 4 张预设方案卡）｜ 差异 ${sum.diffs} ｜ 准入 supported ${sum.admission.supported}/${sum.admission.total}（blocked ${sum.admission.blocked}）｜ exit 0`
+        ? `轴 ${sum.rotations}（421 张输出轴卡 − 4 张预设方案卡）｜ 差异 ${sum.diffs} ｜ 准入 supported ${sum.admission.supported}/${sum.admission.total}（blocked ${sum.admission.blocked}）`
+          + `｜ 默认臂 vs 显式关闭：轴 ${defOff ? defOff.rotations : "缺"} 差异 ${defOff ? defOff.diffs : "缺"}（compiled=1/effective=1 vs 1/0）｜ exit 0`
         : `exit ${out.status}；首差异 ${sum ? JSON.stringify(sum.flagged.slice(0, 3)) : "(无 JSON)"}；输出 ${String(out.stdout || "").slice(0, 240)}`;
     }
   } catch (e) { n745 = "ERR " + (e && e.stack); }
-  add("C745", "B4资源模型准入全库实测(421轴 flag关=开逐位一致/未准入fail-closed)", c745, n745);
+  add("C745", "B4资源模型准入全库实测(421轴 flag关=开逐位一致/默认1=显式0/未准入fail-closed)", c745, n745);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

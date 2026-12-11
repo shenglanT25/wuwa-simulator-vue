@@ -7,6 +7,9 @@
  *      （flag 关 / flag 开），逐项对拍 `total / direct / effect / hits[].dmg / resourceStateLedger`。
  *      flag 关 = 旧路径；flag 开 = 统一资源模型接管**已准入**资源。两者必须逐位相同 ⇒
  *      「已准入资源与 legacy 一致」；对不上的资源必须进 `RESOURCE_MODEL_ADMISSION_DENY`（fail-closed）。
+ *   ①b `--default-vs-explicit-off`（B5c 默认开启后的专项）：同一条轴跑「输入不带开关」（跟随构建期常量
+ *      = 1，接管）与「显式关闭 0」（legacy）两遍，数字逐位相同**且**读数为默认臂 compiled=1/effective=1、
+ *      关闭臂 compiled=1/effective=0 ⇒ 「默认切换没有改任何一个数字」，回滚路径（显式关闭）也真的回到 legacy。
  *   ② `--admission`：只跑一次，打印逐资源准入矩阵（kind/写口/读者/unknown/target/window 六维 +
  *      supported/blocked 与原因），供报告与人工复核。
  *   ③ `--admission --write/--check`：把同一份现算矩阵冻结到 `_scripts/resource-model-admission.json`；
@@ -17,6 +20,7 @@
  *
  * 用法：
  *   node _scripts/resource-model-runtime-verify.mjs [--json] [--chars=A,B] [--limit=N] [--verbose]
+ *   node _scripts/resource-model-runtime-verify.mjs --default-vs-explicit-off [--json] [--chars=A,B] [--limit=N] [--verbose]
  *   node _scripts/resource-model-runtime-verify.mjs --admission [--json]
  *   node _scripts/resource-model-runtime-verify.mjs --admission --write
  *   node _scripts/resource-model-runtime-verify.mjs --admission --check
@@ -162,7 +166,8 @@ export function buildAdmissionMatrix(probe) {
       engine: fileFacts('鸣潮伤害模拟器.html'),
       generator: fileFacts('_scripts/resource-model-runtime-verify.mjs'),
       anchors: {
-        defaultClosed: sourceAnchor('ui-v2/build/resourceModelRuntimeSource.js', 'var RESOURCE_MODEL_RUNTIME_DEFAULT ='),
+        // ★ B5c：构建期默认 1（开启）。锚点只记位置，值由 C743/专项断言核。
+        defaultOn: sourceAnchor('ui-v2/build/resourceModelRuntimeSource.js', 'var RESOURCE_MODEL_RUNTIME_DEFAULT ='),
         amountInputs: sourceAnchor('ui-v2/build/resourceModelRuntimeSource.js', 'function _rmAmountSpec('),
         openShapes: sourceAnchor('ui-v2/build/resourceModelRuntimeSource.js', 'function _rmOpenSpecOf('),
         zeroWriteEvidence: sourceAnchor('ui-v2/build/resourceModelRuntimeSource.js', 'function _rmParamReadByWrite('),
@@ -193,6 +198,31 @@ export function loadRotations() {
   return rotations
 }
 
+/** 两份结果的逐位对拍（total / direct / effect / 逐击 / 资源账 / 除只读读数外的整份结果）。 */
+function resultProblems(base, other) {
+  const problems = []
+  const baseHits = base.hits.map((hit) => hit.dmg)
+  const otherHits = other.hits.map((hit) => hit.dmg)
+  if (base.total !== other.total) problems.push(`total ${base.total} ≠ ${other.total}（Δ ${other.total - base.total}）`)
+  if (base.direct !== other.direct) problems.push(`direct ${base.direct} ≠ ${other.direct}`)
+  if (base.effect !== other.effect) problems.push(`effect ${base.effect} ≠ ${other.effect}`)
+  if (!sameJson(baseHits, otherHits)) {
+    const at = firstDiffIndex(baseHits, otherHits)
+    problems.push(`hits[${at}] ${baseHits[at]} ≠ ${otherHits[at]}（长度 ${baseHits.length}/${otherHits.length}）`)
+  }
+  if (!sameJson(base.resourceStateLedger, other.resourceStateLedger)) {
+    const a = base.resourceStateLedger
+    const b = other.resourceStateLedger
+    const at = firstDiffIndex(a.map((x) => JSON.stringify(x)), b.map((x) => JSON.stringify(x)))
+    problems.push(`resourceStateLedger[${at}] 不同`)
+  }
+  if (!sameJson(stripRuntime(base), stripRuntime(other))) {
+    const keys = Object.keys(stripRuntime(other)).filter((key) => !sameJson(stripRuntime(base)[key], stripRuntime(other)[key]))
+    if (keys.length && !problems.length) problems.push(`结果其它字段不同：${keys.join(',')}`)
+  }
+  return problems
+}
+
 export function compareRotation(rot, resourceModel, simulate = simulateAxis) {
   const input = inputOfRotation(rot)
   const off = simulate({ ...input, resourceModelRuntime: 0 })
@@ -201,27 +231,43 @@ export function compareRotation(rot, resourceModel, simulate = simulateAxis) {
     resourceModelRuntime: 1,
     ...(resourceModel === undefined ? {} : { resourceModel }),
   })
-  const offHits = off.hits.map((hit) => hit.dmg)
-  const onHits = on.hits.map((hit) => hit.dmg)
-  const problems = []
-  if (off.total !== on.total) problems.push(`total ${off.total} ≠ ${on.total}（Δ ${on.total - off.total}）`)
-  if (off.direct !== on.direct) problems.push(`direct ${off.direct} ≠ ${on.direct}`)
-  if (off.effect !== on.effect) problems.push(`effect ${off.effect} ≠ ${on.effect}`)
-  if (!sameJson(offHits, onHits)) {
-    const at = firstDiffIndex(offHits, onHits)
-    problems.push(`hits[${at}] ${offHits[at]} ≠ ${onHits[at]}（长度 ${offHits.length}/${onHits.length}）`)
-  }
-  if (!sameJson(off.resourceStateLedger, on.resourceStateLedger)) {
-    const a = off.resourceStateLedger
-    const b = on.resourceStateLedger
-    const at = firstDiffIndex(a.map((x) => JSON.stringify(x)), b.map((x) => JSON.stringify(x)))
-    problems.push(`resourceStateLedger[${at}] 不同`)
-  }
-  if (!sameJson(stripRuntime(off), stripRuntime(on))) {
-    const keys = Object.keys(stripRuntime(on)).filter((key) => !sameJson(stripRuntime(off)[key], stripRuntime(on)[key]))
-    if (keys.length && !problems.length) problems.push(`结果其它字段不同：${keys.join(',')}`)
-  }
+  const problems = resultProblems(off, on)
   return { ok: problems.length === 0, problems, off, on }
+}
+
+/**
+ * 默认臂 vs 显式关闭臂（B5c）：输入**不带** `resourceModelRuntime`（跟随构建期常量，B5c = 1）与输入带
+ * `0`（显式关闭 ⇒ legacy）逐位对拍。除了数字，还核两臂的开关读数与 fingerprint 同源读数：
+ * 默认臂 `compiled=1 / effective=1 / runtime=null`，关闭臂 `compiled=1 / effective=0 / runtime=0`
+ * —— 「构建期默认真的接管了」与「显式关闭真的回 legacy」都由读数守，不靠注释。
+ */
+export function compareDefaultVsExplicitOff(rot, simulate = simulateAxis) {
+  const input = inputOfRotation(rot)
+  const def = simulate(input)
+  const off = simulate({ ...input, resourceModelRuntime: 0 })
+  const runtimeOf = (result) => (result && result.resourceModelRuntime) || {}
+  const defRuntime = runtimeOf(def)
+  const offRuntime = runtimeOf(off)
+  const defFlag = defRuntime.flag || {}
+  const offFlag = offRuntime.flag || {}
+  const defFingerprintFlag = (defRuntime.fingerprint && defRuntime.fingerprint.flag) || {}
+  const offFingerprintFlag = (offRuntime.fingerprint && offRuntime.fingerprint.flag) || {}
+  const problems = []
+  if (defRuntime.enabled !== true) problems.push(`默认臂未接管（enabled=${JSON.stringify(defRuntime.enabled)}）`)
+  if (defFlag.compiled !== 1) problems.push(`默认臂 flag.compiled=${JSON.stringify(defFlag.compiled)} ≠ 1`)
+  if (defFlag.effective !== 1) problems.push(`默认臂 flag.effective=${JSON.stringify(defFlag.effective)} ≠ 1`)
+  if (defFlag.runtime !== null) problems.push(`默认臂 flag.runtime=${JSON.stringify(defFlag.runtime)} ≠ null（缺省 = 跟随构建期常量）`)
+  if (defFingerprintFlag.compiled !== 1 || defFingerprintFlag.effective !== 1) {
+    problems.push(`默认臂 fingerprint.flag.compiled/effective=${JSON.stringify(defFingerprintFlag.compiled)}/${JSON.stringify(defFingerprintFlag.effective)} ≠ 1/1`)
+  }
+  if (offRuntime.enabled !== false) problems.push('显式关闭臂仍接管（enabled≠false）')
+  if (offFlag.compiled !== 1) problems.push(`关闭臂 flag.compiled=${JSON.stringify(offFlag.compiled)} ≠ 1（输入不许改构建期常量）`)
+  if (offFlag.effective !== 0) problems.push(`关闭臂 flag.effective=${JSON.stringify(offFlag.effective)} ≠ 0`)
+  if (offFlag.runtime !== 0) problems.push(`关闭臂 flag.runtime=${JSON.stringify(offFlag.runtime)} ≠ 0`)
+  if (offFingerprintFlag.effective !== 0) problems.push(`关闭臂 fingerprint.flag.effective=${JSON.stringify(offFingerprintFlag.effective)} ≠ 0`)
+  problems.push(...resultProblems(off, def))
+  const pick = (flag) => ({ compiled: flag.compiled ?? null, effective: flag.effective ?? null, runtime: flag.runtime ?? null })
+  return { ok: problems.length === 0, problems, def, off, arms: { defaultArm: pick(defFlag), explicitOffArm: pick(offFlag) } }
 }
 
 function runAdmissionFrozen(probe, mode) {
@@ -284,6 +330,10 @@ async function main() {
     process.stdout.write('[res-runtime-verify] 用法错误：冻结准入矩阵必须覆盖全库，不能同时用 --chars/--limit\n')
     return 2
   }
+  if (has('default-vs-explicit-off') && has('admission')) {
+    process.stdout.write('[res-runtime-verify] 用法错误：--default-vs-explicit-off 是全库对拍，不能与 --admission 同用\n')
+    return 2
+  }
   try {
     ;({ simulateAxis } = await import(new URL('../ui-v2/src/engine/bridge.js', import.meta.url).href))
   } catch (cause) {
@@ -324,6 +374,9 @@ async function main() {
   }
 
   const diffs = []
+  const defOffDiffs = []
+  const withDefaultArm = has('default-vs-explicit-off')
+  let arms = null
   let checked = 0
   for (const { id, rot } of picked) {
     const compared = compareRotation(rot)
@@ -336,6 +389,12 @@ async function main() {
     } else if (has('verbose')) {
       process.stdout.write(`  ✓ ${id}（steps ${compared.on.resourceModelRuntime.steps}）\n`)
     }
+    if (withDefaultArm) {
+      const pair = compareDefaultVsExplicitOff(rot)
+      if (!arms) arms = pair.arms
+      if (!pair.ok) defOffDiffs.push({ id, chr: rot.chr, chain: rot.chain, problems: pair.problems, steps: pair.def.resourceModelRuntime.steps })
+      else if (has('verbose')) process.stdout.write(`  ✓ ${id}（default vs explicit-off 0 差异）\n`)
+    }
   }
 
   const summary = {
@@ -343,17 +402,36 @@ async function main() {
     diffs: diffs.length,
     flagged: diffs.map((item) => item.id),
     admission: { total: admission.total, supported: admission.supported, blocked: admission.blocked },
+    // B5c：默认臂（跟随构建期常量 1）与显式关闭臂（0）的全库对拍；只有传 --default-vs-explicit-off 才有这一段。
+    ...(withDefaultArm ? {
+      defaultVsExplicitOff: {
+        rotations: checked,
+        diffs: defOffDiffs.length,
+        flagged: defOffDiffs.map((item) => item.id),
+        // 两臂读数取**实测**（不再是常量）：默认臂应 compiled=1/effective=1/runtime=null，关闭臂 1/0/0。
+        defaultArm: arms ? arms.defaultArm : null,
+        explicitOffArm: arms ? arms.explicitOffArm : null,
+      },
+    } : {}),
   }
-  if (has('json')) process.stdout.write(JSON.stringify({ summary, diffs }, null, 2) + '\n')
+  const ok = diffs.length === 0 && admission.blocked === 0 && (!withDefaultArm || defOffDiffs.length === 0)
+  if (has('json')) process.stdout.write(JSON.stringify({ summary, diffs, defaultVsExplicitOff: withDefaultArm ? defOffDiffs : undefined }, null, 2) + '\n')
   else {
     for (const item of diffs) {
       process.stdout.write(`✗ ${item.id}（${item.chr} c${item.chain}）：${item.problems.join('；')}\n  模型驱动：${item.writers.join(', ') || '(无)'}\n`)
     }
     process.stdout.write(`[res-runtime-verify] 轴 ${checked} 条 ｜ 与 legacy 逐位一致 ${checked - diffs.length} ｜ 差异 ${diffs.length} ｜ 准入 supported ${admission.supported}/${admission.total}\n`)
-    const ok = diffs.length === 0 && admission.blocked === 0
-    process.stdout.write(`结论：${ok ? '✓ 已准入资源与 legacy 逐位一致（flag off = flag on）' : '✗ 有差异或未准入资源 —— 对不上的资源必须进 RESOURCE_MODEL_ADMISSION_DENY'}\n`)
+    if (withDefaultArm) {
+      for (const item of defOffDiffs) {
+        process.stdout.write(`✗ [default-vs-off] ${item.id}（${item.chr} c${item.chain}）：${item.problems.join('；')}\n`)
+      }
+      process.stdout.write(`[res-runtime-default-vs-off] 轴 ${checked} 条 ｜ 默认臂（构建期 1）与显式关闭臂（0）逐位一致 ${checked - defOffDiffs.length} ｜ 差异 ${defOffDiffs.length} ｜ 默认臂 flag compiled=${arms ? arms.defaultArm.compiled : '?'}/effective=${arms ? arms.defaultArm.effective : '?'} ｜ 关闭臂 flag compiled=${arms ? arms.explicitOffArm.compiled : '?'}/effective=${arms ? arms.explicitOffArm.effective : '?'}\n`)
+    }
+    process.stdout.write(`结论：${ok
+      ? `✓ 已准入资源与 legacy 逐位一致（flag off = flag on）${withDefaultArm ? '；默认开启与显式关闭全库逐位一致（默认 1 = 显式 0）' : ''}`
+      : '✗ 有差异或未准入资源 —— 对不上的资源必须进 RESOURCE_MODEL_ADMISSION_DENY'}\n`)
   }
-  return diffs.length === 0 && admission.blocked === 0 ? 0 : 1
+  return ok ? 0 : 1
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

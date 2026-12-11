@@ -5,10 +5,13 @@
 //   （不得 import node API）。所以这里只导出两件东西：注入用的源码字符串 + 锚点。
 //
 // 四条口径（缺一不可）：
-//   ① 默认关闭：'RESOURCE_MODEL_RUNTIME' 缺省 0（构建期读环境变量，缺省关闭）⇒ 注入代码全程 no-op，
-//      旧轴/旧数据路径逐位不变；
-//   ② 显式开启：'calculate()' 的输入带 'resourceModelRuntime: 1' **且**有可用模型包（构建期内联包，
-//      或显式传入的 'resourceModel' / 'resourceModel[]'）才接管；开关是唯一入口；
+//   ① 默认开启（B5c，2026-12-12）：构建期常量 'RESOURCE_MODEL_RUNTIME_DEFAULT = 1'
+//      （'RESOURCE_MODEL_RUNTIME' 未设 ⇒ 1）⇒ 有可用模型包即接管。切换门槛 = B5b-1 / B5b-2 连续两批
+//      417 轴 0 差异（已满足）；默认臂与显式关闭臂的全库对拍见 '--default-vs-explicit-off'；
+//   ② 显式关闭仍回 legacy：输入带 'resourceModelRuntime: 0'（UI「关闭」的落盘值），或构建期
+//      'RESOURCE_MODEL_RUNTIME=0'（回滚/对拍）⇒ 注入代码全程 no-op，旧轴/旧数据路径逐位不变；
+//      显式开启 'resourceModelRuntime: 1' 与「缺省跟随构建期常量」都要求有可用模型包（构建期内联包，
+//      或显式传入的 'resourceModel' / 'resourceModel[]'）；开关仍是唯一入口；
 //   ③ fail-closed：单个 pilot 包不合规（格式 / 与生产数据不一致 / 触发条件与引擎规则不一致 / 条目不全）
 //      ⇒ **该 pilot 资源**保持 legacy 写入，一个数字都不改；同批其他 pilot 不受牵连（故障隔离按 pilot）；
 //   ④ 包来源 = 构建期内联：包由 'build/resourceModelPackages.js' 在构建期编译 → 投影 → canonical JSON
@@ -70,14 +73,19 @@
 //   锚点缺失会直接抛错，不会静默跳过）。
 import { RESOURCE_MODEL_PACKAGE_TEXT } from './resourceModelPackagesData.js'
 
-const runtimeDefault = Number(process.env.RESOURCE_MODEL_RUNTIME ?? 0) === 1 ? 1 : 0
+// ★ B5c：构建期默认**开启**。`RESOURCE_MODEL_RUNTIME=0` / `false` 是唯一的构建期关闸（回滚、
+//   与旧路径对拍都用它）；未设、空串或其它值 ⇒ 1（默认接管）。
+const runtimeEnv = String(process.env.RESOURCE_MODEL_RUNTIME ?? '1').trim().toLowerCase()
+const runtimeDefault = runtimeEnv === '0' || runtimeEnv === 'false' ? 0 : 1
 // 构建期内联的模型包（生成件，纯字符串；浏览器不跑编译器）——见 build/resourceModelPackages.js 的 --write/--check
 const packagesInline = `var RESOURCE_MODEL_PACKAGES = JSON.parse(${JSON.stringify(RESOURCE_MODEL_PACKAGE_TEXT)});`
 
 export const resourceModelRuntimeSource = String.raw`
     // ★ B2c（2026-12-12）：统一资源模型·运行时 loader（多 pilot / take→gain 有序 / target 写点 /
-    //   passives+anomalies 读数 / unknown+param；默认关闭）。口径见 ui-v2/build/resourceModelRuntimeSource.js
-    //   顶部注释（默认关闭 / 显式开启 / fail-closed 按 pilot 隔离 / 构建期内联包 / 正式写口 / env 回填）。
+    //   passives+anomalies 读数 / unknown+param）。★ B5c：默认开启（RESOURCE_MODEL_RUNTIME_DEFAULT = 1），
+    //   显式关闭（输入 0 / 构建期 RESOURCE_MODEL_RUNTIME=0）仍回 legacy。口径见
+    //   ui-v2/build/resourceModelRuntimeSource.js 顶部注释（默认开启 / 显式关闭回 legacy / fail-closed
+    //   按 pilot 隔离 / 构建期内联包 / 正式写口 / env 回填）。
     //   这里的变量一律 var：_steps 在引擎切片里先声明、后调用，var 提升可避免「注入点晚于声明」的 TDZ 风险。
     var RESOURCE_MODEL_FORMAT = 'ww-resource-model-package/1';
     var RESOURCE_MODEL_RUNTIME_DEFAULT = ${runtimeDefault};
@@ -845,19 +853,21 @@ export const resourceModelRuntimeSource = String.raw`
       var base = { enabled: false, ok: false, errors: [], steps: 0, writes: 0, ledger: [], packages: [],
         byChr: {}, chr: null, key: null, max: null, digest: null,
         admission: _rmAdmissionSummary([]),
-        flag: { compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: false } };
+        // ★ B5c：flag 三态改用 0/1 明确读数（compiled = 构建期常量，runtime = 输入里的显式值，effective = 本场是否接管），
+        //   审计直接读 effective=1/compiled=1 即可，不必再猜布尔。
+        flag: { compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 } };
       var explicit = input ? input.resourceModel : null;
       var list = explicit ? (Array.isArray(explicit) ? explicit.slice() : [explicit]) : (RESOURCE_MODEL_PACKAGES || []);
       if (!list.length) { base.errors.push('没有可用的模型包（构建期未内联 pilot）'); _rm = base; return; }
       var flagValue = _rmFlagValue(input);
       base.flag.runtime = input && input.resourceModelRuntime !== undefined ? input.resourceModelRuntime : null;
       if (!flagValue) {
-        base.errors.push('RESOURCE_MODEL_RUNTIME=0（默认关闭）' + (explicit ? '' : '；构建期内联包 ' + list.length + ' 个未启用'));
+        base.errors.push('RESOURCE_MODEL_RUNTIME=0（显式关闭 ⇒ 走 legacy）' + (explicit ? '' : '；构建期内联包 ' + list.length + ' 个未启用'));
         _rm = base;
         return;
       }
       base.enabled = true;
-      base.flag.effective = true;
+      base.flag.effective = 1;
       var dataStates = window.DATA_STATES || {};
       var resOf = function (p, pilot) {
         var b = (p && _rmIsObj(p.bundle)) ? p.bundle : null;
@@ -1432,10 +1442,10 @@ export const resourceModelRuntimeSource = String.raw`
     }
     function _rmReport() {
       if (!_rm) {
-        return { enabled: false, ok: false, flag: { compiled: 0, runtime: null, effective: false }, chr: null, key: null, max: null,
+        return { enabled: false, ok: false, flag: { compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 }, chr: null, key: null, max: null,
           steps: 0, writes: 0, ledger: [], packages: [], errors: ['loader 未创建（本场没有 calculate）'],
           admission: _rmAdmissionSummary([]),
-          fingerprint: { flag: { compiled: 0, runtime: null, effective: false }, packages: [], counts: {}, digest: '', packageSetDigest: '' } };
+          fingerprint: { flag: { compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 }, packages: [], counts: {}, digest: '', packageSetDigest: '' } };
       }
       var packs = [];
       var fingerprintPacks = [];

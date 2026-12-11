@@ -17,7 +17,13 @@ test('单目标选怪、手填、清除与工作区恢复走现有结算；资�
   assert.deepEqual(initial.result.mon, { max: null, hp: null, dead: false })
   const legacyDraft = targetDraft(initial.input.target, initial.result.calculationSettings.axisInputs, catalog)
   assert.ok(team.applyCalculationSettings(targetPatch(legacyDraft)), team.error.value)
-  assert.deepEqual(team.current.value.result, initial.result, '提交旧方案的默认目标不得改变结算')
+  // ★ B5c：统一资源模型运行时默认开启，结果里多一段**只读诊断**（resourceModelRuntime）。
+  //   本条比的是结算本身（伤害/命中/资源账），诊断不是结算：显式提交轴级输入会让
+  //   `unknown.provided` 从 false 变 true（B3 口径：显式 0 与未提供必须可区分），这不是漂移。
+  const stripRuntime = value => { const copy = { ...value }; delete copy.resourceModelRuntime; return copy }
+  assert.deepEqual(stripRuntime(team.current.value.result), stripRuntime(initial.result), '提交旧方案的默认目标不得改变结算')
+  assert.equal(team.current.value.result.total, initial.result.total, '总伤必须逐位相同')
+  assert.deepEqual(team.current.value.result.hits.map(hit => hit.dmg), initial.result.hits.map(hit => hit.dmg), '逐击必须逐位相同')
   const memory = new Map()
   const storage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) }
   const plans = createPlanStore(team, () => storage)
@@ -77,7 +83,11 @@ test('单目标选怪、手填、清除与工作区恢复走现有结算；资�
   assert.equal(team.current.value.input.target, undefined)
   assert.deepEqual(team.current.value.input.axisInputs, beforeResetAxisInputs, '恢复默认目标不得吞掉未提交的轴级输入')
   assert.ok(team.applyCalculationSettings({ axisInputs: initial.result.calculationSettings.axisInputs }))
-  assert.deepEqual(team.current.value.result, initial.result)
+  // ★ B5c：同 §20 —— 轴级输入被显式补齐后 `unknown.provided` 由 false 转 true（照实记录"用户填过"），
+  //   结算（伤害/命中/资源账）必须逐位相同；诊断块不参与这次比较。
+  assert.deepEqual(stripRuntime(team.current.value.result), stripRuntime(initial.result))
+  assert.equal(team.current.value.result.total, initial.result.total)
+  assert.deepEqual(team.current.value.result.hits.map(hit => hit.dmg), initial.result.hits.map(hit => hit.dmg))
 })
 
 test('实际目标表单把怪物、自建、Cost 和危险等级分开，轴级区不重复这些输入', async t => {

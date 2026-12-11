@@ -133,11 +133,13 @@ export function createTeamStore(initialRules = null, initialSegmentOverrides = n
         }
       }
       if (has('critMode')) input.critMode = settings.critMode
-      // 统一资源模型运行时（实验）：显式用户选择，随 input 进方案/工作区。关闭时必须删键——
-      // 留 undefined 会污染旧输入（"逐位不变" 是硬要求），也躲不过 JSON 往返之外的键扫描。
+      // 统一资源模型运行时（实验）：显式用户选择，随 input 进方案/工作区。
+      // ★ B5c：构建期默认已改 1 ⇒ 显式关闭**不能再删键**（删键 = 跟随默认 = 开启，用户关不掉）。
+      //   关闭落成显式 0：引擎按 0 走 legacy（逐位等于旧路径），且 0 能随方案/工作区/JSON 往返保存。
+      //   输入本来就没有这个键的旧方案保持逐位不变（没有显式选择 = 跟随构建期默认）。
       if (has('resourceModelRuntime')) {
         if (settings.resourceModelRuntime === 1 || settings.resourceModelRuntime === true) input.resourceModelRuntime = 1
-        else delete input.resourceModelRuntime
+        else input.resourceModelRuntime = 0
       }
       if (has('axisInputs')) input.axisInputs = settings.axisInputs
       if (has('conditions')) input.conditions = settings.conditions
