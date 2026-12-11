@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "description": "119 草案 I1~I18 的覆盖登记与命令调度；本文件不复制资源逻辑，status=partial 不因命令 exit 0 升级为 covered。",
+  "invariants": [
+    {
+      "id": "I1",
+      "name": "旧轴 0 漂移",
+      "criterion": "非目标角色与既有轴累计伤害逐位不变；baseline-run 闸0完整且汇总通过。",
+      "status": "covered",
+      "commands": [{ "command": "node", "args": ["_scripts/baseline-run.mjs"], "anchor": "baseline-run 闸0/汇总" }],
+      "evidence": ["_scripts/baseline-run.mjs", "_scripts/verify-all.mjs", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "baseline-run 闸2 对比较器与卡类型做改坏/还原自证；正式集成仍须跑完整九闸。"
+    },
+    {
+      "id": "I2",
+      "name": "指纹差异登记且硬失败",
+      "criterion": "migrate-fingerprint 使用 --vs-archive；未登记差异或硬失败必须非零退出。",
+      "status": "partial",
+      "commands": [{ "command": "node", "args": ["_scripts/migrate-fingerprint.mjs"], "anchor": "legacy on/off 指纹差异 0" }],
+      "evidence": ["_scripts/migrate-fingerprint.mjs", "_scripts/verify-all.mjs", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "当前轻量入口只跑 legacy on/off 真实指纹；--vs-archive 需要外部存档，verify-all 才会将未登记 U 或硬失败 H 判红，故不标完整覆盖。"
+    },
+    {
+      "id": "I3",
+      "name": "数值/层数默认满值",
+      "criterion": "开态数值资源 init=max；新增默认满值资源不能漏出检查。",
+      "status": "partial",
+      "commands": [
+        { "command": "node", "args": ["_scripts/schema-check.mjs"], "anchor": "schema S5" },
+        { "command": "node", "args": ["_scripts/test-engine.mjs"], "anchor": "C720" }
+      ],
+      "evidence": ["_scripts/schema-check.mjs", "_scripts/test-engine.mjs", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "C720 摘 chainMin/onlyMode/轴行字段后对应读数必须变化并还原；FULL_KEYS 仍可能漏掉未来新资源。"
+    },
+    {
+      "id": "I4",
+      "name": "字段/轴控件声明与规则双写",
+      "criterion": "chainMin 声明级与规则级一致，轴字段在支持矩阵可读。",
+      "status": "partial",
+      "commands": [
+        { "command": "node", "args": ["_scripts/phase-fields.mjs"], "anchor": "phase-fields 踩点 0" },
+        { "command": "node", "args": ["_scripts/schema-check.mjs"], "anchor": "schema chainMin" }
+      ],
+      "evidence": ["_scripts/phase-fields.mjs", "_scripts/schema-check.mjs", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "phase-fields 对表外字段与不支持组合判红；声明级+规则级全量双写对账仍待补。"
+    },
+    {
+      "id": "I5",
+      "name": "resGate 精确清单只增不减",
+      "criterion": "resGate 静态条目必须落在逐条点名的精确清单，新增/删除都会使 C515 变红。",
+      "status": "covered",
+      "commands": [{ "command": "node", "args": ["_scripts/test-engine.mjs"], "anchor": "C515" }],
+      "evidence": ["_scripts/test-engine.mjs", "鸣潮伤害模拟器.html", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "C515 以精确清单对账并含摘 resGate/if 的反向臂。"
+    },
+    {
+      "id": "I6",
+      "name": "skillPool 读同一真资源",
+      "criterion": "skillPool 与资源台账读同一真值，不产生第二份层数/倍率。",
+      "status": "covered",
+      "commands": [{ "command": "node", "args": ["_scripts/test-engine.mjs"], "anchor": "C721" }],
+      "evidence": ["_scripts/test-engine.mjs", "_scripts/schema-check.mjs", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "C721 对四条倍率池做满值、显式0、生成消耗与反向检查。"
+    },
+    {
+      "id": "I7",
+      "name": "默认满值条目轴字段存在",
+      "criterion": "默认满值资源必须有轴行字段且 def 与 init 一致。",
+      "status": "partial",
+      "commands": [
+        { "command": "node", "args": ["_scripts/schema-check.mjs"], "anchor": "schema S5 initFromAxis" },
+        { "command": "node", "args": ["_scripts/test-engine.mjs"], "anchor": "C720" }
+      ],
+      "evidence": ["_scripts/schema-check.mjs", "_scripts/test-engine.mjs", "ui-v2/tests/rowEditingGates.test.js", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "C720 摘轴行字段后显式0不再生效；新增资源是否进入自动枚举仍需额外审查。"
+    },
+    {
+      "id": "I8",
+      "name": "锁态归零、开态上限、摘门反向",
+      "criterion": "未解锁资源在 _set/initTeam/seedAxis 三处恒0；开态不超过上限。",
+      "status": "covered",
+      "commands": [{ "command": "node", "args": ["_scripts/test-engine.mjs"], "anchor": "C715" }],
+      "evidence": ["_scripts/test-engine.mjs", "鸣潮伤害模拟器.html", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "C715 自动枚举带门资源，摘 onlyMode/chainMin 后锁态写入必须非0，还原复绿。"
+    },
+    {
+      "id": "I9",
+      "name": "显式 0 优先",
+      "criterion": "轴行字段显式0压过默认满值，不填则保持默认值。",
+      "status": "covered",
+      "commands": [
+        { "command": "node", "args": ["_scripts/test-engine.mjs"], "anchor": "C720" },
+        { "command": "node", "args": ["--test", "ui-v2/tests/rowEditingGates.test.js"], "anchor": "rowEditingGates" }
+      ],
+      "evidence": ["_scripts/test-engine.mjs", "ui-v2/tests/rowEditingGates.test.js", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "C720 摘 initFromAxis 字段后显式0失效，还原后恢复为0。"
+    },
+    {
+      "id": "I10",
+      "name": "take:N 按当前实际资源扣",
+      "criterion": "固定消耗不得强制满扣，资源不足时按实际量结算且不吞技能。",
+      "status": "partial",
+      "commands": [{ "command": "node", "args": ["--test", "ui-v2/tests/resourceAnomaly.test.js"], "anchor": "已知生成/实际写入量" }],
+      "evidence": ["ui-v2/tests/resourceAnomaly.test.js", "鸣潮伤害模拟器.html", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "现有测试覆盖代表资源；尚未对所有 take:N 规则做全枚举与逐条改坏。"
+    },
+    {
+      "id": "I11",
+      "name": "take:all/clear 消耗后归零",
+      "criterion": "全部消耗语义执行后目标资源为0。",
+      "status": "partial",
+      "commands": [
+        { "command": "node", "args": ["_scripts/test-engine.mjs"], "anchor": "C728/C732" },
+        { "command": "node", "args": ["--test", "ui-v2/tests/resourceAnomaly.test.js"], "anchor": "consumeAll" }
+      ],
+      "evidence": ["_scripts/test-engine.mjs", "ui-v2/tests/resourceAnomaly.test.js", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "C728/C732 有摘 clear/改 ICD 的反向臂；全部 take:all/clear 规则尚未全枚举。"
+    },
+    {
+      "id": "I12",
+      "name": "异常判定唯一入口",
+      "criterion": "UI 与构建旁路统一经 resourceAnomalySource，不另建判定副本。",
+      "status": "partial",
+      "commands": [{ "command": "node", "args": ["--test", "ui-v2/tests/resourceAnomaly.test.js"], "anchor": "生产判定入口" }],
+      "evidence": ["ui-v2/src/rotation/resourceAnomaly.js", "ui-v2/tests/resourceAnomaly.test.js", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "测试直接调用生产判定；119 草案旧名 resAnomalyScan 与当前唯一入口名称仍需统一。"
+    },
+    {
+      "id": "I13",
+      "name": "异常仅元数据",
+      "criterion": "异常标记/处置不得改变伤害、资源消耗台账或 Buff 窗口。",
+      "status": "partial",
+      "commands": [{ "command": "node", "args": ["--test", "ui-v2/tests/resourceAnomalyBounds.test.js"], "anchor": "⑧异常仅元数据/⑩窗口" }],
+      "evidence": ["ui-v2/tests/resourceAnomalyBounds.test.js", "ui-v2/src/rotation/resourceAnomaly.js", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "Bounds 比较命中、累计、台账与窗口；尚缺直接改坏 damage 路径的专用反向注入。"
+    },
+    {
+      "id": "I14",
+      "name": "sig 上游变化使旧确认失效",
+      "criterion": "上游事件变化后旧 sig 确认 stale 且重新阻塞。",
+      "status": "covered",
+      "commands": [{ "command": "node", "args": ["--test", "ui-v2/tests/resourceAnomalyBounds.test.js"], "anchor": "⑤ sig stale" }],
+      "evidence": ["ui-v2/tests/resourceAnomalyBounds.test.js", "ui-v2/src/rotation/resourceAnomaly.js", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "同一确认在不变上游 resolved、改消耗行后 stale/blocking，构成正向与反向两臂。"
+    },
+    {
+      "id": "I15",
+      "name": "targetScoped 只作用目标",
+      "criterion": "按目标记账资源不得跨目标或跨效应串台。",
+      "status": "partial",
+      "commands": [{ "command": "node", "args": ["--test", "ui-v2/tests/resourceAnomalyBounds.test.js"], "anchor": "⑥ targetScoped" }],
+      "evidence": ["ui-v2/tests/resourceAnomalyBounds.test.js", "_scripts/schema-check.mjs", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "schema 查标记互斥；当前 UI 测试明确数据0例，不能证明跨目标不透传，需补正向样例。"
+    },
+    {
+      "id": "I16",
+      "name": "ambiguous 多分支自动阻塞",
+      "criterion": "同一 code 多分支且无法区分时标 ambiguous 并阻塞。",
+      "status": "partial",
+      "commands": [{ "command": "node", "args": ["--test", "ui-v2/tests/resourceAnomalyBounds.test.js"], "anchor": "⑦ ambiguous" }],
+      "evidence": ["ui-v2/tests/resourceAnomalyBounds.test.js", "ui-v2/src/rotation/resourceAnomaly.js", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "当前只证明现有样例不误报；尚缺多分支=>ambiguous=>blocking 的正向 fixture。"
+    },
+    {
+      "id": "I17",
+      "name": "gen:0/gen:na 不误报未知",
+      "criterion": "显式0与N/A按已知处理，不进入生成未知异常。",
+      "status": "partial",
+      "commands": [{ "command": "node", "args": ["--test", "ui-v2/tests/resourceAnomalyBounds.test.js"], "anchor": "① unknown/0/N/A" }],
+      "evidence": ["ui-v2/tests/resourceAnomalyBounds.test.js", "ui-v2/src/rotation/resourceAnomaly.js", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "现有测试覆盖代表数据；尚缺直接注入 gen:0 与 gen:'na' 的两条判定断言。"
+    },
+    {
+      "id": "I18",
+      "name": "一次确认只解决当前事件",
+      "criterion": "确认只作用于当前行/事件，后续同类事件仍异常。",
+      "status": "covered",
+      "commands": [{ "command": "node", "args": ["--test", "ui-v2/tests/resourceAnomaly.test.js"], "anchor": "一次确认只解决当前事件" }],
+      "evidence": ["ui-v2/tests/resourceAnomaly.test.js", "ui-v2/src/rotation/resourceAnomaly.js", "机制交流/119-资源机制统一模型（草案）.md"],
+      "reverseProof": "两次同类事件只确认第一条，第二条仍 unresolved/blocking，形成明确两臂。"
+    }
+  ]
+}

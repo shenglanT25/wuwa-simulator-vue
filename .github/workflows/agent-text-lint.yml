@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -22,3 +24,41 @@ jobs:
         run: node _scripts/agent-text-lint.mjs
       - name: node test
         run: node --test _scripts/agent-text-lint.test.mjs
+      - name: resource invariant tests
+        run: node --test _scripts/resource-invariant-runner.test.mjs
+      - name: resource invariant check
+        run: node _scripts/resource-invariant-runner.mjs --check
+      - name: resource invariant selftest
+        run: node _scripts/resource-invariant-runner.mjs --selftest
+      - name: assertion contract tests
+        run: node --test _scripts/assertion-contract-lint.test.mjs
+      - name: assertion contract selftest
+        run: node _scripts/assertion-contract-lint.mjs --selftest
+      - name: assertion contract lint
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$BASE_REF"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="HEAD^"
+          fi
+          node _scripts/assertion-contract-lint.mjs --base "$base"
+      - name: commit scope tests
+        run: node --test _scripts/check-commit-scope.test.mjs
+      - name: commit scope selftest
+        run: node _scripts/check-commit-scope.mjs --selftest
+      - name: commit scope changed paths
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$BASE_REF"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="HEAD^"
+          fi
+          node _scripts/check-commit-scope.mjs --base "$base"
+      - name: active doc duplication tests
+        run: node --test _scripts/active-doc-duplication-lint.test.mjs
+      - name: active doc duplication selftest
+        run: node _scripts/active-doc-duplication-lint.mjs --selftest
+      - name: active doc duplication lint
+        run: node _scripts/active-doc-duplication-lint.mjs

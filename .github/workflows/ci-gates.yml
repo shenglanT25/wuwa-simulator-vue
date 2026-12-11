@@ -1,0 +1,189 @@
+name: ci-gates
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: ui-v2/package-lock.json
+
+      # 每个 run 步骤单独记录真实退出码；exit "$code" 保证失败不会被后续命令吞掉。
+      # env-probe/check-paths/doc-code-drift-check 由第一批任务 2e357777 提供，集成顺序必须先第一批。
+      - name: first-batch checker tests
+        id: first-batch-checker-tests
+        run: |
+          set +e
+          node --test _scripts/env-probe.test.mjs _scripts/check-paths.test.mjs _scripts/doc-code-drift-check.test.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: agent-text-lint
+        id: agent-text-lint
+        run: |
+          set +e
+          node _scripts/agent-text-lint.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: env-probe
+        id: env-probe
+        run: |
+          set +e
+          node _scripts/env-probe.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: check-paths
+        id: check-paths
+        run: |
+          set +e
+          node _scripts/check-paths.mjs --allowlist _scripts/check-paths.historical.json
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: doc-code-drift-check
+        id: doc-code-drift-check
+        run: |
+          set +e
+          node _scripts/doc-code-drift-check.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: resource-invariant-runner check
+        id: resource-invariant-runner
+        run: |
+          set +e
+          node _scripts/resource-invariant-runner.mjs --check
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: assertion-contract-lint warn
+        id: assertion-contract-lint
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$BASE_REF"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="HEAD^"
+          fi
+          set +e
+          node _scripts/assertion-contract-lint.mjs --base "$base"
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: commit-scope tests
+        id: commit-scope-tests
+        run: |
+          set +e
+          node --test _scripts/check-commit-scope.test.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: commit-scope selftest
+        id: commit-scope-selftest
+        run: |
+          set +e
+          node _scripts/check-commit-scope.mjs --selftest
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: commit-scope changed paths
+        id: commit-scope
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          base="$BASE_REF"
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="HEAD^"
+          fi
+          set +e
+          node _scripts/check-commit-scope.mjs --base "$base"
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: active-doc-duplication-lint warn
+        id: active-doc-duplication-lint
+        run: |
+          set +e
+          node _scripts/active-doc-duplication-lint.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: schema-check
+        id: schema-check
+        run: |
+          set +e
+          node _scripts/schema-check.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: test-engine
+        id: test-engine
+        run: |
+          set +e
+          node _scripts/test-engine.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: baseline-run
+        id: baseline-run
+        run: |
+          set +e
+          node _scripts/baseline-run.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: domtest
+        id: domtest
+        run: |
+          set +e
+          node _vendor/domtest/run-all.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: ui-v2 npm ci
+        id: ui-v2-npm-ci
+        run: |
+          set +e
+          npm --prefix ui-v2 ci
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: ui-v2 npm test
+        id: ui-v2-npm-test
+        run: |
+          set +e
+          npm --prefix ui-v2 test
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
