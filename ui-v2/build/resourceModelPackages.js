@@ -24,18 +24,32 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { canonicalJson, compileModel } from '../../_scripts/resource-model-compile.mjs'
 
 /**
- * pilot 名单（一行一个资源）。入选条件（三条同时成立，见 `_work/dmg-res-runtime-b2b.md` §4）：
+ * pilot 名单（一行一个资源；**同一角色可以有多行** = B2c 的「一角色多 pilot」）。
+ * 入选条件（三条同时成立，见 `_work/dmg-res-runtime-b2c.md` §3）：
  *   ① 主库已有声明（`DATA_STATES[chr].res` 或 `.stack`），不是本批新造；
  *   ② baseline 有覆盖（`_scripts/baseline/rotations` 里有对应链数的真 rotation）；
- *   ③ kind 覆盖矩阵：count / stack / flag / window / form+targetScoped 各一条。
+ *   ③ 本批要证明的形状至少占一条：多 pilot / 同规则 take→gain / target 写点 / 读者 / 未知生成量。
  * 名单是**构建期常量**：换 pilot 必须改这里并重跑 `--write`，不改即无 pilot（不按环境变量/运行时输入猜）。
  */
 export const RESOURCE_MODEL_PILOTS = [
+  // B2b 五条（kind 覆盖矩阵：count / stack / flag / window / form+targetScoped）
   { chr: '长离', key: 'lihuo', kind: 'count' },
   { chr: '忌炎', key: '锐意', kind: 'stack' },
   { chr: '菲比', key: 'gaojie', kind: 'flag' },
   { chr: '景燃', key: 'yinYangUntil', kind: 'window' },
   { chr: '千咲', key: 'c1FixAt', kind: 'form' },
+  // B2c ①：同规则 take→gain 有序依赖（`take:{ksz:'all'}` + `gain:{灵萃:'10 * removed'}`）
+  { chr: '珂莱塔', key: '灵萃', kind: 'count' },
+  { chr: '珂莱塔', key: 'ksz', kind: 'count' },
+  // B2c ②：一角色多 pilot（菲比 / 忌炎 / 景燃 / 千咲 / 珂莱塔 各有 2 条以上，互不覆盖）
+  { chr: '忌炎', key: '破阵值', kind: 'count' },
+  { chr: '忌炎', key: '破阵', kind: 'stack' },
+  { chr: '菲比', key: 'fy', kind: 'count' },
+  { chr: '景燃', key: '命火', kind: 'count' },
+  // B2c ③：带 target 步的写点（规则 ①/①b/⑥ 都带 target.ledgerOnly；按目标分桶）
+  { chr: '千咲', key: 'jiaoUntil', kind: 'window' },
+  // B2c ⑤：未知生成量（unknown + 轴级输入 ktyJdGain，默认 0；异常声明 genUnknown）
+  { chr: '卡提希娅', key: '决意', kind: 'count' },
 ]
 
 export const DATA_FILE = 'resourceModelPackagesData.js'
