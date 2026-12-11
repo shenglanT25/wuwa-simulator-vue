@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| dmg-res-runtime-b3-integration | 来源 `abe0035d` 合入、检查、九闸、build、8787、报告与显式路径提交 | ✅ 完成（2026-12-12；`abe0035d`→`9896f17e`；17/440/741/1245；九闸 9/0/0；dist 3235727 B／SW `9ffaf143c0d8`；8787 双地址逐字节一致；未推送） |
 | dmg-res-runtime-b3（本 lane · 独立克隆 `lane-dmg-res-runtime-b3`，分支 `parallel/dmg-res-runtime-b3`，起点 `7e320177`） | loader B3（读者四族 linear/conditional/threshold/获得触发、`AxisIn.provided` 区分显式0与未提供、千咲⑥ 实轴、一角色一包多资源、`report().fingerprint` 审计）、pilot 13→17、runtime 专项十六组（17 条）、test-engine C743/C744、报告与显式路径提交 | ✅ 完成（2026-12-12；runtime 17/17、ui-v2 440/440、test-engine 741/741（C743 子进程 pass=17）、baseline-run 1245/1245（漂移 0／未核 0／exempt 1／闸2 19 类）、schema H=0/W=72、lint 0/0/29、文档漂移 0、路径 0；生成件 89,767 B sha256 `df039ff3…`；未跑九闸／未 build／未跑 8787／未推送；报告 `_work/dmg-res-runtime-b3.md`） |
 | dmg-res-runtime-b2c-integration（本会话） | 来源 `0da9b119`／`861f8025` 按序 cherry-pick、指定检查、九闸终验、ui-v2 build、8787 两地址字节核验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-12；主库起点 `17d0787a`；来源 `0da9b119`→主库 `1babef52`、`861f8025`→`a3176bdb`；runtime 专项 14/14、ui-v2 437/437、test-engine 741/741、baseline-run 1245/1245（漂移 0）、schema H=0/W=72；九闸 9/0/0；build `dist/index.html` 3202915 B／SHA-256 `4709089179ab…07bec`／SW `4709089179ab`；8787 两地址 200 且逐字节等于 dist；报告 `_work/dmg-res-runtime-b2c-integration.md`；未跑受限档、未推送） |
 | dmg-res-runtime-b2c（本 lane · 独立克隆 `lane-dmg-res-runtime-b2c`，分支 `parallel/dmg-res-runtime-b2c`，起点 `17d0787a`） | loader B2c 五件（同规则 take→gain 有序 / 一角色多 pilot / 带 target 步的写点按目标分桶 / passives+anomalies 读数接入 result / unknown+param 走轴级输入）、pilot 5→13、runtime 专项十组（14 条）、test-engine C743/C744、报告与显式路径提交 | ✅ 完成（2026-12-12；runtime 专项 14/14、ui-v2 437/437、test-engine 741/741、baseline-run 1245/1245（权威漂移 0／未核漂移 0／exempt 1／闸2 19/19）、schema H=0/W=72、lint 0/0/29、文档漂移 0、路径 0；生成件 69,914 B sha256 `d53d5f63…`；未跑九闸／未 build／未跑 8787／未推送；报告 `_work/dmg-res-runtime-b2c.md`） |
@@ -43,6 +44,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **B3 集成验收**：来源 `abe0035d` 已 cherry-pick 为 `9896f17e`。四族读者、`provided`、千咲⑥、多资源与审计接入。runtime 17/17、ui-v2 440/440、test-engine 741/741、baseline 1245/1245（漂移 0）、schema H=0/W=72；九闸 9/0/0。dist 3235727 B／SHA-256 `9ffaf143c0d8…f1845`／SW `9ffaf143c0d8`；8787 双地址逐字节一致。报告 `_work/dmg-res-runtime-b3-integration.md`；未推送。
 
 - **B3 伤害资源统一模型运行时扩展（读者四族 / unknown+provided / 千咲⑥ / 多资源包 / 可审计）**：独立克隆 `C:\002START\ww-parallel\lane-dmg-res-runtime-b3`（`--no-hardlinks`、无 alternates、分支 `parallel/dmg-res-runtime-b3`、起点 `7e320177`）。loader 新增读者四族（linear 含 per/min/gate/only*/forChr/who/presence/duration、conditional、threshold 锚定生产 `if` 门、获得动作触发派生 `resourceGain/resourceSpend`），全部只读（`applied:false`）并与引擎 `buffMap` 同拍对拍（`engineActive/mirrorOk`）；`AxisIn.provided` 区分显式 0 与未提供，未提供 ⇒ 默认 0/`known:false`/`partial:true`，已知部分自动算；千咲规则 ⑥ 补真轴（击败→解弦视界→队友命中→补绞痕 30s，台账 rule 6 / t=8 / 34→38）；投影改一角色一包多资源（11 包 / 17 pilot，同键双包整条拒绝）；`report().fingerprint` 记录 flag 三态、每 pilot 源包 sha256、实际写规则、unknown/param/anomaly/passive/trigger 计数与 FNV-1a64 摘要。runtime 17/17、ui-v2 440/440、test-engine 741/741（C743 子进程 pass=17）、baseline-run 1245/1245（漂移 0）、schema H=0/W=72、lint 0/0/29、文档漂移 0、路径 0；生成件 89,767 B sha256 `df039ff3…`；未跑九闸／未 build／未跑 8787／未推送。报告 `_work/dmg-res-runtime-b3.md`。
 
