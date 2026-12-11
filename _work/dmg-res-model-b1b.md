@@ -56,7 +56,7 @@ git -C "C:\002START\ww-parallel\lane-dmg-res-model-b1b" checkout -b parallel/dmg
 
 | 文件 | 内容 |
 |---|---|
-| `model/<角色>.json`（56 个，含 4 个 N/A） | 逐角色模型包（已过 B1a `validateModel`） |
+| `model/<角色>.json`（55 个：51 个非空包 + 4 个 N/A） | 逐角色模型包（已过 B1a `validateModel`；每次运行先清残包） |
 | `summary.json` | 总量、冻结口径、事件/乘区词表、errors/violations、对账汇总、轴级输入覆盖 |
 | `legacy-to-model.json` | 旧→新**逐键映射**（每字段搬去哪、怎么搬） |
 | `unmapped.json` | 未映射/歧义/面外**逐条清单**（按 nature + class 分组） |
@@ -383,7 +383,7 @@ node _scripts/schema-check.mjs                              # H=0
 
 | 文件 | 字节 | SHA-256 |
 |---|---:|---|
-| `_scripts\resource-model-adapter.mjs` | 111,047 | `41012A6387A1CAE459483E9049BC93510BE8ACF8ACFFA8D3C4ABE845AD896EB3` |
+| `_scripts\resource-model-adapter.mjs` | 111,285 | `31127B9991569C5783F3BD856EA4CF18B86398C6366A5AE7037F5707CC80F10E` |
 | `_scripts\resource-model-adapter.test.mjs` | 21,426 | `D63CD526F899E047E883CE91B2040138FB2E36CD8A84A36CFC7243DB45CD1233` |
 
 提交：
@@ -391,6 +391,7 @@ node _scripts/schema-check.mjs                              # H=0
 | 提交 | 内容 |
 |---|---|
 | `7a37183d` | `feat(res-model): B1b read-only migration adapter + dry-run`（适配器 + 单测，2 文件 / 2381 insertions） |
-| 本报告提交（HEAD） | `docs(res-model): B1b dry-run report`（1 文件 / 396 insertions） |
+| `aed46f70` | `fix(res-model): B1b dry-run clears stale model bundles before writing`（清掉上一次运行的残包，避免陈包冒充本次产物） |
+| 本报告提交（HEAD） | `docs(res-model): B1b dry-run report`（本报告=唯一文件；含最终读数与文件指纹） |
 
 **未推送**。本克隆的 `parallel/dmg-res-model-b1b` 分支留给集成会话按显式路径 cherry-pick。
