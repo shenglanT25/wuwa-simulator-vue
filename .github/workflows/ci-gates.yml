@@ -77,7 +77,25 @@ jobs:
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
 
-      - name: assertion-contract-lint warn
+      - name: resource-model-schema tests
+        id: resource-model-schema-tests
+        run: |
+          set +e
+          node --test _scripts/resource-model-schema.test.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: resource-model-schema selftest
+        id: resource-model-schema
+        run: |
+          set +e
+          node _scripts/resource-model-schema.mjs --selftest
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: assertion-contract-lint strict
         id: assertion-contract-lint
         env:
           BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -87,7 +105,7 @@ jobs:
             base="HEAD^"
           fi
           set +e
-          node _scripts/assertion-contract-lint.mjs --base "$base"
+          node _scripts/assertion-contract-lint.mjs --base "$base" --strict
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
@@ -125,11 +143,11 @@ jobs:
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
 
-      - name: active-doc-duplication-lint warn
+      - name: active-doc-duplication-lint strict
         id: active-doc-duplication-lint
         run: |
           set +e
-          node _scripts/active-doc-duplication-lint.mjs
+          node _scripts/active-doc-duplication-lint.mjs --strict
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
@@ -157,6 +175,24 @@ jobs:
         run: |
           set +e
           node _scripts/baseline-run.mjs
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: domtest npm ci
+        id: domtest-npm-ci
+        run: |
+          set +e
+          npm --prefix _vendor/domtest ci
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      - name: verify-all final
+        id: verify-all
+        run: |
+          set +e
+          node _scripts/verify-all.mjs --final --metrics --tag ci --vs-archive _scripts/fingerprint/archive/fp-archive-agent-text-final.json --json
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"

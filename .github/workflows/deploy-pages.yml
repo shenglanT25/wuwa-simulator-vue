@@ -56,7 +56,7 @@ jobs:
           if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
             base="HEAD^"
           fi
-          node _scripts/assertion-contract-lint.mjs --base "$base"
+          node _scripts/assertion-contract-lint.mjs --base "$base" --strict
       - name: commit scope tests
         run: node --test _scripts/check-commit-scope.test.mjs
       - name: commit scope selftest
@@ -75,7 +75,7 @@ jobs:
       - name: active doc duplication selftest
         run: node _scripts/active-doc-duplication-lint.mjs --selftest
       - name: active doc duplication lint
-        run: node _scripts/active-doc-duplication-lint.mjs
+        run: node _scripts/active-doc-duplication-lint.mjs --strict
 
   build:
     needs: test
