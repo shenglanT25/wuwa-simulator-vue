@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| dmg-res-p0-integration（本会话） | 源361d0e47合入、验收/build/8787、报告 | ✅ 2026-12-12；033da344→e46ae351；九闸9/0/0；8787双地址逐字节一致；_work/dmg-res-p0-integration.md |
 | dmg-res-runtime-b5c-integration（本会话） | 来源 `0341a7ab` cherry-pick、指定检查、九闸终验、build、8787 两地址字节核验、WORKLOG/集成报告与显式路径提交 | ✅ 2026-12-12；主库起点 `8614617c`；来源 `0341a7ab`→`75f956db`，无冲突；28/451/742/1246；417 轴默认=显式关闭 0 差异；准入 264/264/0；七类自证 7/7；九闸 9/0/0；dist 3685672 B／SHA-256 `449b81f5…88dca`／SW `449b81f5091a`；8787 双地址 200 且逐字节一致；报告 `_work/dmg-res-runtime-b5c-integration.md`；未跑受限档、未推送 |
 | dmg-res-runtime-b5c（本 lane · 独立克隆 `lane-dmg-res-runtime-b5c`，分支 `parallel/dmg-res-runtime-b5c`，起点 `8614617c`） | B5c 正式默认开启（保留显式关闭）：`RESOURCE_MODEL_RUNTIME_DEFAULT` 0→1、UI 默认选项跟随 `flag.compiled`、显式关闭落 0 回 legacy、`--default-vs-explicit-off` 全库对拍、C743/C745 扩、准入重冻结 | ✅ 完成（2026-12-12；417 轴默认=显式关闭 0 差异、28/28、451/451、742/742、1246/1246、schema H=0/W=72；报告 `_work/dmg-res-runtime-b5c.md`；未 build/8787/推送） |
 | b5b1 | 准入冻结/自证/CI/验收/提交 | ✅ _work/dmg-res-runtime-b5b1.md |
@@ -45,6 +46,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **P0 四角色资源接真集成**：361d0e47→e46ae351；9资源/16规则，52包/273资源/273准入；746/1246/451，417轴0差，九闸9/0/0；报告 _work/dmg-res-p0-integration.md；未推送。
 
 - **B5c 伤害资源统一模型正式默认开启集成验收**：来源 `0341a7ab` 已 cherry-pick 为主库 `75f956db`，无冲突。构建期默认 0→1，显式关闭保存 `resourceModelRuntime:0` 回 legacy，`RESOURCE_MODEL_RUNTIME=0` 保留构建期关闸；UI 默认选项跟随 `flag.compiled`，状态块显示 compiled/runtime/effective 0/1 读数。417 轴默认=显式关闭逐位一致；runtime/UI 28/28、ui-v2 451/451、test-engine 742/742、baseline 1246/1246（漂移 0）、schema H=0/W=72、准入 264/264/0、七类自证 7/7、lint 0/0/29、文档 11/0、路径 350/0；九闸 9/0/0。build 226 modules，dist 3685672 B／SHA-256 `449b81f5…88dca`／SW `449b81f5091a`；8787 双地址 200 且逐字节等于 dist。报告 `_work/dmg-res-runtime-b5c-integration.md`；未提交 dist、未跑受限档、未推送。
 
