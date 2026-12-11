@@ -1,0 +1,1420 @@
+#!/usr/bin/env node
+/**
+ * resource-model-schema.mjs — 统一资源机制模型的静态契约（B1a）
+ *
+ * 依据：`_work/resource-mechanics-unified-master-2026-12-11.md` §3.2 / §3.2b / §3.3–§3.6 / §3.15 / §3.17
+ * 性质：**只做校验，不产出、不改写任何生产数据**（B1a 阶段）；schema 通过后再由 B1b 迁移声明。
+ *
+ * 模型形状（一个「模型包」= 一个角色的声明集合，跨角色可合并在同一包内）：
+ *
+ *   {
+ *     version: 1,
+ *     axisInputs: [ AxisInputDef ],        // ↔ 现库 DATA_AXIS_FIELDS._axis.fields
+ *     resources:  [ ResourceDef ],          // 含 kind:'window' 的 WindowDef（§3.2b：窗口 = 时刻资源）
+ *     sources:    [ SourceDef ],            // 生成来源（确定性只在这里）
+ *     consumers:  [ ConsumerDef ],          // 消耗方（W-01：只记账，不 gate 技能）
+ *     passives:   [ PassiveDef ],           // 阈值 / 线性读者
+ *     anomalies:  [ AnomalyDef ]            // 异常派生视图的声明（不产伤害）
+ *   }
+ *
+ * 硬规则（errors，`HARD_RULES`）：任一条命中即 `ok:false`。
+ *   SCHEMA  形状 / 必填字段 / 未知键 / id 命名
+ *   REF     跨实体引用必须可解析（res / source / readers；表达式里的 res.<key> 也要能解析）
+ *   C1      kind 必填且与 max 自洽；无 max 不得 init:"full"（INV-18）
+ *   C2      determinism.gen 与「来源里有没有未知档」双向一致
+ *   C4      ConsumerDef 必须有 mode；fixed/upTo 必须有 amount
+ *   C8      flag 不得被数值写（不能有 SourceDef，消耗只允许 clear）
+ *   C9      skillPool 资源必须是数值资源 + 有 label + 有 max
+ *   C13     gen ∈ known|unknown，且 unknown 必须带非空 why（旧字段 genWhy）
+ *   C14     axisVal('<key>') 与 amount.unknownInput 必须有同名 axisInputs 声明
+ *   C15     init 表达式不得引用资源（res.<key>）—— 建场时 res 为空，跨资源读恒 0
+ *   C16     WindowDef 必须写 open/refresh/close，refresh ∈ reset|keep，close.when ∈ expire|cond
+ *
+ * 告警（warnings，不判红）：C7 死资源、W14 死输入、W_UI_ENTRY 多主入口、W_SIG 指纹缺 resVintage。
+ *
+ * 用法：
+ *   node _scripts/resource-model-schema.mjs --selftest [--json]
+ *   node _scripts/resource-model-schema.mjs --file <模型.json> [--json]
+ *   退出码：0 = 合法；1 = 有硬错误；2 = 用法/读文件失败。
+ *
+ * 导入（B1b 迁移脚本 / 引擎侧 A2）：
+ *   import { validateModel, SAMPLE_MODEL } from './resource-model-schema.mjs';
+ *   const r = validateModel(bundle);   // { ok, errors:[{code,path,message}], warnings, counts, codes }
+ *
+ * 口径提醒：
+ *   · `SAMPLE_MODEL` 是**校验器自证用的示例**（取自 pilot 四人形状），不得接入生产引擎。
+ *   · 散文类字段（why / note / hint / label / noReaderWhy / legacy.notes）**不做** axisVal 扫描：
+ *     原文摘录里写 `axisVal('<key>')` 是文档占位，不是读取点（pilot schema-check 同口径）。
+ *   · 事件名 `on` 与乘区 `zone` 的枚举属于引擎/数据侧真值，这里只查类型与（可选的）显式枚举：
+ *     B1b 调 `validateModel(bundle, { eventEnum, zoneEnum })` 传入生产枚举即可升级为硬校验。
+ */
+import fs from 'node:fs';
+import process from 'node:process';
+import { pathToFileURL } from 'node:url';
+
+// ────────────────────────────────────────────────────────────── 枚举与常量
+
+export const SCHEMA_VERSION = 1;
+
+/** 数值资源：必须声明 max，默认满值只能走 init.mode="full"。 */
+const NUMERIC_KINDS = ['energy', 'stack', 'count'];
+/** 非数值资源：不得声明 max（C1）。 */
+const PLAIN_KINDS = ['flag', 'form', 'internal'];
+export const KINDS = [...NUMERIC_KINDS, ...PLAIN_KINDS, 'window'];
+
+/** C13：gen 只取这两档；param/na 是 §3.15 括号里的扩展档，需显式开启（见 opts.allowGenParamNa）。 */
+export const GEN = ['known', 'unknown'];
+export const GEN_EXT = ['param', 'na'];
+export const SCOPES = ['self', 'team', 'target'];
+export const INIT_MODES = ['full', 'zero', 'const', 'expr', 'keep'];
+export const MAX_MODES = ['const', 'expr'];
+export const PHASES = ['pre', 'before', 'beforeHit', 'after', 'afterEffects', 'settle'];
+export const PERS = ['action', 'hit', 'segment', 'tick', 'stack'];
+export const AMOUNT_MODES = ['const', 'expr', 'unknown', 'param'];
+export const ATTRIBUTION_BY = ['self', 'caster', 'owner', 'evChr', 'consumeBy'];
+export const ATTRIBUTION_SCOPE = ['self', 'team'];
+export const CONSUMER_MODES = ['fixed', 'all', 'upTo', 'clear'];
+export const CONSUMER_AMOUNT_MODES = ['const', 'expr', 'unknown'];
+export const PASSIVE_KINDS = ['threshold', 'linear'];
+export const COMPARATORS = ['>=', '>'];
+export const ANOMALY_KINDS = ['genUnknown', 'paramMissing', 'branchAmbiguous'];
+export const RESOLVE_BY = ['consume', 'param', 'branch', 'passive'];
+export const REFRESH_MODES = ['reset', 'keep'];
+export const CLOSE_WHENS = ['expire', 'cond'];
+export const BLOCKING_KEYS = ['knownEnough', 'allConsume', 'thresholdReached'];
+export const DEFAULT_SIG_KEYS = ['skill', 'known', 'actual', 'cap', 'ambiguous', 'param', 'resVintage'];
+
+/** 散文/原文摘录字段：不参与 axisVal 扫描（见文件头「口径提醒」）。 */
+const PROSE_KEYS = new Set(['why', 'note', 'hint', 'label', 'noReaderWhy', 'notes', 'shape']);
+
+/** 硬规则表：导出给测试做「每条规则都有牙」的元检查，也给报告直接引用。 */
+export const HARD_RULES = [
+  { code: 'SCHEMA', title: '形状 / 必填字段 / 未知键 / id 命名', doc: '§3.2–§3.6' },
+  { code: 'REF', title: '跨实体与表达式引用必须可解析', doc: '§3.3–§3.6' },
+  { code: 'C1', title: 'kind 与 max 自洽；无 max 不得 init:"full"', doc: '§3.15 C1 · INV-18' },
+  { code: 'C2', title: 'determinism.gen 与来源未知档双向一致', doc: '§3.15 C2' },
+  { code: 'C4', title: 'ConsumerDef 必须有 mode；fixed/upTo 必须有 amount', doc: '§3.15 C4' },
+  { code: 'C8', title: 'flag 不得被数值写（无来源；消耗只允许 clear）', doc: '§3.15 C8 · INV-10' },
+  { code: 'C9', title: 'skillPool 资源必须数值 + 有 label + 有 max', doc: '§3.15 C9' },
+  { code: 'C13', title: 'gen ∈ known|unknown 且 unknown 必须带非空 why（旧 genWhy）', doc: '§3.15 C13 · pilot schema S5' },
+  { code: 'C14', title: "axisVal('<key>') / unknownInput 必须有同名 axisInputs 声明", doc: '§3.15 C14 · pilot schema S5' },
+  { code: 'C15', title: 'init 表达式不得引用资源（res.<key>）', doc: '§3.15 C15 · §3.16 K2' },
+  { code: 'C16', title: 'WindowDef 必填 open/refresh/close；refresh ∈ reset|keep', doc: '§3.15 C16 · §3.2b' },
+];
+
+/** 告警表：只提示，不判红。 */
+export const WARN_RULES = [
+  { code: 'C7', title: '无 UI 入口、无来源、无读者的「死资源」', doc: '§3.15 C7 · I1' },
+  { code: 'W14', title: '声明了但全模型没有读的轴级输入（死输入）', doc: '§4.3' },
+  { code: 'W_UI_ENTRY', title: '一条资源写了多个主入口', doc: '§3.2 ui' },
+  { code: 'W_SIG', title: '异常指纹缺 resVintage', doc: '§3.12' },
+];
+
+const AXIS_CALL = /axisVal\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\)/g;
+// 表达式里的资源引用（res.<键>）：键允许中文/下划线/数字，遇空格与运算符即止。
+const RES_REF = /(?<![\w$])res\s*\.\s*([^\s.()[\]{},;:+\-*/%<>=!&|?'"]+)/gu;
+// init 里出现任何 res.<key> / res['x'] 都算跨资源读（C15）。
+const INIT_RES_HINT = /(?<![\w$])res\s*[.[]/;
+
+// ────────────────────────────────────────────────────────────── 小工具
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+const escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const present = (v) => v !== undefined && v !== null;
+
+function typeName(v) {
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return 'array';
+  return typeof v;
+}
+
+function deepFreeze(v) {
+  if (v && typeof v === 'object') {
+    for (const c of Object.values(v)) deepFreeze(c);
+    Object.freeze(v);
+  }
+  return v;
+}
+
+function sameSet(a, b) {
+  const x = [...new Set(a)].sort();
+  const y = [...new Set(b)].sort();
+  return x.length === y.length && x.every((v, i) => v === y[i]);
+}
+
+// ────────────────────────────────────────────────────────────── 采集器
+
+function newCtx(options) {
+  const opts = {
+    allowUnknownFields: false,
+    allowGenParamNa: false,
+    eventEnum: null,
+    zoneEnum: null,
+    ...options,
+  };
+  const errors = [];
+  const warnings = [];
+  const stats = { resources: 0, windows: 0, sources: 0, consumers: 0, passives: 0, anomalies: 0, axisInputs: 0 };
+  return {
+    opts,
+    errors,
+    warnings,
+    stats,
+    err(code, at, message) { errors.push({ code, path: at || '', message }); },
+    warn(code, at, message) { warnings.push({ code, path: at || '', message }); },
+  };
+}
+
+// ────────────────────────────────────────────────────────────── 字段级小工具
+// 共同约定：出错返回「空值」（''/undefined/[]/null），让调用方继续走完其余字段，
+// 一次校验把所有问题都点出来，而不是修一个报一个。
+
+function unknownKeys(ctx, obj, at, allowed, code = 'SCHEMA') {
+  if (ctx.opts.allowUnknownFields || !isObj(obj)) return;
+  for (const k of Object.keys(obj)) {
+    if (!allowed.includes(k)) {
+      ctx.err(code, at ? `${at}.${k}` : k,
+        `未知字段 "${k}"（可用：${allowed.join(' / ')}）—— 拼错不会报错、只会静默不生效`);
+    }
+  }
+}
+
+function stringField(ctx, holder, key, at, { code = 'SCHEMA', optional = false, allowEmpty = false } = {}) {
+  const p = `${at}.${key}`;
+  const v = holder[key];
+  if (!present(v)) {
+    if (!optional) ctx.err(code, p, `缺 ${key}（必填字符串）`);
+    return '';
+  }
+  if (typeof v !== 'string') { ctx.err(code, p, `${key} 必须是字符串（当前 ${typeName(v)}）`); return ''; }
+  if (!allowEmpty && !v.trim()) { ctx.err(code, p, `${key} 不能为空`); return ''; }
+  return v;
+}
+
+function enumField(ctx, holder, key, at, list, { code = 'SCHEMA', optional = false } = {}) {
+  const p = `${at}.${key}`;
+  const v = holder[key];
+  if (!present(v)) {
+    if (!optional) ctx.err(code, p, `缺 ${key}（可用：${list.join(' / ')}）`);
+    return '';
+  }
+  if (!list.includes(v)) {
+    ctx.err(code, p, `${key}=${JSON.stringify(v)} 不在 ${list.join(' / ')} 里`);
+    return '';
+  }
+  return v;
+}
+
+function boolField(ctx, holder, key, at, { code = 'SCHEMA', optional = false } = {}) {
+  const p = `${at}.${key}`;
+  const v = holder[key];
+  if (!present(v)) {
+    if (!optional) ctx.err(code, p, `缺 ${key}（必填 true/false）`);
+    return undefined;
+  }
+  if (typeof v !== 'boolean') { ctx.err(code, p, `${key} 必须是布尔（当前 ${typeName(v)}）—— 写字符串会被当真值，语义含混`); return undefined; }
+  return v;
+}
+
+function numberField(ctx, holder, key, at, { code = 'SCHEMA', optional = false, min = null, integer = false, positive = false } = {}) {
+  const p = `${at}.${key}`;
+  const v = holder[key];
+  if (!present(v)) {
+    if (!optional) ctx.err(code, p, `缺 ${key}（必填数字）`);
+    return NaN;
+  }
+  if (!isNum(v)) { ctx.err(code, p, `${key} 必须是有限数（当前 ${typeName(v)}：${JSON.stringify(v)}）`); return NaN; }
+  if (integer && !Number.isInteger(v)) { ctx.err(code, p, `${key} 必须是整数（当前 ${v}）`); return NaN; }
+  if (positive && !(v > 0)) { ctx.err(code, p, `${key} 必须大于 0（当前 ${v}）`); return NaN; }
+  if (min !== null && v < min) { ctx.err(code, p, `${key} 不能小于 ${min}（当前 ${v}）`); return NaN; }
+  return v;
+}
+
+function objectField(ctx, holder, key, at, { code = 'SCHEMA', optional = false, allowed = null } = {}) {
+  const p = `${at}.${key}`;
+  const v = holder[key];
+  if (!present(v)) {
+    if (!optional) ctx.err(code, p, `缺 ${key}（必填对象）`);
+    return null;
+  }
+  if (!isObj(v)) { ctx.err(code, p, `${key} 必须是对象（当前 ${typeName(v)}）`); return null; }
+  if (allowed) unknownKeys(ctx, v, p, allowed, code);
+  return v;
+}
+
+function arrayField(ctx, holder, key, at, { code = 'SCHEMA', optional = false } = {}) {
+  const p = `${at}.${key}`;
+  const v = holder[key];
+  if (!present(v)) {
+    if (!optional) ctx.err(code, p, `缺 ${key}（必填数组）`);
+    return [];
+  }
+  if (!Array.isArray(v)) { ctx.err(code, p, `${key} 必须是数组（当前 ${typeName(v)}）`); return []; }
+  return v;
+}
+
+// ────────────────────────────────────────────────────────────── 表达式扫描
+
+/** 收集 axisVal('<key>') 读取点与 amount.unknownInput 声明点（跳过散文字段）。 */
+export function collectAxisReads(doc) {
+  const calls = [];
+  const inputs = [];
+  const walk = (v, at) => {
+    if (typeof v === 'string') {
+      for (const m of v.matchAll(AXIS_CALL)) calls.push({ key: m[1], at: at || '(root)' });
+      return;
+    }
+    if (Array.isArray(v)) { v.forEach((c, i) => walk(c, `${at}[${i}]`)); return; }
+    if (!isObj(v)) return;
+    for (const [k, c] of Object.entries(v)) {
+      if (PROSE_KEYS.has(k)) continue;
+      if (k === 'unknownInput' && typeof c === 'string') inputs.push({ key: c, at: `${at}.unknownInput` });
+      walk(c, at ? `${at}.${k}` : k);
+    }
+  };
+  walk(doc, '');
+  return { calls, inputs };
+}
+
+/** 抽表达式里的 res.<key> 引用。 */
+export function scanResourceRefs(expr) {
+  const out = [];
+  if (typeof expr !== 'string') return out;
+  for (const m of expr.matchAll(RES_REF)) out.push(m[1]);
+  return out;
+}
+
+// ────────────────────────────────────────────────────────────── 各实体校验
+
+function validateAxisInputs(ctx, list) {
+  const keys = new Set();
+  list.forEach((f, i) => {
+    const at = `axisInputs[${i}]`;
+    if (!isObj(f)) { ctx.err('SCHEMA', at, 'AxisInputDef 必须是对象'); return; }
+    unknownKeys(ctx, f, at, ['key', 'type', 'def', 'min', 'max', 'note', 'unit']);
+    const key = stringField(ctx, f, 'key', at);
+    if (key) {
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) ctx.err('SCHEMA', `${at}.key`, `key="${key}" 必须是标识符（axisVal('<key>') 要按字面量对账）`);
+      if (keys.has(key)) ctx.err('SCHEMA', `${at}.key`, `key="${key}" 重复声明`);
+      keys.add(key);
+    }
+    stringField(ctx, f, 'type', at, { optional: true });
+    numberField(ctx, f, 'def', at, { optional: true });
+    const min = numberField(ctx, f, 'min', at, { optional: true });
+    const max = numberField(ctx, f, 'max', at, { optional: true });
+    if (isNum(min) && isNum(max) && max < min) ctx.err('SCHEMA', at, `max(${max}) 小于 min(${min})`);
+    stringField(ctx, f, 'note', at, { optional: true, allowEmpty: true });
+    ctx.stats.axisInputs++;
+  });
+  return keys;
+}
+
+/** C15：init 只允许读链/模态/axisVal，不得读 res。 */
+function checkInitRefs(ctx, expr, at) {
+  if (!INIT_RES_HINT.test(expr)) return;
+  const refs = scanResourceRefs(expr);
+  ctx.err('C15', at,
+    `init 表达式读了资源 ${refs.length ? refs.map((r) => `res.${r}`).join('、') : 'res.<…>'} —— 建场时 Mech.initTeam 用空 res 求值，`
+    + '跨资源读恒取 0（pilot 实测：符文 init 读 res.句点 恒 2）。跨资源量只能写进 max，不能写进 init（§3.16 K2）');
+}
+
+function checkAttribution(ctx, holder, at) {
+  const a = objectField(ctx, holder, 'attribution', at, { allowed: ['by', 'scope'] });
+  if (!a) return;
+  enumField(ctx, a, 'by', `${at}.attribution`, ATTRIBUTION_BY);
+  enumField(ctx, a, 'scope', `${at}.attribution`, ATTRIBUTION_SCOPE);
+}
+
+/**
+ * 表达式里的资源引用必须是本包声明过的资源 **键**（不是全局 id）。
+ * 口径：旧库表达式住在 `DATA_STATES.<chr>` 里，`res.<键>` 读的是本角色 `res` 的键，
+ * 所以这里按「角色 → 键集合」解析；角色缺失时退回全包键并集（避免误报掩盖真问题）。
+ */
+function checkExprRefs(ctx, expr, at, keys) {
+  for (const key of scanResourceRefs(expr)) {
+    if (!keys.has(key)) {
+      ctx.err('REF', at, `表达式引用了未声明的资源 res.${key} —— 引擎读出来恒 0（拼错就是这个症状）`);
+    }
+  }
+}
+
+function exprKeysFor(indexes, chr) {
+  return (chr && indexes.keysByChr.get(chr)) || indexes.allKeys;
+}
+
+function keysOfRes(indexes, res) {
+  return exprKeysFor(indexes, indexes.resourceChr.get(res));
+}
+
+function checkInit(ctx, def, at, kind, keys) {
+  const init = objectField(ctx, def, 'init', at, { allowed: ['mode', 'value'] });
+  if (!init) return;
+  const mode = enumField(ctx, init, 'mode', `${at}.init`, INIT_MODES);
+  if (kind === 'window') {
+    // §3.2b：-99 = 进场时窗在过去（已关）；其余写法会让「未开窗」看起来像「窗内」。
+    if (mode !== 'const' || !isNum(init.value) || init.value !== -99) {
+      ctx.err('C16', `${at}.init`, '窗口的 init 必须是 {mode:"const", value:-99}（-99 = 进场时窗在过去、已关）');
+    }
+    return;
+  }
+  if (mode === 'full') {
+    if (!NUMERIC_KINDS.includes(kind) || !present(def.max)) {
+      ctx.err('C1', `${at}.init`, 'init.mode="full" 只允许「有 max 的数值资源」（flag/form/internal/窗口 / 无上限 ⇒ 禁止 full）—— INV-18');
+    }
+    if (present(init.value)) ctx.err('SCHEMA', `${at}.init.value`, 'mode="full" 不写 value（取值 = max）');
+    return;
+  }
+  if (mode === 'zero' || mode === 'keep') {
+    if (present(init.value)) ctx.err('SCHEMA', `${at}.init.value`, `mode="${mode}" 不写 value`);
+    return;
+  }
+  if (mode === 'const') {
+    if (kind === 'flag') {
+      if (typeof init.value !== 'boolean') ctx.err('SCHEMA', `${at}.init.value`, 'flag 的 init 必须是布尔（true/false）—— 旧库 flag 的 init 也是布尔');
+    } else if (!isNum(init.value)) {
+      ctx.err('SCHEMA', `${at}.init.value`, 'mode="const" 的 value 必须是有限数');
+    }
+    return;
+  }
+  if (mode === 'expr') {
+    const expr = stringField(ctx, init, 'value', `${at}.init`, { code: 'C15' });
+    if (expr) checkInitRefs(ctx, expr, `${at}.init.value`);
+  }
+}
+
+function checkMax(ctx, def, at, kind, keys) {
+  if (kind === 'window') {
+    // §3.2b：窗口的 max 是哨兵上限（pilot 用 9999），只作夹取，不是数值资源。
+    const mx = numberField(ctx, def, 'max', at, { code: 'C16', positive: true });
+    if (isNum(mx) && mx < 1000) ctx.warn('C16', `${at}.max`, `窗口哨兵上限只有 ${mx}（pilot 用 9999）—— 太小会把开窗时刻夹掉`);
+    return;
+  }
+  if (NUMERIC_KINDS.includes(kind)) {
+    const max = objectField(ctx, def, 'max', at, { allowed: ['mode', 'value'], code: 'C1' });
+    if (!max) return;
+    const mode = enumField(ctx, max, 'mode', `${at}.max`, MAX_MODES, { code: 'C1' });
+    if (mode === 'const') {
+      numberField(ctx, max, 'value', `${at}.max`, { code: 'C1', min: 0 });
+    } else if (mode === 'expr') {
+      const expr = stringField(ctx, max, 'value', `${at}.max`, { code: 'C1' });
+      if (expr) checkExprRefs(ctx, expr, `${at}.max.value`, keys);
+    }
+    return;
+  }
+  if (PLAIN_KINDS.includes(kind) && present(def.max)) {
+    ctx.err('C1', `${at}.max`,
+      `kind="${kind}" 不得有 max（flag/form/internal 不是数值资源，不参与满值与异常）—— §3.15 C1 会把现状 40 条无 max 的资源逼出真身`);
+  }
+}
+
+function checkDeterminism(ctx, def, at) {
+  const det = objectField(ctx, def, 'determinism', at, { allowed: ['gen', 'why', 'genWhy'] });
+  if (!det) return;
+  if (present(det.why) && present(det.genWhy)) {
+    ctx.err('SCHEMA', `${at}.determinism`, 'why 与 genWhy 只能写一个（why 是模型字段，genWhy 是旧库字段的兼容别名）');
+  }
+  const genList = ctx.opts.allowGenParamNa ? [...GEN, ...GEN_EXT] : GEN;
+  const gen = enumField(ctx, det, 'gen', `${at}.determinism`, genList, { code: 'C13' });
+  const why = present(det.why) ? det.why : det.genWhy;
+  if (present(why) && typeof why !== 'string') {
+    ctx.err('SCHEMA', `${at}.determinism.why`, `why 必须是字符串（当前 ${typeName(why)}）`);
+  }
+  if ((gen === 'unknown' || gen === 'param') && !String(present(why) ? why : '').trim()) {
+    ctx.err('C13', `${at}.determinism`,
+      gen === 'unknown'
+        ? 'gen="unknown" 必须写非空 why（旧字段 genWhy）：资源异常面板会把这条整条纳入「生成量未知」，'
+          + '说不出原因、也没告诉用户该填哪个轴级输入（§3.15 C13）'
+        : 'gen="param" 必须写非空 why 说明缺哪个外参（§3.8 四值区分）');
+  }
+}
+
+function validateResource(ctx, def, at, indexes) {
+  if (!isObj(def)) { ctx.err('SCHEMA', at, 'ResourceDef 必须是对象'); return null; }
+  unknownKeys(ctx, def, at, ['id', 'chr', 'key', 'label', 'kind', 'max', 'init', 'unit', 'unlock',
+    'determinism', 'scope', 'pool', 'readers', 'noReaderWhy', 'ui', 'legacy', 'note',
+    'open', 'refresh', 'close']);
+  ctx.stats.resources++;
+
+  const id = stringField(ctx, def, 'id', at);
+  const chr = stringField(ctx, def, 'chr', at);
+  const key = stringField(ctx, def, 'key', at);
+  stringField(ctx, def, 'label', at);
+  if (id && chr && key && id !== `${chr}.${key}`) {
+    ctx.err('SCHEMA', `${at}.id`, `id 必须是「<角色>.<键>」（当前 "${id}"，应为 "${chr}.${key}"）—— 键沿用旧 res 键，否则指纹/存档断链`);
+  }
+  const kind = enumField(ctx, def, 'kind', at, KINDS);
+  if (kind === 'window') ctx.stats.windows++;
+
+  const keys = exprKeysFor(indexes, chr);
+  checkMax(ctx, def, at, kind, keys);
+  checkInit(ctx, def, at, kind, keys);
+  stringField(ctx, def, 'unit', at, { optional: true });
+  stringField(ctx, def, 'note', at, { optional: true, allowEmpty: true });
+
+  const unlock = objectField(ctx, def, 'unlock', at, { optional: true, allowed: ['chainMin', 'onlyMode', 'cond'] });
+  if (unlock) {
+    numberField(ctx, unlock, 'chainMin', `${at}.unlock`, { optional: true, integer: true, min: 0 });
+    stringField(ctx, unlock, 'onlyMode', `${at}.unlock`, { optional: true });
+    stringField(ctx, unlock, 'cond', `${at}.unlock`, { optional: true });
+  }
+
+  checkDeterminism(ctx, def, at);
+  enumField(ctx, def, 'scope', at, SCOPES);
+
+  const pool = objectField(ctx, def, 'pool', at, { optional: true, allowed: ['skillPool', 'resName', 'resPerPoint', 'resMax'] });
+  if (pool) {
+    const isPool = boolField(ctx, pool, 'skillPool', `${at}.pool`, { code: 'C9' });
+    stringField(ctx, pool, 'resName', `${at}.pool`, { optional: true });
+    numberField(ctx, pool, 'resPerPoint', `${at}.pool`, { optional: true, positive: true });
+    numberField(ctx, pool, 'resMax', `${at}.pool`, { optional: true, positive: true });
+    if (isPool === true) {
+      if (kind && !['energy', 'stack'].includes(kind)) {
+        ctx.err('C9', `${at}.pool.skillPool`, `倍率池资源必须是数值资源（kind=energy/stack，当前 "${kind}"）`);
+      }
+      if (!present(def.max)) ctx.err('C9', `${at}.pool.skillPool`, '倍率池资源必须有 max（每点倍率要按上限夹取）');
+      if (!String(present(def.label) ? def.label : '').trim()) {
+        ctx.err('C9', `${at}.label`, '倍率池资源必须有 label（引擎按 label 与 sd.resName 对齐，缺了永远匹配不上）');
+      }
+    }
+  }
+
+  // readers：既接受 inline PassiveDef，也接受已声明的 passive id（跨资源读者只能挂 id）。
+  const readers = arrayField(ctx, def, 'readers', at);
+  readers.forEach((r, i) => {
+    const rAt = `${at}.readers[${i}]`;
+    if (typeof r === 'string') {
+      if (!r.trim()) ctx.err('SCHEMA', rAt, '读者 id 不能为空');
+      else indexes.readerRefs.push({ id: r, at: rAt });
+      return;
+    }
+    if (isObj(r)) { validatePassive(ctx, r, rAt, indexes, id); return; }
+    ctx.err('SCHEMA', rAt, '必须是 PassiveDef 对象或已声明的 passive id 字符串');
+  });
+  if (readers.length === 0) {
+    const why = stringField(ctx, def, 'noReaderWhy', at, { optional: true });
+    if (!why) {
+      ctx.err('SCHEMA', `${at}.noReaderWhy`,
+        'readers 为空时必须写 noReaderWhy（为什么这条资源没有读者）—— I1 的硬化版：不写就等于「死资源」不讲原因');
+    }
+  }
+
+  const ui = objectField(ctx, def, 'ui', at, { optional: true, allowed: ['rowField', 'axisField', 'axisKey', 'resCol', 'condTerm', 'hint', 'internal'] });
+  if (ui) {
+    for (const k of ['rowField', 'axisField', 'axisKey', 'resCol', 'condTerm', 'hint']) {
+      stringField(ctx, ui, k, `${at}.ui`, { optional: true });
+    }
+    boolField(ctx, ui, 'internal', `${at}.ui`, { optional: true });
+    const entries = ['rowField', 'resCol', 'condTerm'].filter((k) => present(ui[k]) && String(ui[k]).trim());
+    if (entries.length > 1) {
+      ctx.warn('W_UI_ENTRY', `${at}.ui`,
+        `一条资源只允许一个主入口（同时写了 ${entries.join(' / ')}）—— 双入口会让「本行消耗几个」与「资源当前值」各说各话（§4.2 丹瑾/赞妮同款冲突）`);
+    }
+  }
+
+  const legacy = objectField(ctx, def, 'legacy', at, { optional: true, allowed: ['shape', 'ruleIndexes', 'notes'] });
+  if (legacy) {
+    stringField(ctx, legacy, 'shape', `${at}.legacy`, { optional: true, allowEmpty: true });
+    arrayField(ctx, legacy, 'ruleIndexes', `${at}.legacy`, { optional: true }).forEach((v, i) => {
+      if (!Number.isInteger(v) || v < 0) ctx.err('SCHEMA', `${at}.legacy.ruleIndexes[${i}]`, '规则下标必须是非负整数');
+    });
+    arrayField(ctx, legacy, 'notes', `${at}.legacy`, { optional: true }).forEach((v, i) => {
+      if (typeof v !== 'string') ctx.err('SCHEMA', `${at}.legacy.notes[${i}]`, '留痕必须是字符串');
+    });
+  }
+
+  checkWindowFields(ctx, def, at, kind, keys);
+  return { id, kind, at };
+}
+
+/** §3.2b：窗口 = 时刻资源；open / refresh / close 三条语义必须显式声明（C16）。 */
+function checkWindowFields(ctx, def, at, kind, keys) {
+  if (kind !== 'window') {
+    for (const k of ['open', 'refresh', 'close']) {
+      if (present(def[k])) ctx.err('SCHEMA', `${at}.${k}`, `${k} 只允许写在 kind="window" 的资源上（普通资源的开/关请用 Source/Consumer）`);
+    }
+    return;
+  }
+  const open = objectField(ctx, def, 'open', at, { allowed: ['at', 'dur'], code: 'C16' });
+  if (open) {
+    stringField(ctx, open, 'at', `${at}.open`, { code: 'C16' });
+    numberField(ctx, open, 'dur', `${at}.open`, { code: 'C16', positive: true });
+  }
+  enumField(ctx, def, 'refresh', at, REFRESH_MODES, { code: 'C16' });
+  const close = objectField(ctx, def, 'close', at, { allowed: ['when', 'cond'], code: 'C16' });
+  if (close) {
+    const when = enumField(ctx, close, 'when', `${at}.close`, CLOSE_WHENS, { code: 'C16' });
+    const cond = stringField(ctx, close, 'cond', `${at}.close`, { code: 'C16', optional: true });
+    if (when === 'cond' && !cond) {
+      ctx.err('C16', `${at}.close.cond`, 'close.when="cond" 必须写 cond 表达式（到点关用 when="expire"）');
+    }
+    if (when === 'expire' && cond) {
+      ctx.err('C16', `${at}.close.cond`, 'close.when="expire" 不写 cond（条件提前关请用 when="cond"）');
+    }
+    if (cond) checkExprRefs(ctx, cond, `${at}.close.cond`, keys);
+  }
+}
+
+function checkSourceAmount(ctx, src, at, indexes) {
+  const amount = objectField(ctx, src, 'amount', at, { allowed: ['mode', 'value', 'expr', 'unknownInput', 'paramKeys'], code: 'C2' });
+  if (!amount) return;
+  const mode = enumField(ctx, amount, 'mode', `${at}.amount`, AMOUNT_MODES, { code: 'C2' });
+  const forbid = { const: ['expr', 'unknownInput', 'paramKeys'], expr: ['unknownInput', 'paramKeys'], unknown: ['value', 'expr', 'paramKeys'], param: ['value', 'expr', 'unknownInput'] }[mode];
+  if (forbid) {
+    for (const k of forbid) {
+      if (present(amount[k])) ctx.err('SCHEMA', `${at}.amount.${k}`, `mode="${mode}" 时不写 ${k}`);
+    }
+  }
+  if (mode === 'const') {
+    numberField(ctx, amount, 'value', `${at}.amount`, { code: 'C2' });
+  } else if (mode === 'expr') {
+    if (present(amount.value) && present(amount.expr)) ctx.err('SCHEMA', `${at}.amount`, 'value 与 expr 只能写一个');
+    const expr = typeof amount.value === 'string' ? amount.value : (typeof amount.expr === 'string' ? amount.expr : '');
+    if (!expr.trim()) ctx.err('SCHEMA', `${at}.amount`, 'mode="expr" 必须给表达式字符串（value 或 expr）');
+    else checkExprRefs(ctx, expr, `${at}.amount`, keysOfRes(indexes, src.res));
+  } else if (mode === 'unknown') {
+    stringField(ctx, amount, 'unknownInput', `${at}.amount`, { code: 'C14' });
+  } else if (mode === 'param') {
+    const keys = arrayField(ctx, amount, 'paramKeys', `${at}.amount`, { code: 'C2' });
+    if (keys.length === 0) ctx.err('C2', `${at}.amount.paramKeys`, 'mode="param" 必须列出 paramKeys（缺哪些外参）');
+    keys.forEach((k, i) => { if (typeof k !== 'string' || !k.trim()) ctx.err('SCHEMA', `${at}.amount.paramKeys[${i}]`, '外参名必须非空字符串'); });
+  }
+}
+
+function checkEntityId(ctx, id, res, suffix, at) {
+  if (!id || !res) return;
+  if (!new RegExp(`^${escapeRegExp(res)}#${suffix}\\d+$`).test(id)) {
+    ctx.err('SCHEMA', `${at}.id`, `id 必须是「${res}#${suffix}<n>」（当前 "${id}"）—— 迁移后断言与账本按 id 点名单条`);
+  }
+}
+
+function validateSource(ctx, src, at, indexes) {
+  if (!isObj(src)) { ctx.err('SCHEMA', at, 'SourceDef 必须是对象'); return null; }
+  unknownKeys(ctx, src, at, ['id', 'res', 'on', 'phase', 'when', 'gate', 'amount', 'per', 'icd',
+    'oncePerChr', 'oncePerAction', 'attribution', 'why', 'legacyRule', 'note']);
+  ctx.stats.sources++;
+
+  const id = stringField(ctx, src, 'id', at);
+  const res = stringField(ctx, src, 'res', at);
+  if (res && !indexes.resourceIds.has(res)) ctx.err('REF', `${at}.res`, `res="${res}" 不是本模型声明过的资源 id`);
+  checkEntityId(ctx, id, res, 'src', at);
+
+  const on = stringField(ctx, src, 'on', at);
+  if (on && Array.isArray(ctx.opts.eventEnum) && !ctx.opts.eventEnum.includes(on)) {
+    ctx.err('SCHEMA', `${at}.on`, `on="${on}" 不在引擎事件表（${ctx.opts.eventEnum.join(' / ')}）—— 派发器拒收，规则永不触发`);
+  }
+  enumField(ctx, src, 'phase', at, PHASES);
+  objectField(ctx, src, 'when', at, { optional: true });
+  arrayField(ctx, src, 'gate', at, { optional: true }).forEach((g, i) => {
+    if (typeof g !== 'string' || !g.trim()) ctx.err('SCHEMA', `${at}.gate[${i}]`, '门必须是表达式字符串');
+    else checkExprRefs(ctx, g, `${at}.gate[${i}]`, keysOfRes(indexes, res));
+  });
+  checkSourceAmount(ctx, src, at, indexes);
+  enumField(ctx, src, 'per', at, PERS);
+  numberField(ctx, src, 'icd', at, { optional: true, min: 0 });
+  boolField(ctx, src, 'oncePerChr', at, { optional: true });
+  boolField(ctx, src, 'oncePerAction', at, { optional: true });
+  checkAttribution(ctx, src, at);
+  stringField(ctx, src, 'why', at);
+  stringField(ctx, src, 'note', at, { optional: true, allowEmpty: true });
+  if (present(src.legacyRule) && !Number.isInteger(src.legacyRule)) {
+    ctx.err('SCHEMA', `${at}.legacyRule`, 'legacyRule 必须是整数（原 rules[] 下标）或 null');
+  }
+  return { id, res, at };
+}
+
+function validateConsumer(ctx, use, at, indexes) {
+  if (!isObj(use)) { ctx.err('SCHEMA', at, 'ConsumerDef 必须是对象'); return null; }
+  unknownKeys(ctx, use, at, ['id', 'res', 'on', 'phase', 'when', 'mode', 'amount', 'cap', 'clamp',
+    'ambiguous', 'thisHit', 'attribution', 'why', 'legacyRule', 'note']);
+  ctx.stats.consumers++;
+
+  const id = stringField(ctx, use, 'id', at);
+  const res = stringField(ctx, use, 'res', at);
+  if (res && !indexes.resourceIds.has(res)) ctx.err('REF', `${at}.res`, `res="${res}" 不是本模型声明过的资源 id`);
+  checkEntityId(ctx, id, res, 'use', at);
+
+  const on = stringField(ctx, use, 'on', at);
+  if (on && Array.isArray(ctx.opts.eventEnum) && !ctx.opts.eventEnum.includes(on)) {
+    ctx.err('SCHEMA', `${at}.on`, `on="${on}" 不在引擎事件表（${ctx.opts.eventEnum.join(' / ')}）`);
+  }
+  enumField(ctx, use, 'phase', at, PHASES);
+  objectField(ctx, use, 'when', at, { optional: true });
+
+  const mode = enumField(ctx, use, 'mode', at, CONSUMER_MODES, { code: 'C4' });
+  if (mode === 'fixed' || mode === 'upTo') {
+    const amount = objectField(ctx, use, 'amount', at, { allowed: ['mode', 'value'], code: 'C4' });
+    if (amount) {
+      const am = enumField(ctx, amount, 'mode', `${at}.amount`, CONSUMER_AMOUNT_MODES, { code: 'C4' });
+      if (am === 'const') numberField(ctx, amount, 'value', `${at}.amount`, { code: 'C4', min: 0 });
+      else if (am === 'expr') {
+        const expr = stringField(ctx, amount, 'value', `${at}.amount`, { code: 'C4' });
+        if (expr) checkExprRefs(ctx, expr, `${at}.amount.value`, keysOfRes(indexes, res));
+      } else if (am === 'unknown' && present(amount.value)) {
+        ctx.err('C4', `${at}.amount.value`, 'mode="unknown" 不写 value（消耗量由用户手填，走资源列入口）');
+      }
+    }
+  } else if (mode && present(use.amount)) {
+    ctx.err('C4', `${at}.amount`,
+      `mode="${mode}" 不写 amount（all = 全部、clear = 清零，都不是固定量）—— 禁止裸 res.x - N 写回`);
+  }
+  numberField(ctx, use, 'cap', at, { optional: true, positive: true });
+  const clamp = objectField(ctx, use, 'clamp', at, { optional: true, allowed: ['max', 'min'] });
+  if (clamp) {
+    if (present(clamp.max) && !isNum(clamp.max)) {
+      if (typeof clamp.max !== 'string' || !clamp.max.trim()) ctx.err('SCHEMA', `${at}.clamp.max`, 'clamp.max 必须是数字或表达式字符串');
+      else checkExprRefs(ctx, clamp.max, `${at}.clamp.max`, keysOfRes(indexes, res));
+    }
+    numberField(ctx, clamp, 'min', `${at}.clamp`, { optional: true, min: 0 });
+  }
+  arrayField(ctx, use, 'ambiguous', at, { optional: true }).forEach((s, i) => {
+    if (typeof s !== 'string' || !s.trim()) ctx.err('SCHEMA', `${at}.ambiguous[${i}]`, '同码多分支必须逐条写清（非空字符串）');
+  });
+  boolField(ctx, use, 'thisHit', at, { optional: true });
+  checkAttribution(ctx, use, at);
+  stringField(ctx, use, 'why', at);
+  stringField(ctx, use, 'note', at, { optional: true, allowEmpty: true });
+  if (present(use.legacyRule) && !Number.isInteger(use.legacyRule)) {
+    ctx.err('SCHEMA', `${at}.legacyRule`, 'legacyRule 必须是整数（原 rules[] 下标）或 null');
+  }
+  return { id, res, mode, at };
+}
+
+function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
+  if (!isObj(pas)) { ctx.err('SCHEMA', at, 'PassiveDef 必须是对象'); return null; }
+  unknownKeys(ctx, pas, at, ['id', 'res', 'kind', 'threshold', 'cmp', 'per', 'zone', 'buffRef',
+    'scope', 'duration', 'thisHit', 'why', 'legacyRule', 'note']);
+  ctx.stats.passives++;
+
+  const id = stringField(ctx, pas, 'id', at);
+  const res = present(pas.res) ? stringField(ctx, pas, 'res', at) : defaultRes;
+  if (!res) ctx.err('REF', `${at}.res`, '读者必须点名它读哪条资源（res）');
+  else if (!indexes.resourceIds.has(res)) ctx.err('REF', `${at}.res`, `res="${res}" 不是本模型声明过的资源 id`);
+  if (id) checkEntityId(ctx, id, res, 'pas', at);
+
+  const kind = enumField(ctx, pas, 'kind', at, PASSIVE_KINDS);
+  if (kind === 'threshold') {
+    const th = pas.threshold;
+    if (!present(th)) ctx.err('SCHEMA', `${at}.threshold`, 'kind="threshold" 必须给 threshold（数字或表达式）');
+    else if (isNum(th)) { /* ok */ }
+    else if (typeof th === 'string' && th.trim()) checkExprRefs(ctx, th, `${at}.threshold`, keysOfRes(indexes, res));
+    else ctx.err('SCHEMA', `${at}.threshold`, 'threshold 必须是数字或表达式字符串');
+    enumField(ctx, pas, 'cmp', at, COMPARATORS);
+    if (present(pas.per)) ctx.err('SCHEMA', `${at}.per`, 'kind="threshold" 不写 per（每点系数是 linear 的字段）');
+  } else if (kind === 'linear') {
+    const per = pas.per;
+    if (!present(per)) ctx.err('SCHEMA', `${at}.per`, 'kind="linear" 必须给 per（每点/每层系数）');
+    else if (isNum(per)) { /* ok */ }
+    else if (typeof per === 'string' && per.trim()) checkExprRefs(ctx, per, `${at}.per`, keysOfRes(indexes, res));
+    else ctx.err('SCHEMA', `${at}.per`, 'per 必须是数字或表达式字符串');
+    if (present(pas.threshold)) ctx.err('SCHEMA', `${at}.threshold`, 'kind="linear" 不写 threshold');
+    if (present(pas.cmp)) ctx.err('SCHEMA', `${at}.cmp`, 'kind="linear" 不写 cmp（阈值比较子只属于 threshold）');
+  }
+
+  const zone = stringField(ctx, pas, 'zone', at);
+  if (zone && Array.isArray(ctx.opts.zoneEnum) && !ctx.opts.zoneEnum.includes(zone)) {
+    ctx.err('SCHEMA', `${at}.zone`, `zone="${zone}" 不在乘区词表（${ctx.opts.zoneEnum.join(' / ')}）—— 写错会被静默丢弃`);
+  }
+  stringField(ctx, pas, 'buffRef', at, { optional: true });
+  enumField(ctx, pas, 'scope', at, SCOPES);
+  numberField(ctx, pas, 'duration', at, { optional: true, positive: true });
+  boolField(ctx, pas, 'thisHit', at, { optional: true });
+  stringField(ctx, pas, 'why', at);
+  stringField(ctx, pas, 'note', at, { optional: true, allowEmpty: true });
+  if (present(pas.legacyRule) && !Number.isInteger(pas.legacyRule)) {
+    ctx.err('SCHEMA', `${at}.legacyRule`, 'legacyRule 必须是整数（原 rules[] 下标）或 null');
+  }
+  return { id, res, at };
+}
+
+function validateAnomaly(ctx, anm, at, indexes) {
+  if (!isObj(anm)) { ctx.err('SCHEMA', at, 'AnomalyDef 必须是对象'); return null; }
+  unknownKeys(ctx, anm, at, ['id', 'res', 'source', 'kind', 'resolveBy', 'blockingRule', 'sigKeys',
+    'pinAllowed', 'targetScoped', 'ui']);
+  ctx.stats.anomalies++;
+
+  const id = stringField(ctx, anm, 'id', at);
+  const res = stringField(ctx, anm, 'res', at);
+  if (res && !indexes.resourceIds.has(res)) ctx.err('REF', `${at}.res`, `res="${res}" 不是本模型声明过的资源 id`);
+  if (id && res && !new RegExp(`^${escapeRegExp(res)}#anm\\d*$`).test(id)) {
+    ctx.err('SCHEMA', `${at}.id`, `id 必须是「${res}#anm」（当前 "${id}"）`);
+  }
+  const source = stringField(ctx, anm, 'source', at, { optional: true });
+  if (source && !indexes.sourceIds.has(source)) {
+    ctx.err('REF', `${at}.source`, `source="${source}" 不是本模型声明过的来源 id —— 混合来源必须挂来源，不挂资源（§3.6）`);
+  }
+  enumField(ctx, anm, 'kind', at, ANOMALY_KINDS);
+  enumField(ctx, anm, 'resolveBy', at, RESOLVE_BY);
+
+  const blocking = objectField(ctx, anm, 'blockingRule', at, { allowed: BLOCKING_KEYS });
+  if (blocking) {
+    const filled = BLOCKING_KEYS.filter((k) => present(blocking[k]));
+    if (filled.length === 0) ctx.err('SCHEMA', `${at}.blockingRule`, `至少要写一条阻塞判据（${BLOCKING_KEYS.join(' / ')}）`);
+    for (const k of filled) {
+      if (typeof blocking[k] !== 'string' || !blocking[k].trim()) ctx.err('SCHEMA', `${at}.blockingRule.${k}`, `${k} 必须是非空字符串`);
+    }
+  }
+  const sig = arrayField(ctx, anm, 'sigKeys', at);
+  if (sig.length === 0) ctx.err('SCHEMA', `${at}.sigKeys`, 'sigKeys 必须非空（事件指纹键；默认含 skill/known/actual/cap/ambiguous/param/resVintage）');
+  sig.forEach((k, i) => { if (typeof k !== 'string' || !k.trim()) ctx.err('SCHEMA', `${at}.sigKeys[${i}]`, '指纹键必须非空字符串'); });
+  if (sig.length && !sig.includes('resVintage')) {
+    ctx.warn('W_SIG', `${at}.sigKeys`, '指纹缺 resVintage —— 上游生成量变化时旧确认不会失效（§3.12）');
+  }
+  boolField(ctx, anm, 'pinAllowed', at);
+  boolField(ctx, anm, 'targetScoped', at);
+  const ui = objectField(ctx, anm, 'ui', at, { optional: true, allowed: ['rowBadge', 'barText'] });
+  if (ui) {
+    stringField(ctx, ui, 'rowBadge', `${at}.ui`, { optional: true });
+    stringField(ctx, ui, 'barText', `${at}.ui`, { optional: true });
+  }
+  return { id, res, at };
+}
+
+// ────────────────────────────────────────────────────────────── 跨实体规则
+
+function checkCrossRules(ctx, indexes) {
+  // C2：gen 与「有没有未知来源」双向一致（只对数值资源；窗口的开关不是生成，flag 的写原语不在实体集里）。
+  for (const [rid, meta] of indexes.resourceMeta) {
+    const { at, kind, gen } = meta;
+    const srcs = indexes.sourcesByRes.get(rid) || [];
+    const consumers = indexes.consumersByRes.get(rid) || [];
+    if (kind === 'window' && srcs.length) {
+      ctx.err('SCHEMA', `${at}`, `窗口资源不得声明 SourceDef（当前挂 ${srcs.length} 条）—— 开窗用 open/refresh/close（§3.2b）`);
+    }
+    if (kind === 'flag') {
+      for (const s of srcs) {
+        ctx.err('C8', `${s.at}`, `flag 资源不得被数值写（${rid} 是布尔状态）—— 置位/清位请走 set/clear，不产生成量（§3.15 C8 · INV-10）`);
+      }
+      for (const u of consumers) {
+        if (u.mode && u.mode !== 'clear') {
+          ctx.err('C8', `${u.at}`, `flag 资源只允许 mode="clear" 的消耗（当前 "${u.mode}"）—— flag 不参与数值扣减（INV-10）`);
+        }
+      }
+    }
+    if (NUMERIC_KINDS.includes(kind)) {
+      const unknownSrc = srcs.filter((s) => s.mode === 'unknown' || s.mode === 'param');
+      if (gen === 'unknown' && unknownSrc.length === 0) {
+        ctx.err('C2', `${at}.determinism`,
+          `gen="unknown" 但没有任何 amount.mode=unknown|param 的来源 —— 声明说「生成量未知」却点不出未知在哪一条（§3.15 C2 双向）`);
+      }
+      if (gen === 'known' && unknownSrc.length > 0) {
+        ctx.err('C2', `${at}.determinism`,
+          `gen="known" 却挂了 ${unknownSrc.length} 条未知来源（${unknownSrc.map((s) => s.id || s.at).join('、')}）—— 聚合确定性会被来源推翻（§3.15 C2 双向）`);
+      }
+      if (gen === 'na') {
+        ctx.err('C2', `${at}.determinism`, `kind="${kind}" 是数值资源，不能 gen="na"（na = 无生成机制，只给窗口/纯态实体）`);
+      }
+      if (gen === 'param' && !srcs.some((s) => s.mode === 'param')) {
+        ctx.err('C2', `${at}.determinism`,
+          'gen="param" 但没有任何 amount.mode=param 的来源 —— 「公式已知、外参缺失」必须点在具体来源上（§3.8 四值区分）');
+      }
+    }
+  }
+
+  // C14 反向 + 死输入（告警）：声明的轴级输入必须有人读。
+  const used = new Set([...indexes.axisCalls.map((c) => c.key), ...indexes.unknownInputs.map((u) => u.key)]);
+  for (const key of indexes.axisKeys) {
+    if (!used.has(key)) {
+      ctx.warn('W14', `axisInputs.${key}`, `声明了但全模型没有读它（axisVal/unknownInput 都没出现）—— 这个输入框是摆设（§4.3 死输入）`);
+    }
+  }
+
+  // readers 里用 id 引用的读者必须存在。
+  for (const ref of indexes.readerRefs) {
+    if (!indexes.passiveIds.has(ref.id)) {
+      ctx.err('REF', ref.at, `读者 id "${ref.id}" 不在 passives 里 —— 引用悬空等于这条资源没有读者`);
+    }
+  }
+
+  // C7（告警）：无 UI 入口、无来源、无读者的死资源。
+  for (const [rid, meta] of indexes.resourceMeta) {
+    const { at, kind, ui } = meta;
+    if (kind === 'window' || kind === 'internal') continue;
+    if (ui && (present(ui.internal) && ui.internal === true)) continue;
+    const hasUi = ui && ['rowField', 'axisField', 'axisKey', 'resCol', 'condTerm'].some((k) => present(ui[k]) && String(ui[k]).trim());
+    const srcs = indexes.sourcesByRes.get(rid) || [];
+    const readers = indexes.readerCount.get(rid) || 0;
+    if (!hasUi && srcs.length === 0 && readers === 0) {
+      ctx.warn('C7', at, `既没有 UI 入口、也没有自动来源与读者 —— 死资源（§3.15 C7 / I1）；确属内部簿记请标 kind="internal"`);
+    }
+  }
+
+  // 池资源的 resName 必须唯一绑定（同一个名字两处声明 ⇒ 引擎按 label 对齐时会取到别人）。
+  const poolNames = new Map();
+  for (const [rid, meta] of indexes.resourceMeta) {
+    const name = meta.poolResName;
+    if (!name) continue;
+    if (poolNames.has(name)) {
+      ctx.err('C9', `${meta.at}.pool.resName`, `resName="${name}" 与 ${poolNames.get(name)} 撞名（一个 resName 只能绑一条池资源）`);
+    } else {
+      poolNames.set(name, rid);
+    }
+  }
+}
+
+// ────────────────────────────────────────────────────────────── 主入口
+
+export function validateModel(doc, options = {}) {
+  const ctx = newCtx(options);
+  if (!isObj(doc)) {
+    ctx.err('SCHEMA', '', '模型包必须是对象 { version, axisInputs, resources, sources, consumers, passives, anomalies }');
+    return finish(ctx, null);
+  }
+  unknownKeys(ctx, doc, '', ['version', 'chr', 'note', 'axisInputs', 'resources', 'sources', 'consumers', 'passives', 'anomalies']);
+  const version = present(doc.version) ? doc.version : SCHEMA_VERSION;
+  if (version !== SCHEMA_VERSION) {
+    ctx.err('SCHEMA', 'version', `版本必须是 ${SCHEMA_VERSION}（当前 ${JSON.stringify(doc.version)}）`);
+  }
+
+  const axisList = arrayField(ctx, doc, 'axisInputs', '', { optional: true });
+  const axisKeys = validateAxisInputs(ctx, axisList);
+
+  const resources = arrayField(ctx, doc, 'resources', '');
+  if (resources.length === 0) ctx.err('SCHEMA', 'resources', '至少要声明一条 ResourceDef');
+
+  // 先建索引（容忍残缺：索引里只放类型正确的字段），再逐条校验。
+  const indexes = {
+    resourceIds: new Set(),
+    resourceChr: new Map(),
+    keysByChr: new Map(),
+    allKeys: new Set(),
+    resourceMeta: new Map(),
+    sourceIds: new Set(),
+    sourcesByRes: new Map(),
+    consumersByRes: new Map(),
+    passiveIds: new Set(),
+    readerRefs: [],
+    readerCount: new Map(),
+    axisKeys,
+    axisCalls: [],
+    unknownInputs: [],
+  };
+  resources.forEach((d) => {
+    if (!isObj(d)) return;
+    if (typeof d.id === 'string' && d.id.trim()) indexes.resourceIds.add(d.id);
+    if (typeof d.chr !== 'string' || !d.chr.trim() || typeof d.key !== 'string' || !d.key.trim()) return;
+    indexes.resourceChr.set(d.id, d.chr);
+    indexes.allKeys.add(d.key);
+    if (!indexes.keysByChr.has(d.chr)) indexes.keysByChr.set(d.chr, new Set());
+    indexes.keysByChr.get(d.chr).add(d.key);
+  });
+
+  resources.forEach((def, i) => {
+    const at = `resources[${i}]`;
+    const meta = validateResource(ctx, def, at, indexes);
+    if (!meta || !meta.id) return;
+    indexes.resourceMeta.set(meta.id, {
+      at, kind: meta.kind, ui: isObj(def.ui) ? def.ui : null,
+      gen: isObj(def.determinism) ? def.determinism.gen : undefined,
+      poolResName: isObj(def.pool) ? def.pool.resName : undefined,
+    });
+    indexes.readerCount.set(meta.id, Array.isArray(def.readers) ? def.readers.length : 0);
+  });
+
+  // 来源：先收集 id，再逐条校验（id 冲突/悬空都能点到）。
+  const sources = arrayField(ctx, doc, 'sources', '', { optional: true });
+  const srcMetas = sources.map((src, i) => validateSource(ctx, src, `sources[${i}]`, indexes));
+  srcMetas.forEach((m, i) => {
+    if (!m || !m.id) return;
+    if (indexes.sourceIds.has(m.id)) ctx.err('SCHEMA', `${m.at}.id`, `来源 id "${m.id}" 重复`);
+    indexes.sourceIds.add(m.id);
+    if (!m.res) return;
+    const amount = isObj(sources[i]) && isObj(sources[i].amount) ? sources[i].amount : {};
+    if (!indexes.sourcesByRes.has(m.res)) indexes.sourcesByRes.set(m.res, []);
+    indexes.sourcesByRes.get(m.res).push({ id: m.id, at: m.at, mode: amount.mode });
+  });
+
+  const consumers = arrayField(ctx, doc, 'consumers', '', { optional: true });
+  const useMetas = consumers.map((use, i) => validateConsumer(ctx, use, `consumers[${i}]`, indexes));
+  useMetas.forEach((m) => {
+    if (!m || !m.res) return;
+    if (!indexes.consumersByRes.has(m.res)) indexes.consumersByRes.set(m.res, []);
+    indexes.consumersByRes.get(m.res).push({ id: m.id, at: m.at, mode: m.mode });
+  });
+
+  const passives = arrayField(ctx, doc, 'passives', '', { optional: true });
+  const pasMetas = passives.map((pas, i) => validatePassive(ctx, pas, `passives[${i}]`, indexes));
+  pasMetas.forEach((m) => { if (m && m.id) indexes.passiveIds.add(m.id); });
+
+  const anomalies = arrayField(ctx, doc, 'anomalies', '', { optional: true });
+  anomalies.forEach((anm, i) => validateAnomaly(ctx, anm, `anomalies[${i}]`, indexes));
+
+  // 表达式级 C14：axisVal('<key>') 与 unknownInput 都要有输入口。
+  const { calls, inputs } = collectAxisReads(doc);
+  indexes.axisCalls = calls;
+  indexes.unknownInputs = inputs;
+  for (const c of calls) {
+    if (!axisKeys.has(c.key)) {
+      ctx.err('C14', c.at,
+        `表达式读了 axisVal('${c.key}')，但 axisInputs 里没有同名字段（对应现库 DATA_AXIS_FIELDS._axis.fields）—— `
+        + '用户没有输入口，那个默认 0 永远改不了（118 §B1「未知量走轴级输入」）');
+    }
+  }
+  for (const u of inputs) {
+    if (!axisKeys.has(u.key)) {
+      ctx.err('C14', u.at, `amount.unknownInput="${u.key}" 没有在 axisInputs 声明 —— 未知量必须给输入口（§3.15 C14）`);
+    }
+  }
+
+  checkCrossRules(ctx, indexes);
+  return finish(ctx, doc);
+}
+
+function finish(ctx, doc) {
+  const codes = [...new Set(ctx.errors.map((e) => e.code))].sort();
+  return {
+    ok: ctx.errors.length === 0,
+    schema: SCHEMA_VERSION,
+    errors: ctx.errors,
+    warnings: ctx.warnings,
+    warnCodes: [...new Set(ctx.warnings.map((w) => w.code))].sort(),
+    counts: { ...ctx.stats },
+    codes,
+    hasDoc: isObj(doc),
+  };
+}
+
+// ────────────────────────────────────────────────────────────── 示例包（仅自证/文档，不得接生产）
+
+/**
+ * 六实体齐备的示例：卡卡罗（残忍 / 杀意 / 杀戮武装窗口）· 坎特蕾拉（迷离 / 蜃境窗口）
+ * · 穗穗（芳菲信：未知生成 + 池 + 阈值读者 + 异常）· 卜灵（阴阳相生 flag）· 西格莉卡（句点 / 符文 max 表达式）。
+ * 形状逐条对齐 pilot（lane-dmg-res-p0-3）与总账 §3.2/§3.2b/§3.3–§3.6 的示例。
+ */
+export const SAMPLE_MODEL = deepFreeze({
+  version: 1,
+  chr: '示例（pilot 四人形状）',
+  axisInputs: [
+    { key: 'ssFfxHit', type: 'number', def: 0, min: 0, max: 600, note: '芳菲信：普攻·濯雨时/重击·濯雨时命中回复的单次量（原文未给 ⇒ 默认 0）' },
+    { key: 'ktlMist', type: 'number', def: 0, min: 0, max: 5, note: '迷离：制造幻影命中回复的单次量（原文未给 ⇒ 默认 0）' },
+  ],
+  resources: [
+    {
+      id: '卡卡罗.残忍', chr: '卡卡罗', key: '残忍', label: '残忍',
+      kind: 'count', max: { mode: 'const', value: 3 }, init: { mode: 'full' }, unit: '点',
+      unlock: { chainMin: 0 },
+      determinism: { gen: 'known', why: '共鸣技能灭杀指令命中 +1（原文给数）；杀戮武装窗内禁获由 gate 表达' },
+      scope: 'self',
+      readers: [],
+      noReaderWhy: '残忍只用于技能替换与消耗记账，不进任何乘区（W-01：不足也不 gate 技能）',
+      ui: { rowField: 'ccCruel', hint: '填 0 = 从 0 起' },
+      legacy: { shape: 'gen,genWhy,init,label,max,note', ruleIndexes: [3] },
+    },
+    {
+      id: '卡卡罗.杀意', chr: '卡卡罗', key: '杀意', label: '杀意',
+      kind: 'count', max: { mode: 'const', value: 5 }, init: { mode: 'zero' },
+      unlock: { chainMin: 0 },
+      determinism: { gen: 'known', why: '杀戮武装状态下普攻狂噬影狱命中 +1（原文给数）' },
+      scope: 'self', readers: [], noReaderWhy: '杀意只用于重击「死告」的替换条件，无乘区读者',
+      ui: { rowField: 'ccKill' },
+    },
+    {
+      id: '卡卡罗.kkSAUntil', chr: '卡卡罗', key: 'kkSAUntil', label: '杀戮武装截止时刻',
+      kind: 'window', max: 9999, init: { mode: 'const', value: -99 },
+      determinism: { gen: 'known', why: '窗口由变01 显式开窗，没有生成量（不产「生成未知」异常）' },
+      scope: 'self', readers: [], noReaderWhy: '窗口由规则读 res.kkSAUntil 判窗内，没有阈值读者',
+      open: { at: 'hit:变01', dur: 11 }, refresh: 'reset', close: { when: 'expire' },
+      legacy: { shape: 'max,init,note', ruleIndexes: [] },
+    },
+    {
+      id: '坎特蕾拉.迷离', chr: '坎特蕾拉', key: '迷离', label: '迷离',
+      kind: 'count', max: { mode: 'const', value: 5 }, init: { mode: 'full' },
+      determinism: { gen: 'unknown', why: '制造幻影命中「回复【迷离】」（skill[0]）单次量原文未给 ⇒ 轴级输入 ktlMist，默认 0' },
+      scope: 'self', readers: [], noReaderWhy: '迷离只作为浮潜幻海的可用条件，无乘区读者',
+      ui: { rowField: 'ktlMistRow' },
+    },
+    {
+      id: '坎特蕾拉.ktlShelUntil', chr: '坎特蕾拉', key: 'ktlShelUntil', label: '蜃境截止时刻',
+      kind: 'window', max: 9999, init: { mode: 'const', value: -99 },
+      determinism: { gen: 'known', why: '窗口由浮潜幻海开窗；原文「不会重新进入蜃境状态」= refresh:keep' },
+      scope: 'self', readers: [], noReaderWhy: '窗口由规则读 res.ktlShelUntil 判窗内',
+      open: { at: 'cast:z11', dur: 8 }, refresh: 'keep', close: { when: 'cond', cond: 'res.迷离 === 0' },
+    },
+    {
+      id: '穗穗.ffx', chr: '穗穗', key: 'ffx', label: '芳菲信',
+      kind: 'energy', max: { mode: 'const', value: 600 }, init: { mode: 'full' }, unit: '点',
+      unlock: { chainMin: 0 },
+      determinism: { gen: 'unknown', why: '普攻·濯雨时/重击·濯雨时命中「回复【芳菲信】」单次量原文未给 ⇒ 轴级输入 ssFfxHit，默认 0' },
+      scope: 'self',
+      pool: { skillPool: false },
+      readers: ['穗穗.ffx#pas1'],
+      ui: { rowField: 'ffx', axisKey: 'ssFfxHit', hint: '填 0 = 从 0 起' },
+      legacy: { shape: 'gen,genWhy,init,label,max,note', ruleIndexes: [12, 13, 41] },
+    },
+    {
+      id: '卜灵.阴阳相生', chr: '卜灵', key: '阴阳相生', label: '阴阳相生',
+      kind: 'flag', init: { mode: 'const', value: false },
+      determinism: { gen: 'known', why: '布尔状态由规则 set（少阳先写、阴阳相生后读），没有数值生成' },
+      scope: 'self', readers: [], noReaderWhy: 'flag 只作技能替换条件，W-01 不 gate 技能',
+      ui: { condTerm: '阴阳相生' },
+    },
+    {
+      id: '西格莉卡.句点', chr: '西格莉卡', key: '句点', label: '句点',
+      kind: 'count', max: { mode: 'const', value: 100 }, init: { mode: 'zero' },
+      determinism: { gen: 'known', why: '符语本源 +50、我即语义清空（原文给数）' },
+      scope: 'self', readers: [], noReaderWhy: '句点只驱动符文上限表达式，无阈值读者',
+      ui: { rowField: 'xglDian' },
+    },
+    {
+      id: '西格莉卡.符文', chr: '西格莉卡', key: '符文', label: '符文',
+      kind: 'count', max: { mode: 'expr', value: 'res.句点 >= 50 ? 4 : 2' }, init: { mode: 'const', value: 2 },
+      determinism: { gen: 'known', why: '符文 a11/s21/q01/q11 +1、符语本源 −2（原文给数）；上限按句点分档 = 表达式 max' },
+      scope: 'self', readers: [], noReaderWhy: '符文只影响倍率池取用，无阈值读者',
+      ui: { rowField: 'xglRune' },
+    },
+  ],
+  sources: [
+    {
+      id: '卡卡罗.残忍#src1', res: '卡卡罗.残忍', on: 'hit', phase: 'after',
+      when: { skills: ['e1', 'e2', 'e3'] }, gate: ['!form.杀戮武装'],
+      amount: { mode: 'const', value: 1 }, per: 'hit',
+      attribution: { by: 'self', scope: 'self' },
+      why: '1301.json skill[2]「共鸣技能灭杀指令命中目标时，获得1点【残忍】」', legacyRule: 3,
+    },
+    {
+      id: '卡卡罗.杀意#src1', res: '卡卡罗.杀意', on: 'hit', phase: 'after',
+      when: { skills: ['a12'] }, gate: ['form.杀戮武装'],
+      amount: { mode: 'const', value: 1 }, per: 'hit',
+      attribution: { by: 'self', scope: 'self' },
+      why: '1301.json skill[2]「普攻猎犬剑技·狂噬影狱命中目标时，回复1点【杀意】」', legacyRule: 5,
+    },
+    {
+      id: '坎特蕾拉.迷离#src1', res: '坎特蕾拉.迷离', on: 'hit', phase: 'after',
+      when: { skills: ['a11', 'e11'] },
+      amount: { mode: 'unknown', unknownInput: 'ktlMist' }, per: 'hit',
+      attribution: { by: 'self', scope: 'self' },
+      why: '1607.json skill[0]「制造幻影命中目标时回复【迷离】」（单次量未给）', legacyRule: null,
+    },
+    {
+      id: '穗穗.ffx#src1', res: '穗穗.ffx', on: 'hit', phase: 'after',
+      when: { skills: ['a11', 'a21'] },
+      amount: { mode: 'unknown', unknownInput: 'ssFfxHit' }, per: 'hit',
+      attribution: { by: 'self', scope: 'self' },
+      why: '原文「普攻·濯雨时、重击·濯雨时命中目标时回复【芳菲信】」（单次量未给）', legacyRule: 12,
+    },
+    {
+      id: '西格莉卡.句点#src1', res: '西格莉卡.句点', on: 'hit', phase: 'pre',
+      when: { skill: 'r1' },
+      amount: { mode: 'const', value: 50 }, per: 'action',
+      attribution: { by: 'self', scope: 'self' },
+      why: '原文「施放符语本源时获得 50 点【句点】」', legacyRule: 41,
+    },
+    {
+      id: '西格莉卡.符文#src1', res: '西格莉卡.符文', on: 'hit', phase: 'after',
+      when: { skills: ['a11', 's21', 'q01', 'q11'] },
+      amount: { mode: 'const', value: 1 }, per: 'hit',
+      attribution: { by: 'self', scope: 'self' },
+      why: '原文「…命中时获得 1 枚【符文】」', legacyRule: 44,
+    },
+  ],
+  consumers: [
+    {
+      id: '卡卡罗.残忍#use1', res: '卡卡罗.残忍', on: 'hit', phase: 'pre',
+      when: { skill: 'z21' }, mode: 'fixed', amount: { mode: 'const', value: 3 },
+      thisHit: false, attribution: { by: 'self', scope: 'self' },
+      why: '1301.json「施放重击「仁慈」时，消耗3点【残忍】」', legacyRule: 4,
+    },
+    {
+      id: '卡卡罗.杀意#use1', res: '卡卡罗.杀意', on: 'hit', phase: 'pre',
+      when: { skill: 'z31' }, mode: 'fixed', amount: { mode: 'const', value: 5 },
+      thisHit: false, attribution: { by: 'self', scope: 'self' },
+      why: '1301.json「施放重击「死告」时，消耗5点【杀意】」', legacyRule: 6,
+    },
+    {
+      id: '坎特蕾拉.迷离#use1', res: '坎特蕾拉.迷离', on: 'hit', phase: 'pre',
+      when: { skill: 'z11' }, mode: 'fixed', amount: { mode: 'const', value: 1 },
+      attribution: { by: 'self', scope: 'self' },
+      why: '1607.json「拥有【迷离】时，重击替换为浮潜幻海…」按 1 点起消耗记账', legacyRule: 7,
+    },
+    {
+      id: '穗穗.ffx#use1', res: '穗穗.ffx', on: 'hit', phase: 'pre',
+      when: { skill: 'z21' }, mode: 'upTo', amount: { mode: 'const', value: 100 }, cap: 100,
+      attribution: { by: 'self', scope: 'self' },
+      why: '原文「施放共鸣解放时消耗【芳菲信】，每 1 点增加倍率」，单次最多计入 100 点', legacyRule: 13,
+    },
+    {
+      id: '西格莉卡.句点#use1', res: '西格莉卡.句点', on: 'hit', phase: 'pre',
+      when: { skill: 'r11' }, mode: 'clear',
+      attribution: { by: 'self', scope: 'self' },
+      why: '原文「我即语义：清空【句点】」', legacyRule: 42,
+    },
+    {
+      id: '西格莉卡.符文#use1', res: '西格莉卡.符文', on: 'hit', phase: 'pre',
+      when: { skill: 'z11' }, mode: 'upTo', amount: { mode: 'const', value: 2 }, cap: 4,
+      attribution: { by: 'self', scope: 'self' },
+      why: '原文「符语本源消耗至多 2 枚【符文】」', legacyRule: 45,
+    },
+  ],
+  passives: [
+    {
+      id: '穗穗.ffx#pas1', res: '穗穗.ffx', kind: 'threshold', threshold: 300, cmp: '>=',
+      zone: 'dmg', buffRef: 'ss_ffx_open', scope: 'self', duration: 8,
+      why: '原文「【芳菲信】达到 300 点时进入…」', legacyRule: 14,
+    },
+  ],
+  anomalies: [
+    {
+      id: '穗穗.ffx#anm', res: '穗穗.ffx', source: '穗穗.ffx#src1', kind: 'genUnknown', resolveBy: 'consume',
+      blockingRule: { knownEnough: 'no', allConsume: 'always', thresholdReached: 'no' },
+      sigKeys: ['skill', 'known', 'actual', 'cap', 'ambiguous', 'param', 'resVintage'],
+      pinAllowed: true, targetScoped: false,
+      ui: { rowBadge: '生成未知', barText: '芳菲信' },
+    },
+    {
+      id: '坎特蕾拉.迷离#anm', res: '坎特蕾拉.迷离', source: '坎特蕾拉.迷离#src1', kind: 'genUnknown', resolveBy: 'consume',
+      blockingRule: { knownEnough: 'no', allConsume: 'always', thresholdReached: 'no' },
+      sigKeys: ['skill', 'known', 'actual', 'cap', 'ambiguous', 'param', 'resVintage'],
+      pinAllowed: true, targetScoped: false,
+    },
+  ],
+});
+
+// ────────────────────────────────────────────────────────────── 自检用例
+
+const pickRes = (m, id) => {
+  const r = m.resources.find((x) => x && x.id === id);
+  if (!r) throw new Error(`示例里没有资源 ${id}`);
+  return r;
+};
+const pickSrc = (m, id) => {
+  const s = m.sources.find((x) => x && x.id === id);
+  if (!s) throw new Error(`示例里没有来源 ${id}`);
+  return s;
+};
+const pickUse = (m, id) => {
+  const u = m.consumers.find((x) => x && x.id === id);
+  if (!u) throw new Error(`示例里没有消耗 ${id}`);
+  return u;
+};
+
+/**
+ * 自检用例：每条负例只改坏一处，并声明**恰好**应该出现哪些硬规则码。
+ * `expect: []` + `ok:true` 是正向用例（含「散文里的 axisVal 不算读取点」这类防误报用例）。
+ */
+export const SELFTEST_CASES = [
+  { name: '合法样例（六实体齐备）', ok: true, codes: [] },
+  {
+    name: '缺必填字段：ResourceDef.label', ok: false, codes: ['SCHEMA'],
+    mutate: (m) => { delete pickRes(m, '卡卡罗.残忍').label; },
+  },
+  {
+    name: '缺必填字段：SourceDef.why', ok: false, codes: ['SCHEMA'],
+    mutate: (m) => { delete pickSrc(m, '卡卡罗.残忍#src1').why; },
+  },
+  {
+    name: '引用悬空：consumers[].res 指向不存在的资源', ok: false, codes: ['REF'],
+    mutate: (m) => {
+      m.consumers.push({
+        id: '不存在.资源#use1', res: '不存在.资源', on: 'hit', phase: 'pre', mode: 'all',
+        attribution: { by: 'self', scope: 'self' }, why: '负例：引用悬空',
+      });
+    },
+  },
+  {
+    name: 'C1：数值资源缺 max', ok: false, codes: ['C1'],
+    mutate: (m) => { delete pickRes(m, '西格莉卡.符文').max; },
+  },
+  {
+    name: 'C1：flag 写了 max', ok: false, codes: ['C1'],
+    mutate: (m) => { pickRes(m, '卜灵.阴阳相生').max = { mode: 'const', value: 1 }; },
+  },
+  {
+    name: 'C2：gen=unknown 却没有未知来源', ok: false, codes: ['C2'],
+    mutate: (m) => { pickSrc(m, '穗穗.ffx#src1').amount = { mode: 'const', value: 1 }; },
+  },
+  {
+    name: 'C2：gen=known 却挂了未知来源', ok: false, codes: ['C2'],
+    mutate: (m) => { pickRes(m, '坎特蕾拉.迷离').determinism = { gen: 'known', why: '负例：把未知档说成已知' }; },
+  },
+  {
+    name: 'C4：mode=upTo 却缺 amount', ok: false, codes: ['C4'],
+    mutate: (m) => { delete pickUse(m, '西格莉卡.符文#use1').amount; },
+  },
+  {
+    name: 'C8：flag 挂了数值来源', ok: false, codes: ['C8'],
+    mutate: (m) => {
+      m.sources.push({
+        id: '卜灵.阴阳相生#src1', res: '卜灵.阴阳相生', on: 'hit', phase: 'after',
+        amount: { mode: 'const', value: 1 }, per: 'hit',
+        attribution: { by: 'self', scope: 'self' }, why: '负例：给 flag 数值写',
+      });
+    },
+  },
+  {
+    name: 'C9：flag 标了 skillPool', ok: false, codes: ['C9'],
+    mutate: (m) => { pickRes(m, '卜灵.阴阳相生').pool = { skillPool: true }; },
+  },
+  {
+    name: 'C13：非法 gen', ok: false, codes: ['C13'],
+    mutate: (m) => { pickRes(m, '卡卡罗.残忍').determinism = { gen: 'guess', why: '负例：非法枚举' }; },
+  },
+  {
+    name: 'C13：gen=unknown 但 genWhy 只有空白', ok: false, codes: ['C13'],
+    mutate: (m) => { pickRes(m, '穗穗.ffx').determinism = { gen: 'unknown', why: '   ' }; },
+  },
+  {
+    name: 'C13：gen=unknown 但完全没写 genWhy', ok: false, codes: ['C13'],
+    mutate: (m) => { pickRes(m, '穗穗.ffx').determinism = { gen: 'unknown' }; },
+  },
+  {
+    name: 'C14：axisVal 读了未声明的轴级输入', ok: false, codes: ['C14'],
+    mutate: (m) => {
+      pickSrc(m, '西格莉卡.句点#src1').amount = { mode: 'expr', value: "axisVal('ssFfxMissing')" };
+    },
+  },
+  {
+    name: 'C14：unknownInput 没在 axisInputs 声明', ok: false, codes: ['C14'],
+    mutate: (m) => { pickSrc(m, '穗穗.ffx#src1').amount = { mode: 'unknown', unknownInput: 'ssFfxMissing' }; },
+  },
+  {
+    name: 'C15：init 读其他资源', ok: false, codes: ['C15'],
+    mutate: (m) => { pickRes(m, '穗穗.ffx').init = { mode: 'expr', value: 'res.句点 >= 50 ? 4 : 2' }; },
+  },
+  {
+    name: 'C16：窗口缺 refresh', ok: false, codes: ['C16'],
+    mutate: (m) => { delete pickRes(m, '卡卡罗.kkSAUntil').refresh; },
+  },
+  {
+    name: 'C16：非法 refresh', ok: false, codes: ['C16'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').refresh = 'merge'; },
+  },
+  {
+    name: 'C16：窗口缺 close', ok: false, codes: ['C16'],
+    mutate: (m) => { delete pickRes(m, '卡卡罗.kkSAUntil').close; },
+  },
+  {
+    name: 'C16：窗口缺 open', ok: false, codes: ['C16'],
+    mutate: (m) => { delete pickRes(m, '坎特蕾拉.ktlShelUntil').open; },
+  },
+  {
+    name: 'C16：窗口 init 不是 -99 哨兵', ok: false, codes: ['C16'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').init = { mode: 'const', value: -1 }; },
+  },
+  {
+    name: 'SCHEMA：窗口挂了 SourceDef', ok: false, codes: ['SCHEMA'],
+    mutate: (m) => {
+      m.sources.push({
+        id: '卡卡罗.kkSAUntil#src1', res: '卡卡罗.kkSAUntil', on: 'hit', phase: 'after',
+        amount: { mode: 'const', value: 1 }, per: 'hit',
+        attribution: { by: 'self', scope: 'self' }, why: '负例：窗口用 open 开，不该有数值来源',
+      });
+    },
+  },
+  { name: 'gen=param 默认被 C13 拒绝（严格两档）', ok: false, codes: ['C13'], mutate: (m) => {
+    pickRes(m, '穗穗.ffx').determinism = { gen: 'param', why: '生命上限百分比缺失' };
+    pickSrc(m, '穗穗.ffx#src1').amount = { mode: 'param', paramKeys: ['lifeMaxPct'] };
+  } },
+  { name: 'gen=param 在 allowGenParamNa 下放行（来源也是 param）', ok: true, codes: [], opts: { allowGenParamNa: true }, mutate: (m) => {
+    pickRes(m, '穗穗.ffx').determinism = { gen: 'param', why: '生命上限百分比缺失' };
+    pickSrc(m, '穗穗.ffx#src1').amount = { mode: 'param', paramKeys: ['lifeMaxPct'] };
+  } },
+  { name: '窗口 gen=na 在 allowGenParamNa 下放行（无生成机制）', ok: true, codes: [], opts: { allowGenParamNa: true }, mutate: (m) => {
+    pickRes(m, '卡卡罗.kkSAUntil').determinism = { gen: 'na', why: '窗口无生成机制' };
+  } },
+  {
+    name: '散文里的 axisVal 不算读取点', ok: true, codes: [],
+    mutate: (m) => { pickRes(m, '穗穗.ffx').note = "原文：`axisVal('<key>')` 只是文档占位，不是读取点"; },
+  },
+  {
+    name: 'max 表达式允许读其他资源（只有 init 禁止）', ok: true, codes: [],
+    mutate: (m) => { pickRes(m, '西格莉卡.符文').max = { mode: 'expr', value: 'res.句点 >= 50 ? 4 : 2' }; },
+  },
+];
+
+export function runSelftest() {
+  const rows = SELFTEST_CASES.map((c) => {
+    const doc = structuredClone(SAMPLE_MODEL);
+    if (c.mutate) c.mutate(doc);
+    const r = validateModel(doc, c.opts || {});
+    const hitCodes = [...new Set(r.errors.map((e) => e.code))];
+    const pass = c.ok ? r.ok : (r.ok === false && sameSet(hitCodes, c.codes));
+    return {
+      name: c.name,
+      ok: pass,
+      expectedOk: c.ok,
+      expectedCodes: [...c.codes].sort(),
+      hitCodes: hitCodes.sort(),
+      errors: r.errors,
+    };
+  });
+  const failed = rows.filter((r) => !r.ok);
+  return { ok: failed.length === 0, total: rows.length, failed: failed.length, rows };
+}
+
+// ────────────────────────────────────────────────────────────── CLI
+
+function printUsage() {
+  process.stdout.write([
+    '资源统一模型（B1a）静态契约校验器',
+    '',
+    '用法：',
+    '  node _scripts/resource-model-schema.mjs --selftest [--json]',
+    '  node _scripts/resource-model-schema.mjs --file <模型.json> [--json]',
+    '',
+    '退出码：0 = 合法；1 = 有硬错误；2 = 用法或读文件失败。',
+    '',
+  ].join('\n'));
+}
+
+function formatCounts(counts) {
+  return `resources=${counts.resources}（窗口 ${counts.windows}）sources=${counts.sources} consumers=${counts.consumers} `
+    + `passives=${counts.passives} anomalies=${counts.anomalies} axisInputs=${counts.axisInputs}`;
+}
+
+function cliSelftest(json) {
+  const report = runSelftest();
+  if (json) {
+    process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+  } else {
+    for (const row of report.rows) {
+      const mark = row.ok ? 'PASS' : 'FAIL';
+      const detail = row.ok ? '' : `  期望码=[${row.expectedCodes.join(',')}] 实测码=[${row.hitCodes.join(',')}]`;
+      process.stdout.write(`  ${mark}  ${row.name}${detail}\n`);
+      if (!row.ok) for (const e of row.errors) process.stdout.write(`        ${e.code} ${e.path}: ${e.message}\n`);
+    }
+    process.stdout.write(`[resource-model-schema:selftest] ${report.ok ? 'PASS' : 'FAIL'} cases=${report.total} failed=${report.failed}\n`);
+  }
+  return report.ok ? 0 : 1;
+}
+
+function cliValidate(file, json) {
+  let doc;
+  try {
+    doc = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (e) {
+    process.stderr.write(`[resource-model-schema] 读模型失败：${file} —— ${e.message}\n`);
+    return 2;
+  }
+  const report = validateModel(doc);
+  if (json) {
+    process.stdout.write(JSON.stringify({ ...report, file }, null, 2) + '\n');
+  } else {
+    for (const e of report.errors) process.stdout.write(`  ERR ${e.code} ${e.path}: ${e.message}\n`);
+    for (const w of report.warnings) process.stdout.write(`  WARN ${w.code} ${w.path}: ${w.message}\n`);
+    process.stdout.write(`[resource-model-schema] ${report.ok ? 'PASS' : 'FAIL'} ${formatCounts(report.counts)} `
+      + `errors=${report.errors.length} warnings=${report.warnings.length}\n`);
+  }
+  return report.ok ? 0 : 1;
+}
+
+function main(argv) {
+  const args = argv.slice(2);
+  const json = args.includes('--json');
+  if (args.length === 0 || args.includes('--help') || args.includes('-h')) { printUsage(); return 0; }
+  if (args.includes('--selftest')) return cliSelftest(json);
+  const at = args.indexOf('--file');
+  if (at >= 0) {
+    const file = args[at + 1];
+    if (!file) { process.stderr.write('--file 后面要给模型 JSON 路径\n'); return 2; }
+    return cliValidate(file, json);
+  }
+  process.stderr.write(`未知参数：${args.join(' ')}\n`);
+  printUsage();
+  return 2;
+}
+
+const entry = process.argv[1] ? pathToFileURL(process.argv[1]).href : '';
+if (entry === import.meta.url) {
+  process.exitCode = main(process.argv);
+}
