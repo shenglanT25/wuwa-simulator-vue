@@ -29,12 +29,15 @@
 | agent-text-cleanup-main-integration（本会话） | 三提交合入、lint/九闸、白名单核对、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `e7598cf8`，三提交 `c9734f53`／`5fc807b1`／`ee2d23cf`） |
 | agent-text-checkers-batch1（本会话） | 第一批文本规则检查器、测试、113/118 指针、九闸验收与显式路径提交 | ✅ 完成（2026-12-11；起点 `884e4f27`；验收 `_work/verify/agent-text-checkers-batch1/`） |
 | agent-text-checkers-batch2-integration（本会话） | 第二批检查器与三份 README 串行合入、全量验收、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `5026af33`；来源 `45716251`→`70d86cba`、`17e79e5e`→`2f3ed027`；验收 `_work/verify/agent-text-checkers-integration/`） |
+| dmg-res-model-b1e-integration（本会话） | 来源 `c237ac96`／`9429eee3` 按序 cherry-pick、指定检查、adapter dry-run、compile 两次哈希、九闸终验、WORKLOG/集成报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `eb51e621`；来源 `c237ac96`→`59b6ab08`、`9429eee3`→`270debf9`；自检 90/90、45/45、9/9，单测 54/54；dry-run exit 0 且 errors/violations/blocksB1c/windows.partial/reconcile mismatches 全 0；59 包编译、两次 61 文件逐字节一致；九闸 9/0/0；报告 `_work/dmg-res-model-b1e-integration.md`；未 build、未跑受限档、未推送） |
 
 ## 3. 等待 / 阻塞
 
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **B1e 伤害资源统一模型集成验收**：来源 `c237ac96`／`9429eee3` 已按序 cherry-pick 为主库 `59b6ab08`／`270debf9`，无冲突。schema/adapter/compile 自检 90/90、45/45、9/9，`node --test` 54/54；adapter dry-run exit 0，errors=0、violations=0、blocksB1c=0、windows.partial=0、15 项 reconcile mismatches=0（unmapped=453，均不阻断）；59 包编译 9 项门槛全过，两次落盘 61 个文件逐字节一致（index `9534de04…`、manifest `9a8b3a2f…`）。完整九闸 9/0/0（fingerprint 4233/0、vs-archive 0、baseline 1245/1245、test-engine 739、schema H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9；`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/dmg-res-model-b1e-integration.md`。
 
 - **B1e 伤害资源统一模型收口（模型覆盖 + 可迁移包）**：独立克隆 `lane-dmg-res-model-b1e`（`--no-hardlinks`、无 alternates、分支 `parallel/dmg-res-model-b1e`、起点 `eb51e621`）。唯一剩余 `心.chilingArm` 不再用「猜」收口：新增 typed `open.fromEngine`（hook `_consumeArm` + 来源行 `鸣潮伤害模拟器.html:11803` + writes + notModeled 词表），schema C26 禁写桶宽/排程字段、要求与 `fromInit`/`opens[]` 互斥，adapter 读**引擎源码**校验「定义行在、开窗写存在、不建模标记仍在」（漂移即 `ADAPTER.ENGINE_OPEN_DRIFT` 硬错误），并带数据前提 fail-closed（撤 `autoConsume` 就退回 `window.partial`）。dry-run 由 exit 1 转 **exit 0**：`windows.partial=0`、`blocksB1c=0`、`unmapped 454→453`、`windows 51→52`、`form 34→33`，15 项对账仍全 0。新增 `_scripts/resource-model-compile.mjs`：55 角色包（含 4 个 N/A）+ 4 通用包逐个过生产校验器、canonical 确定性编译到 `.jxai/tmp/resource-model-compiled/`（index `sha256=3b2ffd91…`、manifest `9a8b3a2f…`，两次编译逐字节相同），不改 `data/`、不切引擎。另补 16 条 `init:0→-99` 在模型包的读数、秋水 `mist`／莫特斐 `mtWin` t=0 首拍成对、弗洛洛 `cmdUntil` 谢幕/切回提前结束成对；新记 B2 边界 `W_WINDOW_CLOSE_GATE_ONLY`（`close.cond` 只是门，触发在 `stateWrites[role="close"]`）。报告 `_work/dmg-res-model-b1e.md`。
 
