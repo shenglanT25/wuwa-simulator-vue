@@ -1,20 +1,26 @@
 #!/usr/bin/env node
 /**
- * resource-model-schema.mjs — 统一资源机制模型的静态契约（B1a）
+ * resource-model-schema.mjs — 统一资源机制模型的静态契约（B1a 起，B1c 升 v2）
  *
- * 依据：`_work/resource-mechanics-unified-master-2026-12-11.md` §3.2 / §3.2b / §3.3–§3.6 / §3.15 / §3.17
- * 性质：**只做校验，不产出、不改写任何生产数据**（B1a 阶段）；schema 通过后再由 B1b 迁移声明。
+ * 依据：`_work/resource-mechanics-unified-master-2026-12-11.md` §3.2 / §3.2b / §3.3–§3.6 / §3.15 / §3.17、
+ *       `_work/dmg-res-model-b1b.md` §6（B1c 必修缺口 1~9）。
+ * 性质：**只做校验，不产出、不改写任何生产数据**；schema 通过后再由适配器迁移声明。
  *
- * 模型形状（一个「模型包」= 一个角色的声明集合，跨角色可合并在同一包内）：
+ * 模型形状（一个「模型包」= 一个角色的声明集合；通用套装块另立 `scope:"generic"` 包）：
  *
  *   {
- *     version: 1,
- *     axisInputs: [ AxisInputDef ],        // ↔ 现库 DATA_AXIS_FIELDS._axis.fields
- *     resources:  [ ResourceDef ],          // 含 kind:'window' 的 WindowDef（§3.2b：窗口 = 时刻资源）
- *     sources:    [ SourceDef ],            // 生成来源（确定性只在这里）
- *     consumers:  [ ConsumerDef ],          // 消耗方（W-01：只记账，不 gate 技能）
- *     passives:   [ PassiveDef ],           // 阈值 / 线性读者
- *     anomalies:  [ AnomalyDef ]            // 异常派生视图的声明（不产伤害）
+ *     version: 2,
+ *     scope: 'character' | 'generic',        // v2：通用块（旧 DATA_STATES_GENERIC）自成一包
+ *     whenSet: 'nybs', instantiate: 'perWearer',   // 仅 scope:'generic'
+ *     axisInputs:  [ AxisInputDef ],         // ↔ 现库 DATA_AXIS_FIELDS._axis.fields
+ *     resources:   [ ResourceDef ],           // 含 kind:'window'（时刻窗）/ 'form'（时刻戳）/ 'stack'（层数）
+ *     stateWrites: [ StateWriteDef ],        // v2：set/add/take/clear 写原语（旧 rules[].set 的唯一归宿）
+ *     sources:     [ SourceDef ],             // 生成来源（确定性只在这里）
+ *     consumers:   [ ConsumerDef ],           // 消耗方（W-01：只记账，不 gate 技能）；v2 起带 gate/icd
+ *     passives:    [ PassiveDef ],            // 阈值 / 线性 / 条件型读者（v2：linear 可挂只对部分技能/类型/角色生效）
+ *     anomalies:   [ AnomalyDef ],            // 异常派生视图的声明（不产伤害）
+ *     manualFields:[ ManualFieldDef ],        // v2：无资源对象的手填列（旧 DATA_AXIS_RES_COL 对不上 res 时）
+ *     resGain:     ResGainDef                 // v2：旧 DATA_RES_GAIN（normal/coop 两支 + 窗口规则）
  *   }
  *
  * 硬规则（errors，`HARD_RULES`）：任一条命中即 `ok:false`。
@@ -23,30 +29,39 @@
  *   C1      kind 必填且与 max 自洽；无 max 不得 init:"full"（INV-18）
  *   C2      determinism.gen 与「来源里有没有未知档」双向一致
  *   C4      ConsumerDef 必须有 mode；fixed/upTo 必须有 amount
- *   C8      flag 不得被数值写（不能有 SourceDef，消耗只允许 clear）
+ *   C8      flag 不得被数值写（无 SourceDef；消耗只允许 clear；v2 起写原语只允许 set/clear）
  *   C9      skillPool 资源必须是数值资源 + 有 label + 有 max
  *   C13     gen ∈ known|unknown，且 unknown 必须带非空 why（旧字段 genWhy）
  *   C14     axisVal('<key>') 与 amount.unknownInput 必须有同名 axisInputs 声明
  *   C15     init 表达式不得引用资源（res.<key>）—— 建场时 res 为空，跨资源读恒 0
- *   C16     WindowDef 必须写 open/refresh/close，refresh ∈ reset|keep，close.when ∈ expire|cond
+ *   C16     WindowDef 必须写 opens[]/close；init 是负数哨兵；非窗口不得有窗口字段
+ *   C17     StateWriteDef：op ∈ set|add|take|clear；写值类型必须与目标 kind 自洽（flag 布尔 / 数值）
+ *   C19     kind 附属结构：stack{dur,decay} 只给 stack；form{role} 只给 form
+ *   C20     PassiveDef 扩展：linear 必有 per 且无 value；conditional 必有 value 且无 per/threshold
+ *   C21     anyChr 归属双向：anyChr:true ⇔ attribution.by="anyChr"
+ *   C22     通用包：scope="generic" 必须写 whenSet + instantiate；角色包不得写
+ *   C23     ResGainDef：res 必须指向本包数值资源；分支 kind 唯一；cap/dur/icd 数值自洽
+ *   C24     ManualFieldDef：id 必须是「<角色>.resCol」，且 label 不得与已有资源同名（防双入口）
+ *   C25     WindowDef：opens[] 非空、每条 dur>0/refresh 合法；refresh 缺省取资源级
  *
- * 告警（warnings，不判红）：C7 死资源、W14 死输入、W_UI_ENTRY 多主入口、W_SIG 指纹缺 resVintage。
+ * 告警（warnings，不判红）：C7 死资源、W14 死输入、W_UI_ENTRY 多主入口、W_SIG 指纹缺 resVintage、
+ *   W_WINDOW_MAX 窗口哨兵上限过小。
  *
  * 用法：
  *   node _scripts/resource-model-schema.mjs --selftest [--json]
  *   node _scripts/resource-model-schema.mjs --file <模型.json> [--json]
  *   退出码：0 = 合法；1 = 有硬错误；2 = 用法/读文件失败。
  *
- * 导入（B1b 迁移脚本 / 引擎侧 A2）：
+ * 导入（迁移适配器 / 引擎侧 A2）：
  *   import { validateModel, SAMPLE_MODEL } from './resource-model-schema.mjs';
  *   const r = validateModel(bundle);   // { ok, errors:[{code,path,message}], warnings, counts, codes }
  *
  * 口径提醒：
- *   · `SAMPLE_MODEL` 是**校验器自证用的示例**（取自 pilot 四人形状），不得接入生产引擎。
+ *   · `SAMPLE_MODEL` 是**校验器自证用的示例**（取自 pilot 四人形状 + v2 新结构），不得接入生产引擎。
  *   · 散文类字段（why / note / hint / label / noReaderWhy / legacy.notes）**不做** axisVal 扫描：
  *     原文摘录里写 `axisVal('<key>')` 是文档占位，不是读取点（pilot schema-check 同口径）。
  *   · 事件名 `on` 与乘区 `zone` 的枚举属于引擎/数据侧真值，这里只查类型与（可选的）显式枚举：
- *     B1b 调 `validateModel(bundle, { eventEnum, zoneEnum })` 传入生产枚举即可升级为硬校验。
+ *     适配器调 `validateModel(bundle, { eventEnum, zoneEnum })` 传入生产枚举即可升级为硬校验。
  */
 import fs from 'node:fs';
 import process from 'node:process';
@@ -54,7 +69,7 @@ import { pathToFileURL } from 'node:url';
 
 // ────────────────────────────────────────────────────────────── 枚举与常量
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 /** 数值资源：必须声明 max，默认满值只能走 init.mode="full"。 */
 const NUMERIC_KINDS = ['energy', 'stack', 'count'];
@@ -71,11 +86,13 @@ export const MAX_MODES = ['const', 'expr'];
 export const PHASES = ['pre', 'before', 'beforeHit', 'after', 'afterEffects', 'settle'];
 export const PERS = ['action', 'hit', 'segment', 'tick', 'stack'];
 export const AMOUNT_MODES = ['const', 'expr', 'unknown', 'param'];
-export const ATTRIBUTION_BY = ['self', 'caster', 'owner', 'evChr', 'consumeBy'];
+/** v2：`anyChr` = 「队伍中任意角色触发」（旧 rules[].anyChr），收益仍记给资源持有者。 */
+export const ATTRIBUTION_BY = ['self', 'caster', 'owner', 'evChr', 'consumeBy', 'anyChr'];
 export const ATTRIBUTION_SCOPE = ['self', 'team'];
 export const CONSUMER_MODES = ['fixed', 'all', 'upTo', 'clear'];
 export const CONSUMER_AMOUNT_MODES = ['const', 'expr', 'unknown'];
-export const PASSIVE_KINDS = ['threshold', 'linear'];
+/** v2：linear = 每点/每层；conditional = 条件成立时给固定值（旧 stack.buff 的 value 形）。 */
+export const PASSIVE_KINDS = ['threshold', 'linear', 'conditional'];
 export const COMPARATORS = ['>=', '>'];
 export const ANOMALY_KINDS = ['genUnknown', 'paramMissing', 'branchAmbiguous'];
 export const RESOLVE_BY = ['consume', 'param', 'branch', 'passive'];
@@ -83,6 +100,20 @@ export const REFRESH_MODES = ['reset', 'keep'];
 export const CLOSE_WHENS = ['expire', 'cond'];
 export const BLOCKING_KEYS = ['knownEnough', 'allConsume', 'thresholdReached'];
 export const DEFAULT_SIG_KEYS = ['skill', 'known', 'actual', 'cap', 'ambiguous', 'param', 'resVintage'];
+/** v2 新枚举（逐条对应 B1c 缺口）。 */
+export const STATE_WRITE_OPS = ['set', 'add', 'take', 'clear'];
+/** 写点相对窗口/时刻戳资源的角色：开窗 / 续期 / 关窗 / 纯时刻记录。 */
+export const STATE_WRITE_ROLES = ['open', 'refresh', 'close', 'stamp'];
+export const DECAYS = ['refresh', 'layer', 'none', 'tick'];
+/** 时刻戳资源的语义角色：窗口（可升 WindowDef）/ 冷却（下次可用）/ 记录型时间戳 / 条件态。 */
+export const FORM_ROLES = ['window', 'icd', 'stamp', 'cond'];
+/** 旧 stack.buff 的 scope 口径（登场/后台）—— 与 reader 的受益者 scope 是两件事。 */
+export const PRESENCES = ['onfield', 'backstage', 'any'];
+/** 通用块实例化口径：perWearer = 穿戴者各一份 st；owner = 归块主自己一份。 */
+export const INSTANTIATES = ['perWearer', 'owner'];
+export const RES_GAIN_BRANCHES = ['normal', 'coop'];
+export const MANUAL_FIELD_KINDS = ['gate', 'layers'];
+export const BUNDLE_SCOPES = ['character', 'generic'];
 
 /** 散文/原文摘录字段：不参与 axisVal 扫描（见文件头「口径提醒」）。 */
 const PROSE_KEYS = new Set(['why', 'note', 'hint', 'label', 'noReaderWhy', 'notes', 'shape']);
@@ -94,12 +125,20 @@ export const HARD_RULES = [
   { code: 'C1', title: 'kind 与 max 自洽；无 max 不得 init:"full"', doc: '§3.15 C1 · INV-18' },
   { code: 'C2', title: 'determinism.gen 与来源未知档双向一致', doc: '§3.15 C2' },
   { code: 'C4', title: 'ConsumerDef 必须有 mode；fixed/upTo 必须有 amount', doc: '§3.15 C4' },
-  { code: 'C8', title: 'flag 不得被数值写（无来源；消耗只允许 clear）', doc: '§3.15 C8 · INV-10' },
+  { code: 'C8', title: 'flag 不得被数值写（无来源；消耗只允许 clear；写原语只 set/clear）', doc: '§3.15 C8 · INV-10' },
   { code: 'C9', title: 'skillPool 资源必须数值 + 有 label + 有 max', doc: '§3.15 C9' },
   { code: 'C13', title: 'gen ∈ known|unknown 且 unknown 必须带非空 why（旧 genWhy）', doc: '§3.15 C13 · pilot schema S5' },
   { code: 'C14', title: "axisVal('<key>') / unknownInput 必须有同名 axisInputs 声明", doc: '§3.15 C14 · pilot schema S5' },
   { code: 'C15', title: 'init 表达式不得引用资源（res.<key>）', doc: '§3.15 C15 · §3.16 K2' },
-  { code: 'C16', title: 'WindowDef 必填 open/refresh/close；refresh ∈ reset|keep', doc: '§3.15 C16 · §3.2b' },
+  { code: 'C16', title: 'WindowDef 必填 opens[](非空)/close；init 负数哨兵；非窗口不得有窗口字段', doc: '§3.2b · B1c 缺口 9' },
+  { code: 'C17', title: 'StateWriteDef 原语与值类型自洽（flag 布尔 / 数值），clear 不带值', doc: 'B1c 缺口 1 · §3.15 C8' },
+  { code: 'C19', title: 'kind 附属结构：stack{dur,decay} 只给 stack，form{role} 只给 form', doc: 'B1c 缺口 4' },
+  { code: 'C20', title: 'PassiveDef 扩展：linear 有 per 无 value；conditional 有 value 无 per/threshold', doc: 'B1c 缺口 5' },
+  { code: 'C21', title: 'anyChr 归属双向：anyChr:true ⇔ attribution.by="anyChr"', doc: 'B1c 缺口 8' },
+  { code: 'C22', title: '通用包 scope:"generic" 必写 whenSet + instantiate，角色包不得写', doc: 'B1c 缺口 7' },
+  { code: 'C23', title: 'ResGainDef：res 指向本包数值资源、分支 kind 唯一、cap/dur/icd 自洽', doc: 'B1c 缺口 6' },
+  { code: 'C24', title: 'ManualFieldDef：id=<角色>.resCol，label 不得与资源同名', doc: 'B1c 缺口 12' },
+  { code: 'C25', title: 'WindowDef opens[] 每条 dur>0 / refresh 合法', doc: 'B1c 缺口 9' },
 ];
 
 /** 告警表：只提示，不判红。 */
@@ -108,6 +147,7 @@ export const WARN_RULES = [
   { code: 'W14', title: '声明了但全模型没有读的轴级输入（死输入）', doc: '§4.3' },
   { code: 'W_UI_ENTRY', title: '一条资源写了多个主入口', doc: '§3.2 ui' },
   { code: 'W_SIG', title: '异常指纹缺 resVintage', doc: '§3.12' },
+  { code: 'W_WINDOW_MAX', title: '窗口哨兵上限过小（会把开窗时刻夹掉）', doc: '§3.2b' },
 ];
 
 const AXIS_CALL = /axisVal\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\)/g;
@@ -156,7 +196,10 @@ function newCtx(options) {
   };
   const errors = [];
   const warnings = [];
-  const stats = { resources: 0, windows: 0, sources: 0, consumers: 0, passives: 0, anomalies: 0, axisInputs: 0 };
+  const stats = {
+    resources: 0, windows: 0, forms: 0, stacks: 0, sources: 0, consumers: 0, passives: 0,
+    anomalies: 0, axisInputs: 0, stateWrites: 0, manualFields: 0, resGain: 0, generic: 0,
+  };
   return {
     opts,
     errors,
@@ -323,8 +366,25 @@ function checkInitRefs(ctx, expr, at) {
 function checkAttribution(ctx, holder, at) {
   const a = objectField(ctx, holder, 'attribution', at, { allowed: ['by', 'scope'] });
   if (!a) return;
-  enumField(ctx, a, 'by', `${at}.attribution`, ATTRIBUTION_BY);
+  const by = enumField(ctx, a, 'by', `${at}.attribution`, ATTRIBUTION_BY);
   enumField(ctx, a, 'scope', `${at}.attribution`, ATTRIBUTION_SCOPE);
+  // C21：anyChr（队伍中任意角色触发）必须与归属口径双向一致，否则「谁触发」与「记给谁」各说各话。
+  const flagged = holder.anyChr === true;
+  if (flagged && by && by !== 'anyChr') {
+    ctx.err('C21', `${at}.attribution.by`,
+      `anyChr:true（队伍中任意角色触发）却把归属写成 "${by}" —— 必须写 by:"anyChr"，否则迁移后会按「本人触发」判门`);
+  }
+  if (!flagged && by === 'anyChr') {
+    ctx.err('C21', `${at}.anyChr`, 'attribution.by="anyChr" 必须同时写 anyChr:true（缺了等于声明与字段打架）');
+  }
+}
+
+/** C21：anyChr 只在三元实体上生效，且必须是布尔。 */
+function checkAnyChrField(ctx, holder, at) {
+  if (!present(holder.anyChr)) return;
+  if (typeof holder.anyChr !== 'boolean') {
+    ctx.err('C21', `${at}.anyChr`, `anyChr 必须是布尔（当前 ${typeName(holder.anyChr)}）`);
+  }
 }
 
 /**
@@ -353,9 +413,10 @@ function checkInit(ctx, def, at, kind, keys) {
   if (!init) return;
   const mode = enumField(ctx, init, 'mode', `${at}.init`, INIT_MODES);
   if (kind === 'window') {
-    // §3.2b：-99 = 进场时窗在过去（已关）；其余写法会让「未开窗」看起来像「窗内」。
-    if (mode !== 'const' || !isNum(init.value) || init.value !== -99) {
-      ctx.err('C16', `${at}.init`, '窗口的 init 必须是 {mode:"const", value:-99}（-99 = 进场时窗在过去、已关）');
+    // §3.2b + v2：负哨兵 = 「进场时窗在过去（已关）」。生产件用 -99 / -1 两种写法，
+    // 0 或正数会让「未开窗」看起来像「窗内」—— 这条是窗口语义的地基，不能放宽。
+    if (mode !== 'const' || !isNum(init.value) || init.value > -1) {
+      ctx.err('C16', `${at}.init`, '窗口的 init 必须是负数哨兵 {mode:"const", value:-99|-1|…}（负数 = 进场时窗已关）');
     }
     return;
   }
@@ -388,7 +449,7 @@ function checkMax(ctx, def, at, kind, keys) {
   if (kind === 'window') {
     // §3.2b：窗口的 max 是哨兵上限（pilot 用 9999），只作夹取，不是数值资源。
     const mx = numberField(ctx, def, 'max', at, { code: 'C16', positive: true });
-    if (isNum(mx) && mx < 1000) ctx.warn('C16', `${at}.max`, `窗口哨兵上限只有 ${mx}（pilot 用 9999）—— 太小会把开窗时刻夹掉`);
+    if (isNum(mx) && mx < 1000) ctx.warn('W_WINDOW_MAX', `${at}.max`, `窗口哨兵上限只有 ${mx}（生产件多为 9999/1e9）—— 太小会把开窗时刻夹掉`);
     return;
   }
   if (NUMERIC_KINDS.includes(kind)) {
@@ -434,7 +495,7 @@ function validateResource(ctx, def, at, indexes) {
   if (!isObj(def)) { ctx.err('SCHEMA', at, 'ResourceDef 必须是对象'); return null; }
   unknownKeys(ctx, def, at, ['id', 'chr', 'key', 'label', 'kind', 'max', 'init', 'unit', 'unlock',
     'determinism', 'scope', 'pool', 'readers', 'noReaderWhy', 'ui', 'legacy', 'note',
-    'open', 'refresh', 'close']);
+    'stack', 'form', 'opens', 'refresh', 'close']);
   ctx.stats.resources++;
 
   const id = stringField(ctx, def, 'id', at);
@@ -446,6 +507,8 @@ function validateResource(ctx, def, at, indexes) {
   }
   const kind = enumField(ctx, def, 'kind', at, KINDS);
   if (kind === 'window') ctx.stats.windows++;
+  if (kind === 'form') ctx.stats.forms++;
+  if (kind === 'stack') ctx.stats.stacks++;
 
   const keys = exprKeysFor(indexes, chr);
   checkMax(ctx, def, at, kind, keys);
@@ -525,24 +588,44 @@ function validateResource(ctx, def, at, indexes) {
   }
 
   checkWindowFields(ctx, def, at, kind, keys);
+  checkStackFields(ctx, def, at, kind, keys);
+  checkFormFields(ctx, def, at, kind);
   return { id, kind, at };
 }
 
-/** §3.2b：窗口 = 时刻资源；open / refresh / close 三条语义必须显式声明（C16）。 */
+/** §3.2b + v2：窗口 = 时刻资源；opens[] / refresh / close 三条语义必须显式声明（C16 / C25）。 */
 function checkWindowFields(ctx, def, at, kind, keys) {
+  const WINDOW_KEYS = ['opens', 'refresh', 'close'];
   if (kind !== 'window') {
-    for (const k of ['open', 'refresh', 'close']) {
-      if (present(def[k])) ctx.err('SCHEMA', `${at}.${k}`, `${k} 只允许写在 kind="window" 的资源上（普通资源的开/关请用 Source/Consumer）`);
+    for (const k of WINDOW_KEYS) {
+      if (present(def[k])) {
+        ctx.err('C16', `${at}.${k}`,
+          `${k} 只允许写在 kind="window" 的资源上（普通资源的开/关请用 StateWriteDef/Source/Consumer；`
+          + '旧 `open` 写法已并入 `opens[]`）');
+      }
     }
     return;
   }
-  const open = objectField(ctx, def, 'open', at, { allowed: ['at', 'dur'], code: 'C16' });
-  if (open) {
-    stringField(ctx, open, 'at', `${at}.open`, { code: 'C16' });
-    numberField(ctx, open, 'dur', `${at}.open`, { code: 'C16', positive: true });
+  // v2：多开窗是常态（同一窗被 2~4 个技能以不同时长打开），单点写法用长度 1 的 opens[]。
+  const opens = arrayField(ctx, def, 'opens', at, { code: 'C16' });
+  if (opens.length === 0) {
+    ctx.err('C16', `${at}.opens`, '窗口至少要写一条开窗（opens[] 非空）—— 没有开窗写点的时刻资源是 form/icd，不是窗口');
   }
+  opens.forEach((o, i) => {
+    const oAt = `${at}.opens[${i}]`;
+    if (!isObj(o)) { ctx.err('C16', oAt, '开窗项必须是对象 {on, when?, gate?, dur, refresh?}'); return; }
+    unknownKeys(ctx, o, oAt, ['on', 'when', 'gate', 'dur', 'refresh'], 'C16');
+    stringField(ctx, o, 'on', oAt, { code: 'C16' });
+    numberField(ctx, o, 'dur', oAt, { code: 'C25', positive: true });
+    if (present(o.when) && !isObj(o.when)) ctx.err('C16', `${oAt}.when`, 'when 必须是对象（与 SourceDef.when 同形）');
+    arrayField(ctx, o, 'gate', oAt, { code: 'C16', optional: true }).forEach((g, gi) => {
+      if (typeof g !== 'string' || !g.trim()) ctx.err('C16', `${oAt}.gate[${gi}]`, '门必须是非空表达式字符串');
+      else checkExprRefs(ctx, g, `${oAt}.gate[${gi}]`, keys);
+    });
+    if (present(o.refresh)) enumField(ctx, o, 'refresh', oAt, REFRESH_MODES, { code: 'C25' });
+  });
   enumField(ctx, def, 'refresh', at, REFRESH_MODES, { code: 'C16' });
-  const close = objectField(ctx, def, 'close', at, { allowed: ['when', 'cond'], code: 'C16' });
+  const close = objectField(ctx, def, 'close', at, { allowed: ['when', 'cond', 'gate'], code: 'C16' });
   if (close) {
     const when = enumField(ctx, close, 'when', `${at}.close`, CLOSE_WHENS, { code: 'C16' });
     const cond = stringField(ctx, close, 'cond', `${at}.close`, { code: 'C16', optional: true });
@@ -553,7 +636,50 @@ function checkWindowFields(ctx, def, at, kind, keys) {
       ctx.err('C16', `${at}.close.cond`, 'close.when="expire" 不写 cond（条件提前关请用 when="cond"）');
     }
     if (cond) checkExprRefs(ctx, cond, `${at}.close.cond`, keys);
+    arrayField(ctx, close, 'gate', `${at}.close`, { code: 'C16', optional: true }).forEach((g, gi) => {
+      if (typeof g !== 'string' || !g.trim()) ctx.err('C16', `${at}.close.gate[${gi}]`, '门必须是非空表达式字符串');
+      else checkExprRefs(ctx, g, `${at}.close.gate[${gi}]`, keys);
+    });
   }
+}
+
+/** v2（B1c 缺口 4）：层数资源的 dur/decay 语义（旧 stack.dur / stack.decay）。 */
+function checkStackFields(ctx, def, at, kind, keys) {
+  if (kind !== 'stack') {
+    if (present(def.stack)) {
+      ctx.err('C19', `${at}.stack`, `stack{dur,decay} 只允许写在 kind="stack" 的资源上（当前 kind="${kind}"）`);
+    }
+    return;
+  }
+  const stack = objectField(ctx, def, 'stack', at, { optional: true, allowed: ['dur', 'decay'], code: 'C19' });
+  if (!stack) return;
+  if (present(stack.dur)) {
+    if (isNum(stack.dur)) {
+      if (!(stack.dur > 0)) ctx.err('C19', `${at}.stack.dur`, `dur 必须大于 0（当前 ${stack.dur}）`);
+    } else if (isObj(stack.dur)) {
+      const mode = enumField(ctx, stack.dur, 'mode', `${at}.stack.dur`, MAX_MODES, { code: 'C19' });
+      if (mode === 'const') numberField(ctx, stack.dur, 'value', `${at}.stack.dur`, { code: 'C19', positive: true });
+      else if (mode === 'expr') {
+        const expr = stringField(ctx, stack.dur, 'value', `${at}.stack.dur`, { code: 'C19' });
+        if (expr) checkExprRefs(ctx, expr, `${at}.stack.dur.value`, keys);
+      }
+    } else {
+      ctx.err('C19', `${at}.stack.dur`, 'dur 必须是正数，或 {mode:"const"|"expr", value}');
+    }
+  }
+  if (present(stack.decay)) enumField(ctx, stack, 'decay', `${at}.stack`, DECAYS, { code: 'C19' });
+}
+
+/** v2：时刻戳资源的语义角色（窗口 / 冷却 / 记录 / 条件态）—— 没有 role 的时刻戳会被当成任意解释。 */
+function checkFormFields(ctx, def, at, kind) {
+  if (kind !== 'form') {
+    if (present(def.form)) {
+      ctx.err('C19', `${at}.form`, `form{role} 只允许写在 kind="form" 的资源上（当前 kind="${kind}"）`);
+    }
+    return;
+  }
+  const form = objectField(ctx, def, 'form', at, { allowed: ['role'], code: 'C19' });
+  if (form) enumField(ctx, form, 'role', `${at}.form`, FORM_ROLES, { code: 'C19' });
 }
 
 function checkSourceAmount(ctx, src, at, indexes) {
@@ -592,7 +718,7 @@ function checkEntityId(ctx, id, res, suffix, at) {
 function validateSource(ctx, src, at, indexes) {
   if (!isObj(src)) { ctx.err('SCHEMA', at, 'SourceDef 必须是对象'); return null; }
   unknownKeys(ctx, src, at, ['id', 'res', 'on', 'phase', 'when', 'gate', 'amount', 'per', 'icd',
-    'oncePerChr', 'oncePerAction', 'attribution', 'why', 'legacyRule', 'note']);
+    'oncePerChr', 'oncePerAction', 'attribution', 'anyChr', 'why', 'legacyRule', 'note']);
   ctx.stats.sources++;
 
   const id = stringField(ctx, src, 'id', at);
@@ -615,6 +741,7 @@ function validateSource(ctx, src, at, indexes) {
   numberField(ctx, src, 'icd', at, { optional: true, min: 0 });
   boolField(ctx, src, 'oncePerChr', at, { optional: true });
   boolField(ctx, src, 'oncePerAction', at, { optional: true });
+  checkAnyChrField(ctx, src, at);
   checkAttribution(ctx, src, at);
   stringField(ctx, src, 'why', at);
   stringField(ctx, src, 'note', at, { optional: true, allowEmpty: true });
@@ -626,8 +753,8 @@ function validateSource(ctx, src, at, indexes) {
 
 function validateConsumer(ctx, use, at, indexes) {
   if (!isObj(use)) { ctx.err('SCHEMA', at, 'ConsumerDef 必须是对象'); return null; }
-  unknownKeys(ctx, use, at, ['id', 'res', 'on', 'phase', 'when', 'mode', 'amount', 'cap', 'clamp',
-    'ambiguous', 'thisHit', 'attribution', 'why', 'legacyRule', 'note']);
+  unknownKeys(ctx, use, at, ['id', 'res', 'on', 'phase', 'when', 'gate', 'icd', 'mode', 'amount', 'cap', 'clamp',
+    'ambiguous', 'thisHit', 'attribution', 'anyChr', 'why', 'legacyRule', 'note']);
   ctx.stats.consumers++;
 
   const id = stringField(ctx, use, 'id', at);
@@ -641,6 +768,14 @@ function validateConsumer(ctx, use, at, indexes) {
   }
   enumField(ctx, use, 'phase', at, PHASES);
   objectField(ctx, use, 'when', at, { optional: true });
+  // v2（B1c 缺口 2）：消耗侧也要能表达「满足什么条件才扣」，否则消耗会在不该发生的行发生。
+  arrayField(ctx, use, 'gate', at, { optional: true }).forEach((g, i) => {
+    if (typeof g !== 'string' || !g.trim()) ctx.err('SCHEMA', `${at}.gate[${i}]`, '门必须是表达式字符串');
+    else checkExprRefs(ctx, g, `${at}.gate[${i}]`, keysOfRes(indexes, res));
+  });
+  // v2（B1c 缺口 3）：旧 take 的触发间隔（清宵 jue 的 1 秒 ICD）。
+  numberField(ctx, use, 'icd', at, { optional: true, min: 0 });
+  checkAnyChrField(ctx, use, at);
 
   const mode = enumField(ctx, use, 'mode', at, CONSUMER_MODES, { code: 'C4' });
   if (mode === 'fixed' || mode === 'upTo') {
@@ -683,7 +818,8 @@ function validateConsumer(ctx, use, at, indexes) {
 
 function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
   if (!isObj(pas)) { ctx.err('SCHEMA', at, 'PassiveDef 必须是对象'); return null; }
-  unknownKeys(ctx, pas, at, ['id', 'res', 'kind', 'threshold', 'cmp', 'per', 'zone', 'buffRef',
+  unknownKeys(ctx, pas, at, ['id', 'res', 'kind', 'threshold', 'cmp', 'per', 'value', 'min', 'gate',
+    'onlySkills', 'onlyTypes', 'skillType', 'forChr', 'who', 'presence', 'elemType', 'effect', 'zone', 'buffRef',
     'scope', 'duration', 'thisHit', 'why', 'legacyRule', 'note']);
   ctx.stats.passives++;
 
@@ -702,15 +838,52 @@ function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
     else ctx.err('SCHEMA', `${at}.threshold`, 'threshold 必须是数字或表达式字符串');
     enumField(ctx, pas, 'cmp', at, COMPARATORS);
     if (present(pas.per)) ctx.err('SCHEMA', `${at}.per`, 'kind="threshold" 不写 per（每点系数是 linear 的字段）');
+    if (present(pas.value)) ctx.err('C20', `${at}.value`, 'kind="threshold" 不写 value（固定增益是 conditional 的字段）');
   } else if (kind === 'linear') {
     const per = pas.per;
-    if (!present(per)) ctx.err('SCHEMA', `${at}.per`, 'kind="linear" 必须给 per（每点/每层系数）');
+    if (!present(per)) ctx.err('C20', `${at}.per`, 'kind="linear" 必须给 per（每点/每层系数）—— 固定增益请用 kind="conditional"+value');
     else if (isNum(per)) { /* ok */ }
     else if (typeof per === 'string' && per.trim()) checkExprRefs(ctx, per, `${at}.per`, keysOfRes(indexes, res));
     else ctx.err('SCHEMA', `${at}.per`, 'per 必须是数字或表达式字符串');
+    if (present(pas.value)) {
+      ctx.err('C20', `${at}.value`, 'kind="linear" 不写 value（会与 per 双算；固定增益请用 kind="conditional"+value）');
+    }
     if (present(pas.threshold)) ctx.err('SCHEMA', `${at}.threshold`, 'kind="linear" 不写 threshold');
     if (present(pas.cmp)) ctx.err('SCHEMA', `${at}.cmp`, 'kind="linear" 不写 cmp（阈值比较子只属于 threshold）');
+  } else if (kind === 'conditional') {
+    // v2（B1c 缺口 5）：旧 stack.buff 里「value + if + who」那一类 —— 条件成立时给固定值，不随层数线性放大。
+    const value = pas.value;
+    if (!present(value)) ctx.err('C20', `${at}.value`, 'kind="conditional" 必须给 value（条件成立时叠加的固定值）');
+    else if (isNum(value)) { /* ok */ }
+    else if (typeof value === 'string' && value.trim()) checkExprRefs(ctx, value, `${at}.value`, keysOfRes(indexes, res));
+    else ctx.err('SCHEMA', `${at}.value`, 'value 必须是数字或表达式字符串');
+    if (present(pas.per)) ctx.err('C20', `${at}.per`, 'kind="conditional" 不写 per（不随层数线性放大）');
+    if (present(pas.threshold) || present(pas.cmp)) {
+      ctx.err('C20', `${at}.threshold`, 'kind="conditional" 不写 threshold/cmp（门槛请写进 gate，或改用 kind="threshold"）');
+    }
   }
+
+  /**
+   * v2：旧 stack.buff 的修饰面。语义分工：
+   *   gate        —— 何时生效（旧 `if`）
+   *   min         —— 满 N 层才生效的额外档（旧 `min`；增量 = per × N，见 `_work/dmg-res-model-b1c.md`）
+   *   onlySkills / onlyTypes / skillType / elemType / effect —— 只对哪些技能/伤害类型/施放类型/元素/效应生效
+   *   forChr      —— 只给名单里的角色（旧 `forChr`）
+   *   who         —— 归属角色（旧 `who`，账本点名）
+   *   presence    —— 登场/后台口径（旧 `scope:onfield|backstage`，与受益者 scope 是两件事）
+   */
+  if (present(pas.min)) numberField(ctx, pas, 'min', at, { code: 'C20', integer: true, positive: true });
+  arrayField(ctx, pas, 'gate', at, { optional: true }).forEach((g, i) => {
+    if (typeof g !== 'string' || !g.trim()) ctx.err('SCHEMA', `${at}.gate[${i}]`, '门必须是表达式字符串');
+    else checkExprRefs(ctx, g, `${at}.gate[${i}]`, keysOfRes(indexes, res));
+  });
+  for (const k of ['onlySkills', 'onlyTypes', 'forChr']) {
+    arrayField(ctx, pas, k, at, { optional: true }).forEach((v, i) => {
+      if (typeof v !== 'string' || !v.trim()) ctx.err('SCHEMA', `${at}.${k}[${i}]`, `${k} 的每一项都必须是非空字符串`);
+    });
+  }
+  for (const k of ['skillType', 'elemType', 'effect', 'who']) stringField(ctx, pas, k, at, { optional: true });
+  if (present(pas.presence)) enumField(ctx, pas, 'presence', at, PRESENCES, { code: 'C20' });
 
   const zone = stringField(ctx, pas, 'zone', at);
   if (zone && Array.isArray(ctx.opts.zoneEnum) && !ctx.opts.zoneEnum.includes(zone)) {
@@ -724,6 +897,193 @@ function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
   stringField(ctx, pas, 'note', at, { optional: true, allowEmpty: true });
   if (present(pas.legacyRule) && !Number.isInteger(pas.legacyRule)) {
     ctx.err('SCHEMA', `${at}.legacyRule`, 'legacyRule 必须是整数（原 rules[] 下标）或 null');
+  }
+  return { id, res, at };
+}
+
+/**
+ * v2（B1c 缺口 1）：StateWriteDef —— 赋值型写原语。
+ * 与 SourceDef（+N）/ ConsumerDef（−N）的区别：`set` 是**覆盖**，`clear` 是清零/置 false，
+ * `add`/`take` 是相对写（预留给 B1d 的「同拍派生」与引擎内部转移）。flag 只允许 set/clear。
+ */
+function validateStateWrite(ctx, wr, at, indexes) {
+  if (!isObj(wr)) { ctx.err('SCHEMA', at, 'StateWriteDef 必须是对象'); return null; }
+  unknownKeys(ctx, wr, at, ['id', 'res', 'op', 'value', 'on', 'phase', 'when', 'gate', 'role',
+    'clamp', 'thisHit', 'attribution', 'anyChr', 'why', 'legacyRule', 'note'], 'C17');
+  ctx.stats.stateWrites++;
+
+  const id = stringField(ctx, wr, 'id', at);
+  const res = stringField(ctx, wr, 'res', at);
+  if (res && !indexes.resourceIds.has(res)) ctx.err('REF', `${at}.res`, `res="${res}" 不是本模型声明过的资源 id`);
+  if (id && res && !new RegExp(`^${escapeRegExp(res)}#(set|add|take|clear)\\d+$`).test(id)) {
+    ctx.err('SCHEMA', `${at}.id`, `id 必须是「${res}#<op><n>」（op ∈ set/add/take/clear；当前 "${id}"）`);
+  }
+  const kind = indexes.resourceKinds.get(res);
+  const op = enumField(ctx, wr, 'op', at, STATE_WRITE_OPS, { code: 'C17' });
+  if (op && id && res && !new RegExp(`^${escapeRegExp(res)}#${op}\\d+$`).test(id)) {
+    ctx.err('C17', `${at}.id`, `op="${op}" 与 id 后缀不一致（id 必须写 #${op}<n>）`);
+  }
+
+  const on = stringField(ctx, wr, 'on', at);
+  if (on && Array.isArray(ctx.opts.eventEnum) && !ctx.opts.eventEnum.includes(on)) {
+    ctx.err('SCHEMA', `${at}.on`, `on="${on}" 不在引擎事件表（${ctx.opts.eventEnum.join(' / ')}）`);
+  }
+  enumField(ctx, wr, 'phase', at, PHASES);
+  objectField(ctx, wr, 'when', at, { optional: true });
+  arrayField(ctx, wr, 'gate', at, { optional: true }).forEach((g, i) => {
+    if (typeof g !== 'string' || !g.trim()) ctx.err('SCHEMA', `${at}.gate[${i}]`, '门必须是表达式字符串');
+    else checkExprRefs(ctx, g, `${at}.gate[${i}]`, keysOfRes(indexes, res));
+  });
+  if (present(wr.role)) {
+    // role 只对时刻类资源（窗口/时刻戳）有意义，指向「这条写点是开窗/续期/关窗/纯记录」。
+    if (kind !== 'window' && kind !== 'form') {
+      ctx.err('C17', `${at}.role`, `role 只允许写在 kind=window|form 的目标上（当前 kind="${kind}"）`);
+    } else {
+      enumField(ctx, wr, 'role', at, STATE_WRITE_ROLES, { code: 'C17' });
+    }
+  }
+
+  // 写值：clear 不带值；add/take 只能给数值目标；set 按目标 kind 定类型（flag 布尔 / 数值）。
+  if (op === 'clear') {
+    if (present(wr.value)) ctx.err('C17', `${at}.value`, 'op="clear" 不写 value（清零/置 false 由 op 表达）');
+  } else if (op === 'add' || op === 'take') {
+    if (kind === 'flag') {
+      ctx.err('C8', `${at}.op`, `flag 资源不得做相对写（op="${op}"）—— 布尔只有 set/clear（INV-10）`);
+    }
+    const value = objectField(ctx, wr, 'value', at, { allowed: ['mode', 'value'], code: 'C17' });
+    if (value) {
+      const vm = enumField(ctx, value, 'mode', `${at}.value`, ['const', 'expr'], { code: 'C17' });
+      if (vm === 'const') numberField(ctx, value, 'value', `${at}.value`, { code: 'C17', min: 0 });
+      else if (vm === 'expr') {
+        const expr = stringField(ctx, value, 'value', `${at}.value`, { code: 'C17' });
+        if (expr) checkExprRefs(ctx, expr, `${at}.value.value`, keysOfRes(indexes, res));
+      }
+    }
+  } else if (op === 'set') {
+    const value = objectField(ctx, wr, 'value', at, { allowed: ['mode', 'value'], code: 'C17' });
+    if (value) {
+      const vm = enumField(ctx, value, 'mode', `${at}.value`, ['const', 'expr'], { code: 'C17' });
+      if (vm === 'const') {
+        if (kind === 'flag') {
+          if (typeof value.value !== 'boolean') {
+            ctx.err('C8', `${at}.value.value`,
+              `flag 资源只能被布尔写（set 的 const 值必须是 true/false，当前 ${typeName(value.value)}:${JSON.stringify(value.value)}）—— INV-10 / F4`);
+          }
+        } else if (typeof value.value !== 'number' || !Number.isFinite(value.value)) {
+          ctx.err('C17', `${at}.value.value`,
+            `数值资源（kind="${kind}"）的 set 常量必须是有限数（当前 ${typeName(value.value)}:${JSON.stringify(value.value)}）`);
+        }
+      } else if (vm === 'expr') {
+        const expr = stringField(ctx, value, 'value', `${at}.value`, { code: 'C17' });
+        if (expr) {
+          checkExprRefs(ctx, expr, `${at}.value.value`, keysOfRes(indexes, res));
+          // 数值字面量表达式写进 flag 是「数值写」的伪装形态（如 set:"1"），F4 同口径拒绝。
+          if (kind === 'flag' && /^[\s\d.]+$/.test(expr)) {
+            ctx.err('C8', `${at}.value.value`, `flag 的 set 表达式是纯数字字面量（"${expr}"）—— 这是数值写，flag 只接受布尔（INV-10）`);
+          }
+        }
+      }
+    }
+  }
+
+  // clamp：只对数值目标的 set/add/take 有意义（防 0 链填超上限，如达妮娅黯核）。
+  const clamp = objectField(ctx, wr, 'clamp', at, { optional: true, allowed: ['max', 'min'] });
+  if (clamp) {
+    if (kind === 'flag') ctx.err('C17', `${at}.clamp`, 'flag 资源不写 clamp（布尔没有区间）');
+    if (present(clamp.max) && !isNum(clamp.max)) {
+      if (typeof clamp.max !== 'string' || !clamp.max.trim()) ctx.err('C17', `${at}.clamp.max`, 'clamp.max 必须是数字或表达式字符串');
+      else checkExprRefs(ctx, clamp.max, `${at}.clamp.max`, keysOfRes(indexes, res));
+    }
+    numberField(ctx, clamp, 'min', `${at}.clamp`, { optional: true, min: 0 });
+  }
+  boolField(ctx, wr, 'thisHit', at, { optional: true });
+  checkAnyChrField(ctx, wr, at);
+  checkAttribution(ctx, wr, at);
+  stringField(ctx, wr, 'why', at);
+  stringField(ctx, wr, 'note', at, { optional: true, allowEmpty: true });
+  if (present(wr.legacyRule) && !Number.isInteger(wr.legacyRule)) {
+    ctx.err('SCHEMA', `${at}.legacyRule`, 'legacyRule 必须是整数（原 rules[] 下标）或 null');
+  }
+  return { id, res, op, at };
+}
+
+/** v2（B1c 缺口 12）：无资源对象的手填列（旧 DATA_AXIS_RES_COL 找不到同名 res 时）。 */
+function validateManualField(ctx, mf, at, indexes) {
+  if (!isObj(mf)) { ctx.err('SCHEMA', at, 'ManualFieldDef 必须是对象'); return null; }
+  unknownKeys(ctx, mf, at, ['id', 'chr', 'label', 'kind', 'unit', 'hint', 'why', 'source'], 'C24');
+  ctx.stats.manualFields++;
+  const id = stringField(ctx, mf, 'id', at, { code: 'C24' });
+  const chr = stringField(ctx, mf, 'chr', at, { code: 'C24' });
+  const label = stringField(ctx, mf, 'label', at, { code: 'C24' });
+  stringField(ctx, mf, 'why', at, { code: 'C24' });
+  enumField(ctx, mf, 'kind', at, MANUAL_FIELD_KINDS, { code: 'C24' });
+  for (const k of ['unit', 'hint', 'source']) stringField(ctx, mf, k, at, { optional: true });
+  if (id && chr && id !== `${chr}.resCol`) {
+    ctx.err('C24', `${at}.id`, `id 必须是「${chr}.resCol」（当前 "${id}"）—— 一条角色只有一个「本次消耗」手填列`);
+  }
+  // C24：同名必须收敛到资源（C11 的硬化版）—— 同一角色既有资源又有手填列 = 双入口。
+  if (label && chr) {
+    for (const [rid, meta] of indexes.resourceMeta) {
+      if (meta.chr === chr && meta.label === label) {
+        ctx.err('C24', `${at}.label`,
+          `手填列 "${label}" 与资源 ${rid} 同名 —— 同名必须收敛成资源的 ui.resCol（C11：一个真值一个入口）`);
+      }
+    }
+  }
+  return { id, label, at };
+}
+
+/** v2（B1c 缺口 6）：旧 DATA_RES_GAIN —— normal/coop 两支 + 窗口规则。 */
+function validateResGain(ctx, rg, at, indexes, bundleChr) {
+  if (!isObj(rg)) { ctx.err('SCHEMA', at, 'ResGainDef 必须是对象'); return null; }
+  unknownKeys(ctx, rg, at, ['id', 'res', 'cap', 'auto', 'branches', 'window', 'why'], 'C23');
+  ctx.stats.resGain++;
+  const id = stringField(ctx, rg, 'id', at, { code: 'C23' });
+  const res = stringField(ctx, rg, 'res', at, { code: 'C23' });
+  if (id && bundleChr && id !== `${bundleChr}#resGain`) {
+    ctx.err('C23', `${at}.id`, `id 必须是「${bundleChr}#resGain」（当前 "${id}"）`);
+  }
+  const kind = res ? indexes.resourceKinds.get(res) : undefined;
+  if (res && !indexes.resourceIds.has(res)) {
+    ctx.err('REF', `${at}.res`, `res="${res}" 不是本模型声明过的资源 id —— 韶光这类生成链必须在同一包里`);
+  } else if (res && !NUMERIC_KINDS.includes(kind)) {
+    ctx.err('C23', `${at}.res`, `res="${res}" 的 kind="${kind}" 不是数值资源 —— 生成规则只能挂数值资源`);
+  }
+  numberField(ctx, rg, 'cap', at, { code: 'C23', positive: true });
+  boolField(ctx, rg, 'auto', at, { optional: true });
+  stringField(ctx, rg, 'why', at, { optional: true });
+  const branches = arrayField(ctx, rg, 'branches', at, { code: 'C23' });
+  if (branches.length === 0) ctx.err('C23', `${at}.branches`, 'branches 必须非空（normal / coop 至少一支）');
+  const seen = new Set();
+  branches.forEach((b, i) => {
+    const bAt = `${at}.branches[${i}]`;
+    if (!isObj(b)) { ctx.err('C23', bAt, '分支必须是对象 {kind, amount, icd?, why}'); return; }
+    unknownKeys(ctx, b, bAt, ['kind', 'amount', 'icd', 'why'], 'C23');
+    const bk = enumField(ctx, b, 'kind', bAt, RES_GAIN_BRANCHES, { code: 'C23' });
+    if (bk) {
+      if (seen.has(bk)) ctx.err('C23', `${bAt}.kind`, `分支 kind="${bk}" 重复（每支只能一条：normal = 属性伤害、coop = 协同攻击）`);
+      seen.add(bk);
+    }
+    const amount = objectField(ctx, b, 'amount', bAt, { allowed: ['mode', 'value'], code: 'C23' });
+    if (amount) {
+      const am = enumField(ctx, amount, 'mode', `${bAt}.amount`, ['const', 'expr'], { code: 'C23' });
+      if (am === 'const') numberField(ctx, amount, 'value', `${bAt}.amount`, { code: 'C23', min: 0 });
+      else if (am === 'expr') {
+        const expr = stringField(ctx, amount, 'value', `${bAt}.amount`, { code: 'C23' });
+        if (expr) checkExprRefs(ctx, expr, `${bAt}.amount.value`, keysOfRes(indexes, res));
+      }
+    }
+    numberField(ctx, b, 'icd', bAt, { code: 'C23', optional: true, min: 0 });
+    stringField(ctx, b, 'why', bAt, { code: 'C23' });
+  });
+  const win = objectField(ctx, rg, 'window', at, { optional: true, allowed: ['on', 'icd', 'dur', 'why'], code: 'C23' });
+  if (win) {
+    arrayField(ctx, win, 'on', `${at}.window`, { code: 'C23' }).forEach((v, i) => {
+      if (typeof v !== 'string' || !v.trim()) ctx.err('C23', `${at}.window.on[${i}]`, '窗口触发技能必须是非空字符串');
+    });
+    numberField(ctx, win, 'dur', `${at}.window`, { code: 'C23', positive: true });
+    numberField(ctx, win, 'icd', `${at}.window`, { code: 'C23', optional: true, min: 0 });
+    stringField(ctx, win, 'why', `${at}.window`, { code: 'C23' });
   }
   return { id, res, at };
 }
@@ -779,8 +1139,17 @@ function checkCrossRules(ctx, indexes) {
     const { at, kind, gen } = meta;
     const srcs = indexes.sourcesByRes.get(rid) || [];
     const consumers = indexes.consumersByRes.get(rid) || [];
+    const writes = indexes.writesByRes.get(rid) || [];
     if (kind === 'window' && srcs.length) {
-      ctx.err('SCHEMA', `${at}`, `窗口资源不得声明 SourceDef（当前挂 ${srcs.length} 条）—— 开窗用 open/refresh/close（§3.2b）`);
+      ctx.err('SCHEMA', `${at}`, `窗口资源不得声明 SourceDef（当前挂 ${srcs.length} 条）—— 开窗走 opens[] 与 StateWriteDef.role="open"（§3.2b）`);
+    }
+    if (kind === 'window') {
+      // C25：窗口的 opens[] 必须至少有一条对应的开窗写点，且每条开窗写点都必须指向窗口资源。
+      const openWrites = writes.filter((w) => w.role === 'open');
+      const opens = Array.isArray(meta.opens) ? meta.opens.length : 0;
+      if (opens > 0 && openWrites.length === 0) {
+        ctx.err('C25', `${at}.opens`, `窗口写了 ${opens} 条 opens[]，但没有任何 StateWriteDef 的 role="open" —— 开窗点必须逐条落到写原语上（否则引擎无事件可挂）`);
+      }
     }
     if (kind === 'flag') {
       for (const s of srcs) {
@@ -789,6 +1158,11 @@ function checkCrossRules(ctx, indexes) {
       for (const u of consumers) {
         if (u.mode && u.mode !== 'clear') {
           ctx.err('C8', `${u.at}`, `flag 资源只允许 mode="clear" 的消耗（当前 "${u.mode}"）—— flag 不参与数值扣减（INV-10）`);
+        }
+      }
+      for (const w of writes) {
+        if (w.op === 'add' || w.op === 'take') {
+          ctx.err('C8', `${w.at}`, `flag 资源不得做相对写（op="${w.op}"）—— 布尔只有 set/clear（INV-10）`);
         }
       }
     }
@@ -827,16 +1201,17 @@ function checkCrossRules(ctx, indexes) {
     }
   }
 
-  // C7（告警）：无 UI 入口、无来源、无读者的死资源。
+  // C7（告警）：无 UI 入口、无来源、无写入、无读者的死资源。
   for (const [rid, meta] of indexes.resourceMeta) {
     const { at, kind, ui } = meta;
     if (kind === 'window' || kind === 'internal') continue;
     if (ui && (present(ui.internal) && ui.internal === true)) continue;
     const hasUi = ui && ['rowField', 'axisField', 'axisKey', 'resCol', 'condTerm'].some((k) => present(ui[k]) && String(ui[k]).trim());
     const srcs = indexes.sourcesByRes.get(rid) || [];
+    const writes = indexes.writesByRes.get(rid) || [];
     const readers = indexes.readerCount.get(rid) || 0;
-    if (!hasUi && srcs.length === 0 && readers === 0) {
-      ctx.warn('C7', at, `既没有 UI 入口、也没有自动来源与读者 —— 死资源（§3.15 C7 / I1）；确属内部簿记请标 kind="internal"`);
+    if (!hasUi && srcs.length === 0 && writes.length === 0 && readers === 0) {
+      ctx.warn('C7', at, `既没有 UI 入口、也没有自动来源/写点与读者 —— 死资源（§3.15 C7 / I1）；确属内部簿记请标 kind="internal"`);
     }
   }
 
@@ -858,24 +1233,45 @@ function checkCrossRules(ctx, indexes) {
 export function validateModel(doc, options = {}) {
   const ctx = newCtx(options);
   if (!isObj(doc)) {
-    ctx.err('SCHEMA', '', '模型包必须是对象 { version, axisInputs, resources, sources, consumers, passives, anomalies }');
+    ctx.err('SCHEMA', '', '模型包必须是对象 { version, chr, axisInputs, resources, stateWrites, sources, consumers, passives, anomalies }');
     return finish(ctx, null);
   }
-  unknownKeys(ctx, doc, '', ['version', 'chr', 'note', 'axisInputs', 'resources', 'sources', 'consumers', 'passives', 'anomalies']);
+  unknownKeys(ctx, doc, '', ['version', 'chr', 'scope', 'whenSet', 'instantiate', 'note', 'axisInputs', 'resources',
+    'stateWrites', 'sources', 'consumers', 'passives', 'anomalies', 'manualFields', 'resGain']);
   const version = present(doc.version) ? doc.version : SCHEMA_VERSION;
   if (version !== SCHEMA_VERSION) {
     ctx.err('SCHEMA', 'version', `版本必须是 ${SCHEMA_VERSION}（当前 ${JSON.stringify(doc.version)}）`);
+  }
+
+  // C22：通用块（旧 DATA_STATES_GENERIC）自成一包；角色包不得带通用字段。
+  const scope = present(doc.scope) ? enumField(ctx, doc, 'scope', '', BUNDLE_SCOPES, { code: 'C22' }) : 'character';
+  if (scope === 'generic') {
+    ctx.stats.generic++;
+    stringField(ctx, doc, 'whenSet', '', { code: 'C22', optional: true });
+    const inst = present(doc.instantiate) ? enumField(ctx, doc, 'instantiate', '', INSTANTIATES, { code: 'C22' }) : '';
+    if (!String(doc.whenSet || '').trim() && !inst) {
+      ctx.err('C22', '', 'scope="generic" 的包必须写 whenSet（套装 id）或 instantiate（逐穿戴者/归块主）—— 否则不知道实例化成谁的 st');
+    }
+    if (present(doc.instantiate) && !inst) {
+      ctx.err('C22', 'instantiate', `instantiate 必须是 ${INSTANTIATES.join(' / ')}`);
+    }
+  } else {
+    for (const k of ['whenSet', 'instantiate']) {
+      if (present(doc[k])) ctx.err('C22', k, `${k} 只允许写在 scope="generic" 的包上（角色包不该有套装条件包字段）`);
+    }
   }
 
   const axisList = arrayField(ctx, doc, 'axisInputs', '', { optional: true });
   const axisKeys = validateAxisInputs(ctx, axisList);
 
   const resources = arrayField(ctx, doc, 'resources', '');
-  if (resources.length === 0) ctx.err('SCHEMA', 'resources', '至少要声明一条 ResourceDef');
+  // 通用块允许「只有乘区/追加段规则、没有资源」的形态（≠角色包：角色包必须声明资源）。
+  if (resources.length === 0 && scope !== 'generic') ctx.err('SCHEMA', 'resources', '至少要声明一条 ResourceDef');
 
   // 先建索引（容忍残缺：索引里只放类型正确的字段），再逐条校验。
   const indexes = {
     resourceIds: new Set(),
+    resourceKinds: new Map(),
     resourceChr: new Map(),
     keysByChr: new Map(),
     allKeys: new Set(),
@@ -883,6 +1279,7 @@ export function validateModel(doc, options = {}) {
     sourceIds: new Set(),
     sourcesByRes: new Map(),
     consumersByRes: new Map(),
+    writesByRes: new Map(),
     passiveIds: new Set(),
     readerRefs: [],
     readerCount: new Map(),
@@ -892,7 +1289,10 @@ export function validateModel(doc, options = {}) {
   };
   resources.forEach((d) => {
     if (!isObj(d)) return;
-    if (typeof d.id === 'string' && d.id.trim()) indexes.resourceIds.add(d.id);
+    if (typeof d.id === 'string' && d.id.trim()) {
+      indexes.resourceIds.add(d.id);
+      if (typeof d.kind === 'string') indexes.resourceKinds.set(d.id, d.kind);
+    }
     if (typeof d.chr !== 'string' || !d.chr.trim() || typeof d.key !== 'string' || !d.key.trim()) return;
     indexes.resourceChr.set(d.id, d.chr);
     indexes.allKeys.add(d.key);
@@ -906,10 +1306,22 @@ export function validateModel(doc, options = {}) {
     if (!meta || !meta.id) return;
     indexes.resourceMeta.set(meta.id, {
       at, kind: meta.kind, ui: isObj(def.ui) ? def.ui : null,
+      chr: typeof def.chr === 'string' ? def.chr : undefined,
+      label: typeof def.label === 'string' ? def.label : undefined,
       gen: isObj(def.determinism) ? def.determinism.gen : undefined,
       poolResName: isObj(def.pool) ? def.pool.resName : undefined,
+      opens: Array.isArray(def.opens) ? def.opens : null,
     });
     indexes.readerCount.set(meta.id, Array.isArray(def.readers) ? def.readers.length : 0);
+  });
+
+  // 写原语（v2）：set/add/take/clear 的唯一归宿。
+  const stateWrites = arrayField(ctx, doc, 'stateWrites', '', { optional: true });
+  stateWrites.forEach((wr, i) => {
+    const m = validateStateWrite(ctx, wr, `stateWrites[${i}]`, indexes);
+    if (!m || !m.res) return;
+    if (!indexes.writesByRes.has(m.res)) indexes.writesByRes.set(m.res, []);
+    indexes.writesByRes.get(m.res).push({ id: m.id, at: m.at, op: m.op, role: isObj(wr) ? wr.role : undefined });
   });
 
   // 来源：先收集 id，再逐条校验（id 冲突/悬空都能点到）。
@@ -939,6 +1351,13 @@ export function validateModel(doc, options = {}) {
 
   const anomalies = arrayField(ctx, doc, 'anomalies', '', { optional: true });
   anomalies.forEach((anm, i) => validateAnomaly(ctx, anm, `anomalies[${i}]`, indexes));
+
+  // v2：无资源对象的手填列 + 旧 DATA_RES_GAIN 实体
+  const manualFields = arrayField(ctx, doc, 'manualFields', '', { optional: true });
+  manualFields.forEach((mf, i) => validateManualField(ctx, mf, `manualFields[${i}]`, indexes));
+  if (present(doc.resGain)) {
+    validateResGain(ctx, doc.resGain, 'resGain', indexes, typeof doc.chr === 'string' ? doc.chr : '');
+  }
 
   // 表达式级 C14：axisVal('<key>') 与 unknownInput 都要有输入口。
   const { calls, inputs } = collectAxisReads(doc);
@@ -983,8 +1402,9 @@ function finish(ctx, doc) {
  * 形状逐条对齐 pilot（lane-dmg-res-p0-3）与总账 §3.2/§3.2b/§3.3–§3.6 的示例。
  */
 export const SAMPLE_MODEL = deepFreeze({
-  version: 1,
-  chr: '示例（pilot 四人形状）',
+  version: 2,
+  scope: 'character',
+  chr: '示例',
   axisInputs: [
     { key: 'ssFfxHit', type: 'number', def: 0, min: 0, max: 600, note: '芳菲信：普攻·濯雨时/重击·濯雨时命中回复的单次量（原文未给 ⇒ 默认 0）' },
     { key: 'ktlMist', type: 'number', def: 0, min: 0, max: 5, note: '迷离：制造幻影命中回复的单次量（原文未给 ⇒ 默认 0）' },
@@ -1010,11 +1430,29 @@ export const SAMPLE_MODEL = deepFreeze({
       ui: { rowField: 'ccKill' },
     },
     {
+      // v2 StackDef：层数资源的时长/衰减语义（旧 stack.dur / stack.decay）
+      id: '卡卡罗.剑势', chr: '卡卡罗', key: '剑势', label: '剑势层数',
+      kind: 'stack', max: { mode: 'const', value: 3 }, init: { mode: 'zero' }, unit: '层',
+      stack: { dur: { mode: 'const', value: 6 }, decay: 'refresh' },
+      determinism: { gen: 'known', why: '剑势由「任意角色命中」+1 叠层（原文给数）；每次刷新整窗 6 秒' },
+      scope: 'team', readers: ['卡卡罗.剑势#pas1', '卡卡罗.剑势#pas2'],
+      ui: { rowField: 'ccSword' },
+    },
+    {
+      // v2 FormDef：冷却型时刻戳（读法 t >= res.x），不是窗口——「收窄」后不该被升 WindowDef
+      id: '卡卡罗.斩击Icd', chr: '卡卡罗', key: '斩击Icd', label: '斩击下次可触发时刻',
+      kind: 'form', init: { mode: 'const', value: -99 },
+      form: { role: 'icd' },
+      determinism: { gen: 'known', why: '冷却记账：命中时写 t+4，读法 t >= res.斩击Icd；没有「窗内」语义' },
+      scope: 'self', readers: [], noReaderWhy: '冷却戳只作门控，没有乘区读者',
+      ui: { rowField: 'kkIcd' },
+    },
+    {
       id: '卡卡罗.kkSAUntil', chr: '卡卡罗', key: 'kkSAUntil', label: '杀戮武装截止时刻',
       kind: 'window', max: 9999, init: { mode: 'const', value: -99 },
       determinism: { gen: 'known', why: '窗口由变01 显式开窗，没有生成量（不产「生成未知」异常）' },
       scope: 'self', readers: [], noReaderWhy: '窗口由规则读 res.kkSAUntil 判窗内，没有阈值读者',
-      open: { at: 'hit:变01', dur: 11 }, refresh: 'reset', close: { when: 'expire' },
+      opens: [{ on: 'hit', when: { skill: '变01' }, dur: 11 }], refresh: 'reset', close: { when: 'expire' },
       legacy: { shape: 'max,init,note', ruleIndexes: [] },
     },
     {
@@ -1029,7 +1467,8 @@ export const SAMPLE_MODEL = deepFreeze({
       kind: 'window', max: 9999, init: { mode: 'const', value: -99 },
       determinism: { gen: 'known', why: '窗口由浮潜幻海开窗；原文「不会重新进入蜃境状态」= refresh:keep' },
       scope: 'self', readers: [], noReaderWhy: '窗口由规则读 res.ktlShelUntil 判窗内',
-      open: { at: 'cast:z11', dur: 8 }, refresh: 'keep', close: { when: 'cond', cond: 'res.迷离 === 0' },
+      opens: [{ on: 'hit', when: { skill: 'z11' }, dur: 8 }], refresh: 'keep',
+      close: { when: 'cond', cond: 'res.迷离 === 0' },
     },
     {
       id: '穗穗.ffx', chr: '穗穗', key: 'ffx', label: '芳菲信',
@@ -1107,6 +1546,14 @@ export const SAMPLE_MODEL = deepFreeze({
       attribution: { by: 'self', scope: 'self' },
       why: '原文「…命中时获得 1 枚【符文】」', legacyRule: 44,
     },
+    {
+      // v2 anyChr 归属：队伍中任意角色命中都推进（收益仍记给持有者）
+      id: '卡卡罗.剑势#src1', res: '卡卡罗.剑势', on: 'hit', phase: 'after',
+      when: { skills: ['a11', 'z11'] }, anyChr: true,
+      amount: { mode: 'const', value: 1 }, per: 'hit',
+      attribution: { by: 'anyChr', scope: 'team' },
+      why: '原文「附近队伍中的角色命中目标时，获得 1 层【剑势】」—— 触发面是任意角色，账记在持有者身上', legacyRule: 8,
+    },
   ],
   consumers: [
     {
@@ -1123,9 +1570,9 @@ export const SAMPLE_MODEL = deepFreeze({
     },
     {
       id: '坎特蕾拉.迷离#use1', res: '坎特蕾拉.迷离', on: 'hit', phase: 'pre',
-      when: { skill: 'z11' }, mode: 'fixed', amount: { mode: 'const', value: 1 },
+      when: { skill: 'z11' }, gate: ['chain >= 1'], icd: 1, mode: 'fixed', amount: { mode: 'const', value: 1 },
       attribution: { by: 'self', scope: 'self' },
-      why: '1607.json「拥有【迷离】时，重击替换为浮潜幻海…」按 1 点起消耗记账', legacyRule: 7,
+      why: '1607.json「拥有【迷离】时，重击替换为浮潜幻海…」按 1 点起消耗记账；C1 起才可用，1 秒内不重复扣', legacyRule: 7,
     },
     {
       id: '穗穗.ffx#use1', res: '穗穗.ffx', on: 'hit', phase: 'pre',
@@ -1152,7 +1599,87 @@ export const SAMPLE_MODEL = deepFreeze({
       zone: 'dmg', buffRef: 'ss_ffx_open', scope: 'self', duration: 8,
       why: '原文「【芳菲信】达到 300 点时进入…」', legacyRule: 14,
     },
+    {
+      // v2 非纯线性：per + min（满 N 层额外档）+ gate + 只对部分技能/登场生效
+      id: '卡卡罗.剑势#pas1', res: '卡卡罗.剑势', kind: 'linear', per: 0.05, min: 2,
+      gate: ['chain >= 1'], onlySkills: ['z11', 'z21'], presence: 'onfield', elemType: '导电',
+      zone: 'atk', scope: 'team', duration: 6,
+      why: '原文「满 2 层起，共鸣技能/重击每层攻击 +5%（登场角色）」；满 2 层档 = per × min', legacyRule: 9,
+    },
+    {
+      // v2 conditional：条件成立给固定值（不随层数放大）
+      id: '卡卡罗.剑势#pas2', res: '卡卡罗.剑势', kind: 'conditional', value: 0.2,
+      gate: ['res.剑势 >= 3'], who: '卡卡罗', zone: 'dmg', scope: 'self',
+      why: '原文「满 3 层时，全伤害加深 20%」（固定值，不随层数线性放大）', legacyRule: 10,
+    },
   ],
+  stateWrites: [
+    {
+      id: '卡卡罗.残忍#set1', res: '卡卡罗.残忍', op: 'set', value: { mode: 'const', value: 3 },
+      on: 'hit', phase: 'pre', when: { skill: 'z21' }, gate: ['chain >= 0'],
+      attribution: { by: 'self', scope: 'self' },
+      why: '重击「仁慈」施放时把【残忍】写成 3（覆盖式，不是 +3）', legacyRule: 4,
+    },
+    {
+      id: '卡卡罗.剑势#add1', res: '卡卡罗.剑势', op: 'add', value: { mode: 'const', value: 1 },
+      on: 'hit', phase: 'after', when: { skills: ['a11'] }, anyChr: true,
+      attribution: { by: 'anyChr', scope: 'team' },
+      why: '相对写：+1 层（add/take 是给同拍派生与转移预的原语，flag 不得使用）', legacyRule: 8,
+    },
+    {
+      id: '卡卡罗.kkSAUntil#set1', res: '卡卡罗.kkSAUntil', op: 'set', role: 'open',
+      value: { mode: 'expr', value: 't + 11' }, on: 'hit', phase: 'pre', when: { skill: '变01' },
+      attribution: { by: 'self', scope: 'self' },
+      why: '开窗写点：杀戮武装 11 秒（窗口的 open 必须逐条落到写原语上）', legacyRule: 0,
+    },
+    {
+      id: '卡卡罗.kkSAUntil#set2', res: '卡卡罗.kkSAUntil', op: 'set', role: 'close',
+      value: { mode: 'const', value: -99 }, on: 'hit', phase: 'pre', when: { skill: 'z11' },
+      attribution: { by: 'self', scope: 'self' },
+      why: '条件关窗写点：写回 -99 哨兵', legacyRule: 1,
+    },
+    {
+      id: '坎特蕾拉.ktlShelUntil#set1', res: '坎特蕾拉.ktlShelUntil', op: 'set', role: 'open',
+      value: { mode: 'expr', value: 'max(res.ktlShelUntil, t + 8)' }, on: 'hit', phase: 'pre',
+      when: { skill: 'z11' }, attribution: { by: 'self', scope: 'self' },
+      why: '不刷新开窗（refresh:keep）：已在窗内不缩短', legacyRule: 7,
+    },
+    {
+      id: '卡卡罗.斩击Icd#set1', res: '卡卡罗.斩击Icd', op: 'set', role: 'stamp',
+      value: { mode: 'expr', value: 't + 4' }, on: 'hit', phase: 'after', when: { skill: 'z11' },
+      attribution: { by: 'self', scope: 'self' },
+      why: '冷却记账：命中写 t+4（icd 角色的时刻戳，不是窗口）', legacyRule: 9,
+    },
+    {
+      id: '卜灵.阴阳相生#set1', res: '卜灵.阴阳相生', op: 'set', value: { mode: 'const', value: true },
+      on: 'hit', phase: 'pre', gate: ['pre >= 2'],
+      attribution: { by: 'self', scope: 'self' },
+      why: '布尔置位：少阳/少阴都已写好后置阴阳相生（同一 set 内按声明序求值）', legacyRule: 1,
+    },
+    {
+      id: '西格莉卡.符文#clear1', res: '西格莉卡.符文', op: 'clear',
+      on: 'hit', phase: 'pre', when: { skill: 'r11' },
+      attribution: { by: 'self', scope: 'self' },
+      why: '清零写：我即语义清空符文（clear 不带 value）', legacyRule: 42,
+    },
+  ],
+  manualFields: [
+    {
+      // v2：没有资源对象的手填列（旧 DATA_AXIS_RES_COL 对不上同 label 的 res）
+      id: '示例.resCol', chr: '示例', label: '示例手填列', kind: 'gate', unit: '点',
+      hint: '填 > 0 = 满足门槛（目标态/单次判定，原文没有对应资源）',
+      why: 'C24：同名必须收敛成资源；不同名才允许留手填列，且必须写 why', source: 'DATA_AXIS_RES_COL',
+    },
+  ],
+  resGain: {
+    // v2：旧 DATA_RES_GAIN —— normal/coop 两支 + 「同类属性伤害每 N 秒」窗口规则
+    id: '示例#resGain', res: '穗穗.ffx', cap: 50, auto: true,
+    branches: [
+      { kind: 'normal', amount: { mode: 'const', value: 1 }, icd: 3, why: '「造成属性伤害时提供 1 点，同类每 3 秒 1 次」' },
+      { kind: 'coop', amount: { mode: 'const', value: 2 }, icd: 3, why: '「协同攻击造成伤害时提供 2 点，同类每 3 秒 1 次」' },
+    ],
+    window: { on: ['延1'], icd: 1, dur: 20, why: '「触发间隔缩短为每 1 秒，持续 20 秒」' },
+  },
   anomalies: [
     {
       id: '穗穗.ffx#anm', res: '穗穗.ffx', source: '穗穗.ffx#src1', kind: 'genUnknown', resolveBy: 'consume',
@@ -1284,12 +1811,12 @@ export const SELFTEST_CASES = [
     mutate: (m) => { delete pickRes(m, '卡卡罗.kkSAUntil').close; },
   },
   {
-    name: 'C16：窗口缺 open', ok: false, codes: ['C16'],
-    mutate: (m) => { delete pickRes(m, '坎特蕾拉.ktlShelUntil').open; },
+    name: 'C16：窗口缺 opens[]', ok: false, codes: ['C16'],
+    mutate: (m) => { delete pickRes(m, '坎特蕾拉.ktlShelUntil').opens; },
   },
   {
-    name: 'C16：窗口 init 不是 -99 哨兵', ok: false, codes: ['C16'],
-    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').init = { mode: 'const', value: -1 }; },
+    name: 'C16：窗口 init 不是负数哨兵（0 = 看起来像窗内）', ok: false, codes: ['C16'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').init = { mode: 'const', value: 0 }; },
   },
   {
     name: 'SCHEMA：窗口挂了 SourceDef', ok: false, codes: ['SCHEMA'],
@@ -1319,6 +1846,183 @@ export const SELFTEST_CASES = [
   {
     name: 'max 表达式允许读其他资源（只有 init 禁止）', ok: true, codes: [],
     mutate: (m) => { pickRes(m, '西格莉卡.符文').max = { mode: 'expr', value: 'res.句点 >= 50 ? 4 : 2' }; },
+  },
+  // ── v2 新结构：StateWriteDef（C17 / C8）
+  {
+    name: 'v2 正例：窗口 init 用 -1 负哨兵也合法（生产件两种写法都有）', ok: true, codes: [],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').init = { mode: 'const', value: -1 }; },
+  },
+  {
+    name: 'v2 正例：数值 set 用布尔字面量以外的一切数值写法（expr 读资源也合法）', ok: true, codes: [],
+    mutate: (m) => {
+      const w = m.stateWrites.find((x) => x.id === '卡卡罗.残忍#set1');
+      w.value = { mode: 'expr', value: 'min(3, res.残忍 + 1)' };
+    },
+  },
+  {
+    name: 'C17：数值资源的 set 常量写布尔', ok: false, codes: ['C17'],
+    mutate: (m) => { m.stateWrites.find((x) => x.id === '卡卡罗.残忍#set1').value = { mode: 'const', value: true }; },
+  },
+  {
+    name: 'C17：op=clear 还带 value', ok: false, codes: ['C17'],
+    mutate: (m) => { m.stateWrites.find((x) => x.id === '西格莉卡.符文#clear1').value = { mode: 'const', value: 0 }; },
+  },
+  {
+    name: 'C17：op 与 id 后缀不一致（set 写成 #add1）', ok: false, codes: ['C17'],
+    mutate: (m) => { m.stateWrites.find((x) => x.id === '卡卡罗.残忍#set1').id = '卡卡罗.残忍#add1'; },
+  },
+  {
+    name: 'C17：role 写在数值资源上（role 只给窗口/时刻戳）', ok: false, codes: ['C17'],
+    mutate: (m) => { m.stateWrites.find((x) => x.id === '卡卡罗.残忍#set1').role = 'open'; },
+  },
+  {
+    name: 'C17：add 的相对量是负数', ok: false, codes: ['C17'],
+    mutate: (m) => { m.stateWrites.find((x) => x.id === '卡卡罗.剑势#add1').value = { mode: 'const', value: -1 }; },
+  },
+  {
+    name: 'C8：flag 的 set 常量写数字（景燃 lx 同款）', ok: false, codes: ['C8'],
+    mutate: (m) => { m.stateWrites.find((x) => x.id === '卜灵.阴阳相生#set1').value = { mode: 'const', value: 1 }; },
+  },
+  {
+    name: 'C8：flag 的 set 表达式是纯数字字面量（数值写伪装）', ok: false, codes: ['C8'],
+    mutate: (m) => { m.stateWrites.find((x) => x.id === '卜灵.阴阳相生#set1').value = { mode: 'expr', value: '1' }; },
+  },
+  {
+    name: 'C8：flag 做相对写（op=add）—— 双重 C8（实体级 + 跨实体级）', ok: false, codes: ['C8'],
+    mutate: (m) => {
+      const w = m.stateWrites.find((x) => x.id === '卜灵.阴阳相生#set1');
+      w.op = 'add'; w.id = '卜灵.阴阳相生#add1'; w.value = { mode: 'const', value: 1 };
+    },
+  },
+  // ── v2 新结构：StackDef.dur/decay、FormDef.role（C19）
+  {
+    name: 'C19：把 stack{dur} 写到数值资源（count）上', ok: false, codes: ['C19'],
+    mutate: (m) => { pickRes(m, '卡卡罗.残忍').stack = { dur: { mode: 'const', value: 6 } }; },
+  },
+  {
+    name: 'C19：decay 不在词表里', ok: false, codes: ['C19'],
+    mutate: (m) => { pickRes(m, '卡卡罗.剑势').stack.decay = 'auto'; },
+  },
+  {
+    name: 'C19：form{role} 写在非 form 资源上', ok: false, codes: ['C19'],
+    mutate: (m) => { pickRes(m, '卡卡罗.残忍').form = { role: 'icd' }; },
+  },
+  {
+    name: 'C19：form.role 不在词表里', ok: false, codes: ['C19'],
+    mutate: (m) => { pickRes(m, '卡卡罗.斩击Icd').form = { role: 'cooldown' }; },
+  },
+  {
+    name: 'C19：stack.dur 表达式读了未声明资源', ok: false, codes: ['REF'],
+    mutate: (m) => { pickRes(m, '卡卡罗.剑势').stack.dur = { mode: 'expr', value: 'res.不存在 + 6' }; },
+  },
+  // ── v2 新结构：PassiveDef 非纯线性（C20）
+  {
+    name: 'C20：linear 缺 per', ok: false, codes: ['C20'],
+    mutate: (m) => { delete m.passives.find((p) => p.id === '卡卡罗.剑势#pas1').per; },
+  },
+  {
+    name: 'C20：linear 同时写了 value（会与 per 双算）', ok: false, codes: ['C20'],
+    mutate: (m) => { m.passives.find((p) => p.id === '卡卡罗.剑势#pas1').value = 0.2; },
+  },
+  {
+    name: 'C20：conditional 缺 value', ok: false, codes: ['C20'],
+    mutate: (m) => { delete m.passives.find((p) => p.id === '卡卡罗.剑势#pas2').value; },
+  },
+  {
+    name: 'C20：conditional 又写 per', ok: false, codes: ['C20'],
+    mutate: (m) => { m.passives.find((p) => p.id === '卡卡罗.剑势#pas2').per = 0.1; },
+  },
+  {
+    name: 'C20：满层档 min 写 0', ok: false, codes: ['C20'],
+    mutate: (m) => { m.passives.find((p) => p.id === '卡卡罗.剑势#pas1').min = 0; },
+  },
+  // ── v2 新结构：anyChr 归属（C21）
+  {
+    name: 'C21：anyChr:true 但归属写成 self', ok: false, codes: ['C21'],
+    mutate: (m) => { m.sources.find((s) => s.id === '卡卡罗.剑势#src1').attribution = { by: 'self', scope: 'team' }; },
+  },
+  {
+    name: 'C21：attribution.by=anyChr 但没写 anyChr:true', ok: false, codes: ['C21'],
+    mutate: (m) => { delete m.sources.find((s) => s.id === '卡卡罗.剑势#src1').anyChr; },
+  },
+  // ── v2 新结构：通用包（C22）
+  {
+    name: 'C22：generic 包缺 whenSet 与 instantiate', ok: false, codes: ['C22'],
+    mutate: (m) => { m.scope = 'generic'; },
+  },
+  {
+    name: 'v2 正例：generic 包写 whenSet + instantiate 即合法（旧 DATA_STATES_GENERIC 的形状）', ok: true, codes: [],
+    mutate: (m) => { m.scope = 'generic'; m.whenSet = 'nybs'; m.instantiate = 'perWearer'; },
+  },
+  {
+    name: 'C22：角色包写了 whenSet', ok: false, codes: ['C22'],
+    mutate: (m) => { m.whenSet = 'nybs'; },
+  },
+  // ── v2 新结构：ResGainDef（C23）
+  {
+    name: 'C23：resGain 的 res 指向非数值资源', ok: false, codes: ['C23'],
+    mutate: (m) => { m.resGain.res = '卜灵.阴阳相生'; },
+  },
+  {
+    name: 'C23：resGain 的 res 悬空（先报 REF：引用必须先解析）', ok: false, codes: ['REF'],
+    mutate: (m) => { m.resGain.res = '穗穗.不存在'; },
+  },
+  {
+    name: 'C23：同名分支重复（两条 normal）', ok: false, codes: ['C23'],
+    mutate: (m) => { m.resGain.branches[1].kind = 'normal'; },
+  },
+  {
+    name: 'C23：cap 写 0', ok: false, codes: ['C23'],
+    mutate: (m) => { m.resGain.cap = 0; },
+  },
+  {
+    name: 'C23：分支 icd 是负数', ok: false, codes: ['C23'],
+    mutate: (m) => { m.resGain.branches[0].icd = -1; },
+  },
+  {
+    name: 'C23：窗口规则缺 dur', ok: false, codes: ['C23'],
+    mutate: (m) => { delete m.resGain.window.dur; },
+  },
+  // ── v2 新结构：ManualFieldDef（C24）
+  {
+    name: 'C24：手填列 id 不是 <角色>.resCol', ok: false, codes: ['C24'],
+    mutate: (m) => { m.manualFields[0].id = '示例.手动'; },
+  },
+  {
+    name: 'C24：手填列与同角色资源同名（双入口）', ok: false, codes: ['C24'],
+    mutate: (m) => { m.manualFields[0] = { ...m.manualFields[0], id: '卡卡罗.resCol', chr: '卡卡罗', label: '剑势层数' }; },
+  },
+  {
+    name: 'C24：手填列 kind 不在词表', ok: false, codes: ['C24'],
+    mutate: (m) => { m.manualFields[0].kind = 'counter'; },
+  },
+  // ── v2 新结构：WindowDef opens / 收窄（C25）
+  {
+    name: 'C25：开窗 dur 写 0', ok: false, codes: ['C25'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens[0].dur = 0; },
+  },
+  {
+    name: 'C25：开窗项 refresh 非法', ok: false, codes: ['C25'],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens[0].refresh = 'merge'; },
+  },
+  {
+    name: 'C25：窗口有 opens[] 但没有任何 role="open" 写点', ok: false, codes: ['C25'],
+    mutate: (m) => { m.stateWrites = m.stateWrites.filter((w) => w.id !== '卡卡罗.kkSAUntil#set1'); },
+  },
+  {
+    name: 'v2 正例：多开窗（不同技能不同时长）+ 逐条 refresh', ok: true, codes: [],
+    mutate: (m) => {
+      pickRes(m, '卡卡罗.kkSAUntil').opens.push({ on: 'hit', when: { skill: '变11' }, dur: 6, refresh: 'keep' });
+      m.stateWrites.push({
+        id: '卡卡罗.kkSAUntil#set3', res: '卡卡罗.kkSAUntil', op: 'set', role: 'open',
+        value: { mode: 'expr', value: 'max(res.kkSAUntil, t + 6)' }, on: 'hit', phase: 'pre',
+        when: { skill: '变11' }, attribution: { by: 'self', scope: 'self' }, why: '第二条开窗（保留式）',
+      });
+    },
+  },
+  {
+    name: 'v2 正例：开窗带 gate（旧 `if` 不再让窗口候选被拒）', ok: true, codes: [],
+    mutate: (m) => { pickRes(m, '卡卡罗.kkSAUntil').opens[0].gate = ['chain >= 1']; },
   },
 ];
 

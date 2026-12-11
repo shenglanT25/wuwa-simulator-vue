@@ -43,7 +43,7 @@ import path from 'node:path';
 import process from 'node:process';
 import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
-import { validateModel, collectAxisReads, DEFAULT_SIG_KEYS, KINDS } from './resource-model-schema.mjs';
+import { validateModel, collectAxisReads, DEFAULT_SIG_KEYS, KINDS, DECAYS } from './resource-model-schema.mjs';
 
 // ────────────────────────────────────────────────────────────── 冻结口径
 
@@ -71,14 +71,14 @@ export const FROZEN = [
     title: 'scope:target × stack 按目标分桶',
     decision: '旧 `targetScoped:true` → `scope:"target"`；数值资源（energy/stack/count）按目标分桶（bucket=perTarget）；window/flag/form/internal 只声明 scope、不分桶（总账 §3.13）。',
     enforced: 'bucketOf() 的产物写进每条资源的 `legacy.notes`；报告单列「非数值 targetScoped」差异（引擎 `_set` 对它们**也**按目标记账）。',
-    note: '现库 3 条 targetScoped 全是非数值（2 时刻戳 + 1 flag）⇒ 按本口径 0 条进桶；差异由 B1c 定夺（放宽口径 or 改引擎）。',
+    note: '现库 3 条 targetScoped 全是非数值（千咲 2 时刻戳 + 1 flag）⇒ 按本口径 0 条进桶；B1c 已逐条登记为 targetScoped.nonNumeric（待裁：放宽口径 or 改引擎）。',
   },
   {
     id: 'F4-flag-bool',
     title: 'flag 只允许布尔写',
     decision: '`kind:"flag"` 的资源：`set` 必须是布尔字面量或布尔表达式；`gain/take` 一律拒绝（flag 不参与数值写）。',
     enforced: 'assertFlagWrites() + B1a C8；违规先报 ADAPTER.FLAG_NUMERIC_WRITE（不等 validateModel）。',
-    note: '现库 1 条违规：景燃 `lx` 用 1/1/0 写；B1c 改成 true/false 即可（引擎 `_set` 对 flag 走 `!!v`，运行时等价）。',
+    note: '现库 1 条违规 3 处：景燃 `lx` 用 1/1/0 写。B1c 认定这是**数据卫生**问题（模型无缺口），按派单不改生产数据 ⇒ 登记 flag.numericWrite（data-defect、不计 blocksB1c）。',
   },
   {
     id: 'F5-param-na',
@@ -125,6 +125,8 @@ export const ADAPTER_CODES = {
 /** 时刻戳类资源的键名线索（与总账 §4.1 同一张表；不是充分条件，还要时间写点/哨兵佐证）。 */
 export const TIMESTAMP_KEY = /(Until|Last|At|From|Start|Done|Used|Ok|Ready)$/;
 const TIMESTAMP_LABEL = /(时刻|时间|窗口|截止|到期|起点|结束|失效)/;
+/** 「冷却/下次可用」类标签只有**配上时间写点**才算时刻戳（否则「冷却层数」这类计数会被误判成 form）。 */
+const TIMEY_LABEL = /(冷却|下次|可触发|可获得|可消耗|可召唤)/;
 /** `t` 作为独立变量出现（`res.stk > 0 ? res.winStart : t` 也算）。 */
 const TIME_VAR = /(^|[^\w.$])t([^\w]|$)/;
 /** 开窗写法：`t + N`（N 为字面量）。 */
@@ -162,43 +164,44 @@ export const FIELD_MAP = [
   { legacy: 'rules[].if', model: 'SourceDef/ConsumerDef.gate[]', transform: '既有表达式直搬（F6）' },
   { legacy: 'rules[].chainMin', model: 'gate[] + "chain >= N"', transform: '既有变量表达式（F6）' },
   { legacy: 'rules[].gate{res,min}', model: 'gate[] + "res.<键> >= <min>"', transform: '结构化简写 → 既有表达式（F6）' },
-  { legacy: 'rules[].tick/append/emit/buff/add/use/target/log/write/stamp/seqPush/seqClear/heal/...', model: '—', transform: '不在资源模型面（乘区/Buff/追加段/序列/治疗）：逐 op 计数进未映射' },
-  { legacy: 'rules[].set（数值/flag/form）', model: '—', transform: '模型无写原语：逐条进未映射；布尔 flag 写先过 F4' },
-  { legacy: 'rules[].set（t + N / max(res, t+N) / -1、0 关窗）', model: 'WindowDef.open/refresh/close', transform: '只升「单开窗 + 无 if + 单技能触发 + 哨兵 -99」的子集' },
-  { legacy: 'stack.<键>', model: 'resources[].kind:"stack"', transform: 'max/label/mode 直搬；dur/decay 无模型字段 ⇒ 未映射' },
-  { legacy: 'stack.<键>.buff[].per/zone', model: 'passives[]（linear）', transform: '只搬纯 {id,name,per,zone(,team,scope,elemType)} 形；其余进未映射' },
-  { legacy: 'res.<键>.passive', model: 'readers[]', transform: '旧条目只有散文（what/kind），缺 threshold/per/zone ⇒ 未映射（1 条）' },
+  { legacy: 'rules[].set', model: 'stateWrites[]', transform: 'B1c：赋值型写原语（set/add/take/clear），flag 布尔 / 数值分型；窗口写点带 role=open|refresh|close|stamp' },
+  { legacy: 'rules[].set（数值/flag/form）', model: '—', transform: '唯一例外：flag 的数值写（F4 拒绝，登记 flag.numericWrite）' },
+  { legacy: 'rules[].set（t + N / max(res, t+N) / -1、0 关窗）', model: 'WindowDef.opens[]/refresh/close + StateWriteDef.role', transform: '收窄后升窗：多条开窗、带 if、非命中触发都可表达；init 必须是负数哨兵' },
+  { legacy: 'stack.<键>', model: 'resources[].kind:"stack"', transform: 'max/label/mode 直搬；B1c 起 dur/decay 进 resources[].stack' },
+  { legacy: 'stack.<键>.dur / decay', model: 'resources[].stack.dur / .stack.decay', transform: 'B1c 新字段（dur:{mode,value}、decay ∈ refresh|layer|none|tick）' },
+  { legacy: 'stack.<键>.buff[].per/zone', model: 'passives[]（linear）', transform: 'B1c 起支持 min/gate/onlySkills/onlyTypes/type/forChr/who/presence/elemType/effect 修饰' },
+  { legacy: 'stack.<键>.buff[].value + if + who', model: 'passives[]（conditional）', transform: 'B1c 新档：条件成立给固定值（不随层数放大）' },
+  { legacy: 'rules[].anyChr', model: 'sources/consumers/stateWrites[].anyChr + attribution.by="anyChr"', transform: 'B1c 新归属：队伍中任意角色触发，收益记给资源持有者（C21 双向）' },
+  { legacy: 'rules[].take.icd', model: 'consumers[].icd', transform: 'B1c 新字段（清宵 jue 的 1 秒 ICD）' },
+  { legacy: 'rules[].if / chainMin / gate（消耗侧）', model: 'consumers[].gate[]', transform: 'B1c 新字段：消耗侧的门不再只写进 note' },
+  { legacy: 'res.<键>.passive', model: 'readers[]', transform: '旧条目只有散文（what/kind），缺 threshold/per/zone ⇒ 未映射（1 条，待裁）' },
   { legacy: 'DATA_AXIS_FIELDS._axis.fields[]', model: 'axisInputs[]', transform: '按本角色实际读取的键取子集；label/opts/unit 进未映射' },
-  { legacy: 'DATA_RES_GAIN.<角色>', model: 'SourceDef[]', transform: 'normal/coop 两支无对应 when 键 ⇒ 整块未映射（不猜分支）' },
-  { legacy: 'DATA_STATES_GENERIC[]', model: '—', transform: '受益者条件包（whenSet）无模型字段 ⇒ 整块未映射' },
+  { legacy: 'DATA_RES_GAIN.<角色>', model: 'resGain{branches, window}', transform: 'B1c 新实体：normal/coop 两支 + 「同类每 N 秒」窗口规则' },
+  { legacy: 'DATA_STATES_GENERIC[]', model: 'scope:"generic" 的模型包', transform: 'B1c 新实体：whenSet/instantiate + 自带 res/stack/rules；无资源的块进 genericRule.outOfFace' },
+  { legacy: 'DATA_AXIS_RES_COL.<角色>（无同名 res）', model: 'manualFields[]', transform: 'B1c 新实体：id=<角色>.resCol，label/kind/why 直搬' },
 ];
 
-/** 未映射类别（报告按此分组；`blocksB1c` 表示 B1c 必须先补模型字段）。 */
+/** 未映射类别（报告按此分组）。
+ *  `blocksB1c`：这条缺口是否还要 B1c 补模型字段（B1c 已补的类别整类消失）。
+ *  `nature`：unmapped（模型仍缺）｜ambiguous（真歧义）｜pending（待 Wu 裁定）｜beyond-model（超出资源模型面）｜data-defect（数据卫生，不改生产数据）。
+ */
 export const UNMAPPED_CLASSES = [
-  { code: 'rule.op.outOfResourceFace', blocksB1c: false, nature: 'out-of-scope', desc: '乘区/Buff/追加段/序列/治疗等非资源原语（不在 B1b 迁移面）' },
-  { code: 'stateWrite.numeric', blocksB1c: true, nature: 'unmapped', desc: '数值 set：模型无写原语（SourceDef 是 +N、ConsumerDef 是 −N，都不是赋值）' },
-  { code: 'stateWrite.flag', blocksB1c: true, nature: 'unmapped', desc: 'flag set：布尔写也没有模型实体（C8 只禁数值写，没给写原语）' },
-  { code: 'flag.numericWrite', blocksB1c: true, nature: 'unmapped', desc: 'flag 被数值 set 写（F4 拒绝该写并登记；B1c 改成 true/false）' },
-  { code: 'stateWrite.form', blocksB1c: true, nature: 'unmapped', desc: '时刻戳 set：未升 WindowDef 的写点（开窗触发/条件无法用 open.at 表达）' },
-  { code: 'window.rejected', blocksB1c: true, nature: 'ambiguous', desc: '窗口候选被判不升（多开窗/带 if/哨兵不是 -99/写法不是 t+N）' },
-  { code: 'stack.duration', blocksB1c: true, nature: 'unmapped', desc: 'stack.dur/decay：模型无字段（层数时长/刷新/衰减语义）' },
-  { code: 'stack.buff.shape', blocksB1c: true, nature: 'unmapped', desc: 'stack.buff 非纯线性形（min/if/value/who/onlySkills/onlyTypes/forChr）' },
-  { code: 'passive.legacyProse', blocksB1c: true, nature: 'unmapped', desc: '旧 res.passive 只有散文，缺 threshold/per/zone，不能构造 PassiveDef' },
-  { code: 'reader.expression', blocksB1c: false, nature: 'out-of-scope', desc: 'add/use/if/set 里的资源读取未抽成 PassiveDef（属乘区面，B1c 按表达式抽）' },
-  { code: 'axisInput.extraFields', blocksB1c: false, nature: 'out-of-scope', desc: 'AxisInputDef 无 label/opts/unit 字段（UI 文案丢失）' },
-  { code: 'resCol.noResource', blocksB1c: true, nature: 'unmapped', desc: 'DATA_AXIS_RES_COL 有条目但该角色没有同名资源（丹瑾 彤华 / 爱弥斯 即刻响应）' },
+  { code: 'rule.op.outOfResourceFace', blocksB1c: false, nature: 'beyond-model', desc: '乘区/Buff/追加段/序列/治疗等非资源原语（不在资源模型面）' },
+  { code: 'genericRule.outOfFace', blocksB1c: false, nature: 'beyond-model', desc: '通用块里只有乘区/Buff/追加段规则（没有资源实体）—— 逐规登记，不硬造实体' },
+  { code: 'flag.numericWrite', blocksB1c: false, nature: 'data-defect', desc: 'flag 被数值 set 写（F4 拒绝；已知 3 条景燃 lx，按派单不得改生产数据）' },
+  { code: 'window.partial', blocksB1c: true, nature: 'pending', desc: '窗口候选但不满足收窄条件（读法/哨兵/写法）—— 已按 form.role+写原语建模，WindowDef 糖待裁' },
+  { code: 'stack.buff.shape', blocksB1c: true, nature: 'ambiguous', desc: 'stack.buff 形状模型仍表达不了（无 per 也无 value / per+value 双算 / 未知键）' },
+  { code: 'passive.legacyProse', blocksB1c: true, nature: 'pending', desc: '旧 res.passive 只有散文，缺 threshold/per/zone（卡提希娅决意）—— 需原文裁定' },
+  { code: 'resGain.noResource', blocksB1c: true, nature: 'ambiguous', desc: 'DATA_RES_GAIN 指向的【资源】在本角色没有同名声明' },
   { code: 'resCol.ambiguous', blocksB1c: true, nature: 'ambiguous', desc: '资源列 label 命中多条资源' },
-  { code: 'condTerm.deprecated', blocksB1c: false, nature: 'unmapped', desc: '条件术语已 `_deprecated`（迁移时物理删除或留待下一批）' },
-  { code: 'resGain.branch', blocksB1c: true, nature: 'unmapped', desc: 'DATA_RES_GAIN 的 normal/coop 分支缺 when 键，整块不迁' },
-  { code: 'genericBlock', blocksB1c: true, nature: 'unmapped', desc: 'DATA_STATES_GENERIC 的 whenSet 条件包无模型字段' },
-  { code: 'rule.anyChr', blocksB1c: true, nature: 'unmapped', desc: 'anyChr（逐角色实例化）无模型字段' },
-  { code: 'consumer.icd', blocksB1c: true, nature: 'unmapped', desc: 'ConsumerDef 无 icd 字段（旧 take 的间隔丢失）' },
-  { code: 'consumer.gate', blocksB1c: true, nature: 'unmapped', desc: 'ConsumerDef 无 gate 字段（SourceDef 有）—— 消耗侧的门只能写进 note' },
+  { code: 'targetScoped.nonNumeric', blocksB1c: true, nature: 'pending', desc: 'targetScoped 但 kind 非数值：F3 不分桶，与引擎 `st.tres` 分桶存在差异（W-20 口径待裁）' },
+  { code: 'reader.expression', blocksB1c: false, nature: 'out-of-scope', desc: 'add/use/if/set 里的资源读取未抽成 PassiveDef（属乘区面，B1d 按表达式抽 198 处）' },
+  { code: 'axisInput.extraFields', blocksB1c: false, nature: 'out-of-scope', desc: 'AxisInputDef 无 label/opts/unit 字段（UI 文案丢失）' },
+  { code: 'condTerm.deprecated', blocksB1c: false, nature: 'out-of-scope', desc: '条件术语已 `_deprecated`（迁移时物理删除或留待下一批）' },
   { code: 'phase.synthetic', blocksB1c: false, nature: 'out-of-scope', desc: '非命中事件的 phase 由引擎缺省派生（pre），模型仍要求必填' },
   { code: 'per.derived', blocksB1c: false, nature: 'out-of-scope', desc: '旧规则无 per 字段，按 on 派生（hit→hit，事件→action）' },
-  { code: 'targetScoped.nonNumeric', blocksB1c: true, nature: 'ambiguous', desc: 'targetScoped 但 kind 非数值：按 F3 不分桶，与引擎 `st.tres` 分桶存在差异' },
   { code: 'determinism.inferred', blocksB1c: false, nature: 'ambiguous', desc: '旧声明缺 gen，但来源里有 axisVal ⇒ 包内派生 unknown（来源聚合，不是猜）' },
-  { code: 'res.max.dropped', blocksB1c: false, nature: 'unmapped', desc: 'C1 要求非数值资源不得有 max，旧哨兵值被丢弃' },
+  { code: 'res.max.dropped', blocksB1c: false, nature: 'out-of-scope', desc: 'C1 要求非数值资源不得有 max，旧哨兵值被丢弃（值仍留在 legacy.notes/未映射明细）' },
 ];
 
 // ────────────────────────────────────────────────────────────── 小工具
@@ -383,9 +386,10 @@ const numericKindOf = (def) => {
 
 const isTimestamp = (rid, def, setWrites) => {
   const keyHit = TIMESTAMP_KEY.test(rid);
-  const labelHit = TIMESTAMP_LABEL.test(String(def.label || ''));
+  const label = String(def.label || '');
   const sentinel = def.init === -99 || def.init === -1;
   const timeWrite = setWrites.some((w) => typeof w.value === 'string' && TIME_VAR.test(w.value));
+  const labelHit = TIMESTAMP_LABEL.test(label) || (TIMEY_LABEL.test(label) && timeWrite);
   if (!keyHit && !labelHit) return false;
   return sentinel || timeWrite || labelHit;
 };
@@ -492,68 +496,181 @@ function perOf(rule) {
   return rule.on === 'hit' ? 'hit' : 'action';
 }
 
-// ────────────────────────────────────────────────────────────── 窗口候选
 
-/**
- * 判断一条时刻戳资源能否升成 WindowDef。
- * 只升「单开窗 + 无 if + 单技能触发 + 哨兵 -99 + 其余写点只做关窗/保留」；
- * 其余逐条给出拒绝原因（进 window.rejected），**不猜 refresh/cond**。
- */
-function windowPlan(chr, rid, def, writes, maxIsNumber) {
-  const reasons = [];
-  const opens = [];
-  const closes = [];
-  let keep = false;
-  // 「窗口候选」= 至少有一条 `t + N` 开窗写点；`Icd/Last/Next` 这类纯时刻戳不是窗口候选，
-  // 不该被算成「被判不升」（那是两类东西，混在一起会把 77 条时刻戳写成 77 个失败候选）。
-  const candidate = writes.set.some((w) => typeof w.value === 'string' && OPEN_EXPR.test(w.value));
-  if (!candidate) {
-    return { chr, rid, candidate: false, ok: false, reasons: ['没有 `t + N` 开窗写点（纯时刻戳/簿记，不是窗口）'], plan: null, openRule: null, closeRules: [], keep: false };
-  }
-  if (!maxIsNumber) reasons.push('max 不是数值（窗口哨兵上限必须是数字）');
-  if (def.init !== -99) reasons.push(`init 不是 -99 哨兵（当前 ${JSON.stringify(def.init)}）`);
-  for (const w of writes.set) {
-    const v = w.value;
-    if (typeof v === 'number' && (v === 0 || v === -1)) { closes.push(w); continue; }
-    if (typeof v === 'string') {
-      const open = v.match(OPEN_EXPR);
-      if (open) { opens.push({ ...w, dur: Number(open[1]) }); continue; }
-      const keepM = v.match(KEEP_EXPR);
-      if (keepM && keepM[1] === rid) { keep = true; continue; }
-    }
-    reasons.push(`rules[${w.ruleIndex}].set 写法 ${JSON.stringify(v)} 不能表达成 open/refresh/close`);
-  }
-  if (opens.length === 0) reasons.push('没有 `t + N` 开窗写点');
-  if (opens.length > 1) reasons.push(`多条开窗写点（${opens.length} 条）→ WindowDef.open 只能写一条`);
-  if (opens.length === 1) {
-    const o = opens[0];
-    if (present(o.rule.if)) reasons.push(`开窗规则带 if（rules[${o.ruleIndex}]）→ open.at 表达不了条件`);
-    if (o.rule.on !== 'hit') reasons.push(`开窗规则不是命中档（on=${o.rule.on}）`);
-    const skills = o.rule.when ? (present(o.rule.when.skill) ? [o.rule.when.skill] : asArray(o.rule.when.skills)) : [];
-    if (!present(o.rule.when) || skills.length !== 1) reasons.push('开窗规则的 when 不是单一技能（open.at 需要一个触发点）');
-  }
-  for (const c of closes) {
-    if (present(c.rule.if)) reasons.push(`关窗规则带 if（rules[${c.ruleIndex}]）→ close.cond 表达不了条件`);
-  }
-  const ok = reasons.length === 0;
-  const plan = ok ? {
-    open: {
-      at: `${opens[0].rule.on}:${present(opens[0].rule.when.skill) ? opens[0].rule.when.skill : asArray(opens[0].rule.when.skills)[0]}`,
-      dur: opens[0].dur,
-    },
-    refresh: keep ? 'keep' : 'reset',
-    close: { when: 'expire' },
-  } : null;
-  return { chr, rid, candidate, ok, reasons, plan, openRule: opens.length === 1 ? opens[0].ruleIndex : null, closeRules: closes.map((c) => c.ruleIndex), keep };
+// ────────────────────────────────────────────────────────────── 主转换
+
+const NO_READER_TEMPLATE = (n) => (n > 0
+  ? `旧声明没有 passive 读者；资源在 ${n} 处表达式里被读取（add/use/if/set 值），B1c 未抽成 PassiveDef（属乘区面，B1d 按表达式抽）`
+  : '旧声明没有 passive 读者，也没有表达式读取点（资源只作记账/UI 入口；B1c 按原文复核是否死资源）');
+
+/** 时刻类资源的读法：窗口（t < res.x）与冷却（t >= res.x）靠它区分，是「候选收窄」的机器判据。 */
+function readPatterns(rid, text) {
+  const k = escapeRe(rid);
+  const re = (op) => new RegExp(`t\\s*${op}\\s*res\\.${k}(?![\\w$])`, 'u');
+  return { lt: re('<').test(text), lte: re('<=').test(text), gte: re('>=').test(text), gt: re('>').test(text) };
 }
 
-// ────────────────────────────────────────────────────────────── 读者 / 写点断言
+const isSelfRef = (rid, v) => typeof v === 'string'
+  && new RegExp(`(?<![\\w$.])res\\s*\\.\\s*${escapeRe(rid)}(?![\\w$])`, 'u').test(v);
+
+/**
+ * 窗口候选收窄（B1c 缺口 9）：先看**写点结构**，再看读法，最后才看标签。
+ *   ① 没有开窗写点 ⇒ 不是窗口候选：标签含「下次/可触发/冷却」判 icd，其余判 stamp（记录/归一化戳）；
+ *   ② 有开窗写点 + 有负数关窗写点 ⇒ window（开/关成对是窗口最硬的证据）；
+ *   ③ 有开窗写点 + 读法含窗内（`t < res.x` / `t <= res.x`）⇒ window；
+ *   ④ 有开窗写点 + 标签是「下次可用」且无窗内读法 ⇒ icd（`t + N` 只是冷却终点）；
+ *   ⑤ 其余有开窗写点的按 window（时间戳+开窗写点本身就表达窗；升 WindowDef 仍要过 init 哨兵/写法检查）。
+ * 被判 icd/stamp 的资源仍完整建模（form.role + StateWriteDef.role=stamp），只是不升 WindowDef。
+ */
+const NEXT_LABEL = /(下次|可触发|可获得|可消耗|可召唤|冷却|Icd|Next)/u;
+const STAMP_LABEL = /(开始|起点|Start|上次|Last|基准)/u;
+/** 「窗」类标签：截止/窗口/到期/结束。关窗写点只有配上它（或窗内读法/开窗写点）才算窗口，否则只是归零簿记。 */
+const WINDOW_LABEL = /(截止|窗口|到期|结束|Until|End)/u;
+
+function formRoleOf({ rid, def, setWrites, readText }) {
+  const reads = readPatterns(rid, readText);
+  const label = String((def && def.label) || '');
+  const hasOpen = setWrites.some((w) => openSpecOf(w) !== null);
+  const hasClose = setWrites.some((w) => { const n = numericOf(w.value); return n !== null && n <= 0; });
+  const windowish = hasOpen || reads.lt || reads.lte || WINDOW_LABEL.test(label) || WINDOW_LABEL.test(rid);
+  if (hasClose && windowish) {
+    return {
+      role: 'window',
+      basis: hasOpen ? '开窗写点 + 负数关窗写点成对 ⇒ 窗口' : '只有负数关窗写点（开窗由 init 表达式/轴级输入决定）⇒ 窗口，但 open 写点缺',
+    };
+  }
+  if (!hasOpen) {
+    if (NEXT_LABEL.test(label) || NEXT_LABEL.test(rid)) return { role: 'icd', basis: '只有记录写点，标签是「下次可用」⇒ 冷却戳' };
+    return { role: 'stamp', basis: STAMP_LABEL.test(label) ? '记录型时间戳（开始/上次/基准）' : '只有记录/归一化写点（既无开窗也非下次可用）' };
+  }
+  if (reads.lt || reads.lte) return { role: 'window', basis: '开窗写点 + 窗内读法（t<res.x）⇒ 窗口' };
+  if (NEXT_LABEL.test(label) || NEXT_LABEL.test(rid)) return { role: 'icd', basis: '开窗写点只是冷却终点（标签「下次可用」且无窗内读法）⇒ 冷却戳' };
+  return { role: 'window', basis: '开窗写点 + 截止/窗口类标签 ⇒ 窗口（无显式关窗写点，按到期关）' };
+}
+
+/** 动态开窗时长：`t + (chain >= 4 ? 17 : 10)` —— 能识别，但 WindowDef.opens[].dur 只收正数（进 window.partial 待裁）。 */
+const DYN_OPEN = /^\s*t\s*\+\s*(.+)$/;
+
+/** 开窗写点 → {kind:'open'|'refresh', dur, durExpr?}；不是开窗写法返回 null。 */
+function openSpecOf(w) {
+  const v = w.value;
+  if (typeof v !== 'string') return null;
+  const m = v.match(OPEN_EXPR);
+  if (m) return { kind: 'open', dur: Number(m[1]), refresh: 'reset' };
+  const k = v.match(KEEP_EXPR);
+  if (k) return { kind: 'refresh', dur: Number(k[2]), refresh: 'keep' };
+  const dyn = v.match(DYN_OPEN);
+  if (dyn && !/^\s*-/.test(dyn[1])) return { kind: 'open', dur: null, durExpr: String(dyn[1]).trim(), refresh: 'reset' };
+  return null;
+}
+
+/** 关窗写点：负数/0 哨兵（可带条件 → close.cond；多条件按 || 合）。 */
+function closeSpecOf(closes, chr) {
+  const conds = [];
+  for (const c of closes) {
+    const gates = gateExprs(c.rule, `${chr}.rules[${c.ruleIndex}]`);
+    if (gates.length === 1) conds.push(gates[0]);
+    else if (gates.length > 1) conds.push(`(${gates.join(' && ')})`);
+  }
+  if (conds.length === 1) return { when: 'cond', cond: conds[0] };
+  if (conds.length > 1) return { when: 'cond', cond: conds.map((c) => `(${c})`).join(' || ') };
+  return { when: 'expire' };
+}
+
+/** 数值/数值字符串（旧库把哨兵写成 "-99" 字符串的也认）。 */
+const numericOf = (v) => {
+  if (isNum(v)) return v;
+  if (typeof v === 'string' && /^\s*-?\d+(\.\d+)?\s*$/.test(v)) return Number(v);
+  return null;
+};
+
+/** 写点的机器类别：开窗 / 续期 / 关窗 / 纯时刻记录（表达不了返回 null）。 */
+function writeKindOf(rid, v) {
+  const spec = openSpecOf({ value: v });
+  if (spec) return spec.kind;
+  const n = numericOf(v);
+  if (n !== null && n <= 0) return 'close';
+  if (typeof v === 'string' && v.trim() === 't') return 'stamp';
+  if (isSelfRef(rid, v)) return 'stamp';
+  return null;
+}
+
+/**
+ * 写点相对窗口/时刻戳的角色（StateWriteDef.role）。
+ * 注意：冷却戳（form.role="icd"）的 `t + N` 是「下次可用时刻」，记 stamp 而不是 open —— 否则窗口对账会被冷却戳污染。
+ */
+function writeRoleOf(rid, kind, w, formRole) {
+  if (kind !== 'window' && kind !== 'form') return undefined;
+  const k = writeKindOf(rid, w.value);
+  if (k === null) return undefined;
+  if (kind === 'form' && formRole !== 'window') return k === 'close' ? 'close' : 'stamp';
+  return k === 'open' ? 'open' : k === 'refresh' ? 'refresh' : k === 'close' ? 'close' : 'stamp';
+}
+
+/**
+ * 窗口判定（收窄 + 可表达性）：
+ *   · 候选 = 有开窗写点；不是候选 ⇒ 不产 window.partial（那是另一类东西，不是「候选被拒」）；
+ *   · 候选但读法/哨兵/写法不满足 ⇒ form.role="window" + `window.partial`（真歧义/待裁，逐条写原因）；
+ *   · 全部满足 ⇒ 升 WindowDef（opens[]/refresh/close）。
+ */
+function windowPlan(chr, rid, def, writes, readText) {
+  const role = formRoleOf({ rid, def, setWrites: writes.set, readText });
+  const opens = [];
+  const closes = [];
+  const stamps = [];
+  const rejected = [];
+  for (const w of writes.set) {
+    const k = writeKindOf(rid, w.value);
+    if (k === 'open' || k === 'refresh') { opens.push({ ...w, ...openSpecOf(w) }); continue; }
+    if (k === 'close') { closes.push(w); continue; }
+    if (k === 'stamp') { stamps.push(w); continue; }
+    rejected.push(w);
+  }
+  // 收窄：判为窗口（开窗写点或关窗写点 + 读法/标签证据）才算候选；ICD/记录戳即使写了 t+N 也不是窗口
+  const candidate = role.role === 'window';
+  if (!candidate) {
+    return {
+      chr, rid, candidate: false, role: role.role, basis: role.basis, ok: false, reasons: [role.basis], plan: null,
+      openRules: [], closeRules: closes.map((c) => c.ruleIndex), stampRules: stamps.map((s) => s.ruleIndex),
+      strayOpenRules: opens.map((o) => o.ruleIndex),
+    };
+  }
+  const reasons = [];
+  if (!isNum(def.max)) reasons.push('max 不是数值（窗口哨兵上限必须是数字）');
+  if (!(isNum(def.init) && def.init < 0)) {
+    reasons.push(`init 不是负数哨兵（当前 ${JSON.stringify(def.init)}）—— 0/正数会让「未开窗」看起来像窗内，需先裁定哨兵`);
+  }
+  if (opens.length === 0) reasons.push('没有开窗写点（窗口起点由 init 表达式/轴级输入决定，WindowDef.open 表达不了）');
+  for (const o of opens) {
+    if (o.durExpr) reasons.push(`rules[${o.ruleIndex}] 的开窗时长是表达式 ${o.durExpr}（WindowDef.opens[].dur 只收正数）`);
+    else if (!(o.dur > 0)) reasons.push(`rules[${o.ruleIndex}] 的开窗时长 ${o.dur} 不是正数`);
+  }
+  for (const w of rejected) reasons.push(`rules[${w.ruleIndex}].set = ${JSON.stringify(w.value)} 既不是 t+N 开窗/续期、也不是关闭/归一化写点`);
+  const plan = reasons.length === 0 && opens.length > 0 ? {
+    opens: opens.map((o) => {
+      const gates = gateExprs(o.rule, `${chr}.rules[${o.ruleIndex}]`);
+      return {
+        on: o.rule.on,
+        ...(o.rule.when ? { when: clone(o.rule.when) } : {}),
+        ...(gates.length ? { gate: gates } : {}),
+        dur: o.dur,
+        refresh: o.refresh,
+      };
+    }),
+    refresh: opens.every((o) => o.refresh === 'keep') ? 'keep' : 'reset',
+    close: closeSpecOf(closes, chr),
+  } : null;
+  return {
+    chr, rid, candidate: true, role: role.role, basis: role.basis, ok: reasons.length === 0, reasons, plan,
+    openRules: opens.map((o) => o.ruleIndex), closeRules: closes.map((c) => c.ruleIndex), stampRules: stamps.map((s) => s.ruleIndex),
+  };
+}
 
 /**
  * F4 的执行点：flag 只能被布尔 set 写。
  * - `gain`/`take` 会生成数值型的 SourceDef/ConsumerDef ⇒ **硬错误**（C8/INV-10，直接 fail-fast）；
- * - `set` 数值写不会进模型（模型本来就没有写原语）⇒ **拒绝该写并登记 violation**，包仍可产出，
- *   报告逐条点名（B1c 改成 true/false 即可；引擎 `_set` 对 flag 走 `!!v`，运行时等价）。
+ * - `set` 数值写不会进模型（B1c 起 flag 的布尔写走 StateWriteDef；数值写仍是数据缺陷）
+ *   ⇒ **拒绝该写并登记 violation**，包仍可产出（引擎 `_set` 对 flag 走 `!!v`，改成 true/false 即等价）。
  */
 function assertFlagWrites(chr, rid, kind, writes) {
   if (kind !== 'flag') return [];
@@ -578,28 +695,55 @@ function assertFlagWrites(chr, rid, kind, writes) {
   }));
 }
 
-/** stack.buff[] → PassiveDef{kind:'linear'}；形状不纯就回原因（进未映射）。 */
-function linearReaderOf(buff, { chr, rid, duration }) {
+/** 旧 stack.buff 里模型认识的键（其余一律进未映射，不静默丢）。 */
+const BUFF_KEYS = ['id', 'name', 'per', 'value', 'min', 'if', 'zone', 'team', 'scope', 'elemType',
+  'onlySkills', 'onlyTypes', 'type', 'forChr', 'who', 'effect', 'dur'];
+
+/**
+ * stack.buff[] → PassiveDef（B1c 缺口 5：非纯线性形）。
+ *   · 有 per 无 value ⇒ kind:"linear"（每层系数；可挂 min/gate/onlySkills/onlyTypes/skillType/forChr/who/presence/elemType/effect）
+ *   · 有 value 无 per ⇒ kind:"conditional"（条件成立给固定值）
+ *   · per 与 value 同时出现 ⇒ 不猜（进未映射，属真歧义）
+ */
+function buffReaderOf(buff, { chr, rid, duration }) {
   if (!isObj(buff)) return { reason: `buff 不是对象（${typeName(buff)}）` };
-  const extra = Object.keys(buff).filter((k) => !['id', 'name', 'per', 'zone', 'team', 'scope', 'elemType'].includes(k));
+  const extra = Object.keys(buff).filter((k) => !BUFF_KEYS.includes(k));
   if (extra.length) return { reason: `含模型无字段的键：${extra.join('/')}` };
-  if (!present(buff.per)) return { reason: '没有 per（是动态 buff 而不是每层线性系数）' };
+  const hasPer = present(buff.per);
+  const hasValue = present(buff.value);
+  if (!hasPer && !hasValue) return { reason: '既没有 per（每层线性）也没有 value（条件固定值）' };
+  if (hasPer && hasValue) return { reason: 'per 与 value 同时存在（会双算）—— 原文语义需裁定' };
   if (!present(buff.zone)) return { reason: '没有 zone（乘区未知）' };
-  const per = isNum(buff.per) ? buff.per : String(buff.per);
-  return {
-    reader: {
-      id: null, // 由调用方按顺序补 #pas<n>（保持确定性）
-      res: `${chr}.${rid}`,
-      kind: 'linear',
-      per,
-      zone: String(buff.zone),
-      scope: (buff.team === true || buff.scope === 'team') ? 'team' : 'self',
-      ...(isNum(duration) && duration > 0 ? { duration } : {}),
-      ...(present(buff.id) ? { buffRef: String(buff.id) } : {}),
-      why: `stack.buff${buff.id ? `[${buff.id}]` : ''}「${buff.name || rid}」：每层 ${buff.per} 进 ${buff.zone} 乘区`,
-      note: `旧 buff 形状：${Object.keys(buff).sort().join(',')}${present(buff.elemType) ? `；elemType=${buff.elemType}（模型无字段）` : ''}`,
-    },
+  if (present(buff.scope) && !['self', 'team', 'onfield', 'backstage'].includes(buff.scope)) {
+    return { reason: `scope="${buff.scope}" 不在 self/team/onfield/backstage 里` };
+  }
+  const kind = hasValue ? 'conditional' : 'linear';
+  const reader = {
+    id: null, // 由调用方按顺序补 #pas<n>（保持确定性）
+    res: `${chr}.${rid}`,
+    kind,
+    zone: String(buff.zone),
+    scope: (buff.team === true || buff.scope === 'team') ? 'team' : 'self',
+    why: `stack.buff${buff.id ? `[${buff.id}]` : ''}「${buff.name || rid}」：`
+      + (hasValue ? `条件成立时 ${buff.value} 进 ${buff.zone} 乘区` : `每层 ${buff.per} 进 ${buff.zone} 乘区`),
+    note: `旧 buff 形状：${Object.keys(buff).sort().join(',')}`,
   };
+  if (hasPer) reader.per = isNum(buff.per) ? buff.per : String(buff.per);
+  if (hasValue) reader.value = isNum(buff.value) ? buff.value : String(buff.value);
+  if (present(buff.min)) reader.min = buff.min;
+  if (present(buff.if)) reader.gate = [String(buff.if)];
+  if (present(buff.onlySkills)) reader.onlySkills = asArray(buff.onlySkills).map(String);
+  if (present(buff.onlyTypes)) reader.onlyTypes = asArray(buff.onlyTypes).map(String);
+  if (present(buff.type)) reader.skillType = String(buff.type);
+  if (present(buff.forChr)) reader.forChr = asArray(buff.forChr).map(String);
+  if (present(buff.who)) reader.who = String(buff.who);
+  if (present(buff.effect)) reader.effect = String(buff.effect);
+  if (present(buff.elemType)) reader.elemType = String(buff.elemType);
+  if (buff.scope === 'onfield' || buff.scope === 'backstage') reader.presence = buff.scope;
+  const dur = present(buff.dur) ? buff.dur : duration;
+  if (isNum(dur) && dur > 0) reader.duration = dur;
+  if (present(buff.id)) reader.buffRef = String(buff.id);
+  return { reader };
 }
 
 /** 生成 `legacy-to-model.json` 里单条资源的字段对照。 */
@@ -624,33 +768,50 @@ function fieldsOf(rdef, resource, { rid, surface, maxKept, scope, cls, ui }) {
   if (present(ui.rowField)) push(`initFromAxis.${rid}`, 'ui.rowField', `=${ui.rowField}`);
   if (present(ui.resCol)) push('DATA_AXIS_RES_COL', 'ui.resCol', `=${ui.resCol}`);
   if (present(ui.condTerm)) push('DATA_COND_TERMS', 'ui.condTerm', `=${ui.condTerm}`);
-  if (present(rdef.dur)) push('stack.dur', '—', '模型无字段（未映射）');
-  if (present(rdef.decay)) push('stack.decay', '—', '模型无字段（未映射）');
+  if (present(rdef.dur)) push('stack.dur', 'stack.dur', `=${JSON.stringify(rdef.dur)}（B1c 起有字段）`);
+  if (present(rdef.decay)) push('stack.decay', 'stack.decay', `=${JSON.stringify(rdef.decay)}（B1c 起有字段）`);
   return out;
 }
 
-// ────────────────────────────────────────────────────────────── 主转换
-
-const NO_READER_TEMPLATE = (n) => (n > 0
-  ? `旧声明没有 passive 读者；资源在 ${n} 处表达式里被读取（add/use/if/set 值），B1b 未抽成 PassiveDef（属乘区面，B1c 按表达式抽）`
-  : '旧声明没有 passive 读者，也没有表达式读取点（资源只作记账/UI 入口；B1c 按原文复核是否死资源）');
+/** 旧 `set` 写点 → StateWriteDef（B1c 缺口 1）。flag 的数值写由调用方先拦掉。 */
+function stateWriteOf(chr, rid, kind, w, n, formRole) {
+  const v = w.value;
+  const num = numericOf(v);
+  const value = typeof v === 'boolean' ? { mode: 'const', value: v }
+    : num !== null ? { mode: 'const', value: num }
+      : { mode: 'expr', value: String(v).trim() };
+  const gates = gateExprs(w.rule, `${chr}.rules[${w.ruleIndex}]`);
+  const role = writeRoleOf(rid, kind, w, formRole);
+  const wr = {
+    id: `${chr}.${rid}#set${n}`,
+    res: `${chr}.${rid}`,
+    op: 'set',
+    value,
+    on: w.rule.on,
+    phase: phaseOf(w.rule),
+    attribution: { by: w.rule.anyChr === true ? 'anyChr' : 'self', scope: 'self' },
+    why: w.rule.why,
+    legacyRule: w.ruleIndex,
+    note: '旧 rules[].set = 覆盖式赋值（引擎 `_set` 按 max 夹取、对 flag 走 !!v）',
+  };
+  if (w.rule.when) wr.when = clone(w.rule.when);
+  if (gates.length) wr.gate = gates;
+  if (w.rule.anyChr === true) wr.anyChr = true;
+  if (role) wr.role = role;
+  return wr;
+}
 
 /**
- * 把一个角色的旧声明整包转成模型包。
- * @returns {{bundle, mapping, unmapped, counts, windows, ruleOpIndex, opOutOfScope}}
- * @throws {AdapterError} 硬错误（缺字段 / 歧义 / flag 数值写 / 未知事件 / 未知 kind / 口径关闭的 param|na …）
+ * 转换一个「声明面」（角色的 res+stack+rules，或通用块的 res+stack+rules）。
+ * 角色包与通用块共用同一套转换与校验，避免两份逻辑漂移。
+ * @returns {{bundle, mapping, unmapped, violations, windows, ruleOpIndex, counts, na}}
  */
-export function convertCharacter(chr, legacy, opts = {}) {
+function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, opts, surfaceLabel }) {
+  const eventEnum = opts.eventEnum;
+  const zoneEnum = opts.zoneEnum;
   const allowGenParamNa = opts.allowGenParamNa === true;
-  const def = (legacy.states || {})[chr];
-  if (!isObj(def)) throw new AdapterError(ADAPTER_CODES.SCHEMA, chr, `DATA_STATES 里没有角色 "${chr}"`);
-  const resDefs = def.res || {};
-  const stackDefs = def.stack || {};
-  const rules = asArray(def.rules);
-  const initFromAxis = def.initFromAxis || {};
-  const eventEnum = opts.eventEnum || deriveEventEnum(legacy).events;
-  const zoneEnum = opts.zoneEnum || deriveZoneEnum(legacy).zones;
-  const writes = indexWrites(chr, def);
+  const writes = indexWrites(chr, { res: resDefs, stack: stackDefs, rules });
+  const readText = JSON.stringify({ res: resDefs, stack: stackDefs, rules });
 
   const mapping = [];
   const unmapped = [];
@@ -658,8 +819,6 @@ export function convertCharacter(chr, legacy, opts = {}) {
   const pushUnmapped = (code, entry) => unmapped.push({ class: code, chr, ...entry });
   const opOutOfScope = new Map();
 
-  // 0) 资源身份：`res` 与 `stack` 是同一个运行时槽位（引擎都写 `st.res[键]`）——
-  //    同键时**合并成一条** ResourceDef（res 出 max/init/门，stack 出层数读者与时长），并留痕。
   const union = new Map();
   for (const rid of Object.keys(resDefs)) {
     if (!isObj(resDefs[rid])) throw new AdapterError(ADAPTER_CODES.SCHEMA, rid, `res 声明必须是对象（当前 ${typeName(resDefs[rid])}）`);
@@ -679,41 +838,20 @@ export function convertCharacter(chr, legacy, opts = {}) {
     }
   }
 
-  // 1) 资源（res + stack，同键合并）
   const resources = [];
   const passives = [];
   const resMeta = new Map();
   const windows = [];
-  const resCol = (legacy.axisResCol || {})[chr];
-  const resColHit = resCol ? Object.keys(resDefs).filter((rid) => resDefs[rid].label === resCol.label) : [];
 
-  // §1.4 的 N/A：没有任何资源声明（res/stack 都空）的角色不造资源（ResourceDef[] = []），也就不用过 validateModel。
-  // 规则若存在，必然只做乘区/Buff/追加段（资源写点会在 indexWrites 提前判 TARGET_NOT_RESOURCE）。
+  // §1.4 的 N/A：没有任何资源声明（res/stack 都空）⇒ 不造资源（ResourceDef[] = []）。
   if (union.size === 0) {
-    // 规则仍逐 op 登记（她们只是没有资源，不代表规则不存在）
-    const naOps = new Map();
-    rules.forEach((rule, i) => {
-      for (const op of OUT_OF_FACE_OPS) {
-        if (!present(rule[op])) continue;
-        if (!naOps.has(op)) naOps.set(op, { count: 0, ruleIndexes: [] });
-        naOps.get(op).count++;
-        naOps.get(op).ruleIndexes.push(i);
-      }
-    });
-    const naUnmapped = [...naOps.entries()].map(([op, rec]) => ({
-      class: 'rule.op.outOfResourceFace', chr, at: chr, op, n: rec.count, ruleIndexes: rec.ruleIndexes,
-      reason: '不在资源模型面（该角色没有资源声明，规则全是乘区/Buff/追加段）',
-    }));
     return {
-      na: true,
-      bundle: { version: 1, chr, note: 'N/A：DATA_STATES 没有 res/stack（总账 §1.4：不凭空造资源）；规则只在乘区面', axisInputs: [], resources: [], sources: [], consumers: [], passives: [], anomalies: [] },
-      mapping: [], unmapped: naUnmapped, windows: [], ruleOpIndex: [], violations: [],
-      counts: { resources: 0, resKeys: 0, stackKeys: 0, sources: 0, consumers: 0, passives: 0, anomalies: 0, axisInputs: 0, windows: 0, unmapped: naUnmapped.length, outOfScopeRules: rules.length },
+      na: true, resources, passives, windows, resMeta, sources: [], consumers: [], stateWrites: [], anomalies: [],
+      mapping, unmapped, violations, ruleOpIndex: [], counts: null,
     };
   }
 
   for (const { rid, res: rres, stack: rstack } of union.values()) {
-    // 视图：stack 打底、res 覆盖（同键时 res 的 max/init/门优先；stack 的 buff/dur/decay 单独用）
     const view = { ...(rstack || {}), ...(rres || {}) };
     if (!present(view.label) && rstack && present(rstack.label)) view.label = rstack.label;
     const surface = rres && rstack ? 'res+stack' : (rres ? 'res' : 'stack');
@@ -732,7 +870,6 @@ export function convertCharacter(chr, legacy, opts = {}) {
       cls = classifyKind({ rid, def: view, surface: rres ? 'res' : 'stack', setWrites: w.set });
     }
 
-    // F4：flag 只允许布尔写（gain/take 直接抛错；set 数值写拒绝并记账）
     violations.push(...assertFlagWrites(chr, rid, cls.kind, w));
 
     const label = reqString(view.label, ADAPTER_CODES.SCHEMA, at, 'label');
@@ -766,16 +903,28 @@ export function convertCharacter(chr, legacy, opts = {}) {
     resource.scope = scope;
     if (view.skillPool === true) resource.pool = { skillPool: true };
 
-    const ui = {};
-    if (present(initFromAxis[rid])) ui.rowField = reqString(initFromAxis[rid], ADAPTER_CODES.SCHEMA, `${at}.initFromAxis`, 'rowField');
-    if (view.internal === true) ui.internal = true;
-    if (resCol && resColHit.length === 1 && resColHit[0] === rid) ui.resCol = resCol.label;
-    if (resCol && resColHit.length > 1) {
-      pushUnmapped('resCol.ambiguous', { at, reason: `DATA_AXIS_RES_COL.${chr} 的 label "${resCol.label}" 命中多条资源`, hits: resColHit });
+    // v2：层数资源的 dur/decay（旧 stack.dur / stack.decay）
+    if (cls.kind === 'stack' && (present(view.dur) || present(view.decay))) {
+      resource.stack = {};
+      if (present(view.dur)) {
+        if (isNum(view.dur)) resource.stack.dur = { mode: 'const', value: view.dur };
+        else if (typeof view.dur === 'string' && view.dur.trim()) resource.stack.dur = { mode: 'expr', value: view.dur };
+        else throw new AdapterError(ADAPTER_CODES.SCHEMA, `${at}.dur`, `stack.dur 必须是正数或表达式（当前 ${typeName(view.dur)}）`);
+      }
+      if (present(view.decay)) {
+        if (!DECAYS.includes(view.decay)) {
+          throw new AdapterError(ADAPTER_CODES.SCHEMA, `${at}.decay`, `stack.decay="${view.decay}" 不在 ${DECAYS.join('/')} 里`);
+        }
+        resource.stack.decay = view.decay;
+      }
     }
+
+    const ui = {};
+    if (present((initFromAxis || {})[rid])) ui.rowField = reqString(initFromAxis[rid], ADAPTER_CODES.SCHEMA, `${at}.initFromAxis`, 'rowField');
+    if (view.internal === true) ui.internal = true;
     if (present((legacy.condTerms || {})[rid])) ui.condTerm = rid;
 
-    // 读者：旧 res.passive（散文）→ 未映射；stack.buff（纯线性）→ PassiveDef
+    // 读者：旧 res.passive（散文）→ 未映射；stack.buff（纯线性/条件型）→ PassiveDef
     const readerIds = [];
     if (asArray(view.passive).length) {
       pushUnmapped('passive.legacyProse', {
@@ -784,7 +933,7 @@ export function convertCharacter(chr, legacy, opts = {}) {
     }
     if (rstack) {
       asArray(rstack.buff).forEach((b, bi) => {
-        const built = linearReaderOf(b, { chr, rid, duration: rstack.dur });
+        const built = buffReaderOf(b, { chr, rid, duration: rstack.dur });
         if (!built.reader) { pushUnmapped('stack.buff.shape', { at: `${at}.buff[${bi}]`, reason: built.reason, buff: clone(b) }); return; }
         if (!zoneEnum.includes(built.reader.zone)) {
           throw new AdapterError(ADAPTER_CODES.ZONE_UNKNOWN, `${at}.buff[${bi}].zone`,
@@ -794,19 +943,21 @@ export function convertCharacter(chr, legacy, opts = {}) {
         built.reader.id = `${id}#pas${n}`;
         passives.push(built.reader);
         readerIds.push(built.reader.id);
-        mapping.push({ legacy: `stack.${rid}.buff[${bi}]`, model: `passives[${passives.length - 1}]`, id: built.reader.id, fields: [{ name: 'per/zone', transform: `${built.reader.per}/${built.reader.zone}` }] });
+        mapping.push({
+          legacy: `stack.${rid}.buff[${bi}]`, model: `passives[${passives.length - 1}]`, id: built.reader.id,
+          fields: [{ name: 'kind/per|value', transform: built.reader.kind === 'linear' ? `linear per=${built.reader.per}` : `conditional value=${built.reader.value}` }],
+        });
       });
     }
     resource.readers = readerIds;
-    if (readerIds.length === 0) resource.noReaderWhy = NO_READER_TEMPLATE(countReadSites(def, rid));
+    if (readerIds.length === 0) resource.noReaderWhy = NO_READER_TEMPLATE(countReadSites({ res: resDefs, stack: stackDefs, rules }, rid));
     if (Object.keys(ui).length) resource.ui = ui;
 
-    // legacy 留痕：形状 + 规则下标 + 迁移说明
     const notes = [`kind 判定：${cls.basis}`];
     if (surface === 'stack') notes.push('来自 DATA_STATES.stack（不是 res）');
     if (surface === 'res+stack') notes.push('res 与 stack 同键声明 → 合并为一条（同一运行时槽位 st.res[键]）');
-    if (present(rstack && rstack.dur)) notes.push(`旧 stack.dur=${JSON.stringify(rstack.dur)}（模型无字段）`);
-    if (present(rstack && rstack.decay)) notes.push(`旧 stack.decay=${JSON.stringify(rstack.decay)}（模型无字段）`);
+    if (present(view.dur)) notes.push(`旧 stack.dur=${JSON.stringify(view.dur)} → resources[].stack.dur`);
+    if (present(view.decay)) notes.push(`旧 stack.decay=${JSON.stringify(view.decay)} → resources[].stack.decay`);
     if (scope === 'target') notes.push(`scope=target；分桶=${bucketOf(cls.kind, scope)}`);
     if (present(view.max) && !maxKept) notes.push(`旧 max=${JSON.stringify(view.max)} 按 C1 丢弃`);
     if (view.internal === true) notes.push('旧 internal=true（不进满值/异常）');
@@ -816,12 +967,6 @@ export function convertCharacter(chr, legacy, opts = {}) {
       notes,
     };
     if (present(view.note)) resource.note = String(view.note);
-    if (rstack && (present(rstack.dur) || present(rstack.decay))) {
-      pushUnmapped('stack.duration', {
-        at, dur: present(rstack.dur) ? rstack.dur : null, decay: present(rstack.decay) ? rstack.decay : null,
-        reason: 'B1a ResourceDef 无 dur/decay 字段（层数时长与刷新/衰减语义）',
-      });
-    }
 
     resources.push(resource);
     resMeta.set(rid, { resource, kind: cls.kind, surface, writes: w, def: view, res: rres, stack: rstack });
@@ -831,37 +976,43 @@ export function convertCharacter(chr, legacy, opts = {}) {
     });
   }
 
-  // 1b) 窗口子集：时刻戳 + 单开窗 + 无 if + 单技能 ⇒ WindowDef
+  // 1b) 时刻戳：先定角色（window/icd/stamp），再决定是否升 WindowDef（收窄规则见 formRoleOf/windowPlan）
   for (const [rid, meta] of resMeta) {
     if (meta.kind !== 'form') continue;
-    const plan = windowPlan(chr, rid, meta.def, meta.writes, isNum(meta.def.max));
-    windows.push({ chr, rid, candidate: plan.candidate, ok: plan.ok, reasons: plan.reasons, plan: plan.plan });
-    if (!plan.candidate) {
-      meta.resource.legacy.notes.push('时刻戳（没有 `t + N` 开窗写点，按 form 保留，不是窗口候选）');
-      continue;
-    }
-    if (!plan.ok) {
-      pushUnmapped('window.rejected', { at: `${chr}.${rid}`, reasons: plan.reasons });
-      continue;
-    }
+    const plan = windowPlan(chr, rid, meta.def, meta.writes, readText);
+    windows.push(plan);
     const resource = meta.resource;
+    meta.formRole = plan.role;
+    if (!resource.form) resource.form = { role: plan.role };
+    resource.legacy.notes.push(`form.role=${plan.role}（${plan.basis}）`);
+    if (!plan.candidate) continue;
+    if (!plan.ok) {
+      pushUnmapped('window.partial', {
+        at: `${chr}.${rid}`, reasons: plan.reasons,
+        reason: '窗口候选但不满足收窄条件 —— 已按 form.role="window" + StateWriteDef 建模，WindowDef 糖待裁',
+      });
+      continue;
+    }
     resource.kind = 'window';
     resource.max = meta.def.max;
-    resource.init = { mode: 'const', value: -99 };
-    resource.open = plan.plan.open;
+    resource.init = { mode: 'const', value: meta.def.init };
+    resource.opens = plan.plan.opens;
     resource.refresh = plan.plan.refresh;
     resource.close = plan.plan.close;
-    resource.legacy.notes.push(`升 WindowDef：open=${JSON.stringify(plan.plan.open)} refresh=${plan.plan.refresh} close=expire；`
-      + `关窗写点 rules[${plan.closeRules.join(',') || '无'}]（条件关窗未进 close.cond，B1c 补 DSL）`);
+    delete resource.form;
+    resource.legacy.notes.push(`升 WindowDef：opens=${plan.plan.opens.length} 条 refresh=${plan.plan.refresh} close=${JSON.stringify(plan.plan.close)}；`
+      + `开窗写点 rules[${plan.openRules.join(',')}]、关窗 rules[${plan.closeRules.join(',') || '无'}]`);
     meta.kind = 'window';
   }
 
-  // 2) 来源 / 消耗 / 异常
+  // 2) 写原语 / 来源 / 消耗 / 异常
+  const stateWrites = [];
   const sources = [];
   const consumers = [];
   const anomalies = [];
   const srcCounter = new Map();
   const useCounter = new Map();
+  const setCounter = new Map();
   const anmCounter = new Map();
   const unknownByRes = new Map();
   const ruleOpIndex = [];
@@ -876,8 +1027,35 @@ export function convertCharacter(chr, legacy, opts = {}) {
     const gate = gateExprs(rule, at);
     const when = present(rule.when) ? clone(rule.when) : undefined;
     if (present(when) && !isObj(when)) throw new AdapterError(ADAPTER_CODES.SCHEMA, `${at}.when`, `when 必须是对象（当前 ${typeName(when)}）`);
-    if (present(rule.anyChr)) {
-      pushUnmapped('rule.anyChr', { at, ruleIndex: i, reason: 'anyChr（逐角色实例化）无模型字段；attribution 按 self/self 落' });
+    const anyChr = rule.anyChr === true;
+    const attribution = { by: anyChr ? 'anyChr' : 'self', scope: 'self' };
+
+    // 2.0 set → StateWriteDef（v2：写原语的唯一归宿）
+    for (const [rid, value] of Object.entries(rule.set || {})) {
+      const meta = resMeta.get(rid);
+      if (!meta) {
+        throw new AdapterError(ADAPTER_CODES.TARGET_NOT_RESOURCE, `${at}.set.${rid}`, `${chr}: 规则写了未声明的资源 "${rid}"`);
+      }
+      const flagNumeric = meta.kind === 'flag' && !(typeof value === 'boolean'
+        || (typeof value === 'string' && value.trim() && !/^[\s\d.]+$/.test(value)));
+      if (flagNumeric) {
+        pushUnmapped('flag.numericWrite', {
+          at: `${at}.set.${rid}`, ruleIndex: i, rid, value: clone(value),
+          reason: 'F4：flag 只允许布尔写；该数值写被拒绝（引擎 `_set` 对 flag 走 `!!v`，改 true/false 即等价）',
+        });
+        ruleOpIndex.push({ chr, rid, ruleIndex: i, op: 'set', entity: null });
+        mapping.push({ legacy: `rules[${i}].set.${rid}`, model: '—（未映射）', id: null, fields: [{ name: 'stateWrite', transform: 'flag.numericWrite' }] });
+        continue;
+      }
+      const n = (setCounter.get(rid) || 0) + 1;
+      setCounter.set(rid, n);
+      const wr = stateWriteOf(chr, rid, meta.kind, { ruleIndex: i, value, rule }, n, meta.formRole);
+      stateWrites.push(wr);
+      ruleOpIndex.push({ chr, rid, ruleIndex: i, op: 'set', entity: wr.id });
+      mapping.push({
+        legacy: `rules[${i}].set.${rid}`, model: `stateWrites[${stateWrites.length - 1}]`, id: wr.id,
+        fields: [{ name: 'op/value', transform: `set ${wr.value.mode}${wr.role ? ` role=${wr.role}` : ''}` }],
+      });
     }
 
     // 2.1 gain → SourceDef
@@ -897,15 +1075,17 @@ export function convertCharacter(chr, legacy, opts = {}) {
         phase: phaseOf(rule),
         amount: amountOf(value, `${at}.gain.${rid}`),
         per: perOf(rule),
-        attribution: { by: 'self', scope: 'self' },
+        attribution: clone(attribution),
         why,
         legacyRule: i,
-        note: `per 由 on 派生（${rule.on}→${perOf(rule)}）；phase ${rule.phase ? '直搬' : '按引擎缺省'}；attribution 按 self/self 落`,
+        note: `per 由 on 派生（${rule.on}→${perOf(rule)}）；phase ${rule.phase ? '直搬' : '按引擎缺省'}`
+          + `${anyChr ? '；anyChr：队伍中任意角色触发，收益记给资源持有者' : '；attribution 按 self/self 落'}`,
       };
-      if (present(when)) src.when = when;
+      if (when) src.when = when;
       if (gate.length) src.gate = gate;
       if (present(rule.icd)) src.icd = rule.icd;
       if (present(rule.oncePerChr)) src.oncePerChr = !!rule.oncePerChr;
+      if (anyChr) src.anyChr = true;
       sources.push(src);
       const origin = { chr, rid, ruleIndex: i, op: 'gain' };
       if (src.amount.mode === 'unknown' || src.amount.mode === 'param') {
@@ -919,7 +1099,7 @@ export function convertCharacter(chr, legacy, opts = {}) {
       });
     }
 
-    // 2.2 take / clear → ConsumerDef
+    // 2.2 take / clear → ConsumerDef（v2：带 gate / icd / anyChr）
     for (const [rid, value] of Object.entries(rule.take || {})) {
       const meta = resMeta.get(rid);
       const resId = `${chr}.${rid}`;
@@ -932,25 +1112,17 @@ export function convertCharacter(chr, legacy, opts = {}) {
       const mode = value === 'all' ? 'all' : 'upTo';
       const use = {
         id: `${resId}#use${n}`, res: resId, on: rule.on, phase: phaseOf(rule), mode,
-        attribution: { by: 'self', scope: 'self' }, why, legacyRule: i,
+        attribution: clone(attribution), why, legacyRule: i,
         note: '旧 take 语义 = min(当前, N)（引擎 `_steps` 先算 amt、再由 `_set` 夹 0）⇒ upTo',
       };
       if (mode === 'upTo') {
-        // ConsumerDef.amount 只认 {mode,value}（B1a 的 C4），没有 unknownInput：
-        // `axisVal(...)` 单独成值时按 expr 落（C14 仍要求该轴级输入已声明）。
         use.amount = amountOf(value, `${at}.take.${rid}`);
         if (use.amount.mode === 'unknown') use.amount = { mode: 'expr', value: String(value).trim() };
       }
-      if (present(when)) use.when = when;
-      if (gate.length) {
-        // B1a 的 ConsumerDef **没有 gate 字段**（SourceDef 有）—— 条件不能静默丢：
-        // 逐个登记未映射，并把门写进 note，供 B1c 补 schema。
-        use.note += `；旧门未进模型（ConsumerDef 无 gate）：${gate.join(' && ')}`;
-        pushUnmapped('consumer.gate', { at: `${at}.take.${rid}`, ruleIndex: i, gates: gate, reason: 'B1a ConsumerDef 无 gate 字段（SourceDef 有）' });
-      }
-      if (present(rule.icd)) {
-        pushUnmapped('consumer.icd', { at: `${at}.take.${rid}`, ruleIndex: i, icd: rule.icd, reason: 'B1a ConsumerDef 无 icd 字段' });
-      }
+      if (when) use.when = when;
+      if (gate.length) use.gate = gate;
+      if (present(rule.icd)) use.icd = rule.icd;
+      if (anyChr) use.anyChr = true;
       consumers.push(use);
       ruleOpIndex.push({ chr, rid, ruleIndex: i, op: 'take', entity: use.id });
       mapping.push({ legacy: `rules[${i}].take.${rid}`, model: `consumers[${consumers.length - 1}]`, id: use.id, fields: [{ name: 'mode', transform: mode }] });
@@ -961,44 +1133,15 @@ export function convertCharacter(chr, legacy, opts = {}) {
       useCounter.set(rid, n);
       const use = {
         id: `${resId}#use${n}`, res: resId, on: rule.on, phase: phaseOf(rule), mode: 'clear',
-        attribution: { by: 'self', scope: 'self' }, why, legacyRule: i,
+        attribution: clone(attribution), why, legacyRule: i,
         note: '旧 clear：flag 写 false、数值写 0（引擎 `_steps`）',
       };
-      if (present(when)) use.when = when;
-      if (gate.length) {
-        use.note += `；旧门未进模型（ConsumerDef 无 gate）：${gate.join(' && ')}`;
-        pushUnmapped('consumer.gate', { at: `${at}.clear.${rid}`, ruleIndex: i, gates: gate, reason: 'B1a ConsumerDef 无 gate 字段（SourceDef 有）' });
-      }
+      if (when) use.when = when;
+      if (gate.length) use.gate = gate;
+      if (anyChr) use.anyChr = true;
       consumers.push(use);
       ruleOpIndex.push({ chr, rid, ruleIndex: i, op: 'clear', entity: use.id });
       mapping.push({ legacy: `rules[${i}].clear.${rid}`, model: `consumers[${consumers.length - 1}]`, id: use.id, fields: [{ name: 'mode', transform: 'clear' }] });
-    }
-
-    // 2.3 set：窗口已消化的写点算 mapped；其余逐条未映射（模型无写原语）
-    for (const [rid, value] of Object.entries(rule.set || {})) {
-      const meta = resMeta.get(rid);
-      if (meta.kind === 'window') {
-        const field = typeof value === 'string' && OPEN_EXPR.test(value) ? 'open'
-          : typeof value === 'string' && KEEP_EXPR.test(value) ? 'refresh' : 'close';
-        ruleOpIndex.push({ chr, rid, ruleIndex: i, op: 'set', entity: `${chr}.${rid}#window.${field}` });
-        mapping.push({
-          legacy: `rules[${i}].set.${rid}`, model: `resources[window].${field}`, id: `${chr}.${rid}`,
-          fields: [{ name: field, transform: JSON.stringify(value) }],
-        });
-        continue;
-      }
-      const flagNumeric = meta.kind === 'flag' && !(typeof value === 'boolean'
-        || (typeof value === 'string' && value.trim() && !/^[\s\d.]+$/.test(value)));
-      const clsName = flagNumeric ? 'flag.numericWrite'
-        : meta.kind === 'flag' ? 'stateWrite.flag' : meta.kind === 'form' ? 'stateWrite.form' : 'stateWrite.numeric';
-      pushUnmapped(clsName, {
-        at: `${at}.set.${rid}`, ruleIndex: i, rid, value: clone(value),
-        reason: flagNumeric
-          ? 'F4：flag 只允许布尔写；该数值写被拒绝（引擎 `_set` 对 flag 走 `!!v`，改 true/false 即等价）'
-          : '模型无写原语（SourceDef 是 +N、ConsumerDef 是 −N，都不是赋值）',
-      });
-      ruleOpIndex.push({ chr, rid, ruleIndex: i, op: 'set', entity: null });
-      mapping.push({ legacy: `rules[${i}].set.${rid}`, model: '—（未映射）', id: null, fields: [{ name: 'stateWrite', transform: clsName }] });
     }
 
     // 2.4 资源面之外的原语：逐 op 汇总（一个 op 一条未映射）
@@ -1050,7 +1193,6 @@ export function convertCharacter(chr, legacy, opts = {}) {
         if (present(rdef.gen)) {
           throw new AdapterError(ADAPTER_CODES.GEN_UNKNOWN_NO_WHY, `${chr}.${rid}.genWhy`, 'gen="unknown" 必须写非空 genWhy（C13）');
         }
-        // 旧声明没写 gen/genWhy，但是来源聚合出 unknown：why 由来源派生（事实，不是编造原因）
         det.why = `旧声明未写 gen/genWhy；来源 ${unknown.map((u) => `rules[${u.origin.ruleIndex}]`).join('、')} 用 axisVal 读取单次量（原文未给数）`;
       }
       if (unknown.length === 0) {
@@ -1063,7 +1205,6 @@ export function convertCharacter(chr, legacy, opts = {}) {
     }
     meta.resource.determinism = det;
 
-    // 异常：一条未知来源一条 AnomalyDef（混合来源必须挂来源，不挂资源 —— §3.6）
     const singleAxis = unknown.length === 1 && unknown[0].source.amount.mode === 'unknown' ? unknown[0].source.amount.unknownInput : null;
     if (singleAxis) {
       meta.resource.ui = { ...(meta.resource.ui || {}), axisKey: singleAxis };
@@ -1092,12 +1233,16 @@ export function convertCharacter(chr, legacy, opts = {}) {
     }
   }
 
-  // 4) 轴级输入：按**包内实际读取**取子集（与 B1a C14 同一扫描器，杜绝 W14 死输入）
-  const draft = { version: 1, chr, note: opts.note || 'B1b 只读迁移（dry-run）', axisInputs: [], resources, sources, consumers, passives, anomalies };
+  // 4) 轴级输入：按**包内实际读取**取子集（与 C14 同一扫描器，杜绝 W14 死输入）
+  const draft = {
+    version: 2, chr, ...(surfaceLabel || {}),
+    note: opts.note || 'B1c 只读迁移（dry-run）',
+    axisInputs: [], resources, stateWrites, sources, consumers, passives, anomalies,
+  };
   const { calls, inputs } = collectAxisReads(draft);
   const usedKeys = sortedUnique([...calls.map((c) => c.key), ...inputs.map((i) => i.key)]);
   const axisDeclared = new Map();
-  for (const f of asArray((legacy.axisFields || {})._axis && (legacy.axisFields || {})._axis.fields)) axisDeclared.set(f.key, f);
+  for (const f of asArray(((legacy.axisFields || {})._axis || {}).fields)) axisDeclared.set(f.key, f);
   const axisInputs = [];
   for (const key of usedKeys) {
     const f = axisDeclared.get(key);
@@ -1120,62 +1265,303 @@ export function convertCharacter(chr, legacy, opts = {}) {
   }
   draft.axisInputs = axisInputs;
 
-  // 5) 未映射：resCol / 非数值 targetScoped / 读者表达式
-  if (resCol && resColHit.length === 0) {
-    pushUnmapped('resCol.noResource', {
-      at: `${chr}.DATA_AXIS_RES_COL`,
-      reason: `资源列 "${resCol.label}" 找不到同名 res（本角色 ${Object.keys(resDefs).length} 条）`,
-      col: clone(resCol),
-    });
-  }
+  // 5) 未映射：非数值 targetScoped / 读者表达式
   for (const [rid, meta] of resMeta) {
     if (meta.resource.scope === 'target' && bucketOf(meta.kind, 'target') === 'scopeOnly') {
       pushUnmapped('targetScoped.nonNumeric', {
         at: `${chr}.${rid}`, kind: meta.kind,
-        reason: 'F3 只对数值资源分桶；引擎 `_set` 对这条也走 st.tres（按目标记账）—— B1c 需定夺',
+        reason: 'F3 只对数值资源分桶；引擎 `_set` 对这条也走 st.tres（按目标记账）—— B1d 需定夺',
       });
     }
     if (meta.resource.readers.length) continue;
-    const n = countReadSites(def, rid);
+    const n = countReadSites({ res: resDefs, stack: stackDefs, rules }, rid);
     if (n > 0) pushUnmapped('reader.expression', { at: `${chr}.${rid}`, readSites: n });
   }
 
-  const bundle = draft;
   return {
-    bundle, mapping, unmapped, windows, ruleOpIndex, violations,
+    na: false, bundle: null, resources, passives, windows, resMeta, stateWrites, sources, consumers, anomalies,
+    mapping, unmapped, violations, ruleOpIndex, counts: null,
+  };
+}
+
+/**
+ * 角色包：声明面 + 角色级额外实体（resGain / manualField / resCol）。
+ * @throws {AdapterError} 硬错误（缺字段 / 歧义 / flag 数值写 / 未知事件 / 未知 kind / 口径关闭的 param|na …）
+ */
+export function convertCharacter(chr, legacy, opts = {}) {
+  const state = (legacy.states || {})[chr];
+  if (!isObj(state)) throw new AdapterError(ADAPTER_CODES.SCHEMA, chr, `DATA_STATES 里没有角色 "${chr}"`);
+  const resDefs = state.res || {};
+  const stackDefs = state.stack || {};
+  const rules = asArray(state.rules);
+  const surface = convertSurface({
+    chr,
+    resDefs,
+    stackDefs,
+    rules,
+    initFromAxis: state.initFromAxis || {},
+    legacy,
+    opts,
+  });
+
+  if (surface.na) {
+    const naOps = new Map();
+    rules.forEach((rule, i) => {
+      for (const op of OUT_OF_FACE_OPS) {
+        if (!present(rule[op])) continue;
+        if (!naOps.has(op)) naOps.set(op, { count: 0, ruleIndexes: [] });
+        naOps.get(op).count++;
+        naOps.get(op).ruleIndexes.push(i);
+      }
+    });
+    const naUnmapped = [...naOps.entries()].map(([op, rec]) => ({
+      class: 'rule.op.outOfResourceFace', chr, at: chr, op, n: rec.count, ruleIndexes: rec.ruleIndexes,
+      reason: '不在资源模型面（该角色没有资源声明，规则全是乘区/Buff/追加段）',
+    }));
+    return {
+      na: true,
+      bundle: {
+        version: 2, scope: 'character', chr, note: 'N/A：DATA_STATES 没有 res/stack（总账 §1.4：不凭空造资源）；规则只在乘区面',
+        axisInputs: [], resources: [], stateWrites: [], sources: [], consumers: [], passives: [], anomalies: [],
+      },
+      mapping: [], unmapped: naUnmapped, windows: [], ruleOpIndex: [], violations: [],
+      counts: {
+        resources: 0, resKeys: 0, stackKeys: 0, sources: 0, consumers: 0, passives: 0, anomalies: 0,
+        axisInputs: 0, windows: 0, stateWrites: 0, manualFields: 0, resGain: 0, unmapped: naUnmapped.length, outOfScopeRules: rules.length,
+      },
+    };
+  }
+
+  const unmapped = surface.unmapped;
+  const pushUnmapped = (code, entry) => unmapped.push({ class: code, chr, ...entry });
+  const mapping = surface.mapping;
+  const bundle = {
+    version: 2, scope: 'character', chr,
+    note: opts.note || 'B1c 只读迁移（dry-run）',
+    axisInputs: [], resources: surface.resources, stateWrites: surface.stateWrites,
+    sources: surface.sources, consumers: surface.consumers, passives: surface.passives, anomalies: surface.anomalies,
+  };
+
+  // resCol：命中唯一同名资源 → ui.resCol；命中多条 → 歧义；一条都没有 → ManualFieldDef（v2）
+  const resCol = (legacy.axisResCol || {})[chr];
+  const resColHit = resCol ? Object.keys(resDefs).filter((rid) => resDefs[rid].label === resCol.label) : [];
+  const manualFields = [];
+  if (resCol && resColHit.length === 1) {
+    const target = surface.resources.find((r) => r.key === resColHit[0]);
+    if (target) {
+      target.ui = { ...(target.ui || {}), resCol: resCol.label };
+    }
+  } else if (resCol && resColHit.length > 1) {
+    pushUnmapped('resCol.ambiguous', { at: `${chr}.DATA_AXIS_RES_COL`, reason: `资源列 "${resCol.label}" 命中多条资源`, hits: resColHit });
+  } else if (resCol) {
+    manualFields.push({
+      id: `${chr}.resCol`, chr, label: resCol.label, kind: resCol.kind === 'layers' ? 'layers' : 'gate',
+      ...(present(resCol.unit) ? { unit: String(resCol.unit) } : {}),
+      ...(present(resCol.hint) ? { hint: String(resCol.hint) } : {}),
+      why: reqString(resCol.why, ADAPTER_CODES.SCHEMA, `${chr}.DATA_AXIS_RES_COL.why`, 'why（资源列没有同名资源时必须写原文出处）'),
+      source: 'DATA_AXIS_RES_COL',
+    });
+    mapping.push({ legacy: `DATA_AXIS_RES_COL.${chr}`, model: `manualFields[0]`, id: `${chr}.resCol`, fields: [{ name: 'label/kind', transform: `${resCol.label}/${resCol.kind}` }] });
+  }
+  if (manualFields.length) bundle.manualFields = manualFields;
+
+  // DATA_RES_GAIN：normal/coop 两支 + 窗口规则（v2 实体）
+  const gain = (legacy.resGain || {})[chr];
+  let resGain = null;
+  if (isObj(gain)) {
+    const resId = `${chr}.${gain.resKey || gain.resName}`;
+    const resDef = surface.resources.find((r) => r.id === resId);
+    if (!resDef) {
+      pushUnmapped('resGain.noResource', {
+        at: `DATA_RES_GAIN.${chr}`, resName: gain.resName, resKey: gain.resKey,
+        reason: `DATA_RES_GAIN 指向的【${gain.resName}】在本角色没有同名资源（resKey=${gain.resKey}）`,
+      });
+    } else {
+      const branches = asArray(gain.rules).map((r) => ({
+        kind: r.kind,
+        amount: isNum(r.gain) ? { mode: 'const', value: r.gain } : { mode: 'expr', value: String(r.gain) },
+        ...(present(r.icd) ? { icd: r.icd } : {}),
+        why: reqString(r.why, ADAPTER_CODES.SCHEMA, `DATA_RES_GAIN.${chr}.${r.kind}.why`, 'why'),
+      }));
+      resGain = {
+        id: `${chr}#resGain`, res: resId,
+        ...(present(gain.cap) ? { cap: gain.cap } : {}),
+        ...(present(gain.auto) ? { auto: !!gain.auto } : {}),
+        branches,
+        ...(isObj(gain.window) ? {
+          window: {
+            on: asArray(gain.window.on).map(String),
+            ...(present(gain.window.icd) ? { icd: gain.window.icd } : {}),
+            dur: gain.window.dur,
+            why: reqString(gain.window.why, ADAPTER_CODES.SCHEMA, `DATA_RES_GAIN.${chr}.window.why`, 'why'),
+          },
+        } : {}),
+      };
+      bundle.resGain = resGain;
+      mapping.push({
+        legacy: `DATA_RES_GAIN.${chr}`, model: 'resGain', id: `${chr}#resGain`,
+        fields: [
+          { name: 'resName/resKey', transform: `→ ${resId}` },
+          { name: 'rules[]', transform: `${branches.length} 支：${branches.map((b) => b.kind).join('/')}` },
+          { name: 'window', transform: resGain.window ? `on=${resGain.window.on.join(',')} dur=${resGain.window.dur}` : '无' },
+        ],
+      });
+    }
+  }
+
+  // 轴级输入：与 convertSurface 内同一扫描器，但这里扫的是**齐备后的包**（含 resGain 的表达式）
+  {
+    const { calls, inputs } = collectAxisReads(bundle);
+    const usedKeys = sortedUnique([...calls.map((c) => c.key), ...inputs.map((i) => i.key)]);
+    const axisDeclared = new Map();
+    for (const f of asArray(((legacy.axisFields || {})._axis || {}).fields)) axisDeclared.set(f.key, f);
+    for (const key of usedKeys) {
+      const f = axisDeclared.get(key);
+      if (!f) {
+        throw new AdapterError(ADAPTER_CODES.AXIS_UNDECLARED, `${chr}.axisInputs.${key}`,
+          `包内读了 axisVal('${key}')/unknownInput="${key}"，但 DATA_AXIS_FIELDS._axis 没有同名字段（C14）`);
+      }
+      const item = { key };
+      if (present(f.type)) item.type = String(f.type);
+      if (present(f.def)) item.def = f.def;
+      if (present(f.min)) item.min = f.min;
+      if (present(f.max)) item.max = f.max;
+      const dropped = ['label', 'opts', 'unit'].filter((k) => present(f[k]) && String(f[k]).trim());
+      const note = [present(f.note) ? String(f.note) : '', dropped.length ? `（旧字段 ${dropped.join('/')} 未迁移）` : ''].join('');
+      if (note) item.note = note;
+      bundle.axisInputs.push(item);
+    }
+  }
+
+  return {
+    na: false,
+    bundle,
+    mapping,
+    unmapped,
+    violations: surface.violations,
+    windows: surface.windows,
+    ruleOpIndex: surface.ruleOpIndex,
     counts: {
-      resources: resources.length,
-      resKeys: [...union.values()].filter((u) => u.res).length,
-      stackKeys: [...union.values()].filter((u) => u.stack).length,
-      sources: sources.length,
-      consumers: consumers.length,
-      passives: passives.length,
-      anomalies: anomalies.length,
-      axisInputs: axisInputs.length,
-      windows: resources.filter((r) => r.kind === 'window').length,
+      resources: surface.resources.length,
+      resKeys: Object.keys(resDefs).length,
+      stackKeys: Object.keys(stackDefs).length,
+      sources: surface.sources.length,
+      consumers: surface.consumers.length,
+      passives: surface.passives.length,
+      anomalies: surface.anomalies.length,
+      axisInputs: bundle.axisInputs.length,
+      windows: surface.resources.filter((r) => r.kind === 'window').length,
+      stateWrites: surface.stateWrites.length,
+      manualFields: manualFields.length,
+      resGain: resGain ? 1 : 0,
       unmapped: unmapped.length,
-      outOfScopeRules: [...opOutOfScope.values()].reduce((a, b) => a + b.count, 0),
+      outOfScopeRules: surface.unmapped.filter((u) => u.class === 'rule.op.outOfResourceFace').reduce((n, u) => n + u.n, 0),
     },
   };
 }
 
+/**
+ * 通用块（旧 DATA_STATES_GENERIC）→ scope:"generic" 的模型包。
+ * 3 块只有乘区/追加段规则（没有资源）⇒ 归「超出模型面」并逐规登记，不硬造实体。
+ */
+export function convertGenericBlock(block, legacy, opts = {}) {
+  if (!isObj(block)) throw new AdapterError(ADAPTER_CODES.SCHEMA, 'generic', `DATA_STATES_GENERIC 的块必须是对象（当前 ${typeName(block)}）`);
+  const id = reqString(block.id, ADAPTER_CODES.SCHEMA, 'DATA_STATES_GENERIC', '块 id');
+  const rules = asArray(block.rules);
+  const surface = convertSurface({
+    chr: id,
+    resDefs: block.res || {},
+    stackDefs: block.stack || {},
+    rules,
+    initFromAxis: {},
+    legacy,
+    opts,
+    surfaceLabel: {
+      scope: 'generic',
+      ...(present(block.whenSet) ? { whenSet: String(block.whenSet) } : {}),
+      instantiate: present(block.whenSet) ? 'perWearer' : 'owner',
+    },
+  });
+  if (surface.na) {
+    const ops = new Map();
+    rules.forEach((rule, i) => {
+      for (const op of OUT_OF_FACE_OPS) {
+        if (!present(rule[op])) continue;
+        if (!ops.has(op)) ops.set(op, { count: 0, ruleIndexes: [] });
+        ops.get(op).count++;
+        ops.get(op).ruleIndexes.push(i);
+      }
+    });
+    if (ops.size === 0) {
+      throw new AdapterError(ADAPTER_CODES.SCHEMA, id, '通用块既没有资源也没有可登记的原语 —— 不产空包（避免静默丢弃）');
+    }
+    return {
+      id, whenSet: block.whenSet || null, na: true, ok: true, bundle: null,
+      unmapped: [...ops.entries()].map(([op, rec]) => ({
+        class: 'genericRule.outOfFace', chr: null, at: `DATA_STATES_GENERIC.${id}`, op, n: rec.count,
+        ruleIndexes: rec.ruleIndexes,
+        reason: '通用块里只有乘区/Buff/追加段规则（没有资源实体）⇒ 超出资源模型面，逐规登记不硬造',
+      })),
+      counts: { resources: 0, sources: 0, consumers: 0, stateWrites: 0, passives: 0, anomalies: 0, axisInputs: 0, windows: 0 },
+    };
+  }
+  const bundle = {
+    version: 2, scope: 'generic', chr: id,
+    ...(present(block.whenSet) ? { whenSet: String(block.whenSet) } : {}),
+    instantiate: present(block.whenSet) ? 'perWearer' : 'owner',
+    note: `通用块 ${id}${block.status ? `：${String(block.status).slice(0, 120)}` : ''}`,
+    axisInputs: [], resources: surface.resources, stateWrites: surface.stateWrites,
+    sources: surface.sources, consumers: surface.consumers, passives: surface.passives, anomalies: surface.anomalies,
+  };
+  const { calls, inputs } = collectAxisReads(bundle);
+  const usedKeys = sortedUnique([...calls.map((c) => c.key), ...inputs.map((i) => i.key)]);
+  const axisDeclared = new Map();
+  for (const f of asArray(((legacy.axisFields || {})._axis || {}).fields)) axisDeclared.set(f.key, f);
+  for (const key of usedKeys) {
+    const f = axisDeclared.get(key);
+    if (!f) {
+      throw new AdapterError(ADAPTER_CODES.AXIS_UNDECLARED, `${id}.axisInputs.${key}`,
+        `通用块读了 axisVal('${key}')/unknownInput="${key}"，但 DATA_AXIS_FIELDS._axis 没有同名字段（C14）`);
+    }
+    const item = { key };
+    if (present(f.type)) item.type = String(f.type);
+    if (present(f.def)) item.def = f.def;
+    if (present(f.min)) item.min = f.min;
+    if (present(f.max)) item.max = f.max;
+    bundle.axisInputs.push(item);
+  }
+  return {
+    id, whenSet: block.whenSet || null, na: false, ok: true, bundle,
+    unmapped: surface.unmapped,
+    violations: surface.violations,
+    windows: surface.windows,
+    ruleOpIndex: surface.ruleOpIndex,
+    counts: {
+      resources: surface.resources.length, sources: surface.sources.length, consumers: surface.consumers.length,
+      stateWrites: surface.stateWrites.length, passives: surface.passives.length, anomalies: surface.anomalies.length,
+      axisInputs: bundle.axisInputs.length, windows: surface.resources.filter((r) => r.kind === 'window').length,
+    },
+  };
+}
 // ────────────────────────────────────────────────────────────── 全量转换 + 对账
 
 /**
- * 全量转换（逐角色独立包，避免跨角色引用把 REF 校验搅在一起）。
- * @returns {{characters, errors, summary, unmappedGroups}}
+ * 全量转换（逐角色独立包 + 通用块独立包，避免跨角色引用把 REF 校验搅在一起）。
+ * @returns {{characters, generics, errors, summary, unmappedGroups}}
  */
 export function convertAll(legacy, opts = {}) {
   const eventEnum = opts.eventEnum || deriveEventEnum(legacy).events;
   const zoneEnum = opts.zoneEnum || deriveZoneEnum(legacy).zones;
   const chars = Object.keys(legacy.states || {}).filter((k) => !k.startsWith('_')).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const characters = [];
+  const generics = [];
   const errors = [];
   const unmappedSummary = new Map();
   const pushGroup = (code, entry) => {
     if (!unmappedSummary.has(code)) unmappedSummary.set(code, []);
     unmappedSummary.get(code).push(entry);
   };
+  const modelOpts = { eventEnum, zoneEnum, ...(opts.allowGenParamNa ? { allowGenParamNa: true } : {}) };
 
   for (const chr of chars) {
     try {
@@ -1188,11 +1574,7 @@ export function convertAll(legacy, opts = {}) {
         });
         continue;
       }
-      const modelReport = validateModel(r.bundle, {
-        eventEnum,
-        zoneEnum,
-        ...(opts.allowGenParamNa ? { allowGenParamNa: true } : {}),
-      });
+      const modelReport = validateModel(r.bundle, modelOpts);
       if (!modelReport.ok) {
         for (const e of modelReport.errors) {
           errors.push({ chr, code: ADAPTER_CODES.MODEL_INVALID, at: e.path, message: `[${e.code}] ${e.message}` });
@@ -1211,8 +1593,34 @@ export function convertAll(legacy, opts = {}) {
     }
   }
 
-  // 全局面：条件术语废弃（一次，不按角色重复）、轴级输入被丢字段（一次）、
-  // DATA_RES_GAIN / DATA_STATES_GENERIC（模型无对应实体）
+  // 通用块（旧 DATA_STATES_GENERIC）：自成一包；只有乘区/Buff/追加段的块逐规登记「超出模型面」
+  for (const block of asArray(legacy.statesGeneric)) {
+    try {
+      const g = convertGenericBlock(block, legacy, { ...opts, eventEnum, zoneEnum });
+      for (const u of g.unmapped) pushGroup(u.class, u);
+      if (!g.bundle) {
+        generics.push({ id: g.id, whenSet: g.whenSet, ok: true, na: true, bundle: null, unmapped: g.unmapped, counts: g.counts, model: { ok: true, errors: [], warnings: [], codes: [] } });
+        continue;
+      }
+      const modelReport = validateModel(g.bundle, modelOpts);
+      if (!modelReport.ok) {
+        for (const e of modelReport.errors) {
+          errors.push({ chr: g.id, code: ADAPTER_CODES.MODEL_INVALID, at: e.path, message: `[${e.code}] ${e.message}` });
+        }
+      }
+      generics.push({
+        id: g.id, whenSet: g.whenSet, ok: modelReport.ok, na: false, bundle: g.bundle, unmapped: g.unmapped,
+        ruleOpIndex: g.ruleOpIndex, violations: g.violations, counts: g.counts, windows: g.windows || [],
+        model: { ok: modelReport.ok, errors: modelReport.errors, warnings: modelReport.warnings, counts: modelReport.counts, codes: modelReport.codes, warnCodes: modelReport.warnCodes },
+      });
+    } catch (e) {
+      if (!(e instanceof AdapterError)) throw e;
+      errors.push({ chr: block && block.id, code: e.code, at: e.at, message: e.message });
+      generics.push({ id: block && block.id, ok: false, na: false, bundle: null, unmapped: [], counts: null, model: null, failed: { code: e.code, at: e.at, message: e.message } });
+    }
+  }
+
+  // 全局面：条件术语废弃（一次，不按角色重复）、轴级输入被丢字段（一次）
   for (const [term, meta] of Object.entries(legacy.condTerms || {})) {
     if (meta && meta._deprecated) {
       pushGroup('condTerm.deprecated', { class: 'condTerm.deprecated', chr: null, at: `DATA_COND_TERMS.${term}`, reason: meta._deprecatedWhy || '已标 _deprecated' });
@@ -1222,45 +1630,57 @@ export function convertAll(legacy, opts = {}) {
     const dropped = ['label', 'opts', 'unit'].filter((k) => present(f[k]) && String(f[k]).trim());
     if (dropped.length) pushGroup('axisInput.extraFields', { class: 'axisInput.extraFields', chr: null, at: `DATA_AXIS_FIELDS._axis.${f.key}`, fields: dropped });
   }
-  for (const [chr, gain] of Object.entries(legacy.resGain || {})) {
-    if (chr === '_meta' || !isObj(gain)) continue;
-    pushGroup('resGain.branch', {
-      class: 'resGain.branch', chr, at: `DATA_RES_GAIN.${chr}`,
-      reason: `normal/coop 两支缺 when 键（${asArray(gain.rules).map((x) => x.kind).join('/') || '—'}），整块不迁；window 触发也需 DSL`,
-      resName: gain.resName, resKey: gain.resKey, rules: asArray(gain.rules).length,
-    });
-  }
-  for (const b of asArray(legacy.statesGeneric)) {
-    pushGroup('genericBlock', {
-      class: 'genericBlock', chr: null, at: `DATA_STATES_GENERIC.${b.id}`,
-      reason: '受益者条件包（whenSet）无模型字段；块内 stack/rules 需按受益者实例化',
-      whenSet: b.whenSet || null, stacks: Object.keys(b.stack || {}), rules: asArray(b.rules).length,
-    });
-  }
 
-  const violations = characters.flatMap((c) => (c.violations || []));
-  const summary = summarize(characters, errors, legacy, eventEnum, zoneEnum, [...unmappedSummary.entries()]);
+  const violations = [...characters, ...generics].flatMap((c) => (c.violations || []));
+  const summary = summarize(characters, generics, errors, legacy, eventEnum, zoneEnum, [...unmappedSummary.entries()]);
   summary.violations = violations.length;
   return {
-    characters, errors, violations, summary,
+    characters, generics, errors, violations, summary, legacy,
     unmappedGroups: [...unmappedSummary.entries()].map(([code, entries]) => ({ code, n: entries.length, entries })),
   };
 }
 
-function summarize(characters, errors, legacy, eventEnum, zoneEnum, unmappedGroups) {
+/** 所有「声明面」：角色包 + 通用块包（对账与统计都按同一口径遍历）。 */
+const surfacesOf = (conv) => [
+  ...conv.characters.filter((c) => c.bundle).map((c) => ({ chr: c.chr, bundle: c.bundle, ruleOpIndex: c.ruleOpIndex || [], unmapped: c.unmapped || [], windows: c.windows || [] })),
+  ...conv.generics.filter((g) => g.bundle).map((g) => ({ chr: g.id, bundle: g.bundle, ruleOpIndex: g.ruleOpIndex || [], unmapped: g.unmapped || [], windows: [] })),
+];
+
+function summarize(characters, generics, errors, legacy, eventEnum, zoneEnum, unmappedGroups) {
   const kindTally = new Map();
   const basisTally = new Map();
   const byClass = new Map();
   for (const g of unmappedGroups) byClass.set(g[0], g[1].length);
   let res = 0, src = 0, use = 0, pas = 0, anm = 0, win = 0, axis = 0, out = 0, resKeys = 0, stackKeys = 0;
-  for (const c of characters) {
-    if (!c.counts) continue;
+  let writes = 0, manual = 0, resGain = 0, genericRes = 0;
+  let gSrc = 0, gUse = 0, gPas = 0, gAnm = 0, gWin = 0, gWrites = 0;
+  const tally = (c, generic = false) => {
+    if (!c.counts) return;
+    if (generic) {
+      genericRes += c.counts.resources; gSrc += c.counts.sources; gUse += c.counts.consumers;
+      gPas += c.counts.passives; gAnm += c.counts.anomalies; gWin += c.counts.windows || 0;
+      gWrites += c.counts.stateWrites || 0;
+      return;
+    }
     res += c.counts.resources; src += c.counts.sources; use += c.counts.consumers;
     pas += c.counts.passives; anm += c.counts.anomalies; win += c.counts.windows;
-    axis += c.counts.axisInputs; out += c.counts.outOfScopeRules;
-    resKeys += c.counts.resKeys; stackKeys += c.counts.stackKeys;
-    if (c.na) continue;
+    axis += c.counts.axisInputs; out += c.counts.outOfScopeRules || 0;
+    writes += c.counts.stateWrites || 0; manual += c.counts.manualFields || 0; resGain += c.counts.resGain || 0;
+    resKeys += c.counts.resKeys || 0; stackKeys += c.counts.stackKeys || 0;
+  };
+  for (const c of characters) {
+    tally(c);
+    if (c.na || !c.bundle) continue;
     for (const r of c.bundle.resources) {
+      kindTally.set(r.kind, (kindTally.get(r.kind) || 0) + 1);
+      const basis = (r.legacy.notes.find((n) => n.startsWith('kind 判定：')) || '').replace('kind 判定：', '');
+      basisTally.set(basis, (basisTally.get(basis) || 0) + 1);
+    }
+  }
+  for (const g of generics) {
+    tally(g, true);
+    if (!g.bundle) continue;
+    for (const r of g.bundle.resources) {
       kindTally.set(r.kind, (kindTally.get(r.kind) || 0) + 1);
       const basis = (r.legacy.notes.find((n) => n.startsWith('kind 判定：')) || '').replace('kind 判定：', '');
       basisTally.set(basis, (basisTally.get(basis) || 0) + 1);
@@ -1270,25 +1690,44 @@ function summarize(characters, errors, legacy, eventEnum, zoneEnum, unmappedGrou
   const legacyStack = Object.values(legacy.states || {}).reduce((n, s) => n + Object.keys(s.stack || {}).length, 0);
   const legacyStackBuffs = Object.values(legacy.states || {})
     .reduce((n, s) => n + Object.values(s.stack || {}).reduce((m, spec) => m + asArray(spec.buff).length, 0), 0);
+  const genericStackBuffs = asArray(legacy.statesGeneric)
+    .reduce((n, b) => n + Object.values(b.stack || {}).reduce((m, spec) => m + asArray(spec.buff).length, 0), 0);
   const legacyRules = Object.values(legacy.states || {}).reduce((n, s) => n + asArray(s.rules).length, 0);
   const byName = (a, b) => (a[0] < b[0] ? -1 : 1);
+  const natureOf = (code) => (UNMAPPED_CLASSES.find((c) => c.code === code) || {}).nature || 'unmapped';
+  const blocksOf = (code) => (UNMAPPED_CLASSES.find((c) => c.code === code) || {}).blocksB1c === true;
+  const blocksB1c = [...byClass.entries()].filter(([code]) => blocksOf(code)).reduce((n, [, v]) => n + v, 0);
   return {
     characters: characters.length,
+    generics: generics.length,
+    genericBundles: generics.filter((g) => g.bundle).length,
     naCharacters: characters.filter((c) => c.na).length,
-    failedCharacters: characters.filter((c) => !c.ok).length,
+    failedCharacters: [...characters, ...generics].filter((c) => !c.ok).length,
     errors: errors.length,
     resources: res, resKeys, stackKeys, sources: src, consumers: use, passives: pas, anomalies: anm, windows: win, axisInputs: axis,
+    stateWrites: writes, manualFields: manual, resGain,
+    genericResources: genericRes, genericSources: gSrc, genericConsumers: gUse, genericPassives: gPas,
+    genericAnomalies: gAnm, genericWindows: gWin, genericStateWrites: gWrites,
+    resourcesTotal: res + genericRes, stateWritesTotal: writes + gWrites, sourcesTotal: src + gSrc,
+    consumersTotal: use + gUse, passivesTotal: pas + gPas, windowsTotal: win + gWin,
     outOfScopeOps: out,
-    legacy: { res: legacyRes, stack: legacyStack, stackBuffs: legacyStackBuffs, rules: legacyRules },
+    legacy: {
+      res: legacyRes, stack: legacyStack, stackBuffs: legacyStackBuffs, rules: legacyRules,
+      genericBlocks: asArray(legacy.statesGeneric).length, genericStackBuffs,
+      resGainBlocks: Object.entries(legacy.resGain || {}).filter(([k, v]) => k !== '_meta' && isObj(v)).length,
+      resColEntries: Object.keys(legacy.axisResCol || {}).length,
+    },
     kinds: [...kindTally.entries()].sort(byName),
     kindBasis: [...basisTally.entries()].sort((a, b) => b[1] - a[1]),
     unmappedByClass: [...byClass.entries()].sort((a, b) => b[1] - a[1]),
     unmappedByNature: [...byClass.entries()].reduce((m, [code, n]) => {
-      const nature = (UNMAPPED_CLASSES.find((c) => c.code === code) || {}).nature || 'unmapped';
+      const nature = natureOf(code);
       m[nature] = (m[nature] || 0) + n;
       return m;
     }, {}),
     unmappedTotal: [...byClass.values()].reduce((a, b) => a + b, 0),
+    blocksB1c,
+    blockingByClass: [...byClass.entries()].filter(([code]) => blocksOf(code)).map(([code, n]) => ({ code, n, nature: natureOf(code) })).sort((a, b) => b.n - a.n),
     eventEnum: eventEnum.length,
     zoneEnum: zoneEnum.length,
   };
@@ -1307,16 +1746,30 @@ export function reconcile(conversion) {
     checks.push({ name, legacy: legacyN, model: modelN, diff });
   };
 
-  let gain = 0, take = 0, clear = 0, setOps = 0, setMapped = 0, windowWrites = 0;
-  let modelSrc = 0, modelUse = 0, modelAnm = 0, modelWin = 0, modelPas = 0, unknownGain = 0;
+  let gain = 0, take = 0, clear = 0, setOps = 0, setMapped = 0;
+  let modelSrc = 0, modelUse = 0, modelAnm = 0, modelWin = 0, modelPas = 0, modelWrites = 0, unknownGain = 0;
+  let gatesLegacy = 0, gatesModel = 0, icdLegacy = 0, icdModel = 0;
+  let durLegacy = 0, durModel = 0, anyChrLegacy = 0;
+  const anyChrRules = new Set();
+  const surfaces = surfacesOf(conversion);
   const perChr = [];
-  for (const c of conversion.characters) {
-    if (!c.bundle) { perChr.push({ chr: c.chr, ok: false, reason: '包未生成（硬错误）' }); continue; }
+  for (const c of surfaces) {
     modelSrc += c.bundle.sources.length;
     modelUse += c.bundle.consumers.length;
     modelAnm += c.bundle.anomalies.length;
     modelPas += c.bundle.passives.length;
-    for (const r of c.bundle.resources) if (r.kind === 'window') modelWin++;
+    modelWrites += (c.bundle.stateWrites || []).length;
+    for (const r of c.bundle.resources) {
+      if (r.kind === 'window') modelWin++;
+      if (isObj(r.stack) && isObj(r.stack.dur)) durModel++;
+    }
+    for (const u of c.bundle.consumers) {
+      if (Array.isArray(u.gate) && u.gate.length) gatesModel++;
+      if (present(u.icd)) icdModel++;
+    }
+    for (const e of [...c.bundle.sources, ...c.bundle.consumers, ...(c.bundle.stateWrites || [])]) {
+      if (e.anyChr === true) anyChrRules.add(`${c.chr}#${e.legacyRule}`);
+    }
     for (const op of c.ruleOpIndex) {
       if (op.op === 'gain') {
         gain++;
@@ -1327,13 +1780,13 @@ export function reconcile(conversion) {
       if (op.op === 'clear') clear++;
       if (op.op === 'set') {
         setOps++;
-        if (op.entity) { setMapped++; windowWrites++; }
+        if (op.entity) setMapped++;
       }
     }
-    // 逐角色：旧写点 → 模型实体（不重不漏）
+    // 逐包：旧写点 → 模型实体（不重不漏）
     const problems = [];
     const ids = new Set();
-    for (const list of [c.bundle.resources, c.bundle.sources, c.bundle.consumers, c.bundle.passives, c.bundle.anomalies]) {
+    for (const list of [c.bundle.resources, c.bundle.stateWrites || [], c.bundle.sources, c.bundle.consumers, c.bundle.passives, c.bundle.anomalies]) {
       for (const e of list) {
         if (!e.id) problems.push({ reason: '模型实体没有 id', entity: e });
         else if (ids.has(e.id)) problems.push({ reason: `实体 id 重复：${e.id}` });
@@ -1342,63 +1795,114 @@ export function reconcile(conversion) {
     }
     for (const op of c.ruleOpIndex) {
       if (op.entity) {
-        if (!ids.has(op.entity) && !String(op.entity).includes('#window.')) {
-          problems.push({ reason: `旧写点指向不存在的实体：${op.op}:${op.rid}:${op.ruleIndex} → ${op.entity}` });
-        }
+        if (!ids.has(op.entity)) problems.push({ reason: `旧写点指向不存在的实体：${op.op}:${op.rid}:${op.ruleIndex} → ${op.entity}` });
       } else {
         const hit = c.unmapped.some((u) => u.ruleIndex === op.ruleIndex && typeof u.at === 'string' && u.at.endsWith(`set.${op.rid}`));
         if (!hit) problems.push({ reason: `旧写点没有归宿也没有未映射登记：set:${op.rid}:${op.ruleIndex}` });
       }
     }
-    // 反向：每个来源/消耗/异常都必须有 legacyRule 指向真实规则
+    // 反向：每个来源/消耗/写原语都必须有 legacyRule 指向真实规则
     for (const s of c.bundle.sources) {
       if (!Number.isInteger(s.legacyRule)) problems.push({ reason: `SourceDef 缺 legacyRule：${s.id}` });
     }
     for (const u of c.bundle.consumers) {
       if (!Number.isInteger(u.legacyRule)) problems.push({ reason: `ConsumerDef 缺 legacyRule：${u.id}` });
     }
+    for (const w of (c.bundle.stateWrites || [])) {
+      if (!Number.isInteger(w.legacyRule)) problems.push({ reason: `StateWriteDef 缺 legacyRule：${w.id}` });
+    }
     perChr.push({ chr: c.chr, ok: problems.length === 0, problems: problems.slice(0, 20) });
     mismatches += problems.length;
+  }
+
+  // 旧库口径：消耗侧门 / ICD / 层数时长 / anyChr 的条数（与模型实体一一对应）
+  const legacy = conversion.legacy || { states: {}, statesGeneric: [] };
+  const legacySurfaces = [
+    ...Object.values(legacy.states || {}).filter((s) => isObj(s)),
+    ...asArray(legacy.statesGeneric).filter((b) => isObj(b)),
+  ];
+  for (const state of legacySurfaces) {
+    for (const rule of asArray(state.rules)) {
+      const takes = Object.keys(rule.take || {});
+      const clears = asArray(rule.clear);
+      if (rule.if || present(rule.chainMin) || present(rule.gate)) {
+        if (takes.length || clears.length) gatesLegacy += takes.length + clears.length;
+      }
+      if (present(rule.icd) && takes.length) icdLegacy += takes.length;
+      const inFace = Object.keys(rule.gain || {}).length || takes.length || clears.length || Object.keys(rule.set || {}).length;
+      if (rule.anyChr === true && inFace) anyChrLegacy++;
+    }
+    for (const spec of Object.values(state.stack || {})) if (present(spec.dur)) durLegacy++;
   }
 
   add('res 键 ↔ ResourceDef', conversion.summary.legacy.res, conversion.summary.resKeys);
   add('stack 键 ↔ ResourceDef{stack}', conversion.summary.legacy.stack, conversion.summary.stackKeys);
   add('gain ↔ SourceDef', gain, modelSrc);
   add('take+clear ↔ ConsumerDef', take + clear, modelUse);
+  const flagNumericWrites = conversion.unmappedGroups
+    .filter((g) => g.code === 'flag.numericWrite')
+    .reduce((n, g) => n + g.n, 0);
+  add('set ↔ StateWriteDef + flag 数值写登记', setOps, modelWrites + flagNumericWrites);
   add('未知 gain ↔ AnomalyDef', unknownGain, modelAnm);
+  add('stack.dur ↔ resources[].stack.dur', durLegacy, durModel);
+  add('消耗侧门 ↔ ConsumerDef.gate', gatesLegacy, gatesModel);
+  add('消耗侧 icd ↔ ConsumerDef.icd', icdLegacy, icdModel);
+  add('anyChr 规则 ↔ anyChr 实体', anyChrLegacy, anyChrRules.size);
 
-  // stack.buff：线性读者 ↔ PassiveDef，其余必须在 stack.buff.shape 里逐条登记（不重不漏）
+  // stack.buff：读者 ↔ PassiveDef，其余必须在 stack.buff.shape 里逐条登记（不重不漏）
   const unmappedStackBuff = conversion.unmappedGroups
     .filter((g) => g.code === 'stack.buff.shape')
     .reduce((n, g) => n + g.n, 0);
-  add('stack.buff ↔ PassiveDef + 未映射', conversion.summary.legacy.stackBuffs, modelPas + unmappedStackBuff);
+  add('stack.buff ↔ PassiveDef + 未映射',
+    conversion.summary.legacy.stackBuffs + conversion.summary.legacy.genericStackBuffs,
+    modelPas + unmappedStackBuff);
 
-  // 窗口：每个 WindowDef 必须至少有一条 mapped 的开窗写点；每条 mapped 窗口写点必须指向 window 资源
+  // 窗口：每个 WindowDef 必须至少一条 role=open|refresh 的写点；每条这类写点必须指向窗口资源
   const windowIds = new Set();
-  for (const c of conversion.characters) {
-    if (!c.bundle) continue;
-    for (const r of c.bundle.resources) if (r.kind === 'window') windowIds.add(r.id);
-  }
-  const windowSetOwners = new Set();
-  for (const c of conversion.characters) {
-    for (const op of c.ruleOpIndex) {
-      if (op.op === 'set' && op.entity && String(op.entity).includes('#window.')) windowSetOwners.add(`${c.chr}.${op.rid}`);
+  const windowOwners = new Set();
+  const kindById = new Map();
+  for (const c of surfaces) {
+    for (const r of c.bundle.resources) {
+      kindById.set(r.id, r.kind);
+      if (r.kind === 'window') windowIds.add(r.id);
     }
   }
-  const windowsWithoutWrites = [...windowIds].filter((id) => !windowSetOwners.has(id));
-  const writesWithoutWindow = [...windowSetOwners].filter((id) => !windowIds.has(id));
+  for (const c of surfaces) {
+    for (const w of (c.bundle.stateWrites || [])) {
+      // 只有**窗口资源**上的开窗写点参与这条对账；form.role="window" 的待裁资源另计 window.partial
+      if ((w.role === 'open' || w.role === 'refresh') && kindById.get(w.res) === 'window') windowOwners.add(w.res);
+    }
+  }
+  const windowsWithoutWrites = [...windowIds].filter((id) => !windowOwners.has(id));
+  const writesWithoutWindow = [...windowOwners].filter((id) => !windowIds.has(id));
   const windowOk = windowsWithoutWrites.length === 0 && writesWithoutWindow.length === 0;
   if (!windowOk) mismatches += windowsWithoutWrites.length + writesWithoutWindow.length;
   checks.push({
-    name: '窗口 ↔ 开窗写点', legacy: windowSetOwners.size, model: windowIds.size,
+    name: '窗口 ↔ 开窗写点', legacy: windowOwners.size, model: windowIds.size,
     diff: windowOk ? 0 : windowsWithoutWrites.length + writesWithoutWindow.length,
     ok: windowOk, windowsWithoutWrites, writesWithoutWindow,
   });
 
-  checks.push({ name: '逐角色一一对应', legacy: conversion.characters.length, model: perChr.filter((x) => x.ok).length, diff: perChr.filter((x) => !x.ok).length, perChr });
+  // 通用块：旧块数 = 通用包数 + 超出模型面的块数（不重不漏）
+  const genericOutOfFace = conversion.unmappedGroups
+    .filter((g) => g.code === 'genericRule.outOfFace')
+    .reduce((n, g) => n + (new Set(g.entries.map((e) => e.at)).size), 0);
+  add('DATA_STATES_GENERIC 块 ↔ 通用包 + 面外登记', conversion.summary.legacy.genericBlocks, conversion.summary.genericBundles + genericOutOfFace);
+
+  // ResGain：旧块数 = resGain 实体 + 无同名资源登记
+  const resGainDropped = conversion.unmappedGroups
+    .filter((g) => g.code === 'resGain.noResource')
+    .reduce((n, g) => n + g.n, 0);
+  add('DATA_RES_GAIN 块 ↔ resGain + 未映射', conversion.summary.legacy.resGainBlocks, conversion.summary.resGain + resGainDropped);
+
+  checks.push({ name: '逐包一一对应', legacy: surfaces.length, model: perChr.filter((x) => x.ok).length, diff: perChr.filter((x) => !x.ok).length, perChr });
   return {
     ok: mismatches === 0, mismatches, checks,
-    totals: { gain, take, clear, setOps, setMapped, windowWrites, unknownGain, modelSrc, modelUse, modelAnm, modelWin, modelPas, unmappedStackBuff },
+    totals: {
+      gain, take, clear, setOps, setMapped, unknownGain, modelSrc, modelUse, modelAnm, modelWin, modelPas, modelWrites,
+      gatesLegacy, gatesModel, icdLegacy, icdModel, anyChrLegacy, anyChrModel: anyChrRules.size,
+      durLegacy, durModel, unmappedStackBuff,
+    },
   };
 }
 
@@ -1434,27 +1938,50 @@ export function runDryRun({ ws = process.cwd(), out = OUT_DEFAULT, allowGenParam
   const rec = reconcile(conv);
   const outDir = guardOut(ws, out);
 
-  // 逐角色包：先清掉上一次运行的残文件（例如已并入别的角色的旧包），避免「陈包冒充本次产物」
+  // 逐角色包 + 通用块包：先清掉上一次运行的残文件（例如已并入别的角色的旧包），避免「陈包冒充本次产物」
   const modelDir = path.join(outDir, 'model');
   fs.rmSync(modelDir, { recursive: true, force: true });
   for (const c of conv.characters) {
     if (c.bundle) writeJson(path.join(modelDir, `${c.chr}.json`), c.bundle);
   }
+  for (const g of conv.generics) {
+    if (g.bundle) writeJson(path.join(modelDir, `generic-${g.id}.json`), g.bundle);
+  }
 
   writeJson(path.join(outDir, 'legacy-to-model.json'), {
-    note: '旧声明 → 模型实体逐键映射（B1b dry-run）。fields[] 说明每个旧字段搬到了哪、怎么搬。',
+    note: '旧声明 → 模型实体逐键映射（B1c dry-run）。fields[] 说明每个旧字段搬到了哪、怎么搬。',
     fieldMap: FIELD_MAP,
     characters: conv.characters.map((c) => ({ chr: c.chr, ok: c.ok, entries: c.mapping })),
+    generics: conv.generics.map((g) => ({ chr: g.id, whenSet: g.whenSet, ok: g.ok, entries: [] })),
   });
 
   writeJson(path.join(outDir, 'unmapped.json'), {
-    note: '未映射/歧义/面外 逐条清单（nature=unmapped|ambiguous|out-of-scope；class 语义见 classes）。',
+    note: '未映射/歧义/待裁/面外 逐条清单（nature=unmapped|ambiguous|pending|beyond-model|data-defect；class 语义见 classes）。',
     byNature: conv.summary.unmappedByNature,
+    blocksB1c: conv.summary.blocksB1c,
+    blockingByClass: conv.summary.blockingByClass,
     classes: UNMAPPED_CLASSES,
     groups: conv.unmappedGroups.map((g) => ({
       ...g,
       nature: (UNMAPPED_CLASSES.find((c) => c.code === g.code) || {}).nature || 'unmapped',
+      blocksB1c: (UNMAPPED_CLASSES.find((c) => c.code === g.code) || {}).blocksB1c === true,
     })),
+  });
+
+  // B1c 缺口台账：只列仍 blocksB1c 的条目（逐条归类，不静默丢）
+  const gaps = conv.unmappedGroups
+    .filter((g) => (UNMAPPED_CLASSES.find((c) => c.code === g.code) || {}).blocksB1c === true)
+    .map((g) => ({
+      code: g.code,
+      n: g.n,
+      nature: (UNMAPPED_CLASSES.find((c) => c.code === g.code) || {}).nature,
+      desc: (UNMAPPED_CLASSES.find((c) => c.code === g.code) || {}).desc,
+      items: g.entries.map((e) => ({ chr: e.chr, at: e.at, kind: e.kind, reasons: e.reasons, reason: e.reason, value: e.value })),
+    }));
+  writeJson(path.join(outDir, 'gaps.json'), {
+    note: '仍 blocksB1c 的缺口：每类逐条列 chr/at/原因。nature=pending ⇒ 待裁；ambiguous ⇒ 真歧义。',
+    blocksB1c: conv.summary.blocksB1c,
+    groups: gaps,
   });
 
   writeJson(path.join(outDir, 'kinds.json'), {
@@ -1493,17 +2020,27 @@ export function runDryRun({ ws = process.cwd(), out = OUT_DEFAULT, allowGenParam
   });
   writeJson(path.join(outDir, 'coverage.json'), {
     characters: coverage,
-    note: 'coverage = 模型实体数 / 旧声明数；set 只有升 WindowDef 的子集算映射（模型无写原语）。',
+    generics: conv.generics.map((g) => ({ id: g.id, whenSet: g.whenSet, ok: g.ok, na: g.na, model: g.counts })),
+    note: 'coverage = 模型实体数 / 旧声明数；set 全部进 StateWriteDef（flag 数值写是唯一例外，逐条登记）。',
   });
 
   writeJson(path.join(outDir, 'reconcile.json'), rec);
 
-  const allWindows = conv.characters.flatMap((c) => c.windows || []);
+  const allWindows = [...conv.characters, ...conv.generics].flatMap((c) => c.windows || []);
   writeJson(path.join(outDir, 'windows.json'), {
-    note: '时刻戳资源 → WindowDef 判定：只有「有 t+N 开窗写点」的才是候选；候选被拒的原因逐条给出，不猜 refresh/cond。',
-    candidates: allWindows.filter((w) => w.candidate),
-    nonCandidates: allWindows.filter((w) => !w.candidate).length,
-    characters: conv.characters.filter((c) => (c.windows || []).some((w) => w.candidate)).map((c) => ({ chr: c.chr, windows: c.windows.filter((w) => w.candidate) })),
+    note: '时刻戳资源 → WindowDef 判定（B1c 收窄）：候选 = 有开窗写点 **且** 读法是窗内（t<res.x）；ICD/记录戳不参与。'
+      + '候选不满足收窄条件（哨兵/写法）的进 window.partial（待裁），逐条给原因。',
+    summary: {
+      forms: (conv.summary.kinds.find(([k]) => k === 'form') || [null, 0])[1],
+      windows: conv.summary.windows + conv.summary.genericWindows,
+      candidates: allWindows.filter((w) => w.candidate).length,
+      promoted: allWindows.filter((w) => w.candidate && w.ok).length,
+      partial: allWindows.filter((w) => w.candidate && !w.ok).length,
+      roles: allWindows.reduce((m, w) => { m[w.role] = (m[w.role] || 0) + 1; return m; }, {}),
+    },
+    promoted: allWindows.filter((w) => w.candidate && w.ok),
+    partial: allWindows.filter((w) => w.candidate && !w.ok),
+    icdOrStamp: allWindows.filter((w) => !w.candidate),
   });
 
   writeJson(path.join(outDir, 'enums.json'), { eventEnum, zoneEnum });
@@ -1534,30 +2071,33 @@ export function runDryRun({ ws = process.cwd(), out = OUT_DEFAULT, allowGenParam
     counts: conv.summary,
     errors: conv.errors,
     violations: conv.violations,
-    warnings: conv.characters.filter((c) => c.model).flatMap((c) => c.model.warnings.map((w) => ({ chr: c.chr, ...w }))),
+    warnings: [...conv.characters, ...conv.generics].filter((c) => c.model).flatMap((c) => c.model.warnings.map((w) => ({ chr: c.chr || c.id, ...w }))),
     reconcile: { ok: rec.ok, mismatches: rec.mismatches, checks: rec.checks.map(({ perChr, ...rest }) => rest), totals: rec.totals },
+    blocksB1c: conv.summary.blocksB1c,
     failed: conv.errors.length > 0 || conv.violations.length > 0 || !rec.ok,
   };
   writeJson(path.join(outDir, 'summary.json'), summary);
   fs.writeFileSync(path.join(outDir, 'README.md'), [
-    '# 资源统一模型 · B1b dry-run 产物',
+    '# 资源统一模型 · B1c dry-run 产物',
     '',
     '> 由 `node _scripts/resource-model-adapter.mjs --dry-run` 生成；**只读迁移**，不写 `data/`、不改引擎。',
     '',
     '| 文件 | 内容 |',
     '|---|---|',
-    '| `summary.json` | 总量、六项冻结口径、事件/乘区词表、errors/violations、对账汇总 |',
+    '| `summary.json` | 总量、六项冻结口径、事件/乘区词表、errors/violations、对账汇总、blocksB1c |',
     '| `legacy-to-model.json` | 旧→新**逐键映射**（每个旧字段搬到哪、怎么搬） |',
-    '| `unmapped.json` | 未映射/歧义**逐条清单**（按 class 分组，class 语义见表内 `classes`） |',
+    '| `unmapped.json` | 未映射/歧义/待裁**逐条清单**（nature + blocksB1c 两列） |',
+    '| `gaps.json` | **仍 blocksB1c 的缺口台账**（逐条 chr/at/原因，nature 标待裁或真歧义） |',
     '| `kinds.json` | 按 `kind` 统计 + kind 判定依据计数 |',
-    '| `coverage.json` | **每角色覆盖率**（res/stack/gain/take/clear/set 六列） |',
-    '| `reconcile.json` | legacy ↔ model **双向对账**（逐项 diff 必须 0） |',
-    '| `windows.json` | 时刻戳 → WindowDef 判定（候选/非候选、拒绝原因） |',
-    '| `enums.json` | 24 种事件枚举、32 个乘区词表（含来源与统计） |',
-    '| `model/<角色>.json` | 逐角色模型包（已过 B1a `validateModel`） |',
+    '| `coverage.json` | **每角色覆盖率**（res/stack/gain/take/clear/set 六列）+ 通用块 |',
+    '| `reconcile.json` | legacy ↔ model **双向对账**（15 项 diff 必须 0） |',
+    '| `windows.json` | 时刻戳 → WindowDef 判定（收窄后：升窗 / 待裁 / icd·stamp） |',
+    '| `enums.json` | 24 种事件枚举、乘区词表（含来源与统计） |',
+    '| `model/<角色>.json` | 逐角色模型包（已过 v2 `validateModel`） |',
+    '| `model/generic-<块>.json` | 通用块模型包（scope:"generic"） |',
     '',
-    `生成时间：${summary.generatedAt}；角色 ${summary.counts.characters}（N/A ${summary.counts.naCharacters}）；` +
-      `errors=${summary.errors.length}；violations=${summary.violations.length}；对账 ok=${summary.reconcile.ok}。`,
+    `生成时间：${summary.generatedAt}；角色 ${summary.counts.characters}（N/A ${summary.counts.naCharacters}）、通用块 ${summary.counts.generics}（成包 ${summary.counts.genericBundles}）；` +
+      `errors=${summary.errors.length}；violations=${summary.violations.length}；对账 ok=${summary.reconcile.ok}；blocksB1c=${summary.blocksB1c}。`,
     '',
   ].join('\n'), 'utf8');
   return summary;
@@ -1573,7 +2113,8 @@ const FIXTURE_AXIS = {
   _axis: {
     fields: [
       { key: 'mxGain', label: '每击获取', type: 'number', def: 0, min: 0, max: 10, note: '原文未给的单次量' },
-      { key: 'mxUse', label: '本次消耗', type: 'number', def: 0, min: 0, max: 10, note: '手填消耗量' },
+      { key: 'mxUse', label: '本次消耗', type: 'number', def: 0, min: 0, max: 10, note: '手填消耗量（fixture 里没人读 ⇒ W14）' },
+      { key: 'mxCond', label: '条件开关', type: 'number', def: 0, min: 0, max: 1, note: '通用块条件' },
     ],
   },
 };
@@ -1591,31 +2132,56 @@ function fixture(over = {}) {
           余烬: { label: '余烬', max: 100, init: 100, note: '主资源' },
           标记: { label: '标记', flag: true, init: false, note: '布尔状态' },
           灼窗: { label: '灼窗截止', max: 100000, init: -99, targetScoped: true, note: '窗口' },
+          灼冷: { label: '灼冷下次可触发时刻', max: 100000, init: -99, note: '冷却戳（不是窗口）' },
         },
         stack: {
           层数: {
             label: '灼热层数', max: 3, dur: 6, decay: 'refresh',
-            buff: [{ id: 'mx_stack_elem', name: '每层 +10% 冷凝', zone: 'elem', per: 0.1 }],
+            buff: [
+              { id: 'mx_elem', name: '每层 +10% 冷凝（满 2 层起、只对 z11）', zone: 'elem', per: 0.1, min: 2, if: 'chain >= 1', onlySkills: ['z11'] },
+              { id: 'mx_big', name: '满 3 层额外 +20%', zone: 'dmg', value: 0.2, if: 'res.层数 >= 3', who: '甲' },
+            ],
           },
         },
         initFromAxis: { 余烬: 'ember' },
         rules: [
           { on: 'hit', phase: 'pre', when: { skill: 'e11' }, gain: { 余烬: 20 }, why: '原文：技能命中获得 20 点' },
-          { on: 'hit', phase: 'pre', when: { skill: 'z11' }, take: { 余烬: 'all' }, why: '原文：重击消耗全部' },
+          { on: 'hit', phase: 'pre', when: { skill: 'z11' }, if: 'res.余烬 >= 10', icd: 1, take: { 余烬: 'all' }, why: '原文：重击消耗全部（带门与 ICD）' },
           { on: 'hit', phase: 'pre', when: { skill: 'z21' }, take: { 余烬: 30 }, why: '原文：消耗 30 点' },
           { on: 'hit', phase: 'after', when: { skill: 'a11' }, gain: { 余烬: "axisVal('mxGain')" }, why: '原文未给单次量' },
           { on: 'hit', phase: 'after', when: { skill: 'q11' }, set: { 标记: true }, why: '置位' },
           { on: 'hit', phase: 'after', when: { skill: 'q12' }, set: { 标记: false }, why: '清位' },
-          { on: 'hit', phase: 'pre', when: { skill: 'e21' }, set: { 灼窗: 't + 15' }, why: '开窗 15 秒' },
+          { on: 'hit', phase: 'pre', when: { skill: 'e21' }, if: 'chain >= 1', set: { 灼窗: 't + 15' }, why: '开窗 15 秒（带链门）' },
           { on: 'hit', phase: 'after', when: { skill: 'e22' }, set: { 灼窗: -1 }, why: '提前关窗' },
-          { on: 'hit', phase: 'after', when: { skill: 'a12' }, gain: { 层数: 1 }, why: '叠一层' },
+          { on: 'hit', phase: 'after', anyChr: true, gain: { 层数: 1 }, why: '附近队伍中的角色命中时叠一层（任意角色触发）' },
+          { on: 'hit', phase: 'pre', when: { skill: 'e31' }, set: { 灼冷: 't + 8' }, why: '冷却戳：下次可触发时刻' },
+          { on: 'hit', phase: 'pre', if: 't >= res.灼冷', when: { skill: 'e32' }, gain: { 余烬: 5 }, why: '冷却门（读 t >= res.x）' },
         ],
       },
     },
-    statesGeneric: [],
+    statesGeneric: [
+      {
+        id: 'gx_p5', whenSet: 'gx',
+        stack: { 霜: { label: '霜层', max: 3, dur: 15, decay: 'refresh', buff: [{ id: 'gx_elem', zone: 'elem', per: 0.1 }] } },
+        rules: [{ on: 'hit', phase: 'after', anyChr: true, gain: { 霜: 1 }, why: '套装 5 件套：任意角色普攻/重击叠层' }],
+      },
+      {
+        id: 'gz_p3', whenSet: 'gz',
+        rules: [{ on: 'hit', phase: 'beforeHit', if: "axisVal('mxCond') === 0", add: { crit: 0.2 }, why: '只有乘区（没有资源实体）' }],
+      },
+    ],
     axisFields: structuredClone(FIXTURE_AXIS),
-    axisResCol: {},
-    resGain: {},
+    axisResCol: { 甲: { label: '本次消耗', kind: 'gate', unit: '点', hint: '填本行消耗量', why: '资源列原文出处' } },
+    resGain: {
+      甲: {
+        resName: '余烬', resKey: '余烬', cap: 50, auto: true,
+        rules: [
+          { kind: 'normal', gain: 1, icd: 3, why: '「造成属性伤害时提供 1 点，同类每 3 秒 1 次」' },
+          { kind: 'coop', gain: 2, icd: 3, why: '「协同攻击提供 2 点」' },
+        ],
+        window: { on: ['延1'], icd: 1, dur: 20, why: '「触发间隔缩短为每 1 秒，持续 20 秒」' },
+      },
+    },
     condTerms: {},
     fields: [],
     duet: { gates: [{ on: 'cap' }, { on: 'stacks' }] },
@@ -1659,21 +2225,153 @@ function expectThrow(fn, code) {
 
 export const SELFTEST_CASES = [
   {
-    name: '合法转换：资源/来源/消耗/flag/窗口/线性读者 全齐，且过 validateModel',
+    name: '合法转换（v2）：资源/层数时长/门槛消耗/写原语/窗口/读者/异常/手工列/生成链 全齐，且过 validateModel',
     run: () => {
       const r = convertCharacter('甲', fixture(), fopts());
       const v = validateModel(r.bundle, fopts());
       const win = r.bundle.resources.find((x) => x.key === '灼窗');
       const ember = r.bundle.resources.find((x) => x.key === '余烬');
+      const iced = r.bundle.resources.find((x) => x.key === '灼冷');
+      const stackRes = r.bundle.resources.find((x) => x.key === '层数');
       const ok = v.ok
-        && r.bundle.resources.length === 4
-        && r.bundle.sources.length === 3
+        && r.bundle.resources.length === 5
+        && r.bundle.sources.length === 4
         && r.bundle.consumers.length === 2
+        && r.bundle.stateWrites.length === 5
         && r.bundle.anomalies.length === 1
-        && r.bundle.passives.length === 1
-        && win.kind === 'window' && win.open.at === 'hit:e21' && win.open.dur === 15 && win.refresh === 'reset'
-        && ember.max.mode === 'const' && ember.init.mode === 'full';
+        && r.bundle.passives.length === 2
+        && r.bundle.manualFields.length === 1
+        && r.bundle.resGain && r.bundle.resGain.branches.length === 2
+        && win.kind === 'window' && win.opens.length === 1 && win.opens[0].dur === 15 && win.opens[0].gate[0] === 'chain >= 1'
+        && win.close.when === 'expire'
+        && iced.kind === 'form' && iced.form.role === 'icd'
+        && ember.max.mode === 'const' && ember.init.mode === 'full'
+        && stackRes.stack && stackRes.stack.dur.value === 6 && stackRes.stack.decay === 'refresh'
+        && stackRes.readers.length === 2;
       return { ok, detail: v.ok ? JSON.stringify(r.counts) : JSON.stringify(v.errors) };
+    },
+  },
+  {
+    name: 'v2：消耗侧门 + icd 落到 ConsumerDef（不再只写进 note）',
+    run: () => {
+      const r = convertCharacter('甲', fixture(), fopts());
+      const use = r.bundle.consumers.find((u) => u.mode === 'all');
+      return { ok: use.gate[0] === 'res.余烬 >= 10' && use.icd === 1, detail: JSON.stringify(use) };
+    },
+  },
+  {
+    name: 'v2：写原语 set/add/take/clear 各自分型（flag 布尔 / 数值 / 窗口 role）',
+    run: () => {
+      const r = convertCharacter('甲', fixture(), fopts());
+      const flagSets = r.bundle.stateWrites.filter((w) => w.res === '甲.标记');
+      const winOpen = r.bundle.stateWrites.find((w) => w.role === 'open');
+      const winClose = r.bundle.stateWrites.find((w) => w.role === 'close');
+      const icdStamp = r.bundle.stateWrites.find((w) => w.res === '甲.灼冷');
+      const ok = flagSets.length === 2
+        && flagSets.every((w) => w.value.mode === 'const' && typeof w.value.value === 'boolean')
+        && winOpen && winOpen.value.mode === 'expr'
+        && winClose && winClose.value.mode === 'const' && winClose.value.value === -1
+        && icdStamp.role === 'stamp';
+      return { ok, detail: JSON.stringify({ flagSets, winOpen, icdStamp }) };
+    },
+  },
+  {
+    name: 'v2：stack.buff 非纯线性（min/gate/onlySkills）与条件型（value+if+who）都进 PassiveDef',
+    run: () => {
+      const r = convertCharacter('甲', fixture(), fopts());
+      const lin = r.bundle.passives.find((p) => p.kind === 'linear');
+      const cond = r.bundle.passives.find((p) => p.kind === 'conditional');
+      const ok = lin.per === 0.1 && lin.min === 2 && lin.gate[0] === 'chain >= 1' && lin.onlySkills[0] === 'z11'
+        && cond.value === 0.2 && cond.who === '甲' && cond.gate[0] === 'res.层数 >= 3' && cond.per === undefined;
+      return { ok, detail: JSON.stringify({ lin, cond }) };
+    },
+  },
+  {
+    name: 'v2：anyChr 归属双向（实体 anyChr:true + attribution.by="anyChr"）',
+    run: () => {
+      const r = convertCharacter('甲', fixture(), fopts());
+      const src = r.bundle.sources.find((s) => s.res === '甲.层数');
+      return { ok: src.anyChr === true && src.attribution.by === 'anyChr' && validateModel(r.bundle, fopts()).ok, detail: JSON.stringify(src) };
+    },
+  },
+  {
+    name: 'v2：resGain 实体（normal/coop 两支 + 窗口规则）；删掉 resKey 后进 resGain.noResource（反向）',
+    run: () => {
+      const r = convertCharacter('甲', fixture(), fopts());
+      const rg = r.bundle.resGain;
+      const okShape = rg.res === '甲.余烬' && rg.cap === 50 && rg.branches.map((b) => b.kind).join(',') === 'normal,coop'
+        && rg.window.dur === 20 && rg.window.icd === 1;
+      const fx = fixture();
+      fx.resGain.甲.resKey = '不存在';
+      const r2 = convertCharacter('甲', fx, fopts());
+      const dropped = r2.unmapped.filter((u) => u.class === 'resGain.noResource');
+      return { ok: okShape && !r2.bundle.resGain && dropped.length === 1, detail: JSON.stringify({ rg, dropped }) };
+    },
+  },
+  {
+    name: 'v2：资源列无同名资源 → ManualFieldDef；改成同名资源后收敛成 ui.resCol（反向）',
+    run: () => {
+      const a = convertCharacter('甲', fixture(), fopts());
+      const dropped = a.bundle.manualFields.length === 1 && a.bundle.manualFields[0].id === '甲.resCol';
+      const fx = fixture();
+      fx.axisResCol.甲.label = '余烬';
+      const b = convertCharacter('甲', fx, fopts());
+      const ember = b.bundle.resources.find((x) => x.key === '余烬');
+      return {
+        ok: dropped && !b.bundle.manualFields && ember.ui.resCol === '余烬',
+        detail: JSON.stringify({ a: a.bundle.manualFields, b: b.bundle.manualFields, ui: ember.ui }),
+      };
+    },
+  },
+  {
+    name: 'v2 窗口收窄：读法 t>=res.x 的冷却戳不升窗口（form.role=icd），开窗写点仍进 StateWriteDef',
+    run: () => {
+      const r = convertCharacter('甲', fixture(), fopts());
+      const iced = r.bundle.resources.find((x) => x.key === '灼冷');
+      const w = r.windows.find((x) => x.rid === '灼冷');
+      const writes = r.bundle.stateWrites.filter((x) => x.res === '甲.灼冷');
+      return {
+        ok: iced.kind === 'form' && iced.form.role === 'icd' && w.candidate === false && writes.length === 1 && writes[0].role === 'stamp',
+        detail: JSON.stringify({ iced, w, writes }),
+      };
+    },
+  },
+  {
+    name: 'v2 窗口收窄：init 不是负哨兵 ⇒ 不升窗、登记 window.partial（待裁，不静默丢）',
+    run: () => {
+      const fx = fixture();
+      fx.states.甲.res.灼窗.init = 0;
+      const r = convertCharacter('甲', fx, fopts());
+      const win = r.bundle.resources.find((x) => x.key === '灼窗');
+      const partial = r.unmapped.filter((u) => u.class === 'window.partial');
+      return {
+        ok: win.kind === 'form' && win.form.role === 'window' && partial.length === 1 && /init 不是负数哨兵/.test(partial[0].reasons.join()),
+        detail: JSON.stringify({ kind: win.kind, partial }),
+      };
+    },
+  },
+  {
+    name: 'v2 窗口收窄：动态开窗时长（t + 表达式）⇒ window.partial，原因是 dur 只收正数',
+    run: () => {
+      const fx = fixture();
+      fx.states.甲.rules[6].set = { 灼窗: 't + (chain >= 4 ? 17 : 10)' };
+      const r = convertCharacter('甲', fx, fopts());
+      const win = r.bundle.resources.find((x) => x.key === '灼窗');
+      const partial = r.unmapped.filter((u) => u.class === 'window.partial');
+      return { ok: win.kind === 'form' && partial.length === 1 && /开窗时长是表达式/.test(partial[0].reasons.join()), detail: JSON.stringify(partial) };
+    },
+  },
+  {
+    name: 'v2 通用块：有资源的块成 scope:"generic" 包；只有乘区的块逐规登记 genericRule.outOfFace',
+    run: () => {
+      const conv = convertAll(fixture(), fopts());
+      const gx = conv.generics.find((g) => g.id === 'gx_p5');
+      const gz = conv.generics.find((g) => g.id === 'gz_p3');
+      const gxOk = gx.bundle && gx.bundle.scope === 'generic' && gx.bundle.whenSet === 'gx'
+        && gx.bundle.instantiate === 'perWearer' && gx.bundle.resources.length === 1 && validateModel(gx.bundle, fopts()).ok;
+      const gzOk = gz.bundle === null && gz.unmapped.length === 1 && gz.unmapped[0].class === 'genericRule.outOfFace';
+      const rec = reconcile(conv);
+      return { ok: gxOk && gzOk && rec.ok, detail: JSON.stringify({ gx: gx.counts, gz: gz.unmapped, rec: rec.mismatches }) };
     },
   },
   {
@@ -1687,17 +2385,6 @@ export const SELFTEST_CASES = [
   {
     name: '歧义 fail-fast：无 max / 非 flag / 非 internal / 非时刻戳 → ADAPTER.KIND_AMBIGUOUS',
     run: () => expectThrow(() => convertCharacter('甲', fixtureWithStates(statesWith({ 雾: { label: '雾', init: 0 } })), fopts()), ADAPTER_CODES.KIND_AMBIGUOUS),
-  },
-  {
-    name: '歧义（窗口）：候选带 if → 拒绝升窗、进 window.rejected（不猜 close.cond）',
-    run: () => {
-      const fx = fixture();
-      fx.states.甲.rules[6].if = 'chain >= 2';
-      const r = convertCharacter('甲', fx, fopts());
-      const win = r.bundle.resources.find((x) => x.key === '灼窗');
-      const rej = r.unmapped.filter((u) => u.class === 'window.rejected');
-      return { ok: win.kind === 'form' && rej.length === 1 && /带 if/.test(rej[0].reasons.join()), detail: JSON.stringify({ kind: win.kind, rej: rej[0] }) };
-    },
   },
   {
     name: '未知 kind：kindOverrides 给非法值 → ADAPTER.KIND_UNKNOWN',
@@ -1727,7 +2414,7 @@ export const SELFTEST_CASES = [
     run: () => expectThrow(() => convertCharacter('甲', fixtureWithStates(statesWith({ 标记: { label: '标记', flag: true, init: false } }, [{ on: 'hit', phase: 'pre', gain: { 标记: 1 }, why: 'x' }])), fopts()), ADAPTER_CODES.FLAG_NUMERIC_WRITE),
   },
   {
-    name: 'flag 数值写拒绝：set:1 → 记 ADAPTER.FLAG_NUMERIC_WRITE（F4 拒绝该写，包仍产出）',
+    name: 'flag 数值写拒绝：set:1 → 记 violation + flag.numericWrite；不产 StateWriteDef（F4 拒绝该写，包仍产出）',
     run: () => {
       const r = convertCharacter('甲', fixtureWithStates(statesWith({ 标记: { label: '标记', flag: true, init: false } },
         [{ on: 'hit', phase: 'pre', set: { 标记: 1 }, why: 'x' }])), fopts());
@@ -1735,7 +2422,7 @@ export const SELFTEST_CASES = [
       const flagUnmapped = r.unmapped.filter((u) => u.class === 'flag.numericWrite');
       return {
         ok: v.ok && r.violations.length === 1 && r.violations[0].code === ADAPTER_CODES.FLAG_NUMERIC_WRITE
-          && flagUnmapped.length === 1 && r.ruleOpIndex.every((x) => x.op !== 'set' || x.entity === null),
+          && flagUnmapped.length === 1 && r.bundle.stateWrites.length === 0 && r.ruleOpIndex.every((x) => x.op !== 'set' || x.entity === null),
         detail: JSON.stringify({ violations: r.violations, unmapped: flagUnmapped.length, errors: v.errors }),
       };
     },
@@ -1800,7 +2487,7 @@ export const SELFTEST_CASES = [
     },
   },
   {
-    name: '轴级输入：只取包内实际读取的键（不产生 W14 死输入）',
+    name: '轴级输入：只取包内实际读取的键（不产生死输入 W14）',
     run: () => {
       const r = convertCharacter('甲', fixture(), fopts());
       const v = validateModel(r.bundle, fopts());
@@ -1813,31 +2500,38 @@ export const SELFTEST_CASES = [
     run: () => expectThrow(() => convertCharacter('甲', fixtureWithStates(statesWith({ 余烬: { label: '余烬', max: 10, init: 0 } }, [{ on: 'hit', phase: 'pre', gain: { 不存在: 1 }, why: 'x' }])), fopts()), ADAPTER_CODES.TARGET_NOT_RESOURCE),
   },
   {
-    name: 'stack 面：stack 资源转 ResourceDef{stack}，dur/decay 进未映射，线性 buff → PassiveDef',
+    name: '写点引用悬空：set 指向未声明资源 → ADAPTER.TARGET_NOT_RESOURCE（写原语也要点名资源）',
+    run: () => expectThrow(() => convertCharacter('甲', fixtureWithStates(statesWith({ 余烬: { label: '余烬', max: 10, init: 0 } }, [{ on: 'hit', phase: 'pre', set: { 不存在: 1 }, why: 'x' }])), fopts()), ADAPTER_CODES.TARGET_NOT_RESOURCE),
+  },
+  {
+    name: 'stack 面：stack 资源转 ResourceDef{stack}，dur/decay 进 stack 字段，非线性读者进 PassiveDef',
     run: () => {
       const r = convertCharacter('甲', fixture(), fopts());
       const stackRes = r.bundle.resources.find((x) => x.key === '层数');
-      const pas = r.bundle.passives[0];
-      const durLost = stackRes.legacy.notes.some((n) => n.includes('stack.dur'));
+      const pas = r.bundle.passives.filter((p) => p.res === '甲.层数');
       const v = validateModel(r.bundle, fopts());
       return {
-        ok: v.ok && stackRes.kind === 'stack' && pas.kind === 'linear' && pas.per === 0.1
-          && pas.zone === 'elem' && durLost && stackRes.readers[0] === pas.id,
+        ok: v.ok && stackRes.kind === 'stack' && stackRes.stack.dur.mode === 'const' && stackRes.stack.decay === 'refresh'
+          && pas.length === 2 && stackRes.readers.length === 2,
         detail: JSON.stringify(v.errors),
       };
     },
   },
   {
-    name: '双向对账：fixture 的旧写点与模型实体一一对应（不重不漏）',
+    name: '双向对账（fixture）：旧写点与模型实体一一对应（不重不漏，含 set/gate/icd/anyChr/dur/通用块/resGain）',
     run: () => {
       const conv = convertAll(fixture(), fopts());
       const rec = reconcile(conv);
       const byName = Object.fromEntries(rec.checks.map((c) => [c.name, c]));
       const ok = rec.ok
-        && byName['gain ↔ SourceDef'].diff === 0
-        && byName['take+clear ↔ ConsumerDef'].diff === 0
-        && byName['逐角色一一对应'].diff === 0
-        && rec.totals.windowWrites === 2;
+        && byName['set ↔ StateWriteDef + flag 数值写登记'].diff === 0
+        && byName['消耗侧门 ↔ ConsumerDef.gate'].diff === 0
+        && byName['消耗侧 icd ↔ ConsumerDef.icd'].diff === 0
+        && byName['anyChr 规则 ↔ anyChr 实体'].diff === 0
+        && byName['stack.dur ↔ resources[].stack.dur'].diff === 0
+        && byName['DATA_STATES_GENERIC 块 ↔ 通用包 + 面外登记'].diff === 0
+        && byName['DATA_RES_GAIN 块 ↔ resGain + 未映射'].diff === 0
+        && byName['逐包一一对应'].diff === 0;
       return { ok, detail: JSON.stringify(rec.checks.map((c) => [c.name, c.diff])) };
     },
   },
@@ -1855,7 +2549,7 @@ export const SELFTEST_CASES = [
     run: () => {
       const z = deriveZoneEnum(fixture());
       const bad = validateModel({
-        version: 1, axisInputs: [],
+        version: 2, axisInputs: [],
         resources: [{ id: '甲.层数', chr: '甲', key: '层数', label: '层数', kind: 'stack', max: { mode: 'const', value: 3 }, init: { mode: 'zero' }, determinism: { gen: 'known' }, scope: 'self', readers: [], noReaderWhy: 'x' }],
         sources: [], consumers: [], anomalies: [],
         passives: [{ id: '甲.层数#pas1', res: '甲.层数', kind: 'linear', per: 0.1, zone: '不存在的乘区', scope: 'self', why: 'x' }],
@@ -1883,8 +2577,26 @@ export const SELFTEST_CASES = [
       return { ok, detail: JSON.stringify({ count: e.count, states: e.breakdown.states, duet: e.breakdown.duet, events: e.events }) };
     },
   },
+  {
+    name: '生产数据：每条 set 都有归宿（StateWriteDef 或 flag 数值写登记），且 set 对账 diff=0',
+    run: ({ ws }) => {
+      const conv = convertAll(loadLegacy(ws), fopts({ eventEnum: deriveEventEnum(loadLegacy(ws)).events, zoneEnum: deriveZoneEnum(loadLegacy(ws)).zones }));
+      const rec = reconcile(conv);
+      const check = rec.checks.find((c) => c.name === 'set ↔ StateWriteDef + flag 数值写登记');
+      const orphan = conv.characters.flatMap((c) => c.ruleOpIndex.filter((x) => x.op === 'set' && !x.entity));
+      return { ok: check.diff === 0 && orphan.length === 3, detail: JSON.stringify({ diff: check.diff, orphan: orphan.length }) };
+    },
+  },
+  {
+    name: '生产数据：blocksB1c 只剩「待裁」类（无 unmapped/ambiguous 残留）',
+    run: ({ ws }) => {
+      const conv = convertAll(loadLegacy(ws), fopts({ eventEnum: deriveEventEnum(loadLegacy(ws)).events, zoneEnum: deriveZoneEnum(loadLegacy(ws)).zones }));
+      const classes = conv.summary.blockingByClass;
+      const ok = classes.length <= 4 && classes.every((c) => c.nature === 'pending' || c.nature === 'ambiguous');
+      return { ok, detail: JSON.stringify(classes) };
+    },
+  },
 ];
-
 export function runSelftest({ ws = process.cwd() } = {}) {
   const rows = SELFTEST_CASES.map((c) => {
     try {
@@ -1921,9 +2633,12 @@ function printUsage() {
 
 const formatSummary = (s) => {
   const c = s.counts;
-  return `角色 ${c.characters}（失败 ${c.failedCharacters}）resources=${c.resources} sources=${c.sources} consumers=${c.consumers} `
-    + `passives=${c.passives} anomalies=${c.anomalies} windows=${c.windows} axisInputs=${c.axisInputs} `
-    + `kinds=${c.kinds.map(([k, n]) => `${k}:${n}`).join('/')} unmapped=${c.unmappedTotal} errors=${c.errors} violations=${c.violations || 0}`;
+  return `角色 ${c.characters}（失败 ${c.failedCharacters}）通用块 ${c.generics}（成包 ${c.genericBundles}）`
+    + `resources=${c.resources}+${c.genericResources} stateWrites=${c.stateWrites}+${c.genericStateWrites}`
+    + ` sources=${c.sources} consumers=${c.consumers} passives=${c.passives} anomalies=${c.anomalies}`
+    + ` windows=${c.windows} axisInputs=${c.axisInputs} manualFields=${c.manualFields} resGain=${c.resGain}`
+    + ` kinds=${c.kinds.map(([k, n]) => `${k}:${n}`).join('/')} unmapped=${c.unmappedTotal}`
+    + ` blocksB1c=${c.blocksB1c} errors=${c.errors} violations=${c.violations || 0}`;
 };
 
 function cliSelftest(json) {
@@ -1959,6 +2674,9 @@ function cliDryRun(args) {
     for (const v of summary.violations) process.stdout.write(`  VIOL ${v.code} ${v.chr} ${v.at}（rules[${v.ruleIndex}]）: ${v.message}\n`);
     for (const c of summary.reconcile.checks.filter((x) => x.diff !== 0)) {
       process.stdout.write(`  RECON ${c.name}: legacy=${c.legacy} model=${c.model} diff=${c.diff}\n`);
+    }
+    for (const c of summary.counts.blockingByClass) {
+      process.stdout.write(`  BLOCK ${c.code} n=${c.n} nature=${c.nature}\n`);
     }
     process.stdout.write(`[resource-model-adapter] ${summary.failed ? 'FAIL' : 'PASS'} ${formatSummary(summary)}\n`);
     process.stdout.write(`[resource-model-adapter] out=${summary.out}\n`);

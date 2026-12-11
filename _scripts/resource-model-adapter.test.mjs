@@ -32,6 +32,12 @@ const zoneEnum = deriveZoneEnum(legacy).zones;
 const opts = { eventEnum, zoneEnum };
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const freeze = (v) => structuredClone(v);
+const present = (v) => v !== undefined && v !== null;
+/** 旧库里 set 写点的总条数（set 对象里每个键算一条）。 */
+const legacySetCount = (leg) => Object.values(leg.states || {}).reduce((n, st) => n
+  + asArrayOf(st.rules).reduce((m, r) => m + Object.keys(r.set || {}).length, 0), 0)
+  + (leg.statesGeneric || []).reduce((n, b) => n + asArrayOf(b.rules).reduce((m, r) => m + Object.keys(r.set || {}).length, 0), 0);
+const asArrayOf = (v) => (Array.isArray(v) ? v : []);
 
 // ── fixture（负例基线；与适配器自检同形，但这里独立一份，避免测试互相污染）
 
@@ -247,23 +253,174 @@ test('不变量：每个旧 res/stack 键恰好一条 ResourceDef；每条写点
   }
 });
 
-test('未映射清单：所有出现的 class 都在 UNMAPPED_CLASSES 里声明（没有野类别）', () => {
+test('未映射清单：所有出现的 class 都在 UNMAPPED_CLASSES 里声明（没有野类别），且 B1c 阻断项只剩待裁/歧义', () => {
   const conv = convertAll(legacy, opts);
   const declared = new Set(UNMAPPED_CLASSES.map((c) => c.code));
   for (const g of conv.unmappedGroups) assert.ok(declared.has(g.code), `未声明的未映射类别：${g.code}`);
   const fired = new Set(conv.unmappedGroups.map((g) => g.code));
-  for (const must of ['stateWrite.numeric', 'stateWrite.form', 'stateWrite.flag', 'flag.numericWrite',
-    'reader.expression', 'window.rejected', 'stack.duration', 'consumer.gate', 'resGain.branch',
-    'genericBlock', 'condTerm.deprecated', 'resCol.noResource', 'targetScoped.nonNumeric']) {
+  for (const must of ['reader.expression', 'rule.op.outOfResourceFace', 'res.max.dropped', 'axisInput.extraFields',
+    'window.partial', 'targetScoped.nonNumeric', 'flag.numericWrite', 'passive.legacyProse', 'genericRule.outOfFace',
+    'condTerm.deprecated']) {
     assert.ok(fired.has(must), `未映射清单缺关键类别：${must}`);
   }
+  // B1c 已消掉的类别不允许复活（否则说明模型又退回去了）
+  for (const gone of ['stateWrite.numeric', 'stateWrite.flag', 'stateWrite.form', 'window.rejected', 'stack.duration',
+    'consumer.gate', 'consumer.icd', 'rule.anyChr', 'genericBlock', 'resGain.branch', 'resCol.noResource']) {
+    assert.ok(!fired.has(gone), `B1c 已映射的类别不该再出现：${gone}`);
+  }
+  // 每个类别都必须写清 nature/blocksB1c（报告按这两列归类，缺了就是黑箱）
+  for (const c of UNMAPPED_CLASSES) {
+    assert.ok(['unmapped', 'ambiguous', 'pending', 'beyond-model', 'out-of-scope', 'data-defect'].includes(c.nature), `${c.code} 的 nature 非法：${c.nature}`);
+    assert.equal(typeof c.blocksB1c, 'boolean', `${c.code} 缺 blocksB1c`);
+    assert.ok(c.desc && c.desc.length > 8, `${c.code} 缺说明`);
+  }
+  // 剩余阻断项必须逐条归类为待裁/真歧义（不允许静默丢弃或混进面外类别）
+  for (const c of conv.summary.blockingByClass) {
+    assert.ok(['pending', 'ambiguous', 'unmapped'].includes(c.nature), `${c.code} 的 nature=${c.nature} 不是待裁/歧义`);
+  }
+  assert.equal(conv.summary.blocksB1c, conv.summary.blockingByClass.reduce((n, c) => n + c.n, 0), 'blocksB1c 与逐类合计不一致');
 });
 
 test('转换是确定性的：同一份旧声明跑两次，模型包逐字节相同', () => {
   const a = convertAll(loadLegacy(WS), opts);
   const b = convertAll(loadLegacy(WS), opts);
-  const slim = (conv) => JSON.stringify(conv.characters.map((c) => c.bundle));
+  const slim = (conv) => JSON.stringify(conv.characters.map((c) => c.bundle)) + JSON.stringify(conv.generics.map((g) => g.bundle));
   assert.equal(slim(a), slim(b));
+});
+
+// ── v2 新结构：正例 + 反向自证（生产件上「改数据必变、还原必复」）
+
+test('v2 StateWriteDef：旧 set 全部落成写原语，且「摘掉一条 set」后实体数精确减 1（反向自证）', () => {
+  const conv = convertAll(legacy, opts);
+  const writes = conv.summary.stateWritesTotal;
+  const flagDropped = conv.unmappedGroups.find((g) => g.code === 'flag.numericWrite').n;
+  assert.equal(writes + flagDropped, legacySetCount(legacy), '旧 set 条数 = 写原语 + flag 数值写登记（不重不漏）');
+  const rec = reconcile(conv);
+  const setCheck = rec.checks.find((c) => c.name === 'set ↔ StateWriteDef + flag 数值写登记');
+  assert.equal(setCheck.diff, 0, '每条 set 必须有归宿（写原语或 flag 数值写登记）');
+
+  // 反向：删掉千咲 rules[0] 的 set（jiaoUntil 的开窗写点）→ 该资源的写点数减 1、窗口不再升
+  const before = convertCharacter('千咲', legacy, opts);
+  const ruleIdx = 0;
+  const rid = Object.keys(legacy.states['千咲'].rules[ruleIdx].set)[0];
+  const beforeCount = before.bundle.stateWrites.filter((w) => w.res === `千咲.${rid}`).length;
+  const healed = structuredClone(legacy.states['千咲']);
+  delete healed.rules[ruleIdx].set;
+  const after = convertCharacter('千咲', { ...legacy, states: { ...legacy.states, 千咲: healed } }, opts);
+  const afterCount = after.bundle.stateWrites.filter((w) => w.res === `千咲.${rid}`).length;
+  assert.equal(beforeCount - afterCount, 1, '摘掉一条 set 应当只少一条写原语');
+  // 还原：原数据再跑一次，条数回到 before（确定性 + 不是硬编码）
+  const restored = convertCharacter('千咲', legacy, opts);
+  assert.equal(restored.bundle.stateWrites.filter((w) => w.res === `千咲.${rid}`).length, beforeCount);
+});
+
+test('v2 ConsumerDef.gate/icd：消耗侧的门与间隔真的从数据来（摘门必掉、还原必回）', () => {
+  const conv = convertAll(legacy, opts);
+  const gated = conv.characters.flatMap((c) => (c.bundle ? c.bundle.consumers.filter((u) => Array.isArray(u.gate) && u.gate.length) : []));
+  assert.ok(gated.length >= 40, `带门的消耗太少：${gated.length}`);
+  const iced = conv.characters.flatMap((c) => (c.bundle ? c.bundle.consumers.filter((u) => present(u.icd)) : []));
+  assert.equal(iced.length, 1, '清宵 jue 的 1 秒 ICD 应恰好一条');
+  assert.equal(iced[0].res, '清宵.jue');
+
+  // 反向：清宵 rules[12] 的 chainMin/gate/icd 全摘 ⇒ 该消耗实体不再带门与 icd
+  const target = legacy.states['清宵'].rules[12];
+  assert.ok(target && target.icd === 1);
+  const healed = structuredClone(legacy.states['清宵']);
+  delete healed.rules[12].icd;
+  delete healed.rules[12].chainMin;
+  delete healed.rules[12].gate;
+  const after = convertCharacter('清宵', { ...legacy, states: { ...legacy.states, 清宵: healed } }, opts);
+  const use = after.bundle.consumers.find((u) => u.legacyRule === 12);
+  assert.equal(use.icd, undefined, '摘掉 icd 字段后不该还有 icd');
+  assert.equal(use.gate, undefined, '摘掉 chainMin/gate 后不该还有门');
+});
+
+test('v2 StackDef.dur/decay：层数时长与衰减来自旧 stack 字段；摘掉后字段消失（反向自证）', () => {
+  const conv = convertAll(legacy, opts);
+  const withDur = conv.characters.flatMap((c) => (c.bundle ? c.bundle.resources.filter((r) => r.stack && r.stack.dur) : []));
+  assert.ok(withDur.length >= 25, `带 dur 的层数资源太少：${withDur.length}`);
+  assert.ok(withDur.every((r) => r.kind === 'stack' && r.stack.decay), '带 dur 的必须是 stack 且有 decay');
+  const rec = reconcile(conv).checks.find((c) => c.name === 'stack.dur ↔ resources[].stack.dur');
+  assert.equal(rec.diff, 0);
+
+  const healed = structuredClone(legacy.states['赞妮']);
+  const rid = Object.keys(healed.stack).find((k) => present(healed.stack[k].dur));
+  const before = convertCharacter('赞妮', legacy, opts).bundle.resources.find((r) => r.key === rid);
+  delete healed.stack[rid].dur;
+  const after = convertCharacter('赞妮', { ...legacy, states: { ...legacy.states, 赞妮: healed } }, opts)
+    .bundle.resources.find((r) => r.key === rid);
+  assert.ok(before.stack.dur && !(after.stack && after.stack.dur), `摘掉 dur 后 ${rid} 不该还有 dur`);
+});
+
+test('v2 非纯线性 stack.buff：18 条全进 PassiveDef（linear 带修饰 / conditional 带 value），无残留未映射', () => {
+  const conv = convertAll(legacy, opts);
+  const shape = conv.unmappedGroups.find((g) => g.code === 'stack.buff.shape');
+  assert.equal(shape, undefined, `stack.buff 仍有形状未映射：${JSON.stringify(shape && shape.entries.slice(0, 2))}`);
+  const modified = conv.characters.flatMap((c) => (c.bundle ? c.bundle.passives.filter((p) => p.min || p.gate || p.onlySkills || p.onlyTypes || p.forChr) : []));
+  assert.ok(modified.length >= 15, `带修饰的读者太少：${modified.length}`);
+  const cond = conv.characters.flatMap((c) => (c.bundle ? c.bundle.passives.filter((p) => p.kind === 'conditional') : []));
+  assert.ok(cond.length >= 4, `条件型读者太少：${cond.length}`);
+  assert.ok(cond.every((p) => present(p.value) && p.per === undefined), 'conditional 只能有 value，不能有 per');
+});
+
+test('v2 anyChr：34 条落在资源面的 anyChr 规则全部带 anyChr:true + by="anyChr"，且对账 diff=0', () => {
+  const conv = convertAll(legacy, opts);
+  const ents = conv.characters.flatMap((c) => (c.bundle ? [...c.bundle.sources, ...c.bundle.consumers, ...c.bundle.stateWrites].filter((e) => e.anyChr === true) : []));
+  assert.ok(ents.length >= 30, `anyChr 实体太少：${ents.length}`);
+  assert.ok(ents.every((e) => e.attribution.by === 'anyChr'), 'anyChr 实体的归属必须是 anyChr');
+  const rec = reconcile(conv).checks.find((c) => c.name === 'anyChr 规则 ↔ anyChr 实体');
+  assert.equal(rec.diff, 0);
+});
+
+test('v2 ResGainDef：今汐韶光生成链成实体（两支 + 窗口），且对账 1 块', () => {
+  const conv = convertAll(legacy, opts);
+  const xj = conv.characters.find((c) => c.chr === '今汐');
+  assert.ok(xj.bundle.resGain, '今汐应带 resGain');
+  assert.equal(xj.bundle.resGain.res, '今汐.韶光');
+  assert.equal(xj.bundle.resGain.branches.map((b) => b.kind).join(','), 'normal,coop');
+  assert.equal(xj.bundle.resGain.window.dur, 20);
+  assert.equal(validateModel(xj.bundle, opts).ok, true);
+  const rec = reconcile(conv).checks.find((c) => c.name === 'DATA_RES_GAIN 块 ↔ resGain + 未映射');
+  assert.equal(rec.diff, 0);
+});
+
+test('v2 通用块：7 块 = 4 个成包 + 3 块面外登记；成包的都过 validateModel', () => {
+  const conv = convertAll(legacy, opts);
+  assert.equal(conv.summary.legacy.genericBlocks, 7);
+  assert.equal(conv.summary.genericBundles, 4);
+  for (const g of conv.generics.filter((x) => x.bundle)) {
+    assert.equal(g.bundle.scope, 'generic');
+    assert.ok(g.bundle.whenSet || g.bundle.instantiate, `${g.id} 缺 whenSet/instantiate`);
+    assert.equal(validateModel(g.bundle, opts).ok, true, `${g.id} 包不合法`);
+  }
+  const rec = reconcile(conv).checks.find((c) => c.name === 'DATA_STATES_GENERIC 块 ↔ 通用包 + 面外登记');
+  assert.equal(rec.diff, 0);
+  const out = conv.unmappedGroups.find((g) => g.code === 'genericRule.outOfFace');
+  assert.equal(new Set(out.entries.map((e) => e.at)).size, 3, '面外块应恰好 3 个（yyynzw/sxbazm/yongzhu）');
+});
+
+test('v2 ManualFieldDef：两个「资源列无同名资源」进手工列（丹瑾/爱弥斯），其余仍走 ui.resCol', () => {
+  const conv = convertAll(legacy, opts);
+  const manual = conv.characters.flatMap((c) => (c.bundle && c.bundle.manualFields ? c.bundle.manualFields : []));
+  assert.deepEqual(manual.map((m) => m.id).sort(), ['丹瑾.resCol', '爱弥斯.resCol']);
+  const withUi = conv.characters.flatMap((c) => (c.bundle ? c.bundle.resources.filter((r) => r.ui && r.ui.resCol) : []));
+  assert.ok(withUi.length >= 4, `同名资源列仍应落到 ui.resCol：${withUi.length}`);
+});
+
+test('v2 窗口收窄：冷却戳不升窗（role=icd）、候选不足进 window.partial，且窗口对账 diff=0', () => {
+  const conv = convertAll(legacy, opts);
+  const all = [...conv.characters, ...conv.generics].flatMap((c) => c.windows || []);
+  const icd = all.filter((w) => w.role === 'icd').map((w) => w.rid);
+  for (const must of ['zgIcd', 'zgNext', 'mtIcd', 'hysxNext', '绝息Icd', '流岚Icd', 'ssNstgIcd', 'trailSaveCd', '集意Cd']) {
+    assert.ok(icd.includes(must), `${must} 是冷却戳，不该被当窗口`);
+  }
+  const promoted = all.filter((w) => w.candidate && w.ok);
+  assert.ok(promoted.length >= 30, `升窗太少：${promoted.length}`);
+  assert.ok(promoted.every((w) => w.openRules.length >= 1));
+  const partial = conv.unmappedGroups.find((g) => g.code === 'window.partial');
+  assert.ok(partial && partial.entries.every((e) => e.reasons.length >= 1), 'window.partial 必须逐条写原因');
+  const rec = reconcile(conv).checks.find((c) => c.name === '窗口 ↔ 开窗写点');
+  assert.equal(rec.diff, 0);
 });
 
 // ── 负例：适配器错误码逐个打到（fixture 只改坏一处）

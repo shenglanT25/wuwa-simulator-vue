@@ -26,19 +26,20 @@ const pickRes = (m, id) => m.resources.find((r) => r.id === id);
 const pickSrc = (m, id) => m.sources.find((s) => s.id === id);
 const codesOf = (report) => [...new Set(report.errors.map((e) => e.code))].sort();
 
-test('合法样例：六实体齐备且零错误零告警', () => {
+test('合法样例（v2 实体齐备）：零错误零告警，计数与实体表一致', () => {
   const report = validateModel(clone());
   assert.deepEqual(report.errors, []);
   assert.deepEqual(report.warnings, []);
   assert.equal(report.ok, true);
   assert.deepEqual(report.counts, {
-    resources: 9, windows: 2, sources: 6, consumers: 6, passives: 1, anomalies: 2, axisInputs: 2,
+    resources: 11, windows: 2, forms: 1, stacks: 1, sources: 7, consumers: 6, passives: 3,
+    anomalies: 2, axisInputs: 2, stateWrites: 8, manualFields: 1, resGain: 1, generic: 0,
   });
 });
 
 test('自检负例：每条只改坏一处，且恰好命中声明的硬规则码', () => {
   const negative = SELFTEST_CASES.filter((c) => c.ok === false);
-  assert.ok(negative.length >= 20, `负例至少 20 条，当前 ${negative.length}`);
+  assert.ok(negative.length >= 45, `负例至少 45 条，当前 ${negative.length}`);
   for (const c of SELFTEST_CASES) {
     const doc = clone();
     if (c.mutate) c.mutate(doc);
@@ -95,13 +96,13 @@ test('反向自证：C13 / C14 / C15 / C16 改坏必红、还原复绿，且错�
   assert.deepEqual(codesOf(r15), ['C15']);
   assert.match(r15.errors[0].path, /^resources\[\d+\]\.init\.value$/);
 
-  // C16：窗口缺 refresh / refresh 非法 / 缺 close / 缺 open / init 不是 -99
+  // C16：窗口缺 refresh / refresh 非法 / 缺 close / 缺 opens / init 不是负哨兵
   for (const [name, mutate, pathRe] of [
     ['缺 refresh', (m) => { delete pickRes(m, '卡卡罗.kkSAUntil').refresh; }, /\.refresh$/],
     ['非法 refresh', (m) => { pickRes(m, '卡卡罗.kkSAUntil').refresh = 'merge'; }, /\.refresh$/],
     ['缺 close', (m) => { delete pickRes(m, '坎特蕾拉.ktlShelUntil').close; }, /\.close$/],
-    ['缺 open', (m) => { delete pickRes(m, '坎特蕾拉.ktlShelUntil').open; }, /\.open$/],
-    ['init 非 -99', (m) => { pickRes(m, '卡卡罗.kkSAUntil').init = { mode: 'const', value: -1 }; }, /\.init$/],
+    ['缺 opens[]', (m) => { delete pickRes(m, '坎特蕾拉.ktlShelUntil').opens; }, /\.opens$/],
+    ['init 非负哨兵', (m) => { pickRes(m, '卡卡罗.kkSAUntil').init = { mode: 'const', value: 0 }; }, /\.init$/],
   ]) {
     const doc = clone();
     mutate(doc);
@@ -207,6 +208,11 @@ test('告警不是哑的：C7 死资源 / W14 死输入 / W_UI_ENTRY 多主入�
   const badSig = clone();
   badSig.anomalies[0].sigKeys = ['skill', 'known', 'actual'];
   assert.deepEqual(validateModel(badSig).warnCodes, ['W_SIG']);
+
+  // W_WINDOW_MAX：哨兵上限太小（把开窗时刻夹掉）
+  const smallWin = clone();
+  pickRes(smallWin, '卡卡罗.kkSAUntil').max = 500;
+  assert.deepEqual(validateModel(smallWin).warnCodes, ['W_WINDOW_MAX']);
 });
 
 test('元检查：每条硬规则与每条告警都至少被一条用例真打到（没有写着不判的规则）', () => {
@@ -243,6 +249,11 @@ test('元检查：每条硬规则与每条告警都至少被一条用例真打�
     ...validateModel((() => {
       const m = clone();
       m.anomalies[0].sigKeys = ['skill'];
+      return m;
+    })()).warnings,
+    ...validateModel((() => {
+      const m = clone();
+      pickRes(m, '卡卡罗.kkSAUntil').max = 500;
       return m;
     })()).warnings,
   ].map((w) => w.code));
