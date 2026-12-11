@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| agent-t3-a-integration（本会话） | T3-A 169 份撤跟踪合入、指定检查、九闸终验、B/C/D 保护核对、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `298bf1ae`；来源 `240f15f7`→主库 `92e846b3`；九闸 9/0/0；报告 `_work/agent-t3-a-integration.md`） |
 | agent-paths-batch1b-integration（本会话） | 批1b 两提交串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `7d0bc2eb`；来源 `517f90ff`→`76b0c450`、`ad63418b`→`357454f9`；九闸 9/0/0；报告 `_work/agent-paths-batch1b-integration.md`） |
 | agent-paths-safe-main-integration（本会话） | 安全批 0＋1a 两提交串行合入、指定检查、九闸终验、报告与显式路径提交 | ✅ 完成（2026-12-11；主库起点 `8752ce27`；来源 `5c1262d6`→`963e865f`、`47cc9724`->`77c65076`；九闸 9/0/0；报告 `_work/agent-paths-safe-integration.md`） |
 | agent-text-cleanup-main-integration（本会话） | 三提交合入、lint/九闸、白名单核对、报告与显式路径提交 | ✅ 完成（2026-12-11；起点 `e7598cf8`，三提交 `c9734f53`／`5fc807b1`／`ee2d23cf`） |
@@ -25,6 +26,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **T3-A 撤跟踪集成**：来源 `240f15f7` 已 cherry-pick 为主库 `92e846b3`，仅 169 个删除；归档 169/169 哈希一致，B/C/D 31 份保护文件 0 变化。指定检查全部 exit 0；完整九闸 9/0/0（`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-t3-a-integration.md`。
 
 - **历史路径清理批1b集成**：来源 `517f90ff`／`ad63418b` 已逐笔 cherry-pick 为主库 `76b0c450`／`357454f9`；allowlist 61→26，plain 保留 26 条历史红，allowlist 0 违规。路径单测 6/6、lint 0/0、文档漂移 0、17 个 Python 文件编译通过；完整九闸 9/0/0（`test-engine@sandbox` 固定 SKIP 不计 PASS）。报告 `_work/agent-paths-batch1b-integration.md`。
 
