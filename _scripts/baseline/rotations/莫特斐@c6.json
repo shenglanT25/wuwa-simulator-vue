@@ -203,8 +203,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 56677,
-  "cumRaw": 56677.155,
+  "cum": 56724,
+  "cumRaw": 56724.299,
   "hits": [
    {
     "sid": "a1",
@@ -319,10 +319,11 @@
    {
     "sid": "r11",
     "idx": 11,
-    "dmg": 722.872,
+    "dmg": 728.765,
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "mtf_song_dmg",
      "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
@@ -332,10 +333,11 @@
    {
     "sid": "r11",
     "idx": 12,
-    "dmg": 722.872,
+    "dmg": 728.765,
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "mtf_song_dmg",
      "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
@@ -345,10 +347,11 @@
    {
     "sid": "r11",
     "idx": 13,
-    "dmg": 722.872,
+    "dmg": 728.765,
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "mtf_song_dmg",
      "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
@@ -358,10 +361,11 @@
    {
     "sid": "r11",
     "idx": 14,
-    "dmg": 722.872,
+    "dmg": 728.765,
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "mtf_song_dmg",
      "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
@@ -371,10 +375,11 @@
    {
     "sid": "r11",
     "idx": 15,
-    "dmg": 1445.744,
+    "dmg": 1457.53,
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "mtf_song_dmg",
      "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",
@@ -384,10 +389,11 @@
    {
     "sid": "r11",
     "idx": 16,
-    "dmg": 1445.744,
+    "dmg": 1457.53,
     "buffIds": [
      "ch__3_cdm_84",
      "ch__6_atk_85",
+     "mtf_song_dmg",
      "qingyun_p2",
      "st_mtf_c2",
      "st_mtf_c4",

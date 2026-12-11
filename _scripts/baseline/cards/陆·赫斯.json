@@ -5,9 +5,9 @@
  "canonKey": "陆·赫斯",
  "elem": "衍射",
  "role": "臂铠 · 主",
- "generatedAt": "2026-12-10T21:26:24.944Z",
+ "generatedAt": "2026-12-11T23:30:01.544Z",
  "engine": {
-  "git": "53ebe7d",
+  "git": "fa2e36b",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750",
   "testBaseline": {
