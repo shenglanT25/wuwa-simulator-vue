@@ -41,8 +41,14 @@ function resetFrameOverride() {
   frameStatus.value = message || '已恢复默认帧表（删除本机覆盖，重新读取 data 原始段表）'
 }
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 6 })
-// 段模式伤害汇总：`段1伤害 X + 段2伤害 Y = 本行总直伤 Z`（旧聚合模式为 null ⇒ 不渲染、原显示不变）。
+// 段模式伤害汇总：`段1伤害 X + 段2伤害 Y = 本行总直伤 Z`；旧聚合模式为 null，不渲染该汇总，改由分段表显示 row.direct 直伤聚合总值。
 const segmentSummary = computed(() => selectSegmentDamageSummary(props.row))
+const rowTitle = computed(() => {
+  if (!props.row) return ''
+  const actor = props.names.get(props.row.chr) ?? props.row.chr
+  const skill = props.skill ? skillOptionLabel(props.skill) : props.row.skill
+  return `第 ${props.row.rowIndex + 1} 步 · ${actor} · ${skill}`
+})
 // 技能类型（伤害类型）与施放类型分开标；都取引擎命中的实际记录，缺记录不补造。
 const skillTypes = computed(() => props.row?.hits?.[0]?.detail?.types ?? (props.skill?.type ? [props.skill.type] : []))
 const castTypes = computed(() => props.row?.hits?.[0]?.detail?.castTypes ?? skillTypes.value)
@@ -107,7 +113,10 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
       </ul>
     </section>
     <template v-else-if="row">
-      <p>第 {{ row.rowIndex + 1 }} 步 · {{ names.get(row.chr) ?? row.chr }} · {{ skill ? skillOptionLabel(skill) : row.skill }} · {{ row.t }} 秒</p>
+      <p class="drawer-row-summary">
+        <span class="drawer-row-title" :title="rowTitle">{{ rowTitle }}</span>
+        <span class="drawer-row-time">{{ row.t }} 秒</span>
+      </p>
       <p v-if="row.skill !== '进战'" class="skill-types">
         <span>技能类型 <b data-skill-types>{{ skillTypes.join(' / ') || '未记录' }}</b></span>
         <span>施放类型 <b data-cast-types>{{ castTypes.join(' / ') || '未记录' }}</b></span>
@@ -160,13 +169,16 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
 
 <style scoped>
 .breakdown-drawer {
-  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(34rem, 100%); max-width: 100%;
+  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(48rem, calc(100vw - 20rem)); max-width: 100%;
   height: 100dvh; max-height: 100dvh; padding: 1rem; overflow: auto; overscroll-behavior: contain;
   background: var(--background); color: var(--text); border: 1px solid var(--line);
 }
 .breakdown-drawer::backdrop { background: rgb(0 0 0 / 58%); }
 .breakdown-hit[data-selected-hit] { outline: 1px solid var(--accent); outline-offset: -1px; }
 .skill-types, .hit-types { display: flex; flex-wrap: wrap; gap: .2rem .9rem; padding: .35rem .5rem; background: var(--surface); border-radius: .4rem; }
+.drawer-row-summary { display: flex; align-items: baseline; gap: .75rem; min-width: 0; }
+.drawer-row-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-row-time { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .skill-types b, .hit-types b { font-weight: 650; color: var(--text); }
 .breakdown-followup { margin-block: .65rem; padding: .65rem .75rem; background: var(--surface); border-inline-start: 3px solid var(--accent); overflow-wrap: anywhere; }
 .breakdown-followup h3 { margin-block: 0 .35rem; }
@@ -179,6 +191,6 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
 .seg-frame-entry .seg-frame-state[data-has-override='yes'] { color: var(--text); }
 .seg-frame-entry-status { margin: 0 0 .3rem; font-size: .8rem; color: var(--muted); }
 @media (max-width: 1023px) {
-  .breakdown-drawer { inset: auto 0 0; height: 72dvh; border-radius: .8rem .8rem 0 0; }
+  .breakdown-drawer { inset: auto 0 0; width: 100%; height: 72dvh; border-radius: .8rem .8rem 0 0; }
 }
 </style>

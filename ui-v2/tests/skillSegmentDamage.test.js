@@ -9,7 +9,7 @@ import { selectSegmentDamageSummary } from '../src/rotation/rowBreakdown.js'
 
 // 行检查器分段倍率／伤害（parallel/skill-segments-frame-editor）：
 // 所有有 hits 的技能始终显示分段倍率；段模式额外按真实 segmentIndex 显示段伤害；
-// **轴行主表仍只显示技能总伤害（row.direct），不拆**；旧聚合模式只显示「当前聚合结算」。
+// **轴行主表仍只显示技能总伤害（row.direct），不拆**；聚合模式逐段显示「—」，并单列整数直伤聚合总值。
 
 const SEG = { 0: 15596.87, 1: 30274.32 }
 const segmentRow = () => ({
@@ -93,8 +93,10 @@ test('SSR 行检查器：段模式显示分段倍率／真实段伤害，并保�
   assert.match(html, /135\.2%/)
   assert.match(html, /262\.43%/)
   const table = html.match(/<table[^>]*class="seg-damage-table"[^>]*>[\s\S]*?<\/table>/)?.[0] ?? ''
-  assert.match(table, /段1伤害 15,597/)
-  assert.match(table, /段2伤害 30,274/)
+  assert.match(table, /段1 15,597/)
+  assert.match(table, /段2 30,274/)
+  assert.match(table, /直伤聚合总值/)
+  assert.match(table, /data-seg-aggregate-total[^>]*>45,871</)
   assert.equal(html.match(/data-seg-damage-summary/g)?.length, 1, '整行只出现一次汇总')
   assert.match(html, /段伤害：/)
   assert.match(html, /段1伤害 15,597/)
@@ -110,19 +112,26 @@ test('SSR 行检查器：段模式显示分段倍率／真实段伤害，并保�
   assert.match(html, /本行直伤 45,871/)
 })
 
-test('SSR 行检查器：旧聚合模式不出现虚构段伤害，只显示倍率与当前聚合结算', async t => {
-  const html = await renderDrawer(await ssrServer(t), aggregateRow())
+test('SSR 行检查器：旧聚合模式不虚构逐段伤害，显示缺失标记与整数直伤聚合总值', async t => {
+  const row = aggregateRow()
+  const rawDirect = row.direct
+  const html = await renderDrawer(await ssrServer(t), row)
   assert.equal(html.match(/data-seg-mult-row=/g)?.length, 2)
   assert.equal(html.match(/data-seg-damage-row=/g)?.length ?? 0, 0)
   assert.match(html, /段1倍率/)
   assert.match(html, /段2倍率/)
-  assert.match(html, /当前聚合结算/)
+  assert.match(html, /段1 —/)
+  assert.match(html, /段2 —/)
+  assert.match(html, /直伤聚合总值/)
+  assert.match(html, /data-seg-aggregate-total[^>]*>51,610</)
+  assert.doesNotMatch(html, /当前聚合结算/)
   assert.doesNotMatch(html, /段1伤害|段2伤害/)
   assert.doesNotMatch(html, /data-seg-damage-summary/)
   assert.doesNotMatch(html, /data-segment-hit-meta/)
   assert.doesNotMatch(html, /本段伤害/)
   assert.match(html, /本行直伤 51,610/)
   assert.match(html, /命中 1 · 重斩·终夜伤害 · 51,610/)
+  assert.equal(row.direct, rawDirect, '显示层不得改写底层精度')
 })
 
 test('SSR 行检查器：没有 segments 的普通技能也显示 hits 倍率，且位于技能原文与帧表入口之间', async t => {
@@ -133,11 +142,21 @@ test('SSR 行检查器：没有 segments 的普通技能也显示 hits 倍率，
   assert.match(html, /段2倍率/)
   assert.match(html, /51\.08%/)
   assert.match(html, /76\.5%/)
-  assert.match(html, /当前聚合结算/)
+  assert.match(html, /段1 —/)
+  assert.match(html, /段2 —/)
+  assert.match(html, /data-seg-aggregate-total[^>]*>128</)
+  assert.doesNotMatch(html, /当前聚合结算/)
   assert.doesNotMatch(html, /段1伤害|段2伤害/)
   const titleAt = html.indexOf('技能分段倍率／伤害')
   assert.ok(titleAt > html.indexOf('技能原文'), '分段展示应紧跟技能原文之后')
   assert.ok(titleAt < html.indexOf('编辑技能帧表'), '分段展示应在帧表入口之前')
+})
+
+test('聚合总值只取 row.direct：缺失时不从 hits 反推', async t => {
+  const row = { ...plainAggregateRow(), direct: undefined }
+  const html = await renderDrawer(await ssrServer(t), row, plainSkill)
+  assert.doesNotMatch(html, /data-seg-aggregate-total/)
+  assert.doesNotMatch(html, /data-seg-mobile-total/)
 })
 
 test('SSR 行检查器：手机卡片具备段号、倍率、协同与段伤害／聚合结算结构', async t => {
@@ -145,22 +164,34 @@ test('SSR 行检查器：手机卡片具备段号、倍率、协同与段伤害�
   const segmentHtml = await renderDrawer(server, segmentRow())
   const cards = [...segmentHtml.matchAll(/<article[^>]*data-seg-mobile-step="(\d+)"[^>]*>([\s\S]*?)<\/article>/g)]
   assert.equal(cards.length, 2)
+  const expectedDamage = ['15,597', '30,274']
   for (const [index, match] of cards.entries()) {
     const card = match[2]
     assert.match(card, new RegExp(`段${index + 1}`))
     assert.match(card, new RegExp(`段${index + 1}倍率`))
     assert.match(card, /协同标记/)
     assert.match(card, /段伤害/)
-    assert.match(card, new RegExp(`段${index + 1}伤害`))
+    assert.match(card, new RegExp(`段${index + 1} ${expectedDamage[index]}`))
     assert.match(card, /data-seg-mult/)
     assert.match(card, /data-seg-coop/)
     assert.match(card, /data-seg-mobile-damage/)
   }
+  assert.match(segmentHtml, /data-seg-mobile-total[^>]*>直伤聚合总值 45,871</)
   const aggregateHtml = await renderDrawer(server, plainAggregateRow(), plainSkill)
   const firstAggregateCard = aggregateHtml.match(/<article[^>]*data-seg-mobile-step="0"[^>]*>([\s\S]*?)<\/article>/)?.[1] ?? ''
-  assert.match(firstAggregateCard, /当前聚合结算/)
+  assert.match(firstAggregateCard, /段1 —/)
   assert.match(firstAggregateCard, /data-seg-aggregate/)
   assert.doesNotMatch(firstAggregateCard, /段1伤害/)
+  assert.match(aggregateHtml, /data-seg-mobile-total[^>]*>直伤聚合总值 128</)
+})
+
+test('桌面行检查器加宽：长标题截断，倍率与伤害数字右对齐', () => {
+  const drawer = readFileSync(new URL('../src/rotation/RowBreakdownDrawer.vue', import.meta.url), 'utf8')
+  const segments = readFileSync(new URL('../src/rotation/SkillDamageSegments.vue', import.meta.url), 'utf8')
+  assert.match(drawer, /width:\s*min\(48rem,\s*calc\(100vw - 20rem\)\)/, '桌面抽屉从 34rem 加宽到 48rem，并保留左侧上下文')
+  assert.match(drawer, /\.drawer-row-title\s*\{[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;[^}]*white-space:\s*nowrap/, '长技能标题单行省略')
+  assert.match(drawer, /\.drawer-row-time\s*\{[^}]*font-variant-numeric:\s*tabular-nums/, '时间数字等宽')
+  assert.match(segments, /\.seg-damage-table \.seg-number\s*\{[^}]*text-align:\s*end;[^}]*font-variant-numeric:\s*tabular-nums/, '倍率与伤害列右对齐并使用等宽数字')
 })
 
 test('轴行主表不拆段：桌面表格与移动卡片各只显示 row.direct 一个数', () => {

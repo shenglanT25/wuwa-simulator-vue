@@ -1,9 +1,10 @@
 .rotation-desktop-lanes {
   display: flex;
   align-items: flex-start;
-  min-width: max-content;
+  width: 100%;
+  min-width: 0;
 }
-.rotation-desktop-lanes > .rotation-table { flex: 0 0 auto; }
+.rotation-desktop-lanes > .rotation-table { flex: 1 1 auto; width: auto; }
 .buff-lane-overlay {
   --buff-lane-border: var(--line);
   position: relative;

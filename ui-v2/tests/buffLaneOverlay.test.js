@@ -212,6 +212,30 @@ test('RotationView 把来源行下标换成展示下标：有派生小行时竖�
   assert.doesNotMatch(win, /top:\s*18px/)
 })
 
+test('桌面轴表与泳道共用横向滚动，不再被 max-content 撑出视口', () => {
+  const overlayCss = parse(readFileSync(new URL('../src/rotation/buffLaneOverlay.css', import.meta.url), 'utf8'))
+  const rotationCss = parse(readFileSync(new URL('../src/rotation/rotation.css', import.meta.url), 'utf8'))
+  let laneMinWidth = null
+  let tableFlex = null
+  let tableMinWidth = null
+  let viewportOverflow = null
+  overlayCss.walkRules(rule => {
+    if (rule.selector === '.rotation-desktop-lanes') laneMinWidth = rule.nodes.find(node => node.prop === 'min-width')?.value
+    if (rule.selector === '.rotation-desktop-lanes > .rotation-table') tableFlex = rule.nodes.find(node => node.prop === 'flex')?.value
+  })
+  rotationCss.walkAtRules('media', rule => {
+    if (rule.params !== '(min-width: 1024px)') return
+    rule.walkRules(inner => {
+      if (inner.selector === '.rotation-table') tableMinWidth = inner.nodes.find(node => node.prop === 'min-width')?.value
+      if (inner.selector === '.rotation-viewport') viewportOverflow = inner.nodes.find(node => node.prop === 'overflow-x')?.value
+    })
+  })
+  assert.equal(laneMinWidth, '0', '泳道容器不得按 max-content 无限撑宽')
+  assert.equal(tableFlex, '1 1 auto', '轴表占剩余宽度，泳道保持自身固定宽度')
+  assert.equal(tableMinWidth, '80rem', '技能列保留足够宽度，窄桌面通过横向滚动查看泳道')
+  assert.equal(viewportOverflow, 'auto', '轴表与泳道必须共享同一个横向滚动视口')
+})
+
 test('390px 不渲染像素列，CSS 同时保证手机默认隐藏', async t => {
   media(t, false)
   const { default: Overlay } = await component(t)

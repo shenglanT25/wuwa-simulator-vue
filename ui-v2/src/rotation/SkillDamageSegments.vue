@@ -28,6 +28,8 @@ const segments = computed(() => {
   })
 })
 
+const aggregateTotal = computed(() => Number.isFinite(props.row?.direct) ? props.row.direct : null)
+
 function formatNumber(value) {
   return Number.isFinite(value) ? format.format(value) : '—'
 }
@@ -43,18 +45,21 @@ function damageNumber(value) {
     <div class="seg-damage-table-wrap">
       <table class="seg-damage-table">
         <thead>
-          <tr><th>段号</th><th>段倍率</th><th>协同标记</th><th>段伤害</th></tr>
+          <tr><th>段号</th><th class="seg-number">段倍率</th><th>协同标记</th><th class="seg-number">段伤害</th></tr>
         </thead>
         <tbody>
           <tr v-for="segment in segments" :key="segment.index" :data-seg-mult-row="''"
             :data-seg-damage-row="segment.hasDamage ? '' : undefined">
             <td>段{{ segment.index + 1 }}</td>
-            <td><span class="seg-mult-label">段{{ segment.index + 1 }}倍率</span> {{ formatNumber(segment.mult) }}%</td>
+            <td class="seg-number"><span class="seg-mult-label">段{{ segment.index + 1 }}倍率</span> {{ formatNumber(segment.mult) }}%</td>
             <td>{{ segment.coop ? '协同' : '—' }}</td>
-            <td v-if="segment.hasDamage">段{{ segment.index + 1 }}伤害 {{ damageNumber(segment.damage) }}</td>
-            <td v-else class="seg-aggregate">当前聚合结算</td>
+            <td v-if="segment.hasDamage" class="seg-number" data-seg-damage-number>段{{ segment.index + 1 }} {{ damageNumber(segment.damage) }}</td>
+            <td v-else class="seg-number seg-aggregate" :title="`段${segment.index + 1}没有逐段账本，仅显示直伤聚合总值`">段{{ segment.index + 1 }} —</td>
           </tr>
         </tbody>
+        <tfoot v-if="aggregateTotal !== null">
+          <tr><td colspan="3">直伤聚合总值</td><td class="seg-number seg-total" data-seg-aggregate-total>{{ damageNumber(aggregateTotal) }}</td></tr>
+        </tfoot>
       </table>
     </div>
     <div class="seg-damage-mobile-cards" data-seg-mobile-cards>
@@ -75,12 +80,13 @@ function damageNumber(value) {
           </div>
           <div>
             <dt>段伤害</dt>
-            <dd v-if="segment.hasDamage" data-seg-mobile-damage>段{{ segment.index + 1 }}伤害 {{ damageNumber(segment.damage) }}</dd>
-            <dd v-else class="seg-aggregate" data-seg-aggregate>当前聚合结算</dd>
+            <dd v-if="segment.hasDamage" class="seg-number" data-seg-mobile-damage>段{{ segment.index + 1 }} {{ damageNumber(segment.damage) }}</dd>
+            <dd v-else class="seg-number seg-aggregate" data-seg-aggregate :title="`段${segment.index + 1}没有逐段账本，仅显示直伤聚合总值`">段{{ segment.index + 1 }} —</dd>
           </div>
         </dl>
       </article>
     </div>
+    <p v-if="aggregateTotal !== null" class="seg-damage-mobile-total" data-seg-mobile-total>直伤聚合总值 {{ damageNumber(aggregateTotal) }}</p>
   </section>
 </template>
 
@@ -90,6 +96,9 @@ function damageNumber(value) {
 .seg-damage-table-wrap { overflow-x: auto; }
 .seg-damage-table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: .82rem; }
 .seg-damage-table th, .seg-damage-table td { padding: .35rem .45rem; border: 1px solid var(--line); text-align: start; vertical-align: top; }
+.seg-damage-table .seg-number { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.seg-damage-table tfoot td { border-top-width: 2px; }
+.seg-damage-table .seg-total { color: var(--accent); font-weight: 650; }
 .seg-damage-table th { white-space: nowrap; }
 .seg-mult-label { color: var(--muted); }
 .seg-aggregate { color: var(--muted); }
@@ -100,9 +109,12 @@ function damageNumber(value) {
 .seg-damage-mobile-card dl div { min-width: 0; }
 .seg-damage-mobile-card dt { color: var(--muted); font-size: .75rem; }
 .seg-damage-mobile-card dd { margin: .15rem 0 0; overflow-wrap: anywhere; }
+.seg-damage-mobile-card .seg-number { text-align: end; font-variant-numeric: tabular-nums; }
+.seg-damage-mobile-total { display: none; }
 .seg-coop { color: var(--accent); font-size: .78rem; }
 @media (max-width: 720px) {
   .seg-damage-table-wrap { display: none; }
   .seg-damage-mobile-cards { display: grid; gap: .5rem; }
+  .seg-damage-mobile-total { display: block; margin: .55rem 0 0; text-align: end; color: var(--accent); font-weight: 650; font-variant-numeric: tabular-nums; }
 }
 </style>

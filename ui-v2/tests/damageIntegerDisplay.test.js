@@ -112,6 +112,7 @@ test('行检查器：逐击、逐段、行直伤只显示整数（无小数点�
   const damageNodes = [
     ...[...html.matchAll(/data-seg-damage-part[^>]*>([^<]*)</g)].map(match => match[1]),
     ...[...html.matchAll(/data-seg-damage-total[^>]*>([^<]*)</g)].map(match => match[1]),
+    ...[...html.matchAll(/data-seg-aggregate-total[^>]*>([^<]*)</g)].map(match => match[1]),
     ...[...html.matchAll(/data-seg-dmg[^>]*>([^<]*)</g)].map(match => match[1]),
     ...[...html.matchAll(/<p[^>]*>本行直伤 ([^<]*)<\/p>/g)].map(match => match[1]),
     ...[...html.matchAll(/<h3[^>]*>命中 1 · [^<]* · ([^<]*)<\/h3>/g)].map(match => match[1]),
@@ -119,6 +120,7 @@ test('行检查器：逐击、逐段、行直伤只显示整数（无小数点�
   assert.ok(damageNodes.length >= 6, `应取到逐击/逐段/行直伤节点，实得 ${damageNodes.length}`)
   for (const text of damageNodes) assertIntegerText(text, text)
   assert.match(html, /本行直伤 45,871/)
+  assert.match(html, /data-seg-aggregate-total[^>]*>45,871</)
   assert.match(html, /本段伤害 15,597/)
   assert.doesNotMatch(html, /45,871\.19|15,596\.87|30,274\.32/, '小数伤害不许出现在界面')
 })

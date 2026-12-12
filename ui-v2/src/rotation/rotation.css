@@ -71,7 +71,7 @@ input.axis-field, .axis-range input {
 .axis-skill-cell select.axis-field { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 @media (min-width: 1024px) {
   .rotation-viewport { overflow-x: auto; }
-  .rotation-table { min-width: 60rem; }
+  .rotation-table { min-width: 80rem; }
 }
 .rotation-table .rotation-spacer td { padding: 0; border: 0; }
 .row-actions { display: flex; align-items: center; gap: .3rem; white-space: nowrap; }
