@@ -6541,7 +6541,15 @@ export async function runAll() {
   let c230 = false, n230 = "";
   try {
     const o = JSON.parse(run(`(function(){
-      var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'ch__3_deep_16'; })[0] || {};
+      // ★ dmg-g5-readers（2026-12-12）：尤诺 C3 的 onlySkills 从静态条目 ch__3_deep_16 迁到
+      //   DATA_STATES.尤诺 的真窗规则 yn_moon_deep（静态条目已删）⇒ 判据先读规则侧，读不到再回落静态（旧数据兼容）。
+      var R = ((window.DATA_STATES||{})['尤诺'] || {}).rules || [];
+      var b = {};
+      for (var i = 0; i < R.length; i++) {
+        var bs = R[i].buff || [];
+        for (var j = 0; j < bs.length; j++) if (bs[j] && bs[j].id === 'yn_moon_deep' && bs[j].onlySkills) b = bs[j];
+      }
+      if (!b.onlySkills) b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === 'ch__3_deep_16'; })[0] || b;
       var need = ['a11','a12','a13','a21','a22','a23','s11','s21','r31','e3'];
       var miss = need.filter(function(c){ return (b.onlySkills||[]).indexOf(c) < 0; });
       var names = ['千咲','嘉贝莉娜','仇远','奥古斯塔'];
@@ -10643,9 +10651,12 @@ export async function runAll() {
         yl: (function(){ var b = BUFFS.filter(function(x){ return x.id === 'yl_c5_mult'; })[0];
           return b ? { flag: !!b.needFlag, cond: b.cond || null, text: b.condText || '' } : null; })() });
     })()`));
+    // ★ dmg-g5-readers（2026-12-12）：`ch__1_atk_15`（尤诺 C1 的 `cond{"月相流转"}`）随 C1 改真窗删除
+    //   ⇒ 带条件门的条目 18 → **17**（术语表仍 20，`月相流转` 留作 `_deprecated` 死术语由 C711 守）。
+    //   判据只降计数、形状不变（仍要求 0 条非法术语/比较符、0 条缺 condText、门清单 7/7 在位）。
     c316 = o.badTerm.length === 0 && o.badOp.length === 0 && o.missText.length === 0
       && o.ten === 7 && o.stillFlag.length === 0
-      && o.gated >= 18 && o.terms >= 17
+      && o.gated >= 17 && o.terms >= 17
       && !!o.yl && o.yl.flag === true && !!o.yl.cond && !!o.yl.cond["缚罪标记"] && /缚罪标记/.test(o.yl.text);
     n316 = "术语表 " + o.terms + " 个术语｜带条件门的条目 " + o.gated + " 条（全部写了 condText、术语/比较符都合法）"
       + "｜56 号 §6 的真条件门 + v494 新增，共 " + o.ten + "/7 已改成 cond（卡卡罗 C3 已搬到 kkSAUntil 真窗口；凌阳 C3 两条 v494 已搬到规则侧；"
@@ -10692,11 +10703,15 @@ export async function runAll() {
     })()`));
     c317 = o.at60 === true && o.at59 === false && o.nofill === null
       && o.flip === false && o.back === true && o.backSpec === true
-      && o.bad.length === 0 && o.pairs >= 18;
+      // ★ dmg-g5-readers（2026-12-12）：`ch__1_atk_15`（尤诺 C1 的 `cond{"月相流转"}`）删除后再减 1 项
+      //   （主库侧 dmg-g6-readers 已先减 1 = 炽霞 C5 改 resGate；同批 C711 把「月相流转」列入死术语）。
+      //   判据只降计数、形状不变（合并后实测 17）。
+      && o.bad.length === 0 && o.pairs >= 17;
     n317 = "丹瑾 C2「朱蚀之刻≥1」：填 1 → 真／填 0 → 假／不填 → 交回勾选（null）"
       + "｜反向自证：阈值改 2 → 填 1 变假（抓到 ✓）→ 还原后逐位复原 " + o.backSpec
       + "｜全部 " + o.pairs + " 个条件项按「阈值侧真 / 阈值±1 侧假 / 不填 null」自推，异常 " + o.bad.length + " 项"
-      + "（dmg-g6-readers：炽霞 C5 改 resGate 真层数 ⇒ 条件项 19→18）";
+      + "（dmg-g6-readers：炽霞 C5 改 resGate 真层数 ⇒ 条件项 19→18；"
+      + "dmg-g5-readers：删尤诺 C1 的 `cond{月相流转}` ⇒ 18→17）";
   } catch (e) { n317 = String(e.message); }
   add("C317", "条件列·反向自证（阈值+边界）", c317, n317);
 
@@ -11908,11 +11923,13 @@ export async function runAll() {
       && anFind((r) => r[1] === '{"stype":"普攻"}') >= 0
       && anFind((r) => r[2] === "res.stk > 0" && r[3] === "an_c1_elem") >= 0
       && anFind((r) => r[3] === "an_c1_elem:off") >= 0
-      && eqJ(o.spec.ynRes, ["stacks", "start", "until", "domain", "lastTick", "灵性"]) && o.spec.ynRules.length === 13
+      && eqJ(o.spec.ynRes, ["stacks", "start", "until", "domain", "lastTick", "灵性", "moonUntil", "moonForm"]) && o.spec.ynRules.length === 21
       && o.spec.ynRules[0][1] === '{"stype":"变奏"}' && o.spec.ynRules[1][1] === '{"stype":"共鸣解放"}'
       && o.spec.ynRules[2][1] === '{"skill":"e4"}'
       // ★ dmg-res-g5（2026-12-12）：尤诺追加 ⑧~⑬ 六条【灵性】规则（变奏/解放/告终·未终/C6/月环/月弓三技）
       //   —— 原「后 4 条都是 anyChr」的范围收窄到 [3,7)，新增六条是**自己的**资源规则（非跨角色）。
+      // ★ dmg-g5-readers（2026-12-12）：再追加 ⑭~⑱ 八条【月相流转】规则（进入 r11/r01/r41、C6 e4、流变 e1/e2、
+      //   C1 窗内/窗外、C3 窗内/窗外）⇒ 13 + 8 = **21 条**；新规则全在末尾，[3,7) 与 [5]/[6] 的账本判据位置不变。
       && o.spec.ynRules.slice(3, 7).every(r => r[0] === true)
       && o.spec.ynRules[5][3] === "yn_c1_deep,yn_c2_deep" && o.spec.ynRules[6][3] === "yn_c1_deep:off,yn_c2_deep:off";
     const anOk = eqJ(anNames.slice(0, 8), ["", "安可1链·热熔+3%(6s)", "安可1链·热熔+6%(6s)", "安可1链·热熔+9%(6s)",
@@ -11931,8 +11948,8 @@ export async function runAll() {
       && specOk && anOk && ynOk && revOk && o.zoneMiss.length === 0;
     n337 = "两条声明在位 + legacyOn false " + (o.legacy.an === false && o.legacy.yn === false)
       + " ｜安可 res " + JSON.stringify(o.spec.anRes) + " / " + o.spec.anRules.length + " 条规则"
-      + " ｜尤诺 res " + JSON.stringify(o.spec.ynRes) + " / " + o.spec.ynRules.length + " 条规则（后 4 条 anyChr "
-      + o.spec.ynRules.slice(3).every(r => r[0] === true) + "）"
+      + " ｜尤诺 res " + JSON.stringify(o.spec.ynRes) + " / " + o.spec.ynRules.length + " 条规则（第 4~7 条 anyChr "
+      + o.spec.ynRules.slice(3, 7).every(r => r[0] === true) + "）"
       + " ｜安可链1 逐行层名 " + JSON.stringify(anNames.slice(0, 9)) + "（0 链全空 " + o.an0.rows.every(r => r[2] === "") + "）"
       + " ｜尤诺链2 层名 " + JSON.stringify(ynNames) + " ｜2链10层额外40% "
       + JSON.stringify(o.yn2.rows.map(r => r[3])) + "（0 链全 false " + o.yn0.rows.every(r => !r[3]) + "）"
@@ -43868,12 +43885,18 @@ let c548 = false, n548 = "";
     //   重锁（行数全不变），4 条**替换** dmg-jingran-yinghuo 那批的同键条目、菲比 @6 为新键。
     //   判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值、其余 233 段严格相等。
     //   逐段归因见 `_work\fix-append-beforehit.md` §5。
-    // ★ dmg-g6-readers（2026-12-12）：94 → **104**（+10 = 炽霞 5 段 + 清宵 5 段）——
+// ★ dmg-g6-readers（2026-12-12）：94 → **104**（+10 = 炽霞 5 段 + 清宵 5 段）——
     //   · 炽霞 @0/@1/@3/@5/@6：`stack.加麻加辣` 接真层数（e11 命中 +1 层、每层攻击 +1%）⇒ cum/fp 重锁、
     //     行数 17 不变；@5 与 @1 同值（官方轴只 1 发 e11 ⇒ 1 层，C5 的满 30 层不成立）。
     //   · 清宵 @0/@1/@2/@3/@6：删静态 `qing_lock`（W-27 · ADR-10，deep +65% 全技能 + 全队）⇒ 各行 ×(1/1.65)、
     //     行数不变。判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值、其余段严格相等。
-    const rebOk = fpSkip672 ? true : (rebaselined.length === 104 && rebaselined.every((r) => {
+    // ★ dmg-g5-readers（2026-12-12）：104 → **108**（+4 个新键、另 1 个键替换）—— 露西 @0/@1/@3/@6 四段
+    //   **cum/buffIds 重锁**（算法压缩 65% 衍射增伤落在 e21@5 之后的 z31/r01 两行，行数不变）；尤诺 @6 一段
+    //   **cum/buffIds 重锁**（C1/C3 改月相真窗：C6 的 e4 开新月窗 ⇒ 窗内 a12/a13/a11/r01 吃 C1 攻击 +40%，
+    //   旧轴手填 cond 没勾所以旧值少这 40%；账本 ch__3_deep_16 → yn_moon_deep + yn_moon_atk）。
+    //   判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值、其余段严格相等。
+    //   逐段归因见 `_work\dmg-g5-readers.md` §5。
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 108 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -44594,7 +44617,9 @@ let c548 = false, n548 = "";
       //   景燃 @0/@1/@3/@6 四条替换 + 菲比 @6 新键）—— 判据形状一字未改。
       // ★ dmg-g6-readers（2026-12-12）：94 → **104**（与 C672 同一份 fixture、同一批重录）——
       //   炽霞 @0/@1/@3/@5/@6（加麻加辣真层数）+ 清宵 @0/@1/@2/@3/@6（删 qing_lock，W-27/ADR-10）共 10 段。
-      const rebOk678 = rebaselined678.length === 104 && rebaselined678.every((r) => {
+      // ★ dmg-g5-readers（2026-12-12）：104 → **108**（与 C672 同一份 fixture：露西 @0/@1/@3/@6 四条新键
+      //   + 尤诺 @6 同键替换）—— 判据形状一字未改。
+      const rebOk678 = rebaselined678.length === 108 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
           && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -49529,9 +49554,11 @@ let c548 = false, n548 = "";
       });
       return JSON.stringify({ dead: dead.sort(), bad: bad });
     })()`));
-    // ★ dmg-g6-readers（2026-12-12）：`加麻加辣` 也进清单 —— 炽霞 C5 改 `resGate:{res:"加麻加辣",min:30}`（读真层数）后，
+// ★ dmg-g6-readers（2026-12-12）：`加麻加辣` 也进清单 —— 炽霞 C5 改 `resGate:{res:"加麻加辣",min:30}`（读真层数）后，
     //   条件列的「加麻加辣」不再是任何条目的门（已标 `_deprecated` + 原因）。判据形状不变。
-    const want = ["决意", "烟岚攻击提升", "狮子奋迅", "小孩子才做选择", "彤华", "杀戮武装", "加麻加辣"].sort();
+    // ★ dmg-g5-readers（2026-12-12）：`月相流转` 也进清单 —— 尤诺 C1/C3 改读真窗 `res.moonUntil`（静态条目
+    //   `ch__1_atk_15` / `ch__3_deep_16` 已删），手填条件术语不再有消费者。
+    const want = ["决意", "烟岚攻击提升", "狮子奋迅", "小孩子才做选择", "彤华", "杀戮武装", "加麻加辣", "月相流转"].sort();
     const b711 = [];
     if (o.bad.length) b711.push(`未标 _deprecated 的死术语：${o.bad.join("、")}`);
     if (o.dead.join("|") !== want.join("|")) b711.push(`死术语集合变了：${o.dead.join("、") || "（空）"}（期望 ${want.join("、")}）`);
@@ -51855,7 +51882,7 @@ let c548 = false, n548 = "";
       && /RESOURCE_MODEL_RUNTIME_DEFAULT : raw;/.test(src)
       && /flag: \{ compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 \}/.test(src)
       && /base\.flag\.effective = 1;/.test(src);
-    // B4：生产包全覆盖 —— 56 个有资源的角色包 / 320 条资源；每条资源的 rid 都内联
+    // B4：生产包全覆盖 —— 56 个有资源的角色包 / 327 条资源；每条资源的 rid 都内联
     //   ★ dmg-jingran-xingtu（2026-12-12）：282 → 284（景燃【行途 3 层】+【行途截止时刻】）；
     //   ★ dmg-dengdeng-light（2026-12-12）：284 → 287（灯灯 `ddSeg`／`ddJgLeft`／`blocked`，三处同步）。
     //   ★ dmg-linna-patrol（2026-12-12）：287 → 289（琳奈 `linPatrol`／`linLgLast`，同上三处同步）。
@@ -51863,10 +51890,12 @@ let c548 = false, n548 = "";
     //     dmg-linna-c3-mofei-card：291 → 293（琳奈 `linYdLast` / `linYdMode`）。
     //   ★ dmg-res-g6（2026-12-12）：293 → 296（炽霞【热压弹】/ 丹瑾【彤华】/ 夏空【音律】；炽霞与夏空首次出包 ⇒ 53 → 55）。
     //   ★ dmg-res-g5（2026-12-12）：296 → 309（露帕 3 + 露西 3 + 心 2 + 吟霖 4 + 尤诺 1，同上三处同步；五人都已有包 ⇒ 包数仍 55）。
-    //   ★ dmg-g6-readers（2026-12-12）：309 → **311**（清宵【昙体仙身】旗标 + 炽霞【加麻加辣】层数；两人都已有包 ⇒ 包数仍 55）。
+//   ★ dmg-g6-readers（2026-12-12）：309 → **311**（清宵【昙体仙身】旗标 + 炽霞【加麻加辣】层数；两人都已有包 ⇒ 包数仍 55）。
     //   ★ dmg-res-g3 合入（2026-12-12）：311 → **320**（凌阳【狮魂】1 + 守岸人【实论数据】1 + 折枝 灵韵/鹤影/极意 3 +
     //     散华 冰棱/冰棘/冰川/透视 4；**守岸人首次出包 ⇒ 包数 55 → 56**）。
-    const pilotsOk = pilotList.length === 56 && flatPilots.length === 320
+    //   ★ dmg-g5-readers 合入（2026-12-12）：320 → **327**（露西 algoOn/algoStart/algoBuffUntil/algoGrace 4 +
+    //     露帕 spUntil 1 + 尤诺 moonUntil/moonForm 2；三人都已有包 ⇒ 包数仍 56）。
+    const pilotsOk = pilotList.length === 56 && flatPilots.length === 327
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -51950,20 +51979,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 56 包/320 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 56 包/327 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-  add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(56包320资源/读者四族/准入六维/审计)", c743, n743);
+add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(56包327资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-    //        ③ 包门槛：56 包 / 320 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，与 loader 逐条一致）。
+//        ③ 包门槛：56 包 / 327 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -51985,7 +52014,7 @@ let c548 = false, n548 = "";
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 320
+    const kindsOk = flatPilots.length === 327
       && pilots.length === 56
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -52010,7 +52039,8 @@ let c548 = false, n548 = "";
   } catch (e) { n744 = "ERR " + (e && e.stack); }
   add("C744", "构建期内联资源模型包确定性(跨进程逐字节/kind矩阵/多pilot/单包多资源)", c744, n744);
 
-  // C745 B4 准入的全库实测（派单 ⑥）：425 条真轴 **flag 关 / flag 开 双跑**，逐击逐位一致才算通过。
+  // C745 B4 准入的全库实测（派单 ⑥）：426 条真轴 **flag 关 / flag 开 双跑**，逐击逐位一致才算通过。
+  //   ★ dmg-g5-readers（2026-12-12）：425 → 426（菲比 C6【额外星辉】新增一张输出轴卡 `rotation/菲比.c6extra@c6`）。
   //   ★ B5c：同一次子进程里再加一条「默认臂 vs 显式关闭臂」（`--default-vs-explicit-off`）——
   //   输入不带开关（跟随构建期常量 = 1）与输入带 0（显式关闭 = legacy）必须逐位一致，且读数
   //   默认臂 compiled=1/effective=1、关闭臂 compiled=1/effective=0；默认切换后的回滚路径由它常驻守。
@@ -52028,15 +52058,15 @@ let c548 = false, n548 = "";
       const sum = parsed && parsed.summary;
       const defOff = sum && sum.defaultVsExplicitOff;
       const okRun = out.status === 0 && sum;
-      c745 = !!(okRun && sum.diffs === 0 && sum.rotations === 425 && sum.admission && sum.admission.supported > 0
-        && defOff && defOff.rotations === 425 && defOff.diffs === 0);
+      c745 = !!(okRun && sum.diffs === 0 && sum.rotations === 426 && sum.admission && sum.admission.supported > 0
+        && defOff && defOff.rotations === 426 && defOff.diffs === 0);
       n745 = okRun
-        ? `轴 ${sum.rotations}（429 张轴卡 − 4 张无 rows 预设方案卡）｜ 差异 ${sum.diffs}｜ 准入 supported ${sum.admission.supported}/${sum.admission.total}（blocked ${sum.admission.blocked}）`
+        ? `轴 ${sum.rotations}（430 张轴卡 − 4 张无 rows 预设方案卡）｜ 差异 ${sum.diffs}｜ 准入 supported ${sum.admission.supported}/${sum.admission.total}（blocked ${sum.admission.blocked}）`
           + `｜ 默认臂 vs 显式关闭：轴 ${defOff ? defOff.rotations : "缺"} 差异 ${defOff ? defOff.diffs : "缺"}（compiled=1/effective=1 vs 1/0）｜ exit 0`
         : `exit ${out.status}；首差异 ${sum ? JSON.stringify(sum.flagged.slice(0, 3)) : "(无 JSON)"}；输出 ${String(out.stdout || "").slice(0, 240)}`;
     }
   } catch (e) { n745 = "ERR " + (e && e.stack); }
-  add("C745", "B4资源模型准入全库实测(425轴 flag关=开逐位一致/默认1=显式0/未准入fail-closed)", c745, n745);
+  add("C745", "B4资源模型准入全库实测(426轴 flag关=开逐位一致/默认1=显式0/未准入fail-closed)", c745, n745);
 
   // ==========================================================================
   //  pilot/dmg-res-p0-3（2026-12-11）· C746–C749：**四角色资源机制接真**
@@ -54251,13 +54281,19 @@ let c548 = false, n548 = "";
         e4c0: stOf(sim([mk('e4', 1, { ynLx: 0 })], 0)).灵性,
         a01def: stOf(sim([mk('a01', 1, { ynLx: 0 })])).灵性,
       };
-      AxisIn.set('ynLxHit', 7); out.gen.a01fill = stOf(sim([mk('a01', 1, { ynLx: 0 })])).灵性; AxisIn.reset();
-      AxisIn.set('ynLxUse', 30);
-      out.use = { a11: stOf(sim([mk('a11', 1, { ynLx: 100 })])).灵性,
-                  r31: stOf(sim([mk('r31', 1, { ynLx: 100 })])).灵性,
-                  s11: stOf(sim([mk('s11', 1, { ynLx: 100 })])).灵性 };
+      // ★ dmg-g5-readers（2026-12-12）：⑫ 月环生成 / ⑬ 月弓消耗都补上原文的「月相流转（新月）」门 ⇒
+      //   本格先用 r41（溺失月海 = 进入月相·弦月，本身不给【灵性】、也不消耗）把窗打开，再打探针技能。
+      AxisIn.set('ynLxHit', 7);
+      out.gen.a01fill = stOf(sim([mk('r41', 0.5, { ynLx: 0 }), mk('a01', 1)])).灵性;
+      out.gen.a01out = stOf(sim([mk('a01', 1, { ynLx: 0 })])).灵性;   // 窗外（无月相）填了也不给
       AxisIn.reset();
-      out.use0 = stOf(sim([mk('a11', 1, { ynLx: 100 })])).灵性;
+      AxisIn.set('ynLxUse', 30);
+      out.use = { a11: stOf(sim([mk('r41', 0.5, { ynLx: 100 }), mk('e1', 0.8), mk('a11', 1)])).灵性,
+                  r31: stOf(sim([mk('r41', 0.5, { ynLx: 100 }), mk('e1', 0.8), mk('r31', 1)])).灵性,
+                  s11: stOf(sim([mk('r41', 0.5, { ynLx: 100 }), mk('e1', 0.8), mk('s11', 1)])).灵性,
+                  out: stOf(sim([mk('a11', 1, { ynLx: 100 })])).灵性 };
+      AxisIn.reset();
+      out.use0 = stOf(sim([mk('r41', 0.5, { ynLx: 100 }), mk('e1', 0.8), mk('a11', 1)])).灵性;
       function dmgOf(rows){ return (sim(rows).hits || []).filter(function(h){ return h.sid === 'a11'; }).map(function(h){ return h.dmg; }); }
       out.dmg = { full: dmgOf([mk('a11', 1, { ynLx: 100 })]), zero: dmgOf([mk('a11', 1, { ynLx: 0 })]) };
       var R = S.rules, iGain = -1, iTake = -1;
@@ -54268,8 +54304,8 @@ let c548 = false, n548 = "";
       var rev = { idx: [iGain, iTake] };
       if (iGain >= 0) { var bg = R[iGain].gain; R[iGain].gain = {}; rev.noGain = stOf(sim([mk('变1', 1, { ynLx: 0 })])).灵性; R[iGain].gain = bg; }
       rev.noGainBack = stOf(sim([mk('变1', 1, { ynLx: 0 })])).灵性;
-      if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; AxisIn.set('ynLxUse', 30); rev.noTake = stOf(sim([mk('a11', 1, { ynLx: 100 })])).灵性; AxisIn.reset(); R[iTake].take = bt; }
-      AxisIn.set('ynLxUse', 30); rev.noTakeBack = stOf(sim([mk('a11', 1, { ynLx: 100 })])).灵性; AxisIn.reset();
+      if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; AxisIn.set('ynLxUse', 30); rev.noTake = stOf(sim([mk('r41', 0.5, { ynLx: 100 }), mk('e1', 0.8), mk('a11', 1)])).灵性; AxisIn.reset(); R[iTake].take = bt; }
+      AxisIn.set('ynLxUse', 30); rev.noTakeBack = stOf(sim([mk('r41', 0.5, { ynLx: 100 }), mk('e1', 0.8), mk('a11', 1)])).灵性; AxisIn.reset();
       out.rev = rev;
       out.restore = JSON.stringify(S) === BASE;
       return JSON.stringify(out);
@@ -54279,14 +54315,14 @@ let c548 = false, n548 = "";
       && d.fields && d.fields['灵性'] && d.fields['灵性'][0] === 'ynLx';
     const initOk = I.lx === 100 && Z.lx === 0;
     const genOk = G.bian === 40 && G.r01 === 60 && G.r11 === 25 && G.r21 === 25
-      && G.e4c6 === 100 && G.e4c0 === 0 && G.a01def === 0 && G.a01fill === 7;
-    const useOk = o.use.a11 === 70 && o.use.r31 === 70 && o.use.s11 === 70 && o.use0 === 100;
+      && G.e4c6 === 100 && G.e4c0 === 0 && G.a01def === 0 && G.a01fill === 7 && G.a01out === 0;
+    const useOk = o.use.a11 === 70 && o.use.r31 === 70 && o.use.s11 === 70 && o.use.out === 100 && o.use0 === 100;
     const w01 = o.dmg && JSON.stringify(o.dmg.full) === JSON.stringify(o.dmg.zero) && (o.dmg.full || []).length > 0;
     const revOk = R.noGain === 0 && R.noGainBack === 40 && R.noTake === 100 && R.noTakeBack === 70 && o.restore === true;
     c777 = !!shapeOk && initOk && genOk && useOk && !!w01 && revOk;
     n777 = "①声明 灵性 " + JSON.stringify(d.lx) + "、轴行 " + JSON.stringify(d.fields && d.fields['灵性'])
       + "｜②满值 " + I.lx + " / 显式0 " + Z.lx
-      + "｜③生成 变奏 " + G.bian + " / 解放 " + G.r01 + " / 告终 " + G.r11 + " / 未终 " + G.r21 + " / C6 e4 " + G.e4c6 + "（0 链 " + G.e4c0 + "）、月环未知量 " + G.a01def + "→填7 " + G.a01fill
+      + "｜③生成 变奏 " + G.bian + " / 解放 " + G.r01 + " / 告终 " + G.r11 + " / 未终 " + G.r21 + " / C6 e4 " + G.e4c6 + "（0 链 " + G.e4c0 + "）、月环未知量 窗外 " + G.a01out + "→窗内填7 " + G.a01fill
       + "｜④月弓三技消耗 30 ⇒ " + JSON.stringify(o.use) + "、不填 " + o.use0
       + "｜⑤W-01 月弓伤害逐位同 " + w01
       + "｜⑥反向：摘变奏 gain ⇒ " + R.noGain + "（还原 " + R.noGainBack + "）、摘 take ⇒ " + R.noTake + "（还原 " + R.noTakeBack + "）"
@@ -55018,6 +55054,355 @@ let c548 = false, n548 = "";
       + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n786 = "ERR " + (e && e.stack); }
   add("C786", "散华冰棱/冰棘/冰川/透视(造物持续窗·z11引爆清空·W-38不改派生行·反向)", c786, n786);
+
+  // ==========================================================================
+  //  dmg-g5-readers（2026-12-12）· C787–C791：五条 G5 剩余 A 类读者接真
+  //    范围：露西【算法压缩】8 秒 65% 衍射增伤（状态位 + 两条退出路径）· 露帕【赛点沸腾】12 秒窗
+  //          · 心【疾霆】「至其层数上限 / 至多 16 层」硬顶 · 尤诺【月相流转】15 秒窗 + 弦月/新月两态
+  //          · 菲比 C6【额外星辉】输出轴卡（新卡 `rotation/菲比.c6extra@c6`）
+  //    口径（113 号）：每条 ① 生产调用（真 `runSimulation` / 真 baseline 卡 replay / 生产归档辅助）
+  //      ② 成对臂（窗内↔窗外、链 N↔链 0、上限 10/13/16/20）③ 现场改坏必红 ④ 逐字节还原。
+  //    W-01：技能已进轴即按释放结算 —— 不在窗内 / 资源不足都**不吞技能**（伤害逐位同）。
+  // ==========================================================================
+  let c787 = false, n787 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var S = window.DATA_STATES['露西'];
+      var BASE = JSON.stringify(S);
+      function cfg(){ var x = ECHO_CONFIG['露西'] = ECHO_CONFIG['露西'] || {}; x.chain = 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '露西', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows){ cfg(); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['露西'] || {}); }
+      function hitOf(r, sid){ var h = (r.hits || []).filter(function(x){ return x.sid === sid; })[0]; return h || null; }
+      function idsOf(r, sid){ var h = hitOf(r, sid); return h ? (h.buffIds || []) : []; }
+      function bufOf(r, id){ var b = (r.buffs || []).filter(function(x){ return x.id === id; })[0]; return b ? b.value : null; }
+      var out = { decl: { flag: S.res.algoOn.flag === true, onInit: S.res.algoOn.init,
+                          start: [S.res.algoStart.max, S.res.algoStart.init],
+                          until: [S.res.algoBuffUntil.max, S.res.algoBuffUntil.init],
+                          grace: [S.res.algoGrace.max, S.res.algoGrace.init] } };
+      // ① 进入：e21@1 → 状态 + 65% 窗 = t+8；死锁这一击自己不吃（after 档进入）
+      var e1 = stOf(sim([mk('e21', 1)]));
+      out.enter = { on: e1.algoOn, start: e1.algoStart, until: e1.algoBuffUntil,
+                    selfHas: idsOf(sim([mk('e21', 1)]), 'e21').indexOf('lx_algo_elem') >= 0 };
+      // ② 65% 增伤：e21@1 → a01@2（pre 写进 buffMap，本击不吃）→ r01@3（下一击吃）
+      //    —— 引擎既有口径：pre 写的 buff 只对**后续命中**生效（nowActive 快照早于 pre）。
+      var w1 = sim([mk('e21', 1), mk('a01', 2), mk('r01', 3)]);
+      var w0 = sim([mk('a01', 2), mk('r01', 3)]);
+      var w1a = sim([mk('e21', 1), mk('a01', 2)]);
+      out.win = { has: idsOf(w1, 'r01').indexOf('lx_algo_elem') >= 0, value: bufOf(w1a, 'lx_algo_elem'),
+                  dmgIn: hitOf(w1, 'r01').dmg, dmgOut: hitOf(w0, 'r01').dmg,
+                  prefHas: idsOf(w1a, 'a01').indexOf('lx_algo_elem') >= 0,
+                  noneHas: idsOf(w0, 'r01').indexOf('lx_algo_elem') >= 0 };
+      // ③ 8 秒窗边界：t=9 吃（<=）、t=9.001 不吃
+      out.bound = { at9: idsOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 9)]), 'r01').indexOf('lx_algo_elem') >= 0,
+                    after: idsOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 9.001)]), 'r01').indexOf('lx_algo_elem') >= 0 };
+      // ④ 重复死锁：e21@1 → z31@2（消耗 SQL）→ e21@3（状态内：不给 SQL、不刷新 8 秒窗）
+      var r4 = stOf(sim([mk('e21', 1), mk('z31', 2), mk('e21', 3)]));
+      out.repeat = { sql: r4.sql, until: r4.algoBuffUntil, on: r4.algoOn };
+      // ⑤ 退出①：r01 施放后退出（这一击仍吃）；退出后 e21@4 可重进（SQL 仍持 1，不重复给）
+      var r5 = stOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3)]));
+      var r5b = stOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3), mk('e21', 4)]));
+      out.exit1 = { after: { on: r5.algoOn, until: r5.algoBuffUntil },
+                    reenter: { on: r5b.algoOn, sql: r5b.sql, until: r5b.algoBuffUntil } };
+      // ⑥ 退出清账：退出后的第一次命中（z41@4）不再带 lx_algo_elem（只清窗不清 buff 会多吃一拍）
+      out.exitClean = idsOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3), mk('z41', 4)]), 'z41').indexOf('lx_algo_elem') >= 0;
+      // ⑦ 退出②：多线程后 8 秒宽限 —— a01@11（>10）退出；a01@9 刷新到 17、a01@17.5 退出
+      out.grace = { out: stOf(sim([mk('e21', 1), mk('z31', 2), mk('a01', 11)])).algoOn,
+                    out2: stOf(sim([mk('e21', 1), mk('z31', 2), mk('a01', 9), mk('a01', 17.5)])).algoOn,
+                    in: stOf(sim([mk('e21', 1), mk('z31', 2), mk('a01', 9)])).algoOn,
+                    grace: stOf(sim([mk('e21', 1), mk('z31', 2), mk('a01', 9)])).algoGrace };
+      // ⑧ 反向自证：摘 ⑬ 进入 / 摘 ⑭ 65% buff 写 / 摘 ⑮ 的状态清 / 摘 ⑮ 的 buff off
+      var R = S.rules, iEnter = -1, iBuff = -1, iExit = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.when && r.when.skill === 'e21' && r.set && r.set.algoBuffUntil) iEnter = i;
+        if (r.buff && r.buff[0] && r.buff[0].id === 'lx_algo_elem' && !r.buff[0].off) iBuff = i;
+        if (r.when && r.when.skills && r.when.skills.indexOf('r01') >= 0 && r.set && r.set.algoOn === false) iExit = i;
+      }
+      var rev = { idx: [iEnter, iBuff, iExit] };
+      if (iEnter >= 0) { var b = R[iEnter].set; R[iEnter].set = {};
+        rev.noEnterDmg = hitOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3)]), 'r01').dmg;
+        rev.noEnterId = idsOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3)]), 'r01').indexOf('lx_algo_elem') >= 0;
+        R[iEnter].set = b; }
+      rev.enterBack = hitOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3)]), 'r01').dmg;
+      if (iBuff >= 0) { var bb = R[iBuff].buff; R[iBuff].buff = [];
+        rev.noBuff = idsOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3)]), 'r01').indexOf('lx_algo_elem') >= 0;
+        R[iBuff].buff = bb; }
+      rev.buffBack = idsOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3)]), 'r01').indexOf('lx_algo_elem') >= 0;
+      if (iExit >= 0) { var be = R[iExit].set; R[iExit].set = {};
+        rev.noExit = stOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3)])).algoOn;
+        R[iExit].set = be;
+        var bo = R[iExit].buff; R[iExit].buff = [];
+        rev.noOff = idsOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3), mk('z41', 4)]), 'z41').indexOf('lx_algo_elem') >= 0;
+        R[iExit].buff = bo; }
+      rev.exitBack = stOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3)])).algoOn;
+      rev.offBack = idsOf(sim([mk('e21', 1), mk('a01', 2), mk('r01', 3), mk('z41', 4)]), 'z41').indexOf('lx_algo_elem') >= 0;
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, E = o.enter || {}, W = o.win || {}, B = o.bound || {}, P = o.repeat || {};
+    const X = o.exit1 || {}, G = o.grace || {}, R = o.rev || {};
+    const shapeOk = d.flag === true && d.onInit === false && d.start[1] === -1 && d.until[1] === -1 && d.grace[1] === -1;
+    const enterOk = E.on === true && E.start === 1 && E.until === 9 && E.selfHas === false;
+    const winOk = W.has === true && Math.abs(W.value - 0.65) < 1e-12 && W.noneHas === false && W.dmgIn > W.dmgOut && W.prefHas === false;
+    const boundOk = B.at9 === true && B.after === false;
+    const repeatOk = P.sql === 0 && P.until === 9 && P.on === true;
+    const exitOk = X.after.on === false && X.after.until === -1 && X.reenter.on === true && X.reenter.until === 12;
+    const cleanOk = o.exitClean === false;
+    const graceOk = G.out === false && G.out2 === false && G.in === true && G.grace === 17;
+    const revOk = R.noEnterId === false && R.noEnterDmg < W.dmgIn - 1 && Math.abs(R.enterBack - W.dmgIn) < 1e-9
+      && R.noBuff === false && R.buffBack === true && R.noExit === true && R.exitBack === false
+      && R.noOff === true && R.offBack === false && o.restore === true;
+    c787 = !!shapeOk && enterOk && winOk && boundOk && repeatOk && exitOk && cleanOk && graceOk && revOk;
+    n787 = "①声明 algoOn(flag/init) " + JSON.stringify([d.flag, d.onInit]) + "、三类时刻 init " + JSON.stringify([d.start[1], d.until[1], d.grace[1]])
+      + "｜②进入 e21 " + JSON.stringify(E)
+      + "｜③65% 窗 账本 " + W.has + " value " + W.value + "、r01 伤害 " + (W.dmgIn && W.dmgOut ? (W.dmgIn / W.dmgOut).toFixed(4) : "?") + "×（本击不吃 " + W.prefHas + "、无 e21 一侧不带 " + W.noneHas + "）"
+      + "｜④8 秒边界 t=9 " + B.at9 + " / t=9.001 " + B.after
+      + "｜⑤重复死锁 " + JSON.stringify(P) + "（不给 SQL、不刷新窗）"
+      + "｜⑥退出① r01 后 " + JSON.stringify(X.after) + "、重进 " + JSON.stringify(X.reenter)
+      + "｜⑦退出清账 z41 带 65% " + o.exitClean
+      + "｜⑧宽限 11s " + G.out + " / 9s 刷新后 17.5s " + G.out2 + " / 9s 窗内 " + G.in + "（grace " + G.grace + "）"
+      + "｜⑨反向：摘进入 ⇒ dmg " + R.noEnterDmg + "（还原 " + R.enterBack + "）、摘 buff ⇒ " + R.noBuff + "（还原 " + R.buffBack + "）、摘 r01 状态清 ⇒ algoOn " + R.noExit + "（还原 " + R.exitBack + "）、摘 buff off ⇒ z41 带 65% " + R.noOff + "（还原 " + R.offBack + "）"
+      + "｜⑩逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n787 = "ERR " + (e && e.stack); }
+  add("C787", "露西算法压缩8s65%衍射(状态位·窗边界·重复死锁·两条退出·W-01·反向)", c787, n787);
+
+  let c788 = false, n788 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露帕');
+      var S = window.DATA_STATES['露帕'];
+      var BASE = JSON.stringify(S);
+      function cfg(){ var x = ECHO_CONFIG['露帕'] = ECHO_CONFIG['露帕'] || {}; x.chain = 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '露帕', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows){ cfg(); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['露帕'] || {}); }
+      function dmgOf(r, sid){ var h = (r.hits || []).filter(function(x){ return x.sid === sid; })[0]; return h ? h.dmg : null; }
+      var out = { decl: [S.res.spUntil.max, S.res.spUntil.init] };
+      // ① 窗：e31 开 12 秒；e22 失去
+      out.win = { open: stOf(sim([mk('e31', 1)])).spUntil,
+                  lose: stOf(sim([mk('e31', 1), mk('e22', 2)])).spUntil,
+                  off: stOf(sim([mk('e31', 1), mk('a01', 14)])).spUntil };
+      // ② 常态攻击狼焰获取 ×6：输入 7 ⇒ 窗外 7 / 窗内 42 / 边界 12.5s 仍 42 / 12.6s 回 7
+      AxisIn.set('lpHitFlame', 7);
+      out.gain = { out: stOf(sim([mk('a01', 1, { lpFl: 0, lpSoul: 0 })])).狼焰,
+                   in: stOf(sim([mk('e31', 0.5, { lpFl: 0, lpSoul: 0 }), mk('a01', 1, { lpFl: 0, lpSoul: 0 })])).狼焰,
+                   edge: stOf(sim([mk('e31', 0.5, { lpFl: 0, lpSoul: 0 }), mk('a01', 12.5, { lpFl: 0, lpSoul: 0 })])).狼焰,
+                   past: stOf(sim([mk('e31', 0.5, { lpFl: 0, lpSoul: 0 }), mk('a01', 12.6, { lpFl: 0, lpSoul: 0 })])).狼焰 };
+      // ③ W-01：e31 / e22 的伤害与资源无关（满 vs 显式 0 逐位同）
+      out.w01 = { e31: JSON.stringify(dmgOf(sim([mk('e31', 1, { lpFl: 100 })]), 'e31')) === JSON.stringify(dmgOf(sim([mk('e31', 1, { lpFl: 0 })]), 'e31')),
+                  e22: JSON.stringify(dmgOf(sim([mk('e22', 1, { lpSoul: 2 })]), 'e22')) === JSON.stringify(dmgOf(sim([mk('e22', 1, { lpSoul: 0 })]), 'e22')) };
+      // ④ 反向：摘 e31 开窗 / 摘 e22 关窗 / 摘 ⑧b 的 ×5 加成为 0
+      var R = S.rules, iOpen = -1, iLose = -1, iX5 = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.when && r.when.skill === 'e31' && r.set && r.set.spUntil) iOpen = i;
+        if (r.when && r.when.skill === 'e22' && r.set && r.set.spUntil === -1) iLose = i;
+        if (r.gain && typeof r.gain['狼焰'] === 'string' && r.gain['狼焰'].indexOf('* 5') >= 0) iX5 = i;
+      }
+      var rev = { idx: [iOpen, iLose, iX5] };
+      AxisIn.set('lpHitFlame', 7);
+      if (iOpen >= 0) { var b = R[iOpen].set; R[iOpen].set = {};
+        rev.noOpen = stOf(sim([mk('e31', 0.5, { lpFl: 0, lpSoul: 0 }), mk('a01', 1, { lpFl: 0, lpSoul: 0 })])).狼焰;
+        R[iOpen].set = b; }
+      rev.openBack = stOf(sim([mk('e31', 0.5, { lpFl: 0, lpSoul: 0 }), mk('a01', 1, { lpFl: 0, lpSoul: 0 })])).狼焰;
+      if (iLose >= 0) { var c = R[iLose].set; R[iLose].set = {};
+        rev.noLose = stOf(sim([mk('e31', 1), mk('e22', 2)])).spUntil;
+        R[iLose].set = c; }
+      rev.loseBack = stOf(sim([mk('e31', 1), mk('e22', 2)])).spUntil;
+      if (iX5 >= 0) { var g = R[iX5].gain; R[iX5].gain = {};
+        rev.noX5 = stOf(sim([mk('e31', 0.5, { lpFl: 0, lpSoul: 0 }), mk('a01', 1, { lpFl: 0, lpSoul: 0 })])).狼焰;
+        R[iX5].gain = g; }
+      rev.x5Back = stOf(sim([mk('e31', 0.5, { lpFl: 0, lpSoul: 0 }), mk('a01', 1, { lpFl: 0, lpSoul: 0 })])).狼焰;
+      AxisIn.reset();
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const W = o.win || {}, G = o.gain || {}, R = o.rev || {};
+    const shapeOk = o.decl && o.decl[0] === 1e9 && o.decl[1] === -1;
+    const winOk = W.open === 13 && W.lose === -1 && W.off === 13;
+    const gainOk = G.out === 7 && G.in === 42 && G.edge === 42 && G.past === 7;
+    const w01Ok = o.w01 && o.w01.e31 === true && o.w01.e22 === true;
+    const revOk = R.noOpen === 7 && R.openBack === 42 && R.noLose === 13 && R.loseBack === -1
+      && R.noX5 === 7 && R.x5Back === 42 && o.restore === true;
+    c788 = !!shapeOk && winOk && gainOk && w01Ok && revOk;
+    n788 = "①声明 spUntil " + JSON.stringify(o.decl) + "（max/init）"
+      + "｜②窗：e31 开 " + W.open + "、e22 失去 " + W.lose + "、14s 仍开 " + W.off
+      + "｜③常态获取 ×6：窗外 " + G.out + " / 窗内 " + G.in + " / 边界 12.5s " + G.edge + " / 12.6s " + G.past
+      + "｜④W-01 e31 " + o.w01.e31 + " / e22 " + o.w01.e22
+      + "｜⑤反向：摘 e31 开窗 ⇒ " + R.noOpen + "（还原 " + R.openBack + "）、摘 e22 失去 ⇒ " + R.noLose + "（还原 " + R.loseBack + "）、摘 ×5 ⇒ " + R.noX5 + "（还原 " + R.x5Back + "）"
+      + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n788 = "ERR " + (e && e.stack); }
+  add("C788", "露帕赛点沸腾12s(e31开/e22失去·常攻狼焰×6·W-01·反向)", c788, n788);
+
+  let c789 = false, n789 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('心'); ensureChar('漂泊者-导电');
+      var M = window.DATA_EFFECT_MECH['电磁效应'];
+      var CAP0 = M.maxStacks;
+      var BASE = JSON.stringify(window.DATA_STATES['心']);
+      function cfg(){ var x = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {}; x.chain = 0; x.mode = '电磁';
+        var y = ECHO_CONFIG['漂泊者-导电'] = ECHO_CONFIG['漂泊者-导电'] || {}; y.chain = 2; }
+      function mk(chr, sk, t, extra){ return Object.assign({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows){ cfg(); Mon.resetRun(); return runSimulation(rows); }
+      function jt(){ var r = sim([mk('心','z04',0.5,{tn:10}), mk('心','转相',1), mk('心','a01',20)]);
+        var ts = r.targetState || {};
+        return { em: ts['电磁效应'] ? (ts['电磁效应'].stacks || 0) : 0,
+                 burst: ts['电磁爆发'] ? (ts['电磁爆发'].stacks || 0) : 0 }; }
+      function capOf(){ return effectMaxStacks('电磁效应', false, null); }
+      var out = { baseCap: capOf(), cap10: jt() };
+      M.maxStacks = 13; out.cap13 = jt(); out.cap13v = capOf();
+      M.maxStacks = 16; out.cap16 = jt(); out.cap16v = capOf();
+      M.maxStacks = 20; out.cap20 = jt(); out.cap20v = capOf();
+      M.maxStacks = CAP0;
+      out.restored = capOf() === CAP0;
+      // 反向：摘疾霆 target 步
+      var R = window.DATA_STATES['心'].rules, iT = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.target && r.target.name === '电磁效应' && r.target.add === 16) iT = i; }
+      var rev = { idx: iT };
+      if (iT >= 0) { var bt = R[iT].target; R[iT].target = null; rev.noTarget = jt().em; R[iT].target = bt; }
+      rev.targetBack = jt().em;
+      out.rev = rev;
+      out.restore = JSON.stringify(window.DATA_STATES['心']) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const R = o.rev || {};
+    const shapeOk = o.baseCap === 10 && o.restored === true;
+    const capOk = o.cap10.em === 10 && o.cap10.burst === 0
+      && o.cap13.em === 13 && o.cap16.em === 16
+      && o.cap20.em === 16 && o.cap20.burst === 0;
+    const revOk = R.noTarget === 0 && R.targetBack === 10 && o.restore === true;
+    c789 = !!shapeOk && capOk && revOk;
+    n789 = "①默认上限 " + o.baseCap + "：疾霆补到 " + o.cap10.em + " 层（爆发 " + o.cap10.burst + "）"
+      + "｜②上限 13 ⇒ " + o.cap13.em + "（effectMaxStacks " + o.cap13v + "）"
+      + "、上限 16 ⇒ " + o.cap16.em
+      + "、上限 20 ⇒ " + o.cap20.em + "（至多 16 的硬顶；爆发 " + o.cap20.burst + "）"
+      + "｜③反向：摘疾霆 target ⇒ " + R.noTarget + "（还原 " + R.targetBack + "）"
+      + "｜④逐字节还原 " + (o.restore === true ? "✓" : "✗") + "、上限还原 " + (o.restored === true ? "✓" : "✗");
+  } catch (e) { n789 = "ERR " + (e && e.stack); }
+  add("C789", "心疾霆至多16层(上限10/13/16/20·至其层数上限·不溢出爆发·反向)", c789, n789);
+
+  let c790 = false, n790 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('尤诺');
+      var S = window.DATA_STATES['尤诺'];
+      var BASE = JSON.stringify(S);
+      function cfg(chain){ var x = ECHO_CONFIG['尤诺'] = ECHO_CONFIG['尤诺'] || {}; x.chain = chain || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '尤诺', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, chain){ cfg(chain); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['尤诺'] || {}); }
+      // 取**最后一个**同名命中：C1/C3 的 buff 由 pre 写进 buffMap ⇒ 本击不吃、下一点吃（引擎既有口径）
+      function idsLast(r, sid){ var hs = (r.hits || []).filter(function(x){ return x.sid === sid; }); var h = hs[hs.length - 1]; return h ? (h.buffIds || []) : []; }
+      var out = {};
+      // ① 进入：r11 / r01 / r41 → 15 秒 + 弦月；变1 不进
+      out.enter = { r11: [stOf(sim([mk('r11', 1)])).moonUntil, stOf(sim([mk('r11', 1)])).moonForm],
+                    r01: [stOf(sim([mk('r01', 1)])).moonUntil, stOf(sim([mk('r01', 1)])).moonForm],
+                    r41: [stOf(sim([mk('r41', 1)])).moonUntil, stOf(sim([mk('r41', 1)])).moonForm],
+                    bian: stOf(sim([mk('变1', 1)])).moonUntil };
+      // ② 切换：e1 → 新月 / e2 → 弦月（只在窗内）
+      out.form = { e1: stOf(sim([mk('r41', 1), mk('e1', 2)])).moonForm,
+                   e2: stOf(sim([mk('r41', 1), mk('e1', 2), mk('e2', 3)])).moonForm,
+                   outE1: stOf(sim([mk('e1', 2)])).moonForm };
+      // ③ C1 / C3（链门 + 窗门）：r11@1（进入）→ a11@2（pre 写 buff，本击不吃）→ a11@3（吃）
+      out.c1 = { inWin: idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 3)], 1), 'a11').indexOf('yn_moon_atk') >= 0,
+                 outWin: idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 20)], 1), 'a11').indexOf('yn_moon_atk') >= 0,
+                 c0: idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 3)], 0), 'a11').indexOf('yn_moon_atk') >= 0,
+                 first: idsLast(sim([mk('r11', 1), mk('a11', 2)], 1), 'a11').indexOf('yn_moon_atk') >= 0 };
+      out.c3 = { inWin: idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 3)], 3), 'a11').indexOf('yn_moon_deep') >= 0,
+                 c2: idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 3)], 2), 'a11').indexOf('yn_moon_deep') >= 0,
+                 outWin: idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 20)], 3), 'a11').indexOf('yn_moon_deep') >= 0 };
+      // ④ C6：e4 再次进入新月
+      var c6 = stOf(sim([mk('e4', 1)], 6));
+      out.c6 = { until: c6.moonUntil, form: c6.moonForm, c5: stOf(sim([mk('e4', 1)], 5)).moonUntil };
+      // ⑤ 旧静态条目已删 + 术语已废弃
+      out.staticGone = (window.DATA_BUFFS || []).filter(function(b){ return b.id === 'ch__1_atk_15' || b.id === 'ch__3_deep_16'; }).length;
+      out.term = ((window.DATA_COND_TERMS || {})['月相流转'] || {})._deprecated === true;
+      // ⑥ 反向：摘 ⑭ 进入 / 摘 C1 buff / 摘 C3 buff
+      var R = S.rules, iEnter = -1, iC1 = -1, iC3 = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.when && r.when.skills && r.when.skills.indexOf('r11') >= 0 && r.set && r.set.moonUntil) iEnter = i;
+        if (r.buff && r.buff[0] && r.buff[0].id === 'yn_moon_atk' && !r.buff[0].off) iC1 = i;
+        if (r.buff && r.buff[0] && r.buff[0].id === 'yn_moon_deep' && !r.buff[0].off) iC3 = i;
+      }
+      var rev = { idx: [iEnter, iC1, iC3] };
+      if (iEnter >= 0) { var b = R[iEnter].set; R[iEnter].set = {};
+        rev.noEnter = stOf(sim([mk('r11', 1)])).moonUntil; R[iEnter].set = b; }
+      rev.enterBack = stOf(sim([mk('r11', 1)])).moonUntil;
+      if (iC1 >= 0) { var b1 = R[iC1].buff; R[iC1].buff = [];
+        rev.noC1 = idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 3)], 1), 'a11').indexOf('yn_moon_atk') >= 0;
+        R[iC1].buff = b1; }
+      rev.c1Back = idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 3)], 1), 'a11').indexOf('yn_moon_atk') >= 0;
+      if (iC3 >= 0) { var b2 = R[iC3].buff; R[iC3].buff = [];
+        rev.noC3 = idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 3)], 3), 'a11').indexOf('yn_moon_deep') >= 0;
+        R[iC3].buff = b2; }
+      rev.c3Back = idsLast(sim([mk('r11', 1), mk('a11', 2), mk('a11', 3)], 3), 'a11').indexOf('yn_moon_deep') >= 0;
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const E = o.enter || {}, F = o.form || {}, C1 = o.c1 || {}, C3 = o.c3 || {}, C6 = o.c6 || {}, R = o.rev || {};
+    const shapeOk = o.staticGone === 0 && o.term === true;
+    const enterOk = E.r11[0] === 16 && E.r11[1] === 0 && E.r01[0] === 16 && E.r01[1] === 0
+      && E.r41[0] === 16 && E.r41[1] === 0 && E.bian === -1;
+    const formOk = F.e1 === 1 && F.e2 === 0 && F.outE1 === 0;
+    const c1Ok = C1.inWin === true && C1.outWin === false && C1.c0 === false && C1.first === false;
+    const c3Ok = C3.inWin === true && C3.c2 === false && C3.outWin === false;
+    const c6Ok = C6.until === 16 && C6.form === 1 && C6.c5 === -1;
+    const revOk = R.noEnter === -1 && R.enterBack === 16 && R.noC1 === false && R.c1Back === true
+      && R.noC3 === false && R.c3Back === true && o.restore === true;
+    c790 = !!shapeOk && enterOk && formOk && c1Ok && c3Ok && c6Ok && revOk;
+    n790 = "①静态条目已删 " + o.staticGone + " 条、术语 _deprecated " + o.term
+      + "｜②进入 r11/r01/r41 " + JSON.stringify(E.r11) + "/" + JSON.stringify(E.r01) + "/" + JSON.stringify(E.r41) + "（变1 " + E.bian + "）"
+      + "｜③流变 e1→" + F.e1 + "、e2→" + F.e2 + "、窗外 e1→" + F.outE1
+      + "｜④C1 窗内 " + C1.inWin + " / 窗外 " + C1.outWin + " / 链0 " + C1.c0 + " / 本击不吃 " + C1.first
+      + "｜⑤C3 窗内 " + C3.inWin + " / 链2 " + C3.c2 + " / 窗外 " + C3.outWin
+      + "｜⑥C6 e4 再入 " + JSON.stringify([C6.until, C6.form]) + "、链5 " + C6.c5
+      + "｜⑦反向：摘进入 ⇒ " + R.noEnter + "（还原 " + R.enterBack + "）、摘 C1 ⇒ " + R.noC1 + "（还原 " + R.c1Back + "）、摘 C3 ⇒ " + R.noC3 + "（还原 " + R.c3Back + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n790 = "ERR " + (e && e.stack); }
+  add("C790", "尤诺月相流转15s/弦月新月(C1/C3真窗·进入/切换/C6·反向)", c790, n790);
+
+  let c791 = false, n791 = "";
+  try {
+    // 菲比 C6【额外星辉】输出轴卡：replay `rotation/菲比.c6extra@c6`（生产比较器同款输入）+ 成对摘 append / 摘 C3 add。
+    const c791card = rot470("菲比.c6extra@c6.json");
+    const spec791 = c791card.panels.map((p) => ({ ...p.spec, chain: c791card.chain }));
+    const rows791 = () => c791card.rows.map(full470);
+    const base791 = withSpecs470(spec791, () => axis470(rows791()));
+    const has791 = (h, id) => ((h && h.ids) || []).indexOf(id) >= 0;
+    const e01i = base791.hits.findIndex((h) => h.sid === "e01");
+    const extra = base791.hits[e01i + 1] || null;
+    const shapeOk = c791card.id === "rotation/菲比@c6.c6extra" && c791card.chain === 6 && c791card.rows.length === 5
+      && base791.hits.length === 6 && extra && extra.sid === "z21" && extra.t === base791.hits[e01i].t
+      && Math.abs(base791.cum - c791card.expect.cumRaw) < 5e-4;
+    // 反向 A：摘 append 规则（chainMin 6 + e01 + append z21）
+    const idxApp = JSON.parse(run(`(function(){ var R=window.DATA_STATES['菲比'].rules; for (var i=0;i<R.length;i++){ var r=R[i]; if (r.chainMin===6 && r.when && r.when.skill==='e01' && r.append) return JSON.stringify(i); } return JSON.stringify(-1); })()`));
+    run(`(function(){ window.__c791a = window.DATA_STATES['菲比'].rules[${idxApp}]; window.DATA_STATES['菲比'].rules[${idxApp}] = { on:'hit', phase:'after', when:{ skill:'e01' }, why:'C791 临时摘 append' }; })()`);
+    const noApp = withSpecs470(spec791, () => axis470(rows791()));
+    run(`(function(){ window.DATA_STATES['菲比'].rules[${idxApp}] = window.__c791a; delete window.__c791a; })()`);
+    const backApp = withSpecs470(spec791, () => axis470(rows791()));
+    // 反向 B：摘 C3 的 beforeHit add（`res.shuzui ? 0.91 : 2.49`）⇒ 派生行与本体 z21 都掉
+    const idxC3 = JSON.parse(run(`(function(){ var R=window.DATA_STATES['菲比'].rules; for (var i=0;i<R.length;i++){ var r=R[i]; if (r.when && r.when.skill==='z21' && r.add && String(r.add.mult||'').indexOf('2.49')>=0) return JSON.stringify(i); } return JSON.stringify(-1); })()`));
+    run(`(function(){ window.__c791b = window.DATA_STATES['菲比'].rules[${idxC3}].add; window.DATA_STATES['菲比'].rules[${idxC3}].add = {}; })()`);
+    const noC3 = withSpecs470(spec791, () => axis470(rows791()));
+    run(`(function(){ window.DATA_STATES['菲比'].rules[${idxC3}].add = window.__c791b; delete window.__c791b; })()`);
+    const backC3 = withSpecs470(spec791, () => axis470(rows791()));
+    const extraNoC3 = noC3.hits[e01i + 1] || null;
+    const revOk = idxApp >= 0 && noApp.hits.length === 5 && Math.abs(backApp.cum - base791.cum) < 1e-9
+      && idxC3 >= 0 && extraNoC3 && extraNoC3.dmg < extra.dmg - 1 && Math.abs(backC3.cum - base791.cum) < 1e-9;
+    c791 = !!shapeOk && revOk;
+    n791 = "①卡 " + c791card.id + " 链 " + c791card.chain + "／轴 " + c791card.rows.length + " 行／命中 " + base791.hits.length
+      + "／e01 之后派生 " + (extra ? extra.sid + "@" + extra.t + " idx" + extra.idx : "缺")
+      + "／replay cum " + base791.cum.toFixed(3) + " = 卡 " + c791card.expect.cumRaw.toFixed(3)
+      + "｜②反向 A 摘 append ⇒ 命中 " + noApp.hits.length + " 行（还原 " + backApp.hits.length + " 行、cum 逐位同 " + (Math.abs(backApp.cum - base791.cum) < 1e-9) + "）"
+      + "｜③反向 B 摘 C3 add ⇒ 派生行 " + (extraNoC3 ? extraNoC3.dmg.toFixed(3) : "缺") + " < 原 " + extra.dmg.toFixed(3)
+      + "（还原 cum 逐位同 " + (Math.abs(backC3.cum - base791.cum) < 1e-9) + "）";
+  } catch (e) { n791 = "ERR " + (e && e.stack); }
+  add("C791", "菲比C6额外星辉输出轴卡(派生行·吃beforeHit add·反向)", c791, n791);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -1,0 +1,289 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/菲比@c6.c6extra",
+ "chr": "菲比",
+ "key": "菲比",
+ "chain": 6,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "菲比",
+   "spec": {
+    "key": "菲比",
+    "set": "yongzhu",
+    "setName": "此间永驻之光",
+    "setAlt": [
+     "轻云出月"
+    ],
+    "weaponName": "和光回唱",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★衍射伤害加成 > 衍射伤害加成+攻击",
+     "3★衍射伤害加成 > 衍射伤害加成+攻击",
+     "4★暴击伤害"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "菲比",
+   "t": 0.5,
+   "skill": "e11"
+  },
+  {
+   "chr": "菲比",
+   "t": 1.2,
+   "skill": "e01"
+  },
+  {
+   "chr": "菲比",
+   "t": 2.2,
+   "skill": "r1"
+  },
+  {
+   "chr": "菲比",
+   "t": 3.2,
+   "skill": "z21"
+  },
+  {
+   "chr": "菲比",
+   "t": 4.2,
+   "skill": "延1"
+  }
+ ],
+ "why": "C6【额外星辉】输出轴卡（dmg-g5-readers）：e11 显明告解（qy=120/fy=0 ⇒ 门开，进【告解】）→ e01 召唤镜之环（C6 附带一次不耗福音的重击星辉 = z21 派生行）→ r1 启明之誓愿（告解 +90% 与 +8 层光噪）→ z21 本体 → 延1。判据：① e01 那拍命中行数比「无 C6」多 1 行（派生 z21，`tag=菲比6·额外星辉`）；② 派生行的倍率含 C3 的 +249%（`res.shuzui ? 0.91 : 2.49`）与【启示】+12%（beforeHit 档 `add`）——把 `append` 规则摘掉 ⇒ 少一行；把 `hitAdds` 退回「beforeHit 只跑一次」⇒ 该行倍率掉回 865.7643（卡判红）。",
+ "expect": {
+  "cum": 285558,
+  "cumRaw": 285558.136,
+  "hits": [
+   {
+    "sid": "e11",
+    "idx": 1,
+    "dmg": 6965.286,
+    "buffIds": [
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 2,
+    "dmg": 5871.474,
+    "buffIds": [
+     "fei_c6_atk",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ]
+   },
+   {
+    "sid": "z21",
+    "idx": 3,
+    "dmg": 110690.071,
+    "buffIds": [
+     "fei_c3_mult",
+     "fei_c6_atk",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 4,
+    "dmg": 49967.908,
+    "buffIds": [
+     "fei_c1_dyn",
+     "fei_c1_mult",
+     "fei_c6_atk",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ]
+   },
+   {
+    "sid": "z21",
+    "idx": 5,
+    "dmg": 112063.397,
+    "buffIds": [
+     "fei_c3_dyn",
+     "fei_c3_mult",
+     "fei_c6_atk",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比",
+     "yongzhu_p5b_菲比"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 6,
+    "dmg": 0,
+    "buffIds": [
+     "fei_c2_deep",
+     "fei_c6_atk",
+     "fei_deep",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "fei_res",
+     "wp:fei:0",
+     "wp:fei:1",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比",
+     "yongzhu_p5b_菲比"
+    ]
+   }
+  ],
+  "hitCount": 6,
+  "effTotal": 14103.979
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
+}

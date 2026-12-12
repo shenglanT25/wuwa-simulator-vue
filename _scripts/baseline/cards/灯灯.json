@@ -5,11 +5,11 @@
  "canonKey": "灯灯",
  "elem": "导电",
  "role": "主C/副C（",
- "generatedAt": "2026-12-12T02:42:43.208Z",
+ "generatedAt": "2026-12-12T03:39:04.330Z",
  "engine": {
-  "git": "668063a",
+  "git": "00960e7",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ef3a47594ee0439eaf53c19db5d87f4fc0c09d3f6b67570646ecf296a35e3c64",
+  "htmlSha": "3a75323848c3b6edb5bb98c4bf9d845e5512206094c2cde2e117485fda0c7838",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994

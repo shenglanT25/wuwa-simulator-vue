@@ -1392,8 +1392,12 @@ window.DATA_BUFFS = [
   //   顺带删掉 6 链热熔加深的重复条目 ch__6_elemdeep_14（与 gbl_c6_deep 同值 35%，同时生效就是双算）：
   //   · C1：gbl_c1_cdm_dyn（cdm 0.02×余火，至多 80%）
   //   · C6：gbl_c6_deep_dyn（elemdeep 热熔 0.00875×余火，至多 35%）
-  { id:"ch__1_atk_15", chr:"尤诺", chain:1, dur:999, needFlag:true, zone:"atk", value:0.4, name:"尤诺1链·月相流转攻击+40%(条件)", cond:{"月相流转":{op:">=",v:1}}, condText:"处于【月相流转】状态", who:"尤诺" },
-  { id:"ch__3_deep_16", chr:"尤诺", chain:3, onlySkills:["a11","a12","a13","a21","a22","a23","s11","s21","r31","e3"], dur:999, zone:"deep", value:0.65, name:"尤诺3链·月弓普攻/越限的弦引/月弓闪避反击 加深65%", who:"尤诺" },
+  // ★ dmg-g5-readers（2026-12-12）：尤诺 C1（攻击+40%）与 C3（月弓系加深65%）从静态条目迁到
+  //   `data\机制-状态.js` 的 **真窗规则**（窗 = `res.moonUntil`，技能序列自动推导）：
+  //   · C1 → `yn_moon_atk`（zone atk 0.40，forChr 尤诺）
+  //   · C3 → `yn_moon_deep`（zone deep 0.65，onlySkills 与下面这条逐字同源）
+  //   ⇒ 原来的两条静态条目已删除：`ch__1_atk_15` 靠 `needFlag + cond{"月相流转"}` 手填（术语已标 `_deprecated`），
+  //     `ch__3_deep_16` 是 dur:999 **常驻**（原文要求在月相流转状态内）。删除后由 C783 守窗内/窗外两态。
   { id:"ch__5_skill_17", chr:"尤诺", chain:5, dur:999, zone:"skill", value:0.2, type:"共鸣解放", name:"尤诺5链·共鸣解放 技能增伤+20.0%", who:"尤诺" },
   // —— 奥古斯塔（按官方原文手写，2026 重做）——
   // 1链：以众愿为冕 上限2层，每层爆伤+15%

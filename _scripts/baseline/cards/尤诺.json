@@ -5,11 +5,11 @@
  "canonKey": "尤诺",
  "elem": "气动",
  "role": "主C/辅助（",
- "generatedAt": "2026-12-12T02:42:41.480Z",
+ "generatedAt": "2026-12-12T03:39:02.638Z",
  "engine": {
-  "git": "668063a",
+  "git": "00960e7",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ef3a47594ee0439eaf53c19db5d87f4fc0c09d3f6b67570646ecf296a35e3c64",
+  "htmlSha": "3a75323848c3b6edb5bb98c4bf9d845e5512206094c2cde2e117485fda0c7838",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -301,18 +301,17 @@
     },
     {
      "chain": 3,
-     "dmg": 13517.037,
+     "dmg": 8192.144,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 126.45,
-       "dmg": 13517.037,
+       "dmg": 8192.144,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "wp:尤诺:0",
       "wp:尤诺:1",
       "wp:尤诺:top:atk"
@@ -320,18 +319,17 @@
     },
     {
      "chain": 4,
-     "dmg": 13517.037,
+     "dmg": 8192.144,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 126.45,
-       "dmg": 13517.037,
+       "dmg": 8192.144,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "wp:尤诺:0",
       "wp:尤诺:1",
       "wp:尤诺:top:atk"
@@ -339,18 +337,17 @@
     },
     {
      "chain": 5,
-     "dmg": 14925.062,
+     "dmg": 9045.492,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 126.45,
-       "dmg": 14925.062,
+       "dmg": 9045.492,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "ch__5_skill_17",
       "wp:尤诺:0",
       "wp:尤诺:1",
@@ -359,18 +356,17 @@
     },
     {
      "chain": 6,
-     "dmg": 14925.062,
+     "dmg": 9045.492,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 126.45,
-       "dmg": 14925.062,
+       "dmg": 9045.492,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "ch__5_skill_17",
       "wp:尤诺:0",
       "wp:尤诺:1",
@@ -381,7 +377,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=13517.037 / c5=14925.062（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=9045.492（共 2 档）"
   },
   {
    "id": "case/尤诺/a13",
@@ -455,18 +451,17 @@
     },
     {
      "chain": 3,
-     "dmg": 35705.502,
+     "dmg": 21639.698,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 334.02,
-       "dmg": 35705.502,
+       "dmg": 21639.698,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "wp:尤诺:0",
       "wp:尤诺:1",
       "wp:尤诺:top:atk"
@@ -474,18 +469,17 @@
     },
     {
      "chain": 4,
-     "dmg": 35705.502,
+     "dmg": 21639.698,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 334.02,
-       "dmg": 35705.502,
+       "dmg": 21639.698,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "wp:尤诺:0",
       "wp:尤诺:1",
       "wp:尤诺:top:atk"
@@ -493,18 +487,17 @@
     },
     {
      "chain": 5,
-     "dmg": 39424.825,
+     "dmg": 23893.833,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 334.02,
-       "dmg": 39424.825,
+       "dmg": 23893.833,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "ch__5_skill_17",
       "wp:尤诺:0",
       "wp:尤诺:1",
@@ -513,18 +506,17 @@
     },
     {
      "chain": 6,
-     "dmg": 39424.825,
+     "dmg": 23893.833,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 334.02,
-       "dmg": 39424.825,
+       "dmg": 23893.833,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "ch__5_skill_17",
       "wp:尤诺:0",
       "wp:尤诺:1",
@@ -535,7 +527,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=35705.502 / c5=39424.825（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=23893.833（共 2 档）"
   },
   {
    "id": "case/尤诺/r31",
@@ -609,18 +601,17 @@
     },
     {
      "chain": 3,
-     "dmg": 46989.475,
+     "dmg": 28478.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 439.58,
-       "dmg": 46989.475,
+       "dmg": 28478.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "wp:尤诺:0",
       "wp:尤诺:1",
       "wp:尤诺:top:atk"
@@ -628,18 +619,17 @@
     },
     {
      "chain": 4,
-     "dmg": 46989.475,
+     "dmg": 28478.47,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 439.58,
-       "dmg": 46989.475,
+       "dmg": 28478.47,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "wp:尤诺:0",
       "wp:尤诺:1",
       "wp:尤诺:top:atk"
@@ -647,18 +637,17 @@
     },
     {
      "chain": 5,
-     "dmg": 51884.212,
+     "dmg": 31444.977,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 439.58,
-       "dmg": 51884.212,
+       "dmg": 31444.977,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "ch__5_skill_17",
       "wp:尤诺:0",
       "wp:尤诺:1",
@@ -667,18 +656,17 @@
     },
     {
      "chain": 6,
-     "dmg": 51884.212,
+     "dmg": 31444.977,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 439.58,
-       "dmg": 51884.212,
+       "dmg": 31444.977,
        "auto": 0
       }
      ],
      "buffIds": [
-      "ch__3_deep_16",
       "ch__5_skill_17",
       "wp:尤诺:0",
       "wp:尤诺:1",
@@ -689,7 +677,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=46989.475 / c5=51884.212（共 3 档）"
+   "verifyNote": "链敏感：断点 c5=31444.977（共 2 档）"
   },
   {
    "id": "case/尤诺/e4",
@@ -1185,7 +1173,7 @@
     {
      "t": 0.5,
      "chr": "尤诺",
-     "skill": "r11",
+     "skill": "变1",
      "gbs": 0
     },
     {
@@ -1204,48 +1192,46 @@
     }
    ],
    "expect": {
-    "targetDmg": 15155.466,
+    "targetDmg": 9830.572,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 126.45,
-      "dmg": 15155.466,
+      "dmg": 9830.572,
       "auto": 0
      }
     ],
-    "soloDmg": 13517.037,
+    "soloDmg": 8192.144,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 126.45,
-      "dmg": 13517.037,
+      "dmg": 8192.144,
       "auto": 0
      }
     ],
     "targetBuffIds": [
-     "ch__3_deep_16",
      "wp:尤诺:0",
      "wp:尤诺:1",
      "wp:尤诺:top:atk",
      "yn_c1_deep"
     ],
     "soloBuffIds": [
-     "ch__3_deep_16",
      "wp:尤诺:0",
      "wp:尤诺:1",
      "wp:尤诺:top:atk"
     ],
-    "ratio": 1.121212141,
+    "ratio": 1.199999902,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.1,
-     1.14
+     1.19,
+     1.21
     ]
    },
-   "note": "维度③（**注意口径**）：这条比的是【苍白死光的祝颂】层数（yn_c1_deep = 0.04×层，engine 内联 ynState），不是 C3 —— C3 的 65%（ch__3_deep_16）是 dur:999 常驻条目、两边都吃。实测 ×1.1212 = (1+0.65+0.20)/(1+0.65)，即 5 层 ×4% = +20%",
+   "note": "维度③（**注意口径**）：这条比的是【苍白死光的祝颂】层数（yn_c1_deep = 0.04×层），不是 C3 —— C3 的 65% 自 dmg-g5-readers 起是**月相流转窗**内的真窗 buff（`yn_moon_deep`），本轴的吃侧不含月相（用 变1 开祝颂）⇒ 两边都不吃 C3。期望由原文推导：5 层 × 4% = +20% 全伤加深 ⇒ 比值 = (1+0.20)/1 = **1.20**（区间 [1.19,1.21] 只留浮点余量）。★ 旧口径（C3 dur:999 常驻时）是 (1+0.65+0.20)/(1+0.65) = 1.1212 —— 那个数已随「C3 改真窗」作废。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -1440,7 +1426,7 @@
     {
      "t": 0.5,
      "chr": "尤诺",
-     "skill": "r11",
+     "skill": "变1",
      "gbs": 0
     },
     {
@@ -1465,29 +1451,28 @@
     }
    ],
    "expect": {
-    "targetDmg": 54707.172,
+    "targetDmg": 35485.733,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 439.58,
-      "dmg": 54707.172,
+      "dmg": 35485.733,
       "auto": 0
      }
     ],
-    "soloDmg": 46989.475,
+    "soloDmg": 28478.47,
     "soloHits": 1,
     "soloParts": [
      {
       "idx": 1,
       "mult": 439.58,
-      "dmg": 46989.475,
+      "dmg": 28478.47,
       "auto": 0
      }
     ],
     "targetBuffIds": [
      "auto_shield_尤诺",
-     "ch__3_deep_16",
      "set_rd_cdm_尤诺",
      "set_rd_尤诺",
      "wp:尤诺:0",
@@ -1496,20 +1481,19 @@
      "yn_c1_deep"
     ],
     "soloBuffIds": [
-     "ch__3_deep_16",
      "wp:尤诺:0",
      "wp:尤诺:1",
      "wp:尤诺:top:atk"
     ],
-    "ratio": 1.164243099,
+    "ratio": 1.246054756,
     "compare": "ratio-range",
     "expectExact": null,
     "expectRange": [
-     1.15,
-     1.18
+     1.235,
+     1.255
     ]
    },
-   "note": "维度③：同口径（苍白死光 5 层 = +20% deep，实测 ×1.1212）。本轮对 C3 的改动是 onlySkills 补齐（越限的弦引 r31 / 强化月弓 a21~a23 / 月弓闪避反击 s21 / e3），由 C230 逐条断言，不由本卡比值证明。★ v417 迁移批 4-3：技能护盾收敛到 DATA_SHIELD_GRANT 后，e2（重击·流变）按原文固有【盈昇】开始给护盾 → 本轴穿荣斗铸锋之冠，护盾事件叠 1 层（攻击+6%/爆伤+4%），吃/不吃比值 1.1212 → 1.1642（单技能归因：r31 7,010.493 → 7,230.144，×1.0313）。比值区间随之放宽到 [1.15, 1.18]。",
+   "note": "维度③：同口径（苍白死光 5 层 = +20% deep）。本轮对 C3 的改动是 onlySkills 补齐（越限的弦引 r31 / 强化月弓 a21~a23 / 月弓闪避反击 s21 / e3），由 C230 逐条断言，不由本卡比值证明。★ v417 迁移批 4-3：技能护盾收敛到 DATA_SHIELD_GRANT 后，e2（重击·流变）按原文固有【盈昇】开始给护盾 → 本轴穿荣斗铸锋之冠，护盾事件叠 1 层（攻击+6%/爆伤+4%），护盾因子 ×1.03838（单技能归因：r31 7,010.493 → 7,230.144，×1.0313 为叠 1 层后的净值）。★ dmg-g5-readers（2026-12-12）：C3 改月相真窗后两侧都不吃 65% ⇒ 比值 = 祝颂 1.20 × 护盾 1.03838 = **1.2461**，区间 [1.235,1.255] 由这两个推导值给出（旧 [1.15,1.18] 是「两侧同吃 65%」口径，已作废）。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   }
