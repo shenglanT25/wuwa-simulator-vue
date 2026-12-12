@@ -41,7 +41,7 @@ const zoneText = zone => zoneTextOf(props.zoneLabels, zone)
       <fieldset v-if="entries.length">
         <legend>{{ labels[group] }}</legend>
         <label v-for="buff in entries" :key="buff.id" :title="buff.id">
-          <span>{{ buff.name }}<small v-if="buff.who"> · {{ buff.who }}</small><BuffStatus :status="buff.status" :effect="buff.effect && !buff.direct" /><BuffStatus v-if="buff.effect && buff.direct" status="skill" effect /><small v-if="buff.zone" class="buff-zone"> · {{ zoneText(buff.zone) }}</small></span>
+          <span>{{ buff.name }}<small v-if="buff.who"> · {{ buff.who }}</small><BuffStatus :status="buff.status" :effect="buff.effect && !buff.direct" /><BuffStatus v-if="buff.effect && buff.direct" status="skill" effect /><small v-if="buff.zone" class="buff-zone"> · {{ zoneText(buff.zone) }}</small><small v-if="buff.sourceLabel" class="buff-source"> · 来源：{{ buff.sourceLabel }}</small></span>
           <select :value="states[buff.id] ?? 'auto'" @change="change(buff.id, $event.target.value)">
             <option value="auto">自动</option>
             <option value="on" :disabled="buff.canForceOn === false">强制生效</option>

@@ -402,18 +402,10 @@ window.DATA_BUFFS = [
   { id:"ylhc_p5c", chr:"穗穗", fromSet:"ylhc", onEffect:"霜渐效应", realAttach:"self", dur:10, zone:"atk", value:0,
     erConv:{ base:0, per:1, gain:0.1, cap:25 }, erConvOwner:"穗穗",
     name:"羽落空尘之歌5件套·【重明之羽】全队攻击+0.1%/1%ER(上限25%,10s)", scope:"team", who:"套装" },
-  // parallel/b：穗穗【山河水境】延奏 ≥400 芳菲信 + 仙游碧落 + 持重明照影时的全队额外伤害。
-  // 原文 1110.json skill[5]：穗穗自身 ER >200%，每超 1% → 伤害 +0.2%，上限 12%。
-  // 场地/芳菲信/重明照影生命周期与首次翾舞间隔尚未建模 ⇒ 不自动触发；仅在延奏行勾「满足」，
-  // 由用户确认上述条件同时成立后开 30 秒窗。ER 主体固定穗穗，队友命中不改写。
-  // ★ parallel/sf（C687）：**「场地存在」这一半已经自动** —— `data\机制-状态.js` 的 `DATA_FIELDS['山河水境']`
-  //   把本条目挂进 `gate`（需要第 1 段 = 窗口开着），场地没开时 `gated` ⇒ 本刻不生效；
-  //   窗口也改成跟随场地窗口（`start/until` = 场地起止）。人工勾选只剩「400 芳菲信 + 持重明照影」那半。
-  { id:"ss_shanhe_er_dmg", chr:"穗穗", skills:["延1"], needFlag:true,
-    cond:{ "山河水境额外伤害":{ op:">=", v:1 } }, condText:"【山河水境额外伤害】≥1（400芳菲信+重明照影，轴行确认）",
-    dur:30, zone:"dmg", value:0,
-    erConv:{ base:200, per:1, gain:0.2, cap:12 }, erConvOwner:"穗穗",
-    name:"穗穗·山河水境(条件行勾选)全队伤害+0.2%/超200%ER(上限12%,30s)", scope:"team", who:"机制" },
+  // parallel/b（原始接线）/ feixue-suisui-buff-gates：穗穗【山河水境】延奏 ≥400 芳菲信 + 仙游碧落 + 持重明照影时的全队额外伤害。
+  //   旧实现是 `needFlag + cond` 人工开 30 秒；现按 1110 原文改为 DATA_STATES.穗穗 的声明规则：
+  //   每次【翾舞】开 6 秒【重明照影】，只有窗内命中才写 `ss_shanhe_er_dmg`（ER 换算主体仍为穗穗）。
+  // ss_shanhe_er_dmg 已移到 DATA_STATES.穗穗.rules：每次翾舞开 6 秒重明照影，窗内命中才生效。
   // ★ parallel/ssrest（C690）：**穗穗【烟岚】的攻击提升已搬到声明侧** ——
   //   原静态条目 `ss_yanlan_er_atk`（`chr:"*"` + `cond:{"烟岚攻击提升"}` = 轴行条件列手填确认）
   //   是「没有事件源」时代的手工入口；现在有了真实的「消耗效应层数」事件源（`on:"effectConsume"`）
@@ -1193,7 +1185,7 @@ window.DATA_BUFFS = [
   // 绯雪·固有【细雪】1层【雪锈】：自身为队伍中登场角色时，一定范围内目标受到【霜冻效应】伤害加深30%；
   //   绯雪的暴击伤害提升40%。→ 爆伤这条有落点（雪锈 1 层即生效，每名角色只能贡献 1 层，最多 3 层）。
   //   近似：「霜冻效应伤害加深30%」与 3 层的额外加深需要【霜冻效应】本体（引擎未建）→ 未建模。
-  { id:"bx_gy_cdm1", chr:"绯雪", skill:"任意", dur:999, needFlag:true, zone:"cdm", value:0.40, name:"绯雪固有·细雪：1层雪锈时爆伤+40%(条件)", cond:{"雪锈":{op:">=",v:1}}, condText:"持有 1 层【雪锈】", who:"绯雪" },
+  { id:"bx_gy_cdm1", chr:"绯雪", skill:"任意", dur:999, resGate:{who:"绯雪",res:"雪锈",min:1}, zone:"cdm", value:0.40, name:"绯雪固有·细雪：雪锈≥1时爆伤+40%", who:"绯雪" },
   // 穗穗2链：山水境内触发异常效应后 爆伤+50%(30s)
   // 穗穗2链：v363 改成引擎按「触发该效果的角色」给（原条目 scope:team 会把爆伤串给全队）
   //   → 见 鸣潮伤害模拟器.html 里 ssChain 那段；原文见 1110.json 的 mingzuo C2

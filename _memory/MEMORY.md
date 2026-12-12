@@ -37,3 +37,8 @@
 - 历史 ENOENT 的已复核主因是路径拼写/旧副本，而非 Node 间歇失效；先核完整绝对路径，再查拼写与文件是否存在。
 - 真正的沙箱 ACL 故障表现为 `SetNamedSecurityInfoW failed (Win32 5)` 或权限拒绝；按当前运行环境申请所需权限，不把权限绕过当修复。
 - 环境能力与跳过台账由 `node _scripts/env-probe.mjs` 与 `verify-all` 的 `skipLedger` 强制；SKIP/EPERM 不计 PASS，须在允许权限档补验。环境根因仍按现场证据判断，不以探测替代归因。
+
+## 4. 已确认的自动门控
+
+- 绯雪固有【细雪】的暴击伤害 +40% 读真实 `res.雪锈 ≥1`（`bx_gy_cdm1.resGate`），不再由轴行 `flag/cond` 手填。
+- 穗穗【山河水境】的全队额外伤害由【仙游碧落】期间每次【翾舞】获得的 6 秒【重明照影】窗门控（`ss_shanhe_er_dmg` 声明规则）；空窗不吃，ER 换算主体仍为穗穗。

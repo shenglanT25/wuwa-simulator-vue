@@ -11238,6 +11238,12 @@ window.DATA_STATES = {
       xwDone: { label: "仙游碧落·已进行【翾舞】次数", max: 1e9, init: 0,
         note: "引擎 `autoSeq` 执行器每派生一次 +1；上限 = 延奏时消耗的【芳菲信】档位（≥200/≥400/≥600 → 1/2/3 次），"
           + "不是「每 6 秒无限跳」" },
+      // ★ feixue-suisui-buff-gates：每次【翾舞】获得 6 秒【重明照影】（1110.json skill[5]）。
+      //   这两个时刻由 `xw1` 的 pre 规则写入；`ss_shanhe_er_dmg` 只在窗内命中时写本击 Buff。
+      zmStart: { label: "重明照影·本次开始时刻", max: 1e9, init: -1,
+        note: "每次【翾舞】时写 t；-1 = 本轴从未获得【重明照影】" },
+      zmUntil: { label: "重明照影·本次截止时刻", max: 1e9, init: 0,
+        note: "= 最近一次【翾舞】时刻 + 6（原文「获得6秒的【重明照影】」）；0 = 没有窗" },
       // ============================================================
       //  ★ critical-resource-fix（2026-12-10 · 穗穗资源批）：**【水云息】/【芳菲信】两条真资源**
       // ------------------------------------------------------------
@@ -11409,7 +11415,7 @@ window.DATA_STATES = {
         buff: [
           {
             id: "sui_effcap_dyn", zone: "effCap", effect: "{effName}", value: 3, dur: 15, team: true,
-            name: "穗穗·山河水境：目标【{effName}】层数上限+3(15s)",
+            name: "穗穗·山河水境·层数上限：目标【{effName}】+3(15s)",
           },
           {
             id: "sui_effcap_burst", if: "effName === '电磁效应'", zone: "effCap", effect: "电磁爆发",
@@ -11448,7 +11454,7 @@ window.DATA_STATES = {
         buff: [
           {
             id: "sui_effcap_dyn", zone: "effCap", effect: "{effName}", value: 3, dur: 15, team: true,
-            name: "穗穗·山河水境：目标【{effName}】层数上限+3(15s)",
+            name: "穗穗·山河水境·层数上限：目标【{effName}】+3(15s)",
           },
           {
             id: "sui_effcap_burst", if: "effName === '电磁效应'", zone: "effCap", effect: "电磁爆发",
@@ -11644,6 +11650,35 @@ window.DATA_STATES = {
           + "「【仙游碧落】持续30秒」——本规则只落状态（进入时刻 / 截止 / 世代 / 已翾舞次数归 0），"
           + "定时派生由引擎 `autoSeq` 执行器按 `ssXwFfx` 档位与 `ssXwIv` 间隔排程（C697）。",
       },
+      // ------------------------------------------------------------
+      //  ★ feixue-suisui-buff-gates：每次【翾舞】开 6 秒【重明照影】，并门控山河水境额外伤害
+      // ------------------------------------------------------------
+      //  1110.json skill[5] 逐字：「每次进行【翾舞】时，使附近队伍中所有角色获得6秒的【重明照影】。」
+      //  同段【山河水境】：「穗穗自身共鸣效率超过200%时，每超过1%的共鸣效率，使附近队伍中所有角色造成的伤害提升0.2%，上限12%。」
+      //  ① 开窗者 = 定时派生的 `xw1`（零伤承载行）；`phase:"pre"` 在本击规则前写 `zmStart/zmUntil`。
+      //  ② 读者 = `anyChr:true` 的声明规则：每个真实命中都按当前时刻判窗，只有仙游碧落 + 场地 + ≥400 芳菲信
+      //     + 重明照影四门同时成立才写 `ss_shanhe_er_dmg`；`start/end` 跟本次重明照影窗，`thisHit` 补进本击生效表。
+      //  ③ ER 换算逐字保留旧静态条目：`base:200 / per:1 / gain:0.2 / cap:12`，主体钉死穗穗（`erConvOwner`）。
+      {
+        on: "hit", phase: "pre", when: { skill: "xw1" },
+        set: { zmStart: "t", zmUntil: "t + 6" },
+        why: "1110.json skill[5]「每次进行【翾舞】时，使附近队伍中所有角色获得6秒的【重明照影】」——"
+          + "定时派生 `xw1` 是唯一开窗事件；每次刷新本次 6 秒窗。",
+      },
+      {
+        on: "hit", phase: "pre", anyChr: true,
+        if: "field.山河水境.open && res.ffxSpent >= 400 && res.xwUntil >= t && t >= res.zmStart && t <= res.zmUntil",
+        buff: [{
+          id: "ss_shanhe_er_dmg", zone: "dmg", value: 0,
+          start: "res.zmStart", end: "res.zmUntil", thisHit: true,
+          suspendIf: "!field.山河水境.open || !(res.xwUntil >= t) || t < res.zmStart || t > res.zmUntil",
+          erConv: { base: 200, per: 1, gain: 0.2, cap: 12 }, erConvOwner: "穗穗",
+          name: "穗穗·山河水境·额外伤害：重明照影期间全队伤害+0.2%/超200%ER(上限12%,6s)",
+          scope: "team", who: "穗穗",
+        }],
+        why: "1110.json skill[5]【山河水境】「穗穗自身共鸣效率超过200%时，每超过1%的共鸣效率，使附近队伍中所有角色造成的伤害提升0.2%，上限12%」；"
+          + "触发门 = 山河水境存在 + 延奏消耗≥400芳菲信 + 仙游碧落未结束 + 当前处于最近一次翾舞的6秒重明照影窗。",
+      },
       // ============================================================
       //  ★ critical-resource-fix（2026-12-10 · 穗穗资源批）：两条真资源的**生成 / 消耗 / 清空 / 形态切换**
       // ------------------------------------------------------------
@@ -11805,8 +11840,8 @@ window.DATA_STATES = {
     //        暂停段**不计入**时钟（引擎 `_xwWhen` 只在「穗穗不是登场角色」的时间上走表）；
     //      · 「山河水境不存在时，**退出**【仙游碧落】状态」= **终止**（场地到期 / 未展开 ⇒ 链死）；
     //      · 再次延奏 = **重新起算**（世代号 +1、四个 res 重写，见上一条规则）。
-    //  ★ 未建模（登记 98 号）：【重明照影】6 秒窗（无乘区读者 —— `ss_shanhe_er_dmg` 仍走轴行人工确认 +
-    //    场地门）、【翾舞】的「回复生命值」（量原文未给 ⇒ 与延1 同一处置记 0，不猜数字）。
+    //  ★ 未建模（登记 98 号）：【翾舞】的「回复生命值」（量原文未给 ⇒ 与延1 同一处置记 0，不猜数字）。
+    //    【重明照影】6 秒窗已由本块 `xw1` pre 规则 + `ss_shanhe_er_dmg` 声明规则接入（feixue-suisui-buff-gates）。
     //  ★ 引擎侧不认角色名：执行器只读这张声明 + 两处字面轴级输入（`ssXwFfx` / `ssXwIv`，
     //    schema-check S5 的双向对账要求「有字面读取点」）。
     autoSeq: [{
@@ -14231,10 +14266,8 @@ window.DATA_FIELDS = [
   //    · `open` = 穗穗施放 `r1`（零伤【康衢之谣】：技能库里原本没有这条 code，**本批补的就是它** ——
   //      不补就只能把 `skill:"r1"` 写成死引用，schema-check S5 会判「不在 owner 的技能库里」）。
   //    · 只有 `expire`（30 秒到期）—— 原文没有任何「提前结束」的分句，**不写 `close`**（不猜）。
-  //    · `gate` 只挂**一条静态条目**：`ss_shanhe_er_dmg`（延奏【翾舞】那支全队伤害 +0.2%/超200%ER）。
-  //      它原本是 `needFlag` 人工条件项（芳菲信 ≥400 + 仙游碧落 + 持重明照影），
-  //      「场地存在」这一半现在由本表**自动**门控（场地没开 ⇒ `gated` ⇒ 条目本刻不生效），
-  //      人工勾选那半（400 芳菲信/重明照影）仍在轴行上，不假装已自动。
+  //    · 本表不再挂静态 `gate`：`ss_shanhe_er_dmg` 已搬到 `DATA_STATES.穗穗.rules`，由每次【翾舞】的
+  //      6 秒【重明照影】窗 + 场地 / 仙游碧落 / ≥400 芳菲信四门自动判定（feixue-suisui-buff-gates）。
   //    · **两条动态规则**（C2 与「异常效应上限 +3」）不在 `gate` 里 —— 它们是 `DATA_STATES.穗穗.rules`
   //      写的**声明侧 buff**（`gate` 只能改写静态条目的窗口），门写在规则 `if:"field.山河水境.open"`。
   //    · ★ 时序：`fieldStep` 在 `TL.triggerBuffs` 之前 ⇒ **展开那一拍自己就吃到场地门**（与星域同口径）；
@@ -14246,7 +14279,6 @@ window.DATA_FIELDS = [
     dur: 30,
     open: { who: "owner", when: { skill: "r1" }, stage: 1 },
     expire: { reason: "窗口到期" },
-    gate: { ss_shanhe_er_dmg: 1 },
     why: "1110.json skill[3] 共鸣解放·康衢之谣「施放时，在场上展开【山河水境】，持续30秒」" +
       "＋「山河水境内附近队伍中所有角色获得以下效果…」三段；C2（mingzuo[1]）「山河水境内附近队伍中所有角色" +
       "触发以下效果后，使触发效果的角色暴击伤害提升50%，持续30秒…队伍中登场角色不处于山河水境内时，该暴击伤害提升效果暂时失效」",
@@ -14848,7 +14880,7 @@ window.DATA_COND_TERMS = {
       + "四条 `lbk_xhzx_*` 改 `resGate:{res:\"xhzx\",min:1}` 读它；这个条件术语因此 0 消费者。"
       + "保留键只为兼容旧存档里的条件文本（填了不再产生任何影响）。" },
   "荷蓑出林": { unit: "层", hint: "仇远是否已施放共鸣技能【荷蓑出林】（1 = 已施放，之后答剑倍率 +600%）" },
-  "山河水境额外伤害": { unit: "层", hint: "穗穗延奏≥400芳菲信、仙游碧落且持有重明照影时填1；场地窗口已接（r1 展开 30 秒，未开场地时本条目不生效），芳菲信/重明照影仍由轴行确认" },
+  "山河水境额外伤害": { unit: "层", hint: "【已废弃 · feixue-suisui-buff-gates】山河水境额外伤害现由每次【翾舞】的 6 秒【重明照影】窗自动门控；本术语不再有消费者", _deprecated: true, _deprecatedWhy: "feixue-suisui-buff-gates：ss_shanhe_er_dmg 已从静态 needFlag + cond 搬到 DATA_STATES.穗穗.rules，按场地存在 + 延奏消耗≥400芳菲信 + 仙游碧落 + 重明照影窗自动判定；轴行条件列填山河水境额外伤害=1不再改变任何 Buff 门。" },
   "烟岚攻击提升": { unit: "层", hint: "（已废弃 · parallel/ssrest C690）【烟岚】的攻击提升现在由真实的「消耗效应层数」事件自动开窗（`on:\"effectConsume\"`），烟岚授予时刻改由轴级输入 ssYanlan 给；本术语不再有消费者",
     _deprecated: true,
     _deprecatedWhy: "审计 I8（2026-12-10）：C690 起【烟岚】走真实「消耗效应层数」事件开窗，本术语 0 个 cond 消费者。" },

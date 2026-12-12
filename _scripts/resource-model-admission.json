@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 416,
-    "total": 416
+    "supported": 418,
+    "total": 418
   },
   "resources": [
     {
@@ -9120,7 +9120,7 @@
       },
       "key": "ffx",
       "kind": "count",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.ffx",
       "sourceAnchors": {
@@ -9131,14 +9131,14 @@
           "穗穗.ffx#use4"
         ],
         "legacyRules": [
-          10,
           11,
           12,
-          15,
+          13,
+          14,
           17,
-          18,
+          19,
           20,
-          9
+          22
         ],
         "resource": "bundle.resources[key=\"ffx\"]",
         "sources": [
@@ -9164,13 +9164,13 @@
       },
       "key": "ffxSpent",
       "kind": "count",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.ffxSpent",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          9
+          11
         ],
         "resource": "bundle.resources[key=\"ffxSpent\"]",
         "sources": [],
@@ -9193,14 +9193,14 @@
       },
       "key": "ssDc",
       "kind": "flag",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.ssDc",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          19,
-          20
+          21,
+          22
         ],
         "resource": "bundle.resources[key=\"ssDc\"]",
         "sources": [],
@@ -9224,13 +9224,13 @@
       },
       "key": "ssDcIcd",
       "kind": "form",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.ssDcIcd",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          20
+          22
         ],
         "resource": "bundle.resources[key=\"ssDcIcd\"]",
         "sources": [],
@@ -9253,15 +9253,15 @@
       },
       "key": "ssForm",
       "kind": "internal",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.ssForm",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          10,
-          11,
-          12
+          12,
+          13,
+          14
         ],
         "resource": "bundle.resources[key=\"ssForm\"]",
         "sources": [],
@@ -9286,7 +9286,7 @@
       },
       "key": "ssNstgIcd",
       "kind": "form",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.ssNstgIcd",
       "sourceAnchors": {
@@ -9315,15 +9315,15 @@
       },
       "key": "ssRainUntil",
       "kind": "window",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.ssRainUntil",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          10,
-          11,
-          12
+          12,
+          13,
+          14
         ],
         "resource": "bundle.resources[key=\"ssRainUntil\"]",
         "sources": [],
@@ -9348,7 +9348,7 @@
       },
       "key": "syx",
       "kind": "count",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.syx",
       "sourceAnchors": {
@@ -9356,10 +9356,10 @@
           "穗穗.syx#use1"
         ],
         "legacyRules": [
-          12,
-          13,
           14,
-          16
+          15,
+          16,
+          18
         ],
         "resource": "bundle.resources[key=\"syx\"]",
         "sources": [
@@ -9384,7 +9384,7 @@
       },
       "key": "xwDone",
       "kind": "count",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.xwDone",
       "sourceAnchors": {
@@ -9413,7 +9413,7 @@
       },
       "key": "xwGen",
       "kind": "count",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.xwGen",
       "sourceAnchors": {
@@ -9442,7 +9442,7 @@
       },
       "key": "xwStart",
       "kind": "form",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.xwStart",
       "sourceAnchors": {
@@ -9471,7 +9471,7 @@
       },
       "key": "xwUntil",
       "kind": "window",
-      "packageSha256": "8d00e014a81b823d9dca33988d5c6ff631c2143601e2268021b3a4adee4f19b2",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
       "reasons": [],
       "rid": "穗穗.xwUntil",
       "sourceAnchors": {
@@ -9483,6 +9483,64 @@
         "sources": [],
         "stateWrites": [
           "穗穗.xwUntil#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "穗穗",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "zmStart",
+      "kind": "form",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
+      "reasons": [],
+      "rid": "穗穗.zmStart",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          9
+        ],
+        "resource": "bundle.resources[key=\"zmStart\"]",
+        "sources": [],
+        "stateWrites": [
+          "穗穗.zmStart#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "穗穗",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
+      "key": "zmUntil",
+      "kind": "window",
+      "packageSha256": "c037a233a77fbaa78ab31ee7f68f2da495e6441269cdb91703f869e2903871d7",
+      "reasons": [],
+      "rid": "穗穗.zmUntil",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          9
+        ],
+        "resource": "bundle.resources[key=\"zmUntil\"]",
+        "sources": [],
+        "stateWrites": [
+          "穗穗.zmUntil#set1"
         ]
       },
       "status": "supported"
@@ -13514,24 +13572,24 @@
       }
     },
     "data": {
-      "bytes": 1570405,
+      "bytes": 1573635,
       "file": "data/机制-状态.js",
-      "sha256": "4728bb7e33d9bc9f216a563be76715da0f837d5602d99dfc3c0c1a1d2f395e99"
+      "sha256": "2529125fa2cb31e8689ec45b1d7c746fc849fab9aa687342b67d535853b48999"
     },
     "engine": {
-      "bytes": 1448758,
+      "bytes": 1448898,
       "file": "鸣潮伤害模拟器.html",
-      "sha256": "c1b463d587413711ae5d9acf984c3d2124e04f7eaa2e8e4be7f4074668eb05a7"
+      "sha256": "be93ef94217b4606115938bb66ea6176820913ee560a39be2a4df332d498d83d"
     },
     "generator": {
-      "bytes": 31828,
+      "bytes": 31824,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "10acc676cc3b71fc4effc91177caf7e0962222e0b90476bc8cdb36d36d01b807"
+      "sha256": "cc548359b5dd66ea9649778e0a08060fb53cb053124f55b07669091dac4ab672"
     },
     "packages": {
-      "bytes": 984712,
+      "bytes": 987607,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "0929f8a9b0e6f379f7efedd15b1eaf877b6a46a74cc4904ac486af6834f02d8d"
+      "sha256": "3f3f25e2385ba0cf7ecdaf5cf119dcdab9c7a0397a8e83d0c2ab6ed08793ea23"
     },
     "runtime": {
       "bytes": 105274,
@@ -13550,41 +13608,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 416,
+        "na": 418,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 416
+        "supported": 418
       },
       "reader": {
         "blocked": 0,
-        "na": 369,
+        "na": 371,
         "supported": 47
       },
       "target": {
         "blocked": 0,
-        "na": 413,
+        "na": 415,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 382,
+        "na": 384,
         "supported": 34
       },
       "window": {
         "blocked": 0,
-        "na": 332,
-        "supported": 84
+        "na": 333,
+        "supported": 85
       },
       "write": {
         "blocked": 0,
         "na": 7,
-        "supported": 409
+        "supported": 411
       }
     },
-    "supported": 416,
-    "total": 416
+    "supported": 418,
+    "total": 418
   }
 }

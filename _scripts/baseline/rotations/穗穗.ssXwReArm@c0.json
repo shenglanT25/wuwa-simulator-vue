@@ -342,8 +342,8 @@
  },
  "why": "**再次延奏 = 重新起算**（世代号 +1 ⇒ 旧排程作废）：第一条延奏（t=1）本应在 7 打一跳、13/19 再各一跳；t=8 的第二条延奏把世代推到 2 ⇒ **13 那行被丢弃**，新链落在 **14 / 20 / 26**。所以本卡只有 4 条 `xw1`（7 一跳 + 新链三跳）而不是 1+3+…… 的累加，也不是「两条链并行」。",
  "expect": {
-  "cum": 4263,
-  "cumRaw": 4262.789,
+  "cum": 4485,
+  "cumRaw": 4484.802,
   "hits": [
    {
     "sid": "r1",
@@ -368,6 +368,7 @@
     "idx": 3,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
@@ -378,6 +379,7 @@
     "idx": 4,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "sui_effcap_dyn",
      "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
@@ -388,8 +390,9 @@
    {
     "sid": "a11",
     "idx": 5,
-    "dmg": 4262.789,
+    "dmg": 4484.802,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "sui_effcap_dyn",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL",
@@ -402,6 +405,7 @@
     "idx": 6,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "sui_effcap_dyn",
      "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
@@ -414,6 +418,7 @@
     "idx": 7,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -425,6 +430,7 @@
     "idx": 8,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",

@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-12T14:58:29.439Z",
+ "generatedAt": "2026-12-12T16:44:04.480Z",
  "engine": {
-  "git": "7f5e43f",
+  "git": "77148b5",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "c1b463d587413711ae5d9acf984c3d2124e04f7eaa2e8e4be7f4074668eb05a7",
+  "htmlSha": "be93ef94217b4606115938bb66ea6176820913ee560a39be2a4df332d498d83d",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -86,7 +86,7 @@
  "files": [
   {
    "path": "_scripts/baseline/cards/丹瑾.json",
-   "sha256": "ec021c54ecdb004eccb4430b0bfba2b85d58d607789fd71fd2e2441bf6f25d78"
+   "sha256": "1e482af61359d589990243b0ddf095ec368085e3e6176e6af313990289318d56"
   },
   {
    "path": "_scripts/baseline/cards/丽贝卡.json",
@@ -194,7 +194,7 @@
   },
   {
    "path": "_scripts/baseline/cards/洛瑟菈.json",
-   "sha256": "a28a438d177eb8b5187b2a2422a8ee7f9dd77e4777b7cd3d49718d6a1b829033"
+   "sha256": "1ce8a063fe1bb3cd502859292a166a8de4b7550e80c648c4163c2429b04d8b02"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
@@ -262,11 +262,11 @@
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
-   "sha256": "a5d673b555be07d312e289b8fbdea9d36e0a57b24e9933ba36f40b4c4df109e7"
+   "sha256": "d610973d4981eddbee14a92965ffe9cc0de3c4d28a3a365da2c34c461bc5a8de"
   },
   {
    "path": "_scripts/baseline/cards/绯雪.json",
-   "sha256": "b3b6eaaea6ed54300aecfe64afeba5a3f87612cfb0d217cca5c09e8639a4621b"
+   "sha256": "4a0cff080a0b6416e2a69132cbc6cf19f3a35125bdbf2de1e6363cfbd30716c6"
   },
   {
    "path": "_scripts/baseline/cards/维里奈.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "ed87304519682b8c419c4affb23f985791856d586e385d9132e84475e5535f3a"
+   "sha256": "40a9bc0ad07dab1d885fda437a5c54ffa158f8823b1b4e1d790db8697e033010"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -370,7 +370,7 @@
   },
   {
    "path": "_scripts/baseline/rotations/丹瑾.evcovLong@c1.json",
-   "sha256": "2d00839fdcca1079b2cdf96952e99895c16612c4cc25fa4045555e51d3aa11d1"
+   "sha256": "119fb13117425ad51a933e664b255317cda885862b0c16d1a6ad0be46617668a"
   },
   {
    "path": "_scripts/baseline/rotations/丹瑾@c0.json",
@@ -1058,11 +1058,11 @@
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈.lsC2Exp@c3.json",
-   "sha256": "6a04893620ea9a0c5e102e4da46df94f2275e6b260e47ab28f0850aa5d3e172c"
+   "sha256": "1f305ba37433edd6b5eae6d7548ac4a740113c65b857a885f084f8725e0d3d92"
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈.lsC2Hold@c3.json",
-   "sha256": "c753190b15660a4d64a9f5d17877e1defd5e247768c817a2d633c3c633b21807"
+   "sha256": "a5287bd2b6f0e55d89c6387ee2e56e47d50c402c47f68c02c987aa0c7010159f"
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈.lsModeLong@c3.json",
@@ -1594,7 +1594,7 @@
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.ssXwExpire@c0.json",
-   "sha256": "789c57219fc1bce1a04fe1496d91af31f505887356f42fe51827801983a28362"
+   "sha256": "4561a2ada2b448ed0117d7e8471443ec703893e5c7a7cb1fc2d3fbd54c2085fe"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.ssXwOff@c0.json",
@@ -1602,15 +1602,15 @@
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.ssXwOn@c0.json",
-   "sha256": "c30e9af12415e4e775f64c27504db72cca42ca7978a5c3605cfb9a7082cd5b0c"
+   "sha256": "9648cbe7ef4ac262dcbcdac6be8958442ccf9a28d690374b601ac45395a83dc1"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.ssXwReArm@c0.json",
-   "sha256": "f7d3a3698cfaa072ed4fe5578abbb4c69f12eb1f3a4deea4da554614369dbf29"
+   "sha256": "6b4809ee392a88284bf3a9f486fc39000e945237fa86254bb1ff3e5fe92f8a03"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.ssXwStop@c0.json",
-   "sha256": "b11bd9ebbfe1dd75cce13a8b1c3eb187724e591c771c86f7d6ae1c004868f99a"
+   "sha256": "5de567db3dc4729f87f2ddbe73cfbea85708ce464f92766d6e90584fe68468ec"
   },
   {
    "path": "_scripts/baseline/rotations/穗穗.ssYanlanOff@c3.json",
@@ -1638,31 +1638,31 @@
   },
   {
    "path": "_scripts/baseline/rotations/绯雪.fxC3JoinBoundary@c3.json",
-   "sha256": "6b176f465b04ae96a5e1654dc9cdb67c5ef584cb7bd54fe6207029bc5bd1ae0d"
+   "sha256": "f30ae247907aaefbc8f7d3c7259c63e7a015dcfaab11aa728ad5776d94baf688"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪.fxNotOnfield@c0.json",
-   "sha256": "342fbec7d8c3b7e5e97ad377b0afb7be24fcd9ba26dfc8128fb55f309852c042"
+   "sha256": "4c0fc48aaf8a8fc3a3f08272cc80e0f637fccc32e41bd9ce123c98bfb56fba59"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪.fxOnfield@c0.json",
-   "sha256": "090ec7ffb31489dda0a61f53a806b1a8fe3f4c676091d73cf105addccbd46b7d"
+   "sha256": "e0102db623824157e019cd5eec579b213a4ee036f2009ab083cbf6a86865e9e8"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c0.json",
-   "sha256": "7205163640aea94c0a8f17677de697dfac5ec45e7f988622e799299661fff071"
+   "sha256": "bd329aaadec77058ca598dfa80ad3d625e14ab6a956bb59e7bf49f5c406976df"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c1.json",
-   "sha256": "626c37d44092d38352e613ba68a9036c2b56588fe614591940a694bd95c84089"
+   "sha256": "53e6ac0eaa60896c0229163b22b78979055a1605baeb810942005adbf75ddb21"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c3.json",
-   "sha256": "736121c7e3f500e18c422941bdadde7b7725e67be829e613f8a77493a8fab27b"
+   "sha256": "6322c67404f8ee7e96915d2d5076ca4708179c2d74df98ed2119247d2b2c47c3"
   },
   {
    "path": "_scripts/baseline/rotations/绯雪@c6.json",
-   "sha256": "7a27859d44b63a75ab217711e6ba73042afe949b90effe95c38b24e457edde0f"
+   "sha256": "cd4c8b3b5f10bb3506e36bd06632976ca2e780eae8088b0dd73f6a972fd0e69b"
   },
   {
    "path": "_scripts/baseline/rotations/维里奈.wlnAtkIn@c0.json",
@@ -2067,10 +2067,1328 @@
  ],
  "relock": {
   "mode": "pending",
-  "reason": "",
-  "at": "2026-12-12T14:58:29.551Z",
-  "oldValues": [],
+  "reason": "feixue-suisui-buff-gates: bx_gy_cdm1改读真实雪锈≥1；穗穗ss_shanhe_er_dmg改每次翾舞6秒重明照影窗；受影响卡逐行归因见_work/feixue-suisui-buff-gates.md",
+  "at": "2026-12-12T16:44:04.671Z",
+  "oldValues": [
+   {
+    "file": "_scripts/baseline/rotations/丹瑾.evcovLong@c1.json",
+    "id": "rotation/丹瑾@c1.evcovLong",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 1176792,
+      "to": 1178150
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 1176791.836,
+      "to": 1178150.439
+     },
+     {
+      "path": "expect.hits[7].dmg",
+      "from": 8049.72,
+      "to": 9408.322
+     },
+     {
+      "path": "expect.hits[7].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/穗穗.ssXwOn@c0.json",
+    "id": "rotation/穗穗@c0.ssXwOn",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_shanhe_er_dmg/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/穗穗.ssXwStop@c0.json",
+    "id": "rotation/穗穗@c0.ssXwStop",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_shanhe_er_dmg/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[7].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/穗穗.ssXwExpire@c0.json",
+    "id": "rotation/穗穗@c0.ssXwExpire",
+    "changed": 1,
+    "changes": [
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_shanhe_er_dmg/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/穗穗.ssXwReArm@c0.json",
+    "id": "rotation/穗穗@c0.ssXwReArm",
+    "changed": 9,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 4263,
+      "to": 4485
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 4262.789,
+      "to": 4484.802
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2",
+      "to": "ss_shanhe_er_dmg/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2"
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[4].dmg",
+      "from": 4262.789,
+      "to": 4484.802
+     },
+     {
+      "path": "expect.hits[4].buffIds",
+      "from": "sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/wp:穗穗:0/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/wp:穗穗:0/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[5].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[6].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     },
+     {
+      "path": "expect.hits[7].buffIds",
+      "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+      "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/洛瑟菈.lsC2Hold@c3.json",
+    "id": "rotation/洛瑟菈@c3.lsC2Hold",
+    "changed": 6,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 166455,
+      "to": 176097
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 166455.096,
+      "to": 176096.849
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 28563.694,
+      "to": 33384.57
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 28563.694,
+      "to": 33384.57
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/洛瑟菈.lsC2Exp@c3.json",
+    "id": "rotation/洛瑟菈@c3.lsC2Exp",
+    "changed": 6,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 163895,
+      "to": 173104
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 163894.526,
+      "to": 173104.115
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 28563.694,
+      "to": 33384.57
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[3].dmg",
+      "from": 26003.123,
+      "to": 30391.836
+     },
+     {
+      "path": "expect.hits[3].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c0.json",
+    "id": "rotation/绯雪@c0",
+    "changed": 8,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 188458,
+      "to": 220265
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 188457.656,
+      "to": 220264.855
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 16191.274,
+      "to": 18923.978
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 163843.386,
+      "to": 191496.278
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c1.json",
+    "id": "rotation/绯雪@c1",
+    "changed": 8,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 188458,
+      "to": 220265
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 188457.656,
+      "to": 220264.855
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 16191.274,
+      "to": 18923.978
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 163843.386,
+      "to": 191496.278
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c3.json",
+    "id": "rotation/绯雪@c3",
+    "changed": 8,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 188458,
+      "to": 220265
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 188457.656,
+      "to": 220264.855
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 16191.274,
+      "to": 18923.978
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 163843.386,
+      "to": 191496.278
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪@c6.json",
+    "id": "rotation/绯雪@c6",
+    "changed": 8,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 757663,
+      "to": 804601
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 757663.465,
+      "to": 804601.203
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 10528.745,
+      "to": 12305.748
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "bx_c6_sf_final/bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_c6_sf_final/bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 40267.161,
+      "to": 47063.306
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "bx_c4_dmg/bx_c5_mult/bx_c6_sf_final/bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_c4_dmg/bx_c5_mult/bx_c6_sf_final/bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 706867.559,
+      "to": 745232.149
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "bx_c4_dmg/bx_c6_cdm/bx_c6_sf_final/bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_c4_dmg/bx_c6_cdm/bx_c6_sf_final/bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪.fxOnfield@c0.json",
+    "id": "rotation/绯雪@c0.fxOnfield",
+    "changed": 8,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 22061,
+      "to": 25784
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 22060.739,
+      "to": 25784.07
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 5961.299,
+      "to": 6967.426
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 8049.72,
+      "to": 9408.322
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 8049.72,
+      "to": 9408.322
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪.fxNotOnfield@c0.json",
+    "id": "rotation/绯雪@c0.fxNotOnfield",
+    "changed": 4,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 78991,
+      "to": 79997
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 78991.152,
+      "to": 79997.279
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 5961.299,
+      "to": 6967.426
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/rotations/绯雪.fxC3JoinBoundary@c3.json",
+    "id": "rotation/绯雪@c3.fxC3JoinBoundary",
+    "changed": 8,
+    "changes": [
+     {
+      "path": "expect.cum",
+      "from": 18949,
+      "to": 22148
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 18949.385,
+      "to": 22147.593
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 5961.299,
+      "to": 6967.426
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 8049.72,
+      "to": 9408.322
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 4938.366,
+      "to": 5771.845
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+     }
+    ]
+   },
+   {
+    "file": "_scripts/baseline/cards/绯雪.json",
+    "id": "panel/绯雪",
+    "changed": 63,
+    "changes": [
+     {
+      "path": "cases[0].rows[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[0].parts[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[0].rows[1].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[1].parts[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[1].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[0].rows[2].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[2].parts[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[2].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[0].rows[3].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[3].parts[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[3].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[0].rows[4].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[4].parts[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[4].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[0].rows[5].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[5].parts[0].dmg",
+      "from": 8422.996,
+      "to": 9844.598
+     },
+     {
+      "path": "cases[0].rows[5].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[0].rows[6].dmg",
+      "from": 10528.745,
+      "to": 12305.748
+     },
+     {
+      "path": "cases[0].rows[6].parts[0].dmg",
+      "from": 10528.745,
+      "to": 12305.748
+     },
+     {
+      "path": "cases[0].rows[6].buffIds",
+      "from": "bx_c6_sf_final/bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_c6_sf_final/bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     },
+     {
+      "path": "cases[1].rows[0].dmg",
+      "from": 16191.274,
+      "to": 18923.978
+     },
+     {
+      "path": "cases[1].rows[0].parts[0].dmg",
+      "from": 16191.274,
+      "to": 18923.978
+     },
+     {
+      "path": "cases[1].rows[0].buffIds",
+      "from": "bx_sf_deep/wp:绯雪:top:atk",
+      "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+     }
+    ]
+   }
+  ],
   "history": [
+   {
+    "at": "2026-12-12T16:44:04.688Z",
+    "mode": "pending",
+    "reason": "feixue-suisui-buff-gates: bx_gy_cdm1改读真实雪锈≥1；穗穗ss_shanhe_er_dmg改每次翾舞6秒重明照影窗；受影响卡逐行归因见_work/feixue-suisui-buff-gates.md",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/丹瑾.evcovLong@c1.json",
+      "id": "rotation/丹瑾@c1.evcovLong",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 1176792,
+        "to": 1178150
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 1176791.836,
+        "to": 1178150.439
+       },
+       {
+        "path": "expect.hits[7].dmg",
+        "from": 8049.72,
+        "to": 9408.322
+       },
+       {
+        "path": "expect.hits[7].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗.ssXwOn@c0.json",
+      "id": "rotation/穗穗@c0.ssXwOn",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_shanhe_er_dmg/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗.ssXwStop@c0.json",
+      "id": "rotation/穗穗@c0.ssXwStop",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_shanhe_er_dmg/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[7].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗.ssXwExpire@c0.json",
+      "id": "rotation/穗穗@c0.ssXwExpire",
+      "changed": 1,
+      "changes": [
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_shanhe_er_dmg/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/穗穗.ssXwReArm@c0.json",
+      "id": "rotation/穗穗@c0.ssXwReArm",
+      "changed": 9,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 4263,
+        "to": 4485
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 4262.789,
+        "to": 4484.802
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2",
+        "to": "ss_shanhe_er_dmg/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2"
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[4].dmg",
+        "from": 4262.789,
+        "to": 4484.802
+       },
+       {
+        "path": "expect.hits[4].buffIds",
+        "from": "sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/wp:穗穗:0/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:千咲:top:atk/wp:千咲:top:elem:ALL/wp:穗穗:0/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[5].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:0/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[6].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       },
+       {
+        "path": "expect.hits[7].buffIds",
+        "from": "sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c",
+        "to": "ss_shanhe_er_dmg/sui_effcap_dyn/wp:穗穗:top:hpPct/ylhc_p2/ylhc_p5c"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈.lsC2Hold@c3.json",
+      "id": "rotation/洛瑟菈@c3.lsC2Hold",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 166455,
+        "to": 176097
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 166455.096,
+        "to": 176096.849
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 28563.694,
+        "to": 33384.57
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 28563.694,
+        "to": 33384.57
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈.lsC2Exp@c3.json",
+      "id": "rotation/洛瑟菈@c3.lsC2Exp",
+      "changed": 6,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 163895,
+        "to": 173104
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 163894.526,
+        "to": 173104.115
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 28563.694,
+        "to": 33384.57
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:洛瑟菈:1/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[3].dmg",
+        "from": 26003.123,
+        "to": 30391.836
+       },
+       {
+        "path": "expect.hits[3].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:1/wp:绯雪:2/wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c0.json",
+      "id": "rotation/绯雪@c0",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 188458,
+        "to": 220265
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 188457.656,
+        "to": 220264.855
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 16191.274,
+        "to": 18923.978
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 163843.386,
+        "to": 191496.278
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c1.json",
+      "id": "rotation/绯雪@c1",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 188458,
+        "to": 220265
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 188457.656,
+        "to": 220264.855
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 16191.274,
+        "to": 18923.978
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 163843.386,
+        "to": 191496.278
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c3.json",
+      "id": "rotation/绯雪@c3",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 188458,
+        "to": 220265
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 188457.656,
+        "to": 220264.855
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 16191.274,
+        "to": 18923.978
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 163843.386,
+        "to": 191496.278
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪@c6.json",
+      "id": "rotation/绯雪@c6",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 757663,
+        "to": 804601
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 757663.465,
+        "to": 804601.203
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 10528.745,
+        "to": 12305.748
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "bx_c6_sf_final/bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_c6_sf_final/bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 40267.161,
+        "to": 47063.306
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "bx_c4_dmg/bx_c5_mult/bx_c6_sf_final/bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_c4_dmg/bx_c5_mult/bx_c6_sf_final/bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 706867.559,
+        "to": 745232.149
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "bx_c4_dmg/bx_c6_cdm/bx_c6_sf_final/bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_c4_dmg/bx_c6_cdm/bx_c6_sf_final/bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪.fxOnfield@c0.json",
+      "id": "rotation/绯雪@c0.fxOnfield",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 22061,
+        "to": 25784
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 22060.739,
+        "to": 25784.07
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 5961.299,
+        "to": 6967.426
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 8049.72,
+        "to": 9408.322
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 8049.72,
+        "to": 9408.322
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪.fxNotOnfield@c0.json",
+      "id": "rotation/绯雪@c0.fxNotOnfield",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 78991,
+        "to": 79997
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 78991.152,
+        "to": 79997.279
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 5961.299,
+        "to": 6967.426
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/绯雪.fxC3JoinBoundary@c3.json",
+      "id": "rotation/绯雪@c3.fxC3JoinBoundary",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 18949,
+        "to": 22148
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 18949.385,
+        "to": 22147.593
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 5961.299,
+        "to": 6967.426
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 8049.72,
+        "to": 9408.322
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 4938.366,
+        "to": 5771.845
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:0/wp:绯雪:2/wp:绯雪:top:atk/xlls_p5a_绯雪"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/绯雪.json",
+      "id": "panel/绯雪",
+      "changed": 63,
+      "changes": [
+       {
+        "path": "cases[0].rows[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[0].parts[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[0].rows[1].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[1].parts[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[1].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[0].rows[2].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[2].parts[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[2].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[0].rows[3].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[3].parts[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[3].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[0].rows[4].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[4].parts[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[4].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[0].rows[5].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[5].parts[0].dmg",
+        "from": 8422.996,
+        "to": 9844.598
+       },
+       {
+        "path": "cases[0].rows[5].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[0].rows[6].dmg",
+        "from": 10528.745,
+        "to": 12305.748
+       },
+       {
+        "path": "cases[0].rows[6].parts[0].dmg",
+        "from": 10528.745,
+        "to": 12305.748
+       },
+       {
+        "path": "cases[0].rows[6].buffIds",
+        "from": "bx_c6_sf_final/bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_c6_sf_final/bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       },
+       {
+        "path": "cases[1].rows[0].dmg",
+        "from": 16191.274,
+        "to": 18923.978
+       },
+       {
+        "path": "cases[1].rows[0].parts[0].dmg",
+        "from": 16191.274,
+        "to": 18923.978
+       },
+       {
+        "path": "cases[1].rows[0].buffIds",
+        "from": "bx_sf_deep/wp:绯雪:top:atk",
+        "to": "bx_gy_cdm1/bx_sf_deep/wp:绯雪:top:atk"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-12T14:58:29.553Z",
     "mode": "pending",
@@ -2727,25 +4045,6 @@
         "path": "expect.hits[3].dmg",
         "from": 28333.673,
         "to": 35889.319
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-12T01:28:02.838Z",
-    "mode": "pending",
-    "reason": "dmg-res-g5 2026-12-12: 心【霆霓 10 层】接真（心相心生期间目标【电磁效应】归零 ⇒ 疾霆补到层数上限；默认满值 10 层）⇒ chilingExpire 整轴效应伤害 0 → 3409.061（cum 不变：效应伤害不进直伤累计）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/心.chilingExpire@c0.json",
-      "id": "rotation/心@c0.chilingExpire",
-      "changed": 1,
-      "changes": [
-       {
-        "path": "expect.effTotal",
-        "from": 0,
-        "to": 3409.061
        }
       ]
      }

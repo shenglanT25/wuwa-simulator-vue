@@ -12223,6 +12223,7 @@
       const _seqPush = function (sp, t, curEv, k) {
         const row = {
           t: t, chr: sp.key, skill: sp.sid, times: 1, mult: null, res: 0,
+          _rowIdx: curEv._rowIdx,   // feixue-suisui-buff-gates：定时派生行保留触发轴行，供 Buff 候选/窗口显示来源行
           note: String(sp.spec.note || "【翾舞】").replace(/\{k\}/g, String(k)),
           seqTick: true, seqGen: _seqRes(sp, sp.spec.res.gen),
         };

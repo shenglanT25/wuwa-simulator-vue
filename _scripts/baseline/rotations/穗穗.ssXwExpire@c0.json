@@ -372,6 +372,7 @@
     "idx": 4,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"

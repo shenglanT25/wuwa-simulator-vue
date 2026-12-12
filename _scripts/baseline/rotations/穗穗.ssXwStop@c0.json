@@ -391,6 +391,7 @@
     "idx": 5,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
     ]
@@ -400,6 +401,7 @@
     "idx": 6,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "sui_effcap_dyn",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL",
@@ -411,6 +413,7 @@
     "idx": 7,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -422,6 +425,7 @@
     "idx": 8,
     "dmg": 0,
     "buffIds": [
+     "ss_shanhe_er_dmg",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",

@@ -654,7 +654,7 @@
    "chr": "穗穗",
    "mode": null,
    "chain": 0,
-   "fp": "690620b7",
+   "fp": "7efecad3",
    "cum": 139732.28267288138,
    "rows": 19
   },
@@ -662,7 +662,7 @@
    "chr": "穗穗",
    "mode": null,
    "chain": 1,
-   "fp": "690620b7",
+   "fp": "7efecad3",
    "cum": 139732.28267288138,
    "rows": 19
   },
@@ -670,7 +670,7 @@
    "chr": "穗穗",
    "mode": null,
    "chain": 3,
-   "fp": "02db9bc4",
+   "fp": "12d8f2f8",
    "cum": 140019.55239458746,
    "rows": 19
   },
@@ -678,7 +678,7 @@
    "chr": "穗穗",
    "mode": null,
    "chain": 6,
-   "fp": "dec440de",
+   "fp": "4ddefdaa",
    "cum": 211663.43190706166,
    "rows": 19
   },
@@ -1686,32 +1686,32 @@
    "chr": "绯雪",
    "mode": null,
    "chain": 0,
-   "fp": "7eb2412d",
-   "cum": 84902.73681384537,
+   "fp": "bf905108",
+   "cum": 94281.75410414592,
    "rows": 3
   },
   {
    "chr": "绯雪",
    "mode": null,
    "chain": 1,
-   "fp": "7eb2412d",
-   "cum": 84902.73681384537,
+   "fp": "bf905108",
+   "cum": 94281.75410414592,
    "rows": 3
   },
   {
    "chr": "绯雪",
    "mode": null,
    "chain": 3,
-   "fp": "f4dab5a0",
-   "cum": 84902.73681384537,
+   "fp": "28e25edd",
+   "cum": 94281.75410414592,
    "rows": 3
   },
   {
    "chr": "绯雪",
    "mode": null,
    "chain": 6,
-   "fp": "581ae949",
-   "cum": 266969.50185375183,
+   "fp": "91e3c24e",
+   "cum": 280784.02549019246,
    "rows": 3
   },
   {
@@ -1911,44 +1911,44 @@
    "mode": null,
    "chain": 0,
    "fpFrom": "9145e999",
-   "fpTo": "690620b7",
+   "fpTo": "7efecad3",
    "cum": 139732.28267288138,
    "rows": 19,
    "rowsFrom": 18,
-   "why": "parallel/sf（C687）穗穗山河水境接真：指纹轴首补**零伤 r1**【康衢之谣】展开 30 秒场地 ⇒ 多 1 条 dmg=0 命中行（累计逐位相同、buffIds 逐行相同）。判据不放宽：其余段仍严格相等。；2026-12-06 datagen 专武映射改伤害（cum/fp 重锁，行数不变）"
+   "why": "parallel/sf（C687）穗穗山河水境接真：指纹轴首补**零伤 r1**【康衢之谣】展开 30 秒场地 ⇒ 多 1 条 dmg=0 命中行（累计逐位相同、buffIds 逐行相同）。判据不放宽：其余段仍严格相等。；2026-12-06 datagen 专武映射改伤害（cum/fp 重锁，行数不变）；feixue-suisui-buff-gates（2026-12-13）：绯雪固有【细雪】改读真实雪锈≥1，穗穗【山河水境】额外伤害改每次【翾舞】6秒【重明照影】窗；受影响轴逐行归因见 _work/feixue-suisui-buff-gates.md"
   },
   {
    "chr": "穗穗",
    "mode": null,
    "chain": 1,
    "fpFrom": "9145e999",
-   "fpTo": "690620b7",
+   "fpTo": "7efecad3",
    "cum": 139732.28267288138,
    "rows": 19,
    "rowsFrom": 18,
-   "why": "parallel/sf（C687）穗穗山河水境接真：指纹轴首补**零伤 r1**【康衢之谣】展开 30 秒场地 ⇒ 多 1 条 dmg=0 命中行（累计逐位相同、buffIds 逐行相同）。判据不放宽：其余段仍严格相等。；2026-12-06 datagen 专武映射改伤害（cum/fp 重锁，行数不变）"
+   "why": "parallel/sf（C687）穗穗山河水境接真：指纹轴首补**零伤 r1**【康衢之谣】展开 30 秒场地 ⇒ 多 1 条 dmg=0 命中行（累计逐位相同、buffIds 逐行相同）。判据不放宽：其余段仍严格相等。；2026-12-06 datagen 专武映射改伤害（cum/fp 重锁，行数不变）；feixue-suisui-buff-gates（2026-12-13）：绯雪固有【细雪】改读真实雪锈≥1，穗穗【山河水境】额外伤害改每次【翾舞】6秒【重明照影】窗；受影响轴逐行归因见 _work/feixue-suisui-buff-gates.md"
   },
   {
    "chr": "穗穗",
    "mode": null,
    "chain": 3,
    "fpFrom": "6bb868b6",
-   "fpTo": "02db9bc4",
+   "fpTo": "12d8f2f8",
    "cum": 140019.55239458746,
    "rows": 19,
    "rowsFrom": 18,
-   "why": "parallel/sf（C687）穗穗山河水境接真：指纹轴首补**零伤 r1**【康衢之谣】展开 30 秒场地 ⇒ 多 1 条 dmg=0 命中行（累计逐位相同、buffIds 逐行相同）。判据不放宽：其余段仍严格相等。；2026-12-06 datagen 专武映射改伤害（cum/fp 重锁，行数不变）"
+   "why": "parallel/sf（C687）穗穗山河水境接真：指纹轴首补**零伤 r1**【康衢之谣】展开 30 秒场地 ⇒ 多 1 条 dmg=0 命中行（累计逐位相同、buffIds 逐行相同）。判据不放宽：其余段仍严格相等。；2026-12-06 datagen 专武映射改伤害（cum/fp 重锁，行数不变）；feixue-suisui-buff-gates（2026-12-13）：绯雪固有【细雪】改读真实雪锈≥1，穗穗【山河水境】额外伤害改每次【翾舞】6秒【重明照影】窗；受影响轴逐行归因见 _work/feixue-suisui-buff-gates.md"
   },
   {
    "chr": "穗穗",
    "mode": null,
    "chain": 6,
    "fpFrom": "59bc6c18",
-   "fpTo": "dec440de",
+   "fpTo": "4ddefdaa",
    "cum": 211663.43190706166,
    "rows": 19,
    "rowsFrom": 18,
-   "why": "parallel/sf（C687）穗穗山河水境接真：指纹轴首补**零伤 r1**【康衢之谣】展开 30 秒场地 ⇒ 多 1 条 dmg=0 命中行（累计逐位相同、buffIds 逐行相同）。判据不放宽：其余段仍严格相等。；2026-12-06 datagen 专武映射改伤害（cum/fp 重锁，行数不变）"
+   "why": "parallel/sf（C687）穗穗山河水境接真：指纹轴首补**零伤 r1**【康衢之谣】展开 30 秒场地 ⇒ 多 1 条 dmg=0 命中行（累计逐位相同、buffIds 逐行相同）。判据不放宽：其余段仍严格相等。；2026-12-06 datagen 专武映射改伤害（cum/fp 重锁，行数不变）；feixue-suisui-buff-gates（2026-12-13）：绯雪固有【细雪】改读真实雪锈≥1，穗穗【山河水境】额外伤害改每次【翾舞】6秒【重明照影】窗；受影响轴逐行归因见 _work/feixue-suisui-buff-gates.md"
   },
   {
    "chr": "心",
@@ -2315,40 +2315,40 @@
    "mode": null,
    "chain": 0,
    "fpFrom": "b9817a3c",
-   "fpTo": "7eb2412d",
-   "cum": 84902.73681384537,
+   "fpTo": "bf905108",
+   "cum": 94281.75410414592,
    "rows": 3,
-   "why": "default-full-resources（2026-12-10）：绯雪 段 —— 【雪锈】默认满值（3 链 3 层 / 0~2 链 1 层 ⇒ 霜冻加深 60%/30%） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
+   "why": "default-full-resources（2026-12-10）：绯雪 段 —— 【雪锈】默认满值（3 链 3 层 / 0~2 链 1 层 ⇒ 霜冻加深 60%/30%） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变；feixue-suisui-buff-gates（2026-12-13）：绯雪固有【细雪】改读真实雪锈≥1，穗穗【山河水境】额外伤害改每次【翾舞】6秒【重明照影】窗；受影响轴逐行归因见 _work/feixue-suisui-buff-gates.md"
   },
   {
    "chr": "绯雪",
    "mode": null,
    "chain": 1,
    "fpFrom": "b9817a3c",
-   "fpTo": "7eb2412d",
-   "cum": 84902.73681384537,
+   "fpTo": "bf905108",
+   "cum": 94281.75410414592,
    "rows": 3,
-   "why": "default-full-resources（2026-12-10）：绯雪 段 —— 【雪锈】默认满值（3 链 3 层 / 0~2 链 1 层 ⇒ 霜冻加深 60%/30%） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
+   "why": "default-full-resources（2026-12-10）：绯雪 段 —— 【雪锈】默认满值（3 链 3 层 / 0~2 链 1 层 ⇒ 霜冻加深 60%/30%） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变；feixue-suisui-buff-gates（2026-12-13）：绯雪固有【细雪】改读真实雪锈≥1，穗穗【山河水境】额外伤害改每次【翾舞】6秒【重明照影】窗；受影响轴逐行归因见 _work/feixue-suisui-buff-gates.md"
   },
   {
    "chr": "绯雪",
    "mode": null,
    "chain": 3,
    "fpFrom": "7c3e27f1",
-   "fpTo": "f4dab5a0",
-   "cum": 84902.73681384537,
+   "fpTo": "28e25edd",
+   "cum": 94281.75410414592,
    "rows": 3,
-   "why": "default-full-resources（2026-12-10）：绯雪 段 —— 【雪锈】默认满值（3 链 3 层 / 0~2 链 1 层 ⇒ 霜冻加深 60%/30%） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
+   "why": "default-full-resources（2026-12-10）：绯雪 段 —— 【雪锈】默认满值（3 链 3 层 / 0~2 链 1 层 ⇒ 霜冻加深 60%/30%） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变；feixue-suisui-buff-gates（2026-12-13）：绯雪固有【细雪】改读真实雪锈≥1，穗穗【山河水境】额外伤害改每次【翾舞】6秒【重明照影】窗；受影响轴逐行归因见 _work/feixue-suisui-buff-gates.md"
   },
   {
    "chr": "绯雪",
    "mode": null,
    "chain": 6,
    "fpFrom": "1c4046e4",
-   "fpTo": "581ae949",
-   "cum": 266969.50185375183,
+   "fpTo": "91e3c24e",
+   "cum": 280784.02549019246,
    "rows": 3,
-   "why": "default-full-resources（2026-12-10）：绯雪 段 —— 【雪锈】默认满值（3 链 3 层 / 0~2 链 1 层 ⇒ 霜冻加深 60%/30%） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变"
+   "why": "default-full-resources（2026-12-10）：绯雪 段 —— 【雪锈】默认满值（3 链 3 层 / 0~2 链 1 层 ⇒ 霜冻加深 60%/30%） 改为默认满值（审计 §4.1，init=max）⇒ 累计/指纹重锁；行数不变；feixue-suisui-buff-gates（2026-12-13）：绯雪固有【细雪】改读真实雪锈≥1，穗穗【山河水境】额外伤害改每次【翾舞】6秒【重明照影】窗；受影响轴逐行归因见 _work/feixue-suisui-buff-gates.md"
   },
   {
    "chr": "西格莉卡",
