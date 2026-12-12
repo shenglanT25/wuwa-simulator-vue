@@ -77,7 +77,11 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 //   釉瑚【霜色 / 飞白】2 ｜ 鉴心【气 / 周天】2 ｜ 秧秧·玄翎【贯珠】1 ｜ 景燃【阴阳】1 ｜
 //   千咲【电锯热力 / 命弦·本流 / 命弦·本流按秒簿记】3 ｜ 绯雪【居合架势 / 居合架势·寒意未满次数】2。
 //   六人都已有包 ⇒ 角色包仍 64（角色 60）；11 条全部「无乘区读者」（资源账 + 入口），逐击伤害 0 漂移。
-const ADMISSION_POLICY = Object.freeze({ total: 404, supported: 404, blocked: 0 })
+// ★ feixue-hy-gain 合入（2026-12-12）：绯雪【寒意】命中回复 + 显示取整门槛 ⇒ 404 → **405**（+1）：
+//   绯雪【寒意·显示满值（hyFull，flag，`res.hy >= 295` 的只读判定位）】1。角色包仍 64（角色 60）。
+//   顺带修内联视图白名单：`ui-v2/build/resourceModelPackages.js` 的 `ENTRY_FIELDS` 补 `oncePerAction`
+//   （漏了这个字段 ⇒ 带 `oncePerAction` 的写点/来源在准入里恒判「与引擎规则不一致」，本批两处 blocked）。
+const ADMISSION_POLICY = Object.freeze({ total: 405, supported: 405, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)

@@ -129,7 +129,7 @@ function runOne(rotation, pkg, targetKey) {
   return { ...compared, blocked, target }
 }
 
-function assertGreen(reading, label, expectedSupported = 404) {
+function assertGreen(reading, label, expectedSupported = 405) {
   assert.equal(reading.ok, true, `${label}：flag off/on 数字必须逐位一致（${reading.problems.join('；')}）`)
   assert.equal(reading.blocked, false, `${label}：准入必须无 blocked`)
   assert.equal(reading.on.resourceModelRuntime.admission.supported, expectedSupported, `${label}：准入 supported 必须为 ${expectedSupported}`)
@@ -185,7 +185,7 @@ function runClass(spec, rotations, packages) {
   // 七类子集在还原包上再完整复绿一次（其它角色仍走生产包；目标角色显式还原包）。
   const restoredSubset = classRotations.map((item) => runOne(item, item.rot.chr === spec.chr ? restored : undefined, spec.key))
   restoredSubset.forEach((reading, index) => assertGreen(reading, `${spec.id} restored-subset ${classRotations[index].id}`,
-    classRotations[index].rot.chr === spec.chr ? pkg.migration.pilots.length : 404))
+    classRotations[index].rot.chr === spec.chr ? pkg.migration.pilots.length : 405))
 
   return {
     id: spec.id,
