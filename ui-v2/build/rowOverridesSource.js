@@ -95,6 +95,15 @@ export const rowOverridesSource = String.raw`
         },
         // ★ resource-buff-editing：假入口门控（true = 引擎真读这个输入）。
         preUsable: readers.pre,
+        // ★ suisui-outro-ui-cleanup（2026-12-12）：**无读者的存量行字段**（只报 「pre」）。
+        //   判据与 「preUsable」 **同源**（命中本技能的 「on:"manual"」 规则）：没有读者时，行上残留的 「pre」
+        //   既不改任何数值、又让状态列永久显示「手改」，而「前置」输入框已按 「preUsable」 隐藏
+        //   ⇒ 界面必须给一条清除出路，否则死字段永远卡着（用户轴「01绯洛穗-冒烟」第 18 步就是这情况）。
+        //   ⚠ 「flag」（满足）**不算死字段**：它有通用读者 —— 「if (duet && _flag)」 视为有同奏 +
+        //   Buff 的 「needFlag」 门（引擎 html:10280 / 12731）⇒ 只报 「pre」，不自动清 「flag」。
+        deadFields: (!readers.pre && Number(row.pre) > 0)
+          ? [{ key: 'pre', label: '前置', value: Number(row.pre) }]
+          : [],
         spendUsable: readers.spend,
         // ★ resource-buff-editing：本行角色的全部声明资源 + 本行台账 + 当前覆盖 + 快捷轴级输入。
         resourceStates: resourceStateDecl(owner),
@@ -138,6 +147,21 @@ export const rowOverridesSource = String.raw`
       const row = { ...input.rows[index] };
       const skill = skillDef(row.chr, row.skill);
       const integer = value => Math.max(0, Math.trunc(value));
+      // ★ suisui-outro-ui-cleanup（2026-12-12）：**清除「无读者的存量行字段」**（行检查器那条「清除」按钮的落点）。
+      //   只认 「pre」 一个键，且必须「本技能没有 「on:"manual"」 读者」才允许清 —— 判据与 「rowSettings.preUsable」
+      //   **同源**（「rowInputReaders」）。**fail-closed**：别的键、有读者、本来就没有值 ⇒ 抛错，
+      //   绝不静默「清了个寂寞」或误删有读者覆盖（前置被规则读的角色一清就会静默改数值）。
+      if (Object.hasOwn(draft, '__clear')) {
+        const list = draft.__clear;
+        if (!Array.isArray(list) || !list.length || list.some(key => key !== 'pre')) {
+          throw new RangeError('只能清除「前置」这一列（其它字段都有读者，清掉会静默改数值）');
+        }
+        if (rowInputReaders(chrCN(row.chr), row.skill).pre) {
+          throw new RangeError('本技能的「前置」被数据规则读取，不能清除');
+        }
+        if (row.pre == null) throw new RangeError('本行没有「前置」值');
+        delete row.pre;
+      }
       for (const field of ['mult', 'coopMult', 'times', 'res', 'spend', 'pre']) {
         if (!Object.hasOwn(draft, field)) continue;
         if (field === 'coopMult' && !(skill.coopSegments || []).length

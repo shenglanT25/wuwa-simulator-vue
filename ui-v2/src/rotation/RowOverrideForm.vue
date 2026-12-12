@@ -99,6 +99,17 @@ function submit() {
     resourceStatus.value = ''
   }
 }
+
+// ★ suisui-outro-ui-cleanup（2026-12-12）：「清除」无读者的存量行字段（`settings.deadFields`）。
+//   为什么单独一个函数而不是走 `draft`：这些字段**没有输入框**（按 `preUsable` 隐藏），draft 里永远不会
+//   有它们的键 ⇒ 只能直接派发 `{ __clear: [...] }`（落点 `parseRowOverrides`，那边 fail-closed 复核读者）。
+//   判据留在数据/引擎侧：UI 只把「引擎判定为无读者」的那几个键原样交上去，不自己判断谁能清。
+function clearDeadFields() {
+  error.value = ''
+  const keys = (props.settings.deadFields ?? []).map(field => field.key)
+  if (!keys.length) return
+  error.value = props.apply({ __clear: keys }) ?? ''
+}
 </script>
 
 <template>
@@ -189,6 +200,19 @@ function submit() {
         </div>
         <p v-if="settings.preUsable">{{ settings.manualHint?.note || '原版有对应前置规则时才读取前置数值。' }}</p>
         <p v-else data-pre-hidden>本技能没有「前置」读者（引擎不读这一列），所以不显示前置输入。</p>
+        <!-- ★ suisui-outro-ui-cleanup（2026-12-12）：无读者的存量「前置」值必须**看得见、清得掉**。
+             旧样子：输入框按 preUsable 隐藏 ⇒ 值留在线上了，用户既看不到也删不掉，状态列却一直显示「手改」
+             （实证：穗穗延1 `pre:600`）。清除按钮只清 `deadFields`（引擎判定无读者的键），落点
+             `parseRowOverrides` 的 `__clear` 分支，那边会按同一份读者判据 fail-closed 复核。 -->
+        <p v-if="(settings.deadFields ?? []).length" class="dead-fields" data-dead-fields role="note">
+          本行还存着引擎<b>不读</b>的字段：{{ settings.deadFields.map(field => `${field.label} ${field.value}`).join('、') }}
+          —— 它不改变任何数值（伤害 / 翾舞次数都不动），只是让状态列显示「手改」。
+          <button type="button" data-clear-dead-fields @click="clearDeadFields">清除</button>
+        </p>
+        <p v-if="row.flag && !settings.preUsable" class="dead-flag-note" data-flag-reader-note role="note">
+          「满足前置／条件」勾着：这一列<b>有</b>通用读者（视为获得 1 层同奏 + Buff 的「需要满足」门），
+          所以不随上面一起清；只想去掉状态列的「手改」，请自己取消勾选后再「应用到本行并重算」。
+        </p>
         <p v-if="settings.fieldsActive" class="axis-fields-on" data-axis-fields-active>
           轴起手值：只有本角色的第一条非事件行（本行）读它；之后按原文的获得/消耗/清空自动流转并按上限夹取。
         </p>
@@ -246,6 +270,13 @@ p { margin: .25rem 0; font-size: .8rem; color: var(--muted); }
 .axis-fields-on { margin: 0; font-size: .78rem; color: var(--muted); }
 .axis-fields-off { margin: .25rem 0 0; padding: .35rem .5rem; font-size: .78rem; color: var(--text);
   border-inline-start: 3px solid var(--danger, #ff9e95); background: var(--background); border-radius: .25rem; }
+/* ★ suisui-outro-ui-cleanup（2026-12-12）：无读者的存量字段提示（可点「清除」）+ 「满足」有读者说明。 */
+.dead-fields { margin: .3rem 0 0; padding: .35rem .5rem; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center;
+  font-size: .78rem; color: var(--text); border-inline-start: 3px solid var(--accent);
+  background: var(--background); border-radius: .25rem; }
+.dead-fields button { min-height: 26px; padding-inline: .5rem; }
+.dead-flag-note { margin: .25rem 0 0; padding-inline-start: .45rem; font-size: .76rem; color: var(--muted);
+  border-inline-start: 3px solid var(--line); }
 .cond-block { margin-block: .35rem 0; display: grid; gap: .3rem; }
 .cond-note { margin: 0; padding: .3rem .45rem; font-size: .8rem; color: var(--text);
   border-inline-start: 3px solid var(--accent); background: var(--background); }
