@@ -241,9 +241,6 @@
     "idx": 5,
     "dmg": 0,
     "buffIds": [
-     "lp_hunt_atk",
-     "lp_hunt_elem",
-     "lp_rong_res",
      "rslg_p5_露帕",
      "wp:露帕:0",
      "wp:露帕:1",

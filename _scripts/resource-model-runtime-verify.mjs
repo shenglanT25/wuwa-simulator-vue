@@ -13,12 +13,14 @@
  *   ② `--admission`：只跑一次，打印逐资源准入矩阵（kind/写口/读者/unknown/target/window 六维 +
  *      supported/blocked 与原因），供报告与人工复核。
  *   ③ `--admission --write/--check`：把同一份现算矩阵冻结到 `_scripts/resource-model-admission.json`；
-*      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 339 supported / 0 blocked（dmg-r3-emptyblocks 起）
+*      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 359 supported / 0 blocked（dmg-r5-system-b 起）
  *      （284 = dmg-jingran-xingtu 起；+3 = dmg-dengdeng-light 的 灯灯 `ddSeg`／`ddJgLeft`／`blocked`；
  *        +2 = dmg-linna-patrol 的 琳奈 `linPatrol`／`linLgLast`；+2 = dmg-mofei-layers 的 莫特斐 `加强音`／`mtSongIcd`；
  *        +2 = dmg-linna-c3-mofei-card 的 琳奈 `linYdLast`／`linYdMode`；
  *        +3 = dmg-res-g6 的 炽霞【热压弹】／丹瑾【彤华】／夏空【音律】；
- *        +13 = dmg-res-g5 的 露帕 3／露西 3／心 2／吟霖 4／尤诺 1）。
+ *        +13 = dmg-res-g5 的 露帕 3／露西 3／心 2／吟霖 4／尤诺 1；
+ *        +13 = dmg-r5-system-b 的 弗洛洛 2（乐声/定音）／西格莉卡 4（专注/回声/凝语两件）／
+ *              露帕 2（追杀/追杀Used）／心 5（统御众机窗 + 了尘愿/承天则各两件））。
  *
  * 口径：两条跑的都是 ui-v2 生产桥 `src/engine/bridge.js`（= 浏览器同一份工厂源码 + 同一份内联包）；
  *   本脚本不复刻比较器，也不另建第二本账 —— 差异就是差异。
@@ -59,7 +61,7 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 //   渊武【锋芒 / 雷之楔窗 / 雷池窗 / 协同 ICD / 雷厉风行窗 / 按秒簿记】6 ｜ 桃祈【磐岩护壁 / 刚柔化势 /
 //   护壁到期窗（C3）/ 磐岩守势窗】4 ｜ 维里奈【光合能量】1 ｜ 秧秧(1402)【流响】1。
 //   渊武 / 桃祈 / 秧秧 是**新建块**、维里奈原有空块本批首次出资源 ⇒ 角色包 61 → **64**（角色 57 → 60）。
-const ADMISSION_POLICY = Object.freeze({ total: 346, supported: 346, blocked: 0 })
+const ADMISSION_POLICY = Object.freeze({ total: 359, supported: 359, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)
