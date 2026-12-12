@@ -160,6 +160,10 @@
 | 8787 局域网 | `http://10.114.48.130:8787/` → **HTTP 200** / 4,259,543 B / SHA 同上 / **byteEqual=true** |
 | 服务 | PID **15220** `node server/serve.mjs --port 8787`（服务 `ui-v2/dist`，每次请求读文件 ⇒ **无需重启**） |
 
+> 说明：`server/serve.mjs` 按「单文件成品」设计，**任何非 `/api/` 路径都返回同一个 `index.html`**（`sw.js`/`manifest.webmanifest` 亦然）⇒ 页面会提示「PWA 注册失败，网页仍可正常使用」。属**既有服务端设计**（本批未改 `serve.mjs`），不影响页面功能与 8787 的字节核验。
+>
+> 浏览器实测（右栏浏览器面板打开 `http://127.0.0.1:8787/`）：标题「鸣潮伤害模拟器 · UI v2」、`#app` 已渲染、方案列表（含 `01弗洛洛`「01弗坎洛」）与总伤害（5,612,6xx）可见、无白屏。
+
 **字节差两因数分解**（真跑两次构建，不是估算）：以「只把 `data/机制-状态.js` 退回 `e8a49552`」重建 ⇒ dist **4,258,303 B**；
 - **UI/引擎手写源**（`resourceFlow.js` +40、`ResourceFlowSection.vue` +30/−1、`factorySource` +3、`rowOverridesSource` +4）：4,254,148 → 4,258,303 = **+4,155 B**
 - **`data/` 内联**（+47/−12 行，序列化时注释不进包）：4,258,303 → 4,259,543 = **+1,240 B**
@@ -189,10 +193,12 @@ git cherry-pick -x 1ac6d9d9 → dbb5855d   14 文件 +700/−67
   ui-v2/tests/queueView.test.js
   鸣潮伤害模拟器.html
 
-# ② 收尾（本报告 + WORKLOG 集成行）
+# ② 收尾（本报告 + WORKLOG 集成行）→ 6eb0a6d3
   _work/dmg-queue-k1-integration.md
   _memory/WORKLOG.md
 ```
+
+（`_work/` 在 `.gitignore` 内 ⇒ 本报告用 `git add -f -- _work/dmg-queue-k1-integration.md` 显式路径入库；WORKLOG 按 ACTIVE-SIZE 限额把 `dmg-r5-form-c` lane 行压缩为指针，腾出空间后 **29,852 B < 30,720 B**，lint PASS。）
 
 **留在工作区未提交（按派单）**：`_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md`；`ui-v2/dist/` 在 `.gitignore` 内，**不提交**。提交后 `git status --short` 只剩上述 4 项。
 
@@ -242,3 +248,18 @@ git -c core.whitespace=cr-at-eol diff --check
 node _scripts\verify-all.mjs --final --metrics --tag dmg-queue-k1-integration --vs-archive _scripts/fingerprint/archive/fp-archive-dmg-g5-readers-integration.json --json
 cd ui-v2; npm run build                                                   # dist 4,259,543 B
 ```
+
+---
+
+## 12. 补记（18:27）：终态复跑、收尾提交号与 8787 二次核验
+
+| 项 | 值 |
+|---|---|
+| 收尾提交 | **`6eb0a6d3`**　`docs(dmg-queue-k1-integration): K1 队列原语试点集成验收报告与 WORKLOG 登记`（2 文件 +248/−1） |
+| 终态九闸 | 报告与 WORKLOG 入库后**再跑一次**（18:25:03 起，160.8 s）⇒ **9 项：9 通过 / 0 失败 / 0 跳过｜skipLedger 1**（fingerprint 4253 行差异 0｜vs-archive 差异 0｜baseline 1255/1255｜test-engine 815｜schema H=0/W=72｜audit ⑥0/⑦0｜role-branches 真分支 0｜phase-fields 踩点 0｜domtest 9/9） |
+| 日志 | `_work\verify\dmg-queue-k1-integration\`（本轮覆盖为**终态**树；旧一轮 18:19:35 读数已在 §6 留档） |
+| 8787 二次核验 | `127.0.0.1:8787` 与 `10.114.48.130:8787` 均 **200 / 4,259,543 B / SHA `9ccb4eab…3c3bc` / byteEqual=true**（终态 dist，与首建 SHA 逐位相同） |
+| 文档闸（终态） | `agent-text-lint` **PASS** errors=0 warnings=0｜`doc-code-drift` 11 份 / 0 违规｜`check-paths` 352 文件 / 0 违规｜`diff --check` exit 0 |
+| 工作树 | 提交后 `git status --short` 仅 `_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md` 四项长期未跟踪；`ui-v2/dist/` 未提交 |
+
+**结论不变**：K1 队列原语试点已进主库（`dbb5855d`），资源数 405 不变、0 数字漂移、不重锁 baseline、指纹不变；九闸 9/0/0；8787 双地址逐字节等于终态 dist；**未推送**。
