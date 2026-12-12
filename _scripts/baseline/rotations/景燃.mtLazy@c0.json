@@ -197,17 +197,12 @@
    "chr": "景燃",
    "t": 5.4,
    "skill": "r1"
-  },
-  {
-   "chr": "景燃",
-   "t": 6.4,
-   "skill": "z21"
   }
  ],
  "why": "`mtWear` 的**对照侧**：与 `mtWear` 逐行相同、只把套装换成「无套装」（`none`，p2 字段为 `-`）⇒两支的差别只有 p2「生命上限+10%」这一项（p5 两边都不触发），即 **v483 改前**的绝对值（D258/D272；`none` 作对照的同族先例 = v475 的 `心.smLazy`）。",
  "expect": {
-  "cum": 259159,
-  "cumRaw": 259158.655,
+  "cum": 251340,
+  "cumRaw": 251339.643,
   "hits": [
    {
     "sid": "z01",
@@ -278,19 +273,9 @@
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
     ]
-   },
-   {
-    "sid": "z21",
-    "idx": 8,
-    "dmg": 7819.012,
-    "buffIds": [
-     "wp:景燃:1",
-     "wp:景燃:2",
-     "wp:景燃:top:elem:ALL"
-    ]
    }
   ],
-  "hitCount": 8,
+  "hitCount": 7,
   "effTotal": 0
  },
  "verified": "pending",

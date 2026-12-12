@@ -382,11 +382,6 @@
    "skill": "z02"
   },
   {
-   "t": 10,
-   "chr": "景燃",
-   "skill": "z21"
-  },
-  {
    "t": 12,
    "chr": "景燃",
    "skill": "变1"
@@ -410,8 +405,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 1367286,
-  "cumRaw": 1367286.38,
+  "cum": 1356533,
+  "cumRaw": 1356533.336,
   "hits": [
    {
     "sid": "z01",
@@ -618,22 +613,8 @@
     ]
    },
    {
-    "sid": "z21",
-    "idx": 16,
-    "dmg": 10753.044,
-    "buffIds": [
-     "auto_shield_布兰特",
-     "mtyxzd_p2_景燃",
-     "set_mt_elem_景燃",
-     "set_mt_景燃",
-     "wp:景燃:1",
-     "wp:景燃:2",
-     "wp:景燃:top:elem:ALL"
-    ]
-   },
-   {
     "sid": "变1",
-    "idx": 17,
+    "idx": 16,
     "dmg": 23149.406,
     "buffIds": [
      "auto_shield_布兰特",
@@ -648,7 +629,7 @@
    },
    {
     "sid": "延1",
-    "idx": 18,
+    "idx": 17,
     "dmg": 127002.97,
     "buffIds": [
      "auto_shield_布兰特",
@@ -663,7 +644,7 @@
    },
    {
     "sid": "z01",
-    "idx": 19,
+    "idx": 18,
     "dmg": 98727.551,
     "buffIds": [
      "auto_shield_布兰特",
@@ -675,7 +656,7 @@
    },
    {
     "sid": "谐1",
-    "idx": 20,
+    "idx": 19,
     "dmg": 68956.89,
     "buffIds": [
      "auto_shield_布兰特",
@@ -695,7 +676,7 @@
     ]
    }
   ],
-  "hitCount": 20,
+  "hitCount": 19,
   "effTotal": 0
  },
  "verified": "pending",

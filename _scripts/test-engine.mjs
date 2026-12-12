@@ -52797,7 +52797,9 @@ let c548 = false, n548 = "";
   add("C758", "景燃行途3层15秒(r1+3·重击−1并+200炁·到期清空·W-01·反向)", c758, n758);
 
   // ==========================================================================
-  //  dmg-jingran-yinghuo（2026-12-12）· C767：景燃【荧惑】**本体**的魑魅魍魉召唤（`oncePerAction` 按施放去重）
+  //  dmg-jingran-yinghuo（2026-12-12）· C778：景燃【荧惑】**本体**的魑魅魍魉召唤（`oncePerAction` 按施放去重）
+  //    ★ 集成改号（2026-12-12）：lane 内原为 **C767**，主库 C767/C768 已被 dmg-linna-c3-mofei-card
+  //      （琳奈 C3 时间门 / 莫特斐 songLayers）占用 ⇒ 按派单顺延为 **C778**，判据一字未改。
   //    原文（`_scripts\_appfeng-cache\1212.json` skill[3]「万鬼同葬」的【荧惑】小节，逐字）：
   //      「重击·劫魄或重击·踏罡造成伤害时景燃召唤魑魅魍魉进行攻击，造成热熔伤害，本次伤害为重击伤害。
   //        每次重击·劫魄或重击·踏罡仅可触发一次。」
@@ -52811,7 +52813,7 @@ let c548 = false, n548 = "";
   //      ④ **逐字节还原**：`JSON.stringify(DATA_STATES['景燃'])` 改前 ↔ 还原后相等。
   //    ★ 用 `run()`（夹具把默认满值清 0）：本条只读 `res.yhUntil`，与默认满值无关；产品默认值由基准卡守。
   // ==========================================================================
-  let c767 = false, n767 = "";
+  let c778 = false, n778 = "";
   try {
     const o = JSON.parse(run(`(function(){
       ensureChar('景燃');
@@ -52887,8 +52889,8 @@ let c548 = false, n548 = "";
     const revOk = NG.first === 1 && NG.again === 1
       && o.noRule === 0 && o.back === 2 && o.noWinGate === 1 && o.winGateBack === 0
       && o.restore === true;
-    c767 = shapeOk && winOk && armOk && dedupeOk && revOk;
-    n767 = "①声明 规则#" + o.idx + " " + JSON.stringify(sh.skills) + "／oncePerAction=" + sh.once
+    c778 = shapeOk && winOk && armOk && dedupeOk && revOk;
+    n778 = "①声明 规则#" + o.idx + " " + JSON.stringify(sh.skills) + "／oncePerAction=" + sh.once
       + "／append " + sh.skill + "／tag " + sh.tag
       + "｜②窗内 r1+z01@2+z11@3 ⇒ " + (o.inWin || []).length + " 次 " + JSON.stringify((o.inWin || []).map((h) => h.tag))
       + "（倍率 " + ((o.inWin || [])[0] || {}).mult + "）"
@@ -52897,8 +52899,8 @@ let c548 = false, n548 = "";
       + "｜⑤反向：摘 oncePerAction ⇒ 同 ev 再派 " + NG.again + " 段（应 1）；摘整条 ⇒ 窗内 " + o.noRule + "（应 0，还原 " + o.back + "）；"
       + "摘荧惑门 ⇒ 窗外 " + o.noWinGate + "（应 1，还原 " + o.winGateBack + "）"
       + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
-  } catch (e) { n767 = "ERR " + (e && e.stack); }
-  add("C767", "景燃荧惑本体魑魅魍魉(按施放去重·窗内外·同ev不重派·反向)", c767, n767);
+  } catch (e) { n778 = "ERR " + (e && e.stack); }
+  add("C778", "景燃荧惑本体魑魅魍魉(按施放去重·窗内外·同ev不重派·反向)", c778, n778);
 
   // ==========================================================================
   //  dmg-dengdeng-light（2026-12-12）· C761–C763：灯灯 强光穿射段数 / 聚光退出计数 / 替换门可得性
