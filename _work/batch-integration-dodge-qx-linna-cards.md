@@ -241,3 +241,16 @@ data/增益-BUFFS.js                                   （注释校正：丹瑾�
 | 7 | `_scripts/_inline.js` | 未重生成（来源声明：旧摘录、无运行读者；dodge 批 +111 行偏移留给下次 chore） |
 | 8 | WORKLOG 归档压力 | 本批后 `_memory/WORKLOG.md` 已按 ACTIVE-SIZE 限额压缩（把 3 条已完成 lane 行并入「历史 lane」指针），详见 §8 与 lint 复跑读数 |
 | 9 | 推送 | **未推送**（按派单） |
+
+---
+
+## 10. 补记（收尾提交后追加）
+
+| 项 | 值 |
+|---|---|
+| 收尾提交 | **`06c0ae46`**　`docs(batch-integration-dodge-qx-linna-cards): 批量集成验收报告、WORKLOG 登记与指纹新档`（4 文件 +116,600/−10；含 `fp-archive-batch-integration.json` 新档与 `data/增益-BUFFS.js` 注释校正） |
+| 实现末提交 | **`dd7eaee5`**（第 7/7 批）；整批 `10a0b076` → `dd7eaee5` → `06c0ae46` |
+| 终态九闸（轮次 2，收尾提交后 23:10:33，153.5 s） | 9 项：**9 通过 / 0 失败 / 0 跳过｜skipLedger 1**（fingerprint 4253 行差异 0｜vs-archive 差异 0｜baseline 1259/1259｜test-engine 828｜schema H=0/W=72｜audit ⑥0/⑦0｜role-branches 真分支 0｜phase-fields 踩点 0｜domtest 9/9）——与轮次 1（23:04:22，176.1 s）逐行一致 |
+| 8787 二次核验（终态） | `127.0.0.1:8787` 与 `10.114.48.130:8787` 均 **200 / 4,310,607 B / SHA `61a5513d…6317` / byteEqual=true**；SW `61a5513d63c4`（与首建逐位相同） |
+| docs 闸（终态） | `agent-text-lint` **PASS** errors=0 warnings=0 failedChecks=0（passedChecks 29；WORKLOG **30,092 B < 30,720 B**）｜`doc-code-drift` 11 份 / 0 违规｜`check-paths` 352 文件 / 0 违规｜`diff --check` exit 0 |
+| 工作树 | `git status --short` 仅 `_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md` 四项长期未跟踪；`ui-v2/dist/` 未提交 |
