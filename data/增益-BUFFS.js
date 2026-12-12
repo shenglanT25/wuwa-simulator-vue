@@ -2370,7 +2370,8 @@ window.DATA_BUFFS = [
   //    · 改前（v493）：`needFlag:true, cond:{"闪避反击":{op:">=",v:1}}` —— 轴行条件列填 1 才算「逐影那一发」，
   //      因为当时引擎没有「闪避反击动作」这个事件源（`condText` 那句话就是这么来的）。
   //    · 改后：通用 `dodgeSuccess`（技能带「闪避反击」标记 ⇒ 引擎在该技能首个 hit 之前自动 emit 一次）
-  //      开窗 `DATA_STATES.丹瑾.res.djDodgeUntil`，`e11/e12` 命中前现算 `res.djDodge`（0/1），本条目读它。
+  //      刷新窗 `DATA_STATES.丹瑾.stack.djDodge`（`max:1`、`dur:"axisVal('djDodgeWin')"`、`decay:"refresh"`；
+  //      事件规则 `take all` + `gain 1` = 每次成功闪避都重开窗），本条目用 `resGate` 读它的**活层数**（0/1）。
   //      ⇒ 轴里**真的施放一次闪避反击**就会生效，不需要（也不再理会）条件列手填；
   //      窗长 = 轴级 `djDodgeWin`（原文没给秒数 ⇒ 默认 0 = 不开窗 = 与改前「条件门关」等价）。
   //    · `DATA_COND_TERMS.闪避反击` 随之标 `_deprecated`（0 消费者，保留键只为旧存档条件文本兼容）。
