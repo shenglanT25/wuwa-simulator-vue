@@ -484,7 +484,8 @@ export async function runAll() {
     return JSON.stringify({chars:chars, skills:n});
   })()`);
   const s2 = JSON.parse(stats);
-  add("C2", "60 角色 / 1353 技能", s2.chars === 60 && s2.skills === 1353, `角色=${s2.chars} 技能=${s2.skills}`);   // parallel/sf（C687）：穗穗 +`r1`【康衢之谣】（零伤，展开山河水境）= 1351   // J-117：坎特蕾拉 a23c +1   // v215 新增 心(39)/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348；★ skill-data-repair：露西 +`c01`【骇破响应·数据崩解伤害】= 1353
+  add("C2", "60 角色 / 1354 技能", s2.chars === 60 && s2.skills === 1354, `角色=${s2.chars} 技能=${s2.skills}`);   // parallel/sf（C687）：穗穗 +`r1`【康衢之谣】（零伤，展开山河水境）= 1351   // J-117：坎特蕾拉 a23c +1   // v215 新增 心(39)
+  // ★ dmg-r5-form-followup（2026-12-12）：千咲 +`s31`【命弦·掠行（移动·无伤害）】⇒ 1353→**1354**/锁暝(26)；v386 B10 渊武 +4；★ v537（J-111）心 +1「转相」=1348；★ skill-data-repair：露西 +`c01`【骇破响应·数据崩解伤害】= 1353
 
   // C3 分支覆盖
   const nob = run(`(function(){
@@ -5922,10 +5923,13 @@ export async function runAll() {
     // ★ skill-data-repair：+露西 `c01`【骇破响应·数据崩解伤害】（响应类，施放类型按既有震谐响应口径留空）⇒
     //   总数 1352→**1353**、共鸣技能 209→**210**；其余八类与 withCast 1342 **一位未动**。
     //   官方源 = `_scripts\_appfeng-cache\1511.json` skill[2] 黑墙深度「骇破响应·数据崩解伤害」。
-    const distOk = norm(o.dist) === norm({ '协奏': 62, '普攻': 621, '共鸣技能': 210, '共鸣解放': 127, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 1 });   // ★ parallel/sf（C687）：+穗穗 r1（type=共鸣解放）⇒ 126→127
+    // ★ dmg-r5-form-followup（2026-12-12）：千咲 +`s31`【命弦·掠行（移动·无伤害）】（非伤害承载行，type 取所属桶
+    //   【共鸣回路】、castTypes 留空）⇒ 总数 1353→**1354**、共鸣回路 1→**2**；其余八类与 withCast 1342 一位未动
+    //   （这条守的正是「新增技能不许顺手改别的 type / 不许顺手填施放类型」）。
+    const distOk = norm(o.dist) === norm({ '协奏': 62, '普攻': 621, '共鸣技能': 210, '共鸣解放': 127, '变奏': 70, '谐度破坏': 60, '重击': 180, '声骸': 22, '共鸣回路': 2 });   // ★ parallel/sf（C687）：+穗穗 r1（type=共鸣解放）⇒ 126→127
     // v386 B10：技能 1343→1347、castTypes 覆盖 440→448（渊武 4 条新增 + 秋水/莫特斐 4 条补施放类型）
     // ★ v601 castTypes 治理：覆盖 451→1342（+891，只加 castTypes 字段；type 九类分布一位未动，下方 distOk 照旧守）
-    c216 = o.n === 1353 && distOk && o.withCast === 1342 && o.typesBad.length === 0      && o.pairBad.length === 0 && o.castBad.length === 0;
+    c216 = o.n === 1354 && distOk && o.withCast === 1342 && o.typesBad.length === 0      && o.pairBad.length === 0 && o.castBad.length === 0;
     n216 = "type 分布 9 类与改前逐项一致（" + JSON.stringify(o.dist) + "）｜8 条双类型未动 "
       + o.typesBad.length + "｜(type,castTypes) 抽查不符 " + (o.pairBad.join(",") || 0)
       + "｜castTypes 混进伤害类型值 " + (o.castBad.join(",") || 0)
@@ -6064,7 +6068,7 @@ export async function runAll() {
     n219 = "动作类型 25 条全为普攻（不符 " + o.actBad.length + "）｜双施放类型 8 条含声骸（不符 "
       + (o.dualBad.join(",") || 0) + "）｜已裁定留空 6 条仍为空（被填了 " + (o.pendBad.join(",") || 0) + "）"
       + "｜结构/去重问题 " + o.loopBad.length + "｜重复取值 " + o.dupVal.length
-      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1353";
+      + "｜共鸣回路未判且不在冻结名单 " + o.loopEmpty + "｜覆盖 " + o.withCast + "/1354";
   } catch (e) { n219 = String(e.message); }
   add("C219", "施放类型批3·四类落地", c219, n219);
 
@@ -6316,7 +6320,7 @@ export async function runAll() {
       });
       return JSON.stringify({n:n,withCast:withCast,bad:bad,frozenBad:frozenBad,diverge:diverge,nDiverge:nDiverge});
     })()`));
-    c224 = o.n === 1353 && o.withCast === 1342
+    c224 = o.n === 1354 && o.withCast === 1342
       && o.bad.length === 0 && o.frozenBad.length === 0;   // v386 B10：1343→1347、440→448；v537 心「转相」+1；J-117 坎特蕾拉 a23c +1（castTypes 留空）；★ v601 治理 +891=1342；★ parallel/suisiui（C697）穗穗 xw1【翾舞】+1（castTypes 留空 ⇒ withCast 不动）；★ skill-data-repair 露西 c01 +1（响应类留空 ⇒ withCast 不动）
     n224 = "①千声翻涌族 10 条 = 共鸣技能 ｜②按闪避/跳跃键 3 条 = 普攻 ｜不符 " + (o.bad.join(",") || 0)
       + "｜③④已裁定留空 6 条全为空（被填 " + (o.frozenBad.join(" / ") || 0) + "）"
@@ -40839,7 +40843,8 @@ let c548 = false, n548 = "";
       // ★ multiplier-pool-resources（2026-12-10）：千咲多了一条真资源【锯环残响】（倍率池）⇒ res 键 +1；
       //   判据形状不变（= 声明里恰好这些键，`Object.keys().sort()` 后的稳定序）。
       // ★ dmg-r5-form-c（2026-12-12）：【电锯热力】/【命弦·本流】/`qxMxLast` 三条 ⇒ res 键再 +3（形状判据同步）。
-      && sp.resInit === -99 && JSON.stringify(sp.resKeys) === '["c1FixAt","c1FixDone","jiaoUntil","jxUntil","qxMxLast","xianUntil","命弦本流","电锯热力","锯环残响"]'
+      // ★ dmg-r5-form-followup（2026-12-12）：再加【电锯模式】形态位 ⇒ res 键 +1（共 +4）。
+      && sp.resInit === -99 && JSON.stringify(sp.resKeys) === '["c1FixAt","c1FixDone","jiaoUntil","jxUntil","qxMxLast","xianUntil","命弦本流","电锯模式","电锯热力","锯环残响"]'
       && Number(sp.r6chain) === 6 && sp.r6if.indexOf("t <= res.jiaoUntil") >= 0
       && JSON.stringify((sp.r6ids || []).slice().sort()) === '["ch__6_effectdeep_8","ch__6_vuln_9"]'
       && sp.apxLack.indexOf("一定时间内") >= 0 && sp.apxLack.indexOf("已由 parallel/cons3") >= 0
@@ -48241,12 +48246,12 @@ let c548 = false, n548 = "";
                  '菲比|a13':["普攻"],'菲比|a14':["普攻"],'露帕|e31':["共鸣技能"],'赞妮|e11':["共鸣技能"],
                  '赞妮|e12':["共鸣技能"],'卡提希娅|空01':["普攻"]
       };
-      // ② 留空 8（v372 冻结 6 + J-117 a23c + ★ skill-data-repair 露西 c01）③ 待证据 2（无分支无原文，不猜）
+      // ② 留空 9（v372 冻结 6 + J-117 a23c + ★ skill-data-repair 露西 c01 + ★ dmg-r5-form-followup 千咲 s31）③ 待证据 2（无分支无原文，不猜）
       //   ★ 露西 c01【骇破响应·数据崩解伤害】留空的依据 = **既有震谐响应口径**（爱弥斯/琳奈/莫宁 e21 三条同族：
       //     「响应」是状态结算、没有独立施放动作 ⇒ 不声明 castTypes），与 丽贝卡 z31b【骇破响应·熔触伤害】同一家族。
       //     原文（1511.json skill[2] 黑墙深度）只写「露西对处于【骇破·干涉】状态的目标造成衍射伤害并附加数据崩解效果」，
       //     没有「施放」这个动作；不猜。
-      var BLANK = ['吟霖|e41','坎特蕾拉|a23c','爱弥斯|e21','琳奈|e21','白芷|c01','莫宁|e21','露帕|e23','露西|c01'];
+      var BLANK = ['吟霖|e41','坎特蕾拉|a23c','爱弥斯|e21','琳奈|e21','白芷|c01','莫宁|e21','露帕|e23','露西|c01','千咲|s31'];
       var PENDING = ['丽贝卡|z31b','露西|r11b'];
       function scan(){
         var exactBad=[], blankBad=[], pendBad=[], n=0, withCast=0, missing=[];
@@ -48261,7 +48266,7 @@ let c548 = false, n548 = "";
       var base = scan();
       var wantMissing = BLANK.concat(PENDING).concat(['穗穗|xw1']).sort();   // ★ parallel/suisiui（C697）：xw1 是后台派生承载行，不是玩家施放动作 ⇒ 不声明 castTypes（与 a23c 同类）
       // ★ skill-data-repair：露西 c01【骇破响应·数据崩解伤害】是响应类（无独立施放动作）⇒ 留空，与震谐响应同口径
-      var coverOk = base.n===1353 && base.withCast===1342 && JSON.stringify(base.missing)===JSON.stringify(wantMissing);
+      var coverOk = base.n===1354 && base.withCast===1342 && JSON.stringify(base.missing)===JSON.stringify(wantMissing);
       // 唯一真分歧：维里奈 z02 施放=重击（sname=重击 / 原文「空中重击」）、伤害=普攻；type 不许被顺手改
       var wz=get('维里奈|z02'); var divergeOk = !!wz && wz.type==='普攻' && JSON.stringify(castOf(wz))==='["重击"]';
       // ⑥ 反向四发（内存、逐项还原）
@@ -48281,7 +48286,7 @@ let c548 = false, n548 = "";
     })()`));
     c696 = o.coverOk && o.divergeOk && o.exactBad.length===0 && o.blankBad.length===0 && o.pendBad.length===0
       && o.rev.dropFill && o.rev.fillBlank && o.rev.fillPending && o.rev.wrongVal && o.restoreOk;
-    n696 = "覆盖 " + o.withCast + "/" + o.n + "（缺失 " + o.missingN + " = 留空8+待证据2+xw1）｜42 条精确值不符 " + (o.exactBad.join(',')||0)
+    n696 = "覆盖 " + o.withCast + "/" + o.n + "（缺失 " + o.missingN + " = 留空9+待证据2+xw1）｜42 条精确值不符 " + (o.exactBad.join(',')||0)
       + "｜留空被填 " + (o.blankBad.join(',')||0) + "｜待证据被填 " + (o.pendBad.join(',')||0)
       + "｜维里奈z02 施放重击/伤害普攻=" + o.divergeOk + "｜反向[摘补值/填留空/填待证据/改精确值]=" + JSON.stringify(o.rev) + "｜还原=" + o.restoreOk;
   } catch (e) { n696 = String(e.message); }
@@ -52025,7 +52030,9 @@ let c548 = false, n548 = "";
     //     绯雪【居合架势/居合架势·寒意未满次数】2；六人都已有包 ⇒ **包数仍 60**。
     // ★ dmg-r4-followup 合入（2026-12-12）：405 → **410**（爱弥斯即刻响应 1 / 安可白咩失序 1 / 守岸人坍缩核排程 3）
     // ★ dmg-r5-readers 合入（2026-12-12）：410 → **411**（卡提希娅【sqxh（神权之意×显化·窗容器）】1）
-    const pilotsOk = pilotList.length === 60 && flatPilots.length === 411
+    // ★ dmg-r5-form-followup 合入（2026-12-12）：411 → **412**（+1）：千咲【电锯模式】形态位（进入 e11/e12 / 退出 r21）；
+    //   千咲已有包 ⇒ **包数仍 60**，与 `resource-model-runtime-verify.mjs` 的 ADMISSION_POLICY 同步。
+    const pilotsOk = pilotList.length === 60 && flatPilots.length === 412
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -52109,20 +52116,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/411 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/412 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包410资源/读者四族/准入六维/审计)", c743, n743);
+add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包412资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-//        ③ 包门槛：60 包 / 411 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，dmg-r5-form-c 合入起 404，dmg-feixue-hy-gain 合入起 405，dmg-r4-followup 合入起 410，dmg-r5-readers 合入起 411，与 loader 逐条一致）。
+//        ③ 包门槛：60 包 / 412 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，dmg-r5-form-c 合入起 404，dmg-feixue-hy-gain 合入起 405，dmg-r4-followup 合入起 410，dmg-r5-readers 合入起 411，dmg-r5-form-followup 合入起 412，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -52144,7 +52151,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 411
+    const kindsOk = flatPilots.length === 412
       && pilots.length === 60
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -57850,30 +57857,45 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       out.take = { a01: st(sim([mk('a01',1,{yyGz:0, cl:0})], 2))['贯珠'],
                    e01: st(sim([mk('e01',1,{yyGz:0, cl:0})], 2))['贯珠'] };
       // ④ 无读者：默认 ↔ 显式 0，伤害逐位同（a01/e01/z52 追加同轴：C1 抗坠 与 C2 同 code，本批不动它）
-      var rowsA = [mk('a01',1), mk('e01',2), mk('a11',3), mk('z21',4)];
-      var rowsZ = [mk('a01',1,{yyGz:0}), mk('e01',2,{yyGz:0}), mk('a11',3,{yyGz:0}), mk('z21',4,{yyGz:0})];
-      var hA = (sim(rowsA, 2).hits || []).map(function(h){ return h.dmg; });
-      var hZ = (sim(rowsZ, 2).hits || []).map(function(h){ return h.dmg; });
-      out.noReader = { n: hA.length, same: JSON.stringify(hA) === JSON.stringify(hZ) };
-      // ⑤ 反向自证（三处改坏，逐处还原）
-      var R = S.rules, iEnter = -1, iRevive = -1, iTake = -1;
+      //    ★ dmg-r5-form-followup：贯珠**有了伤害读者**（C2 追加段）⇒ 这一格改判「追加段本身」：
+      var hp = function(r){ return (r.hits || []).map(function(h){ return { dmg: h.dmg, sid: h.sid, tag: (h.chainHit && h.chainHit.tag) || null }; }); };
+      var p2 = hp(sim([mk('a01',1)], 2));            // C2：a01 主体 + C2 贯珠追加
+      var p3 = hp(sim([mk('a01',1,{times:3})], 2));  // 同一施放多段 ⇒ oncePerAction ⇒ 仍只追加 1 次
+      var p0 = hp(sim([mk('a01',1)], 0));            // 0 链：C2 条款不成立 ⇒ 无追加
+      var pz = hp(sim([mk('a01',1,{yyGz:0})], 2));   // 显式 0（没有贯珠）⇒ 无追加
+      var pe = hp(sim([mk('e01',1)], 2));            // e01：只有一链抗坠那一发（tag 为 null）
+      out.du = {
+        c2: p2.length, c2tag: p2.length > 1 ? p2[1].tag : null, c2dmgEq: p2.length > 1 ? (p2[1].dmg === p2[1].dmg) : false,
+        twice: p3.filter(function(h){ return h.tag; }).length,
+        c0: p0.length,
+        // ★ 轴首 t=0 就有一次「进战」（on:"enter" 规则）⇒ 显式 0 会被那一拍重新给 1 层，
+        //   所以「没有贯珠就不追加」这一格改由下面的反向臂（摘 enter ⇒ 0 层 ⇒ 1 击）证
+        zero: pz.length,
+        e01: pe.length, e01tag: pe.length > 1 ? pe[1].tag : 'n/a',
+        c1dmg: pe.length > 1 ? pe[1].dmg : null, c2dmg: p2.length > 1 ? p2[1].dmg : null,
+      };
+      // ⑤ 反向自证（四处改坏，逐处还原）
+      var R = S.rules, iEnter = -1, iRevive = -1, iTake = -1, iApp = -1;
       for (var i = 0; i < R.length; i++) { var r = R[i];
         if (r.on === 'enter') iEnter = i;
         if (r.on === 'revive') iRevive = i;
         if (r.when && r.when.skills && r.take && r.take['贯珠']) iTake = i;
+        if (r.append && r.append.tag && String(r.append.tag).indexOf('贯珠') >= 0) iApp = i;
       }
-      var rev = { idx: [iEnter, iRevive, iTake] };
-      if (iEnter >= 0) { var be = { set: R[iEnter].set, gain: R[iEnter].gain }; R[iEnter].set = {}; R[iEnter].gain = {}; rev.noEnter = st(sim([mk('e01',1,{yyGz:0, cl:0})], 2))['贯珠']; R[iEnter].set = be.set; R[iEnter].gain = be.gain; }
+      var rev = { idx: [iEnter, iRevive, iTake, iApp] };
+      if (iEnter >= 0) { var be = { set: R[iEnter].set, gain: R[iEnter].gain }; R[iEnter].set = {}; R[iEnter].gain = {}; rev.noEnter = st(sim([mk('e01',1,{yyGz:0, cl:0})], 2))['贯珠']; rev.noEnterHits = hp(sim([mk('a01',1,{yyGz:0})], 2)).length; R[iEnter].set = be.set; R[iEnter].gain = be.gain; }
       rev.noEnterBack = st(sim([mk('e01',1,{yyGz:0, cl:0})], 2))['贯珠'];
       if (iRevive >= 0) { var bv = R[iRevive].set; R[iRevive].set = {}; rev.noRevive = st(sim([mk('a01',1,{yyGz:0, cl:0}), ev(2,'revive')], 2))['贯珠']; R[iRevive].set = bv; }
       rev.noReviveBack = st(sim([mk('a01',1,{yyGz:0, cl:0}), ev(2,'revive')], 2))['贯珠'];
       if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; rev.noTake = st(sim([mk('a01',1,{yyGz:0, cl:0})], 2))['贯珠']; R[iTake].take = bt; }
       rev.noTakeBack = st(sim([mk('a01',1,{yyGz:0, cl:0})], 2))['贯珠'];
+      if (iApp >= 0) { var ba = R[iApp].append; R[iApp].append = null; rev.noApp = hp(sim([mk('a01',1)], 2)).length; R[iApp].append = ba; }
+      rev.noAppBack = hp(sim([mk('a01',1)], 2)).length;
       out.rev = rev;
       out.restore = JSON.stringify(S) === BASE;
       return JSON.stringify(out);
     })()`));
-    const d = o.decl || {}, R = o.rev || {};
+    const d = o.decl || {}, R = o.rev || {}, U = o.du || {};
     const declOk = JSON.stringify(d.gz) === '[1,"chain >= 2 ? 1 : 0"]' && d.map === 'yyGz'
       && JSON.stringify(d.f) === '["yyGz",1,1]';
     const initOk = (o.init || {}).c2 === 1 && (o.init || {}).c0 === 0 && (o.init || {}).zero === 0;
@@ -57882,21 +57904,28 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       && (o.enterC0 || {}).gz === 0 && (o.enterC0 || {}).cl === 1
       && (o.revive || {}).gz === 1 && (o.revive || {}).cl === 2;
     const takeOk = (o.take || {}).a01 === 0 && (o.take || {}).e01 === 1;
-    // a01/e01/a11/z21 四行 + C1 抗坠 z52 追加 = **5 击**（链 2 ⇒ C1 条款成立）
-    const noReaderOk = (o.noReader || {}).n === 5 && (o.noReader || {}).same === true;
-    const revOk = R.noEnter === 0 && R.noEnterBack === 1 && R.noRevive === 0 && R.noReviveBack === 1
-      && R.noTake === 1 && R.noTakeBack === 0 && o.restore === true;
-    c818 = !!declOk && initOk && enterOk && takeOk && noReaderOk && revOk;
+    // ★ dmg-r5-form-followup：追加段判据 —— C2 两击（tag 正确）/ 多段仍只 1 发 / 0 链与显式 0 各 1 击 /
+    //   e01 仍只有一链那一发（tag=null）/ 两发同 code 同伤害（靠 tag 拆账）
+    const dupOk = U.c2 === 2 && U.c2tag === '秧秧·玄翎C2·玄翎之影·贯珠(a01)' && U.twice === 1
+      && U.c0 === 1 && U.zero === 2
+      && U.e01 === 2 && U.e01tag === null
+      && typeof U.c1dmg === 'number' && U.c1dmg === U.c2dmg;
+    const revOk = R.noEnter === 0 && R.noEnterBack === 1 && R.noEnterHits === 1
+      && R.noRevive === 0 && R.noReviveBack === 1
+      && R.noTake === 1 && R.noTakeBack === 0
+      && R.noApp === 1 && R.noAppBack === 2 && o.restore === true;
+    c818 = !!declOk && initOk && enterOk && takeOk && dupOk && revOk;
     n818 = "①声明 贯珠 " + JSON.stringify(d.gz) + "／轴行 " + JSON.stringify(d.f) + "／map " + d.map
       + "｜②初值 C2 " + (o.init || {}).c2 + " / C0 " + (o.init || {}).c0 + " / 显式0 " + (o.init || {}).zero
       + "｜③进战 " + JSON.stringify(o.enter) + "、0 链 " + JSON.stringify(o.enterC0) + "、恢复意识 " + JSON.stringify(o.revive)
       + "｜④消耗 " + JSON.stringify(o.take)
-      + "｜⑤无读者（C1 抗坠 z52 未接追加）：默认↔显式0 伤害逐位同 " + (o.noReader || {}).same + "（" + (o.noReader || {}).n + " 击）"
-      + "｜⑥反向：摘 enter ⇒ " + R.noEnter + "（还原 " + R.noEnterBack + "）、摘 revive ⇒ " + R.noRevive + "（还原 " + R.noReviveBack
-      + "）、摘 普攻 take ⇒ " + R.noTake + "（还原 " + R.noTakeBack + "）"
+      + "｜⑤C2 追加段 z52：C2 " + U.c2 + " 击（tag " + U.c2tag + "）、多段仍 " + U.twice + " 发、0 链 " + U.c0 + " 击、显式0 " + U.zero + " 击（t=0 进战重新给层）"
+      + "、e01 一链那发 tag=" + U.e01tag + "（与 C2 同 code 同伤害 " + U.c2dmg + " ⇒ 靠 tag 拆账）"
+      + "｜⑥反向：摘 enter ⇒ " + R.noEnter + " 层/" + R.noEnterHits + " 击（还原 " + R.noEnterBack + "）、摘 revive ⇒ " + R.noRevive + "（还原 " + R.noReviveBack
+      + "）、摘 普攻 take ⇒ " + R.noTake + "（还原 " + R.noTakeBack + "）、摘 append ⇒ " + R.noApp + " 击（还原 " + R.noAppBack + " 击）"
       + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n818 = "ERR " + (e && e.stack); }
-  add("C818", "秧秧·玄翎贯珠C2(进战/恢复意识·+苍翎2·ICD重置·普攻移除·z52未接·无读者·反向)", c818, n818);
+  add("C818", "秧秧·玄翎贯珠C2(进战/恢复意识·+苍翎2·ICD重置·普攻移除·z52追加独立tag·不含0链·反向)", c818, n818);
 
   let c819 = false, n819 = "";
   try {
@@ -57977,15 +58006,26 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
         return [out.res['电锯热力'], out.res['命弦本流']];
       }
       var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
-      var dH = S.res['电锯热力'], dM = S.res['命弦本流'];
+      var dH = S.res['电锯热力'], dM = S.res['命弦本流'], dS = S.res['电锯模式'];
       var out = { decl: { heat: [dH.max, dH.init, dH.gen], mx: [dM.max, dM.init, dM.gen],
-                          map: (S.initFromAxis || {})['电锯热力'] + '/' + (S.initFromAxis || {})['命弦本流'],
+                          saw: [dS.max, dS.init],
+                          map: (S.initFromAxis || {})['电锯热力'] + '/' + (S.initFromAxis || {})['命弦本流'] + '/' + (S.initFromAxis || {})['电锯模式'],
                           fH: fields['电锯热力'], fM: fields['命弦本流'], last: !!S.res['qxMxLast'] },
-                  init: { full: initOf(null), zero: initOf({ qxHeat: 0, qxMx: 0 }) } };
-      // ② 电锯热力：造成伤害即重置（显式 0 起手 → 第一击回到 100）；0 倍率行不重置
-      out.heat = { afterHit: st(sim([mk('a01',1,{qxHeat:0})]))['电锯热力'],
-                   zeroMult: st(sim([mk('e01',1,{qxHeat:0, mult:0})]))['电锯热力'] };
-      // ③ 命弦·本流：r21（退出电锯模式）重置至上限；击败 +100；按秒补齐（qxMxPerSec=3，t=1/2/5/9）
+                  init: { full: initOf(null), zero: initOf({ qxHeat: 0, qxMx: 0 }),
+                          sawOn: (function(){ cfg(0); var m = Mech.initTeam(['千咲'], null);
+                            var r = { t: 1, chr: '千咲', skill: '', mult: null, times: 1, res: 0, note: '', event: '', qxSaw: 1 };
+                            Mech.seedAxis(m, [r]); return (m.get('千咲') || {}).res['电锯模式']; })() } };
+      // ② 电锯热力：**处于电锯模式**且造成伤害才重置（显式 0 起手 → 进入模式后第一击回到 100）；0 倍率行不重置
+      //    ★ followup：不在模式里（默认 0）⇒ **不重置**（原文「处于电锯模式时…可重置」）
+      out.heat = { afterHitNoMode: st(sim([mk('a01',1,{qxHeat:0})]))['电锯热力'],
+                   afterHit: st(sim([mk('e11',1,{qxHeat:0}), mk('a01',2,{qxHeat:0})]))['电锯热力'],
+                   zeroMult: st(sim([mk('e11',1,{qxHeat:0}), mk('s31',2,{qxHeat:0})]))['电锯热力'] };
+      // ③ 电锯模式形态位：齿轨轮回 e11/e12 进入、锯环·终结 r21 退出
+      out.saw = { e11: st(sim([mk('e11',1)]))['电锯模式'],
+                  e12: st(sim([mk('e12',1)]))['电锯模式'],
+                  exit: st(sim([mk('e11',1), mk('r21',2,{qxSaw:1})]))['电锯模式'],
+                  noE01: st(sim([mk('e01',1)]))['电锯模式'] };
+      // ④ 命弦·本流：r21（退出电锯模式）重置至上限；击败 +100；按秒补齐（qxMxPerSec=3，t=1/2/5/9）
       out.mx = { r21: st(sim([mk('r21',1,{qxMx:0})]))['命弦本流'] };
       var bkHp = TARGET_CFG.hp; TARGET_CFG.hp = 100;
       var kd = st(sim([mk('a01',1,{qxMx:0})]));
@@ -57993,58 +58033,82 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       TARGET_CFG.hp = bkHp;
       AxisIn.set('qxMxPerSec', 3);
       var rr = st(sim([mk('a01',1,{qxMx:0}), mk('a01',2,{qxMx:0}), mk('a01',5,{qxMx:0}), mk('a01',9,{qxMx:0})]));
+      // ★ followup：电锯模式期间「随时间持续获得」不成立（原文「处于电锯模式时，【命弦·本流】条替换为【电锯热力】条」）
+      var rm = st(sim([mk('a01',1,{qxMx:0, qxSaw:1}), mk('a01',5,{qxMx:0, qxSaw:1})]));
       AxisIn.reset();
       out.mx.rate = rr['命弦本流']; out.mx.last = rr['qxMxLast'];
-      // ④ 无读者：默认 ↔ 显式 0，伤害逐位同（a01/e21/r21/r31 四击）
+      out.mx.inMode = rm['命弦本流'];
+      // ⑤ 命弦·掠行 s31：施放后扣 50 点（C5 → 25）
+      out.lx = { c0: st(sim([mk('s31',1,{qxMx:100})], 0))['命弦本流'],
+                 c5: st(sim([mk('s31',1,{qxMx:100})], 5))['命弦本流'],
+                 c4: st(sim([mk('s31',1,{qxMx:100})], 4))['命弦本流'],
+                 empty: st(sim([mk('s31',1,{qxMx:0})], 0))['命弦本流'] };
+      // ⑥ 无读者：默认 ↔ 显式 0，伤害逐位同（a01/e21/r21/r31 四击）
       var rowsA = [mk('a01',1), mk('e21',2), mk('r21',3), mk('r31',4)];
       var rowsZ = [mk('a01',1,{qxHeat:0,qxMx:0}), mk('e21',2,{qxHeat:0,qxMx:0}), mk('r21',3,{qxHeat:0,qxMx:0}), mk('r31',4,{qxHeat:0,qxMx:0})];
       var hA = (sim(rowsA).hits || []).map(function(h){ return h.dmg; });
       var hZ = (sim(rowsZ).hits || []).map(function(h){ return h.dmg; });
       out.noReader = { n: hA.length, same: JSON.stringify(hA) === JSON.stringify(hZ) };
-      // ⑤ 反向自证（三处改坏，逐处还原）
-      var R = S.rules, iHeat = -1, iReset = -1, iTick = -1;
+      // ⑦ 反向自证（五处改坏，逐处还原）
+      var R = S.rules, iHeat = -1, iReset = -1, iTick = -1, iEnter = -1, iTake = -1;
       for (var i = 0; i < R.length; i++) { var r = R[i];
         if (r.set && r.set['电锯热力'] != null) iHeat = i;
         if (r.when && r.when.skill === 'r21' && r.set && r.set['命弦本流'] != null) iReset = i;
         if (r.gain && r.gain['命弦本流'] && r.if && r.if.indexOf('qxMxPerSec') >= 0) iTick = i;
+        if (r.when && r.when.skills && r.set && r.set['电锯模式'] === 1) iEnter = i;
+        if (r.when && r.when.skill === 's31' && r.take && r.take['命弦本流']) iTake = i;
       }
-      var rev = { idx: [iHeat, iReset, iTick] };
-      if (iHeat >= 0) { var bh = R[iHeat].set; R[iHeat].set = {}; rev.noHeat = st(sim([mk('a01',1,{qxHeat:0})]))['电锯热力']; R[iHeat].set = bh; }
-      rev.noHeatBack = st(sim([mk('a01',1,{qxHeat:0})]))['电锯热力'];
+      var rev = { idx: [iHeat, iReset, iTick, iEnter, iTake] };
+      if (iHeat >= 0) { var bh = R[iHeat].set; R[iHeat].set = {}; rev.noHeat = st(sim([mk('e11',1,{qxHeat:0}), mk('a01',2,{qxHeat:0})]))['电锯热力']; R[iHeat].set = bh; }
+      rev.noHeatBack = st(sim([mk('e11',1,{qxHeat:0}), mk('a01',2,{qxHeat:0})]))['电锯热力'];
       if (iReset >= 0) { var bm = R[iReset].set; R[iReset].set = {}; rev.noReset = st(sim([mk('r21',1,{qxMx:0})]))['命弦本流']; R[iReset].set = bm; }
       rev.noResetBack = st(sim([mk('r21',1,{qxMx:0})]))['命弦本流'];
       AxisIn.set('qxMxPerSec', 3);
       if (iTick >= 0) { var bg = R[iTick].gain; R[iTick].gain = {}; rev.noTick = st(sim([mk('a01',1,{qxMx:0}), mk('a01',5,{qxMx:0})]))['命弦本流']; R[iTick].gain = bg; }
       rev.noTickBack = st(sim([mk('a01',1,{qxMx:0}), mk('a01',5,{qxMx:0})]))['命弦本流'];
       AxisIn.reset();
+      if (iEnter >= 0) { var bs = R[iEnter].set; R[iEnter].set = {}; rev.noEnter = st(sim([mk('e11',1)]))['电锯模式']; R[iEnter].set = bs; }
+      rev.noEnterBack = st(sim([mk('e11',1)]))['电锯模式'];
+      if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; rev.noTake = st(sim([mk('s31',1,{qxMx:100})], 0))['命弦本流']; R[iTake].take = bt; }
+      rev.noTakeBack = st(sim([mk('s31',1,{qxMx:100})], 0))['命弦本流'];
       out.rev = rev;
       out.restore = JSON.stringify(S) === BASE;
       return JSON.stringify(out);
     })()`));
-    const d = o.decl || {}, R = o.rev || {};
+    const d = o.decl || {}, R = o.rev || {}, M = o.mx || {}, L = o.lx || {}, W = o.saw || {};
     const declOk = JSON.stringify(d.heat) === '[100,100,"known"]' && JSON.stringify(d.mx) === '[100,100,"unknown"]'
-      && d.map === 'qxHeat/qxMx' && JSON.stringify(d.fH) === '["qxHeat",100,100]'
+      && JSON.stringify(d.saw) === '[1,0]'
+      && d.map === 'qxHeat/qxMx/qxSaw' && JSON.stringify(d.fH) === '["qxHeat",100,100]'
       && JSON.stringify(d.fM) === '["qxMx",100,100]' && d.last === true;
-    const initOk = (o.init || {}).full.join('/') === '100/100' && (o.init || {}).zero.join('/') === '0/0';
-    const heatOk = (o.heat || {}).afterHit === 100 && (o.heat || {}).zeroMult === 100;
-    // ★ 按秒补齐是**1 秒粒度**（每次整秒事件补一拍）：3/s @ t=1,2,5,9 ⇒ t=2/5/9 各 +3 = 9（长空档不累计，登记近似）
-    const mxOk = (o.mx || {}).r21 === 100 && (o.mx || {}).defeat === 100 && (o.mx || {}).rate === 9 && (o.mx || {}).last === 9;
+    const initOk = (o.init || {}).full.join('/') === '100/100' && (o.init || {}).zero.join('/') === '0/0'
+      && (o.init || {}).sawOn === 1;
+    // ★ followup：不在电锯模式 ⇒ 不重置（0）；进入模式后造成伤害 ⇒ 100；0 倍率 ⇒ 不重置（0）
+    const heatOk = (o.heat || {}).afterHitNoMode === 0 && (o.heat || {}).afterHit === 100
+      && (o.heat || {}).zeroMult === 0 && W.e11 === 1;
+    const mxOk = M.r21 === 100 && M.defeat === 100 && M.rate === 9 && M.last === 9 && M.inMode === 0;
+    // ★ followup：掠行扣 50 / C5 扣 25 / 4 链仍是 50 / 空池扣到 0（不吞技能、不赤字）
+    const lxOk = L.c0 === 50 && L.c5 === 75 && L.c4 === 50 && L.empty === 0;
     const noReaderOk = (o.noReader || {}).n === 4 && (o.noReader || {}).same === true;
     const revOk = R.noHeat === 0 && R.noHeatBack === 100 && R.noReset === 0 && R.noResetBack === 100
-      && R.noTick === 0 && R.noTickBack === 3 && o.restore === true;   // 反向臂 = 1 个整秒事件 ⇒ 3
-    c820 = !!declOk && initOk && heatOk && mxOk && noReaderOk && revOk;
-    n820 = "①声明 电锯热力 " + JSON.stringify(d.heat) + "／命弦·本流 " + JSON.stringify(d.mx) + " gen=unknown／轴行 "
-      + JSON.stringify(d.fH) + " / " + JSON.stringify(d.fM) + "／map " + d.map + "／按秒簿记 " + d.last
-      + "｜②满值 " + (o.init || {}).full + " / 显式0 " + (o.init || {}).zero
-      + "｜③电锯热力重置 " + JSON.stringify(o.heat)
-      + "｜④命弦·本流 r21 重置 " + (o.mx || {}).r21 + "、击败 " + (o.mx || {}).defeat
-      + "、按秒(3/s @1,2,5,9·1 秒粒度) " + (o.mx || {}).rate + " / last " + (o.mx || {}).last
-      + "｜⑤无读者：默认↔显式0 伤害逐位同 " + (o.noReader || {}).same + "（" + (o.noReader || {}).n + " 击）"
-      + "｜⑥反向：摘 电锯热力 set ⇒ " + R.noHeat + "（还原 " + R.noHeatBack + "）、摘 r21 重置 ⇒ " + R.noReset + "（还原 " + R.noResetBack
-      + "）、摘 按秒 gain ⇒ " + R.noTick + "（还原 " + R.noTickBack + "）"
-      + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
+      && R.noTick === 0 && R.noTickBack === 3 && R.noEnter === 0 && R.noEnterBack === 1
+      && R.noTake === 100 && R.noTakeBack === 50 && o.restore === true;
+    c820 = !!declOk && initOk && heatOk && mxOk && lxOk && noReaderOk && revOk;
+    n820 = "①声明 电锯热力 " + JSON.stringify(d.heat) + "／命弦·本流 " + JSON.stringify(d.mx) + " gen=unknown／电锯模式 "
+      + JSON.stringify(d.saw) + "／轴行 " + JSON.stringify(d.fH) + " / " + JSON.stringify(d.fM) + "／map " + d.map
+      + "／按秒簿记 " + d.last
+      + "｜②满值 " + (o.init || {}).full + " / 显式0 " + (o.init || {}).zero + " / 起手模式 " + (o.init || {}).sawOn
+      + "｜③电锯热力 " + JSON.stringify(o.heat)
+      + "｜④电锯模式 " + JSON.stringify(o.saw)
+      + "｜⑤命弦·本流 r21 重置 " + M.r21 + "、击败 " + M.defeat
+      + "、按秒(3/s @1,2,5,9·1 秒粒度) " + M.rate + " / last " + M.last + "、模式内不获得 " + M.inMode
+      + "｜⑥掠行 s31 扣 " + JSON.stringify(o.lx)
+      + "｜⑦无读者：默认↔显式0 伤害逐位同 " + (o.noReader || {}).same + "（" + (o.noReader || {}).n + " 击）"
+      + "｜⑧反向：摘 电锯热力 set ⇒ " + R.noHeat + "（还原 " + R.noHeatBack + "）、摘 r21 重置 ⇒ " + R.noReset + "（还原 " + R.noResetBack
+      + "）、摘 按秒 gain ⇒ " + R.noTick + "（还原 " + R.noTickBack + "）、摘 进入 ⇒ " + R.noEnter + "（还原 " + R.noEnterBack
+      + "）、摘 掠行 take ⇒ " + R.noTake + "（还原 " + R.noTakeBack + "）"
+      + "｜⑨逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n820 = "ERR " + (e && e.stack); }
-  add("C820", "千咲电锯热力/命弦本流(重置·击败+100·按秒qxMxPerSec·掠行消耗未接·无读者·反向)", c820, n820);
+  add("C820", "千咲电锯热力/命弦本流/电锯模式(重置前提·击败+100·按秒·模式内不获得·掠行扣50/25·无读者·反向)", c820, n820);
 
   let c821 = false, n821 = "";
   try {

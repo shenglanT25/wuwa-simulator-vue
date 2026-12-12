@@ -89,7 +89,10 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 //   （洛瑟菈【铭记】改用规则 `add` 读既有资源、陆·赫斯【续写白昼】改写入既有目标状态）。
 //   角色包仍 64（角色 60）。**本批反向**：三条读者**都会动数字**，逐行归因见
 //   `_work\dmg-r5-readers.md` §5；baseline 已按 `--relock=verified` 留痕重锁。
-const ADMISSION_POLICY = Object.freeze({ total: 411, supported: 411, blocked: 0 })
+// ★ dmg-r5-form-followup 合入（2026-12-12）：R5 收尾批 ⇒ 411 → **412**（+1）：千咲【电锯模式】形态位（`res.电锯模式`，
+//   进入 e11/e12、退出 r21）。**无乘区读者**（只驱动「命弦·本流的按秒获得」与「电锯热力的重置前提」两条资源账）；
+//   角色包仍 64（角色 60）。同批：秧秧·玄翎【贯珠】接上 337.98% 追加段（独立 tag，不改资源数）。
+const ADMISSION_POLICY = Object.freeze({ total: 412, supported: 412, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)

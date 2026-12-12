@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 411,
-    "total": 411
+    "supported": 412,
+    "total": 412
   },
   "resources": [
     {
@@ -830,7 +830,7 @@
       },
       "key": "c1FixAt",
       "kind": "form",
-      "packageSha256": "331d72dcac9d404e206fc099356e85c4bd4ccd8a5d18d0614769dc8638b6d0db",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
       "reasons": [],
       "rid": "千咲.c1FixAt",
       "sourceAnchors": {
@@ -861,7 +861,7 @@
       },
       "key": "c1FixDone",
       "kind": "flag",
-      "packageSha256": "331d72dcac9d404e206fc099356e85c4bd4ccd8a5d18d0614769dc8638b6d0db",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
       "reasons": [],
       "rid": "千咲.c1FixDone",
       "sourceAnchors": {
@@ -892,7 +892,7 @@
       },
       "key": "jiaoUntil",
       "kind": "window",
-      "packageSha256": "331d72dcac9d404e206fc099356e85c4bd4ccd8a5d18d0614769dc8638b6d0db",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
       "reasons": [],
       "rid": "千咲.jiaoUntil",
       "sourceAnchors": {
@@ -925,7 +925,7 @@
       },
       "key": "jxUntil",
       "kind": "window",
-      "packageSha256": "331d72dcac9d404e206fc099356e85c4bd4ccd8a5d18d0614769dc8638b6d0db",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
       "reasons": [],
       "rid": "千咲.jxUntil",
       "sourceAnchors": {
@@ -954,20 +954,22 @@
       },
       "key": "qxMxLast",
       "kind": "form",
-      "packageSha256": "331d72dcac9d404e206fc099356e85c4bd4ccd8a5d18d0614769dc8638b6d0db",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
       "reasons": [],
       "rid": "千咲.qxMxLast",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          22,
-          23
+          20,
+          24,
+          25
         ],
         "resource": "bundle.resources[key=\"qxMxLast\"]",
         "sources": [],
         "stateWrites": [
           "千咲.qxMxLast#set1",
-          "千咲.qxMxLast#set2"
+          "千咲.qxMxLast#set2",
+          "千咲.qxMxLast#set3"
         ]
       },
       "status": "supported"
@@ -985,7 +987,7 @@
       },
       "key": "xianUntil",
       "kind": "window",
-      "packageSha256": "331d72dcac9d404e206fc099356e85c4bd4ccd8a5d18d0614769dc8638b6d0db",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
       "reasons": [],
       "rid": "千咲.xianUntil",
       "sourceAnchors": {
@@ -1014,15 +1016,18 @@
       },
       "key": "命弦本流",
       "kind": "count",
-      "packageSha256": "331d72dcac9d404e206fc099356e85c4bd4ccd8a5d18d0614769dc8638b6d0db",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
       "reasons": [],
       "rid": "千咲.命弦本流",
       "sourceAnchors": {
-        "consumers": [],
+        "consumers": [
+          "千咲.命弦本流#use1"
+        ],
         "legacyRules": [
           20,
-          21,
-          23
+          22,
+          23,
+          25
         ],
         "resource": "bundle.resources[key=\"命弦本流\"]",
         "sources": [
@@ -1046,9 +1051,40 @@
         "window": "na",
         "write": "supported"
       },
+      "key": "电锯模式",
+      "kind": "count",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "reasons": [],
+      "rid": "千咲.电锯模式",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          20,
+          21
+        ],
+        "resource": "bundle.resources[key=\"电锯模式\"]",
+        "sources": [],
+        "stateWrites": [
+          "千咲.电锯模式#set1",
+          "千咲.电锯模式#set2"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "千咲",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
       "key": "电锯热力",
       "kind": "count",
-      "packageSha256": "331d72dcac9d404e206fc099356e85c4bd4ccd8a5d18d0614769dc8638b6d0db",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
       "reasons": [],
       "rid": "千咲.电锯热力",
       "sourceAnchors": {
@@ -1077,7 +1113,7 @@
       },
       "key": "锯环残响",
       "kind": "energy",
-      "packageSha256": "331d72dcac9d404e206fc099356e85c4bd4ccd8a5d18d0614769dc8638b6d0db",
+      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
       "reasons": [],
       "rid": "千咲.锯环残响",
       "sourceAnchors": {
@@ -8500,7 +8536,7 @@
       },
       "key": "fengwo",
       "kind": "flag",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.fengwo",
       "sourceAnchors": {
@@ -8531,7 +8567,7 @@
       },
       "key": "fengxi",
       "kind": "count",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.fengxi",
       "sourceAnchors": {
@@ -8563,7 +8599,7 @@
       },
       "key": "xyPre",
       "kind": "count",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.xyPre",
       "sourceAnchors": {
@@ -8592,7 +8628,7 @@
       },
       "key": "zgIcd",
       "kind": "form",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.zgIcd",
       "sourceAnchors": {
@@ -8621,7 +8657,7 @@
       },
       "key": "zgLeft",
       "kind": "count",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.zgLeft",
       "sourceAnchors": {
@@ -8652,7 +8688,7 @@
       },
       "key": "zgNext",
       "kind": "form",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.zgNext",
       "sourceAnchors": {
@@ -8681,7 +8717,7 @@
       },
       "key": "zgUntil",
       "kind": "window",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.zgUntil",
       "sourceAnchors": {
@@ -8712,7 +8748,7 @@
       },
       "key": "流响",
       "kind": "count",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.流响",
       "sourceAnchors": {
@@ -8746,7 +8782,7 @@
       },
       "key": "流岚Icd",
       "kind": "window",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.流岚Icd",
       "sourceAnchors": {
@@ -8779,7 +8815,7 @@
       },
       "key": "流岚Until",
       "kind": "window",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.流岚Until",
       "sourceAnchors": {
@@ -8810,7 +8846,7 @@
       },
       "key": "绝息Icd",
       "kind": "window",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.绝息Icd",
       "sourceAnchors": {
@@ -8843,7 +8879,7 @@
       },
       "key": "羽誓",
       "kind": "stack",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.羽誓",
       "sourceAnchors": {
@@ -8872,7 +8908,7 @@
       },
       "key": "苍翎",
       "kind": "count",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.苍翎",
       "sourceAnchors": {
@@ -8908,7 +8944,7 @@
       "dimensions": {
         "admission": "na",
         "kind": "supported",
-        "reader": "na",
+        "reader": "supported",
         "target": "na",
         "unknown": "na",
         "window": "na",
@@ -8916,7 +8952,7 @@
       },
       "key": "贯珠",
       "kind": "count",
-      "packageSha256": "04e2ad6968bac0910cb0d09696b8b8dd35c54d92b5d9825ddb980b5b368253a0",
+      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
       "reasons": [],
       "rid": "秧秧·玄翎.贯珠",
       "sourceAnchors": {
@@ -13340,9 +13376,9 @@
       }
     },
     "data": {
-      "bytes": 1525092,
+      "bytes": 1534594,
       "file": "data/机制-状态.js",
-      "sha256": "c71a21011f2fdede95aeeddd760b3bb668926e180c2307346781a9847c7deae1"
+      "sha256": "d758de6e36e401b715ce32867af74fed1ce195db38f7f703dcf070d85f51eaaf"
     },
     "engine": {
       "bytes": 1436464,
@@ -13350,14 +13386,14 @@
       "sha256": "2663f0480115cd88bb26c20b7dbb30c8a0780ed66d2e5c7323a21c0764b23ebc"
     },
     "generator": {
-      "bytes": 30117,
+      "bytes": 30568,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "fbd2400a34cc1127c1397bd474af72981f10344e9cd5b018b6df2f39ed502600"
+      "sha256": "98ab21659519444849bda73079f31043f7f71e1e6125ce1db0621ed178ba98a7"
     },
     "packages": {
-      "bytes": 972287,
+      "bytes": 975585,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "6b89f78e6e3a8c9d92fb34e8bb514c5fdfd356f7618014823ae200182742fa81"
+      "sha256": "af76031adf9c0e788140f10de4e962ae0f4d1f07216f8a556abdfc8392e427ef"
     },
     "runtime": {
       "bytes": 105274,
@@ -13376,41 +13412,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 411,
+        "na": 412,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 411
+        "supported": 412
       },
       "reader": {
         "blocked": 0,
         "na": 365,
-        "supported": 46
+        "supported": 47
       },
       "target": {
         "blocked": 0,
-        "na": 408,
+        "na": 409,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 372,
+        "na": 373,
         "supported": 39
       },
       "window": {
         "blocked": 0,
-        "na": 330,
+        "na": 331,
         "supported": 81
       },
       "write": {
         "blocked": 0,
         "na": 7,
-        "supported": 404
+        "supported": 405
       }
     },
-    "supported": 411,
-    "total": 411
+    "supported": 412,
+    "total": 412
   }
 }
