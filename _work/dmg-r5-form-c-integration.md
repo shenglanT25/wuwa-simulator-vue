@@ -197,7 +197,8 @@ node _scripts/verify-all.mjs --final --metrics --tag dmg-r5-form-c-integration \
 |---|---|
 | `git status --short` | 仅 4 个长期未跟踪项：`_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md`（**均不提交**） |
 | 实现提交 | **`adeadd3e`**（11 文件 +1,737/−132；含来源报告 `_work/dmg-r5-form-c.md`；主题按合并后事实补「404 准入，C816-C821」） |
-| 文档提交 | 本报告 + `_memory/WORKLOG.md`（两条**显式路径**，未用 `git add -A`；`_work/` 被 `.gitignore` ⇒ 报告用 `git add -f` 显式加，与其既跟踪的 95 份 `_work/` 报告同口径） |
+| 文档提交 | **`92a93d59`**（本报告 + `_memory/WORKLOG.md`，2 文件 +230；两条**显式路径**，未用 `git add -A`；`_work/` 被 `.gitignore` ⇒ 报告用 `git add -f` 显式加，与其既跟踪的 95 份 `_work/` 报告同口径） |
+| 收尾提交 | 本补记（报告补记收尾提交号）；未提交 dist / `_export/` / `ui-v2.zip` / 技能草稿 / 117 |
 | WORKLOG 归档 | 按 ACTIVE-SIZE 限额把 14 条更早的认领行（r6-governance / fix-t3-t4-followup / r2-qiuluo / g5-readers / res-g3 / g6-readers / fix-t2-t5 / fix-t3-t4）并成 1 条指针（§4 摘要与 `_work/*-integration.md` 仍留全部读数）；本批新增 lane 行 + 集成行 + §4 摘要 |
 | 推送 | **未推送** |
 
