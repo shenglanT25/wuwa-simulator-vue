@@ -13,7 +13,7 @@
  *   ② `--admission`：只跑一次，打印逐资源准入矩阵（kind/写口/读者/unknown/target/window 六维 +
  *      supported/blocked 与原因），供报告与人工复核。
  *   ③ `--admission --write/--check`：把同一份现算矩阵冻结到 `_scripts/resource-model-admission.json`；
-*      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 311 supported / 0 blocked（dmg-g6-readers 起）
+*      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 339 supported / 0 blocked（dmg-r3-emptyblocks 起）
  *      （284 = dmg-jingran-xingtu 起；+3 = dmg-dengdeng-light 的 灯灯 `ddSeg`／`ddJgLeft`／`blocked`；
  *        +2 = dmg-linna-patrol 的 琳奈 `linPatrol`／`linLgLast`；+2 = dmg-mofei-layers 的 莫特斐 `加强音`／`mtSongIcd`；
  *        +2 = dmg-linna-c3-mofei-card 的 琳奈 `linYdLast`／`linYdMode`；
@@ -29,7 +29,7 @@
  *   node _scripts/resource-model-runtime-verify.mjs --admission [--json]
  *   node _scripts/resource-model-runtime-verify.mjs --admission --write
  *   node _scripts/resource-model-runtime-verify.mjs --admission --check
- * 退出码：0 = 全绿（无可解释差异、准入 311/311、冻结件无漂移）；1 = 有差异 / 有未准入资源 / 冻结件漂移；2 = 用法或环境错误。
+ * 退出码：0 = 全绿（无可解释差异、准入 339/339、冻结件无漂移）；1 = 有差异 / 有未准入资源 / 冻结件漂移；2 = 用法或环境错误。
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -55,7 +55,11 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 //   露帕【spUntil】1 + 尤诺【moonUntil/moonForm】2 ⇒ 320 → **327**（三人都已有包 ⇒ 包数仍 56）。
 // ★ dmg-r2-qiuluo（2026-12-12）：秋水【雾滴/雾化子弹/qsStealth/qsDoorUntil】4 + 洛可可【想象力/lokFly/lokBoxUntil】3
 //   ⇒ 327 → **334**（两人都已有包 ⇒ 包数仍 56）。
-const ADMISSION_POLICY = Object.freeze({ total: 334, supported: 334, blocked: 0 })
+// ★ dmg-r3-emptyblocks 合入（2026-12-12）：四个「空资源块」角色建池 ⇒ 334 → **346**（+12）：
+//   渊武【锋芒 / 雷之楔窗 / 雷池窗 / 协同 ICD / 雷厉风行窗 / 按秒簿记】6 ｜ 桃祈【磐岩护壁 / 刚柔化势 /
+//   护壁到期窗（C3）/ 磐岩守势窗】4 ｜ 维里奈【光合能量】1 ｜ 秧秧(1402)【流响】1。
+//   渊武 / 桃祈 / 秧秧 是**新建块**、维里奈原有空块本批首次出资源 ⇒ 角色包 61 → **64**（角色 57 → 60）。
+const ADMISSION_POLICY = Object.freeze({ total: 346, supported: 346, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)
