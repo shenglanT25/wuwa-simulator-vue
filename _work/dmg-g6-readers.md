@@ -251,6 +251,8 @@
 
 ## 12. 复现
 
+> 前置：本 lane 克隆起来时 `ui-v2/node_modules` 与 `.jxai/tmp/echo_final2.json` 都不在 git 里 —— 前者从主库目录整份复制（`acorn`/`vite` 等 27 个包，否则 C745 的 `res-runtime-verify` 起不到桥），后者是 `baseline-gen` 的官方面板源（`_scripts/baseline/core.mjs` 的 `OFFICIAL_JSON`，从主库 `.jxai/tmp/` 复制）。两者都不入库。
+
 ```powershell
 # 数据/引擎断言
 node _scripts\test-engine.mjs
