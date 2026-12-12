@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { overrideDraft, overridePayload, queueFlowSummary, selectQueueFlow, selectResourceFlow } from './resourceFlow.js'
+import { overrideDraft, overridePayload, queueFlowSummary, selectQueueFlow, selectResourceChanges, selectResourceFlow } from './resourceFlow.js'
 
 // 行检查器「资源流转」区（resource-buff-editing 2026-12-10）。
 //
@@ -12,7 +12,8 @@ import { overrideDraft, overridePayload, queueFlowSummary, selectQueueFlow, sele
 //     保存走 `parseRowOverrides`（按 `res.max` / `stack.max` 夹取、未知资源拒绝），重算后本区与伤害一起刷新。
 //   · 「显示内部记账键」开关只影响展示（`flag` / 时间戳 / 世代 / ICD 这类键默认折叠）。
 //   · `stack.*` 与引擎同口径并入资源声明；res/stack 同键只显示一行，不重复累计。
-const props = defineProps({ settings: Object, save: Function })
+const props = defineProps({ settings: Object, records: { type: Array, default: () => [] }, rowIndex: Number,
+  names: { type: Map, default: () => new Map() }, save: Function })
 const includeInternal = ref(false)
 const draft = ref(overrideDraft(props.settings?.resourceStateOverrides))
 const error = ref('')
@@ -32,6 +33,9 @@ watch(dirty, (pending, _, cleanup) => {
   cleanup(() => window.removeEventListener('beforeunload', warnUnload))
 }, { flush: 'sync' })
 const flow = computed(() => selectResourceFlow(props.settings, { includeInternal: includeInternal.value }))
+const changes = computed(() => selectResourceChanges(props.records, { rowIndex: props.rowIndex,
+  includeInternal: includeInternal.value, names: props.names,
+  declarations: new Map((props.settings?.resourceStates?.rows ?? []).map(item => [item.key, item])) }))
 // ★ K1（parallel/dmg-queue-k1-pilot）：牌型队列（只读）。没有 K1 队列的角色恒为空数组 ⇒ 这一段不渲染。
 const queues = computed(() => selectQueueFlow(props.settings?.seq))
 const queueText = computed(() => queueFlowSummary(queues.value))
@@ -63,12 +67,24 @@ function clearRow(row) {
 </script>
 
 <template>
-  <section v-if="flow.length || settings?.resourceStates?.rows?.length" class="resource-flow" aria-label="资源流转（只读台账 + 显式覆盖）" data-resource-flow>
-    <h3>资源流转 · {{ settings?.resourceStates?.chr }}</h3>
+  <section v-if="changes.length || flow.length || settings?.resourceStates?.rows?.length" class="resource-flow" aria-label="资源变化账本（快照净变化 + 显式覆盖）" data-resource-flow>
+    <h3>资源变化与覆盖 · {{ settings?.resourceStates?.chr }}</h3>
     <p class="rf-note">
-      前值 / 后值 = 本行处理前后的引擎读数（<code>DATA_STATES</code> 的 <code>res</code> / <code>stack</code> 资源快照）；差值 = 后 − 前。
-      「本行前 / 下一事件前」留空 = 不覆盖：「本行前」在本行开始前写入；「下一事件前」在下一事件边界写入（时间戳记在本行起点），按资源上限夹取。
+      前值 / 后值取引擎账本的行边界快照。下面的变化区间只代表该步骤净变化，不证明逐笔发生顺序或生成／消耗类型。
+      「本行前 / 下一事件前」是显式覆盖输入，留空表示不覆盖；保存、撤销后重算。
     </p>
+    <div v-if="changes.length" class="rf-change-ledger" data-resource-change-ledger>
+      <h4>本步全队资源净变化</h4>
+      <p class="rf-note">前后值取引擎行边界快照；记录区间不等于逐笔事件顺序，净增／净减不代表已确认生成／消耗。</p>
+      <table class="rf-table">
+        <thead><tr><th>步骤／区间</th><th>角色</th><th>资源</th><th>前 → 后</th><th>净变化</th></tr></thead>
+        <tbody><tr v-for="change in changes" :key="change.id" :data-resource-change="change.key" :data-resource-owner="change.actor">
+          <td>第 {{ change.rowIndex + 1 }} 步 · {{ change.start == null ? '时刻未记录' : `${fmt(change.start)} 秒` }}<template v-if="change.end != null && change.end !== change.start">– {{ fmt(change.end) }} 秒</template></td>
+          <td>{{ change.actorName }}</td><th scope="row">{{ change.label }}</th>
+          <td>{{ fmt(change.before) }} → {{ fmt(change.after) }}</td><td>{{ signed(change.delta) }} <small>类型未记录</small></td>
+        </tr></tbody>
+      </table>
+    </div>
     <table class="rf-table">
       <thead>
         <tr><th scope="col">资源</th><th scope="col">前值</th><th scope="col">后值</th><th scope="col">差值</th><th scope="col">本行前</th><th scope="col">下一事件前</th></tr>
@@ -102,7 +118,7 @@ function clearRow(row) {
         </tr>
       </tbody>
     </table>
-    <p v-if="!flow.length" class="rf-empty">本行没有资源变化（勾选下面的「显示内部记账键」可看全部声明资源）。</p>
+    <p v-if="!flow.length" class="rf-empty">本行没有可编辑的资源覆盖项（勾选下面可看全部声明资源）。</p>
     <!-- ★ K1（parallel/dmg-queue-k1-pilot）：牌型队列（只读）。最左 = 最早获得；「?」= 牌型未知（原文没给的场合不编）。
          口径：读的是**本行角色在轴末的终态**（引擎 `result.seq` 只有终态；逐行快照是后续项）。 -->
     <div v-if="queues.length" class="rf-queue" data-queue-flow data-queue-scope="end" :aria-label="`牌型队列（轴末终态）：${queueText}`">

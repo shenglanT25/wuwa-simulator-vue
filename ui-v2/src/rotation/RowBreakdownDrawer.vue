@@ -20,7 +20,8 @@ const props = defineProps({ row: Object, rowKey: [Number, String], names: Map, s
   segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function, clearSegmentOverrides: Function,
   exportSegmentOverrides: Function, importSegmentOverrides: Function,
   // ★ resource-buff-editing：资源流转 / Buff 流转 / 快捷轴级输入（三者都是只读台账 + 显式写入）。
-  editContext: Object, buffWindowHistory: { type: Array, default: () => [] },
+  editContext: Object, buffWindowHistory: { type: Array, default: () => [] }, resourceLedger: { type: Array, default: () => [] },
+  resourceAnomalies: Object,
   saveRowState: Function, applyAxisInputs: Function })
 const emit = defineEmits(['closed', 'health'])
 const drawer = ref(null)
@@ -140,12 +141,12 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
     <!-- ★ resource-buff-editing：本行的轴级输入快捷框（穗穗 芳菲信/间隔）→ 写回轴级 axisInputs -->
     <RowAxisInputs v-if="row && !followUp && !unknownGroup && editContext?.settings?.axisQuickInputs?.length"
       :key="rowKey ?? row.rowIndex" :inputs="editContext.settings.axisQuickInputs" :hint="editContext.settings.manualHint" :apply="applyAxisInputs" />
-    <!-- ★ resource-buff-editing：资源流转（前值/后值/差值 + 显式覆盖）与 Buff 流转（来源/关闭原因） -->
+    <!-- 资源异常分类提示与快照净变化同区显示；净变化不推断生成/消耗来源。 -->
     <ResourceFlowSection v-if="row && !followUp && !unknownGroup && editContext?.settings"
-      ref="resourceFlow" :key="rowKey ?? row.rowIndex"
-      :settings="editContext.settings" :save="saveRowState" />
+      ref="resourceFlow" :key="rowKey ?? row.rowIndex" :settings="editContext.settings"
+      :row-index="row.rowIndex" :records="resourceLedger" :names="names" :save="saveRowState" />
     <BuffFlowSection v-if="row && !followUp && !unknownGroup" :windows="buffWindowHistory"
-      :row-index="row.rowIndex" :names="names" />
+      :row-index="row.rowIndex" :names="names" :hits="row.hits" />
     <template v-if="row && !followUp">
       <p>本行直伤 {{ formatDamage(row.direct) }}</p>
       <p v-if="respDerivedNote" class="resp-derived-note" data-resp-derived>

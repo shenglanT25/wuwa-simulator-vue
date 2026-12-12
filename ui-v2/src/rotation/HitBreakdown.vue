@@ -31,7 +31,11 @@ const showSegmentSummary = computed(() => Boolean(props.segmentSummary?.parts?.l
     <p v-else>原版未记录这次命中的乘区明细。</p>
     <h4>本次命中 Buff 状态</h4>
     <ul v-if="hit.buffs?.length">
-      <li v-for="(buff, i) in hit.buffs" :key="i">{{ buff || hit.buffIds?.[i] }} <BuffStatus :status="hit.buffTrace?.find(b => b.id === hit.buffIds[i])?.status" /><BuffStatus v-if="hit.effectBuffIds?.includes(hit.buffIds[i])" status="skill" effect /></li>
+      <li v-for="(buff, i) in hit.buffs" :key="i">{{ buff || hit.buffIds?.[i] }}
+        <BuffStatus :status="hit.buffTrace?.find(b => b.id === hit.buffIds?.[i])?.status" />
+        <BuffStatus v-if="hit.effectBuffIds?.includes(hit.buffIds?.[i])" status="skill" effect />
+        <small v-if="!hit.buffTrace?.some(b => b.id === hit.buffIds?.[i]) && !hit.effectBuffIds?.includes(hit.buffIds?.[i])">逐击覆盖：无法确认</small>
+      </li>
     </ul>
     <p v-else>无</p>
     <HitStateDetails :hit="hit" :show-shaoguang="showShaoguang" :explicit-missing="explicitMissing && !resources" />

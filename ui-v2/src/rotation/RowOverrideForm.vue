@@ -136,6 +136,10 @@ function clearLegacyResources() {
           <p v-if="resource.auto && resource.used != null">上次结算使用 {{ resource.label }} {{ resource.used }} 点。</p>
           <p>消耗填 0 表示明确不消耗。资源与消耗仅在原版技能或机制读取时生效。</p>
         </template>
+        <RowResourceSection :anomalies="settings.resourceAnomalies ?? []" :gen="settings.resourceGenRows ?? []"
+          :fixes="settings.resourceFixes" :apply="apply" :skill="row.skill" :rules="resourceRules"
+          :apply-rules="applyResourceRules" :rule-visible="!!(settings.trackedResource?.unknownGain && resourceRules)"
+          @locate="(rowIndex) => emit('locateRow', rowIndex)" />
         <p v-if="settings.deadResourceOverrides?.length" data-legacy-resource role="note">
           本行不读取的旧资源覆盖：{{ settings.deadResourceOverrides.join('、') }}。
           <button type="button" data-clear-legacy-resource @click="clearLegacyResources">清除旧资源覆盖</button>
@@ -149,10 +153,6 @@ function clearLegacyResources() {
         <p v-else-if="resourceStatus && !Object.keys(resourceEdits).length" role="status">{{ resourceStatus }}</p>
         <slot v-if="resource.shaoguang || resource.blaze" />
       </fieldset>
-      <RowResourceSection :anomalies="settings.resourceAnomalies ?? []" :gen="settings.resourceGenRows ?? []"
-        :fixes="settings.resourceFixes" :apply="apply" :skill="row.skill" :rules="resourceRules"
-        :apply-rules="applyResourceRules" :rule-visible="!!(settings.trackedResource?.unknownGain && resourceRules)"
-        @locate="(rowIndex) => emit('locateRow', rowIndex)" />
       <fieldset>
         <legend>前置与条件</legend>
         <div class="row-inputs">

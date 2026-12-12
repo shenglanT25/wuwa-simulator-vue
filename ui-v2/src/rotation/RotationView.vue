@@ -224,7 +224,8 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
       :clear-segment-overrides="clearSegmentOverrides" :export-segment-overrides="exportSegmentOverrides" :import-segment-overrides="importSegmentOverrides"
       :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang" :zone-labels="zoneLabels"
       :edit-context="editContext" :buff-window-history="result.buffWindowHistory ?? []"
-      :save-row-state="applyOverrides" :apply-axis-inputs="applyAxisInputs"
+      :resource-ledger="result.resourceStateLedger ?? []" :resource-anomalies="result.resourceAnomalies"
+      :names="names" :save-row-state="applyOverrides" :apply-axis-inputs="applyAxisInputs"
       @closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null">
       <div v-if="desktop && inspected" class="axis-toolbar">
         <button type="button" @click="insert(false)">行后插入动作</button>

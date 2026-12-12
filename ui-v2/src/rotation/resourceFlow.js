@@ -38,6 +38,44 @@ export function overridePayload(draft) {
   return Object.keys(out).length ? out : null
 }
 
+/** 资源净变化：只报告逐行引擎快照能证明的变化，不把净增/净减冒充生成或消耗事件。 */
+export function selectResourceChanges(records, { rowIndex, includeInternal = false, names = new Map(), declarations = new Map() } = {}) {
+  const changes = []
+  for (const record of Array.isArray(records) ? records : []) {
+    if (Number.isInteger(rowIndex) && record?.rowIndex !== rowIndex) continue
+    const before = record.before && typeof record.before === 'object' ? record.before : {}
+    const after = record.after && typeof record.after === 'object' ? record.after : {}
+    const delta = record.delta && typeof record.delta === 'object' ? record.delta : {}
+    for (const actor of new Set([...Object.keys(before), ...Object.keys(after), ...Object.keys(delta)])) {
+      const oldValues = before[actor] ?? {}, newValues = after[actor] ?? {}, deltas = delta[actor] ?? {}
+      for (const key of new Set([...Object.keys(oldValues), ...Object.keys(newValues), ...Object.keys(deltas)])) {
+        const from = oldValues[key] ?? null, to = newValues[key] ?? null
+        const amount = Number(deltas[key] ?? (from != null && to != null ? to - from : 0))
+        if (!Number.isFinite(amount) || Math.abs(amount) < 1e-9) continue
+        const declaration = actor === record.chrName
+          ? (declarations instanceof Map ? declarations.get(key) : declarations?.[key]) : null
+        const internal = declaration?.internal === true
+          || (actor !== record.chrName && /(?:At|Until|Icd|Done|Gen|Start|End|Prev|Last)$/.test(String(key)))
+        if (!includeInternal && internal) continue
+        changes.push({
+          id: `${record.rowIndex}:${record.t}:${actor}:${key}`,
+          rowIndex: Number.isInteger(record.rowIndex) ? record.rowIndex : null,
+          start: Number.isFinite(record.t) ? record.t : null,
+          end: Number.isFinite(record.lastT) ? record.lastT : null,
+          actor, actorName: names.get(actor) ?? actor, key,
+          label: declaration?.label ?? key,
+          before: from, after: to, delta: amount,
+          type: 'net-change', typeLabel: '净变化（生成／消耗类型未记录）',
+          source: record.derived ? '派生行账本' : '轴行账本',
+        })
+      }
+    }
+  }
+  return changes.sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity)
+    || (a.rowIndex ?? Infinity) - (b.rowIndex ?? Infinity) || a.actor.localeCompare(b.actor)
+    || a.key.localeCompare(b.key))
+}
+
 /** 本行资源流转：声明的每条资源一行，聚合本行的所有记录。 */
 export function selectResourceFlow(settings, { includeInternal = false, onlyChanged = false } = {}) {
   const decl = settings?.resourceStates

@@ -4,7 +4,7 @@ import { createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { componentServer, mountComponent } from './helpers/componentHost.js'
 import { getPresetInput, getRowSettings, parseRowOverrides, simulateAxis } from '../src/engine/bridge.js'
-import { closeReasonLabel, overrideDraft, overridePayload, resourceKindLabel, selectBuffFlow, selectResourceFlow } from '../src/rotation/resourceFlow.js'
+import { closeReasonLabel, overrideDraft, overridePayload, resourceKindLabel, selectBuffFlow, selectResourceChanges, selectResourceFlow } from '../src/rotation/resourceFlow.js'
 import { createPlanStore } from '../src/plans/planStore.js'
 import { createTeamStore } from '../src/team/teamStore.js'
 import { createRotationStore } from '../src/rotation/rotationStore.js'
@@ -47,6 +47,19 @@ function songAxis() {
     rows: [row(1, '莫特斐', 'r01'), row(2, '莫特斐', 'r11'), row(3, '莫特斐', 'r11')],
   }
 }
+
+test('全队资源净变化按账本行和时间区间归属，不推断生成/消耗类型', () => {
+  const records = [{ rowIndex: 3, chrName: '绯雪', t: 1.48, lastT: 2.1,
+    before: { 绯雪: { 雪锈: 2 }, 洛瑟菈: { 胶卷: 1 } },
+    after: { 绯雪: { 雪锈: 1 }, 洛瑟菈: { 胶卷: 3 } },
+    delta: { 绯雪: { 雪锈: -1 }, 洛瑟菈: { 胶卷: 2 } } }];
+  const changes = selectResourceChanges(records, { rowIndex: 3, names: new Map([['洛瑟菈', '洛瑟菈']]) });
+  assert.deepEqual(changes.map(item => [item.rowIndex, item.start, item.end, item.actor, item.key, item.before, item.after, item.delta]), [
+    [3, 1.48, 2.1, '绯雪', '雪锈', 2, 1, -1], [3, 1.48, 2.1, '洛瑟菈', '胶卷', 1, 3, 2],
+  ]);
+  assert.ok(changes.every(item => item.typeLabel.includes('类型未记录')));
+  assert.deepEqual(selectResourceChanges(records, { rowIndex: 2 }), []);
+});
 
 test('资源台账：每个轴行都有前/后快照，雪锈这类此前不可见的资源能看到层数变化', () => {
   const result = simulateAxis(snowAxis())
@@ -341,7 +354,7 @@ test('资源流转组件：渲染前值/后值/差值与两个覆盖输入，保
   const settings = getRowSettings(input, 2, result)
   const html = await renderToString(createSSRApp(Section, { settings, save: () => '' }))
   assert.match(html, /data-resource-flow/)
-  assert.match(html, /资源流转 · 绯雪/)
+  assert.match(html, /资源变化与覆盖 · 绯雪/)
   assert.match(html, /data-resource="雪锈"/)
   assert.match(html, /上限 3/)
   assert.match(html, /本行前/)
@@ -407,14 +420,23 @@ test('Buff 流转组件：显示窗口名、起止、关闭原因与来源角色
     { id: 'b1', name: '测试·撤销窗', start: 1, end: 9, closedAt: 4, closeReason: 'off', closeKnown: true,
       sourceChr: '达妮娅', sourceSkillId: '延1', sourceSkillName: '未竟的谎言', sourceRowIdx: 1, rowHits: [{ rowIdx: 1, t: 1 }], sequence: 1 },
     { id: 'b2', name: '测试·常驻', start: 0, end: 10000, closedAt: null, closeReason: 'end_of_axis', closeKnown: false,
-      sourceChr: '', sourceSkillId: '', sourceSkillName: '', sourceRowIdx: 5, rowHits: [], sequence: 2 },
+      sourceChr: '', sourceSkillId: '', sourceSkillName: '', sourceRowIdx: 1, rowHits: [], sequence: 2 },
   ]
-  const html = await renderToString(createSSRApp(Section, { windows, rowIndex: 1, names: new Map() }))
+  const html = await renderToString(createSSRApp(Section, { windows, rowIndex: 1, names: new Map(), hits: [
+    { t: 2, name: '重击', buffIds: ['b1', 'b2', 'b3'], buffs: ['测试·撤销窗', '测试·常驻', '证据缺失'],
+      buffTrace: [{ id: 'b1', name: '测试·撤销窗', status: 'skill' }, { id: 'b2', name: '测试·常驻', status: 'character' }] },
+  ] }))
   assert.match(html, /data-buff-flow/)
+  assert.match(html, /data-hit-buff-status="covered"/)
+  assert.match(html, /data-hit-buff-status="unknown"/)
+  assert.match(html, /本次命中是否覆盖：无法确认/)
+  assert.match(html, /0 → 常驻/)
   assert.match(html, /测试·撤销窗/)
   assert.match(html, /data-close-reason="off"/)
   assert.match(html, /规则撤销（off）/)
   assert.match(html, /达妮娅 · 未竟的谎言/)
   // 别的行的窗口不出现
-  assert.equal(html.includes('测试·常驻'), false)
+  assert.equal(html.includes('测试·常驻'), true)
+  assert.match(html, /测试·常驻<\/b><span class="bf-span">0 → 常驻<\/span>/)
+  assert.doesNotMatch(html, /10000/)
 })
