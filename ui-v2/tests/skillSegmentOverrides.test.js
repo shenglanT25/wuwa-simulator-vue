@@ -4,7 +4,7 @@ import { createTeamStore } from '../src/team/teamStore.js'
 import { getPresetInput } from '../src/engine/bridge.js'
 import { encodePlan, normalizePlanSnapshot, readPlan, readWorkspace } from '../src/plans/planFile.js'
 import {
-  createSkillSegmentOverrideStore, normalizeOverrideMap, overrideKeyOf, overrideStorageKey,
+  createSkillSegmentOverrideStore, normalizeOverrideMap, overrideKeyOf, overrideSchema, overrideStorageKey,
   readOverrideText, splitOverrideKey, writeOverrideText,
 } from '../src/rotation/skillSegmentOverrides.js'
 import { useSkillSegmentOverrides } from '../src/rotation/useSkillSegmentOverrides.js'
@@ -252,4 +252,100 @@ test('清空全部：引擎与 localStorage 同步清空；写入失败回滚引
   assert.match(api.clear(validateWithEngine(team)), /本地技能帧表写入失败/)
   assert.ok(api.overrideFor('zan', 'z13'), '清空写入失败时本机覆盖仍在')
   assert.ok(team.current.value.input.skillSegmentOverrides['zan|z13'], '清空写入失败时引擎覆盖仍在')
+})
+
+test('单表保存：候选先过引擎，拒绝时 storage 与计算态都不变', () => {
+  const storage = memory()
+  const api = useSkillSegmentOverrides(() => storage)
+  api.save('zan', 'z13', table())
+  const previous = api.getAll()
+  const team = createTeamStore(null, previous)
+  team.selectPreset('plan_zanfei')
+  const before = storage.raw()
+  const bad = { ...table(), steps: table().steps.slice(0, 1) }
+
+  const message = api.save('zan', 'z13', bad, validateWithEngine(team))
+  assert.match(message, /技能帧表覆盖无效：zan\|z13/)
+  assert.equal(storage.raw(), before, '引擎拒绝时不得写入 localStorage')
+  assert.deepEqual(api.getAll(), previous, '引擎拒绝时本机覆盖保持保存前')
+  assert.deepEqual(team.current.value.input.skillSegmentOverrides, previous, '引擎拒绝时计算态保持保存前')
+})
+
+test('单表保存：引擎接受后落盘；写入失败回滚引擎并保留原存档', () => {
+  const storage = memory()
+  const api = useSkillSegmentOverrides(() => storage)
+  api.save('zan', 'z13', table())
+  const previous = api.getAll()
+  const team = createTeamStore(null, previous)
+  team.selectPreset('plan_zanfei')
+  const changed = { ...table(), note: 'single-save-committed' }
+
+  assert.equal(api.save('zan', 'z13', changed, validateWithEngine(team)), '')
+  assert.equal(JSON.parse(storage.raw()).overrides['zan|z13'].segments.note, 'single-save-committed')
+  assert.equal(team.current.value.input.skillSegmentOverrides['zan|z13'].segments.note, 'single-save-committed')
+
+  const before = storage.raw()
+  const setItem = storage.setItem
+  storage.setItem = () => { throw new Error('QuotaExceededError') }
+  assert.match(api.save('zan', 'z13', { ...changed, note: 'must-rollback' }, validateWithEngine(team)), /本地技能帧表写入失败/)
+  storage.setItem = setItem
+  assert.equal(storage.raw(), before, '写入失败时 localStorage 保持原样')
+  assert.equal(api.overrideFor('zan', 'z13').segments.note, 'single-save-committed')
+  assert.equal(team.current.value.input.skillSegmentOverrides['zan|z13'].segments.note, 'single-save-committed', '写入失败必须回滚引擎')
+})
+
+test('启动损坏存档：逐键诊断、保留合法子表与原文字，不自动写盘', () => {
+  const raw = JSON.stringify({ schema: overrideSchema, overrides: {
+    'zan|z13': { segments: table() },
+    'bad-key': { segments: table() },
+    'fei|e11': { segments: { ...table(), fps: 30 } },
+  } })
+  const storage = memory({ [overrideStorageKey]: raw })
+  const api = useSkillSegmentOverrides(() => storage)
+
+  assert.equal(storage.raw(), raw, '启动诊断不得改写 localStorage')
+  assert.deepEqual(Object.keys(api.getAll()), ['zan|z13'], '合法坏键旁的覆盖继续可用')
+  assert.equal(api.diagnostic.value.storageKey, overrideStorageKey)
+  assert.equal(api.diagnostic.value.raw, raw, '诊断保留原文')
+  assert.deepEqual(api.diagnostic.value.issues.map(issue => issue.key), ['bad-key', 'fei|e11'])
+  assert.match(api.error.value, /bad-key/)
+  assert.match(api.error.value, /fei\|e11/)
+})
+
+test('损坏存档修复：显式移除坏键并保留合法项；拒绝或写失败都不落盘', () => {
+  const raw = JSON.stringify({ schema: overrideSchema, overrides: {
+    'zan|z13': { segments: table() },
+    'bad-key': { segments: table() },
+  } })
+  const storage = memory({ [overrideStorageKey]: raw })
+  const api = useSkillSegmentOverrides(() => storage)
+  const team = createTeamStore(null, api.getAll())
+  team.selectPreset('plan_zanfei')
+
+  assert.equal(api.repair(() => '引擎拒绝修复'), '引擎拒绝修复')
+  assert.equal(storage.raw(), raw)
+  assert.equal(api.diagnostic.value.issues[0].key, 'bad-key')
+
+  const setItem = storage.setItem
+  storage.setItem = () => { throw new Error('QuotaExceededError') }
+  assert.match(api.repair(validateWithEngine(team)), /本地技能帧表写入失败/)
+  storage.setItem = setItem
+  assert.equal(storage.raw(), raw)
+  assert.equal(api.diagnostic.value.issues[0].key, 'bad-key')
+
+  assert.equal(api.repair(validateWithEngine(team)), '')
+  assert.deepEqual(Object.keys(JSON.parse(storage.raw()).overrides), ['zan|z13'])
+  assert.deepEqual(Object.keys(api.getAll()), ['zan|z13'])
+  assert.equal(api.diagnostic.value, null)
+  assert.equal(api.error.value, '')
+})
+
+test('损坏存档无法解析时点名存储键，只允许清空，不谎称可修复', () => {
+  const storage = memory({ [overrideStorageKey]: 'broken' })
+  const api = useSkillSegmentOverrides(() => storage)
+  assert.deepEqual(api.diagnostic.value.issues.map(issue => issue.key), [overrideStorageKey])
+  assert.equal(api.diagnostic.value.issues[0].repairable, false)
+  assert.equal(api.diagnostic.value.raw, 'broken')
+  assert.match(api.repair(), /无法自动修复，请清空后重新导入/)
+  assert.equal(storage.raw(), 'broken')
 })

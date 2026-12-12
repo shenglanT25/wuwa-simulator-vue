@@ -26,6 +26,7 @@ import PlanControls from './plans/PlanControls.vue'
 import { createPlanStore } from './plans/planStore.js'
 import { createRemoteWorkspace } from './plans/remoteWorkspace.js'
 import { useSkillSegmentOverrides } from './rotation/useSkillSegmentOverrides.js'
+import SkillSegmentOverrideDiagnostics from './rotation/SkillSegmentOverrideDiagnostics.vue'
 import './styles/layout.css'
 
 import { readEmbeddedRules, validateResourceRules, shareResourceRules } from './rotation/resourceRules.js'
@@ -50,20 +51,18 @@ const rules = ref(initialRules)
 // 技能帧表本地覆盖：先读本地（损坏时只报警不中断），再把当前这份交给 teamStore 作为初始覆盖。
 const segmentOverrides = useSkillSegmentOverrides()
 const segmentOverrideMap = segmentOverrides.overrides
+const segmentOverrideError = segmentOverrides.error
+const segmentOverrideDiagnostic = segmentOverrides.diagnostic
 const team = createTeamStore(rules.value, segmentOverrides.getAll())
 const { applySkillSegmentOverrides } = team
 function syncSegmentOverrides() {
   return applySkillSegmentOverrides(segmentOverrides.getAll())
 }
+function validateSegmentOverrides(overrides) {
+  return applySkillSegmentOverrides(overrides) ? '' : (team.error.value || '技能帧表覆盖无法应用')
+}
 function saveSegmentOverride(chr, code, segments) {
-  const error = segmentOverrides.save(chr, code, segments)
-  if (error) return error
-  if (syncSegmentOverrides()) return ''
-  const message = team.error.value || '技能帧表覆盖应用失败，已回滚本次保存'
-  // 引擎拒绝 ⇒ 连同本机存档一起回滚，避免下次启动再炸（applySkillSegmentOverrides 自身也会回滚内存态）。
-  segmentOverrides.remove(chr, code)
-  syncSegmentOverrides()
-  return message
+  return segmentOverrides.save(chr, code, segments, validateSegmentOverrides)
 }
 function resetSegmentOverride(chr, code) {
   const error = segmentOverrides.remove(chr, code)
@@ -72,12 +71,13 @@ function resetSegmentOverride(chr, code) {
 }
 function exportSegmentOverrides() { return segmentOverrides.exportAll() }
 function importSegmentOverrides(text) {
-  return segmentOverrides.importAll(text, overrides => applySkillSegmentOverrides(overrides)
-    ? '' : (team.error.value || '导入的帧表覆盖无法应用（未写入本地存储）'))
+  return segmentOverrides.importAll(text, validateSegmentOverrides)
 }
 function clearSegmentOverrides() {
-  return segmentOverrides.clear(overrides => applySkillSegmentOverrides(overrides)
-    ? '' : (team.error.value || '清空帧表覆盖失败'))
+  return segmentOverrides.clear(validateSegmentOverrides)
+}
+function repairSegmentOverrides() {
+  return segmentOverrides.repair(validateSegmentOverrides)
 }
 useAxisHistoryShortcuts(team)
 const timingSummary = computed(() => team.current.value?.input.axisTiming
@@ -193,6 +193,8 @@ function queueSwitch(target) {
     </header>
     <p v-if="pwaError" role="alert" class="app-error">{{ pwaError }}</p>
     <p v-if="error" role="alert" class="app-error">{{ error }}</p>
+    <SkillSegmentOverrideDiagnostics :message="segmentOverrideError" :diagnostic="segmentOverrideDiagnostic"
+      :repair="repairSegmentOverrides" :clear="clearSegmentOverrides" />
     <div v-if="current" class="app-grid">
       <TeamPanel :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout">
         <CalculationSettings :snapshot="current" :catalog="catalog" @apply="team.applyCalculationSettings" @switch="queueSwitch" />

@@ -1,5 +1,5 @@
-// 技能帧表覆盖的 Vue 胶水层：把 localStorage 仓库包成 `shallowRef`，供 App / 行检查器共用。
-// 约定：所有写操作返回 `''`（成功）或错误文案（失败）；失败只影响帧表，不影响普通配装。
+// 技能帧表覆盖的 Vue 胶水层：localStorage 仓库 + 引擎先验 + 存储提交/失败回滚。
+// 约定：写操作返回 ''（成功）或错误文案；损坏存档保留合法子表并给出显式诊断。
 import { shallowRef } from 'vue'
 import { createSkillSegmentOverrideStore, overrideKeyOf } from './skillSegmentOverrides.js'
 
@@ -7,12 +7,16 @@ export function useSkillSegmentOverrides(getStorage) {
   const store = createSkillSegmentOverrideStore(getStorage)
   const overrides = shallowRef({})
   const error = shallowRef('')
+  const diagnostic = shallowRef(null)
 
   try {
-    overrides.value = store.load()
+    const loaded = store.inspect()
+    overrides.value = loaded.overrides
+    diagnostic.value = loaded.diagnostic
+    if (loaded.diagnostic) error.value = loaded.diagnostic.message
   } catch (cause) {
-    // 存档损坏/不可用：保留空覆盖继续用，错误文案交给界面显示（不静默）。
     error.value = cause.message
+    diagnostic.value = cause.diagnostic ?? null
   }
 
   function fail(cause) {
@@ -23,12 +27,33 @@ export function useSkillSegmentOverrides(getStorage) {
   function remember(next) {
     overrides.value = next
     error.value = ''
+    diagnostic.value = null
   }
 
-  function save(chr, code, segments) {
+  // 单表保存、全量导入、修复与清空共用同一事务顺序：
+  // 只读候选 → 引擎先验 → localStorage 后写 → 写失败回滚引擎。
+  function transact(prepare, validate) {
+    const previous = overrides.value
+    const candidate = prepare()
+    if (validate) {
+      const rejection = validate(candidate.overrides)
+      if (rejection) {
+        error.value = String(rejection)
+        return { error: error.value }
+      }
+    }
+    try { store.commit(candidate.overrides) } catch (cause) {
+      if (validate) validate(previous)
+      throw cause
+    }
+    remember(candidate.overrides)
+    return candidate
+  }
+
+  function save(chr, code, segments, validate) {
     try {
-      remember(store.save(chr, code, segments))
-      return ''
+      const result = transact(() => store.prepareSave(chr, code, segments), validate)
+      return result.error ?? ''
     } catch (cause) {
       return fail(cause)
     }
@@ -43,23 +68,10 @@ export function useSkillSegmentOverrides(getStorage) {
     }
   }
 
-  // validate(overrides) 由 App 注入：返回 '' 表示引擎接受，返回文案表示拒绝。
-  // 引擎先验、localStorage 后写；写入失败再把引擎回滚到导入前，避免两份状态分叉。
   function importAll(text, validate) {
     try {
-      const result = store.prepareImport(text)
-      if (validate) {
-        const previous = overrides.value
-        const rejection = validate(result.overrides)
-        if (rejection) {
-          error.value = String(rejection)
-          return { error: error.value, count: 0, replaced: 0 }
-        }
-        try { store.commitImport(result.overrides) }
-        catch (cause) { validate(previous); throw cause }
-      } else store.commitImport(result.overrides)
-      remember(result.overrides)
-      return result
+      const result = transact(() => store.prepareImport(text), validate)
+      return result.error ? { error: result.error, count: 0, replaced: 0 } : result
     } catch (cause) {
       return { error: fail(cause), count: 0, replaced: 0 }
     }
@@ -67,18 +79,20 @@ export function useSkillSegmentOverrides(getStorage) {
 
   function clear(validate) {
     try {
-      const previous = overrides.value
-      if (validate) {
-        const rejection = validate({})
-        if (rejection) {
-          error.value = String(rejection)
-          return error.value
-        }
-        try { store.clear() }
-        catch (cause) { validate(previous); throw cause }
-      } else store.clear()
-      remember({})
-      return ''
+      const result = transact(() => ({ overrides: {} }), validate)
+      return result.error ?? ''
+    } catch (cause) {
+      return fail(cause)
+    }
+  }
+
+  function repair(validate) {
+    if (!diagnostic.value?.issues?.some(issue => issue.repairable)) {
+      return '损坏存档无法自动修复，请清空后重新导入'
+    }
+    try {
+      const result = transact(() => store.prepareRepair(), validate)
+      return result.error ?? ''
     } catch (cause) {
       return fail(cause)
     }
@@ -105,5 +119,5 @@ export function useSkillSegmentOverrides(getStorage) {
     }
   }
 
-  return { overrides, error, save, remove, clear, importAll, exportAll, getAll, overrideFor }
+  return { overrides, error, diagnostic, save, remove, clear, repair, importAll, exportAll, getAll, overrideFor }
 }

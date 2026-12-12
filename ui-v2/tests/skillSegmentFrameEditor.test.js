@@ -309,8 +309,10 @@ test('源码纪律与接线：编辑器不提供修改 hits 倍率的控件，�
   // 倍率列是纯文本单元格（不是 input），也没有任何写入倍率的分支
   assert.match(source, /data-seg-mult>\{\{ multiplier\(step\) \}\}/)
   assert.doesNotMatch(source, /data-seg-mult[^>]*<input/)
-  assert.match(appSource, /segmentOverrides\.importAll\(text, overrides => applySkillSegmentOverrides\(overrides\)/)
-  assert.match(appSource, /segmentOverrides\.clear\(overrides => applySkillSegmentOverrides\(overrides\)/)
+  assert.match(appSource, /segmentOverrides\.save\(chr, code, segments, validateSegmentOverrides\)/)
+  assert.match(appSource, /segmentOverrides\.importAll\(text, validateSegmentOverrides\)/)
+  assert.match(appSource, /segmentOverrides\.clear\(validateSegmentOverrides\)/)
+  assert.match(appSource, /SkillSegmentOverrideDiagnostics/)
   assert.match(appSource, /:clear-segment-overrides="clearSegmentOverrides"/)
   assert.match(rotationSource, /:clear-segment-overrides="clearSegmentOverrides"/)
   assert.match(drawerSource, /:clear-all="clearSegmentOverrides"/)

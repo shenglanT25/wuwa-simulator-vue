@@ -228,6 +228,42 @@ test('组件交互：未启用 segPlan 时切人滞留整组禁用并提示，�
   assert.deepEqual(calls.at(-1), { field: 'switchPolicy', value: { mode: 'none' } })
 })
 
+test('组件交互：旧行只有 switchPolicy 时显示残留提示，不自动删字段', async t => {
+  const server = await componentServer(t)
+  const { default: Editor } = await server.ssrLoadModule('/src/rotation/SkillSegmentPlanEditor.vue')
+  const calls = []
+  const row = reactive({ switchPolicy: { mode: 'frames', lingerFrames: 42 } })
+  const find = mountComponent(t, Editor, {
+    row, skill: videoSkill,
+    apply: (field, value) => { calls.push({ field, value }); row[field] = value; return true },
+  })
+  const collect = () => {
+    const nodes = []
+    const visit = node => { nodes.push(node); for (const child of node.children ?? []) visit(child) }
+    visit(find(node => node.tag === 'section'))
+    return nodes
+  }
+  const textOf = node => {
+    const texts = []
+    const visit = current => { texts.push(current.text); for (const child of current.children ?? []) visit(child) }
+    visit(node)
+    return texts.join('')
+  }
+  let nodes = collect()
+  const hint = nodes.find(node => node.props?.['data-seg-switch-policy-residual'] !== undefined)
+  assert.ok(hint, '孤立 switchPolicy 必须有可见残留提示')
+  assert.match(textOf(hint), /字段会原样保留、当前不参与结算/)
+  assert.deepEqual(calls, [], '渲染提示不得自动调用 apply')
+  assert.deepEqual(row.switchPolicy, { mode: 'frames', lingerFrames: 42 })
+
+  nodes.find(node => node.tag === 'input' && node.props.type === 'checkbox').props.onChange({ target: { checked: true } })
+  await nextTick()
+  assert.deepEqual(calls.at(-1), { field: 'segPlan', value: { at: 'last' } })
+  assert.deepEqual(row.switchPolicy, { mode: 'frames', lingerFrames: 42 }, '启用段计划不得顺手删除旧策略')
+  nodes = collect()
+  assert.equal(nodes.find(node => node.props?.['data-seg-switch-policy-residual'] !== undefined), undefined)
+})
+
 test('引擎：同一 switchPolicy 无 segPlan 不生效，有 segPlan 才截断', () => {
   const chr = String.fromCharCode(0x574e, 0x7279, 0x857e, 0x62c9)
   const code = String.fromCharCode(0x53d8) + '11'

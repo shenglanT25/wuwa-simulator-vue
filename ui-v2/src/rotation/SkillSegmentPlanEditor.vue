@@ -6,6 +6,7 @@ const props = defineProps({ row: Object, skill: Object, apply: Function })
 const status = ref('')
 const count = computed(() => segmentCountOf(props.skill))
 const planEnabled = computed(() => props.row?.segPlan != null)
+const hasOrphanSwitchPolicy = computed(() => props.row?.switchPolicy != null && props.row?.segPlan == null)
 const plan = computed(() => normalizeSegPlan(props.row?.segPlan, count.value) ?? {})
 const policy = computed(() => normalizeSwitchPolicy(props.row?.switchPolicy) ?? {})
 const mode = computed(() => policy.value.mode ?? 'remainingAction')
@@ -53,6 +54,9 @@ function setKeepPending(event) {
     <h3>段计划与切人滞留</h3>
     <p v-if="pending" class="seg-plan-pending" role="note" data-seg-plan-pending>
       帧位未校准，段模式不会生效（引擎三重闸未满足）。控件可先编辑并保存。
+    </p>
+    <p v-if="hasOrphanSwitchPolicy" class="seg-plan-residual" role="alert" data-seg-switch-policy-residual>
+      检测到旧轴行残留的 switchPolicy，但该行未启用 segPlan。字段会原样保留、当前不参与结算；启用段计划后才会生效。
     </p>
     <fieldset>
       <legend>段计划（轴行级）</legend>
@@ -128,6 +132,7 @@ function setKeepPending(event) {
 .skill-segment-plan fieldset { min-width: 0; margin-block: .45rem; border: 1px solid var(--line); }
 .skill-segment-plan legend { font-size: .85rem; font-weight: 650; }
 .seg-plan-pending { margin-block: 0 .45rem; padding: .35rem .45rem; border-inline-start: 3px solid var(--accent); background: var(--background); font-size: .82rem; }
+.seg-plan-residual { margin-block: 0 .45rem; padding: .35rem .45rem; border-inline-start: 3px solid var(--danger, #ff9e95); background: var(--background); color: var(--danger, #ff9e95); font-size: .82rem; }
 .seg-plan-help { margin: .3rem 0; font-size: .78rem; color: var(--muted); }
 .seg-plan-enable { display: flex; align-items: center; gap: .35rem; font-size: .85rem; }
 .seg-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .2rem .5rem; }
