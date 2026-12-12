@@ -58414,6 +58414,91 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   } catch (e) { n822 = "ERR " + (e && e.stack); }
   add("C822", "绯雪寒意命中回复(五段10/15/30/30/25·白玉切落华100·多hit不重复·门槛=需求的95%·未知走fxHyHit·反向)", c822, n822);
 
+  // ★ dmg-queue-k1-pilot（2026-12-12 · parallel/dmg-queue-k1-pilot）：**K1 牌型队列原语**（首个试点 = 弗洛洛【乐声】）。
+  //   守九件事（每条都可单独摘坏）：
+  //   ① `def.seq` 的 K1 声明形状（types/unknown/count + count 与 res.max 同上限）；
+  //   ② `init` 铺种子：默认满值 6 ⇒ 6 张 `?`（牌型未知，**不编**）；
+  //   ③ 轴行显式 0（`fllLs:0`）⇒ 队列同拍清空（**枚数与队列必须一起走**，否则一开场就漂）；
+  //   ④ 弦乐/管乐两路获取的牌型 + FIFO 右进左出；
+  //   ⑤ 达上限再获取 ⇒ 长度恒 6、最左被移出（原文「所有【乐声】将左移1格」）；
+  //   ⑥ 定音阻断 ⇒ 队列不长（与枚数同一条门）；
+  //   ⑦ C3（chain≥3 + a11）⇒ 全部彩乐；chain 0 反向 ⇒ 一张都不改；
+  //   ⑧ 三条清空出口（窗口内谢幕 / 定音时谢幕 / 24 秒到期）⇒ 队列与枚数同拍清零；
+  //   ⑨ 只暴露声明了 `types` 的队列（老 `seq` 用户釉瑚的结果里没有 `seq` 字段 ⇒ 形状隔离）。
+  let c823 = false, n823 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('弗洛洛'); ensureChar('釉瑚');
+      var S = window.DATA_STATES['弗洛洛'];
+      var BASE = JSON.stringify(S);
+      var decl = (S.seq && S.seq['乐声']) ? { max: S.seq['乐声'].max, types: S.seq['乐声'].types,
+        unknown: S.seq['乐声'].unknown, count: S.seq['乐声'].count } : null;
+      function cfg(ch){ var x = ECHO_CONFIG['弗洛洛'] = ECHO_CONFIG['弗洛洛'] || {}; x.chain = ch || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '弗洛洛', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch, ax){
+        if (ax) Object.keys(ax).forEach(function(k){ AxisIn.set(k, ax[k]); });
+        cfg(ch); Mon.resetRun();
+        var r = runSimulation(rows);
+        if (ax) AxisIn.reset();
+        var q = ((r.seq || {})['弗洛洛'] || {})['乐声'] || null;
+        var m = (r.mech || {})['弗洛洛'] || {};
+        return { q: q ? q.entries : null, n: m['乐声'], ding: m['定音'], until: m['cmdUntil'] };
+      }
+      var seed = sim([mk('a03', 1)]);
+      var zero = sim([mk('a03', 1, { fllLs: 0 })]);
+      var grow = sim([mk('a03', 1, { fllLs: 0 }), mk('e01', 2), mk('a03', 3)]);
+      var full = sim([mk('a03',1,{fllLs:0}), mk('a03',2), mk('a03',3), mk('a03',4), mk('a03',5), mk('a03',6), mk('a03',7), mk('e01',8)]);
+      var block = sim([mk('a11', 1, { fllLs: 0 }), mk('a03', 2), mk('e01', 3)]);
+      var conv3 = sim([mk('a03',1,{fllLs:0}), mk('e01',2), mk('a03',3), mk('a11',4)], 3);
+      var conv0 = sim([mk('a03',1,{fllLs:0}), mk('e01',2), mk('a03',3), mk('a11',4)], 0);
+      var clearR1 = sim([mk('a03',1,{fllLs:0}), mk('e01',2), mk('a03',3), mk('r1',4)], 0, { fllCmdAt: 1 });
+      var clearDing = sim([mk('a03',1,{fllLs:0}), mk('e01',2), mk('a11',3), mk('r1',4)]);
+      var clearTimeout = sim([mk('a03',1,{fllLs:0}), mk('e01',2), mk('a03',30)], 0, { fllCmdAt: 1 });
+      var keep = sim([mk('a03',1,{fllLs:0}), mk('e01',2), mk('a03',3)]);
+      // ⑨ 形状隔离：釉瑚（老 seq 用户，没有 types）的结果里不该有 seq 字段
+      var yh = (function(){ cfg('釉瑚'); Mon.resetRun(); var r = runSimulation([{ t:1, chr:'釉瑚', skill:'a1', mult:null, times:1, res:0, note:'' }]); return Object.keys(r.seq || {}); })();
+      return JSON.stringify({ decl: decl, seed: seed, zero: zero, grow: grow, full: full, block: block,
+        conv3: conv3, conv0: conv0, clearR1: clearR1, clearDing: clearDing, clearTimeout: clearTimeout, keep: keep,
+        yhSeq: yh, restore: JSON.stringify(S) === BASE });
+    })()`));
+    const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const R = {};
+    // ① 声明形状
+    R.decl = !!(o.decl && o.decl.max === 6 && eq(o.decl.types, ['弦乐', '管乐', '彩乐'])
+      && o.decl.unknown === '?' && o.decl.count === '乐声');
+    // ② 默认满值 ⇒ 6 张未知 + 一击弦乐进队（最左那张 ? 被挤掉）
+    R.seed = !!(o.seed.q && o.seed.q.length === 6 && o.seed.q[5] === '弦乐'
+      && o.seed.q.slice(0, 5).every(function(x){ return x === '?'; }) && o.seed.n === 6);
+    // ③ 轴行显式 0 ⇒ 队列同拍空（枚数 0）+ 第一枚弦乐
+    R.zero = !!(o.zero.q && o.zero.q.length === 1 && o.zero.q[0] === '弦乐' && o.zero.n === 1);
+    // ④ 两路获取 + 顺序
+    R.grow = !!(o.grow.q && eq(o.grow.q, ['弦乐', '管乐', '弦乐']) && o.grow.n === 3);
+    // ⑤ 达上限左移（7 次 a03 + 1 次 e01 ⇒ 6 格：最左两枚弦乐被移出）
+    R.full = !!(o.full.q && eq(o.full.q, ['弦乐', '弦乐', '弦乐', '弦乐', '弦乐', '管乐']) && o.full.n === 6);
+    // ⑥ 定音阻断
+    R.block = !!(o.block.q && o.block.q.length === 0 && o.block.n === 0 && o.block.ding === true);
+    // ⑦ C3 转彩乐（chain 3）/ 反向（chain 0）
+    R.conv3 = !!(o.conv3.q && eq(o.conv3.q, ['彩乐', '彩乐', '彩乐']) && o.conv3.n === 3);
+    R.conv0 = !!(o.conv0.q && eq(o.conv0.q, ['弦乐', '管乐', '弦乐']));
+    // ⑧ 三条清空出口（+ 到期后重新获取只留 1 张 = 真的清过）
+    R.clearR1 = !!(o.clearR1.q && o.clearR1.q.length === 0 && o.clearR1.n === 0);
+    R.clearDing = !!(o.clearDing.q && o.clearDing.q.length === 0 && o.clearDing.n === 0 && o.clearDing.ding === false);
+    R.clearTimeout = !!(o.clearTimeout.q && eq(o.clearTimeout.q, ['弦乐']) && o.clearTimeout.n === 1);
+    R.keep = !!(o.keep.q && o.keep.q.length === 3 && o.keep.n === 3);
+    // ⑨ 形状隔离 + 数据未被就地改写
+    R.isolation = Array.isArray(o.yhSeq) && o.yhSeq.length === 0;
+    R.restore = o.restore === true;
+    c823 = Object.values(R).every(Boolean);
+    n823 = "①声明 types/unknown/count=" + R.decl
+      + "｜②满值铺 6 张? = " + R.seed + "（" + JSON.stringify(o.seed.q) + "）"
+      + "｜③显式0 同拍清 = " + R.zero + "｜④两路获取 = " + R.grow + "（" + JSON.stringify(o.grow.q) + "）"
+      + "｜⑤满格左移 = " + R.full + "（" + JSON.stringify(o.full.q) + "）"
+      + "｜⑥定音阻断 = " + R.block + "｜⑦C3转彩乐 = " + R.conv3 + " / 反向 = " + R.conv0
+      + "｜⑧清空 r1 = " + R.clearR1 + " 定音r1 = " + R.clearDing + " 24s到期 = " + R.clearTimeout + "（" + JSON.stringify(o.clearTimeout.q) + "）"
+      + " 不清时保留 = " + R.keep
+      + "｜⑨形状隔离 = " + R.isolation + " 逐字节还原 = " + R.restore;
+  } catch (e) { n823 = "ERR " + (e && e.stack); }
+  add("C823", "K1牌型队列(乐声 弦/管/彩·FIFO左移·定音阻断·C3转彩·三条清空·形状隔离)", c823, n823);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

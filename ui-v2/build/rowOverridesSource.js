@@ -78,6 +78,10 @@ export const rowOverridesSource = String.raw`
       return {
         trackedResource: resourceRule(row),
         resourceRecord: result.resourceLedger?.find(entry => entry.rowIndex === index),
+        // ★ K1（parallel/dmg-queue-k1-pilot）：**牌型队列的只读视图**（引擎 result.seq[角色]，只含声明了
+        //   types 的 K1 队列；没有 K1 队列的角色恒为 null ⇒ 面板不渲染这一段，老角色零变化）。
+        //   形状：{ 队列名: { max, types, unknown, entries:[最左…最右] } }；unknown 是「牌型未知」的占位符。
+        seq: (result.seq && result.seq[owner]) || null,
         mult: skill.mult,
         coopFollowUpCount: coopCount,
         coopDefaultMult: coopSegmentCount ? skill.hitMults[skill.coopSegments[0]]

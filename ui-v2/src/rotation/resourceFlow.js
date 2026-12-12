@@ -128,3 +128,43 @@ export function resourceKindLabel(kind) {
     default: return '自动累积'
   }
 }
+
+// ★ K1（parallel/dmg-queue-k1-pilot）：**牌型队列的只读读法**（纯选择器，无 Vue、无引擎依赖）。
+//
+// 数据来源：`settings.seq`（= 引擎 `result.seq[本行角色]`，只含声明了 `types` 的 K1 队列）。
+// 口径：
+//   ① **最左 = 最早获得**（队列是 FIFO；满了左移一格 = 最左那张被移除）；
+//   ② `unknown`（默认 `?`）= **牌型未知**的占位（原文没给初始牌型的场合不编，界面上也照实显示）；
+//   ③ 只做展示，不回写、不解析成数值 —— 覆盖/保存仍走 `resourceStateOverrides`（队列不在覆盖面内）。
+export function selectQueueFlow(seq) {
+  if (!seq || typeof seq !== 'object') return []
+  const lines = []
+  for (const [list, spec] of Object.entries(seq)) {
+    if (!spec || !Array.isArray(spec.entries)) continue
+    const unknown = String(spec.unknown ?? '?')
+    const entries = spec.entries.map(item => String(item))
+    const counts = {}
+    for (const type of spec.types ?? []) counts[type] = 0
+    for (const entry of entries) counts[entry] = (counts[entry] ?? 0) + 1
+    lines.push({
+      list,
+      max: spec.max ?? null,
+      types: (spec.types ?? []).map(String),
+      unknown,
+      entries,
+      n: entries.length,
+      counts,
+      unknownCount: counts[unknown] ?? 0,
+      front: entries.length ? entries[0] : '',
+      text: `${list} ${entries.length}/${spec.max ?? '?'}：${entries.map(item => (item === unknown ? '?' : item)).join(' ') || '（空）'}`,
+    })
+  }
+  return lines
+}
+
+/** 牌型队列的一行摘要（面板标题栏用）。 */
+export function queueFlowSummary(lines) {
+  const list = Array.isArray(lines) ? lines : []
+  if (!list.length) return ''
+  return list.map(line => `${line.list} ${line.n}/${line.max ?? '?'}`).join(' · ')
+}

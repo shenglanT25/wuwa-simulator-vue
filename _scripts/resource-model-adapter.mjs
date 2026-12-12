@@ -161,7 +161,10 @@ export const ENGINE_OPEN_BRIDGES = [
     //   证据行号必须同步（同上：留旧行号 = 证据错位）。
     // ★ dmg-r6-governance（2026-12-12）：行号 11868 → **11869** —— H4 在 `monAbsorbHit` 增加
     //   `dmgVal>0` 守卫 1 行，`_consumeArm` 整体下移 1 行；证据行号必须同步。
-    source: { file: ENGINE_FILE, line: 11869 },
+    // ★ dmg-queue-k1-pilot（2026-12-12）：行号 11869 → **11927** —— K1（牌型队列）在 `_seqOf` / `_seqInit` /
+    //   `_seqPush` 三处扩写 + 新增 `_seqConvert` + `seedAxis` 同步重铺 + 结果新增 `seq` 视图，共 +58 行；
+    //   证据行号必须同步（adapter 的 ENGINE_OPEN_DRIFT 会抓）。
+    source: { file: ENGINE_FILE, line: 11927 },
     writes: ['chilingArm'],
     // 只点名**这个钩子**做了、而模型面表达不了的三件（世代票/到期清层在 `_consumeExpire` 等别的钩子里，
     // 不属于本开窗点的「不建模」范围 —— 校验器就是靠这条把「顺手多写」抓出来）。
@@ -2702,7 +2705,7 @@ export function runDryRun({ ws = process.cwd(), out = OUT_DEFAULT, allowGenParam
 
 /** 资源模型面之外的原语（B1b 不迁，逐 op 汇总进未映射）。 */
 const OUT_OF_FACE_OPS = ['add', 'use', 'buff', 'emit', 'append', 'target', 'targets', 'log', 'logEff', 'write', 'tick',
-  'stamp', 'seqPush', 'seqClear', 'heal', 'burst', 'settleMod', 'settle', 'settleAfter', 'dmgMult', 'field', 'say', 'iec', 'mainLog'];
+  'stamp', 'seqPush', 'seqClear', 'seqConvert', 'heal', 'burst', 'settleMod', 'settle', 'settleAfter', 'dmgMult', 'field', 'say', 'iec', 'mainLog'];
 
 const FIXTURE_AXIS = {
   _axis: {

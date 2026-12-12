@@ -37,9 +37,9 @@ export function bucketOf(rule) {
 }
 
 // 每档读了哪些字段（`STEPS` = 该档调用了 `_steps`
-const STEPS = ["take", "gain", "set", "clear", "seqPush", "seqClear", "target", "targets"];
+const STEPS = ["take", "gain", "set", "clear", "seqPush", "seqClear", "seqConvert", "target", "targets"];
 // ★ v489：`target`/`targets` 需要 `targetState` 上下文 —— 护盾事件两档没有目标状态对象 ⇒ 不含这两项
-const STEPS_NO_TARGET = ["take", "gain", "set", "clear", "seqPush", "seqClear"];
+const STEPS_NO_TARGET = ["take", "gain", "set", "clear", "seqPush", "seqClear", "seqConvert"];
 // ★ lane-ev1（EV-1）：轴级非伤害事件五档的字段表（五档**一模一样** —— 同一个派发器、同一套原语）
 // ★ parallel/cons3（C670）：事件档补 `when`，但只认 `effAny` / `attachedReal` 的**真实附加账**；
 //   技能声明、普通命中上下文仍不读（schema-check S5c-2 同款拒绝）。

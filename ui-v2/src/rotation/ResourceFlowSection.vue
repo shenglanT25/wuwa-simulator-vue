@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { overrideDraft, overridePayload, selectResourceFlow } from './resourceFlow.js'
+import { overrideDraft, overridePayload, queueFlowSummary, selectQueueFlow, selectResourceFlow } from './resourceFlow.js'
 
 // 行检查器「资源流转」区（resource-buff-editing 2026-12-10）。
 //
@@ -21,6 +21,9 @@ watch(() => [props.settings?.resourceStateRecords, props.settings?.resourceState
   draft.value = overrideDraft(props.settings?.resourceStateOverrides)
 }, { deep: true })
 const flow = computed(() => selectResourceFlow(props.settings, { includeInternal: includeInternal.value }))
+// ★ K1（parallel/dmg-queue-k1-pilot）：牌型队列（只读）。没有 K1 队列的角色恒为空数组 ⇒ 这一段不渲染。
+const queues = computed(() => selectQueueFlow(props.settings?.seq))
+const queueText = computed(() => queueFlowSummary(queues.value))
 const dirty = computed(() => JSON.stringify(overridePayload(draft.value)) !== JSON.stringify(props.settings?.resourceStateOverrides ?? null))
 const fmt = value => (value == null ? '—' : Number.isInteger(value) ? String(value) : value.toFixed(2))
 const signed = value => (value == null || Math.abs(value) < 1e-9 ? '—' : `${value > 0 ? '+' : ''}${fmt(value)}`)
@@ -87,6 +90,22 @@ function clearRow(row) {
       </tbody>
     </table>
     <p v-if="!flow.length" class="rf-empty">本行没有资源变化（勾选下面的「显示内部记账键」可看全部声明资源）。</p>
+    <!-- ★ K1（parallel/dmg-queue-k1-pilot）：牌型队列（只读）。最左 = 最早获得；「?」= 牌型未知（原文没给的场合不编）。
+         口径：读的是**本行角色在轴末的终态**（引擎 `result.seq` 只有终态；逐行快照是后续项）。 -->
+    <div v-if="queues.length" class="rf-queue" data-queue-flow data-queue-scope="end" :aria-label="`牌型队列（轴末终态）：${queueText}`">
+      <h4>牌型队列（轴末终态）· {{ queueText }}</h4>
+      <ul>
+        <li v-for="line in queues" :key="line.list" :data-queue="line.list" :data-queue-n="line.n">
+          <b>{{ line.list }}</b> {{ line.n }}/{{ line.max ?? '?' }}
+          <span class="rf-queue-types">{{ line.types.join(' / ') }}</span>
+          <span class="rf-queue-cells">
+            <span v-for="(entry, idx) in line.entries" :key="idx" class="rf-queue-cell" :data-unknown="entry === line.unknown ? 'yes' : 'no'">{{ entry === line.unknown ? '?' : entry }}</span>
+            <span v-if="!line.entries.length" class="rf-queue-empty">（空）</span>
+          </span>
+          <span v-if="line.unknownCount" class="rf-queue-unknown">其中 {{ line.unknownCount }} 张牌型未知</span>
+        </li>
+      </ul>
+    </div>
     <div class="rf-actions">
       <button type="button" :disabled="!dirty" data-save-resource-state @click="save">保存覆盖并重算</button>
       <button type="button" :disabled="!dirty" @click="reset">放弃改动</button>
@@ -112,6 +131,16 @@ function clearRow(row) {
 .rf-table input { width: 4.5rem; background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: .3rem; }
 .rf-table button { background: var(--surface); color: inherit; border: 1px solid var(--danger, #ff9e95); border-radius: .3rem; cursor: pointer; }
 .rf-empty { margin: .3rem 0 0; font-size: .8rem; color: var(--muted); }
+.rf-queue { margin-block: .45rem 0; padding: .35rem .45rem; border: 1px dashed var(--line); border-radius: .35rem; }
+.rf-queue h4 { margin: 0 0 .2rem; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.rf-queue ul { margin: 0; padding: 0; list-style: none; font-size: .8rem; }
+.rf-queue li { display: flex; flex-wrap: wrap; gap: .3rem; align-items: baseline; }
+.rf-queue-types { color: var(--muted); font-size: .74rem; }
+.rf-queue-cells { display: inline-flex; gap: .2rem; }
+.rf-queue-cell { padding-inline: .3rem; border: 1px solid var(--line); border-radius: .25rem; }
+.rf-queue-cell[data-unknown="yes"] { border-style: dashed; color: var(--muted); }
+.rf-queue-empty { color: var(--muted); }
+.rf-queue-unknown { color: var(--muted); font-size: .74rem; }
 .rf-actions { display: flex; flex-wrap: wrap; gap: .4rem .7rem; align-items: center; margin-block: .5rem 0; }
 .rf-toggle { display: flex; align-items: center; gap: .3rem; font-size: .78rem; color: var(--muted); }
 .rf-error { margin: .3rem 0 0; font-size: .8rem; color: var(--danger, #ff9e95); }

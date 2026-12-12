@@ -4966,6 +4966,7 @@
         const out = {};
         const mk = function (name) {
           const arr = ((st && st.seq && st.seq[name]) || []).slice();
+          const sp = specs[name] || {};
           const cnt = Object.create(null);
           for (const x of arr) cnt[x] = (cnt[x] || 0) + 1;
           const vals = Object.keys(cnt).map(function (k) { return cnt[k]; });
@@ -4973,23 +4974,49 @@
           const pairs = vals.filter(function (v) { return v >= 2; }).length;
           return {
             n: arr.length, max: mx, pairs: pairs, codes: arr,
+            // ★ K1（parallel/dmg-queue-k1-pilot）：**牌型**视角 —— `types` = 该队列允许的牌型枚举（未声明 = 旧口径，空数组）
+            types: Array.isArray(sp.types) ? sp.types.map(String) : [],
+            front: arr.length ? arr[0] : "",
+            back: arr.length ? arr[arr.length - 1] : "",
+            at: function (i) { return arr[Number(i) | 0] || ""; },
+            has: function (v) { return arr.indexOf(String(v)) >= 0; },
             count: function (v) { return cnt[String(v)] || 0; },
           };
         };
         let first = null;
         for (const name in specs) { out[name] = mk(name); if (first == null) first = name; }
-        const base = (first != null) ? out[first] : { n: 0, max: 0, pairs: 0, codes: [], count: function () { return 0; } };
+        const base = (first != null) ? out[first] : {
+          n: 0, max: 0, pairs: 0, codes: [], types: [],
+          front: "", back: "", at: function () { return ""; }, has: function () { return false; },
+          count: function () { return 0; },
+        };
         out.n = base.n; out.max = base.max; out.pairs = base.pairs; out.codes = base.codes; out.count = base.count;
+        out.types = base.types; out.front = base.front; out.back = base.back; out.at = base.at; out.has = base.has;
         return out;
       }
       // ★ v414：序列窗口的初始化（`def.seq` 声明的名单各建一条空列表）
-      function _seqInit(def) {
+      // ★ K1（parallel/dmg-queue-k1-pilot）：`count` 链接 = 这条队列是某个**计数资源**的牌型视图 ⇒
+      //   开场按该资源的值补 `unknown` 张（原文没给初始牌型的场合，**不编**，用占位符 `?` 表示未知）。
+      //   例：弗洛洛【乐声】默认满 6 枚 ⇒ 队列初值 = 6 张 `?`；轴行填 0 ⇒ 0 张。
+      function _seqInit(def, res) {
         const out = {};
         const specs = (def && def.seq) || {};
-        for (const name in specs) out[name] = [];
+        for (const name in specs) {
+          const sp = specs[name] || {};
+          const seed = [];
+          if (sp.count && res) {
+            const max = Math.max(1, Number(sp.max) || 4);
+            const n = Math.max(0, Math.min(max, Number(res[sp.count]) || 0));
+            const unk = String(sp.unknown == null ? "?" : sp.unknown);
+            for (let i = 0; i < n; i++) seed.push(unk);
+          }
+          out[name] = seed;
+        }
         return out;
       }
       // ★ v414：入栈 / 清空（与 `res` 的 take/gain/set/clear 同一档次，写在 `_steps` 里按序执行）
+      // ★ K1：`spec.type` = 显式牌型（字面量，如 "弦乐"）；缺省时沿用旧口径（`value` 表达式 / 事件技能码）。
+      //   满了就左移一格（`shift`）—— 原文「达上限时…最左侧…将被移除」的通用 FIFO 语义。
       function _seqPush(st, spec, env) {
         if (!spec || !spec.list) return;
         const list = String(spec.list);
@@ -4997,9 +5024,25 @@
         if (!st.seq[list]) st.seq[list] = [];
         const specs = (st.def && st.def.seq) || {};
         const max = Math.max(1, Number((specs[list] || {}).max) || 4);
-        const v = (spec.value == null) ? ((env && env.code) || "") : String(_num(spec.value, env));
+        const v = (spec.type != null) ? String(spec.type)
+          : ((spec.value == null) ? ((env && env.code) || "") : String(_num(spec.value, env)));
         st.seq[list].push(String(v));
         while (st.seq[list].length > max) st.seq[list].shift();
+      }
+      // ★ K1：**牌型改写**（`seqConvert:{list, to}`）—— 把队列里所有元素的牌型改成 `to`。
+      //   第一个用户：弗洛洛 C3「施放谱曲终末期间，所有【乐声】将依次转化为【乐声·彩乐】」。
+      //   口径：`to` 是字面量牌型（与 `seqPush.type` 同一写法）；未知占位符 `?` 也一起改写
+      //   （原文说的是「所有【乐声】」，没有例外）。
+      function _seqConvert(st, spec) {
+        const all = Array.isArray(spec) ? spec : [spec];
+        for (const sp of all) {
+          if (!sp || !sp.list) continue;
+          const list = String(sp.list);
+          if (!st.seq || !Array.isArray(st.seq[list])) continue;
+          const to = String(sp.to == null ? "" : sp.to);
+          if (!to) continue;
+          for (let i = 0; i < st.seq[list].length; i++) st.seq[list][i] = to;
+        }
       }
       function _seqClear(st, names) {
         if (!st.seq || !Array.isArray(names)) return;
@@ -6019,7 +6062,7 @@
             // ★ parallel/cons3（C670）：目标作用域资源簿记；`tresInit` 是新目标首次出现时的初值。
             tres: Object.create(null), tresInit: tresInit,
             // ★ v414 迁移批 3f：序列窗口（`def.seq` 声明的名单各一条空列表；见 _seqOf）
-            seq: _seqInit(def),
+            seq: _seqInit(def, res),
             // ★ v432：层数簿记（`def.stack` 声明的每一层：层数 n / 首层时刻 start / 窗口终点 until / 逐层时刻 at）
             stk: _stkInit(def, res),
             mods: MODS.filter(function (m) { return chrCN(m.chr) === cn; }),
@@ -6618,6 +6661,7 @@
         // ★ v414 迁移批 3f（26 号 §4.24 D88）：序列窗口 —— 入栈 / 清空（与 take/gain/set/clear 同序）
         if (rule.seqPush) _seqPush(st, rule.seqPush, env);
         if (rule.seqClear) _seqClear(st, rule.seqClear);
+        if (rule.seqConvert) _seqConvert(st, rule.seqConvert);
         // ★ parallel/suisui（C679）：`heal` = 数据侧的「治疗」事件派发入口（规格见 `_healRecord`）。
         //   只认**事件档**（`hooks.healLog` 由 `_fireEvent` 提供）—— 命中档不提供该数组，
         //   写在其它档上 `schema-check` S5 判硬错误（避免「写了没人读」的静默失效，D249 家族）。
@@ -7448,6 +7492,20 @@
             const raw = row[spec[rid]];
             const put = function (v) {
               st.res[rid] = v;
+              // ★ K1（parallel/dmg-queue-k1-pilot）：轴行给了初值 ⇒ **配对的牌型队列同步重铺**。
+              //   没有这一步，`res.乐声 = 0`（轴行 fllLs:0）与 `seq.乐声` 里 init 铺的 6 张就会一开场就漂。
+              //   口径与 `_seqInit` 完全一致：铺 `min(max, 值)` 张 `unknown` 占位。
+              const _qs = (st.def && st.def.seq) || {};
+              for (const _ln in _qs) {
+                const _sp = _qs[_ln] || {};
+                if (String(_sp.count == null ? "" : _sp.count) !== String(rid)) continue;
+                const _mx = Math.max(1, Number(_sp.max) || 4);
+                const _n = Math.max(0, Math.min(_mx, Number(v) || 0));
+                const _u = String(_sp.unknown == null ? "?" : _sp.unknown);
+                if (!st.seq) st.seq = {};
+                st.seq[_ln] = [];
+                for (let i = 0; i < _n; i++) st.seq[_ln].push(_u);
+              }
               if (def.targetScoped) {
                 if (!st.tresInit) st.tresInit = Object.create(null);
                 if (!st.tres) st.tres = Object.create(null);
@@ -14285,6 +14343,31 @@
         // B0 · v362：声明式角色的资源真身在 Mech 状态里 → 这里给一份只读视图，诊断面板/测试沿用旧字段名
         //   （B12 收口时统一改成通用的 mech:{<角色>:{...}} 字段，届时 qingState/qingRes 一起删）
         mech: _mech.size ? Object.fromEntries([..._mech].map(function (e) { return [e[0], Object.assign({}, e[1].res)]; })) : {},
+        // ★ K1（parallel/dmg-queue-k1-pilot）：**牌型队列的只读视图**（只暴露声明了 `types` 的 K1 队列）。
+        //   老 `seq` 名单（釉瑚 诗中物等）没有 `types` ⇒ 这里不出现，结果形状逐位不变（0 漂移）。
+        //   形状：`{ <角色>: { <队列名>: { max, types, unknown, entries:[最左…最右] } } }`；
+        //   `entries` 里的 `?`（= 声明里的 `unknown`）= **牌型未知**的占位（原文没给初始牌型的场合不编）。
+        seq: (function () {
+          const out = {};
+          for (const [cn, st] of _mech) {
+            const specs = (st.def && st.def.seq) || {};
+            const lists = {};
+            let any = false;
+            for (const name in specs) {
+              const sp = specs[name] || {};
+              if (!Array.isArray(sp.types) || !sp.types.length) continue;
+              any = true;
+              lists[name] = {
+                max: Math.max(1, Number(sp.max) || 4),
+                types: sp.types.map(String),
+                unknown: String(sp.unknown == null ? "?" : sp.unknown),
+                entries: ((st.seq && st.seq[name]) || []).slice(),
+              };
+            }
+            if (any) out[cn] = lists;
+          }
+          return out;
+        })(),
         hg: { v: hg.v, peak: hg.peak, exec: hg.exec, blocked: hg.blocked, max: HARM_GAUGE.max, lockUntil: hg.lockUntil },   // 偏谐值槽终态
         // ★ parallel/hp（C677）：**队伍当前 HP 的只读视图**（`{<角色>: {now, max, pct}}`）。
         //   简单状态：仅供诊断/测试读取，不进 `ledger.cum` / `effTotal` / `hits[]`，也不进指纹。

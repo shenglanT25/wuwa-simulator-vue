@@ -548,6 +548,10 @@ for (const b of BUFFS) {
           const where = `${gtag}.rules[${i}]`;
           if (rule.seqPush && rule.seqPush.list) seqUses.push([String(rule.seqPush.list), `${where}.seqPush.list`]);
           for (const nm of (Array.isArray(rule.seqClear) ? rule.seqClear : [])) seqUses.push([String(nm), `${where}.seqClear`]);
+          // ★ K1：`seqConvert` 也算一次「引用」（否则只被 convert 的名单会被判成死数据）
+          for (const sp of (Array.isArray(rule.seqConvert) ? rule.seqConvert : (rule.seqConvert ? [rule.seqConvert] : []))) {
+            if (sp && sp.list) seqUses.push([String(sp.list), `${where}.seqConvert.list`]);
+          }
           const strs = [rule.if, rule.set && JSON.stringify(rule.set), rule.gain && JSON.stringify(rule.gain), ..._buffStrs(rule)]
             .filter((x) => typeof x === "string");
           for (const s of strs) {
@@ -565,7 +569,7 @@ for (const b of BUFFS) {
         }
         for (const nm of seqNames) {
           if (!seqUses.some((u) => u[0] === nm)) {
-            hard("S2", `${gtag}.seq["${nm}"] 在块内**没有任何规则引用**（if 表达式 / seqPush.list / seqClear）`
+            hard("S2", `${gtag}.seq["${nm}"] 在块内**没有任何规则引用**（if 表达式 / seqPush.list / seqConvert / seqClear）`
               + `⇒ 死数据：看上去「去重已接」，实际没有读点（v484 之前 \`_defWithGen\` 连合并都没有，形状更难发现）`);
           }
         }
@@ -2044,7 +2048,7 @@ const PANEL_API = ["life", "lifeBase", "atk", "def", "crit", "cdm", "er", "hb"];
       //     —— 所以本清单 + 上面那道 `ph` 判据就是它的「装牙」：写在 hit/pre、hit/after 等档 ⇒ 这里判**硬错误**。
       //     ⚠ 别拿 `harmBoost`（env 变量）顶替：那个变量只在 `hitAdds` 里被喂真值、`pre`/`post` 档恒 0，
       //       且它不是面板快照（「单位是点数」这一点两边一样，但读数时刻不同）。
-const SEQ_API = ["n", "max", "pairs", "codes", "count"];
+const SEQ_API = ["n", "max", "pairs", "codes", "count", "types", "front", "back", "at", "has"];
 // ★ v485：**通用声明块**也要过 `panel.*` 这两道（档位 + 成员白名单）——
 //   v481 起 `DATA_STATES_GENERIC` 是合法声明来源，但它**不进**下面按角色的 `STATES` 循环 ⇒
 //   此前在通用块里写 `panel.hb`（或把成员拼成 `panel.lif`）**一道闸都过不去**（实测：往通用块塞一条
@@ -2075,12 +2079,46 @@ for (const chr of Object.keys(STATES)) {
   const numRes = resIds.filter(k => !(st.res[k] || {}).flag);
   const seqNames = Object.keys(st.seq || {});
   const tagR = `DATA_STATES.${chr}`;
-  // ② `def.seq` 的形状
+  // ② `def.seq` 的形状（★ K1：`types` / `unknown` / `count` 把「有序窗口」升级成「牌型队列」）
   for (const nm of seqNames) {
     const spec = st.seq[nm] || {};
-    if (!(Number(spec.max) >= 1)) hard("S5", `${tagR}.seq.${nm}.max 必须是 ≥1 的整数（窗口长度）`);
+    const sq = `${tagR}.seq.${nm}`;
+    if (!(Number(spec.max) >= 1)) hard("S5", `${sq}.max 必须是 ≥1 的整数（窗口长度）`);
     for (const k of Object.keys(spec)) {
-      if (!["max", "note"].includes(k)) hard("S5", `${tagR}.seq.${nm} 有未知参数 "${k}"（可用：max / note）`);
+      if (!["max", "note", "types", "unknown", "count"].includes(k)) {
+        hard("S5", `${sq} 有未知参数 "${k}"（可用：max / note / types / unknown / count）`);
+      }
+    }
+    // ★ K1-a：`types` = 牌型枚举（≥2 项、不重复、非空串）；`unknown` = 「牌型未知」的占位符（不能是真牌型）
+    if (spec.types !== undefined) {
+      if (!Array.isArray(spec.types) || spec.types.length < 2) hard("S5", `${sq}.types 必须是 ≥2 项的数组（牌型枚举）`);
+      else {
+        const seen = new Set();
+        for (const x of spec.types) {
+          if (typeof x !== "string" || !x) hard("S5", `${sq}.types 里每一项都必须是非空字符串（收到 ${JSON.stringify(x)}）`);
+          else if (seen.has(x)) hard("S5", `${sq}.types 里 "${x}" 重复（枚举不能有同值）`);
+          else seen.add(x);
+        }
+        if (spec.unknown !== undefined && seen.has(String(spec.unknown))) {
+          hard("S5", `${sq}.unknown="${spec.unknown}" 不能是 types 里的真牌型（它是「牌型未知」的占位符）`);
+        }
+      }
+    } else if (spec.unknown !== undefined) {
+      hard("S5", `${sq} 声明了 unknown 却没有 types（占位符只在牌型队列里有意义）`);
+    }
+    // ★ K1-b：`count` = 与计数资源配对（同一个上限；开场按该资源的值补 unknown，两条账才不会一开场就漂）
+    if (spec.count !== undefined) {
+      if (!spec.types) hard("S5", `${sq}.count 需要同时声明 types（牌型视图必须知道牌型枚举）`);
+      const ck = String(spec.count);
+      const cr = (st.res || {})[ck] || (st.stack || {})[ck];
+      if (!cr) hard("S5", `${sq}.count="${ck}" 不是 ${tagR} 的 res/stack 资源`);
+      else {
+        if (cr.flag) hard("S5", `${sq}.count="${ck}" 是 flag 资源（牌型队列只能配对数字资源）`);
+        const cm = (cr.max == null ? Infinity : Number(cr.max));
+        if (!(Number(spec.max) === cm)) {
+          hard("S5", `${sq}.max=${spec.max} 与配对资源 ${ck}.max=${cr.max} 不一致（枚数与牌型队列必须同一个上限，否则开场就漂）`);
+        }
+      }
     }
   }
   for (const [i, rule] of (st.rules || []).entries()) {
@@ -2122,20 +2160,51 @@ for (const chr of Object.keys(STATES)) {
         warn("S5", `${tag}.tick 建议写在 phase:"afterEffects"（旧内联的位置；写在别的档结算顺序会变）`);
       }
     }
-    // ② `seqPush` / `seqClear`
+    // ② `seqPush` / `seqClear` / `seqConvert`
     if (rule.seqPush) {
       if (!rule.seqPush.list) hard("S5", `${tag}.seqPush 缺 list（推到哪张名单）`);
       else if (!seqNames.includes(String(rule.seqPush.list))) {
         hard("S5", `${tag}.seqPush.list="${rule.seqPush.list}" 没在 ${tagR}.seq 里声明（可用：${seqNames.join(" / ") || "（无）"}）`);
       }
       for (const k of Object.keys(rule.seqPush)) {
-        if (!["list", "value"].includes(k)) hard("S5", `${tag}.seqPush 有未知参数 "${k}"（可用：list / value）`);
+        if (!["list", "value", "type"].includes(k)) hard("S5", `${tag}.seqPush 有未知参数 "${k}"（可用：list / value / type）`);
+      }
+      // ★ K1：显式牌型（`type`）必须是该名单 `types` 里的一员（写了不存在的牌型 = 静默产出脏元素）
+      if (rule.seqPush.type !== undefined) {
+        const sp = (st.seq || {})[String(rule.seqPush.list)] || {};
+        const types = Array.isArray(sp.types) ? sp.types.map(String) : [];
+        if (!types.length) {
+          hard("S5", `${tag}.seqPush.type="${rule.seqPush.type}" 但 ${rule.seqPush.list} 没声明 types（先给队列牌型枚举）`);
+        } else if (types.indexOf(String(rule.seqPush.type)) < 0) {
+          hard("S5", `${tag}.seqPush.type="${rule.seqPush.type}" 不在 ${rule.seqPush.list}.types 里（可用：${types.join(" / ")}）`);
+        }
       }
     }
     if (rule.seqClear) {
       if (!Array.isArray(rule.seqClear)) hard("S5", `${tag}.seqClear 必须是数组（要清空的名单名）`);
       else for (const nm of rule.seqClear) {
         if (!seqNames.includes(String(nm))) hard("S5", `${tag}.seqClear 里的 "${nm}" 没在 ${tagR}.seq 里声明`);
+      }
+    }
+    // ★ K1：`seqConvert:{list,to}` = 把队列里所有元素的牌型改写成 `to`
+    if (rule.seqConvert) {
+      const all = Array.isArray(rule.seqConvert) ? rule.seqConvert : [rule.seqConvert];
+      for (const sp of all) {
+        if (!sp || !sp.list) { hard("S5", `${tag}.seqConvert 缺 list（改哪张队列）`); continue; }
+        if (!seqNames.includes(String(sp.list))) {
+          hard("S5", `${tag}.seqConvert.list="${sp.list}" 没在 ${tagR}.seq 里声明`);
+          continue;
+        }
+        for (const k of Object.keys(sp)) {
+          if (!["list", "to"].includes(k)) hard("S5", `${tag}.seqConvert 有未知参数 "${k}"（可用：list / to）`);
+        }
+        const types = Array.isArray(((st.seq || {})[String(sp.list)] || {}).types)
+          ? ((st.seq || {})[String(sp.list)] || {}).types.map(String) : [];
+        if (!sp.to) hard("S5", `${tag}.seqConvert 缺 to（改成哪种牌型）`);
+        else if (!types.length) hard("S5", `${tag}.seqConvert.to="${sp.to}" 但 ${sp.list} 没声明 types`);
+        else if (types.indexOf(String(sp.to)) < 0) {
+          hard("S5", `${tag}.seqConvert.to="${sp.to}" 不在 ${sp.list}.types 里（可用：${types.join(" / ")}）`);
+        }
       }
     }
     // ① `panel.*` 的档位 + 成员
