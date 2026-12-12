@@ -325,13 +325,18 @@ const CASES = [
     },
   },
   {
-    name: 'compile：55 角色包 + 4 通用包全部过生产校验器；N/A 角色也出包（na:true、空资源）',
+    name: 'compile：55 角色包（另有 1 个 N/A 包）+ 4 通用包全部过生产校验器；N/A 角色也出包（na:true、空资源）',
     run: ({ ws }) => {
       const r = compileModel({ ws });
       const chars = r.packages.filter((p) => p.scope === 'character');
       const gens = r.packages.filter((p) => p.scope === 'generic');
       const na = chars.filter((p) => p.na);
-      const ok = chars.length === 55 && gens.length === 4 && na.length === r.readings.naCharacters
+      // ★ 计数量纲（2026-12-12）：`readings.characters` 数的是 DATA_CHAR_DB 的角色条目（**含 N/A**），
+      //   所以 chars.length = 角色 56 = 有模型面的 55 + N/A 1（维里奈无资源面，仍出空包）。
+      //   55 是「角色包（有模型面）」的量纲，不是 characters 的量纲 —— 两者用同一条关系式绑住。
+      const ok = r.readings.characters === chars.length
+        && chars.length - na.length === 55
+        && gens.length === 4 && na.length === 1 && na.length === r.readings.naCharacters
         && na.every((p) => p.bundle.resources.length === 0)
         && r.packages.every((p) => p.migration.validated.ok);
       return { ok, detail: JSON.stringify({ chars: chars.length, gens: gens.length, na: na.map((p) => p.chr) }) };
@@ -355,7 +360,7 @@ const CASES = [
     },
   },
   {
-    name: 'B1e：16 条 legacy init:0 窗口在模型包里继续是 -99（含 秋水.mist / 莫特斐.mtWin，不是 0）',
+    name: 'B1e：17 条 legacy init:0 窗口在模型包里继续是 -99（含 秋水.mist / 莫特斐.mtWin / 露帕.soulUntil，不是 0）',
     run: ({ ws }) => {
       const r = compileModel({ ws });
       const winOf = (chr, key) => {
@@ -364,12 +369,16 @@ const CASES = [
       };
       const mist = winOf('秋水', 'mist');
       const mt = winOf('莫特斐', 'mtWin');
+      const lp = winOf('露帕', 'soulUntil');
       const norm = r.packages.flatMap((p) => p.migration.windows.normalizedFromZero.map((k) => `${p.chr}.${k}`));
-      const ok = r.readings.windowsNormalizedFromZero === 16 && norm.length === 16
+      // 17 = init 0 归一 -99 的窗口条数（16 → 17 的那一条是 dmg-res-g5 `e75e82fc` 的 露帕【狼魂】`soulUntil`，
+      //   与 adapter 测试的同一条计数同源；本处按量纲补齐，判据仍是「全部归一 -99」）。
+      const ok = r.readings.windowsNormalizedFromZero === 17 && norm.length === 17
         && mist && mist.init.mode === 'const' && mist.init.value === -99
         && mt && mt.init.mode === 'const' && mt.init.value === -99
-        && norm.includes('秋水.mist') && norm.includes('莫特斐.mtWin');
-      return { ok, detail: JSON.stringify({ n: norm.length, norm, mist: mist && mist.init, mt: mt && mt.init }) };
+        && lp && lp.init.mode === 'const' && lp.init.value === -99
+        && norm.includes('秋水.mist') && norm.includes('莫特斐.mtWin') && norm.includes('露帕.soulUntil');
+      return { ok, detail: JSON.stringify({ n: norm.length, norm, mist: mist && mist.init, mt: mt && mt.init, lp: lp && lp.init }) };
     },
   },
   {

@@ -455,12 +455,27 @@ test('v2 通用块：7 块 = 4 个成包 + 3 块面外登记；成包的都过 v
   assert.equal(new Set(out.entries.map((e) => e.at)).size, 3, '面外块应恰好 3 个（yyynzw/sxbazm/yongzhu）');
 });
 
-test('v2 ManualFieldDef：两个「资源列无同名资源」进手工列（丹瑾/爱弥斯），其余仍走 ui.resCol', () => {
+test('v2 ManualFieldDef：只留「资源列确实没有同名资源」的那一条（爱弥斯），丹瑾【彤华】接真后走 ui.resCol', () => {
   const conv = convertAll(legacy, opts);
   const manual = conv.characters.flatMap((c) => (c.bundle && c.bundle.manualFields ? c.bundle.manualFields : []));
-  assert.deepEqual(manual.map((m) => m.id).sort(), ['丹瑾.resCol', '爱弥斯.resCol']);
+  // ★ 计数量纲（2026-12-12 · fix-append-beforehit 集成收口）：`manualFields[]` 只装「DATA_AXIS_RES_COL.<角色>
+  //   的 label 在该角色的 res 里**找不到同名资源**」的条目（适配器 resCol 三分支：命中 1 条 → ui.resCol、
+  //   命中多条 → resCol.ambiguous、0 条 → manualFields）。dmg-res-g6（`20ab3e5a`）给丹瑾接真【彤华】后，
+  //   丹瑾「资源」列（label 彤华）命中唯一同名资源 ⇒ 它不再是手工列，剩 1 条 = 爱弥斯【即刻响应】
+  //   （那不是资源，是状态开关）。判据形状不变：仍是「手工列的集合」，不是放宽成「至少有」。
+  assert.deepEqual(manual.map((m) => m.id).sort(), ['爱弥斯.resCol']);
+  // 不变量（不抄条数）：每条手工列都必须真的没有同名资源可落，否则它在挡 ui.resCol
+  for (const m of manual) {
+    const c = conv.characters.find((x) => x.chr === m.chr && x.bundle);
+    assert.ok(c, `手工列 ${m.id} 的角色包不存在`);
+    assert.equal(c.bundle.resources.some((r) => r.label === m.label), false,
+      `${m.id} 已有同名资源（label ${m.label}），不该再进 manualFields`);
+  }
   const withUi = conv.characters.flatMap((c) => (c.bundle ? c.bundle.resources.filter((r) => r.ui && r.ui.resCol) : []));
   assert.ok(withUi.length >= 4, `同名资源列仍应落到 ui.resCol：${withUi.length}`);
+  // 丹瑾：轴行「资源」列接上真资源【彤华】（label 同名 ⇒ ui.resCol），C4 判据仍读行级 res 列（兼容旧档）
+  const dj = conv.characters.find((c) => c.chr === '丹瑾').bundle.resources.filter((r) => r.ui && r.ui.resCol === '彤华');
+  assert.equal(dj.length, 1, `丹瑾【彤华】应带 ui.resCol：${JSON.stringify(dj.map((r) => r.key))}`);
 });
 
 test('v2 窗口：冷却戳不升窗（role=icd）、B1d 三类放宽 + B1e 桥接生效、剩余 window.partial 逐条写原因', () => {
@@ -666,18 +681,28 @@ test('B1e：弗洛洛 cmdUntil —— open.fromInit 起点由轴级输入决定�
   assert.equal(convertCharacter('弗洛洛', legacy, opts).bundle.resources.find((r) => r.key === 'cmdUntil').close.when, 'cond');
 });
 
-test('B1e：可迁移包编译 —— 55 角色包 + 通用包过生产校验器；门槛全 0；两次编译逐字节相同', () => {
+test('B1e：可迁移包编译 —— 55 角色包（另有 1 个 N/A 包）+ 通用包过生产校验器；门槛全 0；两次编译逐字节相同', () => {
   const a = compileModel({ ws: WS });
   const b = compileModel({ ws: WS });
   assert.deepEqual(a.gates.filter((g) => !g.ok), [], JSON.stringify(a.gates));
   assert.deepEqual(a.errors, []);
-  assert.equal(a.readings.characters, 55);
+  // ★ 计数量纲（2026-12-12 · fix-append-beforehit 集成收口）：`readings.characters` 与 character 作用域的包
+  //   都数「DATA_CHAR_DB 的角色条目」，**含 N/A**（维里奈没有资源面：只登记迁移态、出新包但 resources 空）。
+  //   所以 56 = 55 个有模型面的角色包 + 1 个 N/A，55 仍是「角色包」这个量纲，不把 55 抄成 56。
+  //   来源：`node _scripts/resource-model-compile.mjs` 的 readings（本批合并后实测 角色 56 / N/A 1）。
+  const naPkgs = a.packages.filter((p) => p.scope === 'character' && p.na);
+  assert.equal(a.readings.characters, a.packages.filter((p) => p.scope === 'character').length);
+  assert.equal(a.readings.naCharacters, naPkgs.length);
+  assert.equal(naPkgs.length, 1, `N/A 角色应恰好 1 个（无资源面）：${JSON.stringify(naPkgs.map((p) => p.chr))}`);
+  assert.ok(naPkgs.every((p) => p.bundle.resources.length === 0), 'N/A 包不该带资源');
   assert.equal(a.readings.windowsPartial, 0);
   assert.equal(a.readings.blocksB1c, 0);
   assert.equal(a.readings.reconcile.mismatches, 0);
   assert.equal(a.readings.windowsFromEngine, 1);
-  assert.equal(a.readings.windowsNormalizedFromZero, 16);
-  const chars = a.packages.filter((p) => p.scope === 'character');
+  // 17 = legacy init 0 归一 -99 的窗口条数；第 17 条 = dmg-res-g5（`e75e82fc`）的 露帕【狼魂】`soulUntil`
+  //   （与 `B1d→B1e` 用例里的 17 同源，G5 的 `21261ca1` 已同步；这里此前漏改，本批按量纲补齐）。
+  assert.equal(a.readings.windowsNormalizedFromZero, 17);
+  const chars = a.packages.filter((p) => p.scope === 'character' && !p.na);
   assert.equal(chars.length, 55);
   for (const p of a.packages) {
     assert.equal(p.format, FORMAT);
