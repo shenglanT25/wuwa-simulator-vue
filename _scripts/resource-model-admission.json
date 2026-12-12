@@ -3,10 +3,44 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 293,
-    "total": 293
+    "supported": 296,
+    "total": 296
   },
   "resources": [
+    {
+      "chr": "丹瑾",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "supported",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "彤华",
+      "kind": "count",
+      "packageSha256": "4f6befc96b28cad396429678ca539eb45d830f32489e68fd7b8766dd30dd557d",
+      "reasons": [],
+      "rid": "丹瑾.彤华",
+      "sourceAnchors": {
+        "consumers": [
+          "丹瑾.彤华#use1",
+          "丹瑾.彤华#use2"
+        ],
+        "legacyRules": [
+          0,
+          1,
+          2
+        ],
+        "resource": "bundle.resources[key=\"彤华\"]",
+        "sources": [
+          "丹瑾.彤华#src1"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
     {
       "chr": "丹瑾",
       "dimensions": {
@@ -20,7 +54,7 @@
       },
       "key": "朱蚀",
       "kind": "stack",
-      "packageSha256": "85162000351c8a93037c2e8db25de1033042f049f54a95f29d58552da7156f1a",
+      "packageSha256": "4f6befc96b28cad396429678ca539eb45d830f32489e68fd7b8766dd30dd557d",
       "reasons": [],
       "rid": "丹瑾.朱蚀",
       "sourceAnchors": {
@@ -28,8 +62,8 @@
           "丹瑾.朱蚀#use1"
         ],
         "legacyRules": [
-          0,
-          1
+          3,
+          4
         ],
         "resource": "bundle.resources[key=\"朱蚀\"]",
         "sources": [
@@ -1791,6 +1825,40 @@
         "resource": "bundle.resources[key=\"颤栗\"]",
         "sources": [
           "坎特蕾拉.颤栗#src1"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "夏空",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "音律",
+      "kind": "count",
+      "packageSha256": "17fa97fb7e355b502a0604c09a6e78c2fb261d53aac23a3d957bf3f51b74d8f6",
+      "reasons": [],
+      "rid": "夏空.音律",
+      "sourceAnchors": {
+        "consumers": [
+          "夏空.音律#use1"
+        ],
+        "legacyRules": [
+          0,
+          1,
+          2
+        ],
+        "resource": "bundle.resources[key=\"音律\"]",
+        "sources": [
+          "夏空.音律#src1",
+          "夏空.音律#src2"
         ],
         "stateWrites": []
       },
@@ -4592,6 +4660,40 @@
         "resource": "bundle.resources[key=\"黄灯光能\"]",
         "sources": [
           "灯灯.黄灯光能#src1"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "炽霞",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "supported",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "热压弹",
+      "kind": "count",
+      "packageSha256": "23d40d23b06fa8b4442dbeeb688590cfb73af8aa67cff621a363db1662534d3d",
+      "reasons": [],
+      "rid": "炽霞.热压弹",
+      "sourceAnchors": {
+        "consumers": [
+          "炽霞.热压弹#use1"
+        ],
+        "legacyRules": [
+          0,
+          1,
+          2
+        ],
+        "resource": "bundle.resources[key=\"热压弹\"]",
+        "sources": [
+          "炽霞.热压弹#src1",
+          "炽霞.热压弹#src2"
         ],
         "stateWrites": []
       },
@@ -9444,9 +9546,9 @@
       }
     },
     "data": {
-      "bytes": 1151258,
+      "bytes": 1165111,
       "file": "data/机制-状态.js",
-      "sha256": "288f7e04c3927e4245c04e660b9046c8d388c40fbd67a73ad0641df07869b784"
+      "sha256": "89d3c0a9f2bb0b2ef7bc416e7d1a4f0ae78b34e2180b961ec02bf8f9460fba7f"
     },
     "engine": {
       "bytes": 1427544,
@@ -9454,14 +9556,14 @@
       "sha256": "50258d5a77f252a594842c33cb4bfc411b4a8e472d741b59e6b2312c77d85555"
     },
     "generator": {
-      "bytes": 24405,
+      "bytes": 24629,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "b418b6bbc729abb3f21d50be4b06a82529fa9fb42d6d67f33ec3ac2c271a4727"
+      "sha256": "eb96f0ddf180918b55958f3ae84bd5498fab96dca410d647630661191d799e1f"
     },
     "packages": {
-      "bytes": 669131,
+      "bytes": 678620,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "d86e2370779cb56cab82c25f8fda8c3bb165a899a049c62c39aed446e6176313"
+      "sha256": "6b74fedcb901827b8aa43d43f755ba69224a1a9b787f888569f758eb543e8898"
     },
     "runtime": {
       "bytes": 105274,
@@ -9480,41 +9582,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 293,
+        "na": 296,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 293
+        "supported": 296
       },
       "reader": {
         "blocked": 0,
-        "na": 255,
+        "na": 258,
         "supported": 38
       },
       "target": {
         "blocked": 0,
-        "na": 290,
+        "na": 293,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 277,
-        "supported": 16
+        "na": 278,
+        "supported": 18
       },
       "window": {
         "blocked": 0,
-        "na": 237,
+        "na": 240,
         "supported": 56
       },
       "write": {
         "blocked": 0,
         "na": 6,
-        "supported": 287
+        "supported": 290
       }
     },
-    "supported": 293,
-    "total": 293
+    "supported": 296,
+    "total": 296
   }
 }

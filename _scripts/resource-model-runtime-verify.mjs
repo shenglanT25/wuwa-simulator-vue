@@ -13,10 +13,11 @@
  *   ② `--admission`：只跑一次，打印逐资源准入矩阵（kind/写口/读者/unknown/target/window 六维 +
  *      supported/blocked 与原因），供报告与人工复核。
  *   ③ `--admission --write/--check`：把同一份现算矩阵冻结到 `_scripts/resource-model-admission.json`；
- *      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 293 supported / 0 blocked
+*      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 296 supported / 0 blocked
  *      （284 = dmg-jingran-xingtu 起；+3 = dmg-dengdeng-light 的 灯灯 `ddSeg`／`ddJgLeft`／`blocked`；
  *        +2 = dmg-linna-patrol 的 琳奈 `linPatrol`／`linLgLast`；+2 = dmg-mofei-layers 的 莫特斐 `加强音`／`mtSongIcd`；
- *        +2 = dmg-linna-c3-mofei-card 的 琳奈 `linYdLast`／`linYdMode`）。
+ *        +2 = dmg-linna-c3-mofei-card 的 琳奈 `linYdLast`／`linYdMode`；
+ *        +3 = dmg-res-g6 的 炽霞【热压弹】／丹瑾【彤华】／夏空【音律】）。
  *
  * 口径：两条跑的都是 ui-v2 生产桥 `src/engine/bridge.js`（= 浏览器同一份工厂源码 + 同一份内联包）；
  *   本脚本不复刻比较器，也不另建第二本账 —— 差异就是差异。
@@ -27,7 +28,7 @@
  *   node _scripts/resource-model-runtime-verify.mjs --admission [--json]
  *   node _scripts/resource-model-runtime-verify.mjs --admission --write
  *   node _scripts/resource-model-runtime-verify.mjs --admission --check
- * 退出码：0 = 全绿（无可解释差异、准入 293/293、冻结件无漂移）；1 = 有差异 / 有未准入资源 / 冻结件漂移；2 = 用法或环境错误。
+* 退出码：0 = 全绿（无可解释差异、准入 296/296、冻结件无漂移）；1 = 有差异 / 有未准入资源 / 冻结件漂移；2 = 用法或环境错误。
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -43,7 +44,8 @@ const ADMISSION_FILE = path.join(WS, '_scripts', 'resource-model-admission.json'
 const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 // ★ dmg-mofei-layers（2026-12-12）：莫特斐【节奏自由】加强音层数 + 叠层 ICD 两条资源 ⇒ 289 → 291。
 // ★ dmg-linna-c3-mofei-card（2026-12-12）：琳奈 C3 预调色时间戳 + 分支两条内部资源 ⇒ 291 → 293。
-const ADMISSION_POLICY = Object.freeze({ total: 293, supported: 293, blocked: 0 })
+// ★ dmg-res-g6（2026-12-12）：炽霞【热压弹】/ 丹瑾【彤华】/ 夏空【音律】三条资源 ⇒ 293 → 296。
+const ADMISSION_POLICY = Object.freeze({ total: 296, supported: 296, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)
