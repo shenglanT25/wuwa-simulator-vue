@@ -16,7 +16,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
-| resource-buff-timing-followup-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `6daed190`／`3c5b5f65`／`ef701403`） | 续接第 8 项：合并资源检查器入口、常驻规则文案与配套测试；核对其他近期 lane 已等效／未合项 | 🔄 2026-12-13 06:48 经理转达 Wu 已确认可合；仅合实际缺失 UI 改动，定向验证并构建核验 8787；不推送、不操作桌面 |
+| resource-buff-timing-followup-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `6daed190`／`3c5b5f65`／`ef701403`） | 续接第 8 项：合并资源检查器入口、常驻规则文案与配套测试；核对其他近期 lane 已等效／未合项 | ✅ 2026-12-13；`6daed190`→`1be6e44c`；`3c5b5f65` 与 `850d006f` 等效，不重复合；`e8487ce6`／`e532926d`／`ef701403` 为验证记录，已并入主库台账；定向 49/49；dist 4,351,172 B／SHA `d40f1f3b…966153`／SW `d40f1f3be126`；8787 双地址 200 且逐字节一致；报告 `_work/resource-buff-timing-followup-integration.md`；未推送 |
 | resource-buff-timing-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `4234b9fc`→`9c071883`） | 输出轴第 8 项：全队资源逐笔时序、净变化与 Buff 逐击证据；定向验证、构建并发布 8787 | ✅ 2026-12-13；来源提交映射 `20665ee3`／`3bb90342`／`98f95f29`，构建重复属性修复 `850d006f`；主库定向 47/47；dist 4,350,786 B／SHA `161539a6…560fb`／SW `161539a6cdd7`；8787 双地址 200 且逐字节一致；报告 `_work/resource-buff-timing-integration.md`；未推送 |
 | axis-editor-polish（`d89b406d`） | 输出轴编辑收尾 | ✅ 主库定向 81/81，8787 一次构建、双地址字节一致。来源报告 `_work/axis-editor-polish.md` |
 | buff-row-tracking（`303a9941`） | Buff 行内追踪 | ✅ 主库 88/88，第 18／56 步通过，8787 双地址字节一致；`_work/buff-row-tracking.md` |
