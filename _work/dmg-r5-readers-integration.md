@@ -246,7 +246,6 @@ node _scripts\migrate-fingerprint.mjs --vs-archive .jxai\tmp\r5\fp-head-8b3bc36c
   _scripts/resource-model-admission.json                        （重算 411/411/0）
   _scripts/resource-model-runtime-selftest.mjs
   _scripts/resource-model-runtime-verify.mjs
-  _scripts/resource-model-runtime-selftest.mjs
   _scripts/test-engine.mjs                                      （C827–C829 + 计数 411）
   _work/dmg-r5-readers.md                                       （来源报告）
   data/增益-BUFFS.js                                            （ls_c6_dmg 下线 + 原因注释）
@@ -320,8 +319,12 @@ cd ui-v2; npm run build                                                   # dist
 | 项 | 值 |
 |---|---|
 | 实现提交 | **`74bd98e6`**（cherry-pick 落地，15 文件 +117,185/−403） |
-| 收尾提交 | 见本节末（本报告 + WORKLOG 集成行） |
-| 终态九闸 | 报告与 WORKLOG 入库后再跑一次同一命令 ⇒ **9 项：9 通过 / 0 失败 / 0 跳过｜skipLedger 1** |
-| 8787 二次核验 | `127.0.0.1:8787` 与 `10.114.48.130:8787` 均 **200 / 4,281,253 B / SHA `8859b7f3…b4946` / byteEqual=true** |
+| 收尾提交 | **`277b85f1`**　`docs(dmg-r5-readers-integration): R5 数值读者批集成验收报告与 WORKLOG 登记`（2 文件 +332/−2） |
+| 终态九闸（轮次 1，实现提交后 19:32:26，150.3 s） | 9 项：**9 通过 / 0 失败 / 0 跳过｜skipLedger 1**（fingerprint 4253 行差异 0｜vs-archive 差异 0｜baseline 1255/1255｜test-engine **821**｜schema H=0/W=72｜audit ⑥0/⑦0｜role-branches 真分支 0｜phase-fields 踩点 0｜domtest 9/9） |
+| 终态九闸（轮次 2，报告与 WORKLOG 入库后 19:37:52，153.7 s） | 同上九行读数**逐行一致**：9 项：**9 通过 / 0 失败 / 0 跳过｜skipLedger 1**；日志 `_work\verify\dmg-r5-readers-integration\`（本轮覆盖为**终态**树，轮次 1 读数已在本节留档） |
+| 8787 二次核验 | `127.0.0.1:8787` 与 `10.114.48.130:8787` 均 **200 / 4,281,253 B / SHA `8859b7f3…b4946` / byteEqual=true**（终态 dist，与首建 SHA 逐位相同） |
+| docs 闸（终态） | `agent-text-lint` **PASS** errors=0 warnings=0（passedChecks 29）｜`doc-code-drift` 11 份 / 0 违规｜`check-paths` 352 文件 / 0 违规｜`diff --check` exit 0 |
 | 工作树 | 提交后 `git status --short` 仅 `_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md` 四项长期未跟踪；`ui-v2/dist/` 未提交 |
 | 推送 | **未推送**（按派单） |
+
+**结论不变**：R5 数值读者批已进主库（`74bd98e6`），资源 **410 → 411**、本批**有意动数字**（洛瑟菈链 6 一行 + 整轴累计，逐行归因、2 卡重锁留痕）；`821/1255/482`；426 轴 0 差、默认=显式关闭 426/0、准入 411/411/0、selftest 7/7/265；九闸 **9/0/0**；8787 双地址逐字节等于终态 dist；**未推送**。
