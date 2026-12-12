@@ -19,7 +19,7 @@ import { rowStatusBadges } from '../src/rotation/axisRowBadges.js'
 const row = (t, chr, skill, extra) => ({ t, chr, skill, mult: null, times: 1, res: 0, ...(extra ?? {}) })
 const axis = (team, rows, extra) => ({ version: 1, team, rows, ...(extra ?? {}) })
 const LBK = { main: '丽贝卡', sub1: '千咲', sub2: '守岸人' }
-const QX = { main: '千咲', sub1: '守岸人', sub2: '穗穗' }
+const QX = { main: '布兰特', sub1: '守岸人', sub2: '穗穗' }
 const KTX = { main: '卡提希娅', sub1: '千咲', sub2: '守岸人' }
 const FX = { main: '绯雪', sub1: '洛瑟菈', sub2: '穗穗' }
 const byRes = (data, rid) => (data?.items ?? []).filter(item => item.rid === rid)
@@ -40,10 +40,10 @@ test('已知生成：消耗方按当前实际资源自动扣，不标异常（�
 })
 
 test('未知生成：生成行标「生成量未知」，消耗全部 ⇒ 只要有未知来源就阻塞', () => {
-  const result = simulateAxis(axis(QX, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')]))
+  const result = simulateAxis(axis(QX, [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11')]))
   const gen = result.resourceAnomalies.genRows[0]
-  assert.ok(gen.some(item => item.rid === '锯环残响' && item.unknown === true), '第 1 步标生成量未知')
-  const item = byRes(result.resourceAnomalies, '锯环残响')[0]
+  assert.ok(gen.some(item => item.rid === '喝彩' && item.unknown === true), '第 1 步标生成量未知')
+  const item = byRes(result.resourceAnomalies, '喝彩')[0]
   assert.equal(item.kind, 'consumeAll')
   assert.equal(item.blocking, true)
   assert.equal(item.resolved, false)
@@ -52,9 +52,9 @@ test('未知生成：生成行标「生成量未知」，消耗全部 ⇒ 只要
   assert.equal(item.srcSkill, 'a01')
   assert.equal(anomalyKindLabel('consumeAll'), '消耗方（消耗全部）')
   // 轴级输入填了数 ⇒ 本轴不再是未知生成
-  const filled = simulateAxis(axis(QX, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')], { axisInputs: { qxSawHit: 5 } }))
-  assert.deepEqual(byRes(filled.resourceAnomalies, '锯环残响'), [])
-  assert.equal(filled.resourceAnomalies.genRows[0].find(entry => entry.rid === '锯环残响').unknown, false)
+  const filled = simulateAxis(axis(QX, [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11')], { axisInputs: { bltHcGain: 5 } }))
+  assert.deepEqual(byRes(filled.resourceAnomalies, '喝彩'), [])
+  assert.equal(filled.resourceAnomalies.genRows[0].find(entry => entry.rid === '喝彩').unknown, false)
 })
 
 test('混合来源·固定消耗：已知量够 ⇒ 自动扣 + 非阻塞提示；不够 ⇒ 阻塞并给三个选择', () => {
@@ -83,23 +83,25 @@ test('混合来源·固定消耗：已知量够 ⇒ 自动扣 + 非阻塞提示�
 })
 
 test('三个选择：满消耗 / 手填总消耗 / 按已知量，写进 row.resourceFixes 且只影响本行', () => {
-  const base = axis(QX, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')])
+  const base = axis(QX, [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11')])
   const none = simulateAxis(base)
-  const full = simulateAxis(axis(QX, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21', { resourceFixes: [{ res: '锯环残响', mode: 'full' }] })]))
-  const manual = simulateAxis(axis(QX, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21', { resourceFixes: [{ res: '锯环残响', mode: 'manual', amount: 30 }] })]))
-  const known = simulateAxis(axis(QX, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21', { resourceFixes: [{ res: '锯环残响', mode: 'known' }] })]))
-  // 满消耗 = 把池子顶到上限，与默认（init 100 已满）同数；手填 30 ⇒ 倍率池只吃 30
+  const full = simulateAxis(axis(QX, [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11', { resourceFixes: [{ res: '喝彩', mode: 'full' }] })]))
+  const manual = simulateAxis(axis(QX, [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11', { resourceFixes: [{ res: '喝彩', mode: 'manual', amount: 30 }] })]))
+  const known = simulateAxis(axis(QX, [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11', { resourceFixes: [{ res: '喝彩', mode: 'known' }] })]))
+  // 满消耗 = 把池子顶到上限，与默认（init 100 已满）同数；手填 30 ⇒ **只消耗 30**（喝彩不是倍率池，
+  //   所以这里看台账的 delta 而不是总伤；「手填更少 ⇒ 池子更少」由 ④ 的 fixedSkipped 与下面 delta 守）
   assert.equal(full.total, none.total)
-  assert.ok(manual.total < none.total, '手填更少 ⇒ 倍率池更小')
+  assert.deepEqual(manual.resourceStateLedger[1].delta['布兰特']['喝彩'], -30, '手填 30 ⇒ 只吃 30')
+  assert.deepEqual(full.resourceStateLedger[1].delta['布兰特']['喝彩'], -100, '满消耗 ⇒ 清空整池')
   assert.equal(known.total, none.total, '按已知量 = 不改状态，即默认那一跑')
-  assert.deepEqual(full.resourceStateLedger[1].fixedBefore, ['锯环残响:full'])
-  assert.deepEqual(manual.resourceStateLedger[1].delta['千咲']['锯环残响'], -30)
+  assert.deepEqual(full.resourceStateLedger[1].fixedBefore, ['喝彩:full'])
+  assert.deepEqual(manual.resourceStateLedger[1].delta['布兰特']['喝彩'], -30)
   for (const result of [full, manual, known]) {
-    const item = byRes(result.resourceAnomalies, '锯环残响')[0]
+    const item = byRes(result.resourceAnomalies, '喝彩')[0]
     assert.equal(item.blocking, false)
     assert.equal(item.resolved, true)
   }
-  assert.equal(byRes(known.resourceAnomalies, '锯环残响')[0].fixed.mode, 'known')
+  assert.equal(byRes(known.resourceAnomalies, '喝彩')[0].fixed.mode, 'known')
 })
 
 test('不选 ⇒ 异常保留；一次确认只解决当前事件，后续未知生成再次异常', () => {
@@ -154,24 +156,24 @@ test('按实际写入量：溢出/上限只按引擎真正写进去的量算（�
 })
 
 test('越界与非法输入：手填超过可消耗量 / 非本行资源 / 坏方式一律拒绝', () => {
-  const base = axis(QX, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')])
-  const saved = parseRowOverrides(base, 1, { resourceFixes: [{ res: '锯环残响', mode: 'manual', amount: 30 }] })
-  assert.deepEqual(saved.resourceFixes, [{ res: '锯环残响', mode: 'manual', amount: 30 }])
-  assert.throws(() => parseRowOverrides(base, 1, { resourceFixes: [{ res: '锯环残响', mode: 'manual', amount: 101 }] }), /不得超过/)
-  assert.throws(() => parseRowOverrides(base, 1, { resourceFixes: [{ res: '锯环残响', mode: 'manual', amount: -1 }] }), /非负整数/)
+  const base = axis(QX, [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11')])
+  const saved = parseRowOverrides(base, 1, { resourceFixes: [{ res: '喝彩', mode: 'manual', amount: 30 }] })
+  assert.deepEqual(saved.resourceFixes, [{ res: '喝彩', mode: 'manual', amount: 30 }])
+  assert.throws(() => parseRowOverrides(base, 1, { resourceFixes: [{ res: '喝彩', mode: 'manual', amount: 101 }] }), /不得超过/)
+  assert.throws(() => parseRowOverrides(base, 1, { resourceFixes: [{ res: '喝彩', mode: 'manual', amount: -1 }] }), /非负整数/)
   assert.throws(() => parseRowOverrides(base, 1, { resourceFixes: [{ res: '不存在', mode: 'full' }] }), /不是本行角色的未知生成资源/)
-  assert.throws(() => parseRowOverrides(base, 1, { resourceFixes: [{ res: '锯环残响', mode: 'x' }] }), /full（满消耗）/)
+  assert.throws(() => parseRowOverrides(base, 1, { resourceFixes: [{ res: '喝彩', mode: 'x' }] }), /full（满消耗）/)
   // 空数组 = 删除键（回到「异常保留」）
   const cleared = parseRowOverrides(base, 1, { resourceFixes: [] })
   assert.equal(Object.hasOwn(cleared, 'resourceFixes'), false)
   // 导入归一化与保存同一套校验
   const normalized = normalizeResourceStateOverridesInput(
-    axis(QX, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21', { resourceFixes: [{ res: '锯环残响', mode: 'full' }] })]))
-  assert.deepEqual(normalized.rows[1].resourceFixes, [{ res: '锯环残响', mode: 'full' }])
+    axis(QX, [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11', { resourceFixes: [{ res: '喝彩', mode: 'full' }] })]))
+  assert.deepEqual(normalized.rows[1].resourceFixes, [{ res: '喝彩', mode: 'full' }])
 })
 
 test('旧轴兼容：无 resourceFixes 时逐位不变，台账不写任何处置痕迹', () => {
-  const rows = [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')]
+  const rows = [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11')]
   const plain = simulateAxis(axis(QX, rows))
   const stripped = simulateAxis(axis(QX, [{ ...rows[0] }, { ...rows[1], resourceFixes: undefined }]))
   assert.equal(plain.total, stripped.total)
@@ -185,44 +187,44 @@ test('跨角色 / 非技能来源：归到发生那一行，不误标已知资�
   const cross = simulateAxis(axis({ main: '赞妮', sub1: '菲比', sub2: '守岸人' },
     [row(1, '菲比', 'z21'), row(2, '赞妮', 'z13')]))
   assert.deepEqual(byRes(cross.resourceAnomalies, 'yan'), [])
-  // 来源行归因：千咲 a01 生成 → r21 消耗，来源行必须指向 a01
-  const qx = simulateAxis(axis(QX, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')]))
-  const item = byRes(qx.resourceAnomalies, '锯环残响')[0]
+  // 来源行归因：布兰特 a01 生成 → a11 消耗，来源行必须指向 a01
+  const qx = simulateAxis(axis(QX, [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11')]))
+  const item = byRes(qx.resourceAnomalies, '喝彩')[0]
   assert.equal(item.srcRowIndex, 0)
   assert.equal(item.rowIndex, 1)
-  assert.equal(anomalySummary(item).includes('锯环残响'), true)
+  assert.equal(anomalySummary(item).includes('喝彩'), true)
 })
 
 test('行检查器 settings：只按行号切同一份判定（不各写一套）', () => {
-  const rows = [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')]
+  const rows = [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11')]
   const result = simulateAxis(axis(QX, rows))
   const first = getRowSettings(axis(QX, rows), 0, result)
   const second = getRowSettings(axis(QX, rows), 1, result)
   assert.deepEqual(first.resourceAnomalies, [])
-  assert.equal(first.resourceGenRows.some(item => item.rid === '锯环残响'), true)
+  assert.equal(first.resourceGenRows.some(item => item.rid === '喝彩'), true)
   assert.equal(second.resourceAnomalies.length, 1)
-  assert.equal(second.resourceAnomalies[0].rid, '锯环残响')
+  assert.equal(second.resourceAnomalies[0].rid, '喝彩')
   // ★ dmg-r5-form-c（2026-12-12）：【命弦·本流】的「随时间持续获得」是**无技能上下文**的来源
   //   （`on:"hit"` + `anyChr`、无 `when` ⇒ 声明侧 genSkills 记 `*`）⇒ 它的「生成未知」会贴在本轴每一行
-  //   （与坎特蕾拉【迷离】的「水中每 5 秒 +1」同型）。r21 这一行只剩它，`锯环残响` 不该再出现。
+  //   （与坎特蕾拉【迷离】的「水中每 5 秒 +1」同型）。a11 这一行只剩它，`喝彩` 不该再出现。
   assert.deepEqual(second.resourceGenRows.map(item => item.rid), ['命弦本流'])
 })
 
 test('轴行状态徽章：未处置标「资源异常」，生成量未知的行标「生成未知」', () => {
-  const rows = [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')]
+  const rows = [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11')]
   const result = simulateAxis(axis(QX, rows))
   const gen = result.resourceAnomalies.genRows[0]
   const anomaly = result.resourceAnomalies.byRow[1]
   assert.equal(rowStatusBadges(rows[0], 0, { items: [], gen }).includes('生成未知'), true)
   assert.equal(rowStatusBadges(rows[1], 0, { items: anomaly, gen: [] }).includes('资源异常'), true)
   // 处置后徽章消失
-  const fixed = simulateAxis(axis(QX, [rows[0], { ...rows[1], resourceFixes: [{ res: '锯环残响', mode: 'full' }] }]))
+  const fixed = simulateAxis(axis(QX, [rows[0], { ...rows[1], resourceFixes: [{ res: '喝彩', mode: 'full' }] }]))
   assert.equal(rowStatusBadges(rows[1], 0, { items: fixed.resourceAnomalies.byRow[1], gen: [] }).includes('资源异常'), false)
 })
 
 test('组件：行检查器三个选择可提交、事件条列阻塞项并能定位', async t => {
   const server = await componentServer(t)
-  const rows = [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')]
+  const rows = [row(1, '布兰特', 'a01'), row(2, '布兰特', 'a11')]
   const result = simulateAxis(axis(QX, rows))
   const settings = getRowSettings(axis(QX, rows), 1, result)
 
@@ -241,18 +243,18 @@ test('组件：行检查器三个选择可提交、事件条列阻塞项并能�
   full.props.onClick()
   // 确认带事件指纹（sig）：上游生成/消耗一变，旧确认自动失效
   assert.equal(submitted.resourceFixes.length, 1)
-  assert.deepEqual([submitted.resourceFixes[0].res, submitted.resourceFixes[0].mode], ['锯环残响', 'full'])
-  assert.match(String(submitted.resourceFixes[0].sig), /^r21\|/)
+  assert.deepEqual([submitted.resourceFixes[0].res, submitted.resourceFixes[0].mode], ['喝彩', 'full'])
+  assert.match(String(submitted.resourceFixes[0].sig), /^a11\|/)
 
   const { default: Bar } = await server.ssrLoadModule('/src/rotation/ResourceAnomalyBar.vue.test-client.js')
-  const barHtml = await renderToString(createSSRApp(Bar, { data: result.resourceAnomalies, names: new Map([['千咲', '千咲']]) }))
+  const barHtml = await renderToString(createSSRApp(Bar, { data: result.resourceAnomalies, names: new Map([['布兰特', '布兰特']]) }))
   assert.match(barHtml, /data-resource-anomaly-bar/)
   assert.match(barHtml, /资源异常 1 项待处置/)
-  assert.match(barHtml, /第 2 步 · 千咲【锯环残响】/)
+  assert.match(barHtml, /第 2 步 · 布兰特【喝彩】/)
   assert.match(barHtml, /来源 第 1 步/)
 
   let located = null
-  const barFind = mountComponent(t, Bar, { data: result.resourceAnomalies, names: new Map([['千咲', '千咲']]),
+  const barFind = mountComponent(t, Bar, { data: result.resourceAnomalies, names: new Map([['布兰特', '布兰特']]),
     onLocate: rowIndex => { located = rowIndex } })
   barFind(node => node.props['data-anomaly-row'] !== undefined).props.onClick()
   assert.equal(located, 1)

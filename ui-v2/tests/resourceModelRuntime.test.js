@@ -25,7 +25,7 @@ import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 //   B3 条件读者 → 弗洛洛.cmdEff（conditional ×4）｜线性+min → 西格莉卡.祝福（min 6）｜
 //   线性+onlyTypes → 洛瑟菈.jiao｜线性+forChr+min → 露西.后门
 //
-// ★ B4（2026-12-12）：投影从「17 条 pilot 样板」扩到**全部角色包**（dmg-r5-form-c 起 60 个 / 404 条资源；dmg-feixue-hy-gain 起 405；dmg-r4-followup 合入起 410；dmg-r5-readers 合入起 411；dmg-r5-form-followup 合入起 412；parallel/dodge-consumers 合入起 **414**），
+// ★ B4（2026-12-12）：投影从「17 条 pilot 样板」扩到**全部角色包**（dmg-r5-form-c 起 60 个 / 404 条资源；dmg-feixue-hy-gain 起 405；dmg-r4-followup 合入起 410；dmg-r5-readers 合入起 411；dmg-r5-form-followup 合入起 412；parallel/dodge-consumers 合入起 **414**；qx-energy-formula 合入起 **416**），
 
 //   准入由 loader 逐资源判定（kind/写口/读者/unknown/target/window 六维），未准入资源 fail-closed。
 //   ★ dmg-mofei-layers（2026-12-12）：莫特斐【节奏自由】的 `加强音` 层数（stack + linear 读者）与
@@ -118,12 +118,12 @@ const COVER = {
   坎特蕾拉: ['坎特蕾拉.ktlZ11@c1', '坎特蕾拉.ktlShelIn@c1', '坎特蕾拉.ktlShelOut@c1'],
 }
 
-test('前提：生产包全覆盖（60 角色 / 414 资源），默认开启与内联包都是注入源码常量', () => {
+test('前提：生产包全覆盖（60 角色 / 416 资源），默认开启与内联包都是注入源码常量', () => {
   const charPkgs = compiled.packages.filter((pkg) => pkg.scope === 'character' && pkg.bundle.resources.length)
   assert.equal(packages.length, charPkgs.length, 'B4 起：有资源的角色全部出包（不再维护 pilot 名单）')
   assert.equal(packages.length, 60, '60 个角色里有资源的全部出包；dmg-res-g3 起守岸人 ⇒ 56、dmg-r3-emptyblocks 起渊武/桃祈/秧秧 ⇒ 60')
   assert.deepEqual(packages.map((pkg) => pkg.chr).sort(), charPkgs.map((pkg) => pkg.chr).sort())
-assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), 414, '全库资源条数（B4 实测 264 + p0 四角色 9 + dmg-res-g4 四角色 9 + dmg-jingran-xingtu 景燃 2 + dmg-dengdeng-light 灯灯 3 + dmg-linna-patrol 琳奈 2 + dmg-mofei-layers 莫特斐 2 + dmg-linna-c3-mofei-card 琳奈 2 + dmg-res-g6 炽霞/丹瑾/夏空 3 + dmg-res-g5 五角色 13 + dmg-g6-readers 清宵昙体仙身旗标/炽霞加麻加辣层数 2 + dmg-res-g3 四人 9 + dmg-g5-readers 露西 4/露帕 1/尤诺 2 + dmg-r2-qiuluo 秋水 4/洛可可 3 + dmg-r3-emptyblocks 渊武 6/桃祈 4/维里奈 1/秧秧 1 + dmg-r5-system-b 弗洛洛 2/西格莉卡 4/露帕 2/心 5 + dmg-r5-scatter-a 赞妮 1/嘉贝莉娜 1/洛瑟菈 4/陆·赫斯 6/珂莱塔 3/卡提希娅 8 + dmg-r4-windows 爱弥斯 4/布兰特 2/奥古斯塔 2/安可 2/守岸人 1 + dmg-r5-form-c 釉瑚 2/鉴心 2/秧秧·玄翎 1/景燃 1/千咲 3/绯雪 2 + dmg-feixue-hy-gain 绯雪寒意满值 1 + dmg-r4-followup 爱弥斯即刻响应 1/安可白咩失序 1/守岸人坍缩核排程 3 + dmg-r5-readers 卡提希娅窗容器 1 + dmg-r5-form-followup 千咲电锯模式 1 + parallel/dodge-consumers 秧秧·玄翎 dodgeWin 1／丹瑾 djDodge 1）')
+assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), 416, '全库资源条数（B4 实测 264 + p0 四角色 9 + dmg-res-g4 四角色 9 + dmg-jingran-xingtu 景燃 2 + dmg-dengdeng-light 灯灯 3 + dmg-linna-patrol 琳奈 2 + dmg-mofei-layers 莫特斐 2 + dmg-linna-c3-mofei-card 琳奈 2 + dmg-res-g6 炽霞/丹瑾/夏空 3 + dmg-res-g5 五角色 13 + dmg-g6-readers 清宵昙体仙身旗标/炽霞加麻加辣层数 2 + dmg-res-g3 四人 9 + dmg-g5-readers 露西 4/露帕 1/尤诺 2 + dmg-r2-qiuluo 秋水 4/洛可可 3 + dmg-r3-emptyblocks 渊武 6/桃祈 4/维里奈 1/秧秧 1 + dmg-r5-system-b 弗洛洛 2/西格莉卡 4/露帕 2/心 5 + dmg-r5-scatter-a 赞妮 1/嘉贝莉娜 1/洛瑟菈 4/陆·赫斯 6/珂莱塔 3/卡提希娅 8 + dmg-r4-windows 爱弥斯 4/布兰特 2/奥古斯塔 2/安可 2/守岸人 1 + dmg-r5-form-c 釉瑚 2/鉴心 2/秧秧·玄翎 1/景燃 1/千咲 3/绯雪 2 + dmg-feixue-hy-gain 绯雪寒意满值 1 + dmg-r4-followup 爱弥斯即刻响应 1/安可白咩失序 1/守岸人坍缩核排程 3 + dmg-r5-readers 卡提希娅窗容器 1 + dmg-r5-form-followup 千咲电锯模式 1 + parallel/dodge-consumers 秧秧·玄翎 dodgeWin 1／丹瑾 djDodge 1 + qx-energy-formula 千咲 sawUntil 1/qxMxBan 1）')
   assert.deepEqual([...new Set(packages.flatMap((pkg) => pkg.migration.pilots.map((p) => p.kind)))].sort(),
     ['count', 'energy', 'flag', 'form', 'internal', 'stack', 'window'])
   for (const pkg of packages) {
@@ -318,7 +318,7 @@ test('③ 模型变异必变：count/stack/flag/window/form 各一条，变异 �
   const qx = inputOfRotation('千咲.lockFix@c1')
   const formBase = run({ ...qx, resourceModelRuntime: 1 })
   const formPkg = clone(pilotOf('千咲', 'c1FixAt'))
-  formPkg.bundle.stateWrites.find((entry) => entry.legacyRule === 10).value.value = 3
+  formPkg.bundle.stateWrites.find((entry) => entry.legacyRule === 11).value.value = 3   // ★ qx-energy-formula：千咲 rules 首位插了「电锯模式 6 秒超时退出」⇒ 其后所有规则下标 +1
   const formMut = run({ ...qx, resourceModelRuntime: 1, resourceModel: formPkg })
   assert.equal(Math.round(formMut.total - formBase.total), 61803, 'form：多结算一次 61803 固定伤害')
 })
@@ -410,11 +410,11 @@ test('③e 千咲【虚无绞痕】带 target 步：写点落在早退分支（�
   const jiao = packOf(on, '千咲', 'jiaoUntil')
   assert.equal(jiao.ok, true, JSON.stringify(jiao.errors))
   assert.ok(jiao.steps > 0, '带 target 步的规则（① e11 命中）必须有落账：锚点在 target 早退分支之前')
-  const entry = ledgerOf(on, 'jiaoUntil').find((item) => item.rule === 0)
+  const entry = ledgerOf(on, 'jiaoUntil').find((item) => item.rule === 1)
   assert.equal(entry.before, -99, '起手哨兵 -99')
   assert.equal(entry.after, 31, '规则 ①：set jiaoUntil = t + 30（t=1）')
   const jiaoRules = pilotOf('千咲', 'jiaoUntil').bundle.stateWrites.map((write) => write.legacyRule)
-  assert.deepEqual(jiaoRules, [0, 1, 6], '虚无绞痕的三处写点必须一条不漏（含 target 早退分支里的 ①/①b/⑥）')
+  assert.deepEqual(jiaoRules, [1, 2, 7], '虚无绞痕的三处写点必须一条不漏（含 target 早退分支里的 ①/①b/⑥）—— ★ qx-energy-formula 起下标 +1')
   assert.ok(pilotOf('千咲', 'jiaoUntil').bundle.stateWrites.every((write) => write.role === 'open'))
   // 窗长 30→5：t=12 那一击掉出终焉窗 ⇒ 伤害必降
   const qxPkg = clone(pkgOfChr('千咲'))
@@ -486,8 +486,8 @@ test('⑤ 非法包 fail-closed：格式/上限/映射/B3 读者与包形状 ⇒
     const use = pkg.bundle.consumers.find((entry) => entry.legacyRule === 2)
     use.mode = 'clear'
   })
-  bad('千咲', 'jiaoUntil', 'target 步写点的映射不全（漏规则 6）', (pkg) => {
-    pkg.bundle.stateWrites = pkg.bundle.stateWrites.filter((entry) => entry.legacyRule !== 6)
+  bad('千咲', 'jiaoUntil', 'target 步写点的映射不全（漏规则 7）', (pkg) => {
+    pkg.bundle.stateWrites = pkg.bundle.stateWrites.filter((entry) => entry.legacyRule !== 7)
   })
   bad('忌炎', '破阵', 'resources.readers 指向不存在的 PassiveDef', (pkg) => { pkg.bundle.resources[0].readers = ['忌炎.破阵#pas9'] })
   bad('弗洛洛', 'cmdEff', '条件读者 value 与生产不一致', (pkg) => { pkg.bundle.passives[0].value = 0.5 })
@@ -592,10 +592,10 @@ test('⑦ targetScoped 分桶：C1 待结算与绞痕窗都按目标各自成桶
   assert.deepEqual(hitOf(on), hitOf(off), '两档逐击必须逐位相同')
   assert.deepEqual(fixOf(off), [1, 0, 1], 'legacy 分桶基线')
   assert.deepEqual(fixOf(on), [1, 0, 1], '模型接管后分桶必须同形')
-  const jiao = ledgerOf(on, 'jiaoUntil').filter((entry) => entry.rule === 1).map((entry) => entry.after)
+  const jiao = ledgerOf(on, 'jiaoUntil').filter((entry) => entry.rule === 2).map((entry) => entry.after)
   assert.deepEqual(jiao, [32, 34], '按目标分桶：A 目标 2+30、B 目标 4+30，后写不覆盖前写')
   const qxPkg = clone(pkgOfChr('千咲'))
-  qxPkg.bundle.stateWrites.find((entry) => entry.res === '千咲.c1FixAt' && entry.legacyRule === 10).value.value = 3
+  qxPkg.bundle.stateWrites.find((entry) => entry.res === '千咲.c1FixAt' && entry.legacyRule === 11).value.value = 3
   const mut = run({ ...input, resourceModelRuntime: 1, resourceModel: [qxPkg] })
   assert.deepEqual(fixOf(mut), [1, 1, 1], '变异后每个目标各自重复（桶按目标各自保留）')
   const badScope = clone(pilotOf('千咲', 'c1FixAt'))
@@ -759,7 +759,7 @@ test('⑩ 千咲规则 ⑥ 实轴：击败（绞痕+虚湮之线）→ 解弦视
   assert.deepEqual(hitOf(on), hitOf(off), 'flag on 必须与 legacy 逐击相同')
   const jiao = packOf(on, '千咲', 'jiaoUntil')
   assert.equal(jiao.ok, true, JSON.stringify(jiao.errors))
-  const six = ledgerOf(on, 'jiaoUntil').filter((entry) => entry.rule === 6)
+  const six = ledgerOf(on, 'jiaoUntil').filter((entry) => entry.rule === 7)
   assert.equal(six.length, 1, '规则 ⑥（队友命中补绞痕）必须落账一次')
   assert.equal(six[0].t, 8, '队友在 t=8 命中')
   assert.equal(six[0].before, 34, 'B 的旧绞痕截止 = 4 + 30')
@@ -769,9 +769,9 @@ test('⑩ 千咲规则 ⑥ 实轴：击败（绞痕+虚湮之线）→ 解弦视
   const qxPkg = clone(pkgOfChr('千咲'))
   const jiaoRes = qxPkg.bundle.resources.find((r) => r.key === 'jiaoUntil')
   jiaoRes.opens[2].dur = 5
-  qxPkg.bundle.stateWrites.find((w) => w.res === '千咲.jiaoUntil' && w.legacyRule === 6).value.value = 't + 5'
+  qxPkg.bundle.stateWrites.find((w) => w.res === '千咲.jiaoUntil' && w.legacyRule === 7).value.value = 't + 5'
   const mut = run({ ...input, resourceModelRuntime: 1, resourceModel: [qxPkg] })
-  const mutSix = ledgerOf(mut, 'jiaoUntil').filter((entry) => entry.rule === 6)
+  const mutSix = ledgerOf(mut, 'jiaoUntil').filter((entry) => entry.rule === 7)
   assert.equal(mutSix[0].after, 13, '变异后 B 的绞痕截止 = 8 + 5')
   assert.ok(mut.total < on.total, 't=20 的命中掉出终焉窗 ⇒ 总伤必降')
   assert.equal(Math.round(hitOf(on).at(-1)), 46294, 'legacy 末击（t=20，窗内）')
@@ -942,12 +942,12 @@ test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly �
   assert.deepEqual(fp.flag, { compiled: 1, runtime: 1, effective: 1 })
   assert.equal(fp.algorithm, 'fnv1a64')
   assert.match(fp.digest, /^[0-9a-f]{16}$/)
-assert.equal(fp.packages.length, 414, 'B4：全库资源逐条留痕（412 = 404 + dmg-feixue-hy-gain 绯雪【寒意·显示满值】1 + dmg-r4-followup 爱弥斯即刻响应 1/安可白咩失序 1/守岸人坍缩核排程 3 + dmg-r5-readers 卡提希娅【sqxh 窗容器】1 + dmg-r5-form-followup 千咲【电锯模式】1）')
-  assert.equal(fp.counts.packages, 414)
-  assert.equal(fp.counts.pilots, 414)
-  assert.equal(fp.counts.admitted, 414, 'B5a/p0/g4/jingran/dengdeng-light/linna-patrol/mofei-layers/linna-c3-mofei-card/res-g6/res-g5/g6-readers/res-g3/g5-readers 准入实测：412 条资源全部结构合规（含 dmg-r5-scatter-a 新增 23 条、dmg-r4-windows 新增 11 条、dmg-r5-form-c 新增 11 条、dmg-feixue-hy-gain 新增 1 条、dmg-r4-followup 新增 5 条、dmg-r5-readers 新增 1 条、dmg-r5-form-followup 新增 1 条）（改数必须回写报告并重跑 426 轴双跑）')
+assert.equal(fp.packages.length, 416, 'B4：全库资源逐条留痕（416 = 404 + dmg-feixue-hy-gain 绯雪【寒意·显示满值】1 + dmg-r4-followup 爱弥斯即刻响应 1/安可白咩失序 1/守岸人坍缩核排程 3 + dmg-r5-readers 卡提希娅【sqxh 窗容器】1 + dmg-r5-form-followup 千咲【电锯模式】1）')
+  assert.equal(fp.counts.packages, 416)
+  assert.equal(fp.counts.pilots, 416)
+  assert.equal(fp.counts.admitted, 416, 'B5a/p0/g4/jingran/dengdeng-light/linna-patrol/mofei-layers/linna-c3-mofei-card/res-g6/res-g5/g6-readers/res-g3/g5-readers 准入实测：412 条资源全部结构合规（含 dmg-r5-scatter-a 新增 23 条、dmg-r4-windows 新增 11 条、dmg-r5-form-c 新增 11 条、dmg-feixue-hy-gain 新增 1 条、dmg-r4-followup 新增 5 条、dmg-r5-readers 新增 1 条、dmg-r5-form-followup 新增 1 条）（改数必须回写报告并重跑 426 轴双跑）')
   assert.equal(fp.counts.blocked, 0, 'B5a：blocked 清零（B4 的 37 条已逐条清；任何新增 blocked 都必须重新评审）')
-  assert.equal(fp.counts.admitted + fp.counts.blocked, 414)
+  assert.equal(fp.counts.admitted + fp.counts.blocked, 416)
   assert.ok(fp.packages.every((p) => /^[0-9a-f]{64}$/.test(p.sha256)), '每个 pilot 的源包 sha256 必须留痕')
   assert.deepEqual(fp.packages.map((p) => p.rid).slice().sort(), fp.packages.map((p) => p.rid).slice().sort())
   assert.equal(fp.counts.writes, 0, '未变异 ⇒ 0 写')
@@ -1007,9 +1007,9 @@ test('⑬ B4 准入：60 包六维逐项标记、未准入资源不得被 flag �
   const on = run({ ...base, resourceModelRuntime: 1 })
   assert.equal(on.total, off.total, '显式开启与显式关闭在这条轴上必须逐位相同')
   const adm = on.resourceModelRuntime.admission
-assert.equal(adm.total, 414, '全库资源条数（dmg-r5-form-c：393 + 11；dmg-feixue-hy-gain：404 + 1；dmg-r4-followup：405 + 5；dmg-r5-readers：410 + 1；dmg-r5-form-followup：411 + 1）')
+assert.equal(adm.total, 416, '全库资源条数（dmg-r5-form-c：393 + 11；dmg-feixue-hy-gain：404 + 1；dmg-r4-followup：405 + 5；dmg-r5-readers：410 + 1；dmg-r5-form-followup：411 + 1；parallel/dodge-consumers：412 + 2；qx-energy-formula：414 + 2）')
   assert.equal(adm.total, adm.supported + adm.blocked)
-  assert.equal(adm.supported, 414, 'B5a/p0/g4/jingran/dengdeng-light/linna-patrol/mofei-layers/linna-c3-mofei-card/res-g6/res-g5/g6-readers/res-g3/g5-readers 准入实测：B4 的 37 条 blocked 已按七类根因清理（B5a）；p0 新增 9 条、g4 新增 9 条、jingran 新增 2 条、dengdeng-light 新增 3 条、linna-patrol 新增 2 条、mofei-layers 新增 2 条、linna-c3-mofei-card 新增 2 条、res-g6 新增 3 条、res-g5 新增 13 条、g6-readers 新增 2 条、res-g3 新增 9 条、g5-readers 新增 7 条、dmg-r2-qiuluo 新增 7 条、dmg-r3-emptyblocks 新增 12 条资源、dmg-r5-system-b 新增 13 条资源、dmg-r5-scatter-a 新增 23 条资源、dmg-r4-windows 新增 11 条资源、dmg-r5-form-c 新增 11 条资源、dmg-feixue-hy-gain 新增 1 条资源、dmg-r4-followup 新增 5 条资源、dmg-r5-readers 新增 1 条资源、dmg-r5-form-followup 新增 1 条资源、parallel/dodge-consumers 新增 2 条资源全部 supported')
+  assert.equal(adm.supported, 416, 'B5a/p0/g4/jingran/dengdeng-light/linna-patrol/mofei-layers/linna-c3-mofei-card/res-g6/res-g5/g6-readers/res-g3/g5-readers 准入实测：B4 的 37 条 blocked 已按七类根因清理（B5a）；p0 新增 9 条、g4 新增 9 条、jingran 新增 2 条、dengdeng-light 新增 3 条、linna-patrol 新增 2 条、mofei-layers 新增 2 条、linna-c3-mofei-card 新增 2 条、res-g6 新增 3 条、res-g5 新增 13 条、g6-readers 新增 2 条、res-g3 新增 9 条、g5-readers 新增 7 条、dmg-r2-qiuluo 新增 7 条、dmg-r3-emptyblocks 新增 12 条资源、dmg-r5-system-b 新增 13 条资源、dmg-r5-scatter-a 新增 23 条资源、dmg-r4-windows 新增 11 条资源、dmg-r5-form-c 新增 11 条资源、dmg-feixue-hy-gain 新增 1 条资源、dmg-r4-followup 新增 5 条资源、dmg-r5-readers 新增 1 条资源、dmg-r5-form-followup 新增 1 条资源、parallel/dodge-consumers 新增 2 条资源、qx-energy-formula 新增 2 条资源全部 supported')
   assert.equal(adm.blocked, 0, 'B5a：blocked=0；真歧义必须逐条 pending 并停止，不许强行清零')
   assert.equal(on.resourceModelRuntime.counts.admitted, adm.supported)
   assert.equal(on.resourceModelRuntime.counts.blocked, adm.blocked)

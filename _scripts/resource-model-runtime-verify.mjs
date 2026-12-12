@@ -96,9 +96,13 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 //   秧秧·玄翎【dodgeWin（成功闪避可触发窗口，window）】1 ＋ 丹瑾【djDodge（绯光·逐影触发窗口，stack：dur 表达式
 //   `axisVal('djDodgeWin')`）】1。两条都是「事件账」：**零伤**（不造命中、不进伤害账本），
 //   读者分别是「消耗 50【流响】的事件规则」与静态条目 `dj_pass_gz` 的 `resGate`；默认窗长 0 ⇒ baseline 0 漂移
-//   （丹瑾两张成对卡按 `--relock=pending` 留痕重锁：门从手填改真事件、两臂各补一条 s1 行）。
+//   （丹瑾两张成对卡按 `--relock=verified` 留痕重锁：门从手填改真事件、两臂各补一条 s1 行）。
 //   角色包仍 64（角色 60）。
-const ADMISSION_POLICY = Object.freeze({ total: 414, supported: 414, blocked: 0 })
+// ★ qx-energy-formula（2026-12-12）：千咲两条**计时/闸门**资源 ⇒ 412 → **414**（+2）：
+//   `res.sawUntil`（电锯模式到期时刻：进入模式 e11/e12 与模式内每次造成伤害刷新 `t+6`，超时退出）与
+//   `res.qxMxBan`（掠行后 1 秒内不按秒获得【命弦·本流】）。两条都**没有乘区/倍率读者**（只驱动资源账与形态位）；
+//   角色包仍 64（角色 60）。同批把【锯环残响】的生成/消耗接成 Wu 的倍率公式（不新增资源，只改量）。
+const ADMISSION_POLICY = Object.freeze({ total: 416, supported: 416, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)

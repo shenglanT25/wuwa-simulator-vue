@@ -17813,7 +17813,7 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,yhSfHit,jxQiHit,qxMxPerSec,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,yyDodgeWin,djDodgeWin,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt,bltHcGain,agsZsGain,agsQbGain,ankSxzGain,shTshHit"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,yhSfHit,jxQiHit,qxMxPerSec,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,ktlWater5,yyLxUse,yyDodgeWin,djDodgeWin,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt,bltHcGain,agsZsGain,agsQbGain,ankSxzGain,shTshHit"
       && o.defs.linFlowDir === 1 && o.defs.linCombat === 1 && o.defs.linChargeTicks === 0
       // ★ parallel/dodge-consumers（2026-12-12）：两条**窗口秒数**（原文都只写「一定时间内」，没给数）
       //   默认 **0 = 窗不开**（与改前「条件不达」等价 ⇒ 0 数字漂移），口径同 `yyLxUse`。
@@ -17865,10 +17865,12 @@ export async function runAll() {
       //   `ssXwOff` 显式 0、其余穗穗卡在延奏前都进过濯雨时（e01/变1 清空【芳菲信】）⇒ 真实值 0）、
       //   `ssXwIv` 默认 **6** 秒（Wu 口径；原文只写「飞仙演舞一定时间后」，没给数 ⇒ 缺外参 ⇒ 轴级输入 + 固定默认）。
       && o.defs.ssXwFfx === -1 && o.defs.ssXwIv === 6
-      // ★ multiplier-pool-resources（2026-12-10）：倍率池资源「原文没给的单次量」的三个输入 ——
+      // ★ multiplier-pool-resources（2026-12-10）+ qx-energy-formula（2026-12-12）：倍率池资源的轴级输入 ——
+      //   千咲【锯环残响】的生成/消耗已接成 Wu 的倍率公式 ⇒ `qxSawHit`/`qxSawUse` **已删除**（键表里不再有这两项）；
+      //   秧秧·玄翎常态攻击消耗 `yyLxUse` 仍是「原文没给单次量」⇒ 默认 0。
       //   **全部默认 0**（= 不凭空造数字；既有轴一位不动）。千咲常态攻击/解弦之眼获得、千咲锯环命中消耗、
       //   秧秧·玄翎常态攻击消耗。
-      && o.defs.qxSawHit === 0 && o.defs.qxSawUse === 0 && o.defs.yyLxUse === 0
+      && o.defs.yyLxUse === 0
       // ★ wanderer-resources（2026-12-10）：漂泊者四属性「原文没给的单次量」的四个输入 —— **全部默认 0**
       //   （电涌每次回复 / 霆怒每次回复 / 尘微之声每次回复 / 暗流每次积攒；气动【弦风息】原文全给了数 ⇒ 无输入）。
       && o.defs.wdDyHit === 0 && o.defs.wdTnHit === 0 && o.defs.wdCwHit === 0 && o.defs.wdAlHit === 0
@@ -40881,7 +40883,8 @@ let c548 = false, n548 = "";
       //   判据形状不变（= 声明里恰好这些键，`Object.keys().sort()` 后的稳定序）。
       // ★ dmg-r5-form-c（2026-12-12）：【电锯热力】/【命弦·本流】/`qxMxLast` 三条 ⇒ res 键再 +3（形状判据同步）。
       // ★ dmg-r5-form-followup（2026-12-12）：再加【电锯模式】形态位 ⇒ res 键 +1（共 +4）。
-      && sp.resInit === -99 && JSON.stringify(sp.resKeys) === '["c1FixAt","c1FixDone","jiaoUntil","jxUntil","qxMxLast","xianUntil","命弦本流","电锯模式","电锯热力","锯环残响"]'
+      // ★ qx-energy-formula（2026-12-12）：再＋`sawUntil`（电锯模式 6 秒到期）与 `qxMxBan`（掠行后 1 秒禁止按秒回复）⇒ res 键 +2。
+      && sp.resInit === -99 && JSON.stringify(sp.resKeys) === '["c1FixAt","c1FixDone","jiaoUntil","jxUntil","qxMxBan","qxMxLast","sawUntil","xianUntil","命弦本流","电锯模式","电锯热力","锯环残响"]'
       && Number(sp.r6chain) === 6 && sp.r6if.indexOf("t <= res.jiaoUntil") >= 0
       && JSON.stringify((sp.r6ids || []).slice().sort()) === '["ch__6_effectdeep_8","ch__6_vuln_9"]'
       && sp.apxLack.indexOf("一定时间内") >= 0 && sp.apxLack.indexOf("已由 parallel/cons3") >= 0
@@ -50460,10 +50463,13 @@ let c548 = false, n548 = "";
         manual: multOf(sim([mk('千咲','r21',{res:40})]), 'r21') };
       var qg = sim([mk('千咲','r31',{jh:0}), mk('千咲','变1')]);
       out.qx.gain = qg.mech['千咲']['锯环残响'];
-      if (window.AxisIn) AxisIn.set('qxSawHit', 5);
+      // ★ qx-energy-formula（2026-12-12）：生成/消耗已全部接成 Wu 的倍率公式，**轴级 qxSawHit/qxSawUse 已删除**
+      //   ⇒ 这里改成按公式对拍：a01 33.42/8.3 = 4.026506｜e01 35.79/5.8 = 6.170690｜e22 扣 85.12/1.8
       var qh = sim([mk('千咲','a01',{jh:0})]);
       out.qx.hitGain = qh.mech['千咲']['锯环残响'];
-      if (window.AxisIn) AxisIn.reset();
+      out.qx.e01Gain = sim([mk('千咲','e01',{jh:0})]).mech['千咲']['锯环残响'];
+      out.qx.useE22 = sim([mk('千咲','e22')]).mech['千咲']['锯环残响'];
+      out.qx.useE21 = sim([mk('千咲','e21')]).mech['千咲']['锯环残响'];
       // 赞妮：空行自动吃满 40 / 显式 0 / 手填 5
       var z0 = sim([mk('赞妮','z13')]);
       out.zn = { def: multOf(z0,'z13'), after: z0.mech['赞妮']['yan'],
@@ -50513,7 +50519,9 @@ let c548 = false, n548 = "";
     const znOk = near(d.zn.def, 397.63 + 9.95 * 40) && d.zn.after === 60
       && near(d.zn.zero, 397.63) && near(d.zn.manual, 397.63 + 9.95 * 5);
     // ⑤ 生成
-    const genOk = d.qx.gain === 60 && d.qx.hitGain === 5
+    const genOk = d.qx.gain === 60 && Math.abs(d.qx.hitGain - 33.42 / 8.3) < 1e-9
+      && Math.abs(d.qx.e01Gain - 35.79 / 5.8) < 1e-9
+      && Math.abs(d.qx.useE22 - (100 - 85.12 / 1.8)) < 1e-9 && d.qx.useE21 === 0
       && d.yy.afterE01 === 100 && d.yy.afterZ51 === 0
       && near(d.yy.erOn, 1.2) && near(d.yy.erOff, 1.0);
     // ⑦ 反向
@@ -50526,7 +50534,8 @@ let c548 = false, n548 = "";
       + "｜③今汐 e42 空行 " + d.jin.def + "（基础 " + d.jin.base + " + 44.54×50）、显式0 " + d.jin.zero + "、手填10 " + d.jin.manual
       + "；千咲 r21 空行 " + d.qx.def + "（+2.59×100）、清空后 " + d.qx.after + "、显式0 " + d.qx.zero + "、手填40 " + d.qx.manual
       + "；赞妮 z13 空行 " + d.zn.def + "（+9.95×40）、焰光终态 " + d.zn.after + "、显式0 " + d.zn.zero + "、手填5 " + d.zn.manual
-      + "｜④生成 千咲 r31+变1 " + d.qx.gain + "（0 起 40+20）、qxSawHit=5 普攻 " + d.qx.hitGain
+      + "｜④生成 千咲 r31+变1 " + d.qx.gain + "（0 起 40+20）、a01 公式 " + d.qx.hitGain + "（33.42/8.3）、"
+      + "e01 公式 " + d.qx.e01Gain + "（35.79/5.8）、e22 扣后 " + d.qx.useE22 + "（100−85.12/1.8）、e21 扣后 " + d.qx.useE21
       + "；秧秧 e01 回满 " + d.yy.afterE01 + "、z51 清空 " + d.yy.afterZ51 + "、ER 门 " + d.yy.erOn + " / 显式0 " + d.yy.erOff
       + "｜⑤反向 摘 r21 skillPool ⇒ " + R.noPool + "（还原 " + R.noPoolBack + "）、摘 DATA_RES_GAIN.resKey ⇒ 真资源终态 "
       + R.unboundRes + "（绑定后 " + R.boundRes + "）、init 改 0 ⇒ " + R.initZero + "（还原 " + R.initBack + "）";
@@ -52091,7 +52100,9 @@ let c548 = false, n548 = "";
     //   千咲已有包 ⇒ **包数仍 60**，与 `resource-model-runtime-verify.mjs` 的 ADMISSION_POLICY 同步。
     // ★ parallel/dodge-consumers 合入（2026-12-12）：412 → **414**（+2）：秧秧·玄翎【dodgeWin】1 ＋ 丹瑾【djDodge】1
     //   （通用 `dodgeSuccess` 的前两名消费者；两人都已有包 ⇒ **包数仍 60**），与 ADMISSION_POLICY 同步。
-    const pilotsOk = pilotList.length === 60 && flatPilots.length === 414
+    // ★ qx-energy-formula 合入（2026-12-12）：414 → **416**（+2）：千咲【sawUntil】1 ＋【qxMxBan】1
+    //   （电锯热力 6 秒窗与掠行禁秒；千咲已有包 ⇒ **包数仍 60**），与 ADMISSION_POLICY 同步。
+    const pilotsOk = pilotList.length === 60 && flatPilots.length === 416
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -52175,7 +52186,7 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/414 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/416 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
@@ -52187,7 +52198,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-//        ③ 包门槛：60 包 / 414 资源（parallel/dodge-consumers 起；此前 412）、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+    //        ③ 包门槛：60 包 / 416 资源（parallel/dodge-consumers 起 414、qx-energy-formula 合入起 416）、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
     //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，dmg-r5-form-c 合入起 404，dmg-feixue-hy-gain 合入起 405，dmg-r4-followup 合入起 410，dmg-r5-readers 合入起 411，dmg-r5-form-followup 合入起 412，parallel/dodge-consumers 合入起 414，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
@@ -52210,7 +52221,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 414
+    const kindsOk = flatPilots.length === 416
       && pilots.length === 60
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -59794,6 +59805,123 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "/emit=" + NF.emits + "、还原 带=" + (get834(BK, "e11", 2) || {}).has + "、逐位还原=" + o834.restored;
   } catch (e) { n834 = "ERR " + (e && e.stack); }
   add("C834", "丹瑾绯光改真dodgeSuccess(两段都+20%/默认0/窗外/旧手填失效/刷新/反向零伤)", c834, n834);
+
+
+  // ============================================================
+  //  ★ qx-energy-formula（2026-12-12）：千咲【锯环残响】生成/消耗公式 + 【电锯热力】6 秒窗 + 掠行禁秒
+  //    全部口径来自 Wu 2026-12-12 21:26 的最终确认（除数逐条给死）：
+  //      生成：常态攻击 a01/a02 = 总倍率 / 8.3；其余常态攻击（a11/a21/z01/空1/z11/a31/s01/s11/r01/r02）与
+  //            e01 解弦之眼 = 总倍率 / 5.8。
+  //      消耗：疾攻第 1 段 e21 = 总倍率 / 0.67；第 2/3 段（e22/e23）、两段长按（e24/e26）、折鸣（e25）、
+  //            坠响（r11）、电锯模式·闪避反击（s21/s22）= 总倍率 / 1.8。
+  //      热力：不做自然衰减；进入电锯模式（齿轨轮回 e11/e12）起 6 秒计时，模式内造成伤害 ⇒ 热力回满 100 并刷新计时；
+  //            连续 6 秒没造成伤害 ⇒ 下一次命中**先**退出模式（并执行退出的命弦·本流重置），该击不续命。
+  //      掠行：s31 = 施放后消耗 50 点【命弦·本流】（C5 起 25），并禁止【命弦·本流】随时间回复 1 秒。
+  //    每条都带反向自证（摘规则 ⇒ 读数变；还原 ⇒ 逐字节回来）。
+  // ============================================================
+  let c835 = false, n835 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('千咲');
+      var S = window.DATA_STATES['千咲'];
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['千咲'] = ECHO_CONFIG['千咲'] || {}; x.chain = ch || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '千咲', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function st(r){ return (r.mech || {})['千咲'] || {}; }
+      function dmgs(r){ return (r.hits || []).map(function(h){ return h.dmg; }); }
+      AxisIn.reset();
+      var M = {}; (window.DATA_SKILLS_DB['千咲'] || []).forEach(function(s){ M[s.code] = s.mult; });
+      var out = { mult: {}, gen: {}, use: {}, once: {}, w01: {}, mode: {}, heat: {}, ban: {}, rev: {} };
+      // ① 生成：a01/a02 = /8.3；a11/s01/e01 = /5.8
+      var GEN = [['a01', 8.3], ['a02', 8.3], ['a11', 5.8], ['s01', 5.8], ['e01', 5.8]];
+      GEN.forEach(function(g){ out.mult[g[0]] = M[g[0]]; out.gen[g[0]] = st(sim([mk(g[0], 0.5, { jh: 0 })]))['锯环残响']; });
+      // ② 消耗：从满 100 起手（显式 jh:100）扣完的余量
+      var USE = [['e21', 0.67], ['e22', 1.8], ['e23', 1.8], ['e24', 1.8], ['e25', 1.8], ['e26', 1.8], ['r11', 1.8], ['s21', 1.8], ['s22', 1.8]];
+      USE.forEach(function(g){ out.mult[g[0]] = M[g[0]]; out.use[g[0]] = st(sim([mk(g[0], 0.5)]))['锯环残响']; });
+      // ③ oncePerAction：一行 times:3 与 times:1 同量（生成与消耗两侧）
+      out.once.gen1 = st(sim([mk('a01', 0.5, { jh: 0 })]))['锯环残响'];
+      out.once.gen3 = st(sim([mk('a01', 0.5, { jh: 0, times: 3 })]))['锯环残响'];
+      out.once.use1 = st(sim([mk('e22', 0.5)]))['锯环残响'];
+      out.once.use3 = st(sim([mk('e22', 0.5, { times: 3 })]))['锯环残响'];
+      // ④ W-01：池子有/无都不吞技能 ⇒ 伤害逐位同
+      out.w01.e21 = JSON.stringify(dmgs(sim([mk('e21', 0.5, { jh: 0 })]))) === JSON.stringify(dmgs(sim([mk('e21', 0.5)])));
+      out.w01.e22 = JSON.stringify(dmgs(sim([mk('e22', 0.5, { jh: 0 })]))) === JSON.stringify(dmgs(sim([mk('e22', 0.5)])));
+      // ⑤ 电锯模式：e11 进入（sawUntil = t+6）；模式内造成伤害 ⇒ 热力 100 + 计时刷新；6 秒不作 ⇒ 先退出再结算
+      var e1 = st(sim([mk('e11', 1)]));
+      out.mode.enter = e1['电锯模式']; out.mode.until = e1['sawUntil'];
+      var h0 = sim([mk('e11', 1, { qxHeat: 0 })]);
+      out.heat.afterEnter = st(h0)['电锯热力'];
+      var h1 = sim([mk('e11', 1, { qxHeat: 0 }), mk('a01', 3, { qxHeat: 0 })]);
+      out.heat.afterDmg = st(h1)['电锯热力']; out.heat.refresh = st(h1)['sawUntil'];
+      // 超时：e11@1（until 7）→ a01@8 ⇒ 这一击**先**退出（模式 0 / 命弦本流回 100 / 热力不因它回满）
+      var ex = sim([mk('e11', 1, { qxHeat: 0, qxMx: 40 }), mk('a01', 8, { qxHeat: 0, qxMx: 40 })]);
+      out.mode.afterExpire = st(ex)['电锯模式']; out.mode.mxReset = st(ex)['命弦本流'];
+      out.mode.untilAfter = st(ex)['sawUntil']; out.heat.notRevived = st(ex)['电锯热力'];
+      // r21 也是退出点（原文「施放该技能时，退出电锯模式并清空锯环残响」）
+      var r21 = sim([mk('e11', 1), mk('r21', 2)]);
+      out.mode.r21Exit = st(r21)['电锯模式']; out.mode.r21Mx = st(r21)['命弦本流'];
+      // ⑥ 掠行：s31 消耗 50（C5 起 25）+ 禁秒 1 秒
+      out.ban.zero = st(sim([mk('s31', 1, { qxMx: 0 })]))['命弦本流'];
+      out.ban.c0 = st(sim([mk('s31', 1)]))['命弦本流'];
+      out.ban.c0ban = st(sim([mk('s31', 1)]))['qxMxBan'];
+      out.ban.c5 = st(sim([mk('s31', 1)], 5))['命弦本流'];
+      out.ban.empty = st(sim([mk('s31', 1, { qxMx: 0 })]))['命弦本流'];
+      // 禁秒：轴级 qxMxPerSec = 10 ⇒ 掠行后 1 秒内的命中不回复，过了 1 秒才回
+      AxisIn.set('qxMxPerSec', 10);
+      out.ban.perOn = st(sim([mk('a01', 0.5, { qxMx: 0 }), mk('a01', 2.5, { qxMx: 0 })]))['命弦本流'];
+      out.ban.perBan = st(sim([mk('a01', 0.5, { qxMx: 0 }), mk('s31', 1, { qxMx: 0 }), mk('a01', 1.5, { qxMx: 0 })]))['命弦本流'];
+      AxisIn.reset();
+      // ⑦ 反向自证（逐处改坏 → 读数变 → 还原）
+      var R = S.rules, iGen17 = -1, iUse19 = -1, iExit = -1, iHeat = -1;
+      for (var i = 0; i < R.length; i++) {
+        var r = R[i] || {};
+        if (r.gain && r.gain['锯环残响'] && r.when && (r.when.skills || []).indexOf('a01') >= 0) iGen17 = i;
+        if (r.take && r.take['锯环残响'] && r.when && r.when.skill === 'e21') iUse19 = i;
+        if (r.if && String(r.if).indexOf('res.sawUntil') >= 0) iExit = i;
+        if (r.if && String(r.if).indexOf('res.电锯模式 > 0 && mainMult > 0') === 0) iHeat = i;
+      }
+      if (iGen17 >= 0) { var bg = R[iGen17].gain; R[iGen17].gain = {}; out.rev.noGen = st(sim([mk('a01', 0.5, { jh: 0 })]))['锯环残响']; R[iGen17].gain = bg; }
+      out.rev.noGenBack = st(sim([mk('a01', 0.5, { jh: 0 })]))['锯环残响'];
+      if (iUse19 >= 0) { var bt = R[iUse19].take; R[iUse19].take = {}; out.rev.noUse = st(sim([mk('e21', 0.5)]))['锯环残响']; R[iUse19].take = bt; }
+      out.rev.noUseBack = st(sim([mk('e21', 0.5)]))['锯环残响'];
+      if (iExit >= 0) { var bi = R[iExit].if; R[iExit].if = 'false'; out.rev.noExit = st(sim([mk('e11', 1, { qxHeat: 0 }), mk('a01', 8, { qxHeat: 0 })]))['电锯模式']; R[iExit].if = bi; }
+      out.rev.noExitBack = st(sim([mk('e11', 1, { qxHeat: 0 }), mk('a01', 8, { qxHeat: 0 })]))['电锯模式'];
+      if (iHeat >= 0) { var bh = R[iHeat].set; R[iHeat].set = {}; out.rev.noHeat = st(sim([mk('e11', 1, { qxHeat: 0 }), mk('a01', 3, { qxHeat: 0 })]))['电锯热力']; R[iHeat].set = bh; }
+      out.rev.noHeatBack = st(sim([mk('e11', 1, { qxHeat: 0 }), mk('a01', 3, { qxHeat: 0 })]))['电锯热力'];
+      out.rev.idx = [iGen17, iUse19, iExit, iHeat];
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    const G = [['a01', 8.3], ['a02', 8.3], ['a11', 5.8], ['s01', 5.8], ['e01', 5.8]];
+    const U = [['e21', 0.67], ['e22', 1.8], ['e23', 1.8], ['e24', 1.8], ['e25', 1.8], ['e26', 1.8], ['r11', 1.8], ['s21', 1.8], ['s22', 1.8]];
+    const genOk = G.every(([c, d]) => near(o.gen[c], o.mult[c] / d));
+    const useOk = U.every(([c, d]) => near(o.use[c], Math.max(0, 100 - o.mult[c] / d)));
+    const onceOk = near(o.once.gen1, o.once.gen3) && near(o.once.use1, o.once.use3) && o.once.gen1 > 0;
+    const w01Ok = o.w01.e21 === true && o.w01.e22 === true;
+    const modeOk = o.mode.enter === 1 && near(o.mode.until, 7) && o.mode.afterExpire === 0
+      && o.mode.mxReset === 100 && near(o.mode.untilAfter, -1) && o.mode.r21Exit === 0 && o.mode.r21Mx === 100;
+    const heatOk = o.heat.afterEnter === 0 && o.heat.afterDmg === 100 && near(o.heat.refresh, 9)
+      && o.heat.notRevived === 0;
+    const banOk = o.ban.c0 === 50 && near(o.ban.c0ban, 2) && o.ban.c5 === 75 && o.ban.empty === 0
+      && o.ban.perOn > 0 && o.ban.perBan === 0;
+    const revOk = o.rev.noGen === 0 && o.rev.noGenBack > 0
+      && o.rev.noUse === 100 && o.rev.noUseBack === 0
+      && o.rev.noExit === 1 && o.rev.noExitBack === 0
+      && o.rev.noHeat === 0 && o.rev.noHeatBack === 100 && o.restore === true;
+    c835 = genOk && useOk && onceOk && w01Ok && modeOk && heatOk && banOk && revOk;
+    n835 = "①生成(÷8.3/5.8) " + JSON.stringify(o.gen) + " ｜②消耗 " + JSON.stringify(o.use)
+      + " ｜③oncePerAction gen " + o.once.gen1 + "/" + o.once.gen3 + " use " + o.once.use1 + "/" + o.once.use3
+      + " ｜④W-01 伤害逐位同 e21=" + o.w01.e21 + " e22=" + o.w01.e22
+      + " ｜⑤模式 进入 " + o.mode.enter + " until " + o.mode.until + " 超时后 " + o.mode.afterExpire + "/命弦 " + o.mode.mxReset + "/until " + o.mode.untilAfter + " r21退出 " + o.mode.r21Exit
+      + " ｜⑥热力 进模后 " + o.heat.afterEnter + "、造成伤害后 " + o.heat.afterDmg + "（until " + o.heat.refresh + "）、超时那击不续命 " + o.heat.notRevived
+      + " ｜⑦掠行 满值→" + o.ban.c0 + "（ban " + o.ban.c0ban + "）C5→" + o.ban.c5 + " 空池→" + o.ban.empty + " 按秒 无ban " + o.ban.perOn + " / ban内 " + o.ban.perBan
+      + " ｜⑧反向 摘生成 " + o.rev.noGen + "（还原 " + o.rev.noGenBack + "）、摘消耗 " + o.rev.noUse + "（还原 " + o.rev.noUseBack
+      + "）、摘超时 " + o.rev.noExit + "（还原 " + o.rev.noExitBack + "）、摘热力重置 " + o.rev.noHeat + "（还原 " + o.rev.noHeatBack + "）"
+      + "｜⑨逐字节还原 " + (o.restore === true ? "✓" : "✗") + "｜规则下标 " + JSON.stringify(o.rev.idx);
+  } catch (e) { n835 = "ERR " + (e && e.stack); }
+  add("C835", "千咲锯环残响生成/消耗公式(÷8.3·÷5.8·÷0.67·÷1.8)+电锯热力6秒窗+掠行50/25禁秒(oncePerAction·W-01·反向)", c835, n835);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 414,
-    "total": 414
+    "supported": 416,
+    "total": 416
   },
   "resources": [
     {
@@ -861,14 +861,14 @@
       },
       "key": "c1FixAt",
       "kind": "form",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.c1FixAt",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
           10,
-          9
+          11
         ],
         "resource": "bundle.resources[key=\"c1FixAt\"]",
         "sources": [],
@@ -892,14 +892,14 @@
       },
       "key": "c1FixDone",
       "kind": "flag",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.c1FixDone",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          7,
-          9
+          10,
+          8
         ],
         "resource": "bundle.resources[key=\"c1FixDone\"]",
         "sources": [],
@@ -923,15 +923,15 @@
       },
       "key": "jiaoUntil",
       "kind": "window",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.jiaoUntil",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          0,
           1,
-          6
+          2,
+          7
         ],
         "resource": "bundle.resources[key=\"jiaoUntil\"]",
         "sources": [],
@@ -956,13 +956,13 @@
       },
       "key": "jxUntil",
       "kind": "window",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.jxUntil",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          5
+          6
         ],
         "resource": "bundle.resources[key=\"jxUntil\"]",
         "sources": [],
@@ -980,27 +980,91 @@
         "reader": "na",
         "target": "na",
         "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
+      "key": "qxMxBan",
+      "kind": "window",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
+      "reasons": [],
+      "rid": "千咲.qxMxBan",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          25
+        ],
+        "resource": "bundle.resources[key=\"qxMxBan\"]",
+        "sources": [],
+        "stateWrites": [
+          "千咲.qxMxBan#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "千咲",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
         "window": "na",
         "write": "supported"
       },
       "key": "qxMxLast",
       "kind": "form",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.qxMxLast",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          20,
-          24,
-          25
+          0,
+          23,
+          27,
+          28
         ],
         "resource": "bundle.resources[key=\"qxMxLast\"]",
         "sources": [],
         "stateWrites": [
           "千咲.qxMxLast#set1",
           "千咲.qxMxLast#set2",
-          "千咲.qxMxLast#set3"
+          "千咲.qxMxLast#set3",
+          "千咲.qxMxLast#set4"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "千咲",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
+      "key": "sawUntil",
+      "kind": "window",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
+      "reasons": [],
+      "rid": "千咲.sawUntil",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          0,
+          22,
+          24
+        ],
+        "resource": "bundle.resources[key=\"sawUntil\"]",
+        "sources": [],
+        "stateWrites": [
+          "千咲.sawUntil#set1",
+          "千咲.sawUntil#set2",
+          "千咲.sawUntil#set3"
         ]
       },
       "status": "supported"
@@ -1018,13 +1082,13 @@
       },
       "key": "xianUntil",
       "kind": "window",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.xianUntil",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          3
+          4
         ],
         "resource": "bundle.resources[key=\"xianUntil\"]",
         "sources": [],
@@ -1047,7 +1111,7 @@
       },
       "key": "命弦本流",
       "kind": "count",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.命弦本流",
       "sourceAnchors": {
@@ -1055,10 +1119,11 @@
           "千咲.命弦本流#use1"
         ],
         "legacyRules": [
-          20,
-          22,
+          0,
           23,
-          25
+          25,
+          26,
+          28
         ],
         "resource": "bundle.resources[key=\"命弦本流\"]",
         "sources": [
@@ -1066,7 +1131,8 @@
           "千咲.命弦本流#src2"
         ],
         "stateWrites": [
-          "千咲.命弦本流#set1"
+          "千咲.命弦本流#set1",
+          "千咲.命弦本流#set2"
         ]
       },
       "status": "supported"
@@ -1084,20 +1150,22 @@
       },
       "key": "电锯模式",
       "kind": "count",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.电锯模式",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          20,
-          21
+          0,
+          23,
+          24
         ],
         "resource": "bundle.resources[key=\"电锯模式\"]",
         "sources": [],
         "stateWrites": [
           "千咲.电锯模式#set1",
-          "千咲.电锯模式#set2"
+          "千咲.电锯模式#set2",
+          "千咲.电锯模式#set3"
         ]
       },
       "status": "supported"
@@ -1115,13 +1183,13 @@
       },
       "key": "电锯热力",
       "kind": "count",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.电锯热力",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          19
+          22
         ],
         "resource": "bundle.resources[key=\"电锯热力\"]",
         "sources": [],
@@ -1138,32 +1206,36 @@
         "kind": "supported",
         "reader": "na",
         "target": "na",
-        "unknown": "supported",
+        "unknown": "na",
         "window": "na",
         "write": "supported"
       },
       "key": "锯环残响",
       "kind": "energy",
-      "packageSha256": "19a746f193b799c53ee9c1c3ab78070003267bdc90d17f8dd30849e4cb39bd0d",
+      "packageSha256": "a2abb79a1322782bf9009fd3b3f3f5e4a283e5f9fa4895192189b2e3dde4226c",
       "reasons": [],
       "rid": "千咲.锯环残响",
       "sourceAnchors": {
         "consumers": [
           "千咲.锯环残响#use1",
-          "千咲.锯环残响#use2"
+          "千咲.锯环残响#use2",
+          "千咲.锯环残响#use3"
         ],
         "legacyRules": [
-          14,
           15,
           16,
           17,
-          18
+          18,
+          19,
+          20,
+          21
         ],
         "resource": "bundle.resources[key=\"锯环残响\"]",
         "sources": [
           "千咲.锯环残响#src1",
           "千咲.锯环残响#src2",
-          "千咲.锯环残响#src3"
+          "千咲.锯环残响#src3",
+          "千咲.锯环残响#src4"
         ],
         "stateWrites": []
       },
@@ -13442,9 +13514,9 @@
       }
     },
     "data": {
-      "bytes": 1555942,
+      "bytes": 1565593,
       "file": "data/机制-状态.js",
-      "sha256": "d029294440560e78befc8527dc8a12b4a8f9fabb09f4dd9d5382fa41151f4f56"
+      "sha256": "a7eac55544172df4e3be2d00e191d1a9638eb30780aa4cca43051a140af0ef7d"
     },
     "engine": {
       "bytes": 1448758,
@@ -13452,14 +13524,14 @@
       "sha256": "c1b463d587413711ae5d9acf984c3d2124e04f7eaa2e8e4be7f4074668eb05a7"
     },
     "generator": {
-      "bytes": 31278,
+      "bytes": 31828,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "fcc42dc653cd486f84f9da6805697258d0af1f0b7b04d80acd610fbef6adcf1d"
+      "sha256": "10acc676cc3b71fc4effc91177caf7e0962222e0b90476bc8cdb36d36d01b807"
     },
     "packages": {
-      "bytes": 978838,
+      "bytes": 985322,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "9f6c8813a588ea98f31499daa42fad5d08d9609043d6bfb103cdd7daa95dae9b"
+      "sha256": "0acb9078dfd56ad375c93ea01b3cbb740279a1a42dab04d94cd62686cb239304"
     },
     "runtime": {
       "bytes": 105274,
@@ -13478,41 +13550,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 414,
+        "na": 416,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 414
+        "supported": 416
       },
       "reader": {
         "blocked": 0,
-        "na": 367,
+        "na": 369,
         "supported": 47
       },
       "target": {
         "blocked": 0,
-        "na": 411,
+        "na": 413,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 378,
-        "supported": 36
+        "na": 381,
+        "supported": 35
       },
       "window": {
         "blocked": 0,
         "na": 332,
-        "supported": 82
+        "supported": 84
       },
       "write": {
         "blocked": 0,
         "na": 7,
-        "supported": 407
+        "supported": 409
       }
     },
-    "supported": 414,
-    "total": 414
+    "supported": 416,
+    "total": 416
   }
 }
