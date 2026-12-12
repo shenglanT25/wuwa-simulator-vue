@@ -183,7 +183,7 @@
 | `… --default-vs-explicit-off` | 0 | **425 ｜ 差异 0**；默认臂 `compiled=1/effective=1`、关闭臂 `1/0` |
 | `… --admission --check` | 0 | **CHECK PASS**；resources=311、supported=311、blocked=0、sha256 `46354659…` |
 | `node ui-v2/build/resourceModelPackages.js --check` | 0 | **PASS**；bytes=725,058 |
-| `cd ui-v2 && npm test` | 0 | **tests 456 / pass 456 / fail 0 / skipped 0** |
+| `cd ui-v2 && npm test` | 0 | **tests 456 / pass 456 / fail 0 / skipped 0**（提交后复跑同为 456/456） |
 | `node _scripts/agent-text-lint.mjs --root . --json --strict-path-refs` | 0 | `ok:true`；errors **0** / warnings **0** / 检查项 **29/29**；`--selftest` **16/16 PASS** |
 | `node _scripts/doc-code-drift-check.mjs --json` | 0 | documents **11** / violations **0** |
 | `node _scripts/check-paths.mjs --json` | 0 | filesScanned **350** / violations **0** |
@@ -228,7 +228,8 @@
 
 ## 10. 提交与工作树
 
-- 分支 `parallel/dmg-g6-readers`，起点 `668063a3`；**未推送**。
+- 分支 `parallel/dmg-g6-readers`，起点 `668063a3`，实现提交 **`d3efe475`**（81 文件，+1523 −1590）；**未推送**。
+- 提交后干净树复跑：`test-engine` **774**、`baseline-run` **1254/1254**、`schema-check` H=0/W=72、admission `--check` PASS（311/311/0）、runtime **425 轴 0 差**、packages `--check` PASS（725,058 B）、`ui-v2` **456/456**、lint 0/0/29、文档 11/0、路径 350/0（与提交前逐项相同）。
 - 显式路径提交（无 `git add -A`）；范围：`data/机制-状态.js`、`data/增益-BUFFS.js`、`鸣潮伤害模拟器.html`、`_scripts/{test-engine,baseline-gen,migrate-fingerprint,resource-model-adapter,resource-model-runtime-verify,resource-model-runtime-selftest}.mjs`、`_scripts/baseline/{manifest.json,cards/*.json}`、`_scripts/fingerprint/evcov-pre.json`、`_scripts/resource-model-admission.json`、`ui-v2/build/resourceModelPackagesData.js`、`ui-v2/tests/resourceModelRuntime.test.js`、`_memory/ADR.md`、`_memory/WORKLOG.md`、`机制交流/98-*.md`、`机制交流/103-*.md`、`_work/dmg-g6-readers.md`。
 - 未入库（按派单/惯例）：`ui-v2/dist/`、`_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md`。
 - 行尾：`data/机制-状态.js` 保持 **CRLF**；`*.mjs`/`*.js`（含 ui-v2）保持原 LF；`resource-model-admission.json` / 内联包保持单行生成格式。
