@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * resource-model-runtime-verify.mjs — B4 运行时准入的全库实测（只读生产件，不写 data/ 与基准）。
  *
@@ -49,7 +49,9 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 // ★ dmg-res-g5（2026-12-12）：露帕【狼焰/狼魂/soulUntil】3 + 露西【传输协议/根权限/tpBonus】3 +
 //   心【霆霓/xxUntil】2 + 吟霖【审判值/ylBind/punishUntil/punishNext】4 + 尤诺【灵性】1 ⇒ 296 → **309**。
 // ★ dmg-g6-readers（2026-12-12）：清宵【昙体仙身】状态旗标 + 炽霞【加麻加辣】层数 ⇒ 309 → **311**。
-const ADMISSION_POLICY = Object.freeze({ total: 311, supported: 311, blocked: 0 })
+// ★ dmg-res-g3 合入（2026-12-12）：311 → **320**（凌阳【狮魂】1 + 守岸人【实论数据】1 + 折枝 灵韵/鹤影/极意 3 +
+//   散华 冰棱/冰棘/冰川/透视 4 ⇒ 56 包 / 320 资源）。
+const ADMISSION_POLICY = Object.freeze({ total: 320, supported: 320, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)

@@ -1,10 +1,10 @@
-#!/usr/bin/env node
+﻿#!/usr/bin/env node
 /**
  * resource-model-runtime-selftest.mjs — B5b-1 常驻反向自证。
  *
-* 正臂：B5a 七类 `--chars` 定向轴子集全部走生产桥，flag off/on 逐位一致且准入 311/311（dmg-g6-readers：清宵昙体仙身 + 炽霞加麻加辣 2 条）
+* 正臂：B5a 七类 `--chars` 定向轴子集全部走生产桥，flag off/on 逐位一致且准入 320/320（dmg-g6-readers 清宵昙体仙身 + 炽霞加麻加辣 2 条 / dmg-res-g3 凌阳狮魂 + 守岸人实论数据 + 折枝三资源 + 散华四造物 9 条）
  *       （284 = dmg-jingran-xingtu 收口；+3 = dmg-dengdeng-light 的 灯灯 `ddSeg`／`ddJgLeft`／`blocked`；
- *        +2 = dmg-linna-patrol 的 琳奈 `linPatrol`／`linLgLast`；+13 = dmg-res-g5 五角色）。
+ *        +2 = dmg-linna-patrol 的 琳奈 `linPatrol`／`linLgLast`；+13 = dmg-res-g5 五角色；+9 = dmg-res-g3 四人）。
  * 反臂：逐类摘掉一项 B5a 修复（模型包证据/形状），同角色见证轴必须出现数字差异或 admission blocked；
  *       随后从规范化原文逐字节还原包，并逐字节复跑见证轴结果。
  *
@@ -99,11 +99,13 @@ const CLASSES = [
     chars: ['凌阳', '莫特斐'],
     chr: '凌阳',
     key: 'xing',
+    // ★ dmg-res-g3（2026-12-12）：行狮窗长改读真【狮魂】⇒ 开窗写点从 legacyRule 2 顺延到 **3**、
+    //   表达式改成 `t + (min(上限秒数, 狮魂/速率))`（闸仍是「支持集外的动态写法必须 blocked」）。
     mutation: '把 t + (表达式) 改成支持集外的 t + (表达式) + 1',
     mutate(pkg) {
-      const entry = pkg.bundle.stateWrites.find((item) => item.res === '凌阳.xing' && item.legacyRule === 2)
-      must(entry && entry.value.value === 't + (t <= res.sfx ? 10 : 5)', 'F 目标动态开窗写法不存在')
-      entry.value.value = 't + (t <= res.sfx ? 10 : 5) + 1'
+      const entry = pkg.bundle.stateWrites.find((item) => item.res === '凌阳.xing' && item.legacyRule === 3)
+      must(entry && entry.value.value === 't + (min(t <= res.sfx ? 10 : 5, res.狮魂 / (t <= res.sfx ? 10 : 20)))', 'F 目标动态开窗写法不存在')
+      entry.value.value = 't + (min(t <= res.sfx ? 10 : 5, res.狮魂 / (t <= res.sfx ? 10 : 20))) + 1'
     },
   },
   {
@@ -128,7 +130,7 @@ function runOne(rotation, pkg, targetKey) {
   return { ...compared, blocked, target }
 }
 
-function assertGreen(reading, label, expectedSupported = 311) {
+function assertGreen(reading, label, expectedSupported = 320) {
   assert.equal(reading.ok, true, `${label}：flag off/on 数字必须逐位一致（${reading.problems.join('；')}）`)
   assert.equal(reading.blocked, false, `${label}：准入必须无 blocked`)
   assert.equal(reading.on.resourceModelRuntime.admission.supported, expectedSupported, `${label}：准入 supported 必须为 ${expectedSupported}`)
@@ -184,7 +186,7 @@ function runClass(spec, rotations, packages) {
   // 七类子集在还原包上再完整复绿一次（其它角色仍走生产包；目标角色显式还原包）。
   const restoredSubset = classRotations.map((item) => runOne(item, item.rot.chr === spec.chr ? restored : undefined, spec.key))
   restoredSubset.forEach((reading, index) => assertGreen(reading, `${spec.id} restored-subset ${classRotations[index].id}`,
-    classRotations[index].rot.chr === spec.chr ? pkg.migration.pilots.length : 311))
+    classRotations[index].rot.chr === spec.chr ? pkg.migration.pilots.length : 320))
 
   return {
     id: spec.id,
