@@ -2,7 +2,7 @@
 /**
  * resource-model-runtime-selftest.mjs — B5b-1 常驻反向自证。
  *
-* 正臂：B5a 七类 `--chars` 定向轴子集全部走生产桥，flag off/on 逐位一致且准入 404/404（dmg-r5-scatter-a 六角色 23 条 + dmg-r3-emptyblocks 渊武/桃祈/维里奈/秧秧 12 条 + dmg-g6-readers 清宵昙体仙身 + 炽霞加麻加辣 2 条 / dmg-res-g3 凌阳狮魂 + 守岸人实论数据 + 折枝三资源 + 散华四造物 9 条 / dmg-g5-readers 露西算法压缩 4 + 露帕赛点沸腾 1 + 尤诺月相 2 共 7 条 / dmg-r4-windows 爱弥斯 4 + 布兰特 2 + 奥古斯塔 2 + 安可 2 + 守岸人 1 共 11 条 / dmg-r5-form-c 釉瑚 2 + 鉴心 2 + 秧秧·玄翎 1 + 景燃 1 + 千咲 3 + 绯雪 2 共 11 条） *       （284 = dmg-jingran-xingtu 收口；+3 = dmg-dengdeng-light 的 灯灯 `ddSeg`／`ddJgLeft`／`blocked`；
+* 正臂：B5a 七类 `--chars` 定向轴子集全部走生产桥，flag off/on 逐位一致且准入 410/410（dmg-r5-scatter-a 六角色 23 条 + dmg-r3-emptyblocks 渊武/桃祈/维里奈/秧秧 12 条 + dmg-g6-readers 清宵昙体仙身 + 炽霞加麻加辣 2 条 / dmg-res-g3 凌阳狮魂 + 守岸人实论数据 + 折枝三资源 + 散华四造物 9 条 / dmg-g5-readers 露西算法压缩 4 + 露帕赛点沸腾 1 + 尤诺月相 2 共 7 条 / dmg-r4-windows 爱弥斯 4 + 布兰特 2 + 奥古斯塔 2 + 安可 2 + 守岸人 1 共 11 条 / dmg-r5-form-c 釉瑚 2 + 鉴心 2 + 秧秧·玄翎 1 + 景燃 1 + 千咲 3 + 绯雪 2 共 11 条 / dmg-r4-followup 爱弥斯即刻响应 1 + 安可白咩失序 1 + 守岸人坍缩核排程 3 共 5 条） *       （284 = dmg-jingran-xingtu 收口；+3 = dmg-dengdeng-light 的 灯灯 `ddSeg`／`ddJgLeft`／`blocked`；
  *        +2 = dmg-linna-patrol 的 琳奈 `linPatrol`／`linLgLast`；+13 = dmg-res-g5 五角色；+9 = dmg-res-g3 四人）。
  * 反臂：逐类摘掉一项 B5a 修复（模型包证据/形状），同角色见证轴必须出现数字差异或 admission blocked；
  *       随后从规范化原文逐字节还原包，并逐字节复跑见证轴结果。
@@ -129,7 +129,7 @@ function runOne(rotation, pkg, targetKey) {
   return { ...compared, blocked, target }
 }
 
-function assertGreen(reading, label, expectedSupported = 405) {
+function assertGreen(reading, label, expectedSupported = 410) {
   assert.equal(reading.ok, true, `${label}：flag off/on 数字必须逐位一致（${reading.problems.join('；')}）`)
   assert.equal(reading.blocked, false, `${label}：准入必须无 blocked`)
   assert.equal(reading.on.resourceModelRuntime.admission.supported, expectedSupported, `${label}：准入 supported 必须为 ${expectedSupported}`)
@@ -185,7 +185,7 @@ function runClass(spec, rotations, packages) {
   // 七类子集在还原包上再完整复绿一次（其它角色仍走生产包；目标角色显式还原包）。
   const restoredSubset = classRotations.map((item) => runOne(item, item.rot.chr === spec.chr ? restored : undefined, spec.key))
   restoredSubset.forEach((reading, index) => assertGreen(reading, `${spec.id} restored-subset ${classRotations[index].id}`,
-    classRotations[index].rot.chr === spec.chr ? pkg.migration.pilots.length : 405))
+    classRotations[index].rot.chr === spec.chr ? pkg.migration.pilots.length : 410))
 
   return {
     id: spec.id,

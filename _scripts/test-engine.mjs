@@ -11967,11 +11967,13 @@ export async function runAll() {
     // ★ dmg-r4-windows（2026-12-12）：安可多了【失序值 100】/【黑咩失序】两条资源与四条规则
     //   （生成 ← 轴级 ankSxzGain / z01 清空 / z11 清空+置位 / r11 清位）⇒ res 4→6、规则 6→10。
     //   形状按 when 精确点名（z01/z11/r11 单技能是新增判据；旧数据只有多技能名单）。
-    const specOk = eqJ(o.spec.anRes, ["stk", "winStart", "winUntil", "xmUntil", "失序值", "黑咩失序"]) && o.spec.anRules.length === 10
+    // ★ dmg-r4-followup（2026-12-12）：再补【白咩失序】（z01 置位 / r01 清位）⇒ res 6→7、规则 10→11。
+    const specOk = eqJ(o.spec.anRes, ["stk", "winStart", "winUntil", "xmUntil", "失序值", "黑咩失序", "白咩失序"]) && o.spec.anRules.length === 11
       && anFind((r) => /"a21"/.test(r[1]) && /"r11"/.test(r[1])) >= 0     // W-25：黑咩形态开窗（多技能名单）
       && anFind((r) => r[1] === '{"skill":"z01"}') >= 0                  // dmg-r4-windows：白咩重击清空失序值
       && anFind((r) => r[1] === '{"skill":"z11"}') >= 0                   // dmg-r4-windows：黑咩重击清空 + 开黑咩失序
       && anFind((r) => r[1] === '{"skill":"r11"}') >= 0                   // dmg-r4-windows：暴走之炎关闭黑咩失序
+      && anFind((r) => r[1] === '{"skill":"r01"}') >= 0                   // dmg-r4-followup：失控之炎关闭白咩失序
       && anFind((r) => r[1] === '{"stype":"普攻"}') >= 0
       && anFind((r) => r[2] === "res.stk > 0" && r[3] === "an_c1_elem") >= 0
       && anFind((r) => r[3] === "an_c1_elem:off") >= 0
@@ -52011,7 +52013,8 @@ let c548 = false, n548 = "";
     //   ★ dmg-r5-form-c 合入（2026-12-12）：393 → **404**（+11）：釉瑚【霜色/飞白】2 ＋ 鉴心【气/周天】2 ＋
     //     秧秧·玄翎【贯珠】1 ＋ 景燃【阴阳】1 ＋ 千咲【电锯热力/命弦·本流/命弦·本流按秒簿记】3 ＋
     //     绯雪【居合架势/居合架势·寒意未满次数】2；六人都已有包 ⇒ **包数仍 60**。
-    const pilotsOk = pilotList.length === 60 && flatPilots.length === 405
+    // ★ dmg-r4-followup 合入（2026-12-12）：405 → **410**（爱弥斯即刻响应 1 / 安可白咩失序 1 / 守岸人坍缩核排程 3）
+    const pilotsOk = pilotList.length === 60 && flatPilots.length === 410
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -52095,20 +52098,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/405 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/410 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包405资源/读者四族/准入六维/审计)", c743, n743);
+add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包410资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-//        ③ 包门槛：60 包 / 405 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，dmg-r5-form-c 合入起 404，dmg-feixue-hy-gain 合入起 405，与 loader 逐条一致）。
+//        ③ 包门槛：60 包 / 410 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，dmg-r5-form-c 合入起 404，dmg-feixue-hy-gain 合入起 405，dmg-r4-followup 合入起 410，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -52130,7 +52133,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 405
+    const kindsOk = flatPilots.length === 410
       && pilots.length === 60
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -57610,7 +57613,10 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     const genOk = (o.gen || {}).a1def === 0 && (o.gen || {}).air === 1 && (o.gen || {}).a1two === 2 && (o.gen || {}).cap === 5;
     const takeOk = (o.take || {}).e21 === 0 && (o.take || {}).e31 === 0 && (o.take || {}).zero === 0;
     const spawnOk = (o.spawn || {}).full5 === 0 && (o.spawn || {}).four === 4 && (o.spawn || {}).fourPlus2 === 5;
-    const noReaderOk = (o.noReader || {}).n === 5 && (o.noReader || {}).same === true;
+    // ★ dmg-r4-followup（2026-12-12）：`n` 从 5 → **6** —— 坍缩核现在有「演化」派生段（不是乘区读者）：
+    //   本臂的空1@3 生成 1 枚、e21@4「使所有坍缩核立即演化」⇒ append 1 只耀星·蝶（e11），5 行 + 1 段 = 6。
+    //   两臂（默认 0 / 显式 0）都走同一条路 ⇒ 伤害仍必须逐位同（「乘区读者 0」这个结论不变）。
+    const noReaderOk = (o.noReader || {}).n === 6 && (o.noReader || {}).same === true;
     const revOk = R.noSpawn === 5 && R.noSpawnBack === 0 && R.noGain === 0 && R.noGainBack === 2
       && R.noAir === 0 && R.noAirBack === 1 && R.noTake === 5 && R.noTakeBack === 0 && o.restore === true;
     c815 = !!declOk && initOk && genOk && takeOk && spawnOk && noReaderOk && revOk;
@@ -58499,6 +58505,209 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "｜⑨形状隔离 = " + R.isolation + " 逐字节还原 = " + R.restore;
   } catch (e) { n823 = "ERR " + (e && e.stack); }
   add("C823", "K1牌型队列(乐声 弦/管/彩·FIFO左移·定音阻断·C3转彩·三条清空·形状隔离)", c823, n823);
+  // ★ dmg-r4-followup 合入（2026-12-12）：来源断言块 C822/C823/C824 与主库已用号冲突（C822=feixue-hy-gain、C823=K1）
+  //   ⇒ 整块顺延为 **C824/C825/C826**，断言体一字未改（只改 add 号与注释里的号）。
+  // ============================================================
+  //  C824~C826（dmg-r4-followup · 2026-12-12）R4 收尾批
+  //    安可【白咩失序】/ 爱弥斯【共鸣率】生成与【即刻响应】/ 守岸人【坍缩核】6 秒自动演化派生排程
+  //    三条都「不新增乘区读者」：C824/C825 只建状态位与资源流水，C826 的派生段是**伤害事件**（不是乘区）。
+  // ============================================================
+  // C824 安可【白咩失序】—— z01 置位 / r01 清位（与黑咩逐字对称）；状态位无乘区读者
+  let c824 = false, n824 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('安可');
+      var S = window.DATA_STATES['安可'];
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['安可'] = ECHO_CONFIG['安可'] || {}; x.chain = ch || 0; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '安可', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows){ cfg(0); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['安可'] || {}; }
+      function dmgOf(r, sk){ return (r.hits || []).filter(function(h){ return (h.sid || h.skill) === sk; }).map(function(h){ return +h.dmg.toFixed(6); }); }
+      var res = S.res['白咩失序'] || {};
+      var out = { decl: { flag: !!res.flag, init: res.init, keys: Object.keys(S.res).length } };
+      var r1 = sim([mk('z01', 1, { sxz: 100 })]);
+      out.z01 = { w: !!stOf(r1)['白咩失序'], s: stOf(r1)['失序值'] };
+      var r2 = sim([mk('z01', 1, { sxz: 100 }), mk('r01', 2)]);
+      out.r01 = { w: !!stOf(r2)['白咩失序'] };
+      var r3 = sim([mk('z11', 1, { sxz: 100 })]);
+      out.z11 = { w: !!stOf(r3)['白咩失序'], b: !!stOf(r3)['黑咩失序'] };
+      // 无乘区读者：同一拍 a01 的伤害，在「白咩失序 = true」与「false」两臂逐位同
+      var rA = sim([mk('z01', 1, { sxz: 100 }), mk('a01', 2)]);
+      var rB = sim([mk('a01', 2)]);
+      out.noReader = { same: JSON.stringify(dmgOf(rA, 'a01')) === JSON.stringify(dmgOf(rB, 'a01')),
+        a: dmgOf(rA, 'a01'), b: dmgOf(rB, 'a01') };
+      var R = S.rules;
+      function idx(pred){ for (var i = 0; i < R.length; i++) if (pred(R[i], i)) return i; return -1; }
+      var iZ = idx(function(r){ return r.when && r.when.skill === 'z01' && r.set && r.set['白咩失序'] !== undefined; });
+      var iR = idx(function(r){ return r.when && r.when.skill === 'r01' && r.set && r.set['白咩失序'] !== undefined; });
+      var b1 = R[iZ].set; R[iZ].set = { 失序值: 0 };
+      out.noSet = { w: !!stOf(sim([mk('z01', 1, { sxz: 100 })]))['白咩失序'] };
+      R[iZ].set = b1;
+      out.noSetBack = { w: !!stOf(sim([mk('z01', 1, { sxz: 100 })]))['白咩失序'] };
+      var b2 = R[iR].set; R[iR].set = {};
+      out.noOff = { w: !!stOf(sim([mk('z01', 1, { sxz: 100 }), mk('r01', 2)]))['白咩失序'] };
+      R[iR].set = b2;
+      out.noOffBack = { w: !!stOf(sim([mk('z01', 1, { sxz: 100 }), mk('r01', 2)]))['白咩失序'] };
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {};
+    const declOk = d.flag === true && d.init === false && d.keys === 7;
+    const behOk = (o.z01 || {}).w === true && (o.z01 || {}).s === 0
+      && (o.r01 || {}).w === false
+      && (o.z11 || {}).w === false && (o.z11 || {}).b === true;      // 黑咩路径不串白咩
+    const noReaderOk = (o.noReader || {}).same === true;
+    const revOk = (o.noSet || {}).w === false && (o.noSetBack || {}).w === true
+      && (o.noOff || {}).w === true && (o.noOffBack || {}).w === false && o.restore === true;
+    c824 = !!declOk && behOk && noReaderOk && revOk;
+    n824 = "①声明 白咩失序 flag=" + d.flag + " init=" + d.init + "（res " + d.keys + " 键）"
+      + "｜②z01(失序值100) → 白咩失序 " + (o.z01 || {}).w + "、失序值 " + (o.z01 || {}).s
+      + "；再接 r01 → " + (o.r01 || {}).w
+      + "｜③黑咩路径 z11 → 白咩 " + (o.z11 || {}).w + " / 黑咩 " + (o.z11 || {}).b + "（不串）"
+      + "｜④无乘区读者：true/false 两臂 a01 伤害逐位同 " + (o.noReader || {}).same
+      + "｜⑤反向：摘 z01 置位 ⇒ " + (o.noSet || {}).w + "（还原 " + (o.noSetBack || {}).w + "）、摘 r01 清位 ⇒ "
+      + (o.noOff || {}).w + "（还原 " + (o.noOffBack || {}).w + "）"
+      + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n824 = "ERR " + (e && e.stack); }
+  add("C824", "安可白咩失序(z01置位·r01清位·与黑咩对称·无乘区读者·反向)", c824, n824);
+
+  // C825 爱弥斯【共鸣率】生成（三条）+【即刻响应】生命周期（于此释放窗内满上限 ⇒ 置位；窗结束 ⇒ 移除）
+  let c825 = false, n825 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('爱弥斯');
+      var S = window.DATA_STATES['爱弥斯'];
+      var BASE = JSON.stringify(S);
+      function cfg(mode){ var x = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {}; x.chain = 0; x.mode = mode || '震谐'; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '爱弥斯', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows){ cfg('震谐'); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['爱弥斯'] || {}; }
+      var res = S.res['reso'] || {}, ie = S.res['即刻响应'] || {};
+      var out = { decl: { max: res.max, init: res.init, flag: !!ie.flag, ieInit: ie.init } };
+      out.e01 = stOf(sim([mk('e01', 1)]))['reso'];
+      out.e11 = stOf(sim([mk('e11', 1)]))['reso'];
+      out.r21 = stOf(sim([mk('r21', 1)]))['reso'];                 // 无流光增幅 ⇒ +1
+      out.r21f = stOf(sim([mk('变11', 1), mk('r21', 2)]))['reso'];  // 流光增幅 ⇒ +2
+      // 即刻响应：变11 开流光增幅 → r21（+2、于此释放 60s）→ e01×2（+1+1 = 4）⇒ 同拍置位
+      var r1 = sim([mk('变11', 1), mk('r21', 2), mk('e01', 3), mk('e01', 4)]);
+      out.on = { ie: !!stOf(r1)['即刻响应'], reso: stOf(r1)['reso'] };
+      // r31 终结 ⇒ 于此释放结束 ⇒ 移除
+      var r2 = sim([mk('变11', 1), mk('r21', 2), mk('e01', 3), mk('e01', 4), mk('r31', 5)]);
+      out.r31 = { ie: !!stOf(r2)['即刻响应'], reso: stOf(r2)['reso'] };
+      // 60 秒窗到期后的下一次事件 ⇒ 移除
+      var r3 = sim([mk('r21', 1), mk('e01', 2), mk('e01', 3), mk('e01', 4), mk('e01', 70)]);
+      out.expire = { ie: !!stOf(r3)['即刻响应'] };
+      // 无乘区读者：摘「即刻响应置位」规则 ⇒ 同一轴的 hits 伤害逐位同
+      var R = S.rules;
+      function idx(pred){ for (var i = 0; i < R.length; i++) if (pred(R[i], i)) return i; return -1; }
+      var iSet = idx(function(r){ return r.set && r.set['即刻响应'] === true; });
+      var rows = [mk('变11', 1), mk('r21', 2), mk('e01', 3), mk('e01', 4), mk('r31', 5)];
+      var hA = (sim(rows).hits || []).map(function(h){ return +h.dmg.toFixed(6); });
+      var b1 = R[iSet].set; R[iSet].set = {};
+      var hB = (sim(rows).hits || []).map(function(h){ return +h.dmg.toFixed(6); });
+      R[iSet].set = b1;
+      out.noReader = { same: JSON.stringify(hA) === JSON.stringify(hB), n: hA.length };
+      // 反向：摘 r21 的共鸣率 gain ⇒ r21 后 0（还原 2）；摘置位规则 ⇒ 上述臂 false（还原 true）
+      var iG = idx(function(r){ return r.when && r.when.skill === 'r21' && r.gain && r.gain.reso; });
+      var b2 = R[iG].gain; R[iG].gain = {};
+      out.noGain = { reso: stOf(sim([mk('变11', 1), mk('r21', 2)]))['reso'] };
+      R[iG].gain = b2;
+      out.noGainBack = { reso: stOf(sim([mk('变11', 1), mk('r21', 2)]))['reso'] };
+      var b3 = R[iSet].set; R[iSet].set = {};
+      out.noSet = { ie: !!stOf(sim([mk('变11', 1), mk('r21', 2), mk('e01', 3), mk('e01', 4)]))['即刻响应'] };
+      R[iSet].set = b3;
+      out.noSetBack = { ie: !!stOf(sim([mk('变11', 1), mk('r21', 2), mk('e01', 3), mk('e01', 4)]))['即刻响应'] };
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {};
+    const declOk = d.max === 4 && d.init === 0 && d.flag === true && d.ieInit === false;
+    const genOk = o.e01 === 1 && o.e11 === 1 && o.r21 === 1 && o.r21f === 2;
+    const lifeOk = (o.on || {}).ie === true && (o.on || {}).reso === 4
+      && (o.r31 || {}).ie === false && (o.r31 || {}).reso === 0
+      && (o.expire || {}).ie === false;
+    const noReaderOk = (o.noReader || {}).same === true;
+    const revOk = (o.noGain || {}).reso === 0 && (o.noGainBack || {}).reso === 2
+      && (o.noSet || {}).ie === false && (o.noSetBack || {}).ie === true && o.restore === true;
+    c825 = !!declOk && genOk && lifeOk && noReaderOk && revOk;
+    n825 = "①声明 共鸣率 max=" + d.max + " init=" + d.init + "／即刻响应 flag=" + d.flag + " init=" + d.ieInit
+      + "｜②生成 e01 +" + o.e01 + " / e11 +" + o.e11 + " / r21 +" + o.r21 + "（流光增幅时 +" + o.r21f + "）"
+      + "｜③即刻响应：于此释放窗内满 4 ⇒ " + (o.on || {}).ie + "（reso " + (o.on || {}).reso + "）；r31 后 "
+      + (o.r31 || {}).ie + "（reso " + (o.r31 || {}).reso + "）；60 秒窗过期后下一次事件 ⇒ " + (o.expire || {}).ie
+      + "｜④无乘区读者：摘置位规则后同轴伤害逐位同 " + (o.noReader || {}).same + "（" + (o.noReader || {}).n + " 击）"
+      + "｜⑤反向：摘 r21 gain ⇒ reso " + (o.noGain || {}).reso + "（还原 " + (o.noGainBack || {}).reso + "）、摘置位 ⇒ "
+      + (o.noSet || {}).ie + "（还原 " + (o.noSetBack || {}).ie + "）"
+      + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n825 = "ERR " + (e && e.stack); }
+  add("C825", "爱弥斯共鸣率4点生成+即刻响应(于此释放满上限置位·r31/到期移除·无乘区读者·反向)", c825, n825);
+
+  // C826 守岸人【坍缩核】6 秒自动演化派生排程（每枚 1 只 e11；催生/演绎/衍变立即演化；队友事件推动到期）
+  //   成对臂：①「到期 @7 ↔ 未到期 @6」两臂（核 0/1、演化 1/0）；②「默认 0 ↔ 显式 5（轴行 tsh）」两臂（演化 0/5）。
+  //   改坏证据：摘到期清算（核不再清、不再演化）、摘 append（计数照涨、e11 段 0），各自还原后复绿。
+  let c826 = false, n826 = "";
+  //   成对臂：①「到期 @7 ↔ 未到期 @6」（核 0/1、演化 1/0）；②「默认 0 ↔ 显式 5（轴行 tsh）」（演化 0/5）。
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('守岸人'); ensureChar('尤诺');
+      var S = window.DATA_STATES['守岸人'];
+      var BASE = JSON.stringify(S);
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '守岸人', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function ally(t, sk){ return { t: t, chr: '尤诺', skill: sk, mult: null, times: 1, res: 0, note: '' }; }
+      function sim(rows){ Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['守岸人'] || {}; }
+      function evo(r){ return (r.hits || []).filter(function(h){ return (h.sid || h.skill) === 'e11'; }); }
+      var out = { decl: { born: S.res['tshBorn'].init, due: S.res['tshDue'].init, evo: S.res['tshEvo'].init } };
+      var r1 = sim([mk('空1', 1, { tsh: 0 }), mk('a1', 7, { tsh: 0 })]);
+      out.due6 = { left: stOf(r1)['坍缩核'], evo: stOf(r1)['tshEvo'], n: evo(r1).length, t: evo(r1).length ? evo(r1)[0].t : null };
+      var r2 = sim([mk('空1', 1, { tsh: 0 }), mk('a1', 6, { tsh: 0 })]);
+      out.before6 = { left: stOf(r2)['坍缩核'], evo: stOf(r2)['tshEvo'], n: evo(r2).length };
+      var r3 = sim([mk('空1', 1, { tsh: 0 }), ally(8, 'e01')]);
+      out.ally = { left: stOf(r3)['坍缩核'], evo: stOf(r3)['tshEvo'], n: evo(r3).length };
+      var r4 = sim([mk('a1', 1, { tsh: 5 })]);
+      out.spawn = { left: stOf(r4)['坍缩核'], evo: stOf(r4)['tshEvo'], n: evo(r4).length };
+      var r5 = sim([mk('e21', 1, { tsh: 3 })]);
+      out.e21 = { left: stOf(r5)['坍缩核'], evo: stOf(r5)['tshEvo'], n: evo(r5).length };
+      var r6 = sim([mk('空1', 1, { tsh: 0 }), mk('a1', 8, { tsh: 0 })]);
+      out.again = { left: stOf(r6)['坍缩核'], evo: stOf(r6)['tshEvo'], n: evo(r6).length };
+      var R = S.rules;
+      function idx(pred){ for (var i = 0; i < R.length; i++) if (pred(R[i], i)) return i; return -1; }
+      var iClear = idx(function(r){ return r.on === 'hit' && r.phase === 'pre' && !r.anyChr && !r.when && r.take && r.take['坍缩核']; });
+      var iApp = idx(function(r){ return r.append && r.append.skill === 'e11'; });
+      var b1 = R[iClear].take; R[iClear].take = {};
+      var r7 = sim([mk('空1', 1, { tsh: 0 }), mk('a1', 7, { tsh: 0 })]);
+      out.noClear = { left: stOf(r7)['坍缩核'], evo: stOf(r7)['tshEvo'], n: evo(r7).length };
+      R[iClear].take = b1;
+      var b2 = R[iApp].append; R[iApp].append = null;
+      var r8 = sim([mk('a1', 1, { tsh: 5 })]);
+      out.noApp = { evo: stOf(r8)['tshEvo'], n: evo(r8).length };
+      R[iApp].append = b2;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {};
+    const declOk = d.born === -1 && d.due === 0 && d.evo === 0;
+    const dueOk = (o.due6 || {}).left === 0 && (o.due6 || {}).evo === 1 && (o.due6 || {}).n === 1
+      && (o.before6 || {}).left === 1 && (o.before6 || {}).evo === 0 && (o.before6 || {}).n === 0;
+    const allyOk = (o.ally || {}).left === 0 && (o.ally || {}).evo === 1 && (o.ally || {}).n === 1;
+    const immOk = (o.spawn || {}).left === 0 && (o.spawn || {}).evo === 5 && (o.spawn || {}).n === 5
+      && (o.e21 || {}).left === 0 && (o.e21 || {}).evo === 3 && (o.e21 || {}).n === 3;
+    const againOk = (o.again || {}).left === 0 && (o.again || {}).evo === 1;
+    const revOk = (o.noClear || {}).left === 1 && (o.noClear || {}).evo === 0 && (o.noClear || {}).n === 0
+      && (o.noApp || {}).evo === 5 && (o.noApp || {}).n === 0 && o.restore === true;
+    c826 = !!declOk && dueOk && allyOk && immOk && againOk && revOk;
+    n826 = "①声明 tshBorn=" + d.born + " / tshDue=" + d.due + " / tshEvo=" + d.evo
+      + "｜②6 秒到期：空1@1 → a1@7 ⇒ 核 " + (o.due6 || {}).left + "、演化 " + (o.due6 || {}).evo + " 只（e11 段 "
+      + (o.due6 || {}).n + "，t=" + (o.due6 || {}).t + "）；a1@6（未到）⇒ 核 " + (o.before6 || {}).left + "、演化 "
+      + (o.before6 || {}).evo
+      + "｜③队友事件推动：尤诺 e01@8 ⇒ 核 " + (o.ally || {}).left + "、演化 " + (o.ally || {}).evo
+      + "｜④立即演化：催生（起手5）⇒ " + JSON.stringify(o.spawn) + "；演绎 e21（起手3）⇒ " + JSON.stringify(o.e21)
+      + "｜⑤6 秒后再生成：空1@1 → a1@8 ⇒ 核 " + (o.again || {}).left + "、演化 " + (o.again || {}).evo
+      + "｜⑥反向：摘到期清算 ⇒ 核 " + (o.noClear || {}).left + "/演化 " + (o.noClear || {}).evo + "、摘 append ⇒ 计数 "
+      + (o.noApp || {}).evo + "/段 " + (o.noApp || {}).n
+      + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n826 = "ERR " + (e && e.stack); }
+  add("C826", "守岸人坍缩核6秒自动演化(每枚1只e11·催生/演绎立即演化·队友推动·反向)", c826, n826);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
