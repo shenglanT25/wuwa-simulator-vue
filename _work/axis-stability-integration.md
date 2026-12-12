@@ -40,7 +40,7 @@
 - ui-v2 全量曾实测 502/502 通过；日志 `C:\002START\鸣潮伤害模拟器2\_work\verify\axis-stability-integration\ui-v2.log`。
 - `test-engine` 曾实测 828 项通过；`baseline-run` 曾实测 1259/1259、权威与未核漂移均 0；`schema-check` 曾以“结构契约通过”结束。日志分别为同目录 `test-engine.log`、`baseline-run.log`、`schema.log`。这些检查不是本次收窄后的验收要求。
 - `doc-code-drift-check`：11 份文档、0 违规；`check-paths`：355 个代码文件、0 违规。日志同目录 `doc-drift.log`、`check-paths.log`。
-- 严格 `agent-text-lint` 首次因 WORKLOG 31,121 B 超过 30,720 B 失败；精简本批 WORKLOG 记录后复跑通过（最终 29 项通过、0 错误/警告）。最终日志 `C:\\002START\\鸣潮伤害模拟器2\\_work\\verify\\axis-stability-integration\\lint-final.log`。未改 lint 规则或哈希基准。
+- 严格 `agent-text-lint` 首次因 WORKLOG 31,121 B 超过 30,720 B 失败；精简本批 WORKLOG 记录后复跑通过（最终 29 项通过、0 错误/警告）。最终日志 `C:\002START\鸣潮伤害模拟器2\_work\verify\axis-stability-integration\lint-final.log`。未改 lint 规则或哈希基准。
 - 按收窄后的验收边界，**没有运行** `verify-all --final --metrics --vs-archive`、指纹/archive 对拍、额外 audit/role-branches/phase-fields/domtest、受限令牌双档串行；这些属于明确跳过项，不记作通过。本次已跑的 ui-v2 全量、test-engine、baseline、schema 与文本/路径检查均未重跑。
 
 ## 4. 交付状态
