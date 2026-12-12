@@ -1,6 +1,6 @@
 # 角色基准 · 人工抽查清单（自动生成，别手改）
 
-> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-12T10:09:09.592Z ｜ 引擎 acbaffc
+> 由 `node _scripts\baseline-run.mjs` 生成 ｜ 基准生成时间 2026-12-12T13:31:15.127Z ｜ 引擎 6c38fde
 > **只有人工核过并改成 `"verified"` 的卡才算权威**；`pending` 卡的数字只是「当前实现如此」。
 > ★ v443 F2 起，置位**只能**走登记入口（手改 JSON 已不被承认）：
 > `node _scripts\baseline-verify.mjs --card=<id> --by=<谁> --ref=<凭什么：哪条原文/哪个公式/哪份报告>`
@@ -1136,8 +1136,8 @@
 
 - `rotation/丹瑾@c1.djC1Damaged`（输出轴 10 步 / 链 1）：整轴 42122，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c1.djC1NoDamaged`（输出轴 7 步 / 链 1）：整轴 43620，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/丹瑾@c0.djGzOff`（输出轴 3 步 / 链 0）：整轴 34128，pending —— 核「这条轴是不是这个角色的正常打法」
-- `rotation/丹瑾@c0.djGzOn`（输出轴 3 步 / 链 0）：整轴 34684，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/丹瑾@c0.djGzOff`（输出轴 4 步 / 链 0）：整轴 44181，pending —— 核「这条轴是不是这个角色的正常打法」
+- `rotation/丹瑾@c0.djGzOn`（输出轴 4 步 / 链 0）：整轴 44736，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c0.djHvIn`（输出轴 3 步 / 链 0）：整轴 44731，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c0.djHvOut`（输出轴 3 步 / 链 0）：整轴 40872，pending —— 核「这条轴是不是这个角色的正常打法」
 - `rotation/丹瑾@c1.evcovLong`（输出轴 104 步 / 链 1）：整轴 1176792，pending —— 核「这条轴是不是这个角色的正常打法」

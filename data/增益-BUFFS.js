@@ -2366,8 +2366,17 @@ window.DATA_BUFFS = [
   //      门开档 = 本批成对卡 `rotation/丹瑾@c0.djGzOn`／`.djGzOff`。
   //    · 后半「消耗的生命值和回复的彤华翻倍」= **量侧 0 伤害读者**（库内没有扣血账、彤华只有轴行手填）⇒ 不建，
   //      按 112 号 **J-19 已判**（「做 = 手填值 ×2」）在 98 号登记口径。
+  //  ★ parallel/dodge-consumers（2026-12-12）：**条件门从「轴行手填」改成「真 dodgeSuccess」**。
+  //    · 改前（v493）：`needFlag:true, cond:{"闪避反击":{op:">=",v:1}}` —— 轴行条件列填 1 才算「逐影那一发」，
+  //      因为当时引擎没有「闪避反击动作」这个事件源（`condText` 那句话就是这么来的）。
+  //    · 改后：通用 `dodgeSuccess`（技能带「闪避反击」标记 ⇒ 引擎在该技能首个 hit 之前自动 emit 一次）
+  //      开窗 `DATA_STATES.丹瑾.res.djDodgeUntil`，`e11/e12` 命中前现算 `res.djDodge`（0/1），本条目读它。
+  //      ⇒ 轴里**真的施放一次闪避反击**就会生效，不需要（也不再理会）条件列手填；
+  //      窗长 = 轴级 `djDodgeWin`（原文没给秒数 ⇒ 默认 0 = 不开窗 = 与改前「条件门关」等价）。
+  //    · `DATA_COND_TERMS.闪避反击` 随之标 `_deprecated`（0 消费者，保留键只为旧存档条件文本兼容）。
+  //    · 成对基准卡 `rotation/丹瑾@c0.djGzOn` / `.djGzOff` 已按新机制重写（见 manifest.relock 留痕）。
   { id:"dj_pass_gz", chr:"丹瑾", skill:"任意", onlySkills:["e11","e12"], dur:999, zone:"dmg", value:0.20,
-    needFlag:true, cond:{"闪避反击":{op:">=",v:1}},
+    resGate:{ res:"djDodge", min:1 },
     condText:"以闪避反击·逐影触发的共鸣技能朱蚀",
     name:"丹瑾固有·绯光 朱蚀伤害+20%(闪避反击·逐影触发·条件)", who:"丹瑾" },
 ];

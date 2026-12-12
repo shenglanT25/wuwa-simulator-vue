@@ -3,10 +3,41 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 412,
-    "total": 412
+    "supported": 414,
+    "total": 414
   },
   "resources": [
+    {
+      "chr": "丹瑾",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "djDodge",
+      "kind": "stack",
+      "packageSha256": "9a08626efdee4c3c915dda283848582f12c4f313a302293ecf37acc5e1f53c21",
+      "reasons": [],
+      "rid": "丹瑾.djDodge",
+      "sourceAnchors": {
+        "consumers": [
+          "丹瑾.djDodge#use1"
+        ],
+        "legacyRules": [
+          7
+        ],
+        "resource": "bundle.resources[key=\"djDodge\"]",
+        "sources": [
+          "丹瑾.djDodge#src1"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
     {
       "chr": "丹瑾",
       "dimensions": {
@@ -20,7 +51,7 @@
       },
       "key": "彤华",
       "kind": "count",
-      "packageSha256": "4f6befc96b28cad396429678ca539eb45d830f32489e68fd7b8766dd30dd557d",
+      "packageSha256": "9a08626efdee4c3c915dda283848582f12c4f313a302293ecf37acc5e1f53c21",
       "reasons": [],
       "rid": "丹瑾.彤华",
       "sourceAnchors": {
@@ -54,7 +85,7 @@
       },
       "key": "朱蚀",
       "kind": "stack",
-      "packageSha256": "4f6befc96b28cad396429678ca539eb45d830f32489e68fd7b8766dd30dd557d",
+      "packageSha256": "9a08626efdee4c3c915dda283848582f12c4f313a302293ecf37acc5e1f53c21",
       "reasons": [],
       "rid": "丹瑾.朱蚀",
       "sourceAnchors": {
@@ -8531,12 +8562,41 @@
         "reader": "na",
         "target": "na",
         "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
+      "key": "dodgeWin",
+      "kind": "window",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
+      "reasons": [],
+      "rid": "秧秧·玄翎.dodgeWin",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          28
+        ],
+        "resource": "bundle.resources[key=\"dodgeWin\"]",
+        "sources": [],
+        "stateWrites": [
+          "秧秧·玄翎.dodgeWin#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "秧秧·玄翎",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
         "window": "na",
         "write": "supported"
       },
       "key": "fengwo",
       "kind": "flag",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.fengwo",
       "sourceAnchors": {
@@ -8567,7 +8627,7 @@
       },
       "key": "fengxi",
       "kind": "count",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.fengxi",
       "sourceAnchors": {
@@ -8599,7 +8659,7 @@
       },
       "key": "xyPre",
       "kind": "count",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.xyPre",
       "sourceAnchors": {
@@ -8628,7 +8688,7 @@
       },
       "key": "zgIcd",
       "kind": "form",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.zgIcd",
       "sourceAnchors": {
@@ -8657,7 +8717,7 @@
       },
       "key": "zgLeft",
       "kind": "count",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.zgLeft",
       "sourceAnchors": {
@@ -8688,7 +8748,7 @@
       },
       "key": "zgNext",
       "kind": "form",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.zgNext",
       "sourceAnchors": {
@@ -8717,7 +8777,7 @@
       },
       "key": "zgUntil",
       "kind": "window",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.zgUntil",
       "sourceAnchors": {
@@ -8748,18 +8808,20 @@
       },
       "key": "流响",
       "kind": "count",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.流响",
       "sourceAnchors": {
         "consumers": [
           "秧秧·玄翎.流响#use1",
-          "秧秧·玄翎.流响#use2"
+          "秧秧·玄翎.流响#use2",
+          "秧秧·玄翎.流响#use3"
         ],
         "legacyRules": [
           13,
           14,
-          15
+          15,
+          29
         ],
         "resource": "bundle.resources[key=\"流响\"]",
         "sources": [
@@ -8782,7 +8844,7 @@
       },
       "key": "流岚Icd",
       "kind": "window",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.流岚Icd",
       "sourceAnchors": {
@@ -8815,7 +8877,7 @@
       },
       "key": "流岚Until",
       "kind": "window",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.流岚Until",
       "sourceAnchors": {
@@ -8846,7 +8908,7 @@
       },
       "key": "绝息Icd",
       "kind": "window",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.绝息Icd",
       "sourceAnchors": {
@@ -8879,7 +8941,7 @@
       },
       "key": "羽誓",
       "kind": "stack",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.羽誓",
       "sourceAnchors": {
@@ -8908,7 +8970,7 @@
       },
       "key": "苍翎",
       "kind": "count",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.苍翎",
       "sourceAnchors": {
@@ -8952,7 +9014,7 @@
       },
       "key": "贯珠",
       "kind": "count",
-      "packageSha256": "bfd211fca183060b3cab9094116ed02d85b05b4ecbb6fa34f821380b942db350",
+      "packageSha256": "362b725b4db4a2c73f968b182105421e6e6145a8265b550bb9cb829873f0d578",
       "reasons": [],
       "rid": "秧秧·玄翎.贯珠",
       "sourceAnchors": {
@@ -13380,9 +13442,9 @@
       }
     },
     "data": {
-      "bytes": 1544851,
+      "bytes": 1555942,
       "file": "data/机制-状态.js",
-      "sha256": "3b230cf4cb530e928d8b023355d0505003d6d4cce4e1b4aaeb622535eeaa4f46"
+      "sha256": "d029294440560e78befc8527dc8a12b4a8f9fabb09f4dd9d5382fa41151f4f56"
     },
     "engine": {
       "bytes": 1448758,
@@ -13390,14 +13452,14 @@
       "sha256": "c1b463d587413711ae5d9acf984c3d2124e04f7eaa2e8e4be7f4074668eb05a7"
     },
     "generator": {
-      "bytes": 30568,
+      "bytes": 31278,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "98ab21659519444849bda73079f31043f7f71e1e6125ce1db0621ed178ba98a7"
+      "sha256": "fcc42dc653cd486f84f9da6805697258d0af1f0b7b04d80acd610fbef6adcf1d"
     },
     "packages": {
-      "bytes": 974353,
+      "bytes": 978838,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "5eccffcfe75b4e2d90fd797f9cb7af3d2e41ec7c64781e81cb7259d427f8a8af"
+      "sha256": "9f6c8813a588ea98f31499daa42fad5d08d9609043d6bfb103cdd7daa95dae9b"
     },
     "runtime": {
       "bytes": 105274,
@@ -13416,41 +13478,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 412,
+        "na": 414,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 412
+        "supported": 414
       },
       "reader": {
         "blocked": 0,
-        "na": 365,
+        "na": 367,
         "supported": 47
       },
       "target": {
         "blocked": 0,
-        "na": 409,
+        "na": 411,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 376,
+        "na": 378,
         "supported": 36
       },
       "window": {
         "blocked": 0,
-        "na": 331,
-        "supported": 81
+        "na": 332,
+        "supported": 82
       },
       "write": {
         "blocked": 0,
         "na": 7,
-        "supported": 405
+        "supported": 407
       }
     },
-    "supported": 412,
-    "total": 412
+    "supported": 414,
+    "total": 414
   }
 }

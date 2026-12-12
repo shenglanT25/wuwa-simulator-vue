@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-12T10:09:09.592Z",
+ "generatedAt": "2026-12-12T13:31:15.127Z",
  "engine": {
-  "git": "acbaffc",
+  "git": "6c38fde",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "4e46e805742e7fa4e4ba39e28325aa3ee27fe18dcfc0ad2ec9d52c374dd597f0",
+  "htmlSha": "92e47fe92e48379c202546ee6d447055940a5c1b58e4e8a54a5c6a02f34f7c28",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -86,7 +86,7 @@
  "files": [
   {
    "path": "_scripts/baseline/cards/丹瑾.json",
-   "sha256": "4c92f7dc8b4fdb9037f6023f170cb464cc1cbee33d7f0f5c1a58613c7b4ba78b"
+   "sha256": "ec021c54ecdb004eccb4430b0bfba2b85d58d607789fd71fd2e2441bf6f25d78"
   },
   {
    "path": "_scripts/baseline/cards/丽贝卡.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "62ebbd379077b6df16a77995e85d296926bea3848903d365676a71f10ad7b946"
+   "sha256": "edddceea8e1855b7a7702c90030e4aaae48b3907241a4206e15eb487c3e1787b"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -354,11 +354,11 @@
   },
   {
    "path": "_scripts/baseline/rotations/丹瑾.djGzOff@c0.json",
-   "sha256": "2c47e67f329bfbe61eae26fab464b6194f071a4ef49506da649ef62b0d085325"
+   "sha256": "7a9f2f894218864b87b29314a17807382aad355427e662eb5697b02aea365f30"
   },
   {
    "path": "_scripts/baseline/rotations/丹瑾.djGzOn@c0.json",
-   "sha256": "758adf056ed4b66e00ecf636ef7e01de057fa07873bc30dc3c65694546fb50da"
+   "sha256": "0dfa93c57fa87245af4f381876ebcc75b7d55f007a4032652a4b6335cfbab461"
   },
   {
    "path": "_scripts/baseline/rotations/丹瑾.djHvIn@c0.json",
@@ -2051,60 +2051,226 @@
  ],
  "relock": {
   "mode": "verified",
-  "reason": "dmg-r5-readers：洛瑟菈 C6【铭记】从静态满3层+600%（dur:999 常驻、无资源读者）改成逐层真读者（hit/beforeHit·a41 按 res.铭记 每层 +200% 增伤区）；本卡单技能轴/单段 a41 没有消耗【照片】的 a11 ⇒ 铭记=0 层 ⇒ 断舍离不再凭空吃 +600%（360254.433→83844.382，与 c3 同值；整轴 407391→130981）；e21/变11 两行逐位不变",
-  "at": "2026-12-12T10:09:09.741Z",
+  "reason": "parallel/dodge-consumers：绯光【朱蚀+20%】的门从「轴行条件列手填 闪避反击=1」改成真 dodgeSuccess（通用事件 ⇒ stack.djDodge 窗口，dj_pass_gz.resGate 读它）；成对卡重写为「同一批行、只差轴级输入 djDodgeWin(3/0)」，两臂都补一条 s1（闪避反击）行 ⇒ cum 各 +一条闪避反击伤害（djGzOn 34684→44736、djGzOff 34128→44181）；旧 djGzOn 的 +20% 已由事件窗承担",
+  "at": "2026-12-12T13:31:15.314Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/洛瑟菈@c6.json",
-    "id": "rotation/洛瑟菈@c6",
-    "changed": 4,
+    "file": "_scripts/baseline/rotations/丹瑾.djGzOn@c0.json",
+    "id": "rotation/丹瑾@c0.djGzOn",
+    "changed": 10,
     "changes": [
      {
+      "path": "rows[1].t",
+      "from": 2,
+      "to": 1
+     },
+     {
+      "path": "rows[2].t",
+      "from": 3,
+      "to": 2
+     },
+     {
       "path": "expect.cum",
-      "from": 407391,
-      "to": 130981
+      "from": 34684,
+      "to": 44736
      },
      {
       "path": "expect.cumRaw",
-      "from": 407390.893,
-      "to": 130980.843
+      "from": 34683.617,
+      "to": 44736.488
      },
      {
-      "path": "expect.hits[0].dmg",
-      "from": 360254.433,
-      "to": 83844.382
+      "path": "expect.hits[1].dmg",
+      "from": 6165.183,
+      "to": 9219.363
      },
      {
-      "path": "expect.hits[0].buffIds",
-      "from": "ls_c3_mult/ls_c6_dmg/wp:洛瑟菈:1/wp:洛瑟菈:top:atk",
-      "to": "ls_c3_mult/wp:洛瑟菈:1/wp:洛瑟菈:top:atk"
+      "path": "expect.hits[1].buffIds",
+      "from": "dj_pass_gz/wp:丹瑾:0/wp:丹瑾:top:er",
+      "to": "chenri_p5_丹瑾/wp:丹瑾:0/wp:丹瑾:top:er"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 25193.828,
+      "to": 6998.691
+     },
+     {
+      "path": "expect.hits[2].buffIds",
+      "from": "chenri_p5_丹瑾/wp:丹瑾:0/wp:丹瑾:top:er",
+      "to": "chenri_p5_丹瑾/dj_pass_gz/wp:丹瑾:0/wp:丹瑾:top:er"
+     },
+     {
+      "path": "expect.hitCount",
+      "from": 3,
+      "to": 4
+     },
+     {
+      "path": "rows[1].cond.闪避反击",
+      "from": 1,
+      "to": null
      }
     ]
    },
    {
-    "file": "_scripts/baseline/cards/洛瑟菈.json",
-    "id": "panel/洛瑟菈",
-    "changed": 3,
+    "file": "_scripts/baseline/rotations/丹瑾.djGzOff@c0.json",
+    "id": "rotation/丹瑾@c0.djGzOff",
+    "changed": 8,
     "changes": [
      {
-      "path": "cases[0].rows[6].dmg",
-      "from": 360254.433,
-      "to": 83844.382
+      "path": "rows[1].t",
+      "from": 2,
+      "to": 1
      },
      {
-      "path": "cases[0].rows[6].parts[0].dmg",
-      "from": 360254.433,
-      "to": 83844.382
+      "path": "rows[2].t",
+      "from": 3,
+      "to": 2
      },
      {
-      "path": "cases[0].rows[6].buffIds",
-      "from": "ls_c3_mult/ls_c6_dmg/wp:洛瑟菈:1/wp:洛瑟菈:top:atk",
-      "to": "ls_c3_mult/wp:洛瑟菈:1/wp:洛瑟菈:top:atk"
+      "path": "expect.cum",
+      "from": 34128,
+      "to": 44181
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 34127.945,
+      "to": 44180.815
+     },
+     {
+      "path": "expect.hits[1].dmg",
+      "from": 5609.511,
+      "to": 9219.363
+     },
+     {
+      "path": "expect.hits[1].buffIds",
+      "from": "wp:丹瑾:0/wp:丹瑾:top:er",
+      "to": "chenri_p5_丹瑾/wp:丹瑾:0/wp:丹瑾:top:er"
+     },
+     {
+      "path": "expect.hits[2].dmg",
+      "from": 25193.828,
+      "to": 6443.019
+     },
+     {
+      "path": "expect.hitCount",
+      "from": 3,
+      "to": 4
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-12T13:31:15.318Z",
+    "mode": "verified",
+    "reason": "parallel/dodge-consumers：绯光【朱蚀+20%】的门从「轴行条件列手填 闪避反击=1」改成真 dodgeSuccess（通用事件 ⇒ stack.djDodge 窗口，dj_pass_gz.resGate 读它）；成对卡重写为「同一批行、只差轴级输入 djDodgeWin(3/0)」，两臂都补一条 s1（闪避反击）行 ⇒ cum 各 +一条闪避反击伤害（djGzOn 34684→44736、djGzOff 34128→44181）；旧 djGzOn 的 +20% 已由事件窗承担",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/丹瑾.djGzOn@c0.json",
+      "id": "rotation/丹瑾@c0.djGzOn",
+      "changed": 10,
+      "changes": [
+       {
+        "path": "rows[1].t",
+        "from": 2,
+        "to": 1
+       },
+       {
+        "path": "rows[2].t",
+        "from": 3,
+        "to": 2
+       },
+       {
+        "path": "expect.cum",
+        "from": 34684,
+        "to": 44736
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 34683.617,
+        "to": 44736.488
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 6165.183,
+        "to": 9219.363
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "dj_pass_gz/wp:丹瑾:0/wp:丹瑾:top:er",
+        "to": "chenri_p5_丹瑾/wp:丹瑾:0/wp:丹瑾:top:er"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 25193.828,
+        "to": 6998.691
+       },
+       {
+        "path": "expect.hits[2].buffIds",
+        "from": "chenri_p5_丹瑾/wp:丹瑾:0/wp:丹瑾:top:er",
+        "to": "chenri_p5_丹瑾/dj_pass_gz/wp:丹瑾:0/wp:丹瑾:top:er"
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 3,
+        "to": 4
+       },
+       {
+        "path": "rows[1].cond.闪避反击",
+        "from": 1,
+        "to": null
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/rotations/丹瑾.djGzOff@c0.json",
+      "id": "rotation/丹瑾@c0.djGzOff",
+      "changed": 8,
+      "changes": [
+       {
+        "path": "rows[1].t",
+        "from": 2,
+        "to": 1
+       },
+       {
+        "path": "rows[2].t",
+        "from": 3,
+        "to": 2
+       },
+       {
+        "path": "expect.cum",
+        "from": 34128,
+        "to": 44181
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 34127.945,
+        "to": 44180.815
+       },
+       {
+        "path": "expect.hits[1].dmg",
+        "from": 5609.511,
+        "to": 9219.363
+       },
+       {
+        "path": "expect.hits[1].buffIds",
+        "from": "wp:丹瑾:0/wp:丹瑾:top:er",
+        "to": "chenri_p5_丹瑾/wp:丹瑾:0/wp:丹瑾:top:er"
+       },
+       {
+        "path": "expect.hits[2].dmg",
+        "from": 25193.828,
+        "to": 6443.019
+       },
+       {
+        "path": "expect.hitCount",
+        "from": 3,
+        "to": 4
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-12T10:09:09.745Z",
     "mode": "verified",
@@ -3428,107 +3594,6 @@
         "path": "expect.hitCount",
         "from": 12,
         "to": 15
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-11T21:48:53.890Z",
-    "mode": "pending",
-    "reason": "parallel/dmg-cardo-c3: 蜃境窗对照卡补足3步结构门槛；保留首次新增轴oldValues与原因",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/坎特蕾拉.ktlShelIn@c1.json",
-      "id": "rotation/坎特蕾拉@c1.ktlShelIn",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "rows[0].t",
-        "from": 1,
-        "to": 0.5
-       },
-       {
-        "path": "rows[1].t",
-        "from": 5,
-        "to": 1
-       },
-       {
-        "path": "expect.cum",
-        "from": 130048,
-        "to": 134933
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 130048.393,
-        "to": 134932.528
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 6979.607,
-        "to": 4884.135
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 123068.786,
-        "to": 6979.607
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "ktrl_c1_mult/wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk",
-        "to": "wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk"
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 2,
-        "to": 3
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/坎特蕾拉.ktlShelOut@c1.json",
-      "id": "rotation/坎特蕾拉@c1.ktlShelOut",
-      "changed": 8,
-      "changes": [
-       {
-        "path": "rows[0].t",
-        "from": 1,
-        "to": 0.5
-       },
-       {
-        "path": "rows[1].t",
-        "from": 10,
-        "to": 1
-       },
-       {
-        "path": "expect.cum",
-        "from": 130048,
-        "to": 134933
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 130048.393,
-        "to": 134932.528
-       },
-       {
-        "path": "expect.hits[0].dmg",
-        "from": 6979.607,
-        "to": 4884.135
-       },
-       {
-        "path": "expect.hits[1].dmg",
-        "from": 123068.786,
-        "to": 6979.607
-       },
-       {
-        "path": "expect.hits[1].buffIds",
-        "from": "ktrl_c1_mult/wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk",
-        "to": "wp:坎特蕾拉:0/wp:坎特蕾拉:1/wp:坎特蕾拉:top:atk"
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 2,
-        "to": 3
        }
       ]
      }

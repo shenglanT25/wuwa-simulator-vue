@@ -168,6 +168,11 @@
   },
   {
    "chr": "丹瑾",
+   "t": 1,
+   "skill": "s1"
+  },
+  {
+   "chr": "丹瑾",
    "t": 2,
    "skill": "e11"
   },
@@ -177,10 +182,13 @@
    "skill": "z11"
   }
  ],
- "why": "**条件门关**（`djGzOn` 的对照半边）：同一批行、同一顺序，只去掉 `e11` 那一行的条件列 ⇒ 绯光不生效（整轴逐位等于改前绝对值）。官方轴 `rotation/丹瑾@c0` 的 Δ0 就是这一态。",
+ "axisIn": {
+  "djDodgeWin": 0
+ },
+ "why": "**窗口不开**（`djGzOn` 的对照半边）：**同一批行、同一顺序**，只把轴级输入 `djDodgeWin` 设成 0 ⇒ 闪避反击仍然施放、`dodgeSuccess` 仍然 emit，但窗口长度 0 ⇒ 朱蚀那一发不算逐影触发 ⇒ 绯光不生效。官方轴 `rotation/丹瑾@c0` 的 Δ0 就是这一态（旧口径 = 条件门关）。",
  "expect": {
-  "cum": 34128,
-  "cumRaw": 34127.945,
+  "cum": 44181,
+  "cumRaw": 44180.815,
   "hits": [
    {
     "sid": "e01",
@@ -192,17 +200,28 @@
     ]
    },
    {
-    "sid": "e11",
+    "sid": "s1",
     "idx": 2,
-    "dmg": 5609.511,
+    "dmg": 9219.363,
     "buffIds": [
+     "chenri_p5_丹瑾",
+     "wp:丹瑾:0",
+     "wp:丹瑾:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 3,
+    "dmg": 6443.019,
+    "buffIds": [
+     "chenri_p5_丹瑾",
      "wp:丹瑾:0",
      "wp:丹瑾:top:er"
     ]
    },
    {
     "sid": "z11",
-    "idx": 3,
+    "idx": 4,
     "dmg": 25193.828,
     "buffIds": [
      "chenri_p5_丹瑾",
@@ -211,7 +230,7 @@
     ]
    }
   ],
-  "hitCount": 3,
+  "hitCount": 4,
   "effTotal": 0
  },
  "verified": "pending",

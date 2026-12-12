@@ -134,7 +134,9 @@ test('动态 Buff 强制开启使用原版上一轮定义，并从当前行起�
 
 test('导入轴行条件覆盖全轴，清空继承，再留空时回落满足；前置交给原版', async t => {
   const { team, rotation, current, edit, hit } = setup()
-  const raw = readFileSync(new URL('../../_scripts/baseline/rotations/丹瑾.djGzOff@c0.json', import.meta.url), 'utf8')
+  //  ★ parallel/dodge-consumers（2026-12-12）：载体从丹瑾换到吟霖（丹瑾【绯光】的门已改成真 `dodgeSuccess`
+  //    窗口、`闪避反击` 条件术语退休成 `_deprecated`）。交互完全同形：吟霖 `缚罪标记` = `yl_pass_focus_dmg.cond`。
+  const raw = readFileSync(new URL('../../_scripts/baseline/rotations/吟霖.ylFocusOff@c0.json', import.meta.url), 'utf8')
   assert.ok(team.importCard(raw), team.error.value)
   const card = JSON.parse(raw)
   const engine = await openEngine()
@@ -150,15 +152,15 @@ test('导入轴行条件覆盖全轴，清空继承，再留空时回落满足�
       JSON.stringify(runSimulation(axisState.map((r, i) => ({ ...r, cond: currentAxis()[i].cond }))))`))
   }
   const baseline = current().result
-  assert.ok(team.applyCalculationSettings({ conditions: { 闪避反击: 0 } }))
+  assert.ok(team.applyCalculationSettings({ conditions: { 缚罪标记: 0 } }))
   assert.equal(hit(row).dmg, baseline.rows[i].direct)
-  edit(row, { cond: '闪避反击=1' })
-  compare(current().result, run({ cond: { 闪避反击: 1 } }, { 闪避反击: 0 }))
-  assert.ok(hit(row).buffIds.includes('dj_pass_gz'))
+  edit(row, { cond: '缚罪标记=1' })
+  compare(current().result, run({ cond: { 缚罪标记: 1 } }, { 缚罪标记: 0 }))
+  assert.ok(hit(row).buffIds.includes('yl_pass_focus_dmg'))
   assert.notEqual(hit(row).dmg, baseline.rows[i].direct)
   t.diagnostic(`第 ${i + 1} 步全轴 0→行内 1：${baseline.rows[i].direct} → ${hit(row).dmg}`)
   edit(row, { cond: '' })
-  compare(current().result, run({ cond: {} }, { 闪避反击: 0 }))
+  compare(current().result, run({ cond: {} }, { 缚罪标记: 0 }))
   assert.equal(hit(row).dmg, baseline.rows[i].direct)
   const beforeInvalid = current()
   assert.match(rotation.applyRowOverrides(row.key, { cond: '未知条件=12' }), /未识别/)
@@ -166,7 +168,7 @@ test('导入轴行条件覆盖全轴，清空继承，再留空时回落满足�
   assert.ok(team.applyCalculationSettings({ conditions: {} }))
   edit(row, { flag: true })
   compare(current().result, run({ cond: {}, flag: true }, {}))
-  assert.ok(hit(row).buffIds.includes('dj_pass_gz'))
+  assert.ok(hit(row).buffIds.includes('yl_pass_focus_dmg'))
   edit(row, { flag: false })
   assert.equal(hit(row).dmg, baseline.rows[i].direct)
 

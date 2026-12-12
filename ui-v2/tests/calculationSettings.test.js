@@ -60,18 +60,23 @@ async function originalCard(card) {
   return engine
 }
 
+//  ★ parallel/dodge-consumers（2026-12-12）：本用例的**载体**从丹瑾换到吟霖 —— 丹瑾【绯光】的条件门
+//    已从「轴行条件列手填 `闪避反击=1`」改成真 `dodgeSuccess` 窗口（`resGate:{res:"djDodge",min:1}`），
+//    `闪避反击` 成了 `_deprecated` 死术语（C711 守）⇒ 再拿它当「全轴条件」的载体就测不到任何变化。
+//    换成交互语义完全同形的活术语：吟霖 `缚罪标记`（`yl_pass_focus_dmg` 的 `cond:{缚罪标记:>=1}`）。
+//    判据一字未改（全轴条件复用原版合并 / 原卡行覆盖优先 / 清空后回落基线）。
 test('角色卡全轴条件复用原版合并，原卡行覆盖仍优先', async t => {
   const team = createTeamStore()
-  const card = loadCard(team, '丹瑾.djGzOff@c0.json')
+  const card = loadCard(team, '吟霖.ylFocusOff@c0.json')
   const baseline = team.current.value.result
   const engine = await originalCard(card)
-  assert.ok(team.applyCalculationSettings({ conditions: { 闪避反击: 1 } }), team.error.value)
+  assert.ok(team.applyCalculationSettings({ conditions: { 缚罪标记: 1 } }), team.error.value)
   const { input, result } = team.current.value
-  const run = rows => JSON.parse(engine.run(`COND_GLOBAL = { 闪避反击: 1 }; axisState = ${JSON.stringify(rows)};
+  const run = rows => JSON.parse(engine.run(`COND_GLOBAL = { 缚罪标记: 1 }; axisState = ${JSON.stringify(rows)};
     JSON.stringify(runSimulation(axisState.map((row, i) => ({ ...row, _rowIdx: i, cond: currentAxis()[i].cond }))))`))
   compare(result, run(input.rows))
   reportChange(t, baseline, result)
-  assert.ok(team.replaceRows(input.rows.map(row => ({ ...row, cond: { 闪避反击: 0 } }))))
+  assert.ok(team.replaceRows(input.rows.map(row => ({ ...row, cond: { 缚罪标记: 0 } }))))
   compare(team.current.value.result, run(team.current.value.input.rows))
   assert.equal(team.current.value.result.total, baseline.total)
 })

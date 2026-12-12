@@ -318,7 +318,10 @@ for (const b of BUFFS) {
       if (!b.condText) warn("S1", `${where} 有 cond 但缺 condText（人话文案，界面/报告要用）`);
     }
   }
-  if (b.condText && !b.cond) warn("S1", `${where} 写了 condText 但没有 cond（判定不会发生）`);
+// ★ parallel/dodge-consumers（2026-12-12）：「有门」不止 `cond` —— `resGate`（读真资源/真窗口）也是机器判据，
+  //   它的可读文案同样写在 `condText` 里（例：`dj_pass_gz` 的「以闪避反击·逐影触发的共鸣技能朱蚀」）。
+  //   判据仍是「有文案必须有**某个**机器门」：`cond` / `needFlag` / `resGate` 三者皆无才判「判定不会发生」。
+  if (b.condText && !b.cond && !b.needFlag && !b.resGate) warn("S1", `${where} 写了 condText 但没有 cond/needFlag/resGate（判定不会发生）`);
   // ★ v485（112 号 J-34）：`hbAdd` = 「受益者本人每点【谐度破坏增幅】→ 本乘区再加 per」，上限 cap。
   //   换算唯一出处 = `Engine.Damage.hit` 的 `zoneValOf`（命中遍、主语 = 当时吃这条窗的人）。
   //   没有它就会被写成「触发时按施放者读一次」—— 那正是 v466 踩过的主语错位，所以形状在这里当硬错误。

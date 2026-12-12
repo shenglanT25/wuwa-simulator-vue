@@ -9227,10 +9227,13 @@ export async function runAll() {
     //     同时 **B-30 白芷【泛音区间】** 是新增的真条件门（「拾取天籁」无事件源 ⇒ `cond:{天籁}` + `needFlag`，链 = null）。
     //   ★ B0（2026-12-11 · W-26）：`丹瑾C4|dj_c4_crit` 已删（静态条目下线，C4 只剩 `DATA_MODS` 一条入口）
     //   ★ parallel/dmg-cardo-c3：`卡卡罗C3|kk_c3_elem` 手动门删除，改由 kkSAUntil 真窗口读者承担。
+    //   ★ parallel/dodge-consumers（2026-12-12）：`丹瑾C-|dj_pass_gz` **从本清单移除** —— 绯光前半的门
+    //     从「needFlag + cond{闪避反击}」改成 `resGate:{res:"djDodge",min:1}`（真 dodgeSuccess 驱动，
+    //     不再要求勾选）。判据语义不变：「15 人里除真条件门之外、一条需要勾选的门都没有」。
     const want = ['安可C1|ake_c1_elem','白芷C2|ch__2_elem_71','白芷C6|ch__6_elem_72','丹瑾C2|dj_c2_dmg',
                   '丹瑾C5|dj_c5_low','散华C3|sh_c3_dmg',
                   '吟霖C5|yl_c5_mult',
-                  '丹瑾C-|dj_pass_gz','吟霖C-|yl_pass_focus_atk','吟霖C-|yl_pass_focus_dmg',
+                  '吟霖C-|yl_pass_focus_atk','吟霖C-|yl_pass_focus_dmg',
                   '白芷C-|bz_pass_harmony'].sort();
     c284 = JSON.stringify(o.need.slice().sort()) === JSON.stringify(want) && o.utilNeed.length === 0;
     n284 = "15 人 remaining 门 " + o.need.length + " 条（utility 再要求勾选 " + o.utilNeed.length + " 条，应 0）｜"
@@ -10703,10 +10706,12 @@ export async function runAll() {
     })()`));
     // ★ dmg-g5-readers（2026-12-12）：`ch__1_atk_15`（尤诺 C1 的 `cond{"月相流转"}`）随 C1 改真窗删除
     //   ⇒ 带条件门的条目 18 → **17**（术语表仍 20，`月相流转` 留作 `_deprecated` 死术语由 C711 守）。
+    //   ★ parallel/dodge-consumers（2026-12-12）：`dj_pass_gz`（丹瑾【绯光】）从 `cond+needFlag` 改
+    //   `resGate:{res:"djDodge",min:1}` ⇒ 带条件门的条目 17 → **15**（`丹瑾C2|dj_c2_dmg` 那条仍是 cond 门，不动）。
     //   判据只降计数、形状不变（仍要求 0 条非法术语/比较符、0 条缺 condText、门清单 7/7 在位）。
     c316 = o.badTerm.length === 0 && o.badOp.length === 0 && o.missText.length === 0
       && o.ten === 7 && o.stillFlag.length === 0
-      && o.gated >= 17 && o.terms >= 17
+      && o.gated >= 15 && o.terms >= 17
       && !!o.yl && o.yl.flag === true && !!o.yl.cond && !!o.yl.cond["缚罪标记"] && /缚罪标记/.test(o.yl.text);
     n316 = "术语表 " + o.terms + " 个术语｜带条件门的条目 " + o.gated + " 条（全部写了 condText、术语/比较符都合法）"
       + "｜56 号 §6 的真条件门 + v494 新增，共 " + o.ten + "/7 已改成 cond（卡卡罗 C3 已搬到 kkSAUntil 真窗口；凌阳 C3 两条 v494 已搬到规则侧；"
@@ -10755,13 +10760,14 @@ export async function runAll() {
       && o.flip === false && o.back === true && o.backSpec === true
       // ★ dmg-g5-readers（2026-12-12）：`ch__1_atk_15`（尤诺 C1 的 `cond{"月相流转"}`）删除后再减 1 项
       //   （主库侧 dmg-g6-readers 已先减 1 = 炽霞 C5 改 resGate；同批 C711 把「月相流转」列入死术语）。
-      //   判据只降计数、形状不变（合并后实测 17）。
-      && o.bad.length === 0 && o.pairs >= 17;
+      //   ★ parallel/dodge-consumers（2026-12-12）：`dj_pass_gz`（丹瑾绯光）改 resGate ⇒ 再减 1（17 → 15）。
+      //   判据只降计数、形状不变（合并后实测 15）。
+      && o.bad.length === 0 && o.pairs >= 15;
     n317 = "丹瑾 C2「朱蚀之刻≥1」：填 1 → 真／填 0 → 假／不填 → 交回勾选（null）"
       + "｜反向自证：阈值改 2 → 填 1 变假（抓到 ✓）→ 还原后逐位复原 " + o.backSpec
       + "｜全部 " + o.pairs + " 个条件项按「阈值侧真 / 阈值±1 侧假 / 不填 null」自推，异常 " + o.bad.length + " 项"
       + "（dmg-g6-readers：炽霞 C5 改 resGate 真层数 ⇒ 条件项 19→18；"
-      + "dmg-g5-readers：删尤诺 C1 的 `cond{月相流转}` ⇒ 18→17）";
+      + "dmg-g5-readers：删尤诺 C1 的 `cond{月相流转}` ⇒ 18→17；parallel/dodge-consumers：丹瑾绯光改 resGate ⇒ 17→15）";
   } catch (e) { n317 = String(e.message); }
   add("C317", "条件列·反向自证（阈值+边界）", c317, n317);
 
@@ -12831,6 +12837,7 @@ export async function runAll() {
       // ★ v432：丹瑾多了 C1（朱蚀之刻层数）一条规则 → 不能再用 bak[0] 当「C2 的写规则」，按 buff id 找
       //   ★ lane-cons1：又加 C1 damaged 消费者一条 ⇒ 丹瑾 rules = 4（C1 gain / C1 take / C2 写 / C2 撤）。
       //   ★ dmg-res-g6（2026-12-12）：【彤华】再 +3 条（e01 gain / z11 take all / z12 take 120）⇒ rules = 7。
+      //   ★ parallel/dodge-consumers（2026-12-12）：绯光改真 dodgeSuccess 事件 ⇒ 再 +1（开窗那条）⇒ rules = 8。
       var iW = -1;
       bak.forEach(function(r, k){ (r.buff || []).forEach(function(b){ if (b.id === 'dj_c2_dmg' && !b.off) iW = k; }); });
       S.rules = [bak[iW]];
@@ -12850,7 +12857,7 @@ export async function runAll() {
     const near = (a, b) => Math.abs(a - b) < 1e-6;
     c350 = !o.c0.has && o.c2.has && o.c2.v === 0.2 && o.c2.dmg > o.c0.dmg
       && near(o.c2.mul - o.c0.mul, 0.2)
-      && o.wrote && near(o.vWrite, 0.2) && o.removed && o.stayed && o.rules === 7
+      && o.wrote && near(o.vWrite, 0.2) && o.removed && o.stayed && o.rules === 8
       && noBranch;
     n350 = "0 链：" + (o.c0.has ? "有 ✗" : "无 ✓") + "｜2 链：value " + o.c2.v + "，e12 之后的 a1 伤害 "
       + o.c0.dmg.toFixed(6) + " → " + o.c2.dmg.toFixed(6) + "（倍率区 ×" + (o.c2.mul / o.c0.mul).toFixed(4) + "）"
@@ -17762,7 +17769,8 @@ export async function runAll() {
       qsMistDrink: AxisIn.val('qsMistDrink'), lokImagHit: AxisIn.val('lokImagHit'), lokImagCharge: AxisIn.val('lokImagCharge'),
       znKdHit: AxisIn.val('znKdHit'), gblZuihuoHit: AxisIn.val('gblZuihuoHit'), ktyXhAt: AxisIn.val('ktyXhAt'),
       bltHcGain: AxisIn.val('bltHcGain'), agsZsGain: AxisIn.val('agsZsGain'), agsQbGain: AxisIn.val('agsQbGain'),
-      ankSxzGain: AxisIn.val('ankSxzGain'), shTshHit: AxisIn.val('shTshHit') ,
+      ankSxzGain: AxisIn.val('ankSxzGain'), shTshHit: AxisIn.val('shTshHit'),
+      yyDodgeWin: AxisIn.val('yyDodgeWin'), djDodgeWin: AxisIn.val('djDodgeWin') ,
       yhSfHit: AxisIn.val('yhSfHit'), jxQiHit: AxisIn.val('jxQiHit'), qxMxPerSec: AxisIn.val('qxMxPerSec') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
@@ -17805,8 +17813,11 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,yhSfHit,jxQiHit,qxMxPerSec,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt,bltHcGain,agsZsGain,agsQbGain,ankSxzGain,shTshHit"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,yhSfHit,jxQiHit,qxMxPerSec,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,yyDodgeWin,djDodgeWin,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt,bltHcGain,agsZsGain,agsQbGain,ankSxzGain,shTshHit"
       && o.defs.linFlowDir === 1 && o.defs.linCombat === 1 && o.defs.linChargeTicks === 0
+      // ★ parallel/dodge-consumers（2026-12-12）：两条**窗口秒数**（原文都只写「一定时间内」，没给数）
+      //   默认 **0 = 窗不开**（与改前「条件不达」等价 ⇒ 0 数字漂移），口径同 `yyLxUse`。
+      && o.defs.yyDodgeWin === 0 && o.defs.djDodgeWin === 0
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       // ★ critical-resource-fix（2026-12-10）：绯雪【无常世】脱战时刻 + 两条「单次回复量原文未给」的输入
       //   （穗穗水云息/芳菲信）默认 **-1 / 0** —— 缺外参 ⇒ 轴级输入 + 固定默认，**不许猜数字**。
@@ -26441,8 +26452,11 @@ ${INJ}
         // ★ dmg-g6-readers（2026-12-12）：扩到 **10 条** —— 新增 `chx_c5_atk`（`resGate:{res:"加麻加辣",min:30}`：
         //   C5「叠至满层攻击额外 +30%」读真层数，替代原 needFlag + 条件列手工门）。
         //   判据仍是逐条点名的精确清单：新增/删除任何一条都要改这张表。
+        // ★ parallel/dodge-consumers（2026-12-12）：扩到 **11 条** —— 新增 `dj_pass_gz`
+        //   （`resGate:{res:"djDodge",min:1}`：丹瑾绯光「以闪避反击·逐影触发的朱蚀 +20%」读真 dodgeSuccess 窗口，
+        //   替代原 needFlag + 条件列手工门）。
         [XL5, XLC5, "lbk_xhzx_def", "lbk_xhzx_cdm", "lbk_xhzx_c4_def", "lbk_xhzx_c4_cdm", "kl_pass_mult",
-          "blt_xzrs_atk", "blt_wdrs_atk", "chx_c5_atk"].sort());
+          "blt_xzrs_atk", "blt_wdrs_atk", "chx_c5_atk", "dj_pass_gz"].sort());
     // ---- ② 判据三态（直调 isActive）----
     const tri515 = JSON.parse(run(`(function(){
       var b = (window.DATA_BUFFS||[]).filter(function(x){ return x.id === ${JSON.stringify(XL5)}; })[0];
@@ -26560,7 +26574,7 @@ ${INJ}
     n515 = `①形状：源码唯一出处=${srcOk515}（resGateFail/stateWhoOf/isActive 调用/stackLive/_liveN/resOf 接线 7 处全在）、`
       + `p5b=${JSON.stringify(sh515.p5b && { id: sh515.p5b.id, wear: sh515.p5b.wear, resGate: sh515.p5b.resGate, skill: sh515.p5b.skill, dur: sh515.p5b.dur })}=${p5bOK515}、`
       + `p5c=${JSON.stringify(sh515.p5c && { wear: sh515.p5c.wear, resGate: sh515.p5c.resGate, skill: sh515.p5c.skill })}=${p5cOK515}、`
-      + `落雪状态机在通用块 ${JSON.stringify(sh515.gen && { id: sh515.gen.id, whenSet: sh515.gen.whenSet, rules: sh515.gen.rules })}（max1/15s/refresh + luoxueIcd init -99，v482 迁移）=${stOK515}、三原角色副本已删=${["luo", "fei", "sui"].every((k) => sh515[k].stack.indexOf("落雪") < 0 && !sh515[k].icd)}、全库带 resGate 的条目 ${JSON.stringify(sh515.gateBuffs)}（精确清单 9 条：xlls 两半 + 丽贝卡 4 条 xhzx + 珂莱塔揭幕者 + 布兰特两条 ER→攻击）`
+      + `落雪状态机在通用块 ${JSON.stringify(sh515.gen && { id: sh515.gen.id, whenSet: sh515.gen.whenSet, rules: sh515.gen.rules })}（max1/15s/refresh + luoxueIcd init -99，v482 迁移）=${stOK515}、三原角色副本已删=${["luo", "fei", "sui"].every((k) => sh515[k].stack.indexOf("落雪") < 0 && !sh515[k].icd)}、全库带 resGate 的条目 ${JSON.stringify(sh515.gateBuffs)}（精确清单 11 条：xlls 两半 + 丽贝卡 4 条 xhzx + 珂莱塔揭幕者 + 布兰特两条 ER→攻击 + 炽霞加麻加辣 + 丹瑾绯光）`
       + `｜②三态：状态1→${tri515.on1}／状态0→${tri515.off0}（${tri515.off0why}）／不给 resOf→${tri515.miss} 且 __RESGATE_MISS=${JSON.stringify(tri515.missLog)}`
       + `；主语 wear→${tri515.whoWear}／chainOf→${tri515.whoNamed}／who:"caster"→${tri515.whoCaster}`
       + `｜③数字档（echoPath 面板）：critExp 逐行 ${[0, 1, 2, 3, 4, 5].map((i) => H2(g3, i).critExp).map((v) => (+v).toFixed(4)).join("/")}`
@@ -28963,7 +28977,7 @@ ${INJ}
         var b = a.filter(function(x){ return x.id === id; })[0] || null;
         o[id] = b && { chr:b.chr, skills:b.skills || null, skill:(b.skill === undefined ? null : b.skill),
           dur:b.dur, zone:b.zone, elemType:b.elemType || null, type:b.type || null, onlySkills:b.onlySkills || null,
-          value:b.value, needFlag:!!b.needFlag, cond:b.cond || null, condText:b.condText || null,
+          value:b.value, needFlag:!!b.needFlag, cond:b.cond || null, condText:b.condText || null, gate:b.resGate || null,
           team:!!b.team, forChr:b.forChr || null, scope:b.scope || null, chain:b.chain || null };
       });
       o.count = want.filter(function(id){ return a.filter(function(x){ return x.id === id; }).length === 1; }).length;
@@ -28993,8 +29007,11 @@ ${INJ}
       && s537.yl_pass_focus_atk.needFlag === true && J537(s537.yl_pass_focus_atk.cond) === J537({ "缚罪标记": { op: ">=", v: 1 } })
       && s537.dj_pass_gz.chr === "丹瑾" && s537.dj_pass_gz.zone === "dmg" && s537.dj_pass_gz.dur === 999
       && s537.dj_pass_gz.skill === "任意" && J537(s537.dj_pass_gz.onlySkills) === J537(["e11", "e12"])
-      && Math.abs(s537.dj_pass_gz.value - 0.20) < 1e-12 && s537.dj_pass_gz.needFlag === true
-      && J537(s537.dj_pass_gz.cond) === J537({ "闪避反击": { op: ">=", v: 1 } });
+      && Math.abs(s537.dj_pass_gz.value - 0.20) < 1e-12
+      //   ★ parallel/dodge-consumers（2026-12-12）：门从 `needFlag + cond{闪避反击}` 改成
+      //     `resGate:{res:"djDodge",min:1}`（真 dodgeSuccess 窗口）⇒ 形状判据随之改口（同一个「有门」的语义）。
+      && s537.dj_pass_gz.needFlag === false && s537.dj_pass_gz.cond === null
+      && J537(s537.dj_pass_gz.gate) === J537({ res: "djDodge", min: 1 });
 
     // ---- 共用：带 atk/critExp/dmgMult 的轴读数（同 C536 的 axis536，本编号自带一份）----
     const axis537 = (rows) => JSON.parse(run(`(function(rows){
@@ -29109,13 +29126,22 @@ ${INJ}
       && Math.abs((hit537(ylLoose, 1).dmgMult - hit537(ylOff, 1).dmgMult) - 0.10) < 1e-12   // 摘门 ⇒ 门关档也变
       && Math.abs(hit537(ylLoose, 1).dmg - ylE_on.dmg) < 1e-6;
 
-    // ---- ⑦ 丹瑾：条件门（门开 vs 门关；观测行 = 朱蚀 `e11`）----
-    const djOn = ax537("丹瑾", [[0.5, "e01"], [2.0, "e11", { "闪避反击": 1 }], [3.0, "z11"]]);
-    const djOff = ax537("丹瑾", [[0.5, "e01"], [2.0, "e11"], [3.0, "z11"]]);
-    const djE_on = hit537(djOn, 1), djE_off = hit537(djOff, 1);
+    // ---- ⑦ 丹瑾：静态条目 `dj_pass_gz`（绯光 +20%）**接线**判据（门由 C832 守，本条守「落到 dmg 桶、只打朱蚀」）----
+    //   ★ parallel/dodge-consumers（2026-12-12）：v493 时这条门是**轴行手填**（`cond:{"闪避反击":1}`），
+    //     现在门已改成真 `dodgeSuccess` 窗口（`resGate:{res:"djDodge",min:1}`）⇒ 本条的「门开臂」改成
+    //     **直接摘掉 resGate**（等价 v493 的「条件成立」，仍是纯接线判据：验证 value 0.20 进 dmg 桶、onlySkills 限住 e11/e12）。
+    //     门语义（窗内/窗外/旧手填失效）见 **C832**；本条只守「条目本身接对了」。
+    const DJ = [[0.5, "e01"], [2.0, "e11"], [3.0, "z11"]];
+    const djBase = ax537("丹瑾", DJ);
+    bufStash470("dj_pass_gz"); bufPatch470("dj_pass_gz", { resGate: null });      // 摘门 ⇒ 常生效（= 门开档）
+    const djOn = ax537("丹瑾", DJ);
+    bufReset470("dj_pass_gz");
+    const djE_on = hit537(djOn, 1), djE_off = hit537(djBase, 1);
     const djOK = Math.abs((djE_on.dmgMult - djE_off.dmgMult) - 0.20) < 1e-12
       && Math.abs(djE_on.dmg / djE_off.dmg - (1 + 0.20 / djE_off.dmgMult)) < 1e-12
-      && Math.abs(hit537(djOn, 2).dmg - hit537(djOff, 2).dmg) < 1e-9               // z11（重击）两臂一位不动
+      && Math.abs(hit537(djOn, 2).dmg - hit537(djBase, 2).dmg) < 1e-9             // z11（重击）两臂一位不动
+      && Math.abs(hit537(djOn, 0).dmg - hit537(djBase, 0).dmg) < 1e-9             // e01（赤华，不在 onlySkills）也不动
+      && djE_off.dmg > 0
       && !has537(djE_off, "dj_pass_gz") && has537(djE_on, "dj_pass_gz");
 
     // ---- ⑧ 卡侧 ----
@@ -29135,7 +29161,15 @@ ${INJ}
       && Math.abs(lastSid537({ hits: rJyIn.expect.hits }, "延1").dmg - jyPair.dmg) < 5e-4
       && Math.abs(lastSid537({ hits: rKkIn.expect.hits }, "变01").dmg - kkPair.dmg) < 5e-4
       && Math.abs(lastSid537({ hits: rYlOn.expect.hits }, "e11").dmg - ylE_on.dmg) < 5e-4
-      && Math.abs(lastSid537({ hits: rDjOn.expect.hits }, "e11").dmg - djE_on.dmg) < 5e-4
+      //   ★ parallel/dodge-consumers（2026-12-12）：丹瑾两张成对卡已按新机制重写（两臂都多一条 `s1` 行、
+      //     只差轴级 `djDodgeWin`）⇒ 不再与内存臂逐值比，改比**两张卡自己的 e11**：
+      //     门开卡带 `dj_pass_gz` 且伤害更高，门关卡不带（与 C832 的两段都带/都不带互相独立）。
+      && (function () {
+        const on = (rDjOn.expect.hits || []).filter((h) => h.sid === "e11")[0] || {};
+        const off = (rDjOff.expect.hits || []).filter((h) => h.sid === "e11")[0] || {};
+        return (on.buffIds || []).indexOf("dj_pass_gz") >= 0 && (off.buffIds || []).indexOf("dj_pass_gz") < 0
+          && on.dmg > off.dmg;
+      })()
       && !!comp537 && comp537.expect && comp537.expect.expectExact === 1
       && Math.abs(comp537.expect.ratio - 1) < 1e-12
       && (comp537.expect.targetBuffIds || []).indexOf("jy_pass_cdm") < 0
@@ -29144,7 +29178,7 @@ ${INJ}
     c537 = shape537 && cdmSelfOK && atkOK537 && kkOK && lyOK && ylOK && djOK && cardOK537;
     n537 = `①形状：7 条齐全（${sh537.count}/7）、术语「闪避反击」在册 ${sh537.term}`
       + `｜cdm 0.12@${s537.jy_pass_cdm.dur}s(任意)／atk 0.10@${s537.jy_pass_atk.dur}s(变1)／skill/共鸣解放 0.10@${s537.kk_pass_skill.dur}s(z11)`
-      + `／dmg+onlySkills[${(s537.ly_pass_dmg.onlySkills || []).join(",")}] 0.50 常驻／吟霖 dmg 0.10(dur ${s537.yl_pass_focus_dmg.dur})+atk 0.10@4s(条件)／丹瑾 dmg 0.20 条件`
+      + `／dmg+onlySkills[${(s537.ly_pass_dmg.onlySkills || []).join(",")}] 0.50 常驻／吟霖 dmg 0.10(dur ${s537.yl_pass_focus_dmg.dur})+atk 0.10@4s(条件)／丹瑾 dmg 0.20(resGate djDodge≥1)`
       + `｜②忌炎 cdm：critExp ${dcr(jyBase, 0).toFixed(6)}（两条归零）→ ${dcr(jyCdm, 0).toFixed(6)}（只留 cdm），Δ=${d12.toFixed(9)}；`
       + `用 value 0.24 那一档独立反解 crit=${critRate537.toFixed(6)} ⇒ 0.12×crit=${(0.12 * critRate537).toFixed(9)}（差 ${Math.abs(d12 - 0.12 * critRate537).toExponential(2)}）；`
       + `6 行 dmg 比值逐位相同 ${(dcr(jyCdm, 0) / dcr(jyBase, 0)).toFixed(9)}、dmgMult 一位不动 ⇒ ${cdmSelfOK}`
@@ -42323,8 +42357,11 @@ let c548 = false, n548 = "";
       // ★ dmg-r5-readers（2026-12-12）：39 → **40** 条、none 5 → **6**
       //   （新增 `卡提希娅.sqxh`：神权之意×显化的**窗容器**，`decay:"none"` + 层数恒 1 —— 与 洛瑟菈.c2eff 同一形态；
       //    refresh 24 / layer 9 / tick 1 逐字不动，none 只多这一名）。
-      && sh.n === 40
-      && (sh.byMode.refresh || []).length === 24 && layerNames.length === 9 && (sh.byMode.none || []).length === 6
+      // ★ parallel/dodge-consumers（2026-12-12）：40 → **41** 条、refresh 24 → **25**
+      //   （新增 `丹瑾.djDodge`：绯光「逐影触发」窗口，`decay:"refresh"` + `dur:"axisVal('djDodgeWin')"`；
+      //    layer 9 / none 6 / tick 1 逐字不动，判据仍精确）。
+      && sh.n === 41
+      && (sh.byMode.refresh || []).length === 25 && layerNames.length === 9 && (sh.byMode.none || []).length === 6
       // ★ B0（2026-12-11）：全库 26 → **28** 条、refresh 18 → **20**（新增 `椿.蕾` 15 秒刷新 与 `布兰特.燃焰` 12 秒刷新）；
       //   layer 两名与 tick 一名逐字不动（判据仍精确，不是放宽）。
       // ★ dmg-res-g3（2026-12-12）：29 → **35** 条、refresh 21 → **24**、layer 2 → **5**
@@ -49679,7 +49716,11 @@ let c548 = false, n548 = "";
     //   条件列的「加麻加辣」不再是任何条目的门（已标 `_deprecated` + 原因）。判据形状不变。
     // ★ dmg-g5-readers（2026-12-12）：`月相流转` 也进清单 —— 尤诺 C1/C3 改读真窗 `res.moonUntil`（静态条目
     //   `ch__1_atk_15` / `ch__3_deep_16` 已删），手填条件术语不再有消费者。
-    const want = ["决意", "烟岚攻击提升", "狮子奋迅", "小孩子才做选择", "彤华", "杀戮武装", "加麻加辣", "月相流转"].sort();
+    // ★ parallel/dodge-consumers（2026-12-12）：`闪避反击` 也进清单 —— 丹瑾绯光改 `resGate:{res:"djDodge",min:1}`
+    //   （真 dodgeSuccess 窗口）后，静态条目 `dj_pass_gz` 不再带 `cond:{"闪避反击"}`
+    //   ⇒ 条件列手填「闪避反击=1」不再是任何条目的门（已标 `_deprecated` + 原因）。
+    //   判据形状不变：仍是「死术语集合 == 精确清单」＋「每条都标了 _deprecated 且写原因」。
+    const want = ["决意", "烟岚攻击提升", "狮子奋迅", "小孩子才做选择", "彤华", "杀戮武装", "加麻加辣", "月相流转", "闪避反击"].sort();
     const b711 = [];
     if (o.bad.length) b711.push(`未标 _deprecated 的死术语：${o.bad.join("、")}`);
     if (o.dead.join("|") !== want.join("|")) b711.push(`死术语集合变了：${o.dead.join("、") || "（空）"}（期望 ${want.join("、")}）`);
@@ -52048,7 +52089,9 @@ let c548 = false, n548 = "";
     // ★ dmg-r5-readers 合入（2026-12-12）：410 → **411**（卡提希娅【sqxh（神权之意×显化·窗容器）】1）
     // ★ dmg-r5-form-followup 合入（2026-12-12）：411 → **412**（+1）：千咲【电锯模式】形态位（进入 e11/e12 / 退出 r21）；
     //   千咲已有包 ⇒ **包数仍 60**，与 `resource-model-runtime-verify.mjs` 的 ADMISSION_POLICY 同步。
-    const pilotsOk = pilotList.length === 60 && flatPilots.length === 412
+    // ★ parallel/dodge-consumers 合入（2026-12-12）：412 → **414**（+2）：秧秧·玄翎【dodgeWin】1 ＋ 丹瑾【djDodge】1
+    //   （通用 `dodgeSuccess` 的前两名消费者；两人都已有包 ⇒ **包数仍 60**），与 ADMISSION_POLICY 同步。
+    const pilotsOk = pilotList.length === 60 && flatPilots.length === 414
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -52132,20 +52175,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/412 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/414 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包412资源/读者四族/准入六维/审计)", c743, n743);
+add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包414资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-//        ③ 包门槛：60 包 / 412 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，dmg-r5-form-c 合入起 404，dmg-feixue-hy-gain 合入起 405，dmg-r4-followup 合入起 410，dmg-r5-readers 合入起 411，dmg-r5-form-followup 合入起 412，与 loader 逐条一致）。
+//        ③ 包门槛：60 包 / 414 资源（parallel/dodge-consumers 起；此前 412）、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，dmg-r5-form-c 合入起 404，dmg-feixue-hy-gain 合入起 405，dmg-r4-followup 合入起 410，dmg-r5-readers 合入起 411，dmg-r5-form-followup 合入起 412，parallel/dodge-consumers 合入起 414，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -52167,7 +52210,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 412
+    const kindsOk = flatPilots.length === 414
       && pilots.length === 60
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -59521,6 +59564,236 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "｜⑦反向 摘标记 emit=" + FN.emits + "/syx=" + FN.syx + "、还原 emit=" + BK.emits + "/syx=" + BK.syx + "、逐位还原=" + o832.restored;
   } catch (e) { n832 = "ERR " + (e && e.stack); }
   add("C832", "通用成功闪避事件dodgeSuccess(闪避反击emit一次/先于hit/多hit不重复/两形态奖励/他角色无副作用/反向)", c832, n832);
+
+  // ------------------------------------------------------------
+  //  C833 · parallel/dodge-consumers ①：**秧秧·玄翎「成功闪避 ⇒ 消耗 50【流响】」**
+  // ------------------------------------------------------------
+  //  原文（`1610.json` skill[2] 万声浮道 → 【流响】获取规则，逐字）：
+  //    「施放共鸣技能·剑式切换·苍、共鸣技能·剑式切换·羽、共鸣技能·剑式流转·苍、共鸣技能·剑式流转·羽
+  //      一定时间内可以触发成功闪避，触发成功闪避时消耗50点【流响】。」
+  //  接法（数据侧两条规则，引擎一行未改）：
+  //    ① `on:"hit"/pre` + `when.skills=[z01,z11,e01,e11,e12]`（+e12 声之幻身 = 剑式流转的追加段）⇒ 开窗 `res.dodgeWin`；
+  //    ② `on:"dodgeSuccess"` ⇒ `take:{流响: min(50, res.流响)}`（W-01 不吞事件：事件照常派发、只扣现有）。
+  //  判据（四组，全部可被「摘规则 / 改白名单 / 改默认窗长」反向打红）：
+  //    ① 形状：`res.dodgeWin` 声明 + 两条规则的 when/if/take 逐字 + 轴级输入 `yyDodgeWin`（def 0）
+  //    ② 窗内两次闪避：100 → 50 → 0（每次 −50），`__DS_LOG` 各 1 条
+  //    ③ 默认窗长 0 / 窗外 / 非白名单技能开窗 ⇒ 流响不动；事件**仍然 emit**（不吞事件的正面证据）
+  //    ④ 流响 0 时第三次闪避：仍 emit、流响仍 0（不为负）；反向：摘消耗规则 / 摘开窗规则 ⇒ 流响不动，还原复绿
+  let c833 = false, n833 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng833 = await openEngine();
+    const o833 = JSON.parse(eng833.run(`(function(){
+      ensureChar('秧秧·玄翎'); ensureChar('丹瑾');
+      var QR = DATA_STATES['秧秧·玄翎'];
+      function row(t,cn,sid,extra){ var r = {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:''}; for (var k in (extra||{})) r[k]=extra[k]; return r; }
+      function sim(rows, axis){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); AxisIn.reset();
+        if (axis) for (var k in axis) AxisIn.set(k, axis[k]);
+        window.__EV_LOG=[]; window.__DS_LOG=[]; window.__EV_MISS=[];
+        var r = runSimulation(rows, null);
+        var m = (r.mech && r.mech['秧秧·玄翎']) || {};
+        return { cum:r.cum, nHits:r.hits.length, lx:m['流响'], win:m.dodgeWin,
+          emits:(window.__DS_LOG||[]).length, ev:(window.__EV_LOG||[]).length };
+      }
+      var o = {};
+      // ---------- ① 形状 ----------
+      var F = (window.DATA_AXIS_FIELDS && window.DATA_AXIS_FIELDS._axis && window.DATA_AXIS_FIELDS._axis.fields) || [];
+      var ff = F.filter(function(x){ return x && x.key === 'yyDodgeWin'; })[0] || null;
+      o.shape = {
+        res: { init:(QR.res.dodgeWin||{}).init, max:(QR.res.dodgeWin||{}).max },
+        rules: (QR.rules||[]).map(function(r,i){ return { i:i, on:r.on, ph:r.phase, when:r.when, iff:r.if, take:r.take, set:r.set }; })
+          .filter(function(x){ return x.on === 'dodgeSuccess' || (x.when && (x.when.skills||[]).indexOf('z01') >= 0); }),
+        axis: ff ? { key:ff.key, def:ff.def, min:ff.min, max:ff.max, type:ff.type } : null,
+      };
+      // ---------- ② 窗内两次闪避 ----------
+      o.in2 = sim([row(0.5,'秧秧·玄翎','e01'), row(1.5,'秧秧·玄翎','s01'), row(2.5,'秧秧·玄翎','s11')], { yyDodgeWin:3 });
+      // ---------- ③ 默认 0 / 窗外 / 非白名单 ----------
+      o.def0 = sim([row(0.5,'秧秧·玄翎','e01'), row(1.5,'秧秧·玄翎','s01')], null);
+      o.out  = sim([row(0.5,'秧秧·玄翎','e01'), row(9.0,'秧秧·玄翎','s01')], { yyDodgeWin:3 });
+      o.a01  = sim([row(0.5,'秧秧·玄翎','a01'), row(1.5,'秧秧·玄翎','s01')], { yyDodgeWin:3 });
+      // ---------- ④ 流响 0 时的第三次闪避（窗内）----------
+      o.third = sim([row(0.5,'秧秧·玄翎','z01'), row(1.0,'秧秧·玄翎','s01'), row(2.0,'秧秧·玄翎','s11'), row(3.0,'秧秧·玄翎','s01')], { yyDodgeWin:5 });
+      // ---------- ⑤ 反向：摘消耗规则 / 摘开窗规则 ----------
+      var bak = JSON.parse(JSON.stringify(QR.rules));
+      QR.rules = bak.filter(function(r){ return r.on !== 'dodgeSuccess'; });
+      o.noTake = sim([row(0.5,'秧秧·玄翎','e01'), row(1.5,'秧秧·玄翎','s01')], { yyDodgeWin:3 });
+      QR.rules = bak.filter(function(r){ return !(r.on === 'hit' && r.when && (r.when.skills||[]).indexOf('z01') >= 0); });
+      o.noWin = sim([row(0.5,'秧秧·玄翎','e01'), row(1.5,'秧秧·玄翎','s01')], { yyDodgeWin:3 });
+      QR.rules = JSON.parse(JSON.stringify(bak));
+      o.back = sim([row(0.5,'秧秧·玄翎','e01'), row(1.5,'秧秧·玄翎','s01')], { yyDodgeWin:3 });
+      // ---------- ⑥ 其他角色的闪避反击不扣秧秧的流响 ----------
+      o.other = sim([row(0.5,'秧秧·玄翎','e01'), row(1.5,'丹瑾','s1')], { yyDodgeWin:3 });
+      o.restored = (JSON.stringify(QR.rules) === JSON.stringify(bak));
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); AxisIn.reset();
+      return JSON.stringify(o);
+    })()`));
+    const S833 = o833.shape, I2 = o833.in2, D0 = o833.def0, OU = o833.out, A1 = o833.a01, TH = o833.third;
+    const NT = o833.noTake, NW = o833.noWin, BK = o833.back, OT = o833.other;
+    const shape833 = !!S833.res && String(S833.res.init) === "-99" && Number(S833.res.max) === 1e9
+      && S833.rules.length === 2
+      && S833.rules[0].on === "hit" && S833.rules[0].ph === "pre"
+      && JSON.stringify(S833.rules[0].when && S833.rules[0].when.skills) === JSON.stringify(["z01", "z11", "e01", "e11", "e12"])
+      && S833.rules[0].set && S833.rules[0].set.dodgeWin === "t + (axisVal('yyDodgeWin'))"
+      && S833.rules[0].iff === "axisVal('yyDodgeWin') > 0"
+      && S833.rules[1].on === "dodgeSuccess"
+      && S833.rules[1].take && S833.rules[1].take["流响"] === "min(50, res.流响)"
+      && S833.rules[1].iff === "res.流响 > 0 && t <= res.dodgeWin"
+      && !!S833.axis && S833.axis.key === "yyDodgeWin" && S833.axis.def === 0
+      && S833.axis.min === 0 && S833.axis.max === 30 && S833.axis.type === "number";
+    // ② 窗内：100 → 50 → 0（两次各 −50），事件各一条
+    const in2Ok = I2.lx === 0 && I2.emits === 2 && I2.cum > 0;
+    // ③ 默认 0 / 窗外 / 非白名单：流响不动，但**事件照发**（不吞事件）
+    const quietOk = D0.lx === 100 && D0.emits === 1
+      && OU.lx === 100 && OU.emits === 1
+      && A1.lx === 100 && A1.emits === 1;
+    // ④ 三次闪避（窗内，流响已 0）：第三次仍 emit、流响仍 0（不为负）
+    const thirdOk = TH.lx === 0 && TH.emits === 3;
+    // ⑤ 反向：摘消耗 ⇒ 事件在、流响 100；摘开窗 ⇒ 窗不开、流响 100；还原 ⇒ 50 + 1 条
+    const revOk = NT.lx === 100 && NT.emits === 1
+      && NW.lx === 100 && NW.emits === 1
+      && BK.lx === 50 && BK.emits === 1 && o833.restored === true;
+    // ⑥ 丹瑾的闪避反击不扣她的流响（事件照发 1 条，但她的消耗规则对它不成立）
+    const otherOk = OT.lx === 100 && OT.emits === 1;
+    c833 = shape833 && in2Ok && quietOk && thirdOk && revOk && otherOk;
+    n833 = "①形状：res.dodgeWin init/max=" + JSON.stringify(S833.res) + "、规则 " + S833.rules.length + " 条"
+      + "（开窗 when=" + JSON.stringify((S833.rules[0].when || {}).skills) + " set=" + (S833.rules[0].set || {}).dodgeWin
+      + "、消耗 take=" + JSON.stringify((S833.rules[1] || {}).take) + " if=" + (S833.rules[1] || {}).iff + "）、轴级输入 " + JSON.stringify(S833.axis)
+      + "｜②窗内两次闪避：流响=" + I2.lx + "、emit=" + I2.emits + "（100→50→0）"
+      + "｜③默认0 流响=" + D0.lx + "/emit=" + D0.emits + "、窗外 流响=" + OU.lx + "/emit=" + OU.emits
+      + "、非白名单(a01)开窗 流响=" + A1.lx + "/emit=" + A1.emits
+      + "｜④窗内第三次（已 0）：流响=" + TH.lx + "、emit=" + TH.emits
+      + "｜⑤反向 摘消耗 流响=" + NT.lx + "/emit=" + NT.emits + "、摘开窗 流响=" + NW.lx + "/emit=" + NW.emits
+      + "、还原 流响=" + BK.lx + "/emit=" + BK.emits + "、逐位还原=" + o833.restored
+      + "｜⑥丹瑾 s1 不扣秧秧：流响=" + OT.lx + "/emit=" + OT.emits;
+  } catch (e) { n833 = "ERR " + (e && e.stack); }
+  add("C833", "秧秧·玄翎成功闪避消耗50流响(窗口/两次各-50/不吞事件/默认0/窗外/反向/他角色无副作用)", c833, n833);
+
+  // ------------------------------------------------------------
+  //  C834 · parallel/dodge-consumers ②：**丹瑾【绯光】改真 `dodgeSuccess` 判据**（轴级手填下线）
+  // ------------------------------------------------------------
+  //  原文（`1602.json`）：skill[0]「闪避反击成功后…施放共鸣技能朱蚀」／skill[6] 固有【绯光】
+  //    「以**闪避反击·逐影触发**的共鸣技能朱蚀伤害提升20%…」。
+  //  改前（v493）：静态条目 `dj_pass_gz` 用 `needFlag + cond:{"闪避反击":1}` —— 轴行条件列手填。
+  //  改后：通用 `dodgeSuccess` ⇒ `stack.djDodge` 置 1（`take all`+`gain 1` = 刷新窗口，窗长 `djDodgeWin`）
+  //        ⇒ `dj_pass_gz.resGate:{res:"djDodge",min:1}` 读它（读值口 `_liveN` 按时间判过期）。
+  //  判据（六组）：
+  //    ① 形状：`dj_pass_gz` 只有 resGate（没有 needFlag/cond）＋ `djDodge` stack（dur 表达式）＋ `闪避反击` 术语已 `_deprecated`
+  //    ② 窗内：朱蚀两段（e11/e12）都带 `dj_pass_gz`，且逐段 dmg 都大于对照臂
+  //    ③ 默认 0／窗外／没有闪避反击 ⇒ 都不带（且与「摘规则臂」逐位相同 = 零伤自证）
+  //    ④ 旧口径（条件列手填 `闪避反击=1`）**已失效**：与不填逐位相同
+  //    ⑤ 刷新：两次闪避（0.5/2.0）后的朱蚀（4.5）仍带（只 `gain` 不 `take all` 时窗不刷新 ⇒ 会掉）
+  //    ⑥ 反向：摘 `dodgeSuccess` 规则 ⇒ 全不带；摘 `s1.dodgeCounter` ⇒ 同上；还原复绿
+  let c834 = false, n834 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng834 = await openEngine();
+    const o834 = JSON.parse(eng834.run(`(function(){
+      ensureChar('丹瑾');
+      var QR = DATA_STATES['丹瑾'];
+      var s1 = (SKILLS['丹瑾']||[]).filter(function(x){ return x.code === 's1'; })[0] || null;
+      function row(t,cn,sid,extra){ var r = {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:''}; for (var k in (extra||{})) r[k]=extra[k]; return r; }
+      function sim(rows, axis){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); AxisIn.reset();
+        if (axis) for (var k in axis) AxisIn.set(k, axis[k]);
+        window.__EV_LOG=[]; window.__DS_LOG=[]; window.__RESGATE_MISS=[];
+        var r = runSimulation(rows, null);
+        var m = (r.mech && r.mech['丹瑾']) || {};
+        return { cum:r.cum, nHits:r.hits.length, dd:m.djDodge,
+          hits:r.hits.map(function(h){ return { t:h.t, sid:h.sid, dmg:h.dmg, has:(h.buffIds||[]).indexOf('dj_pass_gz') >= 0 }; }),
+          emits:(window.__DS_LOG||[]).length,
+          miss:(window.__RESGATE_MISS||[]).filter(function(s){ return s.indexOf('dj_pass_gz') >= 0; }) };
+      }
+      var o = {};
+      var BUFS = (window.DATA_BUFFS || []).filter(function(b){ return b && b.id === 'dj_pass_gz'; });
+      var CTERMS = (window.DATA_COND_TERMS || {})['闪避反击'] || null;
+      var FA = (window.DATA_AXIS_FIELDS && window.DATA_AXIS_FIELDS._axis && window.DATA_AXIS_FIELDS._axis.fields) || [];
+      var fw = FA.filter(function(x){ return x && x.key === 'djDodgeWin'; })[0] || null;
+      o.shape = {
+        buff: BUFS.map(function(b){ return { id:b.id, gate:b.resGate||null, hasNeedFlag:('needFlag' in b), hasCond:('cond' in b), only:b.onlySkills }; }),
+        stack: (QR.stack && QR.stack.djDodge) ? { max:(QR.stack.djDodge).max, dur:(QR.stack.djDodge).dur, decay:(QR.stack.djDodge).decay } : null,
+        term: CTERMS ? { deprecated: CTERMS._deprecated === true, whyLen: String(CTERMS._deprecatedWhy||'').length } : null,
+        rules: (QR.rules||[]).map(function(r,i){ return { i:i, on:r.on, ph:r.phase, iff:r.if, take:r.take, gain:r.gain }; })
+          .filter(function(x){ return x.on === 'dodgeSuccess'; }),
+        axis: fw ? { key:fw.key, def:fw.def, min:fw.min, max:fw.max } : null,
+        s1: s1 ? { dodge:s1.dodgeCounter === true } : null,
+      };
+      // ---------- ② 窗内（两段朱蚀）----------
+      o.on = sim([row(0.5,'丹瑾','e01'), row(1.0,'丹瑾','s1'), row(2.0,'丹瑾','e11'), row(2.6,'丹瑾','e12')], { djDodgeWin:3 });
+      o.off = sim([row(0.5,'丹瑾','e01'), row(1.0,'丹瑾','s1'), row(2.0,'丹瑾','e11'), row(2.6,'丹瑾','e12')], null);
+      // ---------- ③ 窗外 / 无闪避 ----------
+      o.out = sim([row(0.5,'丹瑾','e01'), row(1.0,'丹瑾','s1'), row(9.0,'丹瑾','e11')], { djDodgeWin:3 });
+      o.nodg = sim([row(0.5,'丹瑾','e01'), row(2.0,'丹瑾','e11')], { djDodgeWin:3 });
+      // ---------- ④ 旧口径（手填条件列）----------
+      o.manual = sim([row(0.5,'丹瑾','e01'), row(2.0,'丹瑾','e11',{cond:{'闪避反击':1}})], null);
+      // ---------- ⑤ 刷新 ----------
+      o.refresh = sim([row(0.5,'丹瑾','s1'), row(2.0,'丹瑾','s1'), row(4.5,'丹瑾','e11')], { djDodgeWin:3 });
+      // ---------- ⑥ 反向 ----------
+      var bakRules = JSON.parse(JSON.stringify(QR.rules));
+      QR.rules = bakRules.filter(function(r){ return r.on !== 'dodgeSuccess'; });
+      o.noRule = sim([row(0.5,'丹瑾','e01'), row(1.0,'丹瑾','s1'), row(2.0,'丹瑾','e11')], { djDodgeWin:3 });
+      QR.rules = JSON.parse(JSON.stringify(bakRules));
+      var bakFlag = s1.dodgeCounter;
+      s1.dodgeCounter = false;
+      o.noFlag = sim([row(0.5,'丹瑾','e01'), row(1.0,'丹瑾','s1'), row(2.0,'丹瑾','e11')], { djDodgeWin:3 });
+      s1.dodgeCounter = bakFlag;
+      o.back = sim([row(0.5,'丹瑾','e01'), row(1.0,'丹瑾','s1'), row(2.0,'丹瑾','e11')], { djDodgeWin:3 });
+      o.restored = (JSON.stringify(QR.rules) === JSON.stringify(bakRules)) && (s1.dodgeCounter === true);
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); AxisIn.reset();
+      return JSON.stringify(o);
+    })()`));
+    const S834 = o834.shape, ON = o834.on, OFF = o834.off, OU = o834.out, ND = o834.nodg;
+    const MAN = o834.manual, RF = o834.refresh, NR = o834.noRule, NF = o834.noFlag, BK = o834.back;
+    const near834 = (x, y) => typeof x === "number" && typeof y === "number" && Math.abs(x - y) < 1e-9;
+    const get834 = (arm, sid, t) => (arm.hits || []).filter(h => h.sid === sid && near834(h.t, t))[0] || null;
+    const e11On = get834(ON, "e11", 2), e12On = get834(ON, "e12", 2.6);
+    const e11Off = get834(OFF, "e11", 2), e12Off = get834(OFF, "e12", 2.6);
+    // ① 形状
+    const shape834 = (S834.buff || []).length === 1
+      && JSON.stringify(S834.buff[0].gate) === '{"res":"djDodge","min":1}'
+      && S834.buff[0].hasNeedFlag === false && S834.buff[0].hasCond === false
+      && !!S834.stack && S834.stack.max === 1 && S834.stack.dur === "axisVal('djDodgeWin')" && S834.stack.decay === "refresh"
+      && !!S834.term && S834.term.deprecated === true && S834.term.whyLen > 40
+      && S834.rules.length === 1 && S834.rules[0].on === "dodgeSuccess"
+      && S834.rules[0].take && S834.rules[0].take.djDodge === "all"
+      && S834.rules[0].gain && S834.rules[0].gain.djDodge === 1
+      && !!S834.axis && S834.axis.key === "djDodgeWin" && S834.axis.def === 0 && S834.axis.min === 0 && S834.axis.max === 30
+      && !!S834.s1 && S834.s1.dodge === true;
+    // ② 窗内两段都吃 +20%（且只差这一条 buff）
+    const onOk = !!e11On && !!e12On && e11On.has === true && e12On.has === true
+      && !!e11Off && !!e12Off && e11Off.has === false && e12Off.has === false
+      && e11On.dmg > e11Off.dmg && e12On.dmg > e12Off.dmg
+      && near834(e11On.dmg / e11Off.dmg, e12On.dmg / e12Off.dmg)   // 同一乘区、同一比例
+      && ON.emits === 1;
+    // ③ 默认 0 / 窗外 / 无闪避 ⇒ 都不带；**零伤自证** = 事件 emit 与否（摘标记臂 vs 摘规则臂）伤害/行数逐位相同
+    const offOk = (OFF.hits || []).every(h => h.has === false) && OFF.emits === 1
+      && get834(OU, "e11", 9) && get834(OU, "e11", 9).has === false
+      && get834(ND, "e11", 2) && get834(ND, "e11", 2).has === false;
+    const zeroOk = near834(NF.cum, NR.cum) && NF.nHits === NR.nHits;
+    // ④ 旧口径手填已失效：与不填逐位相同
+    const manualOk = near834(MAN.cum, ND.cum) && (MAN.hits || []).every(h => h.has === false);
+    // ⑤ 刷新：第二次闪避（2.0）把窗口推到 5.0 ⇒ 4.5 的朱蚀仍带（不刷新则 4.5 > 3.5 会掉）
+    const rfOk = (get834(RF, "e11", 4.5) || {}).has === true && RF.emits === 2;
+    // ⑥ 反向 + 还原
+    const revOk = (NR.hits || []).every(h => h.has === false)
+      && (NF.hits || []).every(h => h.has === false) && NF.emits === 0
+      && (get834(BK, "e11", 2) || {}).has === true && BK.emits === 1 && o834.restored === true;
+    c834 = shape834 && onOk && offOk && zeroOk && manualOk && rfOk && revOk;
+    n834 = "①形状：dj_pass_gz gate=" + JSON.stringify(S834.buff[0].gate) + "（needFlag/cond 均已摘="
+      + (!S834.buff[0].hasNeedFlag && !S834.buff[0].hasCond) + "）、stack.djDodge=" + JSON.stringify(S834.stack)
+      + "、术语闪避反击 已废弃=" + S834.term.deprecated + "、规则 " + JSON.stringify(S834.rules.map(r => r.take && r.take.djDodge + "→" + (r.gain || {}).djDodge))
+      + "、轴级输入 " + JSON.stringify(S834.axis)
+      + "｜②窗内 e11=" + (e11On && +e11On.dmg.toFixed(3)) + " vs " + (e11Off && +e11Off.dmg.toFixed(3))
+      + "、e12=" + (e12On && +e12On.dmg.toFixed(3)) + " vs " + (e12Off && +e12Off.dmg.toFixed(3))
+      + "、两段都带=" + (e11On && e11On.has) + "/" + (e12On && e12On.has) + "、emit=" + ON.emits
+      + "｜③默认0 全不带=" + (OFF.hits || []).every(h => !h.has) + "、窗外=" + (get834(OU, "e11", 9) || {}).has
+      + "、无闪避=" + (get834(ND, "e11", 2) || {}).has + "、零伤（摘标记臂 vs 摘规则臂）cum " + NF.cum + " vs " + NR.cum + "（hit " + NF.nHits + " vs " + NR.nHits + "）"
+      + "｜④旧手填已失效：cum=" + MAN.cum + "（= 无闪避臂）"
+      + "｜⑤刷新（s1@0.5/s1@2.0→e11@4.5）带=" + (get834(RF, "e11", 4.5) || {}).has + "、emit=" + RF.emits
+      + "｜⑥反向 摘事件规则 带=" + (NR.hits || []).some(h => h.has) + "、摘标记 带=" + (NF.hits || []).some(h => h.has)
+      + "/emit=" + NF.emits + "、还原 带=" + (get834(BK, "e11", 2) || {}).has + "、逐位还原=" + o834.restored;
+  } catch (e) { n834 = "ERR " + (e && e.stack); }
+  add("C834", "丹瑾绯光改真dodgeSuccess(两段都+20%/默认0/窗外/旧手填失效/刷新/反向零伤)", c834, n834);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

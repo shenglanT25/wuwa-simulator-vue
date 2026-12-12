@@ -5,11 +5,11 @@
  "canonKey": "丹瑾",
  "elem": "湮灭",
  "role": "主C（重击/",
- "generatedAt": "2026-12-12T03:52:42.892Z",
+ "generatedAt": "2026-12-12T13:31:14.764Z",
  "engine": {
-  "git": "7c509b2",
+  "git": "6c38fde",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3a75323848c3b6edb5bb98c4bf9d845e5512206094c2cde2e117485fda0c7838",
+  "htmlSha": "92e47fe92e48379c202546ee6d447055940a5c1b58e4e8a54a5c6a02f34f7c28",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994

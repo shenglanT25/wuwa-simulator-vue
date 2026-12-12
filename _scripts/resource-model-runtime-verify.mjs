@@ -92,7 +92,13 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 // ★ dmg-r5-form-followup 合入（2026-12-12）：R5 收尾批 ⇒ 411 → **412**（+1）：千咲【电锯模式】形态位（`res.电锯模式`，
 //   进入 e11/e12、退出 r21）。**无乘区读者**（只驱动「命弦·本流的按秒获得」与「电锯热力的重置前提」两条资源账）；
 //   角色包仍 64（角色 60）。同批：秧秧·玄翎【贯珠】接上 337.98% 追加段（独立 tag，不改资源数）。
-const ADMISSION_POLICY = Object.freeze({ total: 412, supported: 412, blocked: 0 })
+// ★ parallel/dodge-consumers（2026-12-12）：通用 `dodgeSuccess` 的前两名**消费者** ⇒ 412 → **414**（+2）：
+//   秧秧·玄翎【dodgeWin（成功闪避可触发窗口，window）】1 ＋ 丹瑾【djDodge（绯光·逐影触发窗口，stack：dur 表达式
+//   `axisVal('djDodgeWin')`）】1。两条都是「事件账」：**零伤**（不造命中、不进伤害账本），
+//   读者分别是「消耗 50【流响】的事件规则」与静态条目 `dj_pass_gz` 的 `resGate`；默认窗长 0 ⇒ baseline 0 漂移
+//   （丹瑾两张成对卡按 `--relock=pending` 留痕重锁：门从手填改真事件、两臂各补一条 s1 行）。
+//   角色包仍 64（角色 60）。
+const ADMISSION_POLICY = Object.freeze({ total: 414, supported: 414, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)
