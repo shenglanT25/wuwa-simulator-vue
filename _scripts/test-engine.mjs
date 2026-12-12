@@ -42968,7 +42968,10 @@ let c548 = false, n548 = "";
     };
     // ★ parallel/switchtarget（C681）+ parallel/down（C682）：事件类型表由五类扩到**七类**（+switchTarget、+down）⇒ 这条**逐字全等**的断言跟着改口
     //   （仍是全等，不是放宽：多一个/少一个/拼错都判红）。
-    const shapeOk666 = JSON.stringify(shape666.kinds) === JSON.stringify(["damaged", "down", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
+    const shapeOk666 = JSON.stringify(shape666.kinds) === JSON.stringify(["damaged", "dodgeSuccess", "down", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
+      //   ★ parallel/event-dodge-success（C830）：类型表由七类变**八类** —— `dodgeSuccess`（成功闪避）是**引擎自动 emit**
+      //     的派生前置事件（闪避反击技能带标记 ⇒ 首个 hit 前 emit 一次），走**同一个** `eventStep` 派发器；
+      //     它不是轴行事件（轴行写它 schema-check 判红、UI 行类型表仍是七类）⇒ 这里按八类逐字全等。
       && shape666.fn === true && shape666.time === true && shape666.filter === true
       && shape666.dispatch === true && shape666.early === true;
     // ② juan = 1（damaged, hpAfter 有值）+ 1（fieldEnter, note 命中）+ 4（a21 霜渐历历在目）= 6
@@ -45031,7 +45034,8 @@ let c548 = false, n548 = "";
     const eq681 = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const fnBuff = (o) => o.buffs.filter((x) => x[0] === "qingyun_atk_散华").map((x) => x[1]);
     // ① 形状：运行时（类型表 / 两个 API）+ 源码锚（唯一调用点 / 清状态三步 / 表达式变量 / 原版行模板）+ phase 档位
-    const shapeOk681 = eq681(S.meta.kinds.slice().sort(), ["damaged", "down", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
+    const shapeOk681 = eq681(S.meta.kinds.slice().sort(), ["damaged", "dodgeSuccess", "down", "fieldEnter", "lockOn", "modeSwitch", "revive", "switchTarget"])
+      //   ★ parallel/event-dodge-success（C830）：八类（七类轴行 + 引擎自动 emit 的 `dodgeSuccess`），同一份逐字全等判据。
       && S.meta.swTo === "function" && S.meta.note === "function"
       && /Mon\.switchTo\(\(_erow && _erow\.target\), _et\)/.test(html681)
       && /if \(_tsw && _tsw\.changed\)/.test(html681)
@@ -45260,7 +45264,9 @@ let c548 = false, n548 = "";
     const near = (x, y) => Math.abs(Number(x) - Number(y)) < 1e-9;
     // ① 形状（含四处源码锚 + 矩阵档位）
     const ph682 = PHASE_READS["down/pre"] || [];
-    const shapeOk = eq(S.kinds, ["damaged","revive","fieldEnter","modeSwitch","lockOn","switchTarget","down"]) && S.hasFn === true
+    const shapeOk = eq(S.kinds, ["damaged","revive","fieldEnter","modeSwitch","lockOn","switchTarget","down","dodgeSuccess"]) && S.hasFn === true
+      //   ★ parallel/event-dodge-success（C830）：第八个类型 `dodgeSuccess`（引擎自动 emit、非轴行）⇒ 这张表按八类全等；
+      //     下面这条源码锚也跟着改口（schema-check 现在是 `AXIS_EV_KINDS` 七类 + `EV_KINDS = AXIS_EV_KINDS.concat(["dodgeSuccess"])`）。
       && !!S.resDef && S.resDef.max === 1 && S.resDef.init === "axisVal('qingDown') > 0 ? 1 : 0"
       && S.ningshiMax === "chain >= 2 ? 25 : 15"
       && eq(S.down, [{ set: { downed: 1 }, clear: ["ningshi"] }])
@@ -45270,7 +45276,10 @@ let c548 = false, n548 = "";
       && S.preClear === "res.downed > 0 && res.ningshi > 0"
       && !!S.qingDown && S.qingDown.def === 0 && eq(S.qingDown.opts, [0, 1])
       && ph682.length > 0 && eq(ph682, PHASE_READS["lockOn/pre"] || [])
-      && /const EV_KINDS = \[[^\]]*"down"/.test(schemaSrc682)
+      //   ★ parallel/event-dodge-success（C830）：名单拆成 `AXIS_EV_KINDS`（七个轴行类型）+ `EV_KINDS = AXIS_EV_KINDS.concat(["dodgeSuccess"])`
+      //     —— `down` 仍在轴行名单里（判据不放宽：仍然点名到 `down`），自动事件类型单独一条锚。
+      && /const AXIS_EV_KINDS = \[[^\]]*"down"\]/.test(schemaSrc682)
+      && /const EV_KINDS = AXIS_EV_KINDS\.concat\(\["dodgeSuccess"\]\)/.test(schemaSrc682)
       && /down: '失去意识'/.test(vueSrc682)
       && /down: \{ label: "失去意识"/.test(html682);
     // ② 当拍清层
@@ -46366,7 +46375,11 @@ let c548 = false, n548 = "";
       //   生成 / 消耗 / 清空 / 形态切换 与 C3 点翠（共 10 条，全部落在 `DATA_STATES.穗穗.rules`）。
       //   本组只看「原有三条还在不在它原来的位置上」（`c2If` / `capIf` / `gateIf` 三个锚一字未动）——
       //   条数跟着声明走，判据不放宽（`ssXwStop` / `ssXwOn` 等旧轴的读数另由 ⑦/卡网守）。
-      && sh.nRules === 19;
+      // ★ parallel/event-dodge-success（C830）：**19 → 21** —— 再加【水云息】/【芳菲信】两条
+      //   `on:"dodgeSuccess"`（成功闪避：ssForm 0 ⇒ syx +35、ssForm 1 ⇒ ffx +102，落在 `DATA_STATES.穗穗.rules`）。
+      //   本组只看「原有三条还在不在它原来的位置上」（`c2If` / `capIf` / `gateIf` 三个锚一字未动）——
+      //   条数跟着声明走，判据不放宽。
+      && sh.nRules === 21;
     // ② 开关：两臂只差一条零伤 r1 ⇒ 数字与两条 buff 都要变
     const onOffOk687 = o.on.cum > o.off.cum + 1e-9
       && !!o.on.c2 && !!o.on.cap && !o.off.c2 && !o.off.cap
@@ -59077,9 +59090,9 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   //  Wu 2026-12-12 口径：**命中回复不再是「未知」**，默认按技能 **Lv10 总倍率**换算 ——
   //    浣尘时（a01/a02/a03/a04/s1）= 该技能总倍率 / 3.579；濯雨时（a11/a12/a13/a14/z1）= 该技能总倍率 / 0.94。
   //    轴级 `ssSyxHit`/`ssFfxHit` 只剩「手填覆盖」职责：`axisProvided(key)` 为真才读 `axisVal(key)`（**含填 0**）。
-  //  ⚠ 「成功闪避 +35 / +102」原文有数，但引擎**没有 `dodgeSuccess` 事件档** ⇒ 状态 = **待通用 dodgeSuccess
-  //    事件接入**（Wu 20:16：通用事件另开 lane，本批不自动、也不在角色规则里写代理）。本臂**不断言它** ——
-  //    不把没做的说成做了；也不要求用户手填 dodge。
+  //  ✅ 「成功闪避 +35 / +102」原文有数，且**已接真**（C832 起）：引擎通用 `dodgeSuccess` 事件 ＋ 两条
+  //    `on:"dodgeSuccess"` 数据规则（按 `ssForm` 二选一）。本臂**仍不断言它**（那两形态由 C832 ⑤ 单独守），
+  //    这里只守「命中回复 = 倍率公式 + 手填覆盖」。
   //  四件套（113 号）：
   //    ① **生产调用**：`runSimulation` 真跑（读 `mech['穗穗'].syx/ffx`）；去重臂直打生产执行器 `Mech.post`
   //       （同 ev 连派 N 次 = 同一次施放被展开成 N 段命中）。
@@ -59204,7 +59217,11 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       && d.axF[4].indexOf('默认按该技能的 Lv10 总倍率 / 0.94 自动生成') >= 0
       && d.axF[4].indexOf('仅在显式手填时覆盖') >= 0 && d.axF[4].indexOf('单次量原文未给') < 0
       && /3\.579/.test(String(d.resS[3])) && /0\.94/.test(String(d.resF[3]));
-    const genOk = Object.keys(RS).every((k) => close(sy[k], RS[k] / K[0]))
+    // ★ 集成（batch-integration-dodge-qx-linna-cards）：`s1`（闪避反击·浣尘时）既**命中**（本臂的公式）又
+    //   emit 一次 `dodgeSuccess`（穗穗规则再 +35）⇒ 单行臂的读数 = 公式 + 35。这里把 35 写成显式期望
+    //   （不是放宽：公式坏或事件坏都会红）；事件那一半本身由 C832 独立守。
+    const GEN_EXTRA = { s1: 35 };
+    const genOk = Object.keys(RS).every((k) => close(sy[k], RS[k] / K[0] + (GEN_EXTRA[k] || 0)))
       && Object.keys(RF).every((k) => close(fx[k], RF[k] / K[1]));
     const covOk = close(cov.defS, RS.a01 / K[0]) && cov.zeroS === 0 && close(cov.fillS, 7)
       && close(cov.defF, RF.a11 / K[1]) && cov.zeroF === 0 && close(cov.fillF, 5)
@@ -59297,6 +59314,213 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
         htmlSrc.indexOf("axisProvided: _axisProvidedExpr,") >= 0].join("/");
   } catch (e) { n831 = "ERR " + (e && e.stack); }
   add("C831", "轴级输入provided判据(默认false·填0仍true·reset后false·表达式走env通路·数据0处AxisIn.)", c831, n831);
+  // ------------------------------------------------------------
+  //  C832 · parallel/event-dodge-success：**通用「成功闪避」派生前置事件 `dodgeSuccess`**
+  // ------------------------------------------------------------
+  //  派单口径（Wu 2026-12-12 20:20 扩展原则，逐字）：「轴里实际释放主动技能，即视为完成该技能要求的键盘/动作前置；
+  //  纯被动无输入动作不自动触发。」⇒ 本批只落**首个试点**「闪避反击 ⇒ 成功闪避」，其余动作照同一张登记表扩。
+  //  设计（引擎只负责「动作 ⇒ 事件」，事件语义 100% 在数据规则里）：
+  //    ① `EVENT_KINDS` 加第八个类型 `dodgeSuccess`（**不是轴行事件**：轴行写它由 schema-check 直接判红）；
+  //    ② 登记表 `ACTION_PRE_EVENTS = [{ mark:"闪避反击", event:"dodgeSuccess", flag:"dodgeCounter" }]`
+  //       ＋ 判定 `actionPreEventsOf(sd)`（标记来自**数据**：`sd.dodgeCounter === true` 或 `castTypes` 含「闪避反击」）；
+  //    ③ 派发 `Mech.actionEvents(...)` = 循环调 `eventStep`（与轴级事件**同一个**派发器 ⇒ 同一套 if/gate/icd/buff/write/_steps）；
+  //    ④ 唯一调用点 = 行内管线最前面（`attachClear` 之后，`Mech.floor` / `Mech.pre` / 首个 `Engine.Damage.hit` 之前），
+  //       且 `_segChild` / `auto` / `consumeTick` / `seqTick` 一律不调用 ⇒ **一次施放只 emit 一次**；
+  //    ⑤ 取证走独立账 `window.__DS_LOG`（`hooks.evLedger`）—— 轴事件账 `__EV_LOG` 一个键都不动（事件覆盖闸的配对不能错位）。
+  //  七组判据（每条都能被「摘规则 / 摘标记 / 挪调用点」反向打红）：
+  //    ① 形状：引擎五件接线（类型/登记表/函数/导出/调用点＋白名单拷贝＋独立账）＋数据标记 99 条零漏标零多标
+  //       ＋ schema-check 两个名单分开（轴行 7 / 规则 8）＋ phase-fields 有 `dodgeSuccess/pre` 且**不开放 when**
+  //    ② 普通攻击不 emit（a01：0 次、syx/ffx 不动）
+  //    ③ 闪避反击 emit **一次**且**在首个 hit 之前**（包 `Mech.actionEvents` + `Engine.Damage.hit` 记序：emit 时 hitsBefore=0）
+  //    ④ 多 hit 不重复（内存注入 3 段段表 `segments` ⇒ 4 次 hit 调用，emit 仍 1 次、资源只加一次）
+  //    ⑤ 穗穗两形态：`ssForm=0` ⇒ syx +35（ffx 不动）；`ssForm=1`（e11 进濯雨时）⇒ ffx +102（syx 不动）
+  //    ⑥ 其他角色（丹瑾）的闪避反击：事件照 emit（rules=0）但**不**给穗穗资源；零伤/零 hit（与摘规则臂逐位相同）
+  //    ⑦ 反向三臂：摘穗穗两条规则 ⇒ 事件在、资源不动；摘 `s1.dodgeCounter` ⇒ 完全不 emit；还原后逐位复绿
+  let c832 = false, n832 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng832 = await openEngine();
+    const probe832 = (body) => { eng832.restore(); return JSON.parse(eng832.run(`(function(){ ${body} })()`)); };
+    const o832 = probe832(`
+      ensureChar('穗穗'); ensureChar('丹瑾');
+      var QR = DATA_STATES['穗穗'];
+      function row(t,cn,sid,extra){ var r = {t:t,chr:cn,skill:sid,mult:null,times:1,res:0,note:''}; for (var k in (extra||{})) r[k]=extra[k]; return r; }
+      var o = {};
+      var s1sd = (SKILLS['穗穗']||[]).filter(function(x){ return x.code === 's1'; })[0] || null;
+      // ---------- 顺序/次数取证：包住派发口与命中口（跑完还原）----------
+      var ORD = window.__ORD = [], hitN = 0;
+      var bakHit = Engine.Damage.hit, bakAct = Mech.actionEvents;
+      Engine.Damage.hit = function(){ hitN++; ORD.push({tag:'hit', n:hitN}); return bakHit.apply(this, arguments); };
+      Mech.actionEvents = function(map, ev, sd, t, ts, hk){
+        var n0 = hitN;
+        var r = bakAct.apply(this, arguments);
+        // 只记**真 emit**（actionEvents 对没有标记的技能也会被调一次、返回 null）——
+        //   判据要的是「事件真的发生了几次」，不是「派发口被摸了几次」。
+        if (r && r.events && r.events.length) ORD.push({tag:'emit', t:t, hitsBefore:n0, skill:(ev && ev.skill)});
+        return r;
+      };
+      function sim(rows, axis){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); AxisIn.reset();
+        // ★ 集成（batch-integration-dodge-qx-linna-cards）：穗穗的「命中回复」已是**倍率公式**（C830 守）；
+        //   本臂要看的是「dodgeSuccess 事件往能量条里加了多少」⇒ 用生产的手填覆盖口把公式臂压成 0
+        //   （axisProvided 为真即覆盖，含显式 0），于是读数 = 事件贡献（35 / 102），不与公式混淆。
+        AxisIn.set('ssSyxHit', 0); AxisIn.set('ssFfxHit', 0);
+        if (axis) for (var k in axis) AxisIn.set(k, axis[k]);
+        window.__EV_LOG = []; window.__DS_LOG = []; window.__EV_MISS = [];
+        ORD.length = 0; hitN = 0;
+        var r = runSimulation(rows, null);
+        var m = (r.mech && r.mech['穗穗']) || {};
+        return { cum:r.cum, nHits:r.hits.length, syx:m.syx, ffx:m.ffx, form:m.ssForm, hitCalls:hitN,
+          emits:ORD.filter(function(x){ return x.tag === 'emit'; }).length,
+          ord:ORD.slice(0, 6),
+          ds:(window.__DS_LOG||[]).map(function(x){ return { kind:x.kind, chr:x.chr, rules:x.rules, skill:x.skill, t:x.t }; }),
+          ev:(window.__EV_LOG||[]).length, miss:(window.__EV_MISS||[]).slice() };
+      }
+      // ---------- ① 形状（数据 + 引擎 API）----------
+      var markCount = 0, badMark = [], nameHit = 0;
+      for (var c in window.DATA_SKILLS_DB) for (var s of window.DATA_SKILLS_DB[c]) {
+        var nm = String(s.name||''), isName = nm.indexOf('闪避反击') >= 0;
+        if (isName) nameHit++;
+        if (s.dodgeCounter === true) markCount++;
+        if (isName !== (s.dodgeCounter === true) && !(c === '千咲' && s.code === 's11')) badMark.push(c + ':' + s.code);
+      }
+      o.shape = {
+        kinds: Object.keys(Mech.eventKinds),
+        pre: (Mech.actionEventKinds||[]).map(function(x){ return x.mark + '>' + x.event + '>' + x.flag; }),
+        pred: [
+          Mech.actionPreEventsOf({ castTypes:['闪避反击'] }),
+          Mech.actionPreEventsOf({ castTypes:['普攻'] }),
+          Mech.actionPreEventsOf({ dodgeCounter:true }),
+          Mech.actionPreEventsOf({ castTypes:['普攻'], dodgeCounter:true }),
+          Mech.actionPreEventsOf(null)
+        ],
+        hasFn: (typeof Mech.actionEvents === 'function') && (typeof Mech.actionPreEventsOf === 'function'),
+        markCount: markCount, nameHit: nameHit, badMark: badMark.slice(0, 5), badMarkN: badMark.length,
+        s1: s1sd ? { cast:s1sd.castTypes, dodge:s1sd.dodgeCounter === true, segsOn: !!s1sd.segments } : null,
+        res: { syx:(QR.res.syx||{}).max, ffx:(QR.res.ffx||{}).max },
+        rules: QR.rules.map(function(r,i){ return { i:i, on:r.on, iff:r.if, gain:r.gain, hasWhen:!!r.when }; })
+          .filter(function(x){ return x.on === 'dodgeSuccess'; }),
+      };
+      // ---------- ② 普通攻击不 emit ----------
+      o.a01 = sim([row(1,'穗穗','a01',{syx:0,ffx:0})]);
+      // ---------- ③ 闪避反击 emit 一次 + 先于 hit ----------
+      o.s1 = sim([row(1,'穗穗','s1',{syx:0,ffx:0})]);
+      // ---------- ④ 多 hit（内存注入 3 段段表，跑完还原）----------
+      var bakSeg = s1sd.segments;
+      s1sd.segments = { fps:60, status:'derived', calibrated:true, endFrame:60,
+        source:'C832 测试臂（内存注入，跑完还原）', note:'只为造「一次施放多次命中」，不是数据声明',
+        steps:[ { id:'s1', name:'段1', hit:0, startFrame:0,  damageFrame:0,  endFrame:20, cancelFromFrame:0, cancelToFrame:0 },
+                { id:'s2', name:'段2', hit:1, startFrame:20, damageFrame:20, endFrame:40, cancelFromFrame:0, cancelToFrame:0 },
+                { id:'s3', name:'段3', hit:2, startFrame:40, damageFrame:40, endFrame:60, cancelFromFrame:0, cancelToFrame:0 } ] };
+      o.seg3 = sim([row(1,'穗穗','s1',{syx:0,ffx:0,segPlan:{}})], { segMode:1 });
+      s1sd.segments = bakSeg;
+      // ---------- ⑤ 两形态 ----------
+      o.form0 = sim([row(1,'穗穗','s1',{syx:0,ffx:0})]);
+      o.form1 = sim([row(1,'穗穗','e11',{syx:0,ffx:0}), row(2,'穗穗','s1')]);
+      // ---------- ⑥ 其他角色无副作用 + 零伤 ----------
+      o.other = sim([row(1,'丹瑾','s1'), row(9,'穗穗','a01',{syx:0,ffx:0})]);
+      var bakRules = JSON.parse(JSON.stringify(QR.rules));
+      QR.rules = bakRules.filter(function(r){ return r.on !== 'dodgeSuccess'; });
+      o.noRule = sim([row(1,'穗穗','s1',{syx:0,ffx:0})]);
+      QR.rules = JSON.parse(JSON.stringify(bakRules));
+      // ---------- ⑦ 反向：摘掉技能标记 ----------
+      var bakFlag = s1sd.dodgeCounter;
+      s1sd.dodgeCounter = false;
+      o.noFlag = sim([row(1,'穗穗','s1',{syx:0,ffx:0})]);
+      s1sd.dodgeCounter = bakFlag;
+      o.back = sim([row(1,'穗穗','s1',{syx:0,ffx:0})]);
+      Engine.Damage.hit = bakHit; Mech.actionEvents = bakAct;
+      o.restored = (Engine.Damage.hit === bakHit) && (Mech.actionEvents === bakAct)
+        && (JSON.stringify(QR.rules) === JSON.stringify(bakRules)) && (s1sd.dodgeCounter === true) && (s1sd.segments === bakSeg);
+      Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); AxisIn.reset();
+      return JSON.stringify(o);
+    `);
+    const [html832, schemaSrc832, pfSrc832] = await Promise.all([
+      fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8"),
+      fs.readFile(WS + "_scripts/schema-check.mjs", "utf8"),
+      fs.readFile(WS + "_scripts/phase-fields.mjs", "utf8"),
+    ]);
+    const S = o832.shape, A = o832.a01, B = o832.s1, C = o832.seg3;
+    const F0 = o832.form0, F1 = o832.form1, T = o832.other, N = o832.noRule, FN = o832.noFlag, BK = o832.back;
+    const near832 = (x, y) => typeof x === "number" && typeof y === "number" && Math.abs(x - y) < 1e-9;
+    // ---- ① 形状 ----
+    const kinds832 = (S.kinds || []);
+    const axisKindN = kinds832.filter(k => k !== "dodgeSuccess").length;
+    const srcOk832 = kinds832.indexOf("dodgeSuccess") >= 0
+      && (S.pre || []).length === 1 && S.pre[0] === "闪避反击>dodgeSuccess>dodgeCounter"
+      && JSON.stringify(S.pred[0]) === '["dodgeSuccess"]'
+      && JSON.stringify(S.pred[1]) === '[]'
+      && JSON.stringify(S.pred[2]) === '["dodgeSuccess"]'
+      && JSON.stringify(S.pred[3]) === '["dodgeSuccess"]'
+      && JSON.stringify(S.pred[4]) === '[]'
+      && S.hasFn === true
+      && S.markCount === 99 && S.nameHit === 98 && S.badMarkN === 0
+      && !!S.s1 && S.s1.dodge === true && S.s1.segsOn === false
+      && S.res.syx === 120 && S.res.ffx === 600
+      && S.rules.length === 2
+      && S.rules[0].iff === "res.ssForm === 0" && S.rules[0].gain && S.rules[0].gain.syx === "35" && S.rules[0].hasWhen === false
+      && S.rules[1].iff === "res.ssForm === 1" && S.rules[1].gain && S.rules[1].gain.ffx === "102" && S.rules[1].hasWhen === false
+      && axisKindN === 7;
+    // 引擎源码：五件接线 + 顺序（调用点必须在 Mech.pre / 首个 Engine.Damage.hit 之前）
+    const _ci832 = html832.indexOf("Mech.actionEvents(_mech, ev, sd");
+    const _pi832 = html832.indexOf("Mech.pre(_mech, ev, sd");
+    const engOk832 = /const\s+ACTION_PRE_EVENTS\s*=/.test(html832)
+      && /mark:\s*"闪避反击"/.test(html832) && /flag:\s*"dodgeCounter"/.test(html832)
+      && /function\s+actionPreEventsOf\s*\(/.test(html832)
+      && /function\s+actionEvents\s*\(/.test(html832)
+      && /actionEvents:\s*actionEvents,\s*actionPreEventsOf:\s*actionPreEventsOf,\s*actionEventKinds:\s*ACTION_PRE_EVENTS/.test(html832)
+      && /dodgeCounter:\s*it\.dodgeCounter === true/.test(html832)
+      && /hooks\.evLedger/.test(html832) && /__DS_LOG/.test(html832)
+      && /!ev\._segChild && !ev\.auto && !ev\.consumeTick && !ev\.seqTick && Mech\.actionEvents/.test(html832)
+      && _ci832 > 0 && _pi832 > 0 && _ci832 < _pi832;
+    // schema-check：轴行 7 / 规则 8 两个名单分开 + 轴行写 dodgeSuccess 判红 + 派生前置事件契约块
+    const schOk832 = /const AXIS_EV_KINDS = \["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down"\]/.test(schemaSrc832)
+      && /const EV_KINDS = AXIS_EV_KINDS\.concat\(\["dodgeSuccess"\]\)/.test(schemaSrc832)
+      && /event="dodgeSuccess" 不是轴行事件/.test(schemaSrc832)
+      && /派生前置事件契约/.test(schemaSrc832)
+      && /DODGE_MARK_EXTRA/.test(schemaSrc832);
+    // phase-fields：新档登记（且**不开放 when** —— emit 点在附加账清零之后，when 永远不成立）
+    const pfRow832 = PHASE_READS["dodgeSuccess/pre"];
+    const pfOk832 = Array.isArray(pfRow832) && pfRow832.length > 0 && pfRow832.indexOf("when") < 0
+      && pfRow832.indexOf("gain") >= 0 && pfRow832.indexOf("if") >= 0
+      && /"dodgeSuccess\/pre"/.test(pfSrc832);
+    const shapeOk832 = srcOk832 && engOk832 && schOk832 && pfOk832;
+    // ---- ② 普通攻击不 emit ----
+    const aOk832 = A.emits === 0 && (A.ds || []).length === 0 && A.ev === 0 && near832(A.syx, 0) && near832(A.ffx, 0) && A.nHits > 0;
+    // ---- ③ emit 一次 + 先于 hit ----
+    const bOrd = (B.ord || [])[0] || {};
+    const bOk832 = B.emits === 1 && (B.ds || []).length === 1 && B.ds[0].kind === "dodgeSuccess"
+      && B.ds[0].chr === "穗穗" && B.ds[0].skill === "s1" && B.ds[0].rules === 1
+      && bOrd.tag === "emit" && bOrd.hitsBefore === 0 && B.hitCalls >= 1
+      && B.ev === 0 && near832(B.syx, 35) && near832(B.ffx, 0);
+    // ---- ④ 多 hit 只 emit 一次 ----
+    const cOk832 = C.hitCalls > 1 && C.emits === 1 && (C.ds || []).length === 1 && near832(C.syx, 35)
+      && (C.ord || [])[0].tag === "emit" && (C.ord || [])[0].hitsBefore === 0;
+    // ---- ⑤ 两形态 ----
+    const fOk832 = near832(F0.syx, 35) && near832(F0.ffx, 0) && F0.ds.length === 1 && F0.ds[0].rules === 1
+      && near832(F1.syx, 0) && near832(F1.ffx, 102) && F1.form === 1 && F1.ds.length === 1 && F1.ds[0].rules === 1;
+    // ---- ⑥ 其他角色无副作用 + 零伤 ----
+    const tOk832 = T.emits === 1 && (T.ds || []).length === 1 && T.ds[0].chr === "丹瑾" && T.ds[0].rules === 0
+      && near832(T.syx, 0) && near832(T.ffx, 0)
+      && N.emits === 1 && (N.ds || []).length === 1 && N.ds[0].rules === 0 && near832(N.syx, 0)
+      && near832(N.cum, B.cum) && N.nHits === B.nHits;
+    // ---- ⑦ 反向 + 还原 ----
+    const rOk832 = FN.emits === 0 && (FN.ds || []).length === 0 && near832(FN.syx, 0)
+      && BK.emits === 1 && near832(BK.syx, 35) && o832.restored === true;
+    c832 = shapeOk832 && aOk832 && bOk832 && cOk832 && fOk832 && tOk832 && rOk832;
+    n832 = "①形状：类型 " + kinds832.join("/") + "（轴行 " + axisKindN + "＋自动 1）、登记表 " + JSON.stringify(S.pre)
+      + "、判定 " + JSON.stringify(S.pred) + "、标记 " + S.markCount + " 条（名称命中 " + S.nameHit + "、偏差 " + S.badMarkN + "）"
+      + "、穗穗规则 " + JSON.stringify(S.rules.map(r => r.iff + "=>" + JSON.stringify(r.gain))) + "、引擎接线=" + engOk832 + "/schema=" + schOk832 + "/矩阵=" + pfOk832
+      + "（调用点在 Mech.pre 之前=" + (_ci832 > 0 && _ci832 < _pi832) + "）"
+      + "｜②普攻 a01：emit=" + A.emits + " 账=" + (A.ds || []).length + " syx/ffx=" + A.syx + "/" + A.ffx + " hit=" + A.nHits
+      + "｜③s1：emit=" + B.emits + "、顺序=" + JSON.stringify((B.ord || []).slice(0, 2)) + "、hit 调用=" + B.hitCalls + "、syx=" + B.syx
+      + "｜④多hit（3 段表注入）：hit 调用=" + C.hitCalls + "、emit=" + C.emits + "、syx=" + C.syx
+      + "｜⑤形态0 syx/ffx=" + F0.syx + "/" + F0.ffx + "、形态1（e11→s1）syx/ffx=" + F1.syx + "/" + F1.ffx + " form=" + F1.form
+      + "｜⑥丹瑾 s1：emit=" + T.emits + " rules=" + (T.ds[0] || {}).rules + "、穗穗 syx/ffx=" + T.syx + "/" + T.ffx
+      + "；摘穗穗规则后 cum=" + N.cum + " vs 有规则 " + B.cum + "（hit " + N.nHits + " vs " + B.nHits + "）"
+      + "｜⑦反向 摘标记 emit=" + FN.emits + "/syx=" + FN.syx + "、还原 emit=" + BK.emits + "/syx=" + BK.syx + "、逐位还原=" + o832.restored;
+  } catch (e) { n832 = "ERR " + (e && e.stack); }
+  add("C832", "通用成功闪避事件dodgeSuccess(闪避反击emit一次/先于hit/多hit不重复/两形态奖励/他角色无副作用/反向)", c832, n832);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

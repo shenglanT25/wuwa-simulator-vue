@@ -862,7 +862,11 @@ try {
 //        （看着像转火、其实没转）—— 写了等于没写。
 try {
   const engSrc3 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
-  const EV_KINDS = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down"];
+  //   ★ parallel/event-dodge-success（C830）：**第八个类型 `dodgeSuccess` 只在规则侧合法** —— 它没有轴行
+  //     （引擎在「闪避反击」施放时自动 emit），所以「轴行 event 白名单」仍是七个，而「规则 on 白名单」是八个。
+  //     两个名单分开写：轴行写 `event:"dodgeSuccess"` 会被下面单独一句判红（不是静默忽略）。
+  const AXIS_EV_KINDS = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down"];
+  const EV_KINDS = AXIS_EV_KINDS.concat(["dodgeSuccess"]);
   const EV_KEYS = ["t", "chr", "event", "mode", "target", "hpAfter", "note"];
   // ---- ① 引擎侧：类型表 + 四件接线（逐类型各查一遍，缺一个就判红）----
   const mKinds = /const\s+EVENT_KINDS\s*=\s*\{([^}]*)\}/.exec(engSrc3);
@@ -897,8 +901,15 @@ try {
       evRowCount++;
       const tag = `${set[0]}[${ri}]`;
       const kind = String(r.event);
-      if (EV_KINDS.indexOf(kind) < 0) {
-        hard("S5", `${tag} event="${kind}" 不在引擎 EVENT_KINDS（${EV_KINDS.join(" / ")}）—— 派发器拒收，规则永不触发`);
+      // ★ parallel/event-dodge-success（C830）：`dodgeSuccess` **不是轴行事件** —— 它由引擎在「闪避反击」
+      //   施放时自动 emit（`Mech.ACTION_PRE_EVENTS`）。写成轴行 = 这行会被 `_eventRows` 摘掉、却永远没人派发
+      //   （`eventStep` 认它、但轴行派发点只处理轴行里的 kind；轴行手写它等于「写了一行零效果的行」）⇒ 判红。
+      if (kind === "dodgeSuccess") {
+        hard("S5", `${tag} event="dodgeSuccess" 不是轴行事件 —— 它由引擎在「闪避反击」技能首个 hit 之前自动 emit`
+          + `（技能侧标记 dodgeCounter / castTypes 含「闪避反击」）。轴行写它 = 零效果；要触发请检查那条闪避反击技能行的施放`);
+      }
+      if (AXIS_EV_KINDS.indexOf(kind) < 0) {
+        hard("S5", `${tag} event="${kind}" 不在引擎轴行事件表（${AXIS_EV_KINDS.join(" / ")}）—— 派发器拒收，规则永不触发`);
       }
       for (const k of Object.keys(r)) {
         if (EV_KEYS.indexOf(k) < 0) hard("S5", `${tag} 事件行有未知字段 "${k}"（可用：${EV_KEYS.join(" / ")}）`);
@@ -964,6 +975,13 @@ try {
         }
       }
       // ★ parallel/cons3（C670）：事件 `when` 只接受真实附加账子键；技能/命中上下文子键写了也永远不成立。
+      //   ★ parallel/event-dodge-success（C830）：`dodgeSuccess` **连真实附加账都没有** —— 它 emit 在行内管线
+      //     最前面（`attachClear` 之后、`Mech.floor`/`Mech.pre` 之前），`_evAttach` 必然为空 ⇒ 写 `when` 的规则
+      //     永远不成立（静默死规则）⇒ 直接判红，别给它留白名单口子。
+      if (on === "dodgeSuccess" && rule.when) {
+        hard("S5", `${label}.rules[${i}] on:"dodgeSuccess" 不能写 when —— 该事件在行内管线最前面派发（附加账为空），`
+          + `任何 when 子键都不可能成立（写了就是死规则）；条件请用 if / gate（只有 if 在事件档能读 res/chain/t）`);
+      }
       if (EV_KINDS.indexOf(on) >= 0 && rule.when) {
         for (const k of Object.keys(rule.when)) {
           if (k !== "effAny" && k !== "attachedReal") {
@@ -1081,6 +1099,73 @@ try {
   }
   } catch (e) {
   warn("S5", `「轴级事件契约」核对无法执行：${e.message}`);
+}
+// ---------------------------------------------------------------- S5c-3 派生前置事件契约（parallel/event-dodge-success · C830）
+//   口径（Wu 2026-12-12 20:20）：「轴里实际释放主动技能，即视为完成该技能要求的键盘/动作前置；纯被动无输入动作不自动触发。」
+//   本批只落**首个试点**：`闪避反击`（技能标记）⇒ 引擎在该技能**首个 hit 之前**自动 emit 一次 `dodgeSuccess`。
+//   为什么必须硬校验（每条都是「写了等于没写 / 静默算错」的形态）：
+//   ① 引擎缺三件里任一件（登记表 `ACTION_PRE_EVENTS` / 派发口 `Mech.actionEvents` / 唯一调用点）⇒「数据有标记、没人派发」；
+//   ② 调用点不在 `Mech.pre` 之前 ⇒ 「同刻顺序在该 hit 之前」破（资源会在 pre/beforeHit 之后才落）；
+//   ③ 技能的 `dodgeCounter` 标记与**名称**脱钩（给普攻打标 / 漏给闪避反击打标）⇒ 事件在错误的动作上 emit；
+//   ④ `dodgeCounter` 没进 `loadSkillsFor` 白名单 ⇒ 数据写了引擎读不到（D83 家族，白名单式拷贝）。
+//   ⑤ `EVENT_KINDS` 没有 `dodgeSuccess` ⇒ `eventStep` 整条拒收（只记 `__EV_MISS`）。
+try {
+  const engSrc5 = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+  // ---- ① 引擎五件接线 ----
+  const wiring = {
+    kind: /const\s+EVENT_KINDS\s*=\s*\{[^}]*dodgeSuccess\s*:\s*1/.test(engSrc5),
+    table: /const\s+ACTION_PRE_EVENTS\s*=\s*\[[\s\S]*?mark:\s*"闪避反击"[\s\S]*?event:\s*"dodgeSuccess"[\s\S]*?flag:\s*"dodgeCounter"/.test(engSrc5),
+    fn: /function\s+actionEvents\s*\(/.test(engSrc5),
+    exp: /actionEvents\s*:\s*actionEvents/.test(engSrc5),
+    call: /Mech\.actionEvents\s*\(/.test(engSrc5),
+    loader: /dodgeCounter:\s*it\.dodgeCounter === true/.test(engSrc5),
+    ledger: /hooks\.evLedger/.test(engSrc5) && /__DS_LOG/.test(engSrc5),
+  };
+  for (const k of Object.keys(wiring)) {
+    if (!wiring[k]) hard("S5", `「派生前置事件」引擎接线缺件：${k} —— 数据里的 on:"dodgeSuccess" / 技能标记会被静默忽略`);
+  }
+  // ---- ② 顺序：调用点必须在 `Mech.pre` 与首个 Engine.Damage.hit 之前（源码顺序即执行顺序，同一段行内管线）----
+  const _ci = engSrc5.indexOf("Mech.actionEvents(_mech, ev, sd");
+  const _pi = engSrc5.indexOf("Mech.pre(_mech, ev, sd");
+  if (_ci >= 0 && _pi >= 0 && !(_ci < _pi)) {
+    hard("S5", `「派生前置事件」调用点排在 Mech.pre 之后 —— 「同刻早于该技能的 hit」破，事件里写的资源会赶不上本击的 pre/beforeHit`);
+  }
+  // ---- ③ 数据侧：技能标记 ⇔ 名称/原文 —— 双向（多标 / 漏标都判红）----
+  //   允许名单 = 「名称里有『闪避反击』」＋ 逐条登记（必须带原文依据）。当前 1 条 = 千咲 `s11`
+  //   （原文「…成功闪避后保持按住闪避，将会施放闪避反击·解弦之眼·收弦」，技能名里写的是「解弦之眼·收弦伤害」）。
+  const DODGE_MARK_EXTRA = [
+    { chr: "千咲", code: "s11", why: "千咲 s11 desc：「在地面时，成功闪避后保持按住闪避，将会施放闪避反击·解弦之眼·收弦攻击目标」" },
+  ];
+  const SKILLS5 = W.DATA_SKILLS_DB || {};
+  let marked5 = 0;
+  for (const chr of Object.keys(SKILLS5)) {
+    for (const it of (SKILLS5[chr] || [])) {
+      const nm = String(it.name || "");
+      const hit = nm.indexOf("闪避反击") >= 0;
+      const extra = DODGE_MARK_EXTRA.filter((x) => x.chr === chr && x.code === String(it.code))[0] || null;
+      const want = hit || !!extra;
+      const got = it.dodgeCounter === true;
+      if (want && got) marked5++;
+      if (want !== got) {
+        hard("S5", `技能 ${chr}.${it.code}「${nm}」的 dodgeCounter=${got}，与名称/登记（应为 ${want}）不一致 —— `
+          + (want ? "漏标 ⇒ 该闪避反击不会 emit dodgeSuccess（穗穗类消费者静默少算）"
+            : "多标 ⇒ 普攻/其他动作也会 emit「成功闪避」，资源凭空获得（会算多）"));
+      }
+      if (extra && !got) hard("S5", `技能 ${chr}.${it.code} 在 DODGE_MARK_EXTRA 登记里但没写 dodgeCounter:true（登记过期）`);
+    }
+  }
+  if (!marked5) warn("S5", "全库没有一条技能标了 dodgeCounter —— dodgeSuccess 事件永不 emit（确认不是漏标）");
+  // ---- ④ 数据侧：`on:"dodgeSuccess"` 的规则必须真有引擎认这个类型（上面已查），且至少 1 条（否则事件空转）----
+  let used5 = 0;
+  const _scan5 = (rules) => { for (const r of (rules || [])) if (String((r || {}).on || "") === "dodgeSuccess") used5++; };
+  for (const chr of Object.keys(STATES)) _scan5(STATES[chr].rules);
+  for (const g of (W.DATA_STATES_GENERIC || [])) _scan5(g.rules);
+  if (!used5) warn("S5", "全库没有 on:\"dodgeSuccess\" 的规则 —— 引擎会 emit 但没人接（确认不是漏接）");
+  // ---- ⑤ `on:"dodgeSuccess"` 的规则只许用事件档原语（矩阵在 phase-fields 里登记；这里点最常见的一种错：写 when）----
+  //   （上面 scanEv 已判红 when；此处只留一条「有消费者就必须有引擎类型」的正向锚）
+  if (used5 && !wiring.kind) hard("S5", `${used5} 条规则监听 dodgeSuccess，但引擎 EVENT_KINDS 没有该类型 ⇒ 派发器拒收`);
+} catch (e) {
+  warn("S5", `「派生前置事件契约」核对无法执行：${e.message}`);
 }
 for (const m of MODS) {
   if (!CHARS.has(m.chr)) hard("S2", `DATA_MODS 里的「${m.chr}」不是角色名`);
@@ -1616,7 +1701,9 @@ for (const chr of Object.keys(STATES)) {
     // ★ parallel/evwrite（C675）：五类事件复用 `_writeDo`，开放同一组写目标；命中上下文字段仍由矩阵拒绝。
     // ★ parallel/down（C682）：第七类 `down` 走同一个 `_writeDo`（同一份判据，不另开白名单）。
     //   ★ parallel/switchtarget（C681）：`switchTarget` 是第六类轴级事件（同一套派发器）⇒ 同一组写目标。
-    const _eventWrite = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down"].includes(rule.on)
+    //   ★ parallel/event-dodge-success（C830）：`dodgeSuccess` 是**引擎自动 emit** 的派生前置事件（没有轴行），
+    //     但它走**同一个** `Mech.eventStep` 派发器 ⇒ 写目标与七类轴级事件逐字相同（`_writeDo` + hooks 同源）。
+    const _eventWrite = ["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down", "dodgeSuccess"].includes(rule.on)
       && (rule.phase == null || rule.phase === "pre");
     const WRITE_ALLOWED = {
       harmGauge: _eventWrite ? ["afterEffects", "event"] : ["afterEffects"],
@@ -1897,7 +1984,9 @@ for (const chr in STATES) {
     }
     // ④ write.targetClear
     if (rule.write && rule.write.targetClear != null) {
-      if (phase !== "afterEffects" && !(["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down"].includes(rule.on) && phase === "pre")) hard("S5", `${tag} write.targetClear 只能写在 phase:"afterEffects" 或六类轴级事件档（别的档拿不到目标状态）`);
+      // ★ parallel/event-dodge-success（C830）：`dodgeSuccess` 与七类轴级事件同一套事件档（`eventStep` + `_writeDo`），
+      //   目标状态表就是当前目标 ⇒ 同一格可用（不另开白名单）。
+      if (phase !== "afterEffects" && !(["damaged", "revive", "fieldEnter", "modeSwitch", "lockOn", "switchTarget", "down", "dodgeSuccess"].includes(rule.on) && phase === "pre")) hard("S5", `${tag} write.targetClear 只能写在 phase:"afterEffects" 或七类轴级事件 / dodgeSuccess 档（别的档拿不到目标状态）`);
       const nm = rule.write.targetClear;
       if (typeof nm !== "string" || !nm.trim()) hard("S5", `${tag} write.targetClear 必须是非空的目标状态名`);
       else if (nm.indexOf("{") < 0 && TARGET_STATES.indexOf(nm) < 0) {

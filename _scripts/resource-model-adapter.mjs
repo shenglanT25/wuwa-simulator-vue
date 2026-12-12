@@ -164,12 +164,16 @@ export const ENGINE_OPEN_BRIDGES = [
     // ★ dmg-queue-k1-pilot（2026-12-12）：行号 11869 → **11927** —— K1（牌型队列）在 `_seqOf` / `_seqInit` /
     //   `_seqPush` 三处扩写 + 新增 `_seqConvert` + `seedAxis` 同步重铺 + 结果新增 `seq` 视图，共 +58 行；
     //   证据行号必须同步（adapter 的 ENGINE_OPEN_DRIFT 会抓）。
-    // ★ suisui-energy-formula（2026-12-12）：行号 11927 → **11957** —— 本批给 `AxisIn` 补 `provided(key)`
+    // ★ suisui-energy-formula（2026-12-12）：行号 11927 → **11957**（+30） —— 本批给 `AxisIn` 补 `provided(key)`
     //   （「显式 0 与未填」的唯一判据，穗穗【水云息】/【芳菲信】的公式默认 + 手填覆盖要用它），
     //   并把判据绑进表达式 env（`_noAxisProvided` / `window.__axisProvided` / `_fn` 形参 `axisProvided`
     //   / `_env` 的 `axisProvided: _axisProvidedExpr`）——共 +30 行，`_consumeArm` 定义整体下移；
     //   证据行号必须同步。
     source: { file: ENGINE_FILE, line: 11957 },
+    // ★ parallel/event-dodge-success（2026-12-12）：行号 11957 → **12038**（+81） —— 本批在行内管线里插了
+    //   「派生前置事件」的调用点（`Mech.actionEvents` ＋ 注释共 81 行，位置在 `_consumeArm` 之前），
+    //   钩子定义整体下移 81 行；证据行号必须同步（adapter 的 ENGINE_OPEN_DRIFT 会抓，留旧行号 = 证据错位）。
+    source: { file: ENGINE_FILE, line: 12038 },
     writes: ['chilingArm'],
     // 只点名**这个钩子**做了、而模型面表达不了的三件（世代票/到期清层在 `_consumeExpire` 等别的钩子里，
     // 不属于本开窗点的「不建模」范围 —— 校验器就是靠这条把「顺手多写」抓出来）。

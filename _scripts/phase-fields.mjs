@@ -123,6 +123,14 @@ export const PHASE_READS = {
   // ★ parallel/down（C682）：第七个轴行事件档 `down`（角色失去意识）—— 同一个 `Mech.eventStep` 派发器、
   //   同一套原语（`if`/`gate`/`icd`/`buff`/`write`/`_steps` 全可用）。引擎只为它多认一个类型名，不新增分支。
   "down/pre": EVENT_READS,
+  // ★ parallel/event-dodge-success（C830）：**第八档 `dodgeSuccess`（成功闪避）** —— 与前七档的关键差别：
+  //   它**没有轴行**，是引擎在「闪避反击」技能行的**首个 hit 之前**自动 emit 的派生前置事件
+  //   （`Mech.actionEvents`，登记表 `Mech.ACTION_PRE_EVENTS`；一次施放一次，段事件/派生行不再 emit）。
+  //   派发器仍是同一个 `Mech.eventStep` ⇒ 读口与前七档逐字相同（`chainMin`/`anyChr`/`excludeSelf`/`if`/`gate`/
+  //   `icd`/`buff`/`write` 四键/`_steps`），**但 `when` 不开放**：emit 点在 `attachClear()` 之后、`Mech.floor`/
+  //   `Mech.pre` 之前 ⇒ 附加账必然为空，任何 `when` 都不可能成立（schema-check 直接判红）。
+  //   ★ 加新「动作 ⇒ 派生前置事件」时照这张行登记：本表加行 + `EVENT_KINDS` 加类型 + 数据侧打标记/写消费者。
+  "dodgeSuccess/pre": EVENT_READS.filter((k) => k !== "when"),
   // ★ parallel/ssrest（C690）：**两个新事件源**（「造成异常效应伤害后」/「消耗效应层数后」）——
   //   派发器 `Mech.effectDamage` / `Mech.effectConsume`，唯一调用点 = `runSimulation` 的 `Mech.afterEffects`
   //   之后（本事件全部效应结算已落账、主伤害未算）。

@@ -7130,7 +7130,47 @@
       //   `anyChr:true` + `excludeSelf:true` = 「队友发生这件事时（不含主体自己）」。
       //  未知事件类型：不猜、不派发，只记运行时护栏账 `window.__EV_MISS`（schema-check 的静态面同款拦截）。
       // ============================================================
-      const EVENT_KINDS = { damaged: 1, revive: 1, fieldEnter: 1, modeSwitch: 1, lockOn: 1, switchTarget: 1, down: 1 };
+      //  ★ parallel/event-dodge-success（C830）：**第八个类型 `dodgeSuccess`（成功闪避）** —— 与其他七个
+      //    有一个根本差别：它**没有轴行**（不是用户手写的事件行），是引擎在「闪避反击」施放时**自动 emit**
+      //    的派生前置事件（见下方 `ACTION_PRE_EVENTS` 与 `runSimulation` 行内管线的唯一调用点）。
+      //    ⇒ 所以它同时受两条契约约束：① 派发器认它（本表）；② 轴行 `event:"dodgeSuccess"` **不合法**
+      //    （schema-check 的轴行白名单仍是七个；事件行写它 = 写了没人派发）。
+      const EVENT_KINDS = { damaged: 1, revive: 1, fieldEnter: 1, modeSwitch: 1, lockOn: 1, switchTarget: 1, down: 1, dodgeSuccess: 1 };
+      // ============================================================
+      //  ★ 通用扩展点（Wu 2026-12-12 20:20 拍板口径）：**「主动技能动作 → 派生前置事件」登记表**
+      // ------------------------------------------------------------
+      //  口径原文：「轴里实际释放主动技能，即视为完成该技能要求的键盘/动作前置；纯被动无输入动作不自动触发。」
+      //  ⇒ 引擎只做一件事：某个技能带**明确标记**说明它的动作是 X（如「闪避反击」），就认为 X 的**前置输入**
+      //    已经在轴里被玩家做过了 ⇒ 自动 emit 一次「X 派生的前置事件」（本批只有 `闪避反击 → dodgeSuccess`）。
+      //  硬边界（三条，加新行时必须逐条守住）：
+      //    ① **不认角色名、不认技能 code 前缀**（D156/D4）：标记来自数据（技能字段 / `castTypes`）；
+      //    ② 本表只登记「动作 → 事件类型」，**事件语义完全由数据规则决定**（`DATA_STATES[*].rules` 的
+      //       `on:"<事件类型>"`）—— 引擎不写「谁受益、给什么资源」；
+      //    ③ 派发复用 `Mech.eventStep`（与轴级事件**同一个派发器、同一套原语** `if/gate/icd/buff/write/_steps`），
+      //       零伤：不造命中、不造伤害、不进伤害账本、不扣资源。
+      //  加新事件的步骤（后续批次照做即可，引擎只需加一行表项）：
+      //    a) 上面 `EVENT_KINDS` 加类型名；b) 本表加 `{ mark, event, flag }`（`mark` = 施放类型词、
+      //       `flag` = 技能上那个布尔标记字段名，两者任一成立即算「带标记」）；c) 数据侧给相关技能打 `flag`;
+      //       d) 数据侧写 `on:"<事件类型>"` 消费者；e) schema-check / phase-fields 两处登记（同一份口径）。
+      const ACTION_PRE_EVENTS = [
+        // 闪避反击 ⇒ 「成功闪避」已经发生（原文：闪避反击只能由成功闪避派生）。首个试点，本批只此一条。
+        { mark: "闪避反击", event: "dodgeSuccess", flag: "dodgeCounter" },
+      ];
+      /** 一个技能「带哪些动作标记」→ 该 emit 哪些派生前置事件（顺序 = 本表顺序，去重）。 */
+      function actionPreEventsOf(sd) {
+        const out = [];
+        if (!sd) return out;
+        const ct = (sd.castTypes && sd.castTypes.length) ? sd.castTypes : [];
+        for (let i = 0; i < ACTION_PRE_EVENTS.length; i++) {
+          const spec = ACTION_PRE_EVENTS[i];
+          const flagged = spec.flag ? (sd[spec.flag] === true) : false;
+          const cast = spec.mark ? (ct.indexOf(spec.mark) >= 0) : false;
+          if (!flagged && !cast) continue;
+          if (out.indexOf(spec.event) >= 0) continue;
+          out.push(spec.event);
+        }
+        return out;
+      }
       // ★ parallel/cons3（C670）：事件档的 `when` **只认真实附加账**，不读技能声明/普通命中上下文。
       //   这样 lockOn 的 C1 只能由同一条事件里 `target.ledgerOnly` 写下的虚无绞痕触发，
       //   不会被 `CHARS[].effects`、`sd.applyEffect` 或上一个命中的残留账替代。
@@ -7348,10 +7388,47 @@
         // ③ 旁路账（只做取证）
         log.attached = attachLog;
         syncTargetScoped(map);
-        const _lg = (window.__EV_LOG = window.__EV_LOG || []);
+        // ★ parallel/event-dodge-success（C830）：取证账的落点可被调用方改写 —— 轴级事件走 `__EV_LOG`
+        //   （事件覆盖闸按轴事件行逐条配对，**一个键都不能多**），而引擎自动 emit 的派生前置事件
+        //   （`hooks.evLedger`）必须走自己的账 `__DS_LOG`：它没有轴行，混进 `__EV_LOG` 会让配对整体错位。
+        const _lg = (hooks && hooks.evLedger) ? hooks.evLedger : (window.__EV_LOG = window.__EV_LOG || []);
         _lg.push(log);
         if (_lg.length > 200) _lg.shift();
         return log;
+      }
+      // ============================================================
+      //  ★ parallel/event-dodge-success（C830）：**派生前置事件 emit**（唯一函数，唯一调用点 = runSimulation）
+      // ------------------------------------------------------------
+      //  `Mech.actionEvents(map, ev2, sd, t, targetState, hooks)`：
+      //    · 读 `actionPreEventsOf(sd)`（= 数据标记 ⇒ 事件名，见 `ACTION_PRE_EVENTS` 的三条硬边界）；
+      //    · 逐个调 `eventStep`（同一个派发器）⇒ 语义全在数据规则里；
+      //    · 返回值：`{ events:[日志], healQ:[治疗事件] }`；`hooks.healLog` 由调用方提供，调用方负责派发。
+      //  零伤自证口径（测试 C830 守）：本函数**不碰** `Engine.Damage.hit`、不写 `_hitOpts`、不扣资源自动消耗；
+      //    资源只可能被数据规则显式写（`gain/take/set/clear/…`）。
+      //  ⚠ 调用方必须保证「一次施放一次」：段事件（`_segChild`）与派生行（auto/consumeTick/seqTick）不调用。
+      function actionEvents(map, ev2, sd, t, targetState, hooks) {
+        const names = actionPreEventsOf(sd);
+        if (!names.length) return null;
+        if (!map || !map.size) return null;
+        const out = { events: [], healQ: [] };
+        const hk = Object.assign({}, hooks || {}, {
+          evLedger: (window.__DS_LOG = window.__DS_LOG || []),
+          healLog: out.healQ,
+        });
+        for (let i = 0; i < names.length; i++) {
+          const evt = {
+            event: names[i],
+            chr: String((ev2 && ev2.chr) || ""),
+            // 无轴行 ⇒ 没有 target/hpAfter/note；技能 code 进旁路账（`log.skill`），规则侧读不到（不需要）
+          };
+          const log = eventStep(map, evt, t, targetState, hk);
+          if (log) {
+            log.skill = String((ev2 && ev2.skill) || "");
+            log.autoEmit = true;
+            out.events.push(log);
+          }
+        }
+        return out;
       }
       // ============================================================
       //  ★ v418 迁移批 4-4（26 号 §4.28 D100~D102）：**声明式效应结算**（两件，都不认角色名）
@@ -8779,6 +8856,10 @@
         //   「每刻最先派发」处（同刻早于任何命中；见那里的 `_fireEvent`）。`eventKinds` = 接受的类型表
         //   （拼错/未知类型不派发，只记 `window.__EV_MISS`）；`modeAt` / `modeBefore` = 模式时间线的读口。
         eventStep: eventStep, eventKinds: EVENT_KINDS,
+        // ★ parallel/event-dodge-success（C830）：**派生前置事件**（「主动技能动作 → 事件」通用扩展点）——
+        //   登记表 `ACTION_PRE_EVENTS` + 判定 `actionPreEventsOf` + 派发 `actionEvents`。
+        //   唯一调用点 = `runSimulation` 行内管线（`Mech.pre` / `Mech.floor` / 首个 `Engine.Damage.hit` 之前）。
+        actionEvents: actionEvents, actionPreEventsOf: actionPreEventsOf, actionEventKinds: ACTION_PRE_EVENTS,
         // ★ parallel/hp（C677）：队伍**当前 HP** 的只读视图（测试/诊断读它；不进任何数字、不进指纹）。
         //   `hpView()` = { <角色中文名>: { now, max, pct } }（一个模拟里队伍成员各一条）
         //   `hpOf(chr)` = 单角色（没有账户时 `{now:0,max:0,pct:0}`，与 `_env` 的缺省口径同源）
@@ -12938,6 +13019,27 @@
           // ★ v505（J-72）：本事件「实际附加」记账清零（`target`/`targets` 写层时 push，见 `_applyTargetStep`）
           if (Mech.attachClear) Mech.attachClear();
           if (Mech.syncTargetScoped) Mech.syncTargetScoped(_mech);
+          // ★ parallel/event-dodge-success（C830）：**派生前置事件**（本批 = 「闪避反击 ⇒ dodgeSuccess」）——
+          //   位置 = 本行「命中侧」管线的**最前面**：`Mech.floor` / `Mech.pre` / `Mech.preAny` / 段拆分 /
+          //   首个 `Engine.Damage.hit` **全都在这之后** ⇒ 「同刻顺序在该闪避反击的任何 hit 之前」是结构性的，
+          //   不靠数据侧排序。一次施放只 emit 一次：
+          //     · 段事件（`_segChild`）= 同一次施放的后续段 ⇒ 不再 emit；
+          //     · `auto` / `consumeTick` / `seqTick` = 引擎派生行（追加段/自动消费/排程），不是玩家施放 ⇒ 不 emit。
+          //   零伤：只派发数据规则（`on:"dodgeSuccess"`），不产生命中、不进伤害账本、不扣资源。
+          if (!ev._segChild && !ev.auto && !ev.consumeTick && !ev.seqTick && Mech.actionEvents) {
+            const _dsOut = Mech.actionEvents(_mech, ev, sd, (ev.t || 0), targetState, {
+              duet: duet, buffMap: buffMap,
+              addEnergy: function (c, v) { energyState.set(c, (energyState.get(c) || 0) + v); },
+            });
+            // 治疗走的仍是既有那一跳（`_healFired`：窗口起点 = 首跳时刻，与事件档同源）
+            if (_dsOut && _dsOut.healQ && _dsOut.healQ.length) for (const _hr0 of _dsOut.healQ) _healFired(_hr0);
+            // 偏谐槽回流：与 `_fireEvent` 逐字同一套夹限（数据规则若写 `write.harmGauge`）
+            if (_dsOut && _dsOut.events) for (const _dl of _dsOut.events) {
+              for (const _hv0 of (_dl.harm || [])) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, Number(_hv0)));
+              for (const _ha0 of (_dl.harmAdd || [])) hg.v = Math.max(0, Math.min(HARM_GAUGE.max, hg.v + Number(_ha0)));
+              if (hg.v > hg.peak) hg.peak = hg.v;
+            }
+          }
           if (Mech.floor) {
             // ★ 审查五轮 A：`floor` 是「**每事件一次**的环境补层」（引擎 v541 注释明写），且 `floorPass` 自带
             //   `if (cur >= min) continue` ⇒ **不隔离也不会重复补层**；隔离反而让「段 0 引爆清 0、段 1 该补 1 层」漏拍。
@@ -15259,6 +15361,11 @@
           id: cd, code: cd,                       // id 直接用 code，与源文件一致
           branch: _brMap[cd] || "",                // ★游戏技能页分支（常态攻击/共鸣技能/共鸣回路/共鸣解放/变奏技能/延奏技能）
           name: it.name, type: it.type, castTypes: it.castTypes || null,
+          // ★ parallel/event-dodge-success（C830）：`dodgeCounter` —— 技能的**动作标记**（原文/数据认定该动作是
+          //   「闪避反击」）。引擎用它 emit 通用的 `dodgeSuccess` 派生前置事件（`Mech.ACTION_PRE_EVENTS`），
+          //   与 `castTypes` 里写「闪避反击」等价（两者任一成立）。白名单式拷贝必须加这一行 ——
+          //   数据写了引擎读不到（D83 家族）。
+          dodgeCounter: it.dodgeCounter === true,
           // ★ v417 迁移批 4-3：`shield` **不再从技能级拷贝**（唯一来源 = DATA_SHIELD_GRANT，见 runSimulation 里
           //   `shieldSpecOf`）；技能级 `shield` 字段已从 data\角色-技能.js 物理删除，schema-check S5 拦新增。
           // v386 B10（白芷）：`heal` 以前只有布尔型（=「本技能造成治疗」）；治疗量做成对象后必须原样带过来，

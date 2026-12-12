@@ -29,6 +29,14 @@ test('生产件源码锚：引擎 EVENT_KINDS / 原版 UI 事件表都认 down',
   const html = readFileSync(fileURLToPath(new URL('../../鸣潮伤害模拟器.html', import.meta.url)), 'utf8')
   const kinds = /const EVENT_KINDS = \{([^}]*)\}/.exec(html)
   assert.ok(kinds, '引擎里必须有 EVENT_KINDS 类型表')
-  assert.deepEqual((kinds[1].match(/[A-Za-z]+/g) || []), ['damaged', 'revive', 'fieldEnter', 'modeSwitch', 'lockOn', 'switchTarget', 'down'])
+  // ★ parallel/event-dodge-success（C830）：引擎类型表由七类变**八类** —— 多出来的 `dodgeSuccess`（成功闪避）
+  //   是**引擎自动 emit 的派生前置事件**（闪避反击技能带 `dodgeCounter`/castTypes「闪避反击」⇒ 首个 hit 前自动 emit），
+  //   **不是轴行事件**：UI 的行类型表（`axisEvent.js` 的 EVENT_TYPES）仍是七类，手写 `event:"dodgeSuccess"`
+  //   的行会被 normalizeEventRow 拒收、schema-check 也判红（轴行写它 = 写了没人派发）。
+  assert.deepEqual((kinds[1].match(/[A-Za-z]+/g) || []), ['damaged', 'revive', 'fieldEnter', 'modeSwitch', 'lockOn', 'switchTarget', 'down', 'dodgeSuccess'])
   assert.match(html, /down: \{ label: "失去意识"/, '原版 UI 的事件行模板必须能渲染「失去意识」')
+  // 派生前置事件不能出现在行类型表里（两种界面同一口径：不可手写）
+  assert.deepEqual(Object.keys(EVENT_TYPES), ['damaged', 'revive', 'fieldEnter', 'modeSwitch', 'lockOn', 'switchTarget', 'down'])
+  assert.equal(Object.prototype.hasOwnProperty.call(EVENT_TYPES, 'dodgeSuccess'), false)
+  assert.throws(() => normalizeEventRow({ t: 1, chr: '穗穗', event: 'dodgeSuccess' }), /未知事件类型/)
 })
