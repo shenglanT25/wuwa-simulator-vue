@@ -25,14 +25,14 @@ import { compileModel } from '../../_scripts/resource-model-compile.mjs'
 //   B3 条件读者 → 弗洛洛.cmdEff（conditional ×4）｜线性+min → 西格莉卡.祝福（min 6）｜
 //   线性+onlyTypes → 洛瑟菈.jiao｜线性+forChr+min → 露西.后门
 //
-// ★ B4（2026-12-12）：投影从「17 条 pilot 样板」扩到**全部 56 个有资源的角色包 / 327 条资源**，
+// ★ B4（2026-12-12）：投影从「17 条 pilot 样板」扩到**全部 56 个有资源的角色包 / 334 条资源**，
 //   准入由 loader 逐资源判定（kind/写口/读者/unknown/target/window 六维），未准入资源 fail-closed。
 //   ★ dmg-mofei-layers（2026-12-12）：莫特斐【节奏自由】的 `加强音` 层数（stack + linear 读者）与
 //     `mtSongIcd`（form / icd 戳）各 1 条 ⇒ 289 → 291；dmg-linna-c3-mofei-card 的 `linYdLast`／`linYdMode` ⇒ 291 → 293；
 //     dmg-res-g6 的 炽霞【热压弹】／丹瑾【彤华】／夏空【音律】 3 条 ⇒ 293 → 296；
 //     dmg-res-g5 的 露帕/露西/心/吟霖/尤诺 13 条 ⇒ 296 → 309；dmg-g6-readers 的清宵【昙体仙身】旗标 + 炽霞【加麻加辣】层数 ⇒ 309 → 311；
 //     dmg-res-g3 的 凌阳【狮魂】／守岸人【实论数据】（首次出包）／折枝 灵韵·鹤影·极意 ／散华 冰棱·冰棘·冰川·透视 9 条 ⇒ 311 → 320；
-//     dmg-g5-readers 的 露西 4（算法压缩）/ 露帕 1（赛点沸腾）/ 尤诺 2（月相）条 ⇒ 320 → 327。
+//     dmg-g5-readers 的 露西 4（算法压缩）/ 露帕 1（赛点沸腾）/ 尤诺 2（月相）条 ⇒ 320 → 327；dmg-r2-qiuluo 的 秋水 4/洛可可 3 ⇒ 334。
 //
 // 十三组断言：
 //   ① 默认开启 + 显式关闭两臂（B5c）：不带开关 ⇒ 跟随构建期常量 1（接管），显式 0 ⇒ legacy，
@@ -110,12 +110,12 @@ const COVER = {
   坎特蕾拉: ['坎特蕾拉.ktlZ11@c1', '坎特蕾拉.ktlShelIn@c1', '坎特蕾拉.ktlShelOut@c1'],
 }
 
-test('前提：生产包全覆盖（56 角色 / 327 资源），默认开启与内联包都是注入源码常量', () => {
+test('前提：生产包全覆盖（56 角色 / 334 资源），默认开启与内联包都是注入源码常量', () => {
   const charPkgs = compiled.packages.filter((pkg) => pkg.scope === 'character' && pkg.bundle.resources.length)
   assert.equal(packages.length, charPkgs.length, 'B4 起：有资源的角色全部出包（不再维护 pilot 名单）')
   assert.equal(packages.length, 56, '60 个角色里有资源的全部出包；dmg-res-g4 起灯灯、dmg-res-g6 起炽霞/夏空、dmg-res-g3 起守岸人 ⇒ 56')
   assert.deepEqual(packages.map((pkg) => pkg.chr).sort(), charPkgs.map((pkg) => pkg.chr).sort())
-assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), 327, '全库资源条数（B4 实测 264 + p0 四角色 9 + dmg-res-g4 四角色 9 + dmg-jingran-xingtu 景燃 2 + dmg-dengdeng-light 灯灯 3 + dmg-linna-patrol 琳奈 2 + dmg-mofei-layers 莫特斐 2 + dmg-linna-c3-mofei-card 琳奈 2 + dmg-res-g6 炽霞/丹瑾/夏空 3 + dmg-res-g5 五角色 13 + dmg-g6-readers 清宵昙体仙身旗标/炽霞加麻加辣层数 2 + dmg-res-g3 四人 9 + dmg-g5-readers 露西 4/露帕 1/尤诺 2）')
+assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), 334, '全库资源条数（B4 实测 264 + p0 四角色 9 + dmg-res-g4 四角色 9 + dmg-jingran-xingtu 景燃 2 + dmg-dengdeng-light 灯灯 3 + dmg-linna-patrol 琳奈 2 + dmg-mofei-layers 莫特斐 2 + dmg-linna-c3-mofei-card 琳奈 2 + dmg-res-g6 炽霞/丹瑾/夏空 3 + dmg-res-g5 五角色 13 + dmg-g6-readers 清宵昙体仙身旗标/炽霞加麻加辣层数 2 + dmg-res-g3 四人 9 + dmg-g5-readers 露西 4/露帕 1/尤诺 2 + dmg-r2-qiuluo 秋水 4/洛可可 3）')
   assert.deepEqual([...new Set(packages.flatMap((pkg) => pkg.migration.pilots.map((p) => p.kind)))].sort(),
     ['count', 'energy', 'flag', 'form', 'internal', 'stack', 'window'])
   for (const pkg of packages) {
@@ -155,7 +155,7 @@ assert.equal(packages.reduce((n, pkg) => n + pkg.migration.pilots.length, 0), 32
   const drift = checkPackagesData()
   assert.equal(drift.ok, true, '构建期内联包生成件已过期：node ui-v2/build/resourceModelPackages.js --write')
 assert.deepEqual(JSON.parse(RESOURCE_MODEL_PACKAGE_TEXT), JSON.parse(JSON.stringify(packages)), '内联文本必须就是这 56 个包')
-  // ★ B5c：构建期默认 = 1（默认开启）；包来源 = 构建期内联（327 条资源的 id 都在）
+  // ★ B5c：构建期默认 = 1（默认开启）；包来源 = 构建期内联（334 条资源的 id 都在）
   assert.match(resourceModelRuntimeSource, /RESOURCE_MODEL_RUNTIME_DEFAULT = 1;/)
   // 显式关闭仍回 legacy：缺省值只在输入没写开关时才生效
   assert.match(resourceModelRuntimeSource, /\(raw === undefined \|\| raw === null \|\| raw === ''\) \? RESOURCE_MODEL_RUNTIME_DEFAULT : raw/)
@@ -934,12 +934,12 @@ test('⑫ 可审计：flag/包 sha256/实际写规则/unknown·param·anomaly �
   assert.deepEqual(fp.flag, { compiled: 1, runtime: 1, effective: 1 })
   assert.equal(fp.algorithm, 'fnv1a64')
   assert.match(fp.digest, /^[0-9a-f]{16}$/)
-assert.equal(fp.packages.length, 327, 'B4：全库资源逐条留痕（327 = 320 + dmg-g5-readers 露西 4/露帕 1/尤诺 2）')
-  assert.equal(fp.counts.packages, 327)
-  assert.equal(fp.counts.pilots, 327)
-  assert.equal(fp.counts.admitted, 327, 'B5a/p0/g4/jingran/dengdeng-light/linna-patrol/mofei-layers/linna-c3-mofei-card/res-g6/res-g5/g6-readers/res-g3/g5-readers 准入实测：327 条资源全部结构合规（改数必须回写报告并重跑 426 轴双跑）')
+assert.equal(fp.packages.length, 334, 'B4：全库资源逐条留痕（334 = 327 + dmg-r2-qiuluo 秋水 4/洛可可 3）')
+  assert.equal(fp.counts.packages, 334)
+  assert.equal(fp.counts.pilots, 334)
+  assert.equal(fp.counts.admitted, 334, 'B5a/p0/g4/jingran/dengdeng-light/linna-patrol/mofei-layers/linna-c3-mofei-card/res-g6/res-g5/g6-readers/res-g3/g5-readers 准入实测：334 条资源全部结构合规（改数必须回写报告并重跑 426 轴双跑）')
   assert.equal(fp.counts.blocked, 0, 'B5a：blocked 清零（B4 的 37 条已逐条清；任何新增 blocked 都必须重新评审）')
-  assert.equal(fp.counts.admitted + fp.counts.blocked, 327)
+  assert.equal(fp.counts.admitted + fp.counts.blocked, 334)
   assert.ok(fp.packages.every((p) => /^[0-9a-f]{64}$/.test(p.sha256)), '每个 pilot 的源包 sha256 必须留痕')
   assert.deepEqual(fp.packages.map((p) => p.rid).slice().sort(), fp.packages.map((p) => p.rid).slice().sort())
   assert.equal(fp.counts.writes, 0, '未变异 ⇒ 0 写')
@@ -999,9 +999,9 @@ test('⑬ B4 准入：56 包六维逐项标记、未准入资源不得被 flag �
   const on = run({ ...base, resourceModelRuntime: 1 })
   assert.equal(on.total, off.total, '显式开启与显式关闭在这条轴上必须逐位相同')
   const adm = on.resourceModelRuntime.admission
-  assert.equal(adm.total, 327, '全库资源条数')
+  assert.equal(adm.total, 334, '全库资源条数')
   assert.equal(adm.total, adm.supported + adm.blocked)
-  assert.equal(adm.supported, 327, 'B5a/p0/g4/jingran/dengdeng-light/linna-patrol/mofei-layers/linna-c3-mofei-card/res-g6/res-g5/g6-readers/res-g3/g5-readers 准入实测：B4 的 37 条 blocked 已按七类根因清理（B5a）；p0 新增 9 条、g4 新增 9 条、jingran 新增 2 条、dengdeng-light 新增 3 条、linna-patrol 新增 2 条、mofei-layers 新增 2 条、linna-c3-mofei-card 新增 2 条、res-g6 新增 3 条、res-g5 新增 13 条、g6-readers 新增 2 条、res-g3 新增 9 条、g5-readers 新增 7 条资源全部 supported')
+  assert.equal(adm.supported, 334, 'B5a/p0/g4/jingran/dengdeng-light/linna-patrol/mofei-layers/linna-c3-mofei-card/res-g6/res-g5/g6-readers/res-g3/g5-readers 准入实测：B4 的 37 条 blocked 已按七类根因清理（B5a）；p0 新增 9 条、g4 新增 9 条、jingran 新增 2 条、dengdeng-light 新增 3 条、linna-patrol 新增 2 条、mofei-layers 新增 2 条、linna-c3-mofei-card 新增 2 条、res-g6 新增 3 条、res-g5 新增 13 条、g6-readers 新增 2 条、res-g3 新增 9 条、g5-readers 新增 7 条、dmg-r2-qiuluo 新增 7 条资源全部 supported')
   assert.equal(adm.blocked, 0, 'B5a：blocked=0；真歧义必须逐条 pending 并停止，不许强行清零')
   assert.equal(on.resourceModelRuntime.counts.admitted, adm.supported)
   assert.equal(on.resourceModelRuntime.counts.blocked, adm.blocked)

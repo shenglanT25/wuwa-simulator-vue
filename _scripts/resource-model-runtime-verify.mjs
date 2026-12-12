@@ -53,7 +53,9 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 //   散华 冰棱/冰棘/冰川/透视 4 ⇒ 56 包 / 320 资源）。
 // ★ dmg-g5-readers 合入（2026-12-12）：露西【algoOn/algoStart/algoBuffUntil/algoGrace】4 +
 //   露帕【spUntil】1 + 尤诺【moonUntil/moonForm】2 ⇒ 320 → **327**（三人都已有包 ⇒ 包数仍 56）。
-const ADMISSION_POLICY = Object.freeze({ total: 327, supported: 327, blocked: 0 })
+// ★ dmg-r2-qiuluo（2026-12-12）：秋水【雾滴/雾化子弹/qsStealth/qsDoorUntil】4 + 洛可可【想象力/lokFly/lokBoxUntil】3
+//   ⇒ 327 → **334**（两人都已有包 ⇒ 包数仍 56）。
+const ADMISSION_POLICY = Object.freeze({ total: 334, supported: 334, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)

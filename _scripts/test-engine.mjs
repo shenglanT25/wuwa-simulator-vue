@@ -409,6 +409,10 @@ export async function runAll() {
     //   今汐【韶光 50】/千咲【锯环残响 100】/赞妮【焰光 100】（上面已并入）/秧秧·玄翎【流响 100】（同上）。
     //   产品默认值由 C721（四条的 init/max/显式 0/生成消耗曲线）＋ `runFull()` 的 KPI 断言 ＋ 基准卡守。
     "今汐": ["韶光"], "千咲": ["锯环残响"],
+    // ★ dmg-r2-qiuluo（2026-12-12）：本批新接的默认满值资源也进夹具口径（机制断言一律从 0 起，产品默认值用 runFull()）——
+    //   秋水【雾滴 6】/ 洛可可【想象力 300】。两者都**没有乘区读者**（只进资源账本/诊断），
+    //   归零不影响任何既有断言；显式 0 臂由 C795/C796 的 `qsd:0` / `lokI:0` 专门守。
+    "秋水": ["雾滴"], "洛可可": ["想象力"],
   };
   run(`(function(){
     var T = ${JSON.stringify(FULL_KEYS)};
@@ -17706,7 +17710,8 @@ export async function runAll() {
       lbkKhHit: AxisIn.val('lbkKhHit'), ktyJdGain: AxisIn.val('ktyJdGain'), gblEmberHit: AxisIn.val('gblEmberHit'),
       jyPzGain: AxisIn.val('jyPzGain'), chunRuiUse: AxisIn.val('chunRuiUse'),
       chxHeatHit: AxisIn.val('chxHeatHit'), djThGain: AxisIn.val('djThGain'),
-      lyShihunGain: AxisIn.val('lyShihunGain'), zzLyGain: AxisIn.val('zzLyGain'), qingQinHit: AxisIn.val('qingQinHit'), qingJianHit: AxisIn.val('qingJianHit'), qingXinHit: AxisIn.val('qingXinHit') };
+      lyShihunGain: AxisIn.val('lyShihunGain'), zzLyGain: AxisIn.val('zzLyGain'), qingQinHit: AxisIn.val('qingQinHit'), qingJianHit: AxisIn.val('qingJianHit'), qingXinHit: AxisIn.val('qingXinHit'),
+      qsMistDrink: AxisIn.val('qsMistDrink'), lokImagHit: AxisIn.val('lokImagHit'), lokImagCharge: AxisIn.val('lokImagCharge') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17748,7 +17753,7 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge"
       && o.defs.linFlowDir === 1 && o.defs.linCombat === 1 && o.defs.linChargeTicks === 0
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       // ★ critical-resource-fix（2026-12-10）：绯雪【无常世】脱战时刻 + 三条「单次回复量原文未给」的输入
@@ -17762,6 +17767,9 @@ export async function runAll() {
       && o.defs.qingQinHit === 0 && o.defs.qingJianHit === 0 && o.defs.qingXinHit === 0
       // ★ dmg-res-g3（2026-12-12）：凌阳【狮魂】/ 折枝【灵韵】两条「回复量原文未给」的输入默认 **0**
       && o.defs.lyShihunGain === 0 && o.defs.zzLyGain === 0
+      // ★ dmg-r2-qiuluo（2026-12-12）：秋水【雾滴】潜行消耗量 / 洛可可【想象力】常态攻击·蓄力两条回复量
+      //   —— 三条「原文未给的量」默认 **0**（不凭空造数字）
+      && o.defs.qsMistDrink === 0 && o.defs.lokImagHit === 0 && o.defs.lokImagCharge === 0
       // ★ dmg-res-g5（2026-12-12）：露帕狼焰 / 露西传输协议·根权限 / 吟霖审判值 / 尤诺灵性（获得·消耗）
       //   —— 六条「单次量原文未给」的输入默认 **0**（不凭空造数字）
       && o.defs.lpHitFlame === 0 && o.defs.lxTpHit === 0 && o.defs.lxRqHit === 0
@@ -51903,7 +51911,7 @@ let c548 = false, n548 = "";
       && /RESOURCE_MODEL_RUNTIME_DEFAULT : raw;/.test(src)
       && /flag: \{ compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 \}/.test(src)
       && /base\.flag\.effective = 1;/.test(src);
-    // B4：生产包全覆盖 —— 56 个有资源的角色包 / 327 条资源；每条资源的 rid 都内联
+    // B4：生产包全覆盖 —— 56 个有资源的角色包 / 334 条资源；每条资源的 rid 都内联
     //   ★ dmg-jingran-xingtu（2026-12-12）：282 → 284（景燃【行途 3 层】+【行途截止时刻】）；
     //   ★ dmg-dengdeng-light（2026-12-12）：284 → 287（灯灯 `ddSeg`／`ddJgLeft`／`blocked`，三处同步）。
     //   ★ dmg-linna-patrol（2026-12-12）：287 → 289（琳奈 `linPatrol`／`linLgLast`，同上三处同步）。
@@ -51916,7 +51924,9 @@ let c548 = false, n548 = "";
     //     散华 冰棱/冰棘/冰川/透视 4；**守岸人首次出包 ⇒ 包数 55 → 56**）。
     //   ★ dmg-g5-readers 合入（2026-12-12）：320 → **327**（露西 algoOn/algoStart/algoBuffUntil/algoGrace 4 +
     //     露帕 spUntil 1 + 尤诺 moonUntil/moonForm 2；三人都已有包 ⇒ 包数仍 56）。
-    const pilotsOk = pilotList.length === 56 && flatPilots.length === 327
+    //   ★ dmg-r2-qiuluo（2026-12-12）：327 → **334**（秋水 雾滴/雾化子弹/qsStealth/qsDoorUntil 4 +
+    //     洛可可 想象力/lokFly/lokBoxUntil 3；两人都已有包 ⇒ 包数仍 56）。
+    const pilotsOk = pilotList.length === 56 && flatPilots.length === 334
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -52000,20 +52010,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 56 包/327 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 56 包/334 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(56包327资源/读者四族/准入六维/审计)", c743, n743);
+add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(56包334资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-//        ③ 包门槛：56 包 / 327 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，与 loader 逐条一致）。
+//        ③ 包门槛：56 包 / 334 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -52035,7 +52045,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(56包
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 327
+    const kindsOk = flatPilots.length === 334
       && pilots.length === 56
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -55588,6 +55598,222 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(56包
       + "｜④源码/扣血守卫=" + srcOk + "、rowBreakdown 单次伤害映射=" + uiMapOk;
   } catch (e) { n794 = "ERR " + (e && e.stack); }
   add("C794", "H4响应派生行oneHit保真(dmg0/oneHit>0/有限血不扣血/摘respSkill直伤反向/还原)", c794, n794);
+
+  // ==========================================================================
+  //  dmg-r2-qiuluo（2026-12-12）：秋水【雾滴 6 / 雾化子弹 / 迷雾潜行 / 虚实之门】、
+  //  洛可可【想象力 300 / 飞跃幻想 / 珍奇箱】—— 资源账与入口（**都无乘区读者**，W-01 不吞技能）。
+  //  共同口径：① 声明层（max/init/gen/轴行字段/initFromAxis）逐项对账；② 满值 vs 显式 0 成对臂；
+  //  ③ 生成/消耗逐条读数 + 上限夹取；④ W-01（资源不足时技能伤害逐位相同）；⑤ 反向自证（摘 gain / 摘 take / 摘 set）。
+  // ==========================================================================
+
+  // C795 秋水【雾滴 6】：穿雾命中 +1、迷雾潜行进入（穿雾/穿门）、雾滴→雾化子弹 1:1、e01 +6、e11 −1
+  let c795 = false, n795 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('秋水');
+      var S = window.DATA_STATES['秋水'], F = window.DATA_AXIS_FIELDS['秋水'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['秋水'] = ECHO_CONFIG['秋水'] || {}; x.chain = ch || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '秋水', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['秋水'] || {}; }
+      function snap(rows, ch){ var s = stOf(sim(rows, ch));
+        return { d: s['雾滴'], b: s['雾化子弹'], st: s['qsStealth'], door: s['qsDoorUntil'], mist: s['mist'] }; }
+      function initOf(row){
+        cfg(0); var m = Mech.initTeam(['秋水'], null);
+        var r = { t: 1, chr: '秋水', skill: '', mult: null, times: 1, res: 0, note: '', event: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        var q = (m.get('秋水') || {}).res || {};
+        return [q['雾滴'], q['雾化子弹'], q['qsStealth'], q['qsDoorUntil']];
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { max: S.res['雾滴'].max, init: S.res['雾滴'].init,
+                          bmax: S.res['雾化子弹'].max, binit: S.res['雾化子弹'].init,
+                          flag: S.res['qsStealth'].flag === true, sflagInit: S.res['qsStealth'].init,
+                          doorInit: S.res['qsDoorUntil'].init,
+                          map: (S.initFromAxis || {})['雾滴'], fields: fields['雾滴'] },
+                  init: initOf(null), zero: initOf({ qsd: 0 }) };
+      // ② 生成：e01 → 6 颗子弹；穿雾命中 +1 雾滴（无雾不算）；8 连击夹到上限 6
+      out.gen = { e01: snap([mk('e01', 1)]).b,
+                  hit0: snap([mk('e01', 0.5, { qsd: 0 }), mk('a1', 1, { qsd: 0 })]).d,
+                  noMist: snap([mk('a1', 1, { qsd: 0 })]).d,
+                  cap: snap([mk('e01', 0.1, { qsd: 0 })].concat([1,2,3,4,5,6,7,8].map(function(i){ return mk('a1', i, { qsd: 0 }); }))).d,
+                  kong: snap([mk('e01', 0.5, { qsd: 0 }), mk('空1', 1, { qsd: 0 })]).d };
+      // ③ 迷雾潜行：进入（穿雾）+ 雾滴→子弹 1:1（qsMistDrink=3）；一次潜行只结算一次；窗口过期退出
+      AxisIn.set('qsMistDrink', 3);
+      out.drink = snap([mk('e01', 0.5, { qsd: 0 }), mk('a1', 1, { qsd: 0 }), mk('a2', 2, { qsd: 0 })]);
+      AxisIn.reset();
+      out.reenter = snap([mk('e01', 0.5, { qsd: 0 }), mk('a1', 1, { qsd: 0 }), mk('a2', 20, { qsd: 0 })]);
+      // ④ 穿门：r1 开【虚实之门】10 秒 ⇒ 无雾也能进潜行
+      out.door = snap([mk('r1', 1, { qsd: 0 }), mk('a1', 2, { qsd: 0 })]);
+      // ⑤ e11 每段射 1 颗（池空也照打）
+      out.shoot = { full: snap([mk('e01', 1), mk('e11', 2)]).b, zero: snap([mk('e11', 1, { qsd: 0 })]).b };
+      // ⑥ W-01：e11 伤害与弹池无关
+      var dmgOf = function(rows){ return (sim(rows).hits || []).filter(function(h){ return h.sid === 'e11'; }).map(function(h){ return h.dmg; }); };
+      out.dmg = { full: dmgOf([mk('e01', 1), mk('e11', 2)]), zero: dmgOf([mk('e11', 1)]) };
+      // ⑦ 反向自证：逐条摘掉写点
+      var R = S.rules, iDrop = -1, iE01 = -1, iShoot = -1, iDoor = -1, iEnter = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.gain && r.gain['雾滴'] === 1) iDrop = i;
+        if (r.gain && r.gain['雾化子弹'] === 6) iE01 = i;
+        if (r.take && r.take['雾化子弹']) iShoot = i;
+        if (r.set && r.set['qsDoorUntil']) iDoor = i;
+        if (r.set && r.set['qsStealth'] === true) iEnter = i;
+      }
+      var rev = { idx: [iDrop, iE01, iShoot, iDoor, iEnter] };
+      if (iDrop >= 0) { var bg = R[iDrop].gain; R[iDrop].gain = {}; rev.noDrop = snap([mk('e01', 0.5, { qsd: 0 }), mk('a1', 1, { qsd: 0 })]).d; R[iDrop].gain = bg; }
+      rev.dropBack = snap([mk('e01', 0.5, { qsd: 0 }), mk('a1', 1, { qsd: 0 })]).d;
+      if (iE01 >= 0) { var bg2 = R[iE01].gain; R[iE01].gain = {}; rev.noE01 = snap([mk('e01', 1)]).b; R[iE01].gain = bg2; }
+      rev.e01Back = snap([mk('e01', 1)]).b;
+      if (iShoot >= 0) { var bt = R[iShoot].take; R[iShoot].take = {}; rev.noShoot = snap([mk('e01', 1), mk('e11', 2)]).b; R[iShoot].take = bt; }
+      rev.shootBack = snap([mk('e01', 1), mk('e11', 2)]).b;
+      if (iDoor >= 0) { var bd = R[iDoor].set; R[iDoor].set = {}; rev.noDoor = snap([mk('r1', 1, { qsd: 0 }), mk('a1', 2, { qsd: 0 })]); R[iDoor].set = bd; }
+      rev.doorBack = snap([mk('r1', 1, { qsd: 0 }), mk('a1', 2, { qsd: 0 })]);
+      if (iEnter >= 0) { var bs = R[iEnter].set; R[iEnter].set = {}; rev.noEnter = snap([mk('e01', 0.5, { qsd: 0 }), mk('a1', 1, { qsd: 0 })]).st; R[iEnter].set = bs; }
+      rev.enterBack = snap([mk('e01', 0.5, { qsd: 0 }), mk('a1', 1, { qsd: 0 })]).st;
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, G = o.gen || {}, R = o.rev || {};
+    const shapeOk = d.max === 6 && d.init === 6 && d.bmax === 9999 && d.binit === 0
+      && d.flag === true && d.sflagInit === false && d.doorInit === -1
+      && d.map === "qsd" && d.fields && d.fields[0] === "qsd" && d.fields[1] === 6 && d.fields[2] === 6;
+    const initOk = (o.init || [])[0] === 6 && (o.zero || [])[0] === 0 && (o.init || [])[1] === 0;
+    const genOk = G.e01 === 6 && G.hit0 === 1 && G.noMist === 0 && G.cap === 6 && G.kong === 1;
+    const drink = o.drink || {}, re = o.reenter || {}, door = o.door || {}, sh = o.shoot || {};
+    const stealthOk = drink.st === true && drink.b === 7 && drink.d === 1
+      && re.st === false && re.b === 6 && re.d === 1
+      && door.door === 11 && door.st === true;
+    const shootOk = sh.full === 5 && sh.zero === 0;
+    const w01Ok = JSON.stringify((o.dmg || {}).full) === JSON.stringify((o.dmg || {}).zero)
+      && ((o.dmg || {}).full || []).length === 1;
+    const revOk = R.noDrop === 0 && R.dropBack === 1 && R.noE01 === 0 && R.e01Back === 6
+      && R.noShoot === 6 && R.shootBack === 5
+      && (R.noDoor || {}).door === -1 && (R.noDoor || {}).st === false
+      && (R.doorBack || {}).door === 11 && (R.doorBack || {}).st === true
+      && R.noEnter === false && R.enterBack === true && o.restore === true;
+    c795 = !!shapeOk && initOk && genOk && stealthOk && shootOk && w01Ok && revOk;
+    n795 = "①声明 雾滴 " + JSON.stringify([d.max, d.init]) + "／雾化子弹 " + JSON.stringify([d.bmax, d.binit])
+      + "／旗标 " + JSON.stringify([d.flag, d.sflagInit]) + "／门窗 init " + d.doorInit + "／轴行 " + JSON.stringify(d.fields) + "／map " + d.map
+      + "｜②成对臂 满值 " + (o.init || [])[0] + " / 显式0 " + (o.zero || [])[0] + "（子弹起手 " + (o.init || [])[1] + "）"
+      + "｜③生成 e01 " + G.e01 + "、穿雾 " + G.hit0 + "、无雾 " + G.noMist + "、8连夹 " + G.cap + "、空攻 " + G.kong
+      + "｜④潜行（drink=3）雾滴 " + drink.d + "/子弹 " + drink.b + "/状态 " + drink.st + "；过期 t=20 状态 " + re.st + "/子弹 " + re.b
+      + "；穿门 门窗 " + door.door + "/状态 " + door.st
+      + "｜⑤e11 射弹 满池 " + sh.full + " / 空池 " + sh.zero
+      + "｜⑥W-01 e11 伤害逐位同 " + w01Ok
+      + "｜⑦反向：摘雾滴gain ⇒ " + R.noDrop + "（还原 " + R.dropBack + "）、摘e01gain ⇒ " + R.noE01 + "（还原 " + R.e01Back + "）、"
+      + "摘e11take ⇒ " + R.noShoot + "（还原 " + R.shootBack + "）、摘r1门窗 ⇒ " + JSON.stringify([(R.noDoor || {}).door, (R.noDoor || {}).st])
+      + "（还原 " + JSON.stringify([(R.doorBack || {}).door, (R.doorBack || {}).st]) + "）、摘潜行置位 ⇒ " + R.noEnter + "（还原 " + R.enterBack + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n795 = "ERR " + (e && e.stack); }
+  add("C795", "秋水雾滴6/雾化子弹/迷雾潜行/虚实之门(穿雾+1·潜行换弹1:1·e01+6·e11−1·W-01·反向)", c795, n795);
+
+  // C796 洛可可【想象力 300 / 飞跃幻想 / 珍奇箱】：+100 三条给数、未知量两条、幻想照进现实 −100、状态位、14 秒窗
+  let c796 = false, n796 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('洛可可');
+      var S = window.DATA_STATES['洛可可'], F = window.DATA_AXIS_FIELDS['洛可可'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['洛可可'] = ECHO_CONFIG['洛可可'] || {}; x.chain = ch || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '洛可可', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['洛可可'] || {}; }
+      function snap(rows, ch){ var s = stOf(sim(rows, ch)); return { i: s['想象力'], fly: s['lokFly'], box: s['lokBoxUntil'] }; }
+      function initOf(row){
+        cfg(0); var m = Mech.initTeam(['洛可可'], null);
+        var r = { t: 1, chr: '洛可可', skill: '', mult: null, times: 1, res: 0, note: '', event: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        var q = (m.get('洛可可') || {}).res || {};
+        return [q['想象力'], q['lokFly'], q['lokBoxUntil']];
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { max: S.res['想象力'].max, init: S.res['想象力'].init, gen: S.res['想象力'].gen,
+                          why: !!String(S.res['想象力'].genWhy || '').length,
+                          flyInit: S.res['lokFly'].init, boxInit: S.res['lokBoxUntil'].init,
+                          map: (S.initFromAxis || {})['想象力'], fields: fields['想象力'] },
+                  init: initOf(null), zero: initOf({ lokI: 0 }) };
+      // ② 生成：三条给数（e1 +100 / C1 再 +100 / 变1 +100）+ 两条未知量（默认 0、填了才回）
+      out.gen = { e1: snap([mk('e1', 1, { lokI: 0 })]).i,
+                  e1c1: snap([mk('e1', 1, { lokI: 0 })], 1).i,
+                  bian: snap([mk('变1', 1, { lokI: 0 })]).i,
+                  a1def: snap([mk('a1', 1, { lokI: 0 })]).i,
+                  e1cap: snap([mk('e1', 1, { lokI: 0 }), mk('e1', 2, { lokI: 0 }), mk('e1', 3, { lokI: 0 })], 1).i };
+      AxisIn.set('lokImagHit', 7);
+      out.gen.a1fill = snap([mk('a1', 1, { lokI: 0 })]).i;
+      AxisIn.set('lokImagCharge', 5);
+      out.gen.z01fill = snap([mk('z01', 1, { lokI: 0 })]).i;
+      AxisIn.reset();
+      // ③ 消耗：幻想照进现实三段各 −100（不足按实际扣）
+      out.take = { full1: snap([mk('z11', 1)]).i, full12: snap([mk('z11', 1), mk('z12', 2)]).i,
+                   full123: snap([mk('z11', 1), mk('z12', 2), mk('z13', 3)]).i,
+                   zero: snap([mk('z11', 1, { lokI: 0 })]).i };
+      // ④ 飞跃幻想：z01（≥100）/ e1 / z11-z12（扣完 >100 才续段）
+      out.fly = { z01full: snap([mk('z01', 1)]).fly, z01zero: snap([mk('z01', 1, { lokI: 0 })]).fly,
+                  e1zero: snap([mk('e1', 1, { lokI: 0 })]).fly,
+                  z11from300: snap([mk('z11', 1)]).fly,
+                  z11from200: snap([mk('z11', 1, { lokI: 200 })]).fly,
+                  z11from150: snap([mk('z11', 1, { lokI: 150 })]).fly };
+      // ⑤ 珍奇箱：延1 → 14 秒窗
+      out.box = snap([mk('延1', 1)]).box;
+      // ⑥ W-01：z11 伤害与想象力无关
+      var dmgOf = function(rows){ return (sim(rows).hits || []).filter(function(h){ return h.sid === 'z11'; }).map(function(h){ return h.dmg; }); };
+      out.dmg = { full: dmgOf([mk('z11', 1)]), zero: dmgOf([mk('z11', 1, { lokI: 0 })]) };
+      // ⑦ 反向自证
+      var R = S.rules, iTake = -1, iE1 = -1, iFlyZ01 = -1, iBox = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.take && r.take['想象力']) iTake = i;
+        if (r.gain && r.gain['想象力'] === 100 && !r.chainMin && r.when && r.when.skill === 'e1') iE1 = i;
+        if (r.set && r.set['lokFly'] === true && r.when && r.when.skill === 'z01') iFlyZ01 = i;
+        if (r.set && r.set['lokBoxUntil']) iBox = i;
+      }
+      var rev = { idx: [iTake, iE1, iFlyZ01, iBox] };
+      if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; rev.noTake = snap([mk('z11', 1)]).i; R[iTake].take = bt; }
+      rev.takeBack = snap([mk('z11', 1)]).i;
+      if (iE1 >= 0) { var bg = R[iE1].gain; R[iE1].gain = {}; rev.noE1 = snap([mk('e1', 1, { lokI: 0 })]).i; R[iE1].gain = bg; }
+      rev.e1Back = snap([mk('e1', 1, { lokI: 0 })]).i;
+      if (iFlyZ01 >= 0) { var bs = R[iFlyZ01].set; R[iFlyZ01].set = {}; rev.noFly = snap([mk('z01', 1)]).fly; R[iFlyZ01].set = bs; }
+      rev.flyBack = snap([mk('z01', 1)]).fly;
+      if (iBox >= 0) { var bb = R[iBox].set; R[iBox].set = {}; rev.noBox = snap([mk('延1', 1)]).box; R[iBox].set = bb; }
+      rev.boxBack = snap([mk('延1', 1)]).box;
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, G = o.gen || {}, T = o.take || {}, F2 = o.fly || {}, R = o.rev || {};
+    const shapeOk = d.max === 300 && d.init === 300 && d.gen === "unknown" && d.why === true
+      && d.flyInit === false && d.boxInit === -1
+      && d.map === "lokI" && d.fields && d.fields[0] === "lokI" && d.fields[1] === 300 && d.fields[2] === 300;
+    const initOk = (o.init || [])[0] === 300 && (o.zero || [])[0] === 0 && (o.init || [])[1] === false;
+    const genOk = G.e1 === 100 && G.e1c1 === 200 && G.bian === 100 && G.a1def === 0 && G.e1cap === 300
+      && G.a1fill === 7 && G.z01fill === 12;
+    const takeOk = T.full1 === 200 && T.full12 === 100 && T.full123 === 0 && T.zero === 0;
+    const flyOk = F2.z01full === true && F2.z01zero === false && F2.e1zero === true
+      && F2.z11from300 === true && F2.z11from200 === false && F2.z11from150 === false;
+    const boxOk = o.box === 15;
+    const w01Ok = JSON.stringify((o.dmg || {}).full) === JSON.stringify((o.dmg || {}).zero)
+      && ((o.dmg || {}).full || []).length === 1;
+    const revOk = R.noTake === 300 && R.takeBack === 200 && R.noE1 === 0 && R.e1Back === 100
+      && R.noFly === false && R.flyBack === true && R.noBox === -1 && R.boxBack === 15 && o.restore === true;
+    c796 = !!shapeOk && initOk && genOk && takeOk && flyOk && boxOk && w01Ok && revOk;
+    n796 = "①声明 想象力 " + JSON.stringify([d.max, d.init, d.gen]) + "／未知量 why " + d.why
+      + "／状态位 init " + d.flyInit + "／窗 init " + d.boxInit + "／轴行 " + JSON.stringify(d.fields) + "／map " + d.map
+      + "｜②成对臂 满值 " + (o.init || [])[0] + " / 显式0 " + (o.zero || [])[0]
+      + "｜③生成 e1 " + G.e1 + "、e1+1链 " + G.e1c1 + "、变1 " + G.bian + "、a1默认 " + G.a1def + "、三连夹 " + G.e1cap
+      + "、a1填7 ⇒ " + G.a1fill + "、z01填7+5 ⇒ " + G.z01fill
+      + "｜④消耗 三段 " + JSON.stringify([T.full1, T.full12, T.full123]) + "、0 起 " + T.zero
+      + "｜⑤飞跃幻想 z01满 " + F2.z01full + "/z01零 " + F2.z01zero + "/e1零 " + F2.e1zero
+      + "/z11(300) " + F2.z11from300 + "/z11(200) " + F2.z11from200 + "/z11(150) " + F2.z11from150
+      + "｜⑥珍奇箱 延1 ⇒ " + o.box
+      + "｜⑦W-01 z11 伤害逐位同 " + w01Ok
+      + "｜⑧反向：摘take ⇒ " + R.noTake + "（还原 " + R.takeBack + "）、摘e1gain ⇒ " + R.noE1 + "（还原 " + R.e1Back + "）、"
+      + "摘z01状态 ⇒ " + R.noFly + "（还原 " + R.flyBack + "）、摘延1窗 ⇒ " + R.noBox + "（还原 " + R.boxBack + "）"
+      + "｜⑨逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n796 = "ERR " + (e && e.stack); }
+  add("C796", "洛可可想象力300/飞跃幻想/珍奇箱(+100×3·未知量×2·幻想照进现实−100·状态位·14s窗·W-01·反向)", c796, n796);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

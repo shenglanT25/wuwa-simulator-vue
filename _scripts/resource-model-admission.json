@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 327,
-    "total": 327
+    "supported": 334,
+    "total": 334
   },
   "resources": [
     {
@@ -4214,6 +4214,108 @@
       "dimensions": {
         "admission": "na",
         "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
+      "key": "lokBoxUntil",
+      "kind": "window",
+      "packageSha256": "1ad3e55a07b84fdecf3799cdfebb75ce4fa3de36997cb0e435bfa6ed9765a201",
+      "reasons": [],
+      "rid": "洛可可.lokBoxUntil",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          10
+        ],
+        "resource": "bundle.resources[key=\"lokBoxUntil\"]",
+        "sources": [],
+        "stateWrites": [
+          "洛可可.lokBoxUntil#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "洛可可",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "lokFly",
+      "kind": "flag",
+      "packageSha256": "1ad3e55a07b84fdecf3799cdfebb75ce4fa3de36997cb0e435bfa6ed9765a201",
+      "reasons": [],
+      "rid": "洛可可.lokFly",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          2,
+          3,
+          4
+        ],
+        "resource": "bundle.resources[key=\"lokFly\"]",
+        "sources": [],
+        "stateWrites": [
+          "洛可可.lokFly#set1",
+          "洛可可.lokFly#set2",
+          "洛可可.lokFly#set3"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "洛可可",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "supported",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "想象力",
+      "kind": "count",
+      "packageSha256": "1ad3e55a07b84fdecf3799cdfebb75ce4fa3de36997cb0e435bfa6ed9765a201",
+      "reasons": [],
+      "rid": "洛可可.想象力",
+      "sourceAnchors": {
+        "consumers": [
+          "洛可可.想象力#use1"
+        ],
+        "legacyRules": [
+          1,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "resource": "bundle.resources[key=\"想象力\"]",
+        "sources": [
+          "洛可可.想象力#src1",
+          "洛可可.想象力#src2",
+          "洛可可.想象力#src3",
+          "洛可可.想象力#src4",
+          "洛可可.想象力#src5"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "洛可可",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
         "reader": "supported",
         "target": "na",
         "unknown": "na",
@@ -4222,7 +4324,7 @@
       },
       "key": "湮灭",
       "kind": "stack",
-      "packageSha256": "3dcbcc91c4a9bc78d5818521acc3ac42e0f7115e7d8c93e23d0df85999df7f66",
+      "packageSha256": "1ad3e55a07b84fdecf3799cdfebb75ce4fa3de36997cb0e435bfa6ed9765a201",
       "reasons": [],
       "rid": "洛可可.湮灭",
       "sourceAnchors": {
@@ -6435,20 +6537,146 @@
       },
       "key": "mist",
       "kind": "window",
-      "packageSha256": "8c21364fca864325b51c15c12ba66cd168c5ec633ab6202623f362e3b69d2e44",
+      "packageSha256": "b75670dabe2bff3b19f9f80eac9a4ad37d10d8678ac3a4e8af37e67498f9082f",
       "reasons": [],
       "rid": "秋水.mist",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
           0,
-          2
+          8
         ],
         "resource": "bundle.resources[key=\"mist\"]",
         "sources": [],
         "stateWrites": [
           "秋水.mist#set1",
           "秋水.mist#set2"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "秋水",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
+      "key": "qsDoorUntil",
+      "kind": "window",
+      "packageSha256": "b75670dabe2bff3b19f9f80eac9a4ad37d10d8678ac3a4e8af37e67498f9082f",
+      "reasons": [],
+      "rid": "秋水.qsDoorUntil",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          7
+        ],
+        "resource": "bundle.resources[key=\"qsDoorUntil\"]",
+        "sources": [],
+        "stateWrites": [
+          "秋水.qsDoorUntil#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "秋水",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "qsStealth",
+      "kind": "flag",
+      "packageSha256": "b75670dabe2bff3b19f9f80eac9a4ad37d10d8678ac3a4e8af37e67498f9082f",
+      "reasons": [],
+      "rid": "秋水.qsStealth",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          3,
+          4
+        ],
+        "resource": "bundle.resources[key=\"qsStealth\"]",
+        "sources": [],
+        "stateWrites": [
+          "秋水.qsStealth#set1",
+          "秋水.qsStealth#set2"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "秋水",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "雾化子弹",
+      "kind": "count",
+      "packageSha256": "b75670dabe2bff3b19f9f80eac9a4ad37d10d8678ac3a4e8af37e67498f9082f",
+      "reasons": [],
+      "rid": "秋水.雾化子弹",
+      "sourceAnchors": {
+        "consumers": [
+          "秋水.雾化子弹#use1"
+        ],
+        "legacyRules": [
+          4,
+          5,
+          6
+        ],
+        "resource": "bundle.resources[key=\"雾化子弹\"]",
+        "sources": [
+          "秋水.雾化子弹#src1",
+          "秋水.雾化子弹#src2"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "秋水",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "雾滴",
+      "kind": "count",
+      "packageSha256": "b75670dabe2bff3b19f9f80eac9a4ad37d10d8678ac3a4e8af37e67498f9082f",
+      "reasons": [],
+      "rid": "秋水.雾滴",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          2,
+          4
+        ],
+        "resource": "bundle.resources[key=\"雾滴\"]",
+        "sources": [
+          "秋水.雾滴#src1"
+        ],
+        "stateWrites": [
+          "秋水.雾滴#set1"
         ]
       },
       "status": "supported"
@@ -10583,9 +10811,9 @@
       }
     },
     "data": {
-      "bytes": 1276038,
+      "bytes": 1298557,
       "file": "data/机制-状态.js",
-      "sha256": "058e82bf23cd971649fb44f594d9e6cc852c8c7e89b410ce36eceddc1e8b8abe"
+      "sha256": "412df0bce1a6dd2aa88563a149f12ce87db9370eda758951c2a724f786a5710c"
     },
     "engine": {
       "bytes": 1431367,
@@ -10593,14 +10821,14 @@
       "sha256": "4e46e805742e7fa4e4ba39e28325aa3ee27fe18dcfc0ad2ec9d52c374dd597f0"
     },
     "generator": {
-      "bytes": 25570,
+      "bytes": 25780,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "fae1b6f2678da843bb47faecad60390c1cc4f8990b7a26f877ae51ebb21e1293"
+      "sha256": "5cdc79f4ff58faaeeafbe4dc65da6fb84b609253f0eb9a806d3fe384e5ebf66b"
     },
     "packages": {
-      "bytes": 767332,
+      "bytes": 784398,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "db9a9a01547c63d4172beae949883a9c0eda76890e13ee27895f8cc2660dedcd"
+      "sha256": "3a894d02cbaad66388a9ee81688039d2b32ab791e3ad0a3a9e2178a27f0fbaf5"
     },
     "runtime": {
       "bytes": 105274,
@@ -10619,41 +10847,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 327,
+        "na": 334,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 327
+        "supported": 334
       },
       "reader": {
         "blocked": 0,
-        "na": 287,
+        "na": 294,
         "supported": 40
       },
       "target": {
         "blocked": 0,
-        "na": 324,
+        "na": 331,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 299,
-        "supported": 28
+        "na": 305,
+        "supported": 29
       },
       "window": {
         "blocked": 0,
-        "na": 264,
-        "supported": 63
+        "na": 269,
+        "supported": 65
       },
       "write": {
         "blocked": 0,
         "na": 6,
-        "supported": 321
+        "supported": 328
       }
     },
-    "supported": 327,
-    "total": 327
+    "supported": 334,
+    "total": 334
   }
 }
