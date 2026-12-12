@@ -16,7 +16,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
-| resource-buff-timing-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `4234b9fc`→`9c071883`） | 输出轴第 8 项：全队资源逐笔时序、净变化与 Buff 逐击证据；定向验证、构建并发布 8787 | 🔄 2026-12-13 06:25 经理确认接管；来源 lane 定向 47/47 通过（`57b9eac6`／`9c071883`）；主库待复验、构建及 8787 发布；不推送、不操作桌面或浏览器 |
+| resource-buff-timing-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `4234b9fc`→`9c071883`） | 输出轴第 8 项：全队资源逐笔时序、净变化与 Buff 逐击证据；定向验证、构建并发布 8787 | ✅ 2026-12-13；来源提交映射 `20665ee3`／`3bb90342`／`98f95f29`，构建重复属性修复 `850d006f`；主库定向 47/47；dist 4,350,786 B／SHA `161539a6…560fb`／SW `161539a6cdd7`；8787 双地址 200 且逐字节一致；报告 `_work/resource-buff-timing-integration.md`；未推送 |
 | axis-editor-polish（`d89b406d`） | 输出轴编辑收尾 | ✅ 主库定向 81/81，8787 一次构建、双地址字节一致。来源报告 `_work/axis-editor-polish.md` |
 | buff-row-tracking（`303a9941`） | Buff 行内追踪 | ✅ 主库 88/88，第 18／56 步通过，8787 双地址字节一致；`_work/buff-row-tracking.md` |
 | ui-buff-integration | UI `04c96ff3`／Buff `96efede4` | ✅ 已归档，见 `_work/ui-buff-integration.md` |
