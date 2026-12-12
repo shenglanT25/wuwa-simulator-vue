@@ -8,7 +8,7 @@ import { overrideDraft, overridePayload, selectResourceFlow } from './resourceFl
 // 用户只能从 buff 名字里的「30%/60%」反推「到底吃到几层」，于是每次改轴都要靠试。
 //
 // 输入 → 交互：
-//   · 「本行前 / 本行后」两列可编辑 = `row.resourceStateOverrides`（显式覆盖，默认空 = 不影响旧轴）；
+//   · 「本行前 / 下一事件前」两列可编辑 = `row.resourceStateOverrides`（显式覆盖，默认空 = 不影响旧轴）；
 //     保存走 `parseRowOverrides`（按 `res.max` / `stack.max` 夹取、未知资源拒绝），重算后本区与伤害一起刷新。
 //   · 「显示内部记账键」开关只影响展示（`flag` / 时间戳 / 世代 / ICD 这类键默认折叠）。
 //   · `stack.*` 与引擎同口径并入资源声明；res/stack 同键只显示一行，不重复累计。
@@ -51,11 +51,11 @@ function clearRow(row) {
     <h3>资源流转 · {{ settings?.resourceStates?.chr }}</h3>
     <p class="rf-note">
       前值 / 后值 = 本行处理前后的引擎读数（<code>DATA_STATES</code> 的 <code>res</code> / <code>stack</code> 资源快照）；差值 = 后 − 前。
-      「本行前 / 本行后」留空 = 不覆盖 —— 只填了才会在<b>行边界</b>写入引擎（按资源上限夹取）。
+      「本行前 / 下一事件前」留空 = 不覆盖：「本行前」在本行开始前写入；「下一事件前」在下一事件边界写入（时间戳记在本行起点），按资源上限夹取。
     </p>
     <table class="rf-table">
       <thead>
-        <tr><th scope="col">资源</th><th scope="col">前值</th><th scope="col">后值</th><th scope="col">差值</th><th scope="col">本行前</th><th scope="col">本行后</th></tr>
+        <tr><th scope="col">资源</th><th scope="col">前值</th><th scope="col">后值</th><th scope="col">差值</th><th scope="col">本行前</th><th scope="col">下一事件前</th></tr>
       </thead>
       <tbody>
         <tr v-for="row in flow" :key="row.key" :data-resource="row.key" :data-changed="row.changed ? 'yes' : 'no'" :data-override-only="row.overrideOnly ? 'yes' : 'no'">
@@ -79,7 +79,7 @@ function clearRow(row) {
             </td>
             <td>
               <input type="number" min="0" step="1" :placeholder="row.overrideAfter == null ? '—' : ''"
-                :aria-label="`${row.label} 本行后值`" :value="draft.after[row.key] ?? ''"
+                :aria-label="`${row.label} 下一事件前值`" :value="draft.after[row.key] ?? ''"
                 @input="draft.after[row.key] = $event.target.value">
             </td>
           </template>

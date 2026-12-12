@@ -55528,6 +55528,67 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(56包
   } catch (e) { n793 = "ERR " + (e && e.stack); }
   add("C793", "仇远挑灯问剑(三连不扣·退出淋漓醉墨清零·未满不清·摘set反向)", c793, n793);
 
+  // ==========================================================================
+  //  C794 · R6/H4：响应派生行 `oneHit` 保真（新链路 `runSimulation` → 行检查器）
+  //    旧 `computeHit` 已删除，但 `runSimulation` 的 `_rDer` 分支仍把 `oneHit` 清零，
+  //    导致 `rowBreakdown.js` 的「单次伤害」显示 0。这里同时守三件事：
+  //      ① 生产链：露西手动 `c01` 行 `dmg=0`、`detail.oneHit>0`、`respDerived` 存在；
+  //      ② 有限血：`Mon.book().hit=0`、`hpCur` 不变（保留 oneHit 不得让扣血口重新扣血）；
+  //      ③ 反向：摘 `harmResp.respSkill` ⇒ 同一行变成真直伤并扣血，插回 ⇒ oneHit 逐位复原。
+  // ==========================================================================
+  let c794 = false, n794 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('露西');
+      var hr = CHARS['露西'].harmResp || {};
+      var tg = TARGET_CFG || {};
+      var cfg = ECHO_CONFIG['露西'] = ECHO_CONFIG['露西'] || {};
+      var bakHp = tg.hp, bakRS = hr.respSkill, bakChain = cfg.chain;
+      cfg.chain = 0;
+      function sim(){
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun(); tg.hp = 1000000000;
+        var r = runSimulation([{t:1, chr:'露西', skill:'c01', mult:null, times:2, res:0, note:''}]);
+        var hs = (r.hits || []).filter(function(h){ return h.sid === 'c01'; });
+        var h = hs[0] || null;
+        return { dmg: h ? h.dmg : null, oneHit: h && h.detail ? h.detail.oneHit : null,
+                 resp: h && h.detail ? (h.detail.respDerived || null) : null,
+                 bookHit: Mon.book().hit, hp: Mon.hpCur(), cum: r.cum };
+      }
+      var out = {};
+      try {
+        out.guard = sim();
+        delete hr.respSkill;
+        out.direct = sim();
+        hr.respSkill = bakRS;
+        out.back = sim();
+      } finally {
+        hr.respSkill = bakRS; tg.hp = bakHp; cfg.chain = bakChain;
+        Mon.clearQueue(); Mon.setMode(0); Mon.resetRun();
+      }
+      return JSON.stringify(out);
+    })()`));
+    const html = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    const inline = await fs.readFile(path.join(WS, "_scripts", "_inline.js"), "utf8");
+    const rowBreakdown = await fs.readFile(path.join(WS, "ui-v2", "src", "rotation", "rowBreakdown.js"), "utf8");
+    const G = o.guard || {}, D = o.direct || {}, B = o.back || {};
+    const behaviorOk = G.dmg === 0 && G.oneHit > 0 && !!G.resp && G.resp.owner === "露西" && G.resp.skill === "c01"
+      && G.bookHit === 0 && G.hp === 1000000000
+      && D.dmg > 0 && D.oneHit > 0 && !D.resp && D.bookHit > 0 && D.hp < 1000000000
+      && B.dmg === 0 && B.oneHit === G.oneHit && !!B.resp && B.bookHit === 0 && B.hp === 1000000000;
+    const respLine = /if \(_rDer\) \{ r\.dmgVal = 0; r\.respDerived = _rDer; \}/;
+    const zeroLine = /if \(_rDer\) \{[^\n]*r\.oneHit = 0/;
+    const guardLine = /if \(!\(Number\(r && r\.dmgVal\) > 0\)\) return null;/;
+    const srcOk = [html, inline].every(txt => respLine.test(txt) && guardLine.test(txt) && !zeroLine.test(txt));
+    const uiMapOk = /\['oneHit',\s*'单次伤害'\]/.test(rowBreakdown);
+    c794 = !!behaviorOk && srcOk && uiMapOk;
+    n794 = "①响应派生 c01：dmg=" + G.dmg + "、oneHit=" + G.oneHit + "、respDerived=" + JSON.stringify(G.resp)
+      + "｜②有限血 book.hit=" + G.bookHit + "、hp=" + G.hp + "（须 0 / 1e9）"
+      + "｜③摘 respSkill ⇒ dmg=" + D.dmg + "、oneHit=" + D.oneHit + "、book.hit=" + D.bookHit + "、hp=" + D.hp
+      + "；插回 ⇒ dmg=" + B.dmg + "、oneHit=" + B.oneHit + "（逐位同 " + (B.oneHit === G.oneHit) + "）"
+      + "｜④源码/扣血守卫=" + srcOk + "、rowBreakdown 单次伤害映射=" + uiMapOk;
+  } catch (e) { n794 = "ERR " + (e && e.stack); }
+  add("C794", "H4响应派生行oneHit保真(dmg0/oneHit>0/有限血不扣血/摘respSkill直伤反向/还原)", c794, n794);
+
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
 }

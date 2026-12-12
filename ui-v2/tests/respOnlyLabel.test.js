@@ -4,8 +4,8 @@ import { getPresetInput, getTeamView } from '../src/engine/bridge.js'
 import { skillOptionLabel } from '../src/rotation/skillOptions.js'
 
 // ★ C704（集成侧补强）：来源批只改了展示层、没补 ui-v2 断言 —— 这两条锁住「响应派生」在人眼处的两件事。
-//   ⚠ 防双算的牙不在 UI：引擎 `Engine.Damage.hit` + `computeHit` 的 `detail.respDerived` 才是判据
-//     （`_scripts\test-engine.mjs` 的 C704 负责）；这里只守「用户能不能看见原因」。
+//   ⚠ 防双算的牙不在 UI：引擎 `Engine.Damage.hit` + `runSimulation` 的 `detail.respDerived` 才是判据
+//     （`_scripts\test-engine.mjs` 的 C704/C794 负责）；这里只守「用户能不能看见原因」。
 test('响应派生技能：选项标签带「· 响应派生·不计直伤」后缀，普通技能不带', () => {
   const skill = { id: 'c01', name: '骇破响应·数据崩解伤害', group: '黑墙深度', branch: '共鸣回路' }
   assert.equal(skillOptionLabel(skill), '黑墙深度 · 骇破响应·数据崩解伤害（c01）')

@@ -2795,7 +2795,7 @@
       },
       "key": "chiling",
       "kind": "count",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.chiling",
       "sourceAnchors": {
@@ -2826,7 +2826,7 @@
       },
       "key": "chilingArm",
       "kind": "window",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.chilingArm",
       "sourceAnchors": {
@@ -2857,7 +2857,7 @@
       },
       "key": "chilingGainSec",
       "kind": "count",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.chilingGainSec",
       "sourceAnchors": {
@@ -2888,7 +2888,7 @@
       },
       "key": "chilingGen",
       "kind": "count",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.chilingGen",
       "sourceAnchors": {
@@ -2919,7 +2919,7 @@
       },
       "key": "chilingNext",
       "kind": "form",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.chilingNext",
       "sourceAnchors": {
@@ -2950,7 +2950,7 @@
       },
       "key": "chilingUntil",
       "kind": "window",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.chilingUntil",
       "sourceAnchors": {
@@ -2981,7 +2981,7 @@
       },
       "key": "tn",
       "kind": "count",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.tn",
       "sourceAnchors": {
@@ -3010,7 +3010,7 @@
       },
       "key": "tongyu",
       "kind": "flag",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.tongyu",
       "sourceAnchors": {
@@ -3041,7 +3041,7 @@
       },
       "key": "txy",
       "kind": "count",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.txy",
       "sourceAnchors": {
@@ -3078,7 +3078,7 @@
       },
       "key": "xxUntil",
       "kind": "window",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.xxUntil",
       "sourceAnchors": {
@@ -3109,7 +3109,7 @@
       },
       "key": "ying",
       "kind": "count",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.ying",
       "sourceAnchors": {
@@ -3144,7 +3144,7 @@
       },
       "key": "zhao",
       "kind": "count",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.zhao",
       "sourceAnchors": {
@@ -3178,7 +3178,7 @@
       },
       "key": "zx5Left",
       "kind": "count",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.zx5Left",
       "sourceAnchors": {
@@ -3209,7 +3209,7 @@
       },
       "key": "zxReady",
       "kind": "count",
-      "packageSha256": "e903731a434ea8e05b91e8265738ce4cb1b3ea5aa097057f720f160542e1e708",
+      "packageSha256": "6bdb25fa155f89455065cd3c3d7bbb691106269f8d4665730ce929a30fc29246",
       "reasons": [],
       "rid": "心.zxReady",
       "sourceAnchors": {
@@ -10511,24 +10511,24 @@
   ],
   "source": {
     "adapter": {
-      "bytes": 198919,
+      "bytes": 199129,
       "file": "_scripts/resource-model-adapter.mjs",
-      "sha256": "014c62e5fcc57906b58ce72c23d4b70fedbbbc4d8bd7eb121c62606cdeabaeda"
+      "sha256": "f8f1e157a8972a445aebf714dda4bb66b96b6de1185f920a35010de8ae3310ea"
     },
     "anchors": {
       "adapterAmount": {
         "file": "_scripts/resource-model-adapter.mjs",
-        "line": 703,
+        "line": 705,
         "needle": "function amountOf("
       },
       "adapterKind": {
         "file": "_scripts/resource-model-adapter.mjs",
-        "line": 622,
+        "line": 624,
         "needle": "export function classifyKind("
       },
       "adapterStateWrite": {
         "file": "_scripts/resource-model-adapter.mjs",
-        "line": 1221,
+        "line": 1223,
         "needle": "function stateWriteOf("
       },
       "admission": {
@@ -10588,9 +10588,9 @@
       "sha256": "058e82bf23cd971649fb44f594d9e6cc852c8c7e89b410ce36eceddc1e8b8abe"
     },
     "engine": {
-      "bytes": 1431084,
+      "bytes": 1431367,
       "file": "鸣潮伤害模拟器.html",
-      "sha256": "3a75323848c3b6edb5bb98c4bf9d845e5512206094c2cde2e117485fda0c7838"
+      "sha256": "4e46e805742e7fa4e4ba39e28325aa3ee27fe18dcfc0ad2ec9d52c374dd597f0"
     },
     "generator": {
       "bytes": 25570,
@@ -10600,7 +10600,7 @@
     "packages": {
       "bytes": 767332,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "646cd47f8b90bdfa91ce4a265a9f6f7d461f7b51af0bd4b9492a37b97948eb38"
+      "sha256": "db9a9a01547c63d4172beae949883a9c0eda76890e13ee27895f8cc2660dedcd"
     },
     "runtime": {
       "bytes": 105274,

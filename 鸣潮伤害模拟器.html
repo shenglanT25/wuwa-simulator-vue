@@ -4050,6 +4050,7 @@
     function monAbsorbHit(r, t, src, chr) {
       const max = targetHpMax();
       if (!isFinite(max) || max <= 0) return null;         // ★ 无限血：默认态，一位不动
+      if (!(Number(r && r.dmgVal) > 0)) return null;       // ★ H4：响应派生行 dmgVal=0，但 oneHit 仍作诊断真值；不得据此扣血
       const times = Math.max(1, Math.floor(Number(r && r.times) || 1));
       const one = Number(r && r.oneHit);
       const fix = Number(r && r.fixDmg);
@@ -13686,11 +13687,12 @@
           r = (_execOK && _moOK)
             ? Engine.Damage.hit(ev.chr, ev.skill, nowActive, whiteAtk, ev.mult, ev.times, _resUse, _hitOpts)
             : { dmgVal: 0, mult: 0, atk: 0, dmgMult: 1, deepMult: 1, vulnMult: 1, finalMult: 1, critExp: 1, defF: 0, resF: 0, harm: true, blocked: true };
-          /* ★ C704：**响应派生技能不能当轴行直伤** —— `Engine.Damage.hit` 已把 `dmgVal` 置 0（所有通路），
+          /* ★ C704 / H4：**响应派生技能不能当轴行直伤** —— `Engine.Damage.hit` 已把 `dmgVal` 置 0（所有通路），
              这里把原因写进本笔的 `detail`（`ledger.hits[].detail.respDerived`），UI 与账本据此提示。
+             `oneHit` 保持真值（「若按直伤结算会是多少」）；扣血口 `monAbsorbHit` 先判 `dmgVal>0`，不会误扣血。
              判据与 `TL.harmStep` 的倍率来源是**同一个字段**（`harmResp.respSkill`），不新造技能级标记。 */
           const _rDer = _respDerivedOf(ev.chr, sd);
-          if (_rDer) { r.dmgVal = 0; r.oneHit = 0; r.respDerived = _rDer; }
+          if (_rDer) { r.dmgVal = 0; r.respDerived = _rDer; }
           TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
         }
         delete _hitOpts.afterHitAdds;

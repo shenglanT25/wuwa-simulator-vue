@@ -159,7 +159,9 @@ export const ENGINE_OPEN_BRIDGES = [
     // ★ dmg-g6-readers（2026-12-12）：行号 11861 → **11868** —— 本批在 `TL.preloadBuffs` 里加了
     //   `if (b.resGate) continue;`（7 行：含 6 行注释与 1 行判据），`_consumeArm` 整体下移 7 行。
     //   证据行号必须同步（同上：留旧行号 = 证据错位）。
-    source: { file: ENGINE_FILE, line: 11868 },
+    // ★ dmg-r6-governance（2026-12-12）：行号 11868 → **11869** —— H4 在 `monAbsorbHit` 增加
+    //   `dmgVal>0` 守卫 1 行，`_consumeArm` 整体下移 1 行；证据行号必须同步。
+    source: { file: ENGINE_FILE, line: 11869 },
     writes: ['chilingArm'],
     // 只点名**这个钩子**做了、而模型面表达不了的三件（世代票/到期清层在 `_consumeExpire` 等别的钩子里，
     // 不属于本开窗点的「不建模」范围 —— 校验器就是靠这条把「顺手多写」抓出来）。

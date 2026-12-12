@@ -203,7 +203,7 @@ test('引擎旁路拒绝负数资源覆盖：记入 ignored，不写状态', () 
   assert.equal(record.before['绯雪'].雪锈, 1)
 })
 
-test('本行后值覆盖：把行末资源压回 0，下一行读到 0 层（显式覆盖，不伪装成自动结算）', () => {
+test('下一事件前值覆盖：把行末资源压回 0，下一行读到 0 层（显式覆盖，不伪装成自动结算）', () => {
   const input = snowAxis({ r01: { resourceStateOverrides: { after: { 雪锈: 0 } } } })
   const result = simulateAxis(input)
   const ledger = result.resourceStateLedger
@@ -343,7 +343,8 @@ test('资源流转组件：渲染前值/后值/差值与两个覆盖输入，保
   assert.match(html, /data-resource="雪锈"/)
   assert.match(html, /上限 3/)
   assert.match(html, /本行前/)
-  assert.match(html, /本行后/)
+  assert.match(html, /下一事件前/)
+  assert.doesNotMatch(html, /本行后/)
   assert.match(html, /data-save-resource-state/)
   // 内部记账键默认折叠
   assert.equal(html.includes('data-resource="fxJoinAt"'), false)
