@@ -380,8 +380,8 @@ export async function runAll() {
   //   字段 ⇒ 吃满值）＋ 指纹守（D205 的分工声明）。要看**产品默认值**的断言（KPI/方案/渲染等价那几条）用 `runFull()`
   //   —— 它把 init 临时还原成真值，跑完再归零。
   const FULL_KEYS = {
-    "仇远": ["tiandeng"], "嘉贝莉娜": ["yu", "zuihuo"], "安可": ["stk"], "尤诺": ["stacks", "灵性"], "弗洛洛": ["ys", "乐声"],
-    "洛瑟菈": ["juan", "jiao"], "清宵": ["wanwu", "qin", "jian"], "爱弥斯": ["starLeft", "aimStar"],
+    "仇远": ["tiandeng"], "嘉贝莉娜": ["yu", "zuihuo"], "安可": ["stk", "失序值"], "尤诺": ["stacks", "灵性"], "弗洛洛": ["ys", "乐声"],
+    "洛瑟菈": ["juan", "jiao"], "清宵": ["wanwu", "qin", "jian"], "爱弥斯": ["starLeft", "aimStar", "流溢辉光"],
     "琳奈": ["xzcai", "溢彩"], "相里要": ["yansuan", "chaosuan", "huanfang"], "莫宁": ["jing", "xiang"],
     "西格莉卡": ["tianfu", "deling", "符文", "句点", "凝语"], "赞妮": ["ember", "yan", "冗余动能"], "达妮娅": ["vpor", "conformal", "jian"], "长离": ["lihuo"],
     "陆·赫斯": ["layers", "energy", "日辉庇覆"], "露帕": ["huntLv", "狼焰", "狼魂"], "露西": ["sql", "传输协议", "根权限"],
@@ -427,6 +427,12 @@ export async function runAll() {
     //   【续写白昼】init 0 /【铭记】init 0 /【剑之影】init 0 /【镀色晶】flag init true（不退化成 0）
     //   本来就不在满值口径里；六条资源都**没有乘区读者**，归零不影响任何既有断言。
     "珂莱塔": ["镜向箔"],
+    // ★ dmg-r4-windows（2026-12-12）：本批新接的默认满值资源同口径归零（机制断言一律从 0 起；
+    //   产品默认满值由 C811–C815 的 `runFull()` 臂与基准卡守）。五条都**没有乘区读者**（只进资源账本/诊断）。
+    //   ⚠ 爱弥斯 / 安可两行**并入上面的原有条目**（同一对象里重复键会被后者覆盖 —— 构建夹具时就踩过：
+    //     aimStar/stk 不再归零 ⇒ C576/C577/C578 起手 3 层、C337 层名从 4 起）。
+    //   ⚠ 守岸人【坍缩核】刻意不列：它的 init 就是 0（原文场上造物、没给起手）⇒ 本来就不在满值口径里。
+    "布兰特": ["喝彩"], "奥古斯塔": ["战势", "权炳"],
   };
   run(`(function(){
     var T = ${JSON.stringify(FULL_KEYS)};
@@ -11957,8 +11963,14 @@ export async function runAll() {
     // ★ B0（2026-12-11 · W-25）：窗锚点从 r11 扩成「黑咩形态首个技能」（a21~a24/z11/e21/s11/r11）+ 新增燃焰式
     //   的 `when` 变了 ⇒ 索引判据改成按形状找，不再写死下标。
     const anFind = (pred) => o.spec.anRules.findIndex(pred);
-    const specOk = eqJ(o.spec.anRes, ["stk", "winStart", "winUntil", "xmUntil"]) && o.spec.anRules.length === 6
+    // ★ dmg-r4-windows（2026-12-12）：安可多了【失序值 100】/【黑咩失序】两条资源与四条规则
+    //   （生成 ← 轴级 ankSxzGain / z01 清空 / z11 清空+置位 / r11 清位）⇒ res 4→6、规则 6→10。
+    //   形状按 when 精确点名（z01/z11/r11 单技能是新增判据；旧数据只有多技能名单）。
+    const specOk = eqJ(o.spec.anRes, ["stk", "winStart", "winUntil", "xmUntil", "失序值", "黑咩失序"]) && o.spec.anRules.length === 10
       && anFind((r) => /"a21"/.test(r[1]) && /"r11"/.test(r[1])) >= 0     // W-25：黑咩形态开窗（多技能名单）
+      && anFind((r) => r[1] === '{"skill":"z01"}') >= 0                  // dmg-r4-windows：白咩重击清空失序值
+      && anFind((r) => r[1] === '{"skill":"z11"}') >= 0                   // dmg-r4-windows：黑咩重击清空 + 开黑咩失序
+      && anFind((r) => r[1] === '{"skill":"r11"}') >= 0                   // dmg-r4-windows：暴走之炎关闭黑咩失序
       && anFind((r) => r[1] === '{"stype":"普攻"}') >= 0
       && anFind((r) => r[2] === "res.stk > 0" && r[3] === "an_c1_elem") >= 0
       && anFind((r) => r[3] === "an_c1_elem:off") >= 0
@@ -17741,7 +17753,9 @@ export async function runAll() {
       chxHeatHit: AxisIn.val('chxHeatHit'), djThGain: AxisIn.val('djThGain'),
       lyShihunGain: AxisIn.val('lyShihunGain'), zzLyGain: AxisIn.val('zzLyGain'), qingQinHit: AxisIn.val('qingQinHit'), qingJianHit: AxisIn.val('qingJianHit'), qingXinHit: AxisIn.val('qingXinHit'),
       qsMistDrink: AxisIn.val('qsMistDrink'), lokImagHit: AxisIn.val('lokImagHit'), lokImagCharge: AxisIn.val('lokImagCharge'),
-      znKdHit: AxisIn.val('znKdHit'), gblZuihuoHit: AxisIn.val('gblZuihuoHit'), ktyXhAt: AxisIn.val('ktyXhAt') };
+      znKdHit: AxisIn.val('znKdHit'), gblZuihuoHit: AxisIn.val('gblZuihuoHit'), ktyXhAt: AxisIn.val('ktyXhAt'),
+      bltHcGain: AxisIn.val('bltHcGain'), agsZsGain: AxisIn.val('agsZsGain'), agsQbGain: AxisIn.val('agsQbGain'),
+      ankSxzGain: AxisIn.val('ankSxzGain'), shTshHit: AxisIn.val('shTshHit') };
       var clip = {};
       AxisIn.set('weaponLy', 99); clip.hi = AxisIn.val('weaponLy');
       AxisIn.set('weaponLy', -99); clip.lo = AxisIn.val('weaponLy');
@@ -17783,7 +17797,7 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt,bltHcGain,agsZsGain,agsQbGain,ankSxzGain,shTshHit"
       && o.defs.linFlowDir === 1 && o.defs.linCombat === 1 && o.defs.linChargeTicks === 0
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       // ★ critical-resource-fix（2026-12-10）：绯雪【无常世】脱战时刻 + 三条「单次回复量原文未给」的输入
@@ -17842,6 +17856,10 @@ export async function runAll() {
       // ★ integrate/dmg-res-p0（2026-12-12）：坎特蕾拉【迷离】「自身在水中时每 5 秒 +1」缺事件源 ⇒ 轴级输入
       //   `ktlWater5`（**回数**，默认 **0** = 不凭空造数字；填 n = 按「水里待了 5n 秒」补记 n 点、只补一次）。
       && o.defs.ktlWater5 === 0
+      // ★ dmg-r4-windows（2026-12-12）：布兰特【喝彩】/ 奥古斯塔【战势】·【权炳】/ 安可【失序值】/ 守岸人【坍缩核】
+      //   —— 五条「单次获得量原文未给」的输入默认 **0**（不凭空造数字；填了才按量流转）
+      && o.defs.bltHcGain === 0 && o.defs.agsZsGain === 0 && o.defs.agsQbGain === 0
+      && o.defs.ankSxzGain === 0 && o.defs.shTshHit === 0
       && o.back.harmCost === 4 && o.back.targetTier === 1 && o.back.weaponLy === -1 && o.back.xkMain === 0
       && o.clip.hi === 14 && o.clip.lo === -1 && o.clip.badSel === false && o.clip.miss === false && o.clip.missRead === 0
       && o.costBase["1"] === 716 && o.costBase["3"] === 2149 && o.costBase["4"] === 10027
@@ -17870,6 +17888,9 @@ export async function runAll() {
       + "；`linFlowDir`（默认 **1** = 回复 20%/秒 = 巡游的地面移动常态）·`linCombat`（默认 **1** = 战斗，C3 预调色四分支计时）·`linChargeTicks`（默认 **0** = 不转换）"
       + " 是 dmg-linna-patrol（2026-12-12）加的（琳奈【流光】每秒 ±20% 的方向档与蓄力转换节拍数 —— "
       + "方向/时长都是轴里没有的实时状态或玩家操作，见 `data\\机制-状态.js` 的 `_axis` 注释）"
+      + "；`bltHcGain`·`agsZsGain`·`agsQbGain`·`ankSxzGain`·`shTshHit` 是 dmg-r4-windows（2026-12-12）加的"
+      + "（布兰特【喝彩】/ 奥古斯塔【战势】·【权炳】/ 安可【失序值】/ 守岸人【坍缩核】五条「单次获得量原文未给」"
+      + "的输入，**全部默认 0 = 不凭空造数字**）"
       + "）｜② 行内提示三项齐全 " + htmlOk
       + "｜③ 夹取 weaponLy 99→" + o.clip.hi + "、-99→" + o.clip.lo + "，非法 select→" + o.clip.badSel + "、未声明 key→" + o.clip.miss
       + "｜④ 反向自证：近似清单残留 " + o.apexLeft.length + " 条、引擎/数据 approx() 残留 " + leftRefs.length + " 处（应 0/0）"
@@ -51968,7 +51989,7 @@ let c548 = false, n548 = "";
     //     露帕 spUntil 1 + 尤诺 moonUntil/moonForm 2；三人都已有包 ⇒ 包数仍 56）。
     //   ★ dmg-r2-qiuluo（2026-12-12）：327 → **334**（秋水 雾滴/雾化子弹/qsStealth/qsDoorUntil 4 +
     //     洛可可 想象力/lokFly/lokBoxUntil 3；两人都已有包 ⇒ 包数仍 56）。
-    //   ★ dmg-r3-emptyblocks 合入（2026-12-12）：334 → **346**（渊武 6 / 桃祈 4 / 维里奈 1 / 秧秧1402 1；
+    // ★ dmg-r3-emptyblocks 合入（2026-12-12）：334 → **346**（渊武 6 / 桃祈 4 / 维里奈 1 / 秧秧1402 1；
     //     渊武 / 桃祈 / 秧秧 新建块、维里奈原有空块本批首次出资源 ⇒ **包数 56 → 60**），
     //     与 `resource-model-runtime-verify.mjs` 的 ADMISSION_POLICY 同步。
     //   ★ dmg-r5-system-b（2026-12-12）：346 → **359**（弗洛洛 乐声/定音 2 + 西格莉卡 专注Until/回声Until/凝语/
@@ -51978,7 +51999,10 @@ let c548 = false, n548 = "";
     //     洛瑟菈【印象/照片/impAcc/铭记】4 ＋ 陆·赫斯【日辉庇覆/日辉Cd/续写白昼/续写Cd/诊律/诊律Until】6 ＋
     //     珂莱塔【镜向箔/镀色晶/镀色晶Until】3 ＋ 卡提希娅【三把剑之影 + 三 hearts + 显化/显化Until】8；
     //     六人都已有包 ⇒ **包数仍 60**。
-    const pilotsOk = pilotList.length === 60 && flatPilots.length === 382
+    //   ★ dmg-r4-windows 合入（2026-12-12）：382 → **393**（+11）：爱弥斯【流溢辉光/光翼共奏Until/流光增幅Until/于此释放Until】4
+    //     ＋ 布兰特【喝彩/幕间掌声】2 ＋ 奥古斯塔【战势/权炳】2 ＋ 安可【失序值/黑咩失序】2 ＋ 守岸人【坍缩核】1；
+    //     五人都已有包 ⇒ **包数仍 60**。
+    const pilotsOk = pilotList.length === 60 && flatPilots.length === 393
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -52062,20 +52086,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/382 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/393 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包382资源/读者四族/准入六维/审计)", c743, n743);
+add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包393资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-//        ③ 包门槛：60 包 / 382 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，与 loader 逐条一致）。
+//        ③ 包门槛：60 包 / 393 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -52097,7 +52121,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 382
+    const kindsOk = flatPilots.length === 393
       && pilots.length === 60
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -56213,7 +56237,6 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   add("C800", "秧秧1402流响3声(a4/z11/e1/变1各+1·释羽全消·上限3·无读者·反向)", c800, n800);
 
 
-
   // ==========================================================================
   //  dmg-r5-system-b（2026-12-12）· C801~C804：**R5 体系链批 B**（弗洛洛 / 西格莉卡 / 露帕 / 心）
   //    范围：弗洛洛【乐声 6 枚 + 定音】· 西格莉卡【专注 20s / 回声 20s / 凝语 30s】·
@@ -57131,6 +57154,466 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n810 = "ERR " + (e && e.stack); }
   add("C810", "卡提希娅剑之影体系/显化12s(a04/z01/e01召唤·空11~13回收·ktyXhAt·反向)", c810, n810);
+
+  // ============================================================
+  //  C811~C815（dmg-r4-windows · 2026-12-12）R4 形态窗批：5 角色 11 条资源
+  //  口径：只建「资源账 + 入口」，不新增乘区读者 ⇒ 每条都带「默认↔显式 0 伤害逐位同」与摘规则反向自证；
+  //  末项一律核 `JSON.stringify(DATA_STATES[角色]) === 快照`（逐字节还原）。
+  // ============================================================
+  let c811 = false, n811 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('爱弥斯');
+      var S = window.DATA_STATES['爱弥斯'], F = window.DATA_AXIS_FIELDS['爱弥斯'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['爱弥斯'] = ECHO_CONFIG['爱弥斯'] || {}; x.chain = ch || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '爱弥斯', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['爱弥斯'] || {}; }
+      function initOf(row){
+        cfg(0); var m = Mech.initTeam(['爱弥斯'], null);
+        var r = { t: 1, chr: '爱弥斯', skill: '', mult: null, times: 1, res: 0, note: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        return (m.get('爱弥斯') || {}).res;
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: {
+        ly: [S.res['流溢辉光'].max, S.res['流溢辉光'].init, S.res['流溢辉光'].gen == null ? 'none' : S.res['流溢辉光'].gen],
+        wins: ['光翼共奏Until','流光增幅Until','于此释放Until'].map(function(k){ return S.res[k] ? S.res[k].init : 'MISS'; }),
+        map: (S.initFromAxis || {})['流溢辉光'], fields: fields['流溢辉光'],
+      }, init: { full: initOf(null)['流溢辉光'], zero: initOf({ lyhg: 0 })['流溢辉光'] } };
+      out.win = {
+        a04: stOf(sim([mk('a04',1)]))['光翼共奏Until'],
+        a14: stOf(sim([mk('a14',1)]))['光翼共奏Until'],
+        a01: stOf(sim([mk('a01',1)]))['光翼共奏Until'],
+        e01: stOf(sim([mk('a04',1), mk('e01',2)]))['光翼共奏Until'],
+        e11: stOf(sim([mk('a14',1), mk('e11',2)]))['光翼共奏Until'],
+        late: stOf(sim([mk('a04',1), mk('a01',7)]))['光翼共奏Until'],
+      };
+      out.flow = {
+        bian1: stOf(sim([mk('变01',1)]))['流光增幅Until'],
+        bian11: stOf(sim([mk('变11',1)]))['流光增幅Until'],
+        r21flow: stOf(sim([mk('r21',1)]))['流光增幅Until'],
+        r21here: stOf(sim([mk('r21',1)]))['于此释放Until'],
+        bianR21: stOf(sim([mk('变01',1), mk('r21',2)]))['流光增幅Until'],
+        r31here: stOf(sim([mk('r21',1), mk('r31',2)]))['于此释放Until'],
+        r31wing: stOf(sim([mk('a04',1), mk('r31',2)]))['光翼共奏Until'],
+      };
+      var bakHp = TARGET_CFG.hp;
+      TARGET_CFG.hp = 1;
+      out.c5 = { c5: stOf(sim([mk('a01',1,{lyhg:0})], 5))['流溢辉光'],
+                 c0: stOf(sim([mk('a01',1,{lyhg:0})], 0))['流溢辉光'] };
+      TARGET_CFG.hp = bakHp;
+      out.c5.noKill = stOf(sim([mk('a01',1,{lyhg:0})], 5))['流溢辉光'];
+      var rowsF = [mk('a01',1), mk('a04',2), mk('e01',3), mk('变01',4), mk('r21',5), mk('r31',6)];
+      var rowsZ = [mk('a01',1,{lyhg:0}), mk('a04',2,{lyhg:0}), mk('e01',3,{lyhg:0}), mk('变01',4,{lyhg:0}), mk('r21',5,{lyhg:0}), mk('r31',6,{lyhg:0})];
+      var hF = (sim(rowsF).hits || []).map(function(h){ return h.dmg; });
+      var hZ = (sim(rowsZ).hits || []).map(function(h){ return h.dmg; });
+      out.noReader = { n: hF.length, same: JSON.stringify(hF) === JSON.stringify(hZ) };
+      var R = S.rules;
+      function idx(pred){ for (var i = 0; i < R.length; i++) if (pred(R[i], i)) return i; return -1; }
+      var iOpen = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('a04') >= 0 && r.set && r.set['光翼共奏Until']; });
+      var iEat = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('e01') >= 0 && r.set && r.set['光翼共奏Until']; });
+      var iBian = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('变01') >= 0 && r.set && r.set['流光增幅Until']; });
+      var iR21 = idx(function(r){ return r.when && r.when.skill === 'r21' && r.set && r.set['于此释放Until']; });
+      var iC5 = idx(function(r){ return r.on === 'defeat' && r.set && r.set['流溢辉光']; });
+      var rev = { idx: [iOpen, iEat, iBian, iR21, iC5] };
+      TARGET_CFG.hp = 1;
+      if (iC5 >= 0) { var b5 = R[iC5].set; R[iC5].set = {}; rev.noC5 = stOf(sim([mk('a01',1,{lyhg:0})], 5))['流溢辉光']; R[iC5].set = b5; }
+      rev.noC5Back = stOf(sim([mk('a01',1,{lyhg:0})], 5))['流溢辉光'];
+      TARGET_CFG.hp = bakHp;
+      if (iOpen >= 0) { var b1 = R[iOpen].set; R[iOpen].set = {}; rev.noOpen = stOf(sim([mk('a04',1)]))['光翼共奏Until']; R[iOpen].set = b1; }
+      rev.noOpenBack = stOf(sim([mk('a04',1)]))['光翼共奏Until'];
+      if (iEat >= 0) { var b2 = R[iEat].set; R[iEat].set = {}; rev.noEat = stOf(sim([mk('a04',1), mk('e01',2)]))['光翼共奏Until']; R[iEat].set = b2; }
+      rev.noEatBack = stOf(sim([mk('a04',1), mk('e01',2)]))['光翼共奏Until'];
+      if (iBian >= 0) { var b3 = R[iBian].set; R[iBian].set = {}; rev.noBian = stOf(sim([mk('变01',1)]))['流光增幅Until']; R[iBian].set = b3; }
+      rev.noBianBack = stOf(sim([mk('变01',1)]))['流光增幅Until'];
+      if (iR21 >= 0) { var b4 = R[iR21].set; R[iR21].set = {}; var rr = stOf(sim([mk('r21',1)])); rev.noR21 = rr['流光增幅Until'] + '/' + rr['于此释放Until']; R[iR21].set = b4; }
+      var rr2 = stOf(sim([mk('r21',1)])); rev.noR21Back = rr2['流光增幅Until'] + '/' + rr2['于此释放Until'];
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, R = o.rev || {};
+    const declOk = (d.ly || [])[0] === 600 && (d.ly || [])[1] === 600 && (d.ly || [])[2] === 'none'
+      && JSON.stringify(d.wins) === JSON.stringify([-1, -1, -1])
+      && d.map === 'lyhg' && d.fields && d.fields[0] === 'lyhg' && d.fields[1] === 600 && d.fields[2] === 600;
+    const initOk = (o.init || {}).full === 600 && (o.init || {}).zero === 0;
+    const winOk = (o.win || {}).a04 === 6 && (o.win || {}).a14 === 6 && (o.win || {}).a01 === -1
+      && (o.win || {}).e01 === -1 && (o.win || {}).e11 === -1 && (o.win || {}).late === 6;
+    const flowOk = (o.flow || {}).bian1 === 16 && (o.flow || {}).bian11 === 16
+      && (o.flow || {}).r21flow === -1 && (o.flow || {}).r21here === 61
+      && (o.flow || {}).bianR21 === -1 && (o.flow || {}).r31here === -1 && (o.flow || {}).r31wing === -1;
+    const c5Ok = (o.c5 || {}).c5 === 600 && (o.c5 || {}).c0 === 0 && (o.c5 || {}).noKill === 0;
+    const noReaderOk = (o.noReader || {}).n === 11 && (o.noReader || {}).same === true;
+    const revOk = R.noC5 === 0 && R.noC5Back === 600
+      && R.noOpen === -1 && R.noOpenBack === 6 && R.noEat === 6 && R.noEatBack === -1
+      && R.noBian === -1 && R.noBianBack === 16 && R.noR21 === '-1/-1' && R.noR21Back === '-1/61' && o.restore === true;
+    c811 = !!declOk && initOk && winOk && flowOk && c5Ok && noReaderOk && revOk;
+    n811 = "①声明 流溢辉光 " + JSON.stringify(d.ly) + "／三窗 init " + JSON.stringify(d.wins) + "／轴行 " + JSON.stringify(d.fields) + "／map " + d.map
+      + "｜②满值 " + (o.init || {}).full + " / 显式0 " + (o.init || {}).zero
+      + "｜③光翼共奏之时（a04/a14 → t+5；e01/e11 移除；非窗事件不刷新）：" + JSON.stringify(o.win)
+      + "｜④流光增幅/于此释放：" + JSON.stringify(o.flow)
+      + "｜⑤C5 击败重置（5链/0链/未击败）：" + JSON.stringify(o.c5)
+      + "｜⑥无读者：默认↔显式0 伤害逐位同 " + (o.noReader || {}).same + "（" + (o.noReader || {}).n + " 击）"
+      + "｜⑦反向：摘C5 ⇒ " + R.noC5 + "（还原 " + R.noC5Back + "）、摘a04开窗 ⇒ " + R.noOpen + "（还原 " + R.noOpenBack + "）、摘e01清窗 ⇒ " + R.noEat + "（还原 " + R.noEatBack + "）、摘变奏开窗 ⇒ " + R.noBian + "（还原 " + R.noBianBack + "）、摘r21 ⇒ " + R.noR21 + "（还原 " + R.noR21Back + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n811 = "ERR " + (e && e.stack); }
+  add("C811", "爱弥斯流溢辉光600/光翼共奏之时5s/流光增幅15s/于此释放60s(C5重置·三窗开/清·无读者·反向)", c811, n811);
+
+  let c812 = false, n812 = "";
+  // 成对臂：满值（产品默认 100）↔ 显式 0（轴行 hc:0）；资源无乘区读者 ⇒ 两臂伤害必须逐位同。
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('布兰特');
+      var S = window.DATA_STATES['布兰特'], F = window.DATA_AXIS_FIELDS['布兰特'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['布兰特'] = ECHO_CONFIG['布兰特'] || {}; x.chain = ch || 0; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '布兰特', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['布兰特'] || {}; }
+      function initOf(row){
+        cfg(0); var m = Mech.initTeam(['布兰特'], null);
+        var r = { t: 1, chr: '布兰特', skill: '', mult: null, times: 1, res: 0, note: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        return (m.get('布兰特') || {}).res;
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { hc: [S.res['喝彩'].max, S.res['喝彩'].init, S.res['喝彩'].gen],
+        flag: [!!S.res['幕间掌声'].flag, S.res['幕间掌声'].init],
+        map: (S.initFromAxis || {})['喝彩'], fields: fields['喝彩'] },
+        init: { full: initOf(null)['喝彩'], zero: initOf({ hc: 0 })['喝彩'] } };
+      out.gen = { def: stOf(sim([mk('a01',1,{hc:0})]))['喝彩'] };
+      var bakAxis = AxisIn.val('bltHcGain');
+      AxisIn.set('bltHcGain', 7);
+      out.gen.seven = stOf(sim([mk('a01',1,{hc:0})]))['喝彩'];
+      out.gen.bian = stOf(sim([mk('变1',1,{hc:0})]))['喝彩'];
+      out.gen.r1 = stOf(sim([mk('r1',1,{hc:0})]))['喝彩'];
+      out.gen.flame = stOf(sim([mk('r1',1,{hc:0}), mk('a01',2,{hc:0})]))['喝彩'];
+      out.gen.flameBian = stOf(sim([mk('r1',1,{hc:0}), mk('变1',2,{hc:0})]))['喝彩'];
+      out.gen.cap = stOf(sim([mk('a01',1,{hc:95}), mk('a01',2,{hc:95}), mk('a01',3,{hc:95})]))['喝彩'];
+      AxisIn.set('bltHcGain', bakAxis);
+      out.take = { a11: stOf(sim([mk('a01',1,{hc:100}), mk('a11',2)]))['喝彩'],
+                   zero: stOf(sim([mk('a11',1,{hc:0})]))['喝彩'] };
+      out.flag = { bian: stOf(sim([mk('变1',1)]))['幕间掌声'], init: stOf(sim([mk('a01',1)]))['幕间掌声'] };
+      var rowsF = [mk('a01',1), mk('a11',2), mk('r1',3), mk('变1',4)];
+      var rowsZ = [mk('a01',1,{hc:0}), mk('a11',2,{hc:0}), mk('r1',3,{hc:0}), mk('变1',4,{hc:0})];
+      var hF = (sim(rowsF).hits || []).map(function(h){ return h.dmg; });
+      var hZ = (sim(rowsZ).hits || []).map(function(h){ return h.dmg; });
+      out.noReader = { n: hF.length, same: JSON.stringify(hF) === JSON.stringify(hZ) };
+      var R = S.rules;
+      function idx(pred){ for (var i = 0; i < R.length; i++) if (pred(R[i], i)) return i; return -1; }
+      var iGain = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('a01') >= 0 && r.gain && r.gain['喝彩'] && !r.if; });
+      var iFlame = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('a01') >= 0 && r.gain && r.gain['喝彩'] && r.if; });
+      var iTake = idx(function(r){ return r.when && r.when.skill === 'a11' && r.take && r.take['喝彩']; });
+      var iFlag = idx(function(r){ return r.when && r.when.skill === '变1' && r.set && r.set['幕间掌声']; });
+      var rev = { idx: [iGain, iFlame, iTake, iFlag] };
+      AxisIn.set('bltHcGain', 7);
+      if (iGain >= 0) { var b1 = R[iGain].gain; R[iGain].gain = {}; rev.noGain = stOf(sim([mk('a01',1,{hc:0})]))['喝彩']; R[iGain].gain = b1; }
+      rev.noGainBack = stOf(sim([mk('a01',1,{hc:0})]))['喝彩'];
+      if (iFlame >= 0) { var b2 = R[iFlame].gain; R[iFlame].gain = {}; rev.noFlame = stOf(sim([mk('r1',1,{hc:0}), mk('a01',2,{hc:0})]))['喝彩']; R[iFlame].gain = b2; }
+      rev.noFlameBack = stOf(sim([mk('r1',1,{hc:0}), mk('a01',2,{hc:0})]))['喝彩'];
+      AxisIn.set('bltHcGain', bakAxis);
+      if (iTake >= 0) { var b3 = R[iTake].take; R[iTake].take = {}; rev.noTake = stOf(sim([mk('a01',1,{hc:100}), mk('a11',2)]))['喝彩']; R[iTake].take = b3; }
+      rev.noTakeBack = stOf(sim([mk('a01',1,{hc:100}), mk('a11',2)]))['喝彩'];
+      if (iFlag >= 0) { var b4 = R[iFlag].set; R[iFlag].set = {}; rev.noFlag = stOf(sim([mk('变1',1)]))['幕间掌声']; R[iFlag].set = b4; }
+      rev.noFlagBack = stOf(sim([mk('变1',1)]))['幕间掌声'];
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, R = o.rev || {};
+    const declOk = (d.hc || [])[0] === 100 && (d.hc || [])[1] === 100 && (d.hc || [])[2] === 'unknown'
+      && (d.flag || [])[0] === true && (d.flag || [])[1] === false
+      && d.map === 'hc' && d.fields && d.fields[0] === 'hc' && d.fields[1] === 100 && d.fields[2] === 100;
+    const initOk = (o.init || {}).full === 100 && (o.init || {}).zero === 0;
+    const genOk = (o.gen || {}).def === 0 && (o.gen || {}).seven === 7 && (o.gen || {}).bian === 7
+      && (o.gen || {}).r1 === 0 && (o.gen || {}).flame === 14 && (o.gen || {}).flameBian === 7 && (o.gen || {}).cap === 100;
+    const takeOk = (o.take || {}).a11 === 0 && (o.take || {}).zero === 0;
+    const flagOk = (o.flag || {}).bian === true && (o.flag || {}).init === false;
+    const noReaderOk = (o.noReader || {}).n === 4 && (o.noReader || {}).same === true;
+    const revOk = R.noGain === 0 && R.noGainBack === 7 && R.noFlame === 7 && R.noFlameBack === 14
+      && R.noTake === 100 && R.noTakeBack === 0 && R.noFlag === false && R.noFlagBack === true && o.restore === true;
+    c812 = !!declOk && initOk && genOk && takeOk && flagOk && noReaderOk && revOk;
+    n812 = "①声明 喝彩 " + JSON.stringify(d.hc) + "／幕间掌声 " + JSON.stringify(d.flag) + "／轴行 " + JSON.stringify(d.fields) + "／map " + d.map
+      + "｜②满值 " + (o.init || {}).full + " / 显式0 " + (o.init || {}).zero
+      + "｜③喝彩生成（默认0/填7/变奏/解放/燃焰双击/燃焰变奏/夹100）：" + JSON.stringify(o.gen)
+      + "｜④a11 消耗全部：" + JSON.stringify(o.take)
+      + "｜⑤幕间掌声（变1/非变1）：" + JSON.stringify(o.flag)
+      + "｜⑥无读者：默认↔显式0 伤害逐位同 " + (o.noReader || {}).same + "（" + (o.noReader || {}).n + " 击）"
+      + "｜⑦反向：摘基础gain ⇒ " + R.noGain + "（还原 " + R.noGainBack + "）、摘燃焰gain ⇒ " + R.noFlame + "（还原 " + R.noFlameBack + "）、摘a11 take ⇒ " + R.noTake + "（还原 " + R.noTakeBack + "）、摘变1置位 ⇒ " + R.noFlag + "（还原 " + R.noFlagBack + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n812 = "ERR " + (e && e.stack); }
+  add("C812", "布兰特喝彩100(未知量·燃焰×2·a11清空)+幕间掌声flag(变1·无读者·反向)", c812, n812);
+
+  let c813 = false, n813 = "";
+  // 成对臂：满值（产品默认 100/100）↔ 显式 0（轴行 zs:0 / qb:0）；资源无乘区读者 ⇒ 两臂伤害必须逐位同。
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('奥古斯塔');
+      var S = window.DATA_STATES['奥古斯塔'], F = window.DATA_AXIS_FIELDS['奥古斯塔'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['奥古斯塔'] = ECHO_CONFIG['奥古斯塔'] || {}; x.chain = ch || 0; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '奥古斯塔', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['奥古斯塔'] || {}; }
+      function initOf(row){
+        cfg(0); var m = Mech.initTeam(['奥古斯塔'], null);
+        var r = { t: 1, chr: '奥古斯塔', skill: '', mult: null, times: 1, res: 0, note: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        return (m.get('奥古斯塔') || {}).res;
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { zs: [S.res['战势'].max, S.res['战势'].init, S.res['战势'].gen],
+        qb: [S.res['权炳'].max, S.res['权炳'].init, S.res['权炳'].gen],
+        map: [(S.initFromAxis || {})['战势'], (S.initFromAxis || {})['权炳']],
+        fields: [fields['战势'], fields['权炳']] },
+        init: { full: initOf(null)['战势'] + '/' + initOf(null)['权炳'], zero: initOf({ zs: 0, qb: 0 })['战势'] + '/' + initOf({ zs: 0, qb: 0 })['权炳'] } };
+      var bakZ = AxisIn.val('agsZsGain'), bakQ = AxisIn.val('agsQbGain');
+      AxisIn.set('agsZsGain', 5); AxisIn.set('agsQbGain', 4);
+      out.gen = {
+        zsA1: stOf(sim([mk('a1',1,{zs:0})]))['战势'],
+        zsZ01: stOf(sim([mk('z01',1,{zs:0})]))['战势'],
+        zsCap: stOf(sim([mk('a1',1,{zs:98}), mk('a1',2,{zs:98})]))['战势'],
+        qbA1: stOf(sim([mk('a1',1,{qb:0})]))['权炳'],
+      };
+      out.refill = { zs: stOf(sim([mk('变1',1,{zs:30})]))['战势'], qb: stOf(sim([mk('变1',1,{qb:0})]))['权炳'] };
+      out.bonus = { e01: stOf(sim([mk('e01',1,{qb:0})]))['权炳'], r1: stOf(sim([mk('r1',1,{qb:0})]))['权炳'] };
+      AxisIn.set('agsZsGain', bakZ); AxisIn.set('agsQbGain', bakQ);
+      out.take = {
+        z11: stOf(sim([mk('z11',1,{zs:40})]))['战势'],
+        z21: stOf(sim([mk('z21',1,{zs:40})]))['战势'],
+        z31: stOf(sim([mk('z31',1,{zs:40})]))['战势'],
+        s31: stOf(sim([mk('s31',1,{zs:40})]))['战势'],
+        e31: stOf(sim([mk('e31',1,{qb:70})]))['权炳'],
+        zero: stOf(sim([mk('z11',1,{zs:0})]))['战势'],
+      };
+      var rowsF = [mk('a1',1), mk('z01',2), mk('变1',3), mk('e01',4), mk('r1',5), mk('z11',6), mk('e31',7)];
+      var rowsZ = [mk('a1',1,{zs:0,qb:0}), mk('z01',2,{zs:0,qb:0}), mk('变1',3,{zs:0,qb:0}), mk('e01',4,{zs:0,qb:0}), mk('r1',5,{zs:0,qb:0}), mk('z11',6,{zs:0,qb:0}), mk('e31',7,{zs:0,qb:0})];
+      var hF = (sim(rowsF).hits || []).map(function(h){ return h.dmg; });
+      var hZ = (sim(rowsZ).hits || []).map(function(h){ return h.dmg; });
+      out.noReader = { n: hF.length, same: JSON.stringify(hF) === JSON.stringify(hZ) };
+      var R = S.rules;
+      function idx(pred){ for (var i = 0; i < R.length; i++) if (pred(R[i], i)) return i; return -1; }
+      var iZsGain = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('a1') >= 0 && r.gain && r.gain['战势']; });
+      var iZsFill = idx(function(r){ return r.when && r.when.skill === '变1' && r.set && r.set['战势']; });
+      var iZsTake = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('z11') >= 0 && r.take && r.take['战势']; });
+      var iQbGain = idx(function(r){ return r.when && r.when.skill === 'e01' && r.gain && r.gain['权炳']; });
+      var iQbTake = idx(function(r){ return r.when && r.when.skill === 'e31' && r.take && r.take['权炳']; });
+      var rev = { idx: [iZsGain, iZsFill, iZsTake, iQbGain, iQbTake] };
+      AxisIn.set('agsZsGain', 5);
+      if (iZsGain >= 0) { var b1 = R[iZsGain].gain; R[iZsGain].gain = {}; rev.noZsGain = stOf(sim([mk('a1',1,{zs:0})]))['战势']; R[iZsGain].gain = b1; }
+      rev.noZsGainBack = stOf(sim([mk('a1',1,{zs:0})]))['战势'];
+      AxisIn.set('agsZsGain', bakZ);
+      if (iZsFill >= 0) { var b2 = R[iZsFill].set; R[iZsFill].set = {}; rev.noZsFill = stOf(sim([mk('变1',1,{zs:30})]))['战势']; R[iZsFill].set = b2; }
+      rev.noZsFillBack = stOf(sim([mk('变1',1,{zs:30})]))['战势'];
+      if (iZsTake >= 0) { var b3 = R[iZsTake].take; R[iZsTake].take = {}; rev.noZsTake = stOf(sim([mk('z11',1,{zs:40})]))['战势']; R[iZsTake].take = b3; }
+      rev.noZsTakeBack = stOf(sim([mk('z11',1,{zs:40})]))['战势'];
+      if (iQbGain >= 0) { var b4 = R[iQbGain].gain; R[iQbGain].gain = {}; rev.noQbGain = stOf(sim([mk('e01',1,{qb:0})]))['权炳']; R[iQbGain].gain = b4; }
+      rev.noQbGainBack = stOf(sim([mk('e01',1,{qb:0})]))['权炳'];
+      if (iQbTake >= 0) { var b5 = R[iQbTake].take; R[iQbTake].take = {}; rev.noQbTake = stOf(sim([mk('e31',1,{qb:70})]))['权炳']; R[iQbTake].take = b5; }
+      rev.noQbTakeBack = stOf(sim([mk('e31',1,{qb:70})]))['权炳'];
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, R = o.rev || {};
+    const declOk = (d.zs || [])[0] === 100 && (d.zs || [])[1] === 100 && (d.zs || [])[2] === 'unknown'
+      && (d.qb || [])[0] === 100 && (d.qb || [])[1] === 100 && (d.qb || [])[2] === 'unknown'
+      && JSON.stringify(d.map) === JSON.stringify(['zs','qb'])
+      && d.fields && d.fields[0] && d.fields[0][0] === 'zs' && d.fields[1] && d.fields[1][0] === 'qb';
+    const initOk = (o.init || {}).full === '100/100' && (o.init || {}).zero === '0/0';
+    const genOk = (o.gen || {}).zsA1 === 5 && (o.gen || {}).zsZ01 === 5 && (o.gen || {}).zsCap === 100 && (o.gen || {}).qbA1 === 4;
+    const refillOk = (o.refill || {}).zs === 100 && (o.refill || {}).qb === 20;
+    const bonusOk = (o.bonus || {}).e01 === 10 && (o.bonus || {}).r1 === 40;
+    const takeOk = (o.take || {}).z11 === 0 && (o.take || {}).z21 === 0 && (o.take || {}).z31 === 0
+      && (o.take || {}).s31 === 0 && (o.take || {}).e31 === 0 && (o.take || {}).zero === 0;
+    const noReaderOk = (o.noReader || {}).n === 7 && (o.noReader || {}).same === true;
+    const revOk = R.noZsGain === 0 && R.noZsGainBack === 5 && R.noZsFill === 30 && R.noZsFillBack === 100
+      && R.noZsTake === 40 && R.noZsTakeBack === 0 && R.noQbGain === 0 && R.noQbGainBack === 10
+      && R.noQbTake === 70 && R.noQbTakeBack === 0 && o.restore === true;
+    c813 = !!declOk && initOk && genOk && refillOk && bonusOk && takeOk && noReaderOk && revOk;
+    n813 = "①声明 战势 " + JSON.stringify(d.zs) + "／权炳 " + JSON.stringify(d.qb) + "／轴行 " + JSON.stringify(d.fields) + "／map " + JSON.stringify(d.map)
+      + "｜②满值 " + (o.init || {}).full + " / 显式0 " + (o.init || {}).zero
+      + "｜③战势生成（a1/z01/夹100）+ 权炳生成（a1）：" + JSON.stringify(o.gen)
+      + "｜④变1 回满战势 / +20 权炳：" + JSON.stringify(o.refill) + "／e01 +10、r1 +40：" + JSON.stringify(o.bonus)
+      + "｜⑤消耗（z11/z21/z31/s31 战势、e31 权炳、0 点照打）：" + JSON.stringify(o.take)
+      + "｜⑥无读者：默认↔显式0 伤害逐位同 " + (o.noReader || {}).same + "（" + (o.noReader || {}).n + " 击）"
+      + "｜⑦反向：摘战势gain ⇒ " + R.noZsGain + "（还原 " + R.noZsGainBack + "）、摘变1回满 ⇒ " + R.noZsFill + "（还原 " + R.noZsFillBack + "）、摘z11 take ⇒ " + R.noZsTake + "（还原 " + R.noZsTakeBack + "）、摘e01权炳 ⇒ " + R.noQbGain + "（还原 " + R.noQbGainBack + "）、摘e31 take ⇒ " + R.noQbTake + "（还原 " + R.noQbTakeBack + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n813 = "ERR " + (e && e.stack); }
+  add("C813", "奥古斯塔战势100/权炳100(变1回满/+20·e01+10·r1+40·清空·无读者·反向)", c813, n813);
+
+  let c814 = false, n814 = "";
+  // 成对臂：满值（产品默认 100）↔ 显式 0（轴行 sxz:0）；资源无乘区读者 ⇒ 两臂伤害必须逐位同。
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('安可');
+      var S = window.DATA_STATES['安可'], F = window.DATA_AXIS_FIELDS['安可'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['安可'] = ECHO_CONFIG['安可'] || {}; x.chain = ch || 0; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '安可', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['安可'] || {}; }
+      function initOf(row){
+        cfg(0); var m = Mech.initTeam(['安可'], null);
+        var r = { t: 1, chr: '安可', skill: '', mult: null, times: 1, res: 0, note: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        return (m.get('安可') || {}).res;
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { sxz: [S.res['失序值'].max, S.res['失序值'].init, S.res['失序值'].gen],
+        flag: [!!S.res['黑咩失序'].flag, S.res['黑咩失序'].init],
+        map: (S.initFromAxis || {})['失序值'], fields: fields['失序值'] },
+        init: { full: initOf(null)['失序值'], zero: initOf({ sxz: 0 })['失序值'] } };
+      var bakAxis = AxisIn.val('ankSxzGain');
+      AxisIn.set('ankSxzGain', 9);
+      out.gen = { a01: stOf(sim([mk('a01',1,{sxz:0})]))['失序值'], e11: stOf(sim([mk('e11',1,{sxz:0})]))['失序值'],
+                  bian: stOf(sim([mk('变1',1,{sxz:0})]))['失序值'], a21: stOf(sim([mk('a21',1,{sxz:0})]))['失序值'],
+                  cap: stOf(sim([mk('a01',1,{sxz:95}), mk('a01',2,{sxz:95})]))['失序值'] };
+      AxisIn.set('ankSxzGain', bakAxis);
+      out.def0 = stOf(sim([mk('a01',1,{sxz:0})]))['失序值'];
+      out.take = { z01: stOf(sim([mk('z01',1,{sxz:50})]))['失序值'],
+                   z01flag: stOf(sim([mk('z01',1,{sxz:50})]))['黑咩失序'],
+                   z11: stOf(sim([mk('z11',1,{sxz:50})]))['失序值'],
+                   z11flag: stOf(sim([mk('z11',1,{sxz:50})]))['黑咩失序'],
+                   r11flag: stOf(sim([mk('z11',1,{sxz:50}), mk('r11',2)]))['黑咩失序'],
+                   zero: stOf(sim([mk('z11',1,{sxz:0})]))['失序值'] };
+      var rowsF = [mk('a01',1), mk('z01',2), mk('z11',3), mk('r11',4), mk('e11',5)];
+      var rowsZ = [mk('a01',1,{sxz:0}), mk('z01',2,{sxz:0}), mk('z11',3,{sxz:0}), mk('r11',4,{sxz:0}), mk('e11',5,{sxz:0})];
+      var hF = (sim(rowsF).hits || []).map(function(h){ return h.dmg; });
+      var hZ = (sim(rowsZ).hits || []).map(function(h){ return h.dmg; });
+      out.noReader = { n: hF.length, same: JSON.stringify(hF) === JSON.stringify(hZ) };
+      var R = S.rules;
+      function idx(pred){ for (var i = 0; i < R.length; i++) if (pred(R[i], i)) return i; return -1; }
+      var iGain = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('a01') >= 0 && r.gain && r.gain['失序值']; });
+      var iZ01 = idx(function(r){ return r.when && r.when.skill === 'z01' && r.take && r.take['失序值']; });
+      var iZ11 = idx(function(r){ return r.when && r.when.skill === 'z11' && r.set && r.set['黑咩失序']; });
+      var iR11 = idx(function(r){ return r.when && r.when.skill === 'r11' && r.set && Object.prototype.hasOwnProperty.call(r.set, '黑咩失序'); });
+      var rev = { idx: [iGain, iZ01, iZ11, iR11] };
+      AxisIn.set('ankSxzGain', 9);
+      if (iGain >= 0) { var b1 = R[iGain].gain; R[iGain].gain = {}; rev.noGain = stOf(sim([mk('a01',1,{sxz:0})]))['失序值']; R[iGain].gain = b1; }
+      rev.noGainBack = stOf(sim([mk('a01',1,{sxz:0})]))['失序值'];
+      AxisIn.set('ankSxzGain', bakAxis);
+      if (iZ01 >= 0) { var b2 = R[iZ01].take; R[iZ01].take = {}; rev.noZ01 = stOf(sim([mk('z01',1,{sxz:50})]))['失序值']; R[iZ01].take = b2; }
+      rev.noZ01Back = stOf(sim([mk('z01',1,{sxz:50})]))['失序值'];
+      if (iZ11 >= 0) { var b3 = R[iZ11].set; R[iZ11].set = {}; var b3t = R[iZ11].take; R[iZ11].take = {}; rev.noZ11 = stOf(sim([mk('z11',1,{sxz:50})]))['失序值'] + '/' + stOf(sim([mk('z11',1,{sxz:50})]))['黑咩失序']; R[iZ11].set = b3; R[iZ11].take = b3t; }
+      var zr = stOf(sim([mk('z11',1,{sxz:50})])); rev.noZ11Back = zr['失序值'] + '/' + zr['黑咩失序'];
+      if (iR11 >= 0) { var b4 = R[iR11].set; R[iR11].set = {}; rev.noR11 = stOf(sim([mk('z11',1,{sxz:50}), mk('r11',2)]))['黑咩失序']; R[iR11].set = b4; }
+      rev.noR11Back = stOf(sim([mk('z11',1,{sxz:50}), mk('r11',2)]))['黑咩失序'];
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, R = o.rev || {};
+    const declOk = (d.sxz || [])[0] === 100 && (d.sxz || [])[1] === 100 && (d.sxz || [])[2] === 'unknown'
+      && (d.flag || [])[0] === true && (d.flag || [])[1] === false
+      && d.map === 'sxz' && d.fields && d.fields[0] === 'sxz' && d.fields[1] === 100 && d.fields[2] === 100;
+    const initOk = (o.init || {}).full === 100 && (o.init || {}).zero === 0;
+    const genOk = (o.gen || {}).a01 === 9 && (o.gen || {}).e11 === 9 && (o.gen || {}).bian === 9
+      && (o.gen || {}).a21 === 9 && (o.gen || {}).cap === 100 && (o.def0 || 0) === 0;
+    const takeOk = (o.take || {}).z01 === 0 && (o.take || {}).z01flag === false
+      && (o.take || {}).z11 === 0 && (o.take || {}).z11flag === true
+      && (o.take || {}).r11flag === false && (o.take || {}).zero === 0;
+    const noReaderOk = (o.noReader || {}).n === 5 && (o.noReader || {}).same === true;
+    const revOk = R.noGain === 0 && R.noGainBack === 9 && R.noZ01 === 50 && R.noZ01Back === 0
+      && R.noZ11 === '50/false' && R.noZ11Back === '0/true' && R.noR11 === true && R.noR11Back === false && o.restore === true;
+    c814 = !!declOk && initOk && genOk && takeOk && noReaderOk && revOk;
+    n814 = "①声明 失序值 " + JSON.stringify(d.sxz) + "／黑咩失序 " + JSON.stringify(d.flag) + "／轴行 " + JSON.stringify(d.fields) + "／map " + d.map
+      + "｜②满值 " + (o.init || {}).full + " / 显式0 " + (o.init || {}).zero
+      + "｜③生成（a01/e11/变1/a21 各 +9、夹100、默认0）：" + JSON.stringify(o.gen) + "／默认 " + o.def0
+      + "｜④消耗（z01 清空不开窗 / z11 清空并开黑咩失序 / r11 关窗 / 0 点照打）：" + JSON.stringify(o.take)
+      + "｜⑤无读者：默认↔显式0 伤害逐位同 " + (o.noReader || {}).same + "（" + (o.noReader || {}).n + " 击）"
+      + "｜⑥反向：摘gain ⇒ " + R.noGain + "（还原 " + R.noGainBack + "）、摘z01 take ⇒ " + R.noZ01 + "（还原 " + R.noZ01Back + "）、摘z11 ⇒ " + R.noZ11 + "（还原 " + R.noZ11Back + "）、摘r11 ⇒ " + R.noR11 + "（还原 " + R.noR11Back + "）"
+      + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n814 = "ERR " + (e && e.stack); }
+  add("C814", "安可失序值100(未知量·z01/z11清空)+黑咩失序(z11开·r11关·原文无时长·无读者·反向)", c814, n814);
+
+  let c815 = false, n815 = "";
+  // 成对臂：默认 0（起手）↔ 显式 5（轴行 tsh:5）；资源无乘区读者 ⇒ 两臂伤害必须逐位同。
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('守岸人');
+      var S = window.DATA_STATES['守岸人'], F = window.DATA_AXIS_FIELDS['守岸人'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['守岸人'] = ECHO_CONFIG['守岸人'] || {}; x.chain = ch || 0; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '守岸人', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return (r.mech || {})['守岸人'] || {}; }
+      function initOf(row){
+        cfg(0); var m = Mech.initTeam(['守岸人'], null);
+        var r = { t: 1, chr: '守岸人', skill: '', mult: null, times: 1, res: 0, note: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        return (m.get('守岸人') || {}).res;
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { tsh: [S.res['坍缩核'].max, S.res['坍缩核'].init, S.res['坍缩核'].gen],
+        map: (S.initFromAxis || {})['坍缩核'], fields: fields['坍缩核'] },
+        init: { zero: initOf(null)['坍缩核'], five: initOf({ tsh: 5 })['坍缩核'] } };
+      out.gen = { a1def: stOf(sim([mk('a1',1,{tsh:0})]))['坍缩核'], air: stOf(sim([mk('空1',1,{tsh:0})]))['坍缩核'] };
+      var bakAxis = AxisIn.val('shTshHit');
+      AxisIn.set('shTshHit', 2);
+      out.gen.a1two = stOf(sim([mk('a1',1,{tsh:0})]))['坍缩核'];
+      out.gen.cap = stOf(sim([mk('空1',1,{tsh:0}), mk('空1',2,{tsh:0}), mk('空1',3,{tsh:0}), mk('空1',4,{tsh:0}), mk('空1',5,{tsh:0}), mk('空1',6,{tsh:0})]))['坍缩核'];
+      AxisIn.set('shTshHit', bakAxis);
+      out.take = { e21: stOf(sim([mk('e21',1,{tsh:5})]))['坍缩核'], e31: stOf(sim([mk('e31',1,{tsh:5})]))['坍缩核'], zero: stOf(sim([mk('e21',1,{tsh:0})]))['坍缩核'] };
+      out.spawn = { full5: stOf(sim([mk('a1',1,{tsh:5})]))['坍缩核'],
+                    four: stOf(sim([mk('a1',1,{tsh:4})]))['坍缩核'] };
+      AxisIn.set('shTshHit', 2);
+      out.spawn.fourPlus2 = stOf(sim([mk('a1',1,{tsh:4})]))['坍缩核'];
+      AxisIn.set('shTshHit', bakAxis);
+      var rowsF = [mk('a1',1), mk('a2',2), mk('空1',3), mk('e21',4), mk('e31',5)];
+      var rowsZ = [mk('a1',1,{tsh:0}), mk('a2',2,{tsh:0}), mk('空1',3,{tsh:0}), mk('e21',4,{tsh:0}), mk('e31',5,{tsh:0})];
+      var hF = (sim(rowsF).hits || []).map(function(h){ return h.dmg; });
+      var hZ = (sim(rowsZ).hits || []).map(function(h){ return h.dmg; });
+      out.noReader = { n: hF.length, same: JSON.stringify(hF) === JSON.stringify(hZ) };
+      var R = S.rules;
+      function idx(pred){ for (var i = 0; i < R.length; i++) if (pred(R[i], i)) return i; return -1; }
+      var iSpawn = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('a1') >= 0 && r.take && r.take['坍缩核']; });
+      var iGain = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('a1') >= 0 && r.gain && r.gain['坍缩核']; });
+      var iAir = idx(function(r){ return r.when && r.when.skill === '空1' && r.gain && r.gain['坍缩核']; });
+      var iTake = idx(function(r){ return r.when && r.when.skills && r.when.skills.indexOf('e21') >= 0 && r.take && r.take['坍缩核']; });
+      var rev = { idx: [iSpawn, iGain, iAir, iTake] };
+      if (iSpawn >= 0) { var b1 = R[iSpawn].take; R[iSpawn].take = {}; rev.noSpawn = stOf(sim([mk('a1',1,{tsh:5})]))['坍缩核']; R[iSpawn].take = b1; }
+      rev.noSpawnBack = stOf(sim([mk('a1',1,{tsh:5})]))['坍缩核'];
+      AxisIn.set('shTshHit', 2);
+      if (iGain >= 0) { var b2 = R[iGain].gain; R[iGain].gain = {}; rev.noGain = stOf(sim([mk('a1',1,{tsh:0})]))['坍缩核']; R[iGain].gain = b2; }
+      rev.noGainBack = stOf(sim([mk('a1',1,{tsh:0})]))['坍缩核'];
+      AxisIn.set('shTshHit', 0);
+      if (iAir >= 0) { var b3 = R[iAir].gain; R[iAir].gain = {}; rev.noAir = stOf(sim([mk('空1',1,{tsh:0})]))['坍缩核']; R[iAir].gain = b3; }
+      rev.noAirBack = stOf(sim([mk('空1',1,{tsh:0})]))['坍缩核'];
+      if (iTake >= 0) { var b4 = R[iTake].take; R[iTake].take = {}; rev.noTake = stOf(sim([mk('e21',1,{tsh:5})]))['坍缩核']; R[iTake].take = b4; }
+      rev.noTakeBack = stOf(sim([mk('e21',1,{tsh:5})]))['坍缩核'];
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, R = o.rev || {};
+    const declOk = (d.tsh || [])[0] === 5 && (d.tsh || [])[1] === 0 && (d.tsh || [])[2] === 'unknown'
+      && d.map === 'tsh' && d.fields && d.fields[0] === 'tsh' && d.fields[1] === 5 && d.fields[2] === 0;
+    const initOk = (o.init || {}).zero === 0 && (o.init || {}).five === 5;
+    const genOk = (o.gen || {}).a1def === 0 && (o.gen || {}).air === 1 && (o.gen || {}).a1two === 2 && (o.gen || {}).cap === 5;
+    const takeOk = (o.take || {}).e21 === 0 && (o.take || {}).e31 === 0 && (o.take || {}).zero === 0;
+    const spawnOk = (o.spawn || {}).full5 === 0 && (o.spawn || {}).four === 4 && (o.spawn || {}).fourPlus2 === 5;
+    const noReaderOk = (o.noReader || {}).n === 5 && (o.noReader || {}).same === true;
+    const revOk = R.noSpawn === 5 && R.noSpawnBack === 0 && R.noGain === 0 && R.noGainBack === 2
+      && R.noAir === 0 && R.noAirBack === 1 && R.noTake === 5 && R.noTakeBack === 0 && o.restore === true;
+    c815 = !!declOk && initOk && genOk && takeOk && spawnOk && noReaderOk && revOk;
+    n815 = "①声明 坍缩核 " + JSON.stringify(d.tsh) + "／轴行 " + JSON.stringify(d.fields) + "／map " + d.map
+      + "｜②默认 " + (o.init || {}).zero + " / 显式5 " + (o.init || {}).five
+      + "｜③生成（a1 默认0 / 空1+1 / a1 填2 / 六连空1 夹5）：" + JSON.stringify(o.gen)
+      + "｜④消耗（e21/e31 全清、0 枚照打）：" + JSON.stringify(o.take)
+      + "｜⑤满5催生（起手5→清0 / 起手4 不催生 / 起手4+2→5）：" + JSON.stringify(o.spawn)
+      + "｜⑥无读者：默认↔显式0 伤害逐位同 " + (o.noReader || {}).same + "（" + (o.noReader || {}).n + " 击）"
+      + "｜⑦反向：摘催生 take ⇒ " + R.noSpawn + "（还原 " + R.noSpawnBack + "）、摘普攻gain ⇒ " + R.noGain + "（还原 " + R.noGainBack + "）、摘空1 gain ⇒ " + R.noAir + "（还原 " + R.noAirBack + "）、摘e21 take ⇒ " + R.noTake + "（还原 " + R.noTakeBack + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n815 = "ERR " + (e && e.stack); }
+  add("C815", "守岸人坍缩核5枚(空1+1·普攻未知量·e21/e31全清·满5催生·初始0·无读者·反向)", c815, n815);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
