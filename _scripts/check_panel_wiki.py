@@ -70,6 +70,7 @@ def pct_of(s):
     """『0%（12%）』-> 0.12（取括号内）；『5%（13%）』-> 0.13；『150%』-> 1.5"""
     if not s:
         return None
+    s = str(s).replace("％", "%")  # 官方部分角色用全角百分号（如卡卡罗 166％）
     m = re.search(r"[（(]([\d.]+)%[）)]", s)
     if m:
         return float(m.group(1)) / 100.0

@@ -46,6 +46,23 @@ test('formatDamage / formatDps：四舍五入到整数并带千分位', () => {
   assert.equal(raw, 1234.56)
 })
 
+test('formatDamage / formatDps：负零与四舍五入边界统一为整数口径', () => {
+  for (const format of [formatDamage, formatDps]) {
+    assert.equal(format(-0.4), '0')
+    assert.equal(format(-0.49), '0')
+    assert.equal(format(-0), '0')
+    assert.equal(format(-Number.MIN_VALUE), '0')
+    assert.equal(format(-0.5), '-1', '恰好半整数仍按四舍五入，不归零')
+    assert.equal(format(-0.500001), '-1')
+    assert.equal(format(0.4), '0')
+    assert.equal(format(0.49), '0')
+    assert.equal(format(0.5), '1')
+    assert.equal(format(-1.4), '-1')
+    assert.equal(format(-1.5), '-2')
+    assert.equal(format(-1234.5), '-1,235')
+  }
+})
+
 test('TopSummaryBar：总伤害与平均 DPS 显示整数，三窗口伤害与 DPS 同口径', async t => {
   const server = await ssrServer(t)
   const { default: TopSummaryBar } = await server.ssrLoadModule('/src/layout/TopSummaryBar.vue')

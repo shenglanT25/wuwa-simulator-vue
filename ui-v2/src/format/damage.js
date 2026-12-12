@@ -3,5 +3,8 @@
 // 倍率（%）、时间（秒）、层数/资源/属性面板等**不是伤害**的数字沿用各自的精度，不走这里。
 const integer = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 0 })
 
-export const formatDamage = integer.format
-export const formatDps = integer.format
+// Intl 会把绝对值 < 0.5 的负数（含 -0）显示成“-0”；整数口径下它们都应显示“0”。
+const normalizeIntegerZero = value => (value < 0 && Math.abs(value) < 0.5) || Object.is(value, -0) ? 0 : value
+
+export const formatDamage = value => integer.format(normalizeIntegerZero(value))
+export const formatDps = value => integer.format(normalizeIntegerZero(value))
