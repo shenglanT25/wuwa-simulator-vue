@@ -8833,7 +8833,7 @@
       },
       "key": "bbfsUntil",
       "kind": "window",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.bbfsUntil",
       "sourceAnchors": {
@@ -8862,7 +8862,7 @@
       },
       "key": "bu",
       "kind": "flag",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.bu",
       "sourceAnchors": {
@@ -8887,7 +8887,7 @@
       "dimensions": {
         "admission": "na",
         "kind": "supported",
-        "reader": "supported",
+        "reader": "na",
         "target": "na",
         "unknown": "na",
         "window": "na",
@@ -8895,7 +8895,7 @@
       },
       "key": "conformal",
       "kind": "count",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.conformal",
       "sourceAnchors": {
@@ -8930,7 +8930,7 @@
       },
       "key": "cores",
       "kind": "count",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.cores",
       "sourceAnchors": {
@@ -8975,7 +8975,7 @@
       },
       "key": "coresNow",
       "kind": "count",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.coresNow",
       "sourceAnchors": {
@@ -9004,7 +9004,7 @@
       },
       "key": "entropyUntil",
       "kind": "window",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.entropyUntil",
       "sourceAnchors": {
@@ -9041,7 +9041,7 @@
       },
       "key": "full",
       "kind": "flag",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.full",
       "sourceAnchors": {
@@ -9072,7 +9072,7 @@
       },
       "key": "huan",
       "kind": "flag",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.huan",
       "sourceAnchors": {
@@ -9105,7 +9105,7 @@
       },
       "key": "jian",
       "kind": "count",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.jian",
       "sourceAnchors": {
@@ -9134,7 +9134,7 @@
       },
       "key": "jianHarmUntil",
       "kind": "form",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.jianHarmUntil",
       "sourceAnchors": {
@@ -9165,7 +9165,7 @@
       },
       "key": "jianUntil",
       "kind": "window",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.jianUntil",
       "sourceAnchors": {
@@ -9194,7 +9194,7 @@
       },
       "key": "jxStart",
       "kind": "form",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.jxStart",
       "sourceAnchors": {
@@ -9223,7 +9223,7 @@
       },
       "key": "jxUntil",
       "kind": "window",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.jxUntil",
       "sourceAnchors": {
@@ -9252,7 +9252,7 @@
       },
       "key": "lastCore",
       "kind": "count",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.lastCore",
       "sourceAnchors": {
@@ -9293,7 +9293,7 @@
       },
       "key": "lastVpor",
       "kind": "count",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.lastVpor",
       "sourceAnchors": {
@@ -9334,7 +9334,7 @@
       },
       "key": "manV",
       "kind": "count",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.manV",
       "sourceAnchors": {
@@ -9363,7 +9363,7 @@
       },
       "key": "pbBurst",
       "kind": "flag",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.pbBurst",
       "sourceAnchors": {
@@ -9395,7 +9395,7 @@
       },
       "key": "vpor",
       "kind": "count",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.vpor",
       "sourceAnchors": {
@@ -9440,7 +9440,7 @@
       },
       "key": "vporHit",
       "kind": "count",
-      "packageSha256": "0b742d9902f294c68ed8a097945652e2347ca78a34d4727fef032a63d0bce992",
+      "packageSha256": "442dae980f4b346ad1369e6620c71c3e3f601de18266ab0f067fa21fa6ecf9b7",
       "reasons": [],
       "rid": "达妮娅.vporHit",
       "sourceAnchors": {
@@ -10583,9 +10583,9 @@
       }
     },
     "data": {
-      "bytes": 1274520,
+      "bytes": 1276038,
       "file": "data/机制-状态.js",
-      "sha256": "6ffaf8f49a58e243af49193aa7e71335930f417fa9736074c0d4466343cdf3bd"
+      "sha256": "058e82bf23cd971649fb44f594d9e6cc852c8c7e89b410ce36eceddc1e8b8abe"
     },
     "engine": {
       "bytes": 1431084,
@@ -10598,9 +10598,9 @@
       "sha256": "fae1b6f2678da843bb47faecad60390c1cc4f8990b7a26f877ae51ebb21e1293"
     },
     "packages": {
-      "bytes": 767857,
+      "bytes": 767332,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "8f4a1302d8b8f066cf4526dbe34e787cebef2c274273290a68d75b3966d39940"
+      "sha256": "646cd47f8b90bdfa91ce4a265a9f6f7d461f7b51af0bd4b9492a37b97948eb38"
     },
     "runtime": {
       "bytes": 105274,
@@ -10629,8 +10629,8 @@
       },
       "reader": {
         "blocked": 0,
-        "na": 286,
-        "supported": 41
+        "na": 287,
+        "supported": 40
       },
       "target": {
         "blocked": 0,

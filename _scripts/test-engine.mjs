@@ -2978,7 +2978,10 @@ export async function runAll() {
     n96 = "达妮娅 3×r02 → 共形 " + o.full + "；r31 → " + o.after;
   } catch (e) { n96 = String(e.message); }
   add("C96", "达妮娅共形能量（+40/上限100）", c96, n96);
-  // C97 达妮娅共形未满时 r31 不应消耗
+  // C97 达妮娅共形未满施放 r31 也按「消耗所有」清空（★ dmg-r1-followup · ADR-11 改口）
+  //   原文（1211.json skill[3]）「【共形能量】满时，可消耗所有【共形能量】与【虚质粒子】施放该技能。」
+  //   —— 「满时」是**可施放**条件，按 W-01 不建吞技能门，清空侧同样不设门 ⇒ 未满施放也清 0。
+  //   成对臂：2×r02 后共形 80（不放 r31 的对照臂保持 80）／再放 r31 ⇒ 0；技能照打（命中数与伤害逐位不变）。
   let c97 = false, n97 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -2986,12 +2989,17 @@ export async function runAll() {
       var a=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
                            {t:2,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
                            {t:3,chr:'达妮娅',skill:'r31',mult:null,times:1,res:0,note:''}]);
-      return JSON.stringify({c:a.dania&&a.dania.conformal});
+      var b=runSimulation([{t:1,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''},
+                           {t:2,chr:'达妮娅',skill:'r02',mult:null,times:1,res:0,note:''}]);
+      var h=(a.hits||[]).filter(function(x){return x.sid==='r31';})[0]||null;
+      return JSON.stringify({c:a.dania&&a.dania.conformal, keep:b.dania&&b.dania.conformal,
+        r31:h?h.dmg:null, hits:(a.hits||[]).length});
     })()`));
-    c97 = o.c === 80;
-    n97 = "达妮娅 2×r02→r31 → 共形 " + o.c + "（未满不消耗）";
+    c97 = o.c === 0 && o.keep === 80 && o.r31 != null && o.hits >= 1;
+    n97 = "达妮娅 2×r02 → 共形 " + o.keep + "（对照臂，不放 r31）｜再放 r31（未满）→ 共形 " + o.c
+      + "（W-01：有多少清多少）｜r31 照打 " + (o.r31 != null ? o.r31.toFixed(3) : "缺") + "（命中 " + o.hits + " 行）";
   } catch (e) { n97 = String(e.message); }
-  add("C97", "达妮娅共形未满不消耗", c97, n97);
+  add("C97", "达妮娅共形未满也清空(W-01·ADR-11)", c97, n97);
   // C98 清宵：重击·弦剑后下一次天钧荡煞 +100%
   let c98 = false, n98 = "";
   try {
@@ -12953,14 +12961,17 @@ export async function runAll() {
       && eq(o.w21.entropyUntil - 1.0, 12) && o.w21.mode === '幻灭'
       && eq(o.w31.entropyUntil - 1.0, 30) && o.w31.mode === '布景'
       && eq(o.cf2.conformal, 80) && eq(o.cf3.conformal, 100) && eq(o.cfR.conformal, 0)
-      && eq(o.vp3.vpor, 100) && eq(o.vp0.vpor, 73)   // ★ v456：0 链 73.5 → 73（进战白拿的那半秒没了）
+      // ★ dmg-r1-followup（ADR-11）：r31 按 W-01 **无条件**清空【虚质粒子】⇒ 0 链档 73 → **28**
+      //   （旧 73 = 起手 20 + 变01 25 + 每秒 1 点 × 28 秒；现在 = 清空后 0 + 每秒 1 点 × 28 秒，
+      //     差额 −45 正是被 r31 清掉的两笔；3 链档因为每秒 +4 仍封顶 100，读数不变）
+      && eq(o.vp3.vpor, 100) && eq(o.vp0.vpor, 28)
       && eq(o.rev.cores, 0) && eq(o.rev.vpor, 0) && eq(o.rev.entropyUntil, 0)
       && eq(o.back.cores, 5) && eq(o.back.vpor, 100);
     n352 = "黯核：3 链 t=13 → " + o.k3.cores + " 枚（间隔6，封顶5）/ 0 链 → " + o.k0.cores + " 枚（间隔12）"
       + "；上限 3 链 " + o.cap3.cores + " / 0 链 " + o.cap0.cores
       + "｜熵变：r21 → " + o.w21.mode + " " + (o.w21.entropyUntil - 1.0) + " 秒 / r31 → " + o.w31.mode + " " + (o.w31.entropyUntil - 1.0) + " 秒"
       + "｜共形：r02×2 " + o.cf2.conformal + " / ×3 " + o.cf3.conformal + "（上限100）/ 前置100+r31 → " + o.cfR.conformal
-      + "｜虚质粒子：3 链（C3 每秒+4，30 秒窗）" + o.vp3.vpor + "（封顶）/ 0 链 " + o.vp0.vpor + "（起手20 + 变奏25 + 每秒1）"
+      + "｜虚质粒子：3 链（C3 每秒+4，30 秒窗）" + o.vp3.vpor + "（封顶）/ 0 链 " + o.vp0.vpor + "（r31 无条件清空 + 每秒1×28 秒）"
       + "｜反向自证：清空 rules → 黯核 " + o.rev.cores + "、虚质 " + o.rev.vpor + "、熵变窗 " + o.rev.entropyUntil
       + "；还原 → " + o.back.cores + " / " + o.back.vpor + "｜res 字段 " + o.res.length + " 个、规则 " + o.rules + " 条";
   } catch (e) { n352 = String(e.message); }
@@ -51138,17 +51149,16 @@ let c548 = false, n548 = "";
   } catch (e) { n729 = "ERR " + (e && e.stack); }
   add("C729", "达妮娅黯核C3五枚vs0链三枚(夹上限/coresNow/改回3枚反向)", c729, n729);
 
-  // C730 达妮娅 r31 清空共形（B0 · W-13）—— 原文「施放共鸣解放…消耗全部【共形能量】」，同一句同时清【虚质粒子】。
-  //      守：① 规则形状（r31 + `if res.conformal >= 100` + clear 恰为 ["conformal","vpor"]）
-  //          ② 成对：共形满 100 ⇒ 施放后 conf 0；共形只有 1 ⇒ **不清**（conf 1）
-  //          ③ 反向：把 if 改坏成 `false` ⇒ 即使满 100 也不清（conf 100），还原 ⇒ 0
-  //          ★ 注（B0-a 留痕 → B0 集成复核 2026-12-11 **已结案**）：B0-a 在它自己的 worktree 里把 if 改成
-  //            `false` 时「仍清 0」，怀疑有第二条清零路径。集成侧按同一序列复跑（`.jxai\tmp\b0int\probe_conformal*.mjs`）：
-  //            `if=false ⇒ 共形 100 / vpor 100`、`删 clear ⇒ 100`、`整条规则删掉 ⇒ 100` ⇒ **不存在第二条清零路径**；
-  //            全库写 `conformal` 的规则只有三条（r02 `gain 40` / r31 `clear[conformal,vpor]`（带 `if`）/ r31 `manual set pre?:100`），
-  //            其中 manual 那条是 **set 到 100**（不是清零）。⇒ 正式把 `if=false` 这一臂装回判据（改坏必红）。
-  //          ★ `vpor`（虚质粒子）那一格：本环境里两臂读数同值（都是 48，见下方读数）——清零发生在
-  //            同一事件里而伪物弥留/熵变在同事件补回，数值不可分辨 ⇒ 这一半只按声明形状守（已留痕，D4）。
+  // C730 达妮娅 r31 清空共形+虚质粒子（B0 · W-13 → dmg-r1-followup · ADR-11 收口为「无条件消耗所有」）
+  //      原文（1211.json skill[3]）「【共形能量】满时，可消耗所有【共形能量】与【虚质粒子】施放该技能。」
+  //      守：① 规则形状（r31 + **无 `if` 门** + clear 恰为 ["conformal","vpor"]）——「满时」是可施放条件（W-01），
+  //             不许再当清空门：改前 `if:"res.conformal >= 100"` 把**清空**也锁在门槛后，未满施放时两池都不清。
+  //          ② 成对：共形满 100 ⇒ conf 0；共形只有 1（未满）⇒ **也清 0**（有多少清多少）；
+  //             vpor 同一句：未满臂摘掉 `vpor` 名字 ⇒ 回到 100，还原 ⇒ 28（清空后被获取侧补回的净值）⇒ 清空真的发生。
+  //          ③ 不吞技能（W-01）：满 100 与未满 1 两臂的 r31 伤害与命中数逐位相同。
+  //          ④ 反向：摘整条 clear ⇒ 满/未满都不清（100 / 1），还原 ⇒ 0。
+  //          ★ B0 集成（2026-12-11）已复核「不存在第二条清零路径」；本批把门槛从清空侧拿掉，
+  //            反向自证相应从「改 if=false」换成「摘 clear」——摘掉后两臂都不清，说明清空只来自这一条规则。
   let c730 = false, n730 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -51158,34 +51168,45 @@ let c548 = false, n548 = "";
         var row = { t: 1, chr: '达妮娅', skill: 'r31', mult: null, times: 1, res: 0, note: '' };
         if (pre != null) row.pre = pre;
         var rr = runSimulation([row]); var m = (rr.mech || {})['达妮娅'] || {};
-        return { conf: m.conformal, vpor: m.vpor }; }
+        var h = (rr.hits || []).filter(function(x){ return x.sid === 'r31'; })[0] || null;
+        return { conf: m.conformal, vpor: m.vpor, hits: (rr.hits || []).length, dmg: h ? h.dmg : null }; }
       var R = window.DATA_STATES['达妮娅'].rules, idx = -1, bak = null, shape = null;
       for (var i = 0; i < R.length; i++) { var r = R[i];
         if (r.on === 'hit' && r.when && r.when.skill === 'r31' && r.clear && r.clear.indexOf('conformal') >= 0) {
-          idx = i; bak = r.if; shape = { ifSrc: r.if || null, clear: r.clear.slice(), phase: r.phase || null }; break; } }
+          idx = i; bak = r.clear; shape = { ifSrc: r.if || null, clear: r.clear.slice(), phase: r.phase || null }; break; } }
       var full = sim(100), low = sim(1);
       // ★ B0 集成：本夹具把「默认满值」资源的 init 归零（default-full-resources 的测试口径）
       //   ⇒ 必须用**轴行前置**把共形顶满，否则「满 ⇒ 清」会退化成「0 ⇒ 清」（恒等假绿）。
-      if (idx >= 0) R[idx].if = 'false';
-      var revIf = sim(100);
-      if (idx >= 0) R[idx].if = bak;
-      var backIf = sim(100);
-      return JSON.stringify({ idx: idx, shape: shape, full: full, low: low, revIf: revIf, backIf: backIf,
+      // ★ dmg-r1-followup：反向自证从「改 if=false」换成「摘 clear」（门槛已从清空侧拿掉）。
+      if (idx >= 0) R[idx].clear = ['conformal'];
+      var noVpor = sim(1);
+      if (idx >= 0) R[idx].clear = [];
+      var noClearFull = sim(100), noClearLow = sim(1);
+      if (idx >= 0) R[idx].clear = bak;
+      var backFull = sim(100), backLow = sim(1);
+      return JSON.stringify({ idx: idx, shape: shape, full: full, low: low, noVpor: noVpor,
+        noClearFull: noClearFull, noClearLow: noClearLow, backFull: backFull, backLow: backLow,
         vporDecl: window.DATA_STATES['达妮娅'].res.vpor });
     })()`));
-    const shapeOk730 = o.idx >= 0 && o.shape && /res\.conformal\s*>=\s*100/.test(String(o.shape.ifSrc))
+    const shapeOk730 = o.idx >= 0 && o.shape && o.shape.ifSrc === null
       && o.shape.clear.length === 2 && o.shape.clear.indexOf("conformal") >= 0 && o.shape.clear.indexOf("vpor") >= 0;
-    // ★ B0 集成：vpor 这一格在本夹具里两臂同值（同事件被伪物弥留/熵变补回）⇒ 只按 clear 名单守（形状里已点名）
-    const pairOk730 = Number(o.full.conf) === 0 && Number(o.low.conf) === 1;
-    const revOk730 = Number(o.revIf.conf) === 100 && Number(o.backIf.conf) === 0;
-    c730 = !!shapeOk730 && !!pairOk730 && !!revOk730;
-    n730 = `①形状：r31 的 clear 恰为 [${o.shape && o.shape.clear}]、if="${o.shape && o.shape.ifSrc}"｜`
-      + `②成对：前置 100（共形满）⇒ 施放后 共形 ${o.full.conf}（虚质粒子 ${o.full.vpor}）；前置 1（不满）⇒ 共形 ${o.low.conf}/虚质粒子 ${o.low.vpor}（不清）`
-      + `｜③反向：把 if 改坏成 false ⇒ 满 100 时 **不清**（共形 ${o.revIf.conf} / 虚质粒子 ${o.revIf.vpor}），还原 ${o.backIf.conf}`
-      + `｜★vpor 两臂同值（${o.full.vpor}／${o.low.vpor}）：同事件内被伪物弥留/熵变补回，数值不可分辨 ⇒ 该格只按 clear 名单守`
-      + `｜判定：形状=${shapeOk730} 成对=${pairOk730} 反向=${revOk730}`;
+    // 成对：满 100 / 未满 1 都清 0；vpor 同一句也跟着清（未满臂摘掉 vpor 名字 ⇒ 100，还原 ⇒ 28）
+    const pairOk730 = Number(o.full.conf) === 0 && Number(o.low.conf) === 0
+      && Number(o.low.vpor) < Number(o.noVpor.vpor) - 10;
+    // W-01 不吞技能：满/未满两臂的 r31 伤害与命中数逐位相同
+    const notEaten730 = o.full.hits === o.low.hits && o.full.dmg != null && Math.abs(o.full.dmg - o.low.dmg) < 1e-9;
+    // 反向：摘 clear ⇒ 满/未满都不清（100 / 1）；还原 ⇒ 0 / 0
+    const revOk730 = Number(o.noClearFull.conf) === 100 && Number(o.noClearLow.conf) === 1
+      && Number(o.backFull.conf) === 0 && Number(o.backLow.conf) === 0;
+    c730 = !!shapeOk730 && !!pairOk730 && !!revOk730 && !!notEaten730;
+    n730 = `①形状：r31 的 clear 恰为 [${o.shape && o.shape.clear}]、if="${o.shape && o.shape.ifSrc}"（无门）｜`
+      + `②成对：前置 100（共形满）⇒ 共形 ${o.full.conf}／虚质粒子 ${o.full.vpor}；前置 1（未满）⇒ 共形 ${o.low.conf}／虚质粒子 ${o.low.vpor}（也清）`
+      + `｜③不吞技能：两臂 r31 伤害 ${o.full.dmg != null ? o.full.dmg.toFixed(3) : "缺"}／${o.low.dmg != null ? o.low.dmg.toFixed(3) : "缺"}、命中 ${o.full.hits}／${o.low.hits}`
+      + `｜④反向：摘 clear ⇒ 满 ${o.noClearFull.conf}／未满 ${o.noClearLow.conf}（不清），还原 ⇒ ${o.backFull.conf}／${o.backLow.conf}`
+      + `｜⑤vpor 归因：未满臂摘掉 vpor 名 ⇒ ${o.noVpor.vpor}，还原 ⇒ ${o.low.vpor}（清空后被获取侧补回的净值）`
+      + `｜判定：形状=${shapeOk730} 成对=${pairOk730} 不吞=${notEaten730} 反向=${revOk730}`;
   } catch (e) { n730 = "ERR " + (e && e.stack); }
-  add("C730", "达妮娅r31清空共形(满清/不满不清/改if反向+vpor名单)", c730, n730);
+  add("C730", "达妮娅r31清空共形+虚质(满/未满都清·不吞技能·摘clear反向)", c730, n730);
 
   // C731 白芷【念意 4 点】→ 每点 1 跳治疗（B0 · W-07）——
   //      引擎侧 `healExtra[] + ticksFrom/per` + 数据侧 z1/e1 的 healExtra 都必须真的在算。
@@ -55403,6 +55424,109 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(56包
       + "（还原 cum 逐位同 " + (Math.abs(backC3.cum - base791.cum) < 1e-9) + "）";
   } catch (e) { n791 = "ERR " + (e && e.stack); }
   add("C791", "菲比C6额外星辉输出轴卡(派生行·吃beforeHit add·反向)", c791, n791);
+
+  // C792 心·照世心 z06 清空（成对 + 反向）—— 补 C356 的覆盖缺口：C356 只守「变5/变6 +300」与「统御众机进出」，
+  //      z06【重击·照世相·临寰宇】把【照世心】清到 0 这件事没有专属断言（R1 只读核验 §7-1 登记的缺口）。
+  //      守：① 规则形状（hit/after + skill z06 + clear 恰为 ["zhao"]、无 if 门；res.zhao.max = 300）
+  //          ② 成对：变5 → 照世心 300（生成面不变）；变5 → z06 ⇒ **0**；对照臂「变5 → 普攻」⇒ 300 保持
+  //          ③ 旁路不动（应世心 / 霆心域逐位不变）+ z06 照打（W-01 不吞技能）
+  //          ④ 反向：摘 clear ⇒ z06 后仍 300，还原 ⇒ 0
+  let c792 = false, n792 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      window.DATA_STATES['心'].res.zhao.init = 0;   // 夹具口径：默认满值资源从 0 起（与 FULL_KEYS 同路）
+      ensureChar('心');
+      var cfg = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {};
+      var om = cfg.mode, oc = cfg.chain;
+      function mk(t, sid){ return { t:t, chr:'心', skill:sid, mult:null, times:1, res:0, note:'' }; }
+      function go(rows){ cfg.mode = '同奏'; cfg.chain = 0;
+        var r = runSimulation(rows, null);
+        var m = r.xin || (r.mech || {})['心'] || {};
+        return { zhao: m.zhao, ying: m.ying, txy: r.xinTxy ? r.xinTxy.v : null,
+          z06: (r.hits||[]).filter(function(h){ return h.sid === 'z06'; }).map(function(h){ return h.dmg; }) }; }
+      var gen = go([mk(1,'变5')]);
+      var pair = go([mk(1,'变5'), mk(2,'z06')]);
+      var keep = go([mk(1,'变5'), mk(2,'a08')]);
+      var R = window.DATA_STATES['心'].rules, idx = -1, bak = null, shape = null;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.on === 'hit' && r.phase === 'after' && r.when && r.when.skill === 'z06'
+            && Array.isArray(r.clear) && r.clear.indexOf('zhao') >= 0) {
+          idx = i; bak = r.clear; shape = { on: r.on, phase: r.phase, clear: r.clear.slice(), ifSrc: r.if || null }; break; } }
+      if (idx >= 0) R[idx].clear = [];
+      var rev = go([mk(1,'变5'), mk(2,'z06')]);
+      if (idx >= 0) R[idx].clear = bak;
+      var back = go([mk(1,'变5'), mk(2,'z06')]);
+      cfg.mode = om; cfg.chain = oc;
+      return JSON.stringify({ decl: window.DATA_STATES['心'].res.zhao, gen: gen, pair: pair, keep: keep,
+        idx: idx, shape: shape, rev: rev, back: back });
+    })()`));
+    const shapeOk792 = o.idx >= 0 && !!o.shape && o.shape.on === 'hit' && o.shape.phase === 'after'
+      && o.shape.clear.length === 1 && o.shape.clear[0] === 'zhao' && o.shape.ifSrc === null
+      && Number(o.decl && o.decl.max) === 300;
+    const pairOk792 = Number(o.gen.zhao) === 300 && Number(o.pair.zhao) === 0 && Number(o.keep.zhao) === 300
+      && o.pair.z06.length === 1 && o.pair.z06[0] > 0;
+    const otherOk792 = Number(o.pair.ying) === Number(o.keep.ying) && Number(o.pair.txy) === Number(o.keep.txy);
+    const revOk792 = Number(o.rev.zhao) === 300 && Number(o.back.zhao) === 0;
+    c792 = !!shapeOk792 && !!pairOk792 && !!otherOk792 && !!revOk792;
+    n792 = `①形状：hit/after + skill z06 + clear=[${o.shape && o.shape.clear}]、if="${o.shape && o.shape.ifSrc}"、res.zhao.max=${o.decl && o.decl.max}｜`
+      + `②成对：变5 ⇒ 照世心 ${o.gen.zhao}；变5→z06 ⇒ ${o.pair.zhao}；对照臂 变5→普攻 ⇒ ${o.keep.zhao}（保持）｜`
+      + `③不吞技能：z06 照打 ${o.pair.z06.length} 行 ${o.pair.z06.length ? o.pair.z06[0].toFixed(3) : ""}；应世心 ${o.pair.ying}/${o.keep.ying}、霆心域 ${o.pair.txy}/${o.keep.txy} 逐位不变｜`
+      + `④反向：摘 clear ⇒ z06 后仍 ${o.rev.zhao}，还原 ⇒ ${o.back.zhao}｜判定：形状=${shapeOk792} 成对=${pairOk792} 旁路=${otherOk792} 反向=${revOk792}`;
+  } catch (e) { n792 = "ERR " + (e && e.stack); }
+  add("C792", "心照世心z06清空(变5得300→z06清0·旁路不动·摘clear反向)", c792, n792);
+
+  // C793 仇远·挑灯问剑：答剑三连逐段不扣（原文无数、保持现状）+ 退出淋漓醉墨清零（set 原语，成对 + 反向）——
+  //      补 C228 的覆盖缺口（C228 只守 400/竹照/变奏 +400/满 600 入场；「退出清零」没有专属断言，R1 §7-2）。
+  //      守：① 规则形状（hit/pre + **无 when** + `if:"res.lzzy && t > res.lzzyUntil"` + set 恰含 lzzy/tiandeng/exitPend，
+  //              原语是 `set` 而不是 `take`/`clear` —— 原文是「清空」不是「扣点数」；res.tiandeng.max = 600）
+  //          ② 全块**没有** `take:{tiandeng}`：答剑三连逐段消耗原文没给点数 ⇒ 保持现状「不扣」，断言按现状守
+  //          ③ 成对：起手 600（轴行 td）→ z11→z21→e1 三连后仍 600（逐段不扣、且已进淋漓醉墨）
+  //                  → 推进到 t=20（越过 8 秒窗）⇒ **0**；起手 400（未满）⇒ 不进淋漓醉墨、t=20 仍 400
+  //          ④ 反向：摘掉 `set.tiandeng` ⇒ 退出后仍 600，还原 ⇒ 0
+  let c793 = false, n793 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      window.DATA_STATES['仇远'].res.tiandeng.init = 0;   // 夹具口径：默认满值资源从 0 起（与 FULL_KEYS 同路）
+      ensureChar('仇远');
+      var cfg = ECHO_CONFIG['仇远'] = ECHO_CONFIG['仇远'] || {};
+      var oc = cfg.chain;
+      function mk(t, sid, td){ var row = { t:t, chr:'仇远', skill:sid, mult:null, times:1, res:0, note:'' }; if (td != null) row.td = td; return row; }
+      function go(rows){ cfg.chain = 0;
+        var r = runSimulation(rows, null);
+        var m = (r.mech || {})['仇远'] || {};
+        return { td: m.tiandeng, lzzy: !!m.lzzy, until: m.lzzyUntil }; }
+      var three = go([mk(1,'z11',600), mk(2,'z21'), mk(3,'e1')]);
+      var exit  = go([mk(1,'z11',600), mk(2,'z21'), mk(3,'e1'), mk(20,'z11')]);
+      var under = go([mk(1,'z11',400), mk(2,'z21'), mk(3,'e1'), mk(20,'z11')]);
+      var R = window.DATA_STATES['仇远'].rules, idx = -1, bak = null, shape = null, takes = 0;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.take && ('tiandeng' in r.take)) takes++;
+        if (r.on === 'hit' && r.phase === 'pre' && r.set && ('tiandeng' in r.set) && ('lzzy' in r.set) && !r.when) {
+          idx = i; bak = r.set.tiandeng;
+          shape = { ifSrc: r.if || null, keys: Object.keys(r.set).slice(), take: !!r.take, clear: !!r.clear }; } }
+      if (idx >= 0) delete R[idx].set.tiandeng;
+      var rev = go([mk(1,'z11',600), mk(2,'z21'), mk(3,'e1'), mk(20,'z11')]);
+      if (idx >= 0) R[idx].set.tiandeng = bak;
+      var back = go([mk(1,'z11',600), mk(2,'z21'), mk(3,'e1'), mk(20,'z11')]);
+      cfg.chain = oc;
+      return JSON.stringify({ decl: window.DATA_STATES['仇远'].res.tiandeng, three: three, exit: exit, under: under,
+        idx: idx, shape: shape, takes: takes, rev: rev, back: back });
+    })()`));
+    const shapeOk793 = o.idx >= 0 && !!o.shape && o.shape.take === false && o.shape.clear === false
+      && o.shape.keys.indexOf('tiandeng') >= 0 && o.shape.keys.indexOf('lzzy') >= 0 && o.shape.keys.indexOf('exitPend') >= 0
+      && /res\.lzzy/.test(String(o.shape.ifSrc)) && /res\.lzzyUntil/.test(String(o.shape.ifSrc))
+      && Number(o.decl && o.decl.max) === 600 && o.takes === 0;
+    const pairOk793 = Number(o.three.td) === 600 && o.three.lzzy === true
+      && Number(o.exit.td) === 0 && o.exit.lzzy === false
+      && Number(o.under.td) === 400 && o.under.lzzy === false;
+    const revOk793 = Number(o.rev.td) === 600 && Number(o.back.td) === 0;
+    c793 = !!shapeOk793 && !!pairOk793 && !!revOk793;
+    n793 = `①形状：hit/pre + if="${o.shape && o.shape.ifSrc}" + set=[${o.shape && o.shape.keys}]、take=${o.shape && o.shape.take}/clear=${o.shape && o.shape.clear}、res.tiandeng.max=${o.decl && o.decl.max}、take 写口 ${o.takes} 条｜`
+      + `②三连不扣：td 600 → z11/z21/e1 ⇒ ${o.three.td}（淋漓醉墨 ${o.three.lzzy}、窗至 ${o.three.until}）｜`
+      + `③退出清零：+t=20 ⇒ ${o.exit.td}（淋漓醉墨 ${o.exit.lzzy}）；未满 400 对照臂 ⇒ ${o.under.td}（淋漓醉墨 ${o.under.lzzy}、未开窗 ${o.under.until}）｜`
+      + `④反向：摘 set.tiandeng ⇒ 退出后仍 ${o.rev.td}，还原 ⇒ ${o.back.td}｜判定：形状=${shapeOk793} 成对=${pairOk793} 反向=${revOk793}`;
+  } catch (e) { n793 = "ERR " + (e && e.stack); }
+  add("C793", "仇远挑灯问剑(三连不扣·退出淋漓醉墨清零·未满不清·摘set反向)", c793, n793);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
