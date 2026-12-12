@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import AxisStartFields from './AxisStartFields.vue'
 import BlazeControls from './BlazeControls.vue'
 import RowBuffOverrides from './RowBuffOverrides.vue'
 import TrackedResource from './TrackedResource.vue'
@@ -128,7 +129,7 @@ function clearDeadFields() {
               :value="draft.coopMult ?? row.coopMult ?? ''" @input="draft.coopMult = $event.target.value">
           </label>
           <label>次数
-            <input type="number" min="1" step="1" :value="draft.times ?? row.times ?? 1" @input="draft.times = $event.target.value">
+            <input data-row-times type="number" min="1" step="1" :value="draft.times ?? row.times ?? 1" @input="draft.times = $event.target.value">
           </label>
           <label v-if="!settings.trackedResource && resource.auto" class="row-check">
             <input type="checkbox" :checked="manualResource" @change="toggleResource"> 手填{{ resource.label }}
@@ -182,17 +183,12 @@ function clearDeadFields() {
             <input type="number" min="0" step="1" :value="draft.pre ?? row.pre ?? 0" @input="draft.pre = $event.target.value">
           </label>
           <!-- ★ N3：轴起手值只在本角色第一条动作行渲染。非首行给明确警告 —— 不许静默无效。 -->
-          <template v-if="settings.fieldsActive">
-            <label v-for="field in settings.fields" :key="field.row" :title="field.note">{{ field.label }}
-              <input type="number" :min="field.min" :max="field.max" :step="field.type === 'int' ? 1 : 'any'"
-                :value="draft.fields?.[field.row] ?? row[field.row] ?? field.def ?? ''"
-                @input="(draft.fields ??= {})[field.row] = $event.target.value">
-            </label>
-          </template>
+          <AxisStartFields v-if="settings.fieldsActive" :row="row" :settings="settings" :edits="draft.fields"
+            @change="(key, value) => (draft.fields ??= {})[key] = value" />
           <p v-else-if="(settings.fields ?? []).length" class="axis-fields-off" data-axis-fields-inactive role="note">
             轴起手值（{{ settings.fields.map(field => field.label).join('、') }}）只在
             <b>{{ settings.fieldsFirstRow > 0 ? `第 ${settings.fieldsFirstRow} 步` : '本角色第一条动作行' }}</b>
-            生效 —— 引擎只读该角色的第一条非事件行；本行填的值<b>不会进计算</b>，所以这里不再给输入框。
+            生效 —— 引擎只读该角色最早执行的动作行，跳过事件与进战标记；本行填的值<b>不会进计算</b>，所以这里不再给输入框。
             <span v-if="axisFieldValues.length" data-axis-fields-stale>
               本行已存：{{ axisFieldValues.map(item => `${item.label} ${item.value}`).join('、') }}（引擎不读，改到那一行才会生效）。
             </span>
@@ -214,7 +210,7 @@ function clearDeadFields() {
           所以不随上面一起清；只想去掉状态列的「手改」，请自己取消勾选后再「应用到本行并重算」。
         </p>
         <p v-if="settings.fieldsActive" class="axis-fields-on" data-axis-fields-active>
-          轴起手值：只有本角色的第一条非事件行（本行）读它；之后按原文的获得/消耗/清空自动流转并按上限夹取。
+          轴起手值只在本角色最早执行的动作行生效。清空或点「恢复自动」后应用到本行，按引擎初值重算。手填 0 会保留显式零值。
         </p>
         <div class="cond-block">
           <p class="cond-note" data-cond-note>条件只决定 Buff 是否生效，<b>不会写入资源层数</b>。要改【雪锈】/【黯核】这类层数，请用上面的行字段或「资源流转」。</p>

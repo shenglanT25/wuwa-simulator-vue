@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { selectDamageRows } from '../engine/selectors.js'
-import { getRowSettings, parseRowOverrides } from '../engine/bridge.js'
+import { getAxisInspection, getRowSettings, parseRowOverrides } from '../engine/bridge.js'
 import { mergeResourceDraft, parsedResourceFields, resourceDraft } from './resourceDraft.js'
 import { normalizeEventRow } from './axisEvent.js'
 import { withRowBadgeFields } from './axisRowBadges.js'
@@ -207,5 +207,6 @@ export function createRotationStore({ current, replaceRows, replaceAxis, error }
     return { ...rest, firstKey: keyOf(firstRow) }
   }
 
-  return { rows, error, getSortMoved: () => sortMoved, edit, deleteMany, deleteStepRange, deleteSegment, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment, copyLoop }
+  const inspectAxis = () => getAxisInspection(current.value.input, current.value.result)
+  return { rows, error, inspectAxis, getSortMoved: () => sortMoved, edit, deleteMany, deleteStepRange, deleteSegment, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment, copyLoop }
 }

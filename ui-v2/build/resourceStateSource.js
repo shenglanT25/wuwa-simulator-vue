@@ -115,6 +115,21 @@ export const resourceStateSource = String.raw`
       }
       return out;
     }
+    // 保留 seedAxis 所见的首行下标和声明字段。fullAxis 已排时序、移除进战标记和事件行。
+    function _rsAxisInitial(mech, fullAxis) {
+      const out = {};
+      for (const st of mech.values()) {
+        if (!st.def.initFromAxis) continue;
+        const first = fullAxis.find(ev => !ev.event && chrCN(ev.chr) === st.cn);
+        const values = {};
+        for (const [rid, key] of Object.entries(st.def.initFromAxis)) {
+          const value = _rsNum(st.res[rid]);
+          if (value != null) values[key] = value;
+        }
+        out[st.cn] = { rowIndex: first?._rowIdx ?? -1, values };
+      }
+      return out;
+    }
     function _rsDiff(before, after) {
       const out = {};
       for (const cn in after) {
@@ -219,6 +234,9 @@ export function observeResourceState({ after, before }) {
   // ① 每次 runSimulation 重置台账（`simulateWithBuffOverrides` 会预跑一次，只保留最后一跑）。
   after('const _mech = (window.Mech && Mech.initTeam) ? Mech.initTeam(axisChrs, legacyOn) : new Map();',
     '      _rsReset();')
+  // 起手只认 seedAxis 刚写完的值。第一拍的 before 已受行覆盖、异常处置或先行动队友影响。
+  after('if (_mech.size && window.Mech && Mech.seedAxis) Mech.seedAxis(_mech, fullAxis);',
+    '      const axisInitial = _rsAxisInitial(_mech, fullAxis);')
   // ② 行边界：事件循环最前（`stateTick` / `fieldStep` 之前）关上一行、开本行。
   after('for (const ev of fullAxis) {', '        _rsBoundary(_mech, ev);')
   // ③ 轴末收尾：最后一个行记录用此刻状态闭合（之后再没有别的行）。
@@ -228,5 +246,5 @@ export function observeResourceState({ after, before }) {
   // 只动观测用的 `lastT`，不写任何数值；非派生事件（无 `srcRow`）或不属于当前开着的行一律跳过。
   after('ledger.cumSeries.push({ t: ev.t, cum: ledger.cum });', '      _rsTouchHit(ev, ledger.hits[ledger.hits.length - 1]);')
   // ④ 台账随返回值带出去（与 resourceLedger / buffWindowHistory 同一处出口）。
-  before('hits: ledger.hits, cum: ledger.cum, cumSeries:', '    resourceStateLedger: _rsLedger,')
+  before('hits: ledger.hits, cum: ledger.cum, cumSeries:', '    axisInitial, resourceStateLedger: _rsLedger,')
 }

@@ -14,7 +14,7 @@ import { selectHitFactors, selectSegmentDamageSummary } from './rowBreakdown.js'
 import { skillOptionLabel } from './skillOptions.js'
 import { formatDamage } from '../format/damage.js'
 
-const props = defineProps({ row: Object, names: Map, selectedHit: Number, skill: Object, showShaoguangSummary: Boolean,
+const props = defineProps({ row: Object, rowKey: [Number, String], names: Map, selectedHit: Number, skill: Object, showShaoguangSummary: Boolean,
   followUp: Object, followUpKind: String, unknownGroup: Object, followUpSummary: Object, applySegment: Function,
   // 技能帧表的本地覆盖（parallel/skill-segments-frame-editor）：所有有 hits 的技能都能编辑，不限于已有 segments 的 4 条。
   segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function, clearSegmentOverrides: Function,
@@ -22,8 +22,12 @@ const props = defineProps({ row: Object, names: Map, selectedHit: Number, skill:
   // ★ resource-buff-editing：资源流转 / Buff 流转 / 快捷轴级输入（三者都是只读台账 + 显式写入）。
   editContext: Object, buffWindowHistory: { type: Array, default: () => [] },
   saveRowState: Function, applyAxisInputs: Function })
-const emit = defineEmits(['closed'])
+const emit = defineEmits(['closed', 'health'])
 const drawer = ref(null)
+const resourceFlow = ref(null)
+function confirmLeave() {
+  return !resourceFlow.value?.dirty || globalThis.confirm('资源流转有未保存的改动。放弃改动并离开本行吗？')
+}
 const frameEditorOpen = ref(false)
 const frameStatus = ref('')
 // 覆盖键 = `chr|code`（与 skillSegmentOverrides.js 同一口径）；没有覆盖 ⇒ null（读 data 原始段表）。
@@ -66,18 +70,22 @@ function restoreFocus() {
   restore = null
   callback?.()
 }
-function close(onClose) {
+function close(onClose, confirmed = false) {
+  if (!confirmed && !confirmLeave()) return false
   if (onClose) restore = onClose
   drawer.value.close()
+  return true
 }
-defineExpose({ open, close, isOpen: () => drawer.value.open })
+defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
 </script>
 
 <template>
-  <dialog ref="drawer" class="breakdown-drawer" aria-labelledby="breakdown-title" @close="restoreFocus" @click.self="drawer.close()">
+  <dialog ref="drawer" class="breakdown-drawer" aria-labelledby="breakdown-title" @close="restoreFocus" @cancel.prevent="close()" @click.self="close()"
+    @keydown.ctrl.z.stop @keydown.ctrl.y.stop>
     <header class="drawer-header">
       <h2 id="breakdown-title">{{ followUp ? '派生命中' : unknownGroup ? '来源未确认' : '行检查器' }}</h2>
-      <button type="button" autofocus @click="drawer.close()">关闭</button>
+      <button v-if="row && !followUp" type="button" data-inspector-health @click="emit('health')">轴体检</button>
+      <button type="button" autofocus @click="close()">关闭</button>
     </header>
     <section v-if="followUp" class="breakdown-followup" aria-label="派生命中详情">
       <h3>派生命中 · {{ followUp.name || followUp.sid }} · {{ formatDamage(followUp.dmg) }}</h3>
@@ -124,7 +132,8 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
     <RowAxisInputs v-if="row && !followUp && !unknownGroup && editContext?.settings?.axisQuickInputs?.length"
       :inputs="editContext.settings.axisQuickInputs" :hint="editContext.settings.manualHint" :apply="applyAxisInputs" />
     <!-- ★ resource-buff-editing：资源流转（前值/后值/差值 + 显式覆盖）与 Buff 流转（来源/关闭原因） -->
-    <ResourceFlowSection v-if="row && !followUp && !unknownGroup && editContext?.settings?.resourceStates?.rows?.length"
+    <ResourceFlowSection v-if="row && !followUp && !unknownGroup && editContext?.settings"
+      ref="resourceFlow" :key="rowKey ?? row.rowIndex"
       :settings="editContext.settings" :save="saveRowState" />
     <BuffFlowSection v-if="row && !followUp && !unknownGroup" :windows="buffWindowHistory"
       :row-index="row.rowIndex" :names="names" />

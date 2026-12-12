@@ -324,6 +324,7 @@ export function factorySource({ data, body, modelLoaderSource }) {
           // ★ B2a：模型运行时读数（enabled/ok/errors/steps/ledger）—— 只读诊断，不参与任何数字。
           resourceModelRuntime: window.__ResourceModelRuntime.report(),
           // ★ resource-buff-editing：逐行的资源流转台账（前值/后值/差值 + 覆盖痕迹）。
+          axisInitial: res.axisInitial ?? {},
           resourceStateLedger: res.resourceStateLedger ?? [],
           // ★ K1（parallel/dmg-queue-k1-pilot）：**牌型队列的只读视图**（角色 → 队列名 → {max,types,unknown,entries}）。
           //   只含声明了 types 的 K1 队列（当前 = 弗洛洛【乐声】）；其余角色为空对象 ⇒ 界面那一段不渲染。

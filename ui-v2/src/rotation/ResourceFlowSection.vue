@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { overrideDraft, overridePayload, queueFlowSummary, selectQueueFlow, selectResourceFlow } from './resourceFlow.js'
 
 // 行检查器「资源流转」区（resource-buff-editing 2026-12-10）。
@@ -17,27 +17,40 @@ const includeInternal = ref(false)
 const draft = ref(overrideDraft(props.settings?.resourceStateOverrides))
 const error = ref('')
 const status = ref('')
-watch(() => [props.settings?.resourceStateRecords, props.settings?.resourceStateOverrides], () => {
-  draft.value = overrideDraft(props.settings?.resourceStateOverrides)
-}, { deep: true })
+// 抽屉按轴行挂载。重算只刷新 flow 与 queues，编辑基准只在保存或放弃时更新。
+const signature = () => JSON.stringify(overridePayload(draft.value))
+const saved = ref(signature())
+const dirty = computed(() => signature() !== saved.value)
+defineExpose({ dirty })
+function warnUnload(event) {
+  event.preventDefault()
+  event.returnValue = true
+}
+watch(dirty, (pending, _, cleanup) => {
+  if (!pending || typeof window === 'undefined') return
+  window.addEventListener('beforeunload', warnUnload)
+  cleanup(() => window.removeEventListener('beforeunload', warnUnload))
+}, { flush: 'sync' })
 const flow = computed(() => selectResourceFlow(props.settings, { includeInternal: includeInternal.value }))
 // ★ K1（parallel/dmg-queue-k1-pilot）：牌型队列（只读）。没有 K1 队列的角色恒为空数组 ⇒ 这一段不渲染。
 const queues = computed(() => selectQueueFlow(props.settings?.seq))
 const queueText = computed(() => queueFlowSummary(queues.value))
-const dirty = computed(() => JSON.stringify(overridePayload(draft.value)) !== JSON.stringify(props.settings?.resourceStateOverrides ?? null))
 const fmt = value => (value == null ? '—' : Number.isInteger(value) ? String(value) : value.toFixed(2))
 const signed = value => (value == null || Math.abs(value) < 1e-9 ? '—' : `${value > 0 ? '+' : ''}${fmt(value)}`)
 
-function save() {
+async function save() {
   error.value = ''
   status.value = ''
   const payload = overridePayload(draft.value)
-  const message = props.save?.({ resourceStateOverrides: payload ?? {} }) ?? ''
+  const message = props.save?.({ resourceStateOverrides: payload ?? {} }) ?? '无法保存资源覆盖'
   if (message) { error.value = message; return }
+  await nextTick() // 等待父组件把引擎夹取后的存量传回。
+  reset()
   status.value = payload ? '已保存资源覆盖并重算' : '已清除资源覆盖并重算'
 }
 function reset() {
   draft.value = overrideDraft(props.settings?.resourceStateOverrides)
+  saved.value = signature()
   error.value = ''
   status.value = ''
 }
@@ -112,6 +125,7 @@ function clearRow(row) {
       <label class="rf-toggle"><input type="checkbox" v-model="includeInternal"> 显示内部记账键</label>
     </div>
     <p v-if="error" role="alert" class="rf-error">{{ error }}</p>
+    <p v-else-if="dirty" role="status" data-resource-dirty>资源覆盖尚未保存</p>
     <p v-else-if="status" role="status">{{ status }}</p>
   </section>
 </template>

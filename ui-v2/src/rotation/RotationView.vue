@@ -5,6 +5,8 @@ import BuffLaneOverlay from './BuffLaneOverlay.vue'
 import { useBuffLanes } from './useBuffLanes.js'
 import AxisRowCard from './AxisRowCard.vue'
 import AxisPanelHeading from './AxisPanelHeading.vue'
+import AxisHealthPanel from './AxisHealthPanel.vue'
+import { useAxisHealth } from './useAxisHealth.js'
 import ResourceAnomalyBar from './ResourceAnomalyBar.vue'
 import AxisFollowUpCard from './AxisFollowUpCard.vue'
 import AxisToolbar from './AxisToolbar.vue'
@@ -67,6 +69,7 @@ const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
 const inspectedSkill = computed(() => rowSkill(inspected.value))
 const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
+const { panel, openHealth, locateIssue } = useAxisHealth(props, { viewport, drawer, inspected, rowSkill, focusRow, openRow, openEvent })
 function inspect(row) {
   if (row.event) openEvent(row)
   else openRow(row)
@@ -95,6 +98,7 @@ function saveEvent(draft, key) {
   return ''
 }
 function openRow(row, hitIndex = null, fromDashboard = false) {
+  if (inspectedKey.value !== row.key && !drawer.value.confirmLeave()) return false
   dashboardReturnVisible.value = fromDashboard
   inspectedKey.value = markEdited(row.key)
   selectedHit.value = hitIndex
@@ -102,6 +106,7 @@ function openRow(row, hitIndex = null, fromDashboard = false) {
   selectedFollowUpKind.value = null
   selectedUnknown.value = null
   drawer.value.open(() => focusRow(row.key))
+  return true
 }
 // ★ resource-anomaly-consumption（2026-12-11）：资源异常事件条与行检查器的「定位来源行」共用同一入口 ——
 //   按**行号**找到那一行并打开它的检查器（跨角色生成也落在真实那一行上）。
@@ -111,6 +116,7 @@ function locateRow(rowIndex) {
 }
 function openFollowUp(item) {
   if (item.kind === 'unknown') {
+    if (!drawer.value.confirmLeave()) return
     inspectedKey.value = null
     selectedHit.value = null
     selectedFollowUp.value = null
@@ -121,7 +127,8 @@ function openFollowUp(item) {
   }
   const owner = props.rows.find(row => row.rowIndex === item.ownerRowIndex)
   if (!owner) return
-  openRow(owner)
+  if (owner.key === inspectedKey.value && !drawer.value.confirmLeave()) return
+  if (!openRow(owner)) return
   selectedFollowUp.value = item.hit
   selectedFollowUpKind.value = item.kind
 }
@@ -143,7 +150,7 @@ async function focusRow(key) {
     measure()
     await nextTick()
   }
-  const button = viewport.value.querySelector(selector)
+  const button = viewport.value.querySelector?.(selector)
   button?.focus({ preventScroll: true })
   if (desktop.value) button?.scrollIntoView?.({ block: 'nearest' })
   else button?.closest('li')?.scrollIntoView({ block: 'center', inline: 'nearest' })
@@ -160,7 +167,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
   <section class="axis-panel" aria-labelledby="rotation-title" :class="{ 'is-time-keyboard-open': keyboardSpace > 0 }"
     :style="keyboardSpace ? { paddingBottom: `${keyboardSpace}px` } : undefined">
     <button v-if="dashboardReturnVisible" type="button" class="dashboard-return" @click="emit('returnToDashboard')">返回输出轴分析</button>
-    <AxisPanelHeading :count="rows.length" :direct="result.direct" :effect="result.effect" :rows="rows" :members="members"
+    <AxisPanelHeading @health="openHealth" :count="rows.length" :direct="result.direct" :effect="result.effect" :rows="rows" :members="members"
       :append-skill="rotation?.appendSkill" :follow-up-count="followUps.items.length" :order-group-count="orderGroupCount"
       :unknown-count="followUps.unknownSeconds.reduce((total, group) => total + group.hits.length, 0)"
       :show-follow-ups="showFollowUps" @add-event="openEvent(null)" @toggle-follow-ups="showFollowUps = !showFollowUps" />
@@ -212,7 +219,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
-    <RowBreakdownDrawer ref="drawer" :row="inspected" :names="names" :skill="inspectedSkill" :selected-hit="selectedHit"
+    <RowBreakdownDrawer ref="drawer" @health="openHealth" :row="inspected" :row-key="inspectedKey" :names="names" :skill="inspectedSkill" :selected-hit="selectedHit"
       :follow-up="selectedFollowUp" :follow-up-kind="selectedFollowUpKind" :unknown-group="selectedUnknown" :follow-up-summary="inspected ? followUpSummary(inspected) : null"
       :apply-segment="(field, value) => updateRow(inspectedKey, field, value)"
       :segment-overrides="segmentOverrides" :save-segment-override="saveSegmentOverride" :reset-segment-override="resetSegmentOverride"
@@ -238,6 +245,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
         </template>
       </RowOverrideForm>
     </RowBreakdownDrawer>
+    <AxisHealthPanel ref="panel" @locate="locateIssue" />
     <AxisEventDialog ref="eventDialog" :members="members" :apply="saveEvent" :target-options="targetOptions" />
   </section>
 </template>

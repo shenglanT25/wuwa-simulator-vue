@@ -5,12 +5,14 @@ import { formatDamage } from '../format/damage.js'
 
 defineProps({ count: Number, direct: Number, effect: Number, rows: Array, members: Array, appendSkill: Function,
   followUpCount: Number, unknownCount: Number, showFollowUps: Boolean, orderGroupCount: Number })
-const emit = defineEmits(['addEvent', 'toggleFollowUps'])
+const emit = defineEmits(['addEvent', 'toggleFollowUps', 'health'])
 </script>
 
 <template>
   <header class="rotation-heading">
-    <h2 id="rotation-title">输出轴 <small>{{ count }} 步</small></h2>
+    <div class="axis-title"><h2 id="rotation-title">输出轴 <small>{{ count }} 步</small></h2>
+      <button type="button" class="add-row-trigger" data-axis-health aria-haspopup="dialog" @click="emit('health')">轴体检</button>
+    </div>
     <p>直伤 {{ formatDamage(direct) }} · 效应 {{ formatDamage(effect) }}</p>
     <p class="axis-kind-hint">技能行产生伤害；事件行只记录战斗事件，不产生伤害或命中。</p>
     <div class="heading-actions">
@@ -24,3 +26,7 @@ const emit = defineEmits(['addEvent', 'toggleFollowUps'])
     </div>
   </header>
 </template>
+
+<style scoped>
+.axis-title { display: flex; align-items: center; gap: .65rem; }
+</style>

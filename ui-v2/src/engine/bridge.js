@@ -31,6 +31,16 @@ export function getRowSettings(input, index, result) {
   return copyJson(createLegacy().rowSettings(copyJson(input), index, result))
 }
 
+// 仅在请求体检时读取全轴。共用一份隔离工厂与输入副本，逐行仍走行检查器的生产判据。
+export function getAxisInspection(input, result) {
+  const factory = createLegacy(), request = copyJson(input)
+  return request.rows.map((row, index) => {
+    if (row.event || row.skill === '进战') return { row }
+    try { return { row, settings: factory.rowSettings(request, index, result) } }
+    catch (error) { return { row, error: error.message } }
+  })
+}
+
 export function parseRowOverrides(input, index, draft) {
   return createLegacy().parseRowOverrides(copyJson(input), index, copyJson(draft))
 }

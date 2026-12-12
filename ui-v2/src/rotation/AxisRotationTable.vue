@@ -6,7 +6,8 @@ import RowActions from './RowActions.vue'
 import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ rows: Array, visible: Array, before: Number, after: Number, members: Array, names: Map,
-  rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function, highlightedKey: String, lastEditedKey: String,
+  rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function,
+  highlightedKey: [Number, String], lastEditedKey: [Number, String],
   anomalyFor: Function,
   timerDisplay: Function, timerToActual: Function, countdown: Boolean,
   batchMode: Boolean, selectedKeys: Object, allSelected: Boolean })

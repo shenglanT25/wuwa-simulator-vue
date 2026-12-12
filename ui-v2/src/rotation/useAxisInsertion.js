@@ -24,10 +24,12 @@ export function useAxisInsertion(props, drawer, focusRow, getInspectedKey) {
   }
   function insert(marker, key = getInspectedKey()) {
     const index = key ? props.rows.findIndex(row => row.key === key) : props.rows.length - 1
+    const inDrawer = drawer.value.isOpen()
+    if (inDrawer && drawer.value.confirmLeave?.() === false) return
     const inserted = props.rotation.insertAfter(key, marker)
     if (inserted == null) return
     announceInsertion(inserted, index >= 0 ? index + 1 : props.rows.length)
-    if (drawer.value.isOpen()) drawer.value.close(() => focusRow(inserted))
+    if (inDrawer) drawer.value.close(() => focusRow(inserted), true)
     else focusRow(inserted)
   }
   onBeforeUnmount(clearHighlight)

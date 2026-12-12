@@ -133,8 +133,8 @@ function inspectDashboardHit(event) {
 function returnToDashboard() {
   const saved = dashboardReturn
   if (!saved) return
+  if (rotationView.value?.closeInspector() === false) return
   dashboardReturn = null
-  rotationView.value?.closeInspector()
   dashboardView.value?.restoreInspectionState(saved)
 }
 const workspace = createPlanStore(team, undefined,

@@ -69,12 +69,15 @@ export const rowOverridesSource = String.raw`
       //   （「seedAxis」：axis.filter(r => chrCN(r.chr) === st.cn && !r.event)[0]）。
       //   原界面每一行都渲染同一份输入框、标题还写「本行起始值」⇒ 非首行填的值静默无效。
       //   这里把「本行是不是那一条」交给界面：非首行不渲染输入框、改为明确警告（旧轴数值原样保留）。
-      const firstFieldRow = input.rows.findIndex(item => item && !item.event && chrCN(item.chr) === owner);
+      const initial = result.axisInitial?.[owner];
+      const firstFieldRow = initial?.rowIndex ?? input.rows.findIndex(item => item && !item.event && item.skill !== '进战' && chrCN(item.chr) === owner);
       const firstFieldSource = firstFieldRow >= 0 ? input.rows[firstFieldRow] : null;
       const axisFieldDecl = axisFieldsDecl(row.chr)?.fields ?? [];
       // 生效值（引擎真正读的那一行）—— 界面只在「本行值与首行不同」时点名旧值，避免旧卡整列同值时刷无意义警告。
       const axisFieldEffective = {};
       for (const field of axisFieldDecl) axisFieldEffective[field.row] = firstFieldSource ? firstFieldSource[field.row] : undefined;
+      // fieldsEffective 保留首行显式值契约。自动值另取本场快照，缺失时不猜 field.def。
+      const fieldsInitial = initial?.values ?? {};
       return {
         trackedResource: resourceRule(row),
         resourceRecord: result.resourceLedger?.find(entry => entry.rowIndex === index),
@@ -125,7 +128,7 @@ export const rowOverridesSource = String.raw`
         manualHint: blaze && row.skill === 'z13' ? { what: '旧版焰光前置', note: '释放前焰光为自动时沿用旧版前置：正数设定余额，只勾「满足」补到至少 40 点。' }
           : MANUAL_HINTS[owner + '|' + row.skill],
         fields: axisFieldDecl,
-        fieldsEffective: axisFieldEffective,
+        fieldsEffective: axisFieldEffective, fieldsInitial,
         // ★ N3：这些字段是**轴起手值**，只在本角色第一条非事件行生效。
         //   fieldsActive = false 时界面必须给明确警告（并在有值时点名「本行填了不会进计算」），不许静默无效。
         //   fieldsFirstRow 是 1 基步号（= 生效的那一行）；-1 表示本角色没有动作行（字段无处生效）。
@@ -214,7 +217,17 @@ export const rowOverridesSource = String.raw`
         row.blazeBefore = typeof value === 'string' && value.trim() ? Number(value) : value;
         readBlazeBefore(row);
       }
-      AxisFieldsApply(row, field => draft.fields?.[field.row]);
+      AxisFieldsApply(row, field => {
+        const key = field.row;
+        if (!Object.hasOwn(draft.fields ?? {}, key)) return;
+        const raw = draft.fields[key];
+        if (raw == null || String(raw).trim() === '') {
+          delete row[key];
+          return; // 原版对空串写 0，仅把非空输入交给它夹取。
+        }
+        if (!Number.isFinite(Number(raw))) throw new RangeError(field.label + '需要有限数值');
+        return Number(raw);
+      });
       return row;
     }
 
