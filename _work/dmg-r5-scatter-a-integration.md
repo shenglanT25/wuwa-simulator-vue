@@ -16,7 +16,7 @@
 
 | 项 | 结果 |
 |---|---|
-| 提交映射 | `3aabaaac`（主库起点）＋ `fe7c6356` = **`1707ca64`**（8 文件 / +2290 −100）；报告随来源提交一并入库 |
+| 提交映射 | `3aabaaac`（主库起点）＋ `fe7c6356` = **`1707ca64`**（8 文件 / +2290 −100）；报告随来源提交一并入库；收尾 **`3edb9839`**（`_memory/WORKLOG.md` + 本报告，2 文件 / +267 −6）＋ 其后一条 docs 补记提交（只补收尾提交号与末轮九闸读数，**不涉生产件**） |
 | 冲突 | **6 文件冲突**（admission.json / selftest.mjs / verify.mjs / test-engine.mjs / resourceModelPackagesData.js / ui-v2 测试计数）；`data/机制-状态.js` **自动合并 0 冲突**（按角色块） |
 | 解冲突口径 | 派单口径全部生效：test-engine 断言块 **C801–C806 → C805–C810**；`data/机制-状态.js` 按角色块并集；admission / 内联包 / runtime-policy / selftest / ui 测试计数 **从合并后数据重算**（359 → **382**） |
 | WORKLOG | 来源 lane **未改** `_memory\WORKLOG.md` ⇒ 派单预设的「并集」未触发；本集成提交在收尾时登记 |
@@ -199,7 +199,9 @@ node _scripts/verify-all.mjs --final --metrics --tag dmg-r5-scatter-a-integratio
 | phase-fields | PASS｜803 条 rules 踩点 **0** 条 / exit 0 |
 | domtest | PASS｜9/9 支 / 失败 0 / exit 0 |
 
-**9 项：9 通过 / 0 失败 / 0 跳过｜skipLedger 1｜171.0 s**。明细：`C:\002START\鸣潮伤害模拟器2\_work\verify\dmg-r5-scatter-a-integration\summary.json`、`metrics.json` 与同目录 `*.log`。
+**9 项：9 通过 / 0 失败 / 0 跳过｜skipLedger 1｜171.0 s**。明细：`C:\002START\鸣潮伤害模拟器2\_work\verify\dmg-r5-scatter-a-integration\summary.json`、`metrics.json` 与同目录 `*.log`（首轮日志另存 `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\dmg-r5-scatter-a-integration\verify-run1\`）。
+
+**两轮均 9/0/0、门内项数完全相同**：**首轮 171.0 s**（实现提交 `1707ca64` 后的树上跑）、**末轮 153.2 s**（收尾提交 `3edb9839` 后的树上复跑；此后 `_work/`／`_memory/` 均不在任何闸的输入里，dist 与 8787 读数亦未变）。
 
 ### 7.2 交付构建与 dist 差额归因
 
@@ -239,7 +241,8 @@ dist 差额归因（A/B 实测，可加性成立）：
 ## 8. 工作树与提交
 
 - 实现提交 `1707ca64` 已包含来源 8 文件（`data/机制-状态.js`、`_scripts/test-engine.mjs`、`_scripts/resource-model-admission.json`、`_scripts/resource-model-runtime-verify.mjs`、`_scripts/resource-model-runtime-selftest.mjs`、`ui-v2/build/resourceModelPackagesData.js`、`ui-v2/tests/resourceModelRuntime.test.js`、来源报告 `_work/dmg-r5-scatter-a.md`）。
-- 收尾只加两条显式路径（本报告 + `_memory\WORKLOG.md`）：未使用 `git add -A`；提交前核 `git diff --cached --name-only` 与 `git -c core.whitespace=cr-at-eol diff --cached --check`（exit 0）。
+- 收尾只加两条显式路径（本报告 + `_memory\WORKLOG.md`）提交为 **`3edb9839`**（`git diff --cached --name-only` 恰为这两行）：未使用 `git add -A`；`git -c core.whitespace=cr-at-eol diff --cached --check` exit 0。
+- WORKLOG 限额：合并前 **30,372 B**（上限 30,720 B）。为容纳本批认领行与 §4 摘要，把 5 条已完成行（`dmg-r6-governance-integration`、`fix-t3-t4-followup-integration`、`fix-t3-t4-followup`、`fix-t2-t5-integration`、`dmg-g6-readers-integration`、`dmg-res-g3`）压成指针（**保留认领行与报告路径**）；终态 **30,693 B**，`agent-text-lint --json` **ok=true／0 errors／0 warnings／29 passedChecks**（`--strict-path-refs` 同批 exit 0）。
 - 不入库：`_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md`（四条既有未跟踪，保持原状）、`ui-v2/dist/`、`.jxai/tmp/…`、`_work/verify/…`。
 - 提交后工作树：`git status --short` 仅剩上述 4 条既有未跟踪项。
 - 全程**未推送**。
