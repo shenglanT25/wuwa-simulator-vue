@@ -14,6 +14,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| ui-stack-flow-integration | 来源 `e0f892cf` cherry-pick、指定检查/九闸/build/8787、集成报告与显式收尾提交 | ✅ 2026-12-12；主库起点 `45b80eac`；`e0f892cf`→`4d93078e`，无冲突；456/759/1251；422轴0差；准入291/291；九闸9/0/0（按派单未跑受限档）；dist 3799544 B／SHA-256 `535754bc…cfff7`／SW `535754bc144d`；8787 双地址200且逐字节一致；报告 `_work/ui-stack-flow-integration.md`；未推送 |
 | ui-stack-flow（本 lane · 独立克隆 `lane-ui-stack-flow`，分支 `parallel/ui-stack-flow`，起点 `45b80eac`） | 行检查器「资源流转」纳入 `stack.*`；行级覆盖白名单；res/stack 同键去重；UI 测试与指定全量 | ✅ 2026-12-12；456/456、759/759、1251/1251、422轴0差、291/291、H=0/W=72、lint 0/0/29、文档11/0、路径350/0；报告 `_work/ui-stack-flow.md`；未跑九闸/build/8787；未推送 |
 | dmg-dengdeng-linna-integration | 灯灯 `ec1ba73d`→`9a5ee188`、琳奈 `c0034858`→`308f6dfe` 按序合入；C758-760→C761-763／C758-759→C764-765；289 资源；758/1251/452；422 轴 0 差；九闸 9/0/0；dist 3789015 B／SW 8097a68c514a；8787 双地址一致 | ✅ 报告 `_work/dmg-dengdeng-linna-integration.md`；未推送 |
 | dmg-jingran-xingtu-integration | 1ddf5aa0→a30b9d58；284/284；753/1251/452；422轴0差；九闸9/0/0；dist 3765005 B／SW 6fd3f5baa1c7；8787✓ | ✅报告 _work/dmg-jingran-xingtu-integration.md；未推送 |
@@ -29,6 +30,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **资源流转表纳入 stack 资源集成**：来源 `e0f892cf` 已 cherry-pick 为主库 `4d93078e`，无冲突。行检查器资源流转先收角色 `res`、再补 `stack` 独有键，同键 `res` 优先；通用套装块走 `Mech.genDefOf` 生产合并口；flag/时间戳/ICD/世代等内部键仍默认折叠。456/456、759/759、1251/1251；422 轴默认模型与 legacy 逐位一致、差异 0；准入 291/291/0；schema H=0/W=72；lint 0/0/29、文档 11/0、路径 350/0；九闸 9/0/0（`test-engine@sandbox` 按派单未跑，skipLedger 1）。build 226 modules，dist 3799544 B／SHA-256 `535754bc144dc8c94d76286f05f7af5d5f5628bb811ce2bb5d21d395c05cfff7`／SW `535754bc144d`；8787 双地址 200 且逐字节等于 dist。报告 `_work/ui-stack-flow-integration.md`；未提交 dist、未推送。
 
 - **灯灯+琳奈双批集成**：ec1ba73d→9a5ee188、c0034858→308f6dfe；C758-760→C761-763、C758-759→C764-765；灯灯4卡重锁+11,005.433×3、+26,981.349；琳奈0漂移；289资源/289准入；758/1251/452；422轴0差；九闸9/0/0；dist 3,789,015 B／SW 8097a68c514a；8787双地址逐字节一致；报告 _work/dmg-dengdeng-linna-integration.md；未推送。
 
