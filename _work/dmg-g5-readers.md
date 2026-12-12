@@ -256,7 +256,8 @@
 
 ## 10. 提交与工作树
 
-- 显式路径 `git add -- <path>`：`data/机制-状态.js`、`data/增益-BUFFS.js`、`_scripts/test-engine.mjs`、`_scripts/baseline-gen.mjs`、`_scripts/baseline/manifest.json`、`_scripts/baseline/cards/{尤诺,露西,菲比}.json`、`_scripts/baseline/rotations/{露西@c0,露西@c1,露西@c3,露西@c6,露西.smLazy@c0,菲比.c6extra@c6}.json`、`_scripts/baseline/report/manual-checklist.md`、`_scripts/fingerprint/evcov-pre.json`、`_scripts/resource-model-admission.json`、`_scripts/resource-model-runtime-verify.mjs`、`_scripts/resource-model-runtime-selftest.mjs`、`ui-v2/build/resourceModelPackagesData.js`、`ui-v2/tests/resourceModelRuntime.test.js`、`_memory/WORKLOG.md`、`_work/dmg-g5-readers.md`（`_work/` 为 ignore 目录，用 `-f`，与既有报告同例）。
+- 提交：实现 + 报告同笔 **`f08d10a7`**（`feat(dmg-g5-readers)`，24 文件，+2791/−1958；`_work/dmg-g5-readers.md` 用 `git add -f`、与既有报告同例）；本行由末笔 docs 补记。
+- 显式路径 `git add -- <path>`：`data/机制-状态.js`、`data/增益-BUFFS.js`、`_scripts/test-engine.mjs`、`_scripts/baseline-gen.mjs`、`_scripts/audit-coverage.mjs`、`_scripts/baseline/manifest.json`、`_scripts/baseline/cards/{尤诺,露西,菲比}.json`、`_scripts/baseline/rotations/{露西@c0,露西@c1,露西@c3,露西@c6,露西.smLazy@c0,菲比.c6extra@c6}.json`、`_scripts/baseline/report/manual-checklist.md`、`_scripts/fingerprint/evcov-pre.json`、`_scripts/resource-model-admission.json`、`_scripts/resource-model-runtime-verify.mjs`、`_scripts/resource-model-runtime-selftest.mjs`、`ui-v2/build/resourceModelPackagesData.js`、`ui-v2/tests/resourceModelRuntime.test.js`、`_memory/WORKLOG.md`、`_work/dmg-g5-readers.md`（`_work/` 为 ignore 目录，用 `-f`）。
 - 未入库：`ui-v2/node_modules`（从主库复制以跑测试，未跟踪）、`.jxai/tmp/*` 探针、`_scripts/_appfeng-cache` 未改。
 - 未推送。
 - 工作树：`git status --short` 仅剩 `ui-v2/dist/`（若构建过则无）、`.jxai/`、`_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-…` 等既有未跟踪项。
