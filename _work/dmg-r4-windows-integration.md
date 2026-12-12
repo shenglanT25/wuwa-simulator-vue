@@ -51,7 +51,7 @@
 | 文件 | 冲突数 | 处理 |
 |---|---:|---|
 | `_scripts/test-engine.mjs` | 9 | ① `FULL_KEYS` 两段：**按语义并集**——`"嘉贝莉娜": ["yu","zuihuo"]`、`"安可": ["stk","失序值"]`、`"爱弥斯": ["starLeft","aimStar","流溢辉光"]`（避免「同键后写覆盖」导致 `aimStar`/`stk` 不再归零的老坑），另新增 `"布兰特": ["喝彩"]`、`"奥古斯塔": ["战势","权炳"]`，两批注释全保留；② `defs` 对象与 C416 键序列：主库 3 条（`znKdHit/gblZuihuoHit/ktyXhAt`）＋本批 5 条（`bltHcGain/agsZsGain/agsQbGain/ankSxzGain/shTshHit`）并集；③ `pilotsOk` 计数 **393**、C743 文案「60 包/393 资源」、C744 注释（准入双份口径补齐 346/359/382/393 各档）、`kindsOk` **393** |
-| 同上（断言块） | — | 来源整块断言（原 C801–C805）落地时位于主库 C800 之后、C801（体系链批 B）之前；本批按编号顺延为 **C811–C815** 并**整块移到 C810 之后**（文件顺序与编号一致；断言体一字未改，`add()` 共 **815** 条、编号 C800→C801…C810→C811…C815 连续无重） |
+| 同上（断言块） | — | 来源整块断言（原 C801–C805）落地时位于主库 C800 之后、C801（体系链批 B）之前；本批按编号顺延为 **C811–C815** 并**整块移到 C810 之后**（文件顺序与编号一致；断言体一字未改，实跑末行仍是 **807 项**，编号 C800→C801…C810→C811…C815 连续、无重号） |
 | `data/机制-状态.js` | 1 | 唯一冲突在 `DATA_AXIS_FIELDS._axis.fields` 尾块 ⇒ **并集**（主库散点 A 3 条 + 本批 5 条）。五个角色的 `res` / `rules` 块与 `T` 集中表**自动合并**且逐块核对：爱弥斯 4 条 res + `rules[37..42]`、布兰特 `res {}` → 2 条 + `rules[3..6]`、奥古斯塔 `crown` 后 2 条 + `rules[8..15]`、安可 `xmUntil` 后 2 条 + `rules[6..9]`、守岸人 `实论数据` 后 1 条 + `rules[4..7]`；`T` 表 5 条（安可/爱弥斯并入既有条目，布兰特/奥古斯塔/守岸人新建块）；`DATA_AXIS_HINTS` 爱弥斯三条文案自动并入 |
 | `_scripts/resource-model-admission.json` | 1 | 取主库后**从合并后数据重算**：`--admission --write` ⇒ resources **393** / supported **393** / blocked **0**，sha256 `fba5e970cd95317724c771271f85eadefdf921a01cf9241de6da8cbdc7396a47`（318,943 B） |
 | `ui-v2/build/resourceModelPackagesData.js` | 1 | 取主库后重生成：`node ui-v2/build/resourceModelPackages.js --write` ⇒ `bytes=925231 changed=true`（sha256 `1bcb48e8…0656e`） |
@@ -151,6 +151,8 @@ node _scripts/verify-all.mjs --final --metrics --tag dmg-r4-windows-integration 
 
 **合计 9 项：9 通过 / 0 失败 / 0 跳过｜skipLedger 1｜157.9 s**（日志与 `summary.json`/`metrics.json`：`_work\verify\dmg-r4-windows-integration\`）。
 
+**两轮复跑**：首轮 **157.9 s / 9/0/0**（跑在实现提交 `e75bdf02` 的树上）；末轮 **146.9 s / 9/0/0**（跑在文档提交 `bfc240b1` 之后的树上，标签 `dmg-r4-windows-integration-r2`，日志在 `_work\verify\dmg-r4-windows-integration-r2\`）。**两轮十项读数逐项相同**（4253 行/0、vs-archive 0、1255/1255、807、H=0/W=72、⑥⑦=0、真分支 0、踩点 0、domtest 9/9）。此后仅本报告正文补记，`_work/` 与报告不在任何闸的输入里。
+
 ---
 
 ## 7. 构建、dist 与 8787
@@ -197,7 +199,8 @@ dist 里 `data/机制-状态.js` 与内联包都被压进单一 HTML（注释被
 |---|---|
 | `git status --short` | 仅 4 个长期未跟踪项：`_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md`（**均不提交**） |
 | 实现提交 | **`e75bdf02`**（7 文件 +1,213/−86；来源作者保留；主题按合并后事实改「393 准入，C811-C815」） |
-| 文档提交 | 本报告 + `_memory/WORKLOG.md` 两条**显式路径**（未用 `git add -A`；未提交 dist / `_export/` / `ui-v2.zip` / 技能草稿 / 117） |
+| 文档提交 | **`bfc240b1`**（本报告 + `_memory/WORKLOG.md`，2 文件 +234/−5；两条**显式路径**，未用 `git add -A`；`_work/` 被 `.gitignore` ⇒ 报告用 `git add -f` 显式加，与其既跟踪的 94 份 `_work/` 报告同口径） |
+| 收尾提交 | 本补记（报告补记收尾提交号与两轮九闸读数）；未提交 dist / `_export/` / `ui-v2.zip` / 技能草稿 / 117 |
 | 推送 | **未推送** |
 
 ---
