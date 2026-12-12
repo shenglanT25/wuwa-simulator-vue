@@ -17813,7 +17813,7 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,yhSfHit,jxQiHit,qxMxPerSec,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,ktlWater5,yyLxUse,yyDodgeWin,djDodgeWin,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt,bltHcGain,agsZsGain,agsQbGain,ankSxzGain,shTshHit"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,yhSfHit,jxQiHit,qxMxPerSec,ddHuangHit,ddHongHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,ktlWater5,yyLxUse,yyDodgeWin,djDodgeWin,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt,bltHcGain,agsZsGain,agsQbGain,ankSxzGain,shTshHit"
       && o.defs.linFlowDir === 1 && o.defs.linCombat === 1 && o.defs.linChargeTicks === 0
       // ★ parallel/dodge-consumers（2026-12-12）：两条**窗口秒数**（原文都只写「一定时间内」，没给数）
       //   默认 **0 = 窗不开**（与改前「条件不达」等价 ⇒ 0 数字漂移），口径同 `yyLxUse`。
@@ -17824,8 +17824,9 @@ export async function runAll() {
       // ★ suisui-energy-formula（2026-12-12）：穗穗两条改「默认倍率公式、手填仅覆盖」（def 仍 0 = 未填哨兵）；
       //   绯雪 `fxHyHit` **已删除**（s11 改 163.54/4.7306 自动）⇒ 本键表里不再有它。
       && o.defs.fxOutAt === -1 && o.defs.ssSyxHit === 0 && o.defs.ssFfxHit === 0
-      // ★ dmg-res-g4（2026-12-12）：灯灯黄/红灯光能、琳奈溢彩、莫特斐怒气 —— 五条「单次量原文未给」的输入默认 **0**
-      && o.defs.ddHuangHit === 0 && o.defs.ddHongHit === 0 && o.defs.linYcHit === 0 && o.defs.mtNuHit === 0 && o.defs.mtNuExtra === 0
+      // ★ dmg-res-g4（2026-12-12）：灯灯黄/红灯光能、莫特斐怒气 —— 四条「单次量原文未给」的输入默认 **0**
+      //   （同批的琳奈 `linYcHit` 已于 linna-energy-formula 2026-12-12 **删除**：溢彩命中回复改按 总倍率/8.8 自动）
+      && o.defs.ddHuangHit === 0 && o.defs.ddHongHit === 0 && o.defs.mtNuHit === 0 && o.defs.mtNuExtra === 0
       // ★ dmg-res-g6（2026-12-12）：炽霞【热压弹】/ 丹瑾【彤华】两条「单次量原文未给」的输入默认 **0**
       && o.defs.chxHeatHit === 0 && o.defs.djThGain === 0
       // ★ dmg-g6-readers（2026-12-12）：清宵【琴心】/【剑韵】/【心剑意】三条「单次获得量原文未给」的输入默认 **0**
@@ -52908,6 +52909,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
                  cap: stOf(sim([mk('变1', 1, { yc: 0 }), mk('变1', 2, { yc: 0 })])).溢彩,
                  clear: stOf(sim([mk('a11', 1)])).溢彩,
                  hit0: stOf(sim([mk('a01', 1, { yc: 0 })])).溢彩 };
+      // ★ linna-energy-formula（2026-12-12）：linYcHit 已删除 ⇒ 再填这个键**不该**有任何效果（公式唯一）
       AxisIn.set('linYcHit', 5); out.yc.withHit = stOf(sim([mk('a01', 1, { yc: 0 })])).溢彩; AxisIn.reset();
       out.lg = { l40: stOf(sim([mk('a51', 1, { lg: 40 })])).流光,
                  l120: stOf(sim([mk('a52', 1, { lg: 120 })])).流光,
@@ -52935,12 +52937,15 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     })()`));
     const d = o.decl || {}, I = o.init || {}, Z = o.zero || {}, Y = o.yc || {}, L = o.lg || {}, B = o.bs || {}, R = o.rev || {};
     const shapeOk = d.yc && d.yc[0] === 120 && d.yc[1] === 120 && d.bs && d.bs[0] === 3 && d.bs[1] === 0
-      && d.lg && String(d.lg[0]) === 'chain >= 6 ? 360 : 120' && d.lg[1] === 0 && d.gen === 'unknown'
+      && d.lg && String(d.lg[0]) === 'chain >= 6 ? 360 : 120' && d.lg[1] === 0 && d.gen === 'known'
       && d.map && d.map['溢彩'] === 'yc' && d.map['流光'] === 'lg'
       && d.fields && d.fields['溢彩'] && d.fields['溢彩'][0] === 'yc' && d.fields['溢彩'][1] === 120 && d.fields['溢彩'][2] === 120
       && d.fields['流光'] && d.fields['流光'][0] === 'lg' && d.fields['流光'][1] === 360 && d.fields['流光'][2] === 0;
     const initOk = I.yc === 120 && I.lg === 0 && I.bs === 0 && Z.yc === 0 && o.init6 && o.init6.lg === 360;
-    const ycOk = Y.bian === 100 && Y.cap === 120 && Y.clear === 0 && Y.hit0 === 0 && Y.withHit === 5;
+    // ★ linna-energy-formula（2026-12-12）：a01 命中回复 = 86.19 / 8.8（不再是 0）；填已删除的 linYcHit **无效**（仍等于公式值）
+    const YC_A01 = 86.19 / 8.8;
+    const ycOk = Y.bian === 100 && Y.cap === 120 && Y.clear === 0
+      && Math.abs(Y.hit0 - YC_A01) < 1e-9 && Math.abs(Y.withHit - YC_A01) < 1e-9;
     const lgOk = L.l40 === 0 && L.l120 === 80 && L.l0 === 0 && L.c6 === 240;
     const bsOk = B.one === 1 && B.three === 3 && B.take === 0;
     const revOk = R.noClear === 120 && R.noClearBack === 0 && R.noTakeLg === 40 && R.noTakeLgBack === 0
@@ -52948,7 +52953,8 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     c756 = !!shapeOk && initOk && ycOk && lgOk && bsOk && revOk;
     n756 = "①声明 溢彩/流光/本色 " + JSON.stringify([d.yc, d.lg, d.bs]) + "、gen " + d.gen + "、轴行 " + JSON.stringify(d.fields)
       + "｜②满值/起手 " + JSON.stringify(I) + " / 显式0 " + JSON.stringify(Z) + " / 6 链流光 360 ⇒ " + (o.init6 || {}).lg
-      + "｜③溢彩：变1 +" + Y.bian + "、双变1 夹 " + Y.cap + "、灵感碰撞清 " + Y.clear + "、未知量 " + Y.hit0 + "/填 5 ⇒ " + Y.withHit
+      + "｜③溢彩：变1 +" + Y.bian + "、双变1 夹 " + Y.cap + "、灵感碰撞清 " + Y.clear + "、a01 公式 " + Y.hit0
+      + "（= 86.19/8.8）/ 填已删除的 linYcHit=5 ⇒ " + Y.withHit + "（应同公式值）"
       + "｜④流光：40−40=" + L.l40 + "、120−40=" + L.l120 + "、0 起 " + L.l0 + "、6 链 360−120=" + L.c6
       + "｜⑤本色：+1 ⇒ " + B.one + "、三段 ⇒ " + B.three + "、视觉冲击 −3 ⇒ " + B.take
       + "｜⑥反向：摘溢彩 clear ⇒ " + R.noClear + "（应 120，还原 " + R.noClearBack + "）、摘流光 take ⇒ " + R.noTakeLg + "（应 40，还原 " + R.noTakeLgBack + "）、摘本色 gain ⇒ " + R.noGainBs + "（应 0，还原 " + R.noGainBsBack + "）"
@@ -59922,6 +59928,107 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "｜⑨逐字节还原 " + (o.restore === true ? "✓" : "✗") + "｜规则下标 " + JSON.stringify(o.rev.idx);
   } catch (e) { n835 = "ERR " + (e && e.stack); }
   add("C835", "千咲锯环残响生成/消耗公式(÷8.3·÷5.8·÷0.67·÷1.8)+电锯热力6秒窗+掠行50/25禁秒(oncePerAction·W-01·反向)", c835, n835);
+
+
+  // ==========================================================================
+  //  C836 · linna-energy-formula（2026-12-12）：琳奈【溢彩】命中回复 = **技能 Lv10 总倍率 / 8.8**
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1509.json` skill[2]【溢彩】，逐字）：
+  //    「上限120点。琳奈处于「光学取样」阶段时，施放普攻、琳奈式创想、空中攻击、闪避反击期间回复【溢彩】，
+  //      施放变奏技能时回复【溢彩】。【溢彩】满时，可施放普攻·灵感碰撞。施放普攻·灵感碰撞后清除所有【溢彩】。」
+  //  Wu 2026-12-12 21:58 口径：**命中回复不再是未知量**，默认按技能 **Lv10 总倍率 / 8.8** 生成，六个动作
+  //    a01/a02/a03（普攻三段）、s01（闪避反击）、空01（空中攻击）、e01（琳奈式创想）**均 oncePerAction**；
+  //    轴级 `linYcHit` **删除**（不是降级成手填覆盖）；变1（来点儿颜色瞧瞧）+100 是原文给数，**不动**。
+  //  四件套（113 号）：
+  //    ① **生产调用**：`runSimulation` 真跑（读 `mech['琳奈'].溢彩`）；去重臂直打生产执行器 `Mech.post`
+  //       （同 ev 连派 N 次 = 同一次施放被展开成 N 段命中）。
+  //    ② **成对臂**：每 code 公式值 ↔ 0 起手；变1 +100 ↔ 公式不替换它；上限 120 夹取；
+  //       轴级 `linYcHit` 已删除 ⇒ 再填它**不生效**（与 C756 ③ 同一判据的两面）。
+  //    ③ **现场改坏必红**（3 处，逐处还原）：摘 gain / 把除数 8.8 改成 4.4 / 摘 `oncePerAction`。
+  //    ④ **逐字节还原**：`JSON.stringify(DATA_STATES['琳奈'])` 改前 ↔ 还原后相等。
+  // ==========================================================================
+  let c836 = false, n836 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('琳奈');
+      var S = window.DATA_STATES['琳奈'], R = S.rules, BASE = JSON.stringify(S);
+      var K = 8.8;   // Wu 2026-12-12：溢彩命中回复 = 技能 Lv10 总倍率 / 8.8
+      var RM = { a01: 86.19, a02: 157.17, a03: 123.37, s01: 239.97, 空01: 143.65, e01: 278.63 };
+      function cfg(ch){ var x = ECHO_CONFIG['琳奈'] = ECHO_CONFIG['琳奈'] || {}; x.chain = ch || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '琳奈', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function mech(r){ return (r.mech || {})['琳奈'] || {}; }
+      var iG = -1;
+      for (var i = 0; i < R.length; i++) {
+        var r = R[i];
+        if (r.gain && typeof r.gain['溢彩'] === 'string' && r.gain['溢彩'].indexOf('/ 8.8') >= 0) iG = i;
+      }
+      var AX = ((window.DATA_AXIS_FIELDS || {})._axis || { fields: [] }).fields || [];
+      var axHit = null; AX.forEach(function(f){ if (f && f.key === 'linYcHit') axHit = f; });
+      var out = { decl: {
+          idx: iG,
+          rule: iG >= 0 ? [R[iG].on, R[iG].phase, JSON.stringify((R[iG].when || {}).skills || null), R[iG].oncePerAction === true, String(R[iG].gain['溢彩'])] : null,
+          res: [S.res['溢彩'].max, S.res['溢彩'].init, String(S.res['溢彩'].gen || ''), String(S.res['溢彩'].genWhy || '')],
+          axHit: axHit, axKeys: AX.map(function(f){ return f.key; }) }, RM: RM, K: K };
+      // ---- ① 每 code 默认公式值（起手 0 ⇒ 读数 = 本次回复量）----
+      out.gen = {};
+      Object.keys(RM).forEach(function(s){ out.gen[s] = mech(sim([mk(s, 2, { yc: 0 })])).溢彩; });
+      // ---- ② 变1 +100 不被公式替换（起手 0 ⇒ 100）----
+      out.numbers = { bian: mech(sim([mk('变1', 2, { yc: 0 })])).溢彩 };
+      // ---- ③ 上限夹取：起手 110 + e01(31.66) ⇒ 120 ----
+      out.cap = mech(sim([mk('e01', 2, { yc: 110 })])).溢彩;
+      // ---- ④ 多 hit 只一次：同一 ev 连派 N 次 ----
+      function dupArm(sk, times){
+        var m = Mech.initTeam(['琳奈'], null);
+        Mech.stateSet(m, '琳奈', '溢彩', 0, 0);
+        var sd = skillDef('琳奈', sk), bm = new Map(), hooks = { buffMap: bm };
+        var ev1 = { t: 2, chr: '琳奈', skill: sk };
+        for (var k = 0; k < times; k++) Mech.post(m, ev1, sd, 2, {}, [], hooks);
+        return (m.get('琳奈') || { res: {} }).res['溢彩'];
+      }
+      out.dup = { a02x3: dupArm('a02', 3), a02x1: dupArm('a02', 1), e01x4: dupArm('e01', 4), e01x1: dupArm('e01', 1) };
+      // ---- ⑤ 反向自证（3 处改坏，逐处还原）----
+      var rev = {};
+      var bg = R[iG].gain; R[iG].gain = {};
+      rev.noGain = mech(sim([mk('a01', 2, { yc: 0 })])).溢彩; R[iG].gain = bg;
+      rev.noGainBack = mech(sim([mk('a01', 2, { yc: 0 })])).溢彩;
+      var bx = R[iG].gain['溢彩']; R[iG].gain['溢彩'] = 'mainMult / 4.4';
+      rev.halfK = mech(sim([mk('a01', 2, { yc: 0 })])).溢彩; R[iG].gain['溢彩'] = bx;
+      rev.halfKBack = mech(sim([mk('a01', 2, { yc: 0 })])).溢彩;
+      R[iG].oncePerAction = false;
+      rev.noOnce = dupArm('a02', 3); R[iG].oncePerAction = true;
+      rev.noOnceBack = dupArm('a02', 3);
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, RM = o.RM || {}, K = o.K || 8.8;
+    const close = (a, b, eps = 1e-9) => Math.abs(Number(a) - Number(b)) <= Math.max(eps, Math.abs(b) * 1e-12);
+    const g = o.gen || {}, dup = o.dup || {}, rev = o.rev || {}, num = o.numbers || {};
+    const rule = d.rule || [];
+    const declOk = d.idx >= 0 && rule[0] === 'hit' && rule[1] === 'after' && rule[3] === true
+      && rule[2] === '["a01","a02","a03","e01","空01","s01"]' && /mainMult \/ 8\.8/.test(rule[4])
+      && d.res[0] === 120 && d.res[1] === 120 && d.res[2] === 'known' && /8\.8/.test(d.res[3])
+      && d.axHit === null && (d.axKeys || []).indexOf('linYcHit') < 0;
+    const genOk = Object.keys(RM).every((k) => close(g[k], RM[k] / K));
+    const numOk = close(num.bian, 100) && close(o.cap, 120);
+    const dupOk = close(dup.a02x3, RM.a02 / K) && close(dup.a02x1, RM.a02 / K)
+      && close(dup.e01x4, RM.e01 / K) && close(dup.e01x1, RM.e01 / K);
+    const revOk = rev.noGain === 0 && close(rev.noGainBack, RM.a01 / K)
+      && close(rev.halfK, RM.a01 / (K / 2)) && close(rev.halfKBack, RM.a01 / K)
+      && close(rev.noOnce, 3 * RM.a02 / K, 1e-6) && close(rev.noOnceBack, RM.a02 / K)
+      && o.restore === true;
+    c836 = !!declOk && genOk && numOk && dupOk && revOk;
+    n836 = "①声明 规则#" + d.idx + " " + JSON.stringify(rule) + "；溢彩 [" + (d.res || []).slice(0, 3).join('/')
+      + "]；轴级表 " + (d.axKeys || []).length + " 项、**无 linYcHit**" + (d.axHit ? "（✗ 仍在）" : "")
+      + "｜②公式值（Lv10 总倍率 / 8.8）：" + JSON.stringify(g)
+      + "｜③明确数/夹取：变1 +" + num.bian + "（应 100）、110+公式 ⇒ " + o.cap + "（应 120）"
+      + "｜④多hit只一次：a02 同ev×3 " + dup.a02x3 + " / ×1 " + dup.a02x1 + "、e01 ×4 " + dup.e01x4 + " / ×1 " + dup.e01x1
+      + "｜⑤反向：摘 gain ⇒ " + rev.noGain + "（还原 " + rev.noGainBack + "）、除数 8.8→4.4 ⇒ " + rev.halfK
+      + "（还原 " + rev.halfKBack + "）、摘 oncePerAction ⇒ a02×3 " + rev.noOnce + "（还原 " + rev.noOnceBack + "）"
+      + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n836 = "ERR " + (e && e.stack); }
+  add("C836", "琳奈溢彩命中回复=技能Lv10总倍率/8.8(六动作oncePerAction/删除linYcHit/变1+100不动/反向)", c836, n836);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
