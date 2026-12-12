@@ -239,6 +239,16 @@ export const resourceAnomalySource = String.raw`
       const total = Array.isArray(rows) ? rows.length : 0;
       const lastRow = total ? total - 1 : -1;
       const vals = axisVals || {};
+      // ★ resource-anomaly-owner-filter（2026-12-12）：**只扫当前 TEAM 成员的声明**。
+      //   为什么：_raAll() 是「全库声明表」（60 个角色，不分队伍），拿它直接扫本轴 ⇒ 不在队里的角色
+      //   也会被判定。现象（Wu 2026-12-12）：队伍 绯雪/洛瑟菈/穗穗 时，穗穗的延奏行显示
+      //   「本行生成【命弦·本流】」—— 那是**千咲**的资源（on:"hit" + anyChr + 无 when 的未知 gain，
+      //   声明侧记 genSkills:['*'] / genAnyChr:true ⇒ 以前会匹配任意角色的任意行）。
+      //   TEAM 口径 = 本轴真正出现的角色（rows[].chr）；不在队里的角色状态根本不参与这一场计算，
+      //   扫它只有假阳性。rows 为空（防御分支）时不启用过滤，行为与旧版一致。
+      const teamChars = new Set();
+      for (const r of (Array.isArray(rows) ? rows : [])) if (r && r.chr) teamChars.add(String(r.chr));
+      const teamScoped = teamChars.size > 0;
       // ★ H3（2026-12-12）：台账允许「同一行在别处再出现」另起一条（派生/重复事件把来源行续上）。
       //   判定层只看**本行动作那一条**（「derived」= 由派生事件开的追随记录）：追随记录里的
       //   生成/消耗事件本来也不会单独出现在旧台账里，跳过它们 ⇒ 异常面口径与 H3 修复前逐位相同，
@@ -258,18 +268,28 @@ export const resourceAnomalySource = String.raw`
       const fixedOf = (fix, decl, cap) => (fix
         ? { mode: fix.mode, amount: fix.mode === 'manual' ? fix.amount : (fix.mode === 'full' ? cap : null) } : null);
       for (const decl of _raAll()) {
+        // ① 只扫当前 TEAM 成员的声明（不在队里 ⇒ 本轴状态里根本没有它的格，扫它只有假阳性）
+        if (teamScoped && !teamChars.has(decl.chr)) continue;
         // 轴级输入已填 ⇒ 未知来源在本轴变成已知（用户显式给了数）⇒ 不再提示
         const axisKnown = decl.axisKeys.some(key => Number(vals[key]) > 0);
         const hasUnknown = !axisKnown && (decl.genSkills.length > 0);
         const isParam = decl.genKind === 'param';
+        // ★ resource-anomaly-owner-filter：来源拆两类 ——
+        //   · wildcardGen（'*'）= **无技能上下文**的来源（时间驱动 / 规则只写 on:"hit" 不写 when）；
+        //   · explicitGen = 声明里点名了技能的来源。
+        const wildcardGen = decl.genSkills.indexOf('*') >= 0;
+        const explicitGen = decl.genSkills.filter(name => name !== '*');
         let pending = null;
         for (const rec of records) {
           const before = rec.before?.[decl.chr]?.[decl.rid];
           const delta = rec.delta?.[decl.chr]?.[decl.rid];
           const skill = String(rec.skill || '');
           const owner = rec.chrName === decl.chr;
-          const isGen = (owner || decl.genAnyChr) &&
-            (decl.genSkills.indexOf(skill) >= 0 || decl.genSkills.indexOf('*') >= 0);
+          const skillHit = explicitGen.indexOf(skill) >= 0;
+          // ② 通配来源（时间驱动 / 无技能上下文）**只贴资源所有者本人的行**，不贴队友行 ——
+          //    「随时间获得」这类来源没有技能上下文，贴到队友行等于凭空给别人的行加一条生成归因。
+          // ③ 有明确 skills 的**跨角色**未知生成（anyChr + 点名技能）仍保留「发生那一行」的归因。
+          const isGen = owner ? (skillHit || wildcardGen) : (decl.genAnyChr && skillHit);
           if (isGen) {
             pending = { rowIndex: rec.rowIndex, t: rec.t, skill: skill };
             (genRows[rec.rowIndex] = genRows[rec.rowIndex] || []).push({

@@ -9,6 +9,7 @@ import {
   noteAnomalies, withFix,
 } from '../src/rotation/resourceAnomaly.js'
 import { rowStatusBadges } from '../src/rotation/axisRowBadges.js'
+import { resourceAnomalySource } from '../build/resourceAnomalySource.js'
 
 // ★ resource-anomaly-consumption（2026-12-11）：统一资源异常与消耗口径。
 //   口径四类：已知生成（自动扣、不标异常）｜未知生成（消耗方/被动方按「已知量够不够」分阻塞与非阻塞）｜
@@ -20,9 +21,18 @@ const row = (t, chr, skill, extra) => ({ t, chr, skill, mult: null, times: 1, re
 const axis = (team, rows, extra) => ({ version: 1, team, rows, ...(extra ?? {}) })
 const LBK = { main: '丽贝卡', sub1: '千咲', sub2: '守岸人' }
 const QX = { main: '布兰特', sub1: '守岸人', sub2: '穗穗' }
+const QX_OWNER = { main: '千咲', sub1: '守岸人', sub2: '穗穗' }
 const KTX = { main: '卡提希娅', sub1: '千咲', sub2: '守岸人' }
 const FX = { main: '绯雪', sub1: '洛瑟菈', sub2: '穗穗' }
 const byRes = (data, rid) => (data?.items ?? []).filter(item => item.rid === rid)
+// ★ resource-anomaly-owner-filter（2026-12-12）：合成数据的直测口 ——
+//   把**生产判定源码**（`build/resourceAnomalySource.js` 的 string）原样求值，只换 `window.DATA_STATES`，
+//   用来测「生产数据里暂时没有这个形状」的分支（点名技能的跨角色来源）。不复制判定逻辑。
+function raScanHarness(states) {
+  const win = { DATA_STATES: states, DATA_SKILLS_DB: {} }
+  // eslint-disable-next-line no-new-func
+  return new Function('window', `${resourceAnomalySource}; return { resAnomalyScan: resAnomalyScan };`)(win)
+}
 
 test('已知生成：消耗方按当前实际资源自动扣，不标异常（长离离火 / 赞妮焰光）', () => {
   // 长离：a11 +1 / r1 +4 都是原文明确数值 ⇒ 生成行不是「生成未知」，消耗方也不该有异常
@@ -205,9 +215,75 @@ test('行检查器 settings：只按行号切同一份判定（不各写一套�
   assert.equal(second.resourceAnomalies.length, 1)
   assert.equal(second.resourceAnomalies[0].rid, '喝彩')
   // ★ dmg-r5-form-c（2026-12-12）：【命弦·本流】的「随时间持续获得」是**无技能上下文**的来源
-  //   （`on:"hit"` + `anyChr`、无 `when` ⇒ 声明侧 genSkills 记 `*`）⇒ 它的「生成未知」会贴在本轴每一行
-  //   （与坎特蕾拉【迷离】的「水中每 5 秒 +1」同型）。a11 这一行只剩它，`喝彩` 不该再出现。
-  assert.deepEqual(second.resourceGenRows.map(item => item.rid), ['命弦本流'])
+  //   （`on:"hit"` + `anyChr`、无 `when` ⇒ 声明侧 genSkills 记 `*`）。
+  // ★ resource-anomaly-owner-filter（2026-12-12）：主库这条历史用例保留布兰特轴；
+  //   千咲不在本轴出现的角色集合里 ⇒ 她的通配来源不再贴到布兰特行。
+  assert.deepEqual(second.resourceGenRows.map(item => item.rid), [])
+})
+
+// ★ resource-anomaly-owner-filter（2026-12-12）：**资源异常不许串台**。
+//   现象（Wu 2026-12-12）：队伍 绯雪/洛瑟菈/穗穗 时，穗穗的延奏行显示「本行生成【命弦·本流】」—— 那是**千咲**的资源。
+//   根因两处：① `_raAll()` 是**全库声明表**（60 角色，不分队伍），`resAnomalyScan` 直接拿它扫本轴；
+//              ② 声明侧把「anyChr 且无 when 的未知 gain」记成 `genSkills:['*']`/`genAnyChr:true`
+//                 ⇒ 通配符匹配任意角色的任意行。
+//   判据四条：off-team 不显示 / 同队不串队友 / 本人行仍显示 / 明确指出技能的跨角色来源仍归到发生那一行。
+test('owner-filter：不在队伍里的角色资源不贴任何行（绯雪/洛瑟菈/穗穗 的延奏行）', () => {
+  // 千咲不在队里 ⇒ 她的【命弦·本流】不该在任何行出现（这正是报告里的现象）
+  const rows = [row(1, '绯雪', 'a21'), row(2, '穗穗', 'r21'), row(3, '洛瑟菈', 'r21')]
+  const result = simulateAxis(axis(FX, rows))
+  assert.deepEqual(result.resourceAnomalies.genRows, {}, '不在队里的角色不许往任何行贴生成归因')
+  assert.deepEqual(result.resourceAnomalies.items, [])
+  assert.equal((result.resourceAnomalies.genRows ?? {})[1], undefined, '穗穗延奏行不得显示千咲的资源')
+})
+
+test('owner-filter：同队也不串到队友行；通配来源只贴所有者本人行', () => {
+  // 千咲在队（QX_OWNER）+ 穗穗也在队：穗穗那一行不许出现【命弦·本流】，千咲自己的两行照旧显示。
+  // 主库 qx-energy-formula 后【锯环残响】已是已知生成，不再进未知生成归因 ⇒ 只断言【命弦·本流】。
+  const mixed = simulateAxis(axis(QX_OWNER, [row(1, '千咲', 'a01'), row(9, '穗穗', 'r21')]))
+  assert.deepEqual((mixed.resourceAnomalies.genRows ?? {})[0].map(item => item.rid), ['命弦本流'],
+    '所有者本人行仍显示自己的通配来源')
+  assert.equal((mixed.resourceAnomalies.genRows ?? {})[1], undefined, '队友行不贴别人的通配来源')
+  // 千咲自己的两行（a01 / r21）都算「本人行」⇒ 都显示（r21 只剩通配来源）
+  const own = simulateAxis(axis(QX_OWNER, [row(1, '千咲', 'a01'), row(2, '千咲', 'r21')]))
+  assert.deepEqual(own.resourceAnomalies.genRows[0].map(item => item.rid), ['命弦本流'])
+  assert.deepEqual(own.resourceAnomalies.genRows[1].map(item => item.rid), ['命弦本流'])
+})
+
+test('owner-filter：明确指出技能的跨角色来源仍归到「发生那一行」', () => {
+  // 生产数据里没有「anyChr + 点名技能 + 未知 gain」的资源 ⇒ 用同一份**生产判定源码**做合成数据直测
+  // （判定函数原样求值，不复制副本）：声明者 甲，来源规则 anyChr 且点名声骸技能 x1（乙施放）。
+  const { resAnomalyScan } = raScanHarness({
+    甲: {
+      res: { r: { label: '测试资源', max: 10, gen: 'unknown', genWhy: '合成：点名技能的跨角色未知来源' } },
+      rules: [{ on: 'hit', phase: 'pre', anyChr: true, when: { skills: ['x1'] }, gain: { r: "axisVal('probeGain')" } }],
+    },
+  })
+  const ledger = [
+    { rowIndex: 1, t: 2, chrName: '乙', skill: 'x1', before: { 甲: { r: 3 } }, delta: { 甲: { r: 1 } } },
+    { rowIndex: 2, t: 3, chrName: '乙', skill: 'x2', before: { 甲: { r: 4 } }, delta: { 甲: { r: 0 } } },
+  ]
+  const rows = [row(1, '甲', 'a01'), row(2, '乙', 'x1'), row(3, '乙', 'x2')]
+  const scan = resAnomalyScan(rows, ledger, {})
+  assert.deepEqual((scan.genRows[1] ?? []).map(item => item.rid), ['r'], '乙那一行（施放 x1）要保留生成归因')
+  assert.equal(scan.genRows[2], undefined, '乙的 x2 不在点名技能里 ⇒ 不贴')
+  assert.equal(scan.genRows[0], undefined, '没有生成记录的行不贴（通配不会把 owner 的行也点亮）')
+})
+
+test('owner-filter：通配来源（anyChr + 无 when）在合成数据上也只贴本人行', () => {
+  const { resAnomalyScan } = raScanHarness({
+    甲: {
+      res: { r: { label: '时间驱动', max: 10, gen: 'unknown', genWhy: '合成：随时间持续获得' } },
+      rules: [{ on: 'hit', phase: 'pre', anyChr: true, gain: { r: "axisVal('probePerSec')" } }],
+    },
+  })
+  const ledger = [
+    { rowIndex: 0, t: 1, chrName: '乙', skill: 'x1', before: { 甲: { r: 1 } }, delta: { 甲: { r: 1 } } },
+    { rowIndex: 1, t: 2, chrName: '甲', skill: 'a01', before: { 甲: { r: 2 } }, delta: { 甲: { r: 1 } } },
+  ]
+  const rows = [row(1, '甲', 'a01'), row(2, '乙', 'x1')]
+  const scan = resAnomalyScan(rows, ledger, {})
+  assert.equal(scan.genRows[0], undefined, '队友（乙）的行不贴通配来源')
+  assert.deepEqual((scan.genRows[1] ?? []).map(item => item.rid), ['r'], '所有者本人行仍显示')
 })
 
 test('轴行状态徽章：未处置标「资源异常」，生成量未知的行标「生成未知」', () => {
