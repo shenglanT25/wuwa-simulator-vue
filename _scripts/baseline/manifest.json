@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-12T02:42:49.510Z",
+ "generatedAt": "2026-12-12T03:01:55.881Z",
  "engine": {
-  "git": "668063a",
+  "git": "ab771b4",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "ef3a47594ee0439eaf53c19db5d87f4fc0c09d3f6b67570646ecf296a35e3c64",
+  "htmlSha": "3a75323848c3b6edb5bb98c4bf9d845e5512206094c2cde2e117485fda0c7838",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -198,7 +198,7 @@
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
-   "sha256": "dcf16a87812de5b04bfc564a6b78f1301166719d83c94cc8cca893bab5a485d2"
+   "sha256": "513f55b826bdf9f4c75e72217fc8188597f14f762ffa26ea1a41062f3581c709"
   },
   {
    "path": "_scripts/baseline/cards/渊武.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "644f0d59d935f06be11752843e26a2eb22edcb14d2687536ab813ba62b797ff9"
+   "sha256": "77f258f8ba9b7ccf837f6b66fdc3afab47cd776e0f2187bf916b763e71107b58"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -2046,9 +2046,9 @@
   }
  ],
  "relock": {
-  "mode": "verified",
+  "mode": "pending",
   "reason": "dmg-g6-readers（W-27·ADR-10）：删静态 qing_lock（a01 触发 / deep +65% / team:true）后，comp/清宵~赞妮 两张卡由 1.433333 回到 1.000000（原文只加深清宵本人 5 类技能）；炽霞【加麻加辣】接真层数但官方轴无 e11 行 ⇒ 0 漂移",
-  "at": "2026-12-12T02:42:49.606Z",
+  "at": "2026-12-12T03:01:55.984Z",
   "oldValues": [
    {
     "file": "_scripts/baseline/cards/清宵.json",
@@ -2119,6 +2119,80 @@
    }
   ],
   "history": [
+   {
+    "at": "2026-12-12T03:01:55.986Z",
+    "mode": "pending",
+    "reason": "dmg-g6-readers（W-27·ADR-10）：删静态 qing_lock（a01 触发 / deep +65% / team:true）后，comp/清宵~赞妮 两张卡由 1.433333 回到 1.000000（原文只加深清宵本人 5 类技能）；炽霞【加麻加辣】接真层数但官方轴无 e11 行 ⇒ 0 漂移",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/cards/清宵.json",
+      "id": "panel/清宵",
+      "changed": 12,
+      "changes": [
+       {
+        "path": "comps[0].expect.targetDmg",
+        "from": 131558.588,
+        "to": 91785.062
+       },
+       {
+        "path": "comps[0].expect.targetParts[0].dmg",
+        "from": 131558.588,
+        "to": 91785.062
+       },
+       {
+        "path": "comps[0].expect.targetBuffIds",
+        "from": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem"
+       },
+       {
+        "path": "comps[0].expect.ratio",
+        "from": 1.433333,
+        "to": 1
+       },
+       {
+        "path": "comps[0].expect.expectRange[0]",
+        "from": 1.35,
+        "to": 1
+       },
+       {
+        "path": "comps[0].expect.expectRange[1]",
+        "from": 1.55,
+        "to": 1
+       },
+       {
+        "path": "comps[1].expect.targetDmg",
+        "from": 131558.588,
+        "to": 91785.062
+       },
+       {
+        "path": "comps[1].expect.targetParts[0].dmg",
+        "from": 131558.588,
+        "to": 91785.062
+       },
+       {
+        "path": "comps[1].expect.targetBuffIds",
+        "from": "qing_lock/wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem",
+        "to": "wp:zan:0/wp:zan:1/wp:zan:top:atk/zan_set5_crit/zan_talent_elem"
+       },
+       {
+        "path": "comps[1].expect.ratio",
+        "from": 1.433333,
+        "to": 1
+       },
+       {
+        "path": "comps[1].expect.expectRange[0]",
+        "from": 1.4,
+        "to": 1
+       },
+       {
+        "path": "comps[1].expect.expectRange[1]",
+        "from": 1.47,
+        "to": 1
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-12T02:42:49.672Z",
     "mode": "verified",
@@ -3474,35 +3548,6 @@
         "path": "expect.hits[9].buffIds",
         "from": "ckml_p5a_卡卡罗/ckml_p5b_卡卡罗/kk_c2_skill/kk_c4_team/kk_pass_skill/wp:卡卡罗:0/wp:卡卡罗:top:er",
         "to": "ckml_p5a_卡卡罗/ckml_p5b_卡卡罗/kk_c2_skill/kk_c3_elem/kk_c4_team/kk_pass_skill/wp:卡卡罗:0/wp:卡卡罗:top:er"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-10T21:26:25.953Z",
-    "mode": "verified",
-    "reason": "B0 集成（2026-12-11）：W-15 黄金的裁量 resGate/enter 语义改正（cut 卡回 91,762）、W-02 爱弥斯 C3 25% 两臂模态互斥（回旧值）、W-06 椿 C6 两分句、W-23 布兰特 ER→fixAtk 互斥、W-16 珂莱塔灵萃充满门、W-31 坎特蕾拉治疗门等 21 条真缺陷修复；comp/忌炎~莫特斐/e1/noEat 比值末位重录 1.096728691→1.096728707",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/忌炎.json",
-      "id": "panel/忌炎",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "comps[1].expect.expectExact",
-        "from": 1.096729,
-        "to": 1.096729
-       },
-       {
-        "path": "comps[1].expect.expectRange[0]",
-        "from": 1.096729,
-        "to": 1.096729
-       },
-       {
-        "path": "comps[1].expect.expectRange[1]",
-        "from": 1.096729,
-        "to": 1.096729
        }
       ]
      }
