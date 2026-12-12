@@ -17805,12 +17805,14 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,yhSfHit,jxQiHit,qxMxPerSec,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt,bltHcGain,agsZsGain,agsQbGain,ankSxzGain,shTshHit"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,yhSfHit,jxQiHit,qxMxPerSec,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,lyShihunGain,zzLyGain,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain,qingQinHit,qingJianHit,qingXinHit,qsMistDrink,lokImagHit,lokImagCharge,znKdHit,gblZuihuoHit,ktyXhAt,bltHcGain,agsZsGain,agsQbGain,ankSxzGain,shTshHit"
       && o.defs.linFlowDir === 1 && o.defs.linCombat === 1 && o.defs.linChargeTicks === 0
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
-      // ★ critical-resource-fix（2026-12-10）：绯雪【无常世】脱战时刻 + 三条「单次回复量原文未给」的输入
-      //   （穗穗水云息/芳菲信、绯雪寒意）全部默认 **-1 / 0** —— 缺外参 ⇒ 轴级输入 + 固定默认，**不许猜数字**。
-      && o.defs.fxOutAt === -1 && o.defs.ssSyxHit === 0 && o.defs.ssFfxHit === 0 && o.defs.fxHyHit === 0
+      // ★ critical-resource-fix（2026-12-10）：绯雪【无常世】脱战时刻 + 两条「单次回复量原文未给」的输入
+      //   （穗穗水云息/芳菲信）默认 **-1 / 0** —— 缺外参 ⇒ 轴级输入 + 固定默认，**不许猜数字**。
+      // ★ suisui-energy-formula（2026-12-12）：穗穗两条改「默认倍率公式、手填仅覆盖」（def 仍 0 = 未填哨兵）；
+      //   绯雪 `fxHyHit` **已删除**（s11 改 163.54/4.7306 自动）⇒ 本键表里不再有它。
+      && o.defs.fxOutAt === -1 && o.defs.ssSyxHit === 0 && o.defs.ssFfxHit === 0
       // ★ dmg-res-g4（2026-12-12）：灯灯黄/红灯光能、琳奈溢彩、莫特斐怒气 —— 五条「单次量原文未给」的输入默认 **0**
       && o.defs.ddHuangHit === 0 && o.defs.ddHongHit === 0 && o.defs.linYcHit === 0 && o.defs.mtNuHit === 0 && o.defs.mtNuExtra === 0
       // ★ dmg-res-g6（2026-12-12）：炽霞【热压弹】/ 丹瑾【彤华】两条「单次量原文未给」的输入默认 **0**
@@ -17888,8 +17890,9 @@ export async function runAll() {
       + " 爆伤暂时失效」：开关默认 0 = 不判位置（旧口径）、离界时段默认 -1/-1 = 本轴不离界 ⇒ 旧轴一位不动）"
       + "；`ssOut2From`·`ssOut2To`·`ssOut3From`·`ssOut3To` 是 parallel/fieldpos-multi（C695 扩展）加的第 2/3 段离界"
       + "（每段半开 `[起, 止)`，默认 -1/-1 = 该段不用 ⇒ 单段与旧轴一位不动）"
-      + "；`fxOutAt`·`ssSyxHit`·`ssFfxHit`·`fxHyHit` 是 critical-resource-fix（2026-12-10）加的（绯雪【无常世】脱战时刻 "
-      + "默认 -1 = 不建模；三条「单次回复量原文未给」的输入默认 0 = 不凭空造数字）；`ssXwFfx` 默认由 0 改 **-1 = 读真实"
+      + "；`fxOutAt`·`ssSyxHit`·`ssFfxHit` 是 critical-resource-fix（2026-12-10）加的（绯雪【无常世】脱战时刻 "
+      + "默认 -1 = 不建模；两条「单次回复量原文未给」的输入默认 0）；★ suisui-energy-formula（2026-12-12）后"
+      + "穗穗这两条已改**默认倍率公式、手填仅覆盖**，绯雪 `fxHyHit` 已删除（s11 = 163.54/4.7306）；`ssXwFfx` 默认由 0 改 **-1 = 读真实"
       + "【芳菲信】**（0 = 显式不消耗、>0 = 显式覆盖）"
       + "；`wdDyHit`·`wdTnHit`·`wdCwHit`·`wdAlHit` 是 wanderer-resources（2026-12-10）加的（漂泊者四属性四条"
       + "「单次回复/积攒量原文未给」的输入，**全部默认 0 = 不凭空造数字**；气动【弦风息】原文全给了数 ⇒ 无输入）"
@@ -58140,20 +58143,26 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       // ② 形态：a21 **扣完**之后的余量决定架势（Wu 17:43：a21 必须判 take 之后）；归刃 r11 ⇒ 0；诊断：寒意 < 95 施放 a21 ⇒ jhBlocked+1
       var a = st(sim([mk('r01',1), mk('a21',2,{fxJh:0, fxHy:0})]));
       out.form = { jhLow: a['居合架势'], blkLow: a['jhBlocked'] };
-      var b = st(sim([mk('r01',1), mk('e11',2), mk('s11',3), mk('a21',4,{fxJh:0})], 0, { fxHyHit: 80 }));  // 50+75+80 = 205，扣 100 余 105 ⇒ 进
+      // ★ suisui-energy-formula（2026-12-12）：s11 改 163.54/4.7306 自动、fxHyHit 轴级已删除 ⇒ 阈值臂一律用
+      //   **真实技能序列**凑（不能用 fxHy 起手量：r01 见心会先清空 hy 再 +50 ⇒ 轴起手值被清掉）。
+      //   这里 50(r01) + 75(e11) + 75(e21) + 34.5705(s11) = 234.5705，扣 100 余 134.5705 ⇒ 进
+      var b = st(sim([mk('r01',1), mk('e11',2), mk('e21',3), mk('s11',4), mk('a21',5,{fxJh:0})]));  // 234.5705 扣 100 余 134.5705 ⇒ 进
       out.form.jhFull = b['居合架势']; out.form.blkFull = b['jhBlocked'];
       var c = st(sim([mk('a21',1,{fxJh:1, fxHy:300}), mk('r11',2,{fxJh:1, fxHy:300})]));
       out.form.afterR11 = c['居合架势'];
       // ③b 自动进入 / 保持 / 结束（Wu 2026-12-12 17:43 批准的「按键自动成功」近似）
       function jh(rows, axis){ return st(sim(rows, 0, axis))['居合架势']; }
+      // ★ suisui-energy-formula（2026-12-12）：fxHyHit 轴级已删除 ⇒ 阈值臂改用**真实技能序列**凑
+      //   （轴行 fxHy 起手值会被 r01 见心的「清空后 +50」抹掉，所以不能拿它当旋钮）；
+      //   s11 现在自动 +34.5705（163.54/4.7306）——它是其中三臂的唯一小数来源。
       out.auto = {
-        h100: jh([mk('r01',1), mk('a11',2), mk('a12',3), mk('s11',4)], { fxHyHit: 23 }),     // 50+10.415+16.920+23 = 100.33 ⇒ 1
-        h99:  jh([mk('r01',1), mk('a11',2), mk('a12',3), mk('s11',4)], { fxHyHit: 22 }),     // 99.33 ⇒ 0
-        afterE11: jh([mk('r01',1), mk('e11',2)]),                                            // 50+75 = 125 ⇒ 1
-        a21keep: jh([mk('r01',1), mk('e11',2), mk('s11',3), mk('a21',4)], { fxHyHit: 105 }), // 230 扣 100 = 130 ⇒ 1（保持）
-        a21drop: jh([mk('r01',1), mk('e11',2), mk('s11',3), mk('a21',4)], { fxHyHit: 74 }),  // 199 扣 100 = 99 ⇒ 0（结束）
-        airBefore: jh([mk('r01',1), mk('a11',2), mk('a12',3), mk('s11',4)], { fxHyHit: 5 }), // 82.33 ⇒ 0
-        airEnter: jh([mk('r01',1), mk('a11',2), mk('a12',3), mk('s11',4), mk('空11',5)], { fxHyHit: 5 }), // 82.33+20.31 = 102.65 ⇒ 1
+        h100: jh([mk('r01',1), mk('s11',2), mk('a12',3)]),    // 50+34.5705+16.9196 = 101.4901 ⇒ 1
+        h99:  jh([mk('r01',1), mk('a14',2), mk('a12',3)]),    // 50+31.6345+16.9196 = 98.5541 ⇒ 0（落在 95~100 ⇒ 无 95 容差）
+        afterE11: jh([mk('r01',1), mk('e11',2)]),             // 50+75 = 125 ⇒ 1
+        a21keep: jh([mk('r01',1), mk('e11',2), mk('e21',3), mk('s11',4), mk('a21',5)]), // 234.5705 扣 100 = 134.5705 ⇒ 1（保持）
+        a21drop: jh([mk('r01',1), mk('e11',2), mk('s11',3), mk('a21',4)]),              // 159.5705 扣 100 = 59.5705 ⇒ 0（结束）
+        airBefore: jh([mk('r01',1), mk('a14',2), mk('a12',3)]),                 // 98.5541 ⇒ 0
+        airEnter: jh([mk('r01',1), mk('a14',2), mk('a12',3), mk('空11',5)]),    // 98.5541+20.3124 = 118.8665 ⇒ 1
       };
       var zr = sim([mk('r01',1), mk('z11',2)]), zhs = zr.hits || [];
       out.sink = [zhs.length, zhs.length ? zhs[0].dmg : 0];   // 沉息：z11 一施放就照算（不建按住时长）
@@ -58213,7 +58222,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
 
   // ==========================================================================
 // ==========================================================================
-  //  C822 · feixue-hy-gain（2026-12-12）：绯雪【寒意】回复的**生成量 / 未知入口 / 溢出封顶**
+  //  C822 · feixue-hy-gain（2026-12-12）：绯雪【寒意】回复的**生成量 / s11 公式 / 溢出封顶**
   // ------------------------------------------------------------
   //  原文（`_scripts\_appfeng-cache\1108.json` skill[2]【寒意】，逐字）：
   //    「【寒意】上限300点。施放霜罚·白玉切、霜罚·落华期间，或是除重击·枯霜·预求身以外的
@@ -58231,6 +58240,9 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   //      空11 96.09（28.83+28.83+38.43）｜空12 104.36（26.09×4）｜空13 111.60（空中下落攻击）；
   //      e11/e21 = **75**（Wu 实测常数，不是倍率换算）。台账保留小数、**不逐段取整**。
   //    · 满值位 `hyFull` = `res.hy >= 300`（**精确门槛**，无 285 容差）；100 门槛 `jhBlocked` = `res.hy < 100`。
+  //    · ★ suisui-energy-formula（2026-12-12 20:14 · Wu）：**闪避反击·预求身 s11 也是普攻转换** ⇒ 生成量 =
+  //      1108.json Lv10 总倍率 **163.54 / 4.7306 = 34.5705**（自动，不再读轴级）；轴级 `fxHyHit` **已删除**，
+  //      故【寒意】`gen: unknown → known`（本臂断言 `d.res[2] === 'known'` 且 `d.axGone === true`）。
   //    · 溢出封顶：`hy` 的 `max: 300` 由引擎 `_set` 夹取 ⇒ 生成量再大台账也只到 300。
   //    · `oncePerAction` = 每**施放**一次，不按 hit 段数重复（a13 5 段只加一次）。
   //  四件套（113 号）：
@@ -58239,7 +58251,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   //    ② **成对臂**：单动作 9 个精确值 ↔ 0；满值 299.9 不满 ↔ 300 满；门槛 99 不可 ↔ 100 可；
   //       **6 个「溢出组合」逐个读溢出前的精确值（临时放大 max）↔ 还原后同一批轴全封顶 300**；
   //       28 个 a11 = 291.63（未封顶，见证精度）↔ 29 个 a11 = 302.04（跨界，封顶 300）；多 hit 不重复；
-  //       C2 +50；form 门；未知入口 s11 默认 0 ↔ 填 7。
+  //       C2 +50；form 门；s11 自动 34.5705（轴级入口已删，`oneFill === undefined`）。
   //    ③ **现场改坏必红**（6 处，逐处还原）：摘 ⑧a 的 `gain` / 摘 `oncePerAction` /
   //       满值改 `>= 400`（⇒ 永不满足）/ 门槛改 `< 95`（⇒ 95 也判不可）/ `take` 改回写死 `100`
   //       （寒意被扣成负数）/ 把 ⑧a 的 `if` 改成 `true`（常世身也回）。
@@ -58266,17 +58278,17 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       }
       function mech(r){ return (r.mech || {})['绯雪'] || {}; }
       // ---- 规则定位（结构特征，不写死下标）----
-      var iGain = -1, iUnk = -1, iFull = -1, iBlk = -1, iTake = -1;
+      var iGain = -1, iS11 = -1, iFull = -1, iBlk = -1, iTake = -1;
       for (var i = 0; i < R.length; i++) {
         var r = R[i];
         if (r.gain && typeof r.gain.hy === 'string' && r.gain.hy.indexOf("code === 'e11'") >= 0) iGain = i;
-        if (r.gain && String(r.gain.hy) === "axisVal('fxHyHit')") iUnk = i;
+        if (r.gain && String(r.gain.hy) === "163.54 / 4.7306") iS11 = i;
         if (r.set && r.set.hyFull != null) iFull = i;
         if (r.gain && r.gain.jhBlocked != null) iBlk = i;
         if (r.take && r.take.hy != null) iTake = i;
       }
       var AXL = ((window.DATA_AXIS_FIELDS || {})._axis || { fields: [] }).fields || [];
-      var axHyHit = null; AXL.forEach(function(f){ if (f && f.key === 'fxHyHit') axHyHit = f; });
+      var axHyHit = null; AXL.forEach(function(f){ if (f && f.key === 'fxHyHit') axHyHit = f; });   // ★ 2026-12-12：应恒为 null（已删除）
       var rowHy = null;
       (((window.DATA_AXIS_FIELDS || {})['绯雪'] || {}).fields || []).forEach(function(f){ if (f && f.key === 'hy') rowHy = f; });
       var out = {};
@@ -58284,8 +58296,8 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       out.decl = {
         gain: iGain >= 0 ? [R[iGain].on, R[iGain].phase, JSON.stringify((R[iGain].when || {}).skills || null),
           R[iGain].oncePerAction === true, String(R[iGain].gain.hy), String(R[iGain].if || '')] : null,
-        unk: iUnk >= 0 ? [R[iUnk].on, R[iUnk].phase, JSON.stringify((R[iUnk].when || {}).skills || null),
-          R[iUnk].oncePerAction === true, String(R[iUnk].gain.hy), String(R[iUnk].if || '')] : null,
+        s11: iS11 >= 0 ? [R[iS11].on, R[iS11].phase, JSON.stringify((R[iS11].when || {}).skills || null),
+          R[iS11].oncePerAction === true, String(R[iS11].gain.hy), String(R[iS11].if || '')] : null,
         full: iFull >= 0 ? [R[iFull].on, R[iFull].phase, String(R[iFull].set.hyFull), String(R[iFull].if || '')] : null,
         blk: iBlk >= 0 ? [R[iBlk].on, R[iBlk].phase, String(R[iBlk].if || ''), String(R[iBlk].gain.jhBlocked),
           JSON.stringify((R[iBlk].when || {}).skill || null)] : null,
@@ -58293,9 +58305,9 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
         res: [S.res.hy.max, S.res.hy.init, String(S.res.hy.gen || ''), String(S.res.hy.genWhy || '').length > 0],
         fullRes: [S.res.hyFull.flag === true, S.res.hyFull.internal === true, S.res.hyFull.init === false],
         blkRes: [S.res.jhBlocked.max, S.res.jhBlocked.init],
-        ax: axHyHit ? [axHyHit.def, String(axHyHit.label || '')] : null,
+        ax: axHyHit ? [axHyHit.def, String(axHyHit.label || '')] : null, axGone: axHyHit === null,
         row: rowHy ? [rowHy.row, rowHy.def, rowHy.max] : null,
-        idx: [iGain, iUnk, iFull, iBlk, iTake],
+        idx: [iGain, iS11, iFull, iBlk, iTake],
       };
       // ---- 段数事实（多 hit 的靶）----
       out.segs = {};
@@ -58309,7 +58321,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       FIVE.concat(['e11','e21','空11','空12','空13','s11']).forEach(function(s){
         out.one[s] = mech(sim([mk('r01', 1), mk(s, 2)], 0)).hy - 50;
       });
-      out.oneFill = mech(sim([mk('r01', 1), mk('s11', 2)], 0, { fxHyHit: 7 })).hy - 50;
+      out.oneFill = undefined;   // ★ 2026-12-12：fxHyHit 轴级已删除 ⇒ 不再有「手填 s11」臂（s11 走公式，见 out.one.s11）
       out.five = mech(sim([mk('r01', 1)].concat(FIVE.map(function(s, k){ return mk(s, 2 + k * 0.1); })), 0)).hy;
       // ---- ② 满值位：精确门槛 300 ----
       out.f299 = mech(sim([mk('a11', 1, { fxHy: 299.9 })], 0)).hyFull;
@@ -58404,20 +58416,20 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     const near = (a, b, eps = 1e-9) => Math.abs(Number(a) - Number(b)) < eps;
     const close = (a, b, eps = 1e-3) => Math.abs(Number(a) - Number(b)) <= eps;
     const d = o.decl || {}, rev = o.rev || {}, one = o.one || {}, segs = o.segs || {}, dup = o.dup || {};
-    const g = d.gain || [], u = d.unk || [], fu = d.full || [], bl = d.blk || [], tk = d.take || [];
+    const g = d.gain || [], u = d.s11 || [], fu = d.full || [], bl = d.blk || [], tk = d.take || [];
     const _dA = [g[0] === 'hit', g[1] === 'after', g[3] === true,
       g[2] === '["e11","e21","a11","a12","a13","a14","a15","空11","空12","空13"]',
       /e11.*e21.*?75/.test(g[4]) && /49\.27 \/ 4\.7306/.test(g[4]) && /80\.04 \/ 4\.7306/.test(g[4])
         && /167\.72 \/ 4\.7306/.test(g[4]) && /149\.65 \/ 4\.7306/.test(g[4]) && /121\.64 \/ 4\.7306/.test(g[4])
         && /96\.09 \/ 4\.7306/.test(g[4]) && /104\.36 \/ 4\.7306/.test(g[4]) && /111\.60 \/ 4\.7306/.test(g[4]),
       String(g[5]).indexOf('fxForm === 1') >= 0,
-      u[0] === 'hit', u[1] === 'after', u[2] === '["s11"]', u[3] === true, u[4] === "axisVal('fxHyHit')",
+      u[0] === 'hit', u[1] === 'after', u[2] === '["s11"]', u[3] === true, u[4] === "163.54 / 4.7306",
       fu[2] === 'res.hy >= 300', fu[3] === '',
       bl[2] === 'res.hy < 100', bl[4] === '"a21"', /min\(res\.hy, 100\)/.test(tk[0]),
-      d.res[0] === 300, d.res[1] === 300, d.res[2] === 'unknown', d.res[3] === true,
+      d.res[0] === 300, d.res[1] === 300, d.res[2] === 'known', d.res[3] === true,
       d.fullRes[0] === true, d.fullRes[1] === true, d.fullRes[2] === true,
       d.blkRes[0] === 999, d.blkRes[1] === 0,
-      !!d.ax, d.ax && d.ax[0] === 0, d.ax && /未知/.test(d.ax[1]),
+      d.ax === null && d.axGone === true,      // ★ 2026-12-12：`fxHyHit` 轴级输入**已删除**（s11 改公式）
       !!d.row, d.row && d.row[0] === 'fxHy', d.row && d.row[1] === 300, d.row && d.row[2] === 300,
       (d.idx || []).every((x) => x >= 0), d.idx[3] < d.idx[4]];
     const declOk = _dA.every(Boolean);
@@ -58431,7 +58443,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       && close(one.a15, RATE.a15 / K, 1e-9)
       && close(one['空11'], RATE['空11'] / K, 1e-9) && close(one['空12'], RATE['空12'] / K, 1e-9)
       && close(one['空13'], RATE['空13'] / K, 1e-9)
-      && near(one.e11, 75) && near(one.e21, 75)
+      && near(one.e11, 75) && near(one.e21, 75) && close(one['s11'], 163.54 / K, 1e-9)
       && near(one.a11 + one.a12 + one.a13 + one.a14 + one.a15, 120.1369, 1e-3);
     // 满值位：精确门槛 300（284/295/299.9 都不满）
     const fullOk = o.f284 === false && o.f295 === false && o.f299 === false && o.f300 === true;
@@ -58451,7 +58463,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     const c2Ok = near((o.c2 || {}).hy, 250) && near((o.c2 || {}).hy2, 0)
       && near((o.c0 || {}).hy, 150);
     const formOk = near(o.form0, 200) && close(o.form1, 50 + RATE.a11 / K, 1e-9);
-    const uOk = near(one['s11'], 0) && near(o.oneFill, 7);
+    const uOk = close(one['s11'], 163.54 / K, 1e-9) && o.oneFill === undefined;
     const revOk = near(rev.noGain, 50) && close(rev.noGainBack, 50 + RATE.a11 / K, 1e-9)
       && close(rev.noOnce, 5 * RATE.a13 / K, 1e-9) && close(rev.noOnceBack, RATE.a13 / K, 1e-9)
       && rev.full400 === false && rev.full400Back === true
@@ -58461,11 +58473,11 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       && o.restore === true;
     c822 = !!declOk && segOk && genOk && fullOk && gateOk && overOk && dedupeOk && c2Ok && formOk && uOk && revOk;
     n822 = "①声明 规则#" + JSON.stringify(d.idx || []) + "（37 条形状项 " + (_dA.every(Boolean) ? "全真" : "有不符：" + JSON.stringify(_dA.map((v, i) => v ? 1 : i).filter((x) => x !== 1)) + "）")
-      + "：生成档 " + JSON.stringify((g[4] || '').slice(0, 90)) + "…／未知档 " + JSON.stringify(u.slice(0, 5))
+      + "：生成档 " + JSON.stringify((g[4] || '').slice(0, 90)) + "…／s11 档 " + JSON.stringify(u.slice(0, 5))
       + "／满值位 " + JSON.stringify(fu) + "／100门槛 " + JSON.stringify(bl) + "／a21 take " + JSON.stringify(tk)
       + "（门槛必须排在 take 之前：idx " + (d.idx || [])[3] + " < " + (d.idx || [])[4] + "）"
       + "／资源 hy [" + (d.res || []).join('/') + "]、hyFull " + JSON.stringify(d.fullRes) + "、jhBlocked " + JSON.stringify(d.blkRes)
-      + "／轴级输入 fxHyHit def=" + ((d.ax || [])[0]) + " label「" + ((d.ax || [])[1]) + "」／行字段 " + JSON.stringify(d.row)
+      + "／轴级输入 fxHyHit 已删除=" + (d.axGone === true) + "（s11 改 163.54/4.7306 自动）／行字段 " + JSON.stringify(d.row)
       + "｜②段数事实 " + JSON.stringify(segs)
       + "｜③生成量（Lv10 倍率 / 4.7306）：a11 " + one.a11 + "｜a12 " + one.a12 + "｜a13 " + one.a13
       + "｜a14 " + one.a14 + "｜a15 " + one.a15 + "｜空11 " + one['空11'] + "｜空12 " + one['空12'] + "｜空13 " + one['空13']
@@ -58477,7 +58489,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "｜28个1 " + ex.g28 + "｜29个1 " + ex.h29 + " → 全部 " + JSON.stringify(cp)
       + "｜⑦按施放一次：a13 同 ev 5 派 " + dup.five + "、1 派 " + dup.one + "、换 ev 两次 " + dup.other
       + "；空11 3 派 " + dup.air3 + "、1 派 " + dup.air1
-      + "｜⑧未知入口 s11 默认 " + one['s11'] + "、填 7 后 " + o.oneFill
+      + "｜⑧s11 自动生成 " + one['s11'] + "（163.54/4.7306，无手填入口）"
       + "｜⑨C2 额外+50：2 链 " + (o.c2 || {}).hy + "/余 " + (o.c2 || {}).hy2 + "、0 链 " + (o.c0 || {}).hy
       + "｜⑩form 门：常世身 " + o.form0 + "（不回）、预求身 " + o.form1
       + "｜⑪反向：摘 gain ⇒ " + rev.noGain + "（还原 " + rev.noGainBack + "）、摘 oncePerAction ⇒ 同 ev 5 派 " + rev.noOnce
@@ -58486,7 +58498,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "、take 写死 100 ⇒ " + rev.rawTake + "（还原 " + rev.rawTakeBack + "）、摘 form 门 ⇒ " + rev.noForm + "（还原 " + rev.noFormBack + "）"
       + "｜⑫逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n822 = "ERR " + (e && e.stack); }
-  add("C822", "绯雪寒意回复(总倍率/4.7306·霜罚75·溢出封顶300·精确门槛100/300·多hit不重复·s11手填·反向)", c822, n822);
+  add("C822", "绯雪寒意回复(总倍率/4.7306·霜罚75·s11自动163.54·溢出封顶300·精确门槛100/300·多hit不重复·fxHyHit已删·反向)", c822, n822);
 
   // ★ dmg-queue-k1-pilot（2026-12-12 · parallel/dmg-queue-k1-pilot）：**K1 牌型队列原语**（首个试点 = 弗洛洛【乐声】）。
   //   守九件事（每条都可单独摘坏）：
@@ -59053,6 +59065,238 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n829 = "ERR " + (e && e.stack); }
   add("C829", "卡提希娅神权之意×显化风蚀加深50%(effectdeep/窗末/受益者team/反向)", c829, n829);
+
+  // ==========================================================================
+  //  C830 · suisui-energy-formula（2026-12-12）：穗穗【水云息】/【芳菲信】命中回复 = **倍率公式 + 手填覆盖**
+  // ------------------------------------------------------------
+  //  原文（`_scripts\_appfeng-cache\1110.json` skill[2] 穗摇金，逐字）：
+  //    「【水云息】获取规则 上限120点。浣尘时期间：·普攻·浣尘时、闪避反击·浣尘时命中目标时，回复【水云息】。
+  //      ·施放共鸣技能·浣尘时期间为队伍中登场角色时，回复40点【水云息】。·施放闪避·拨云雾见触发成功闪避时，回复35点【水云息】。」
+  //    「【芳菲信】获取规则 上限600点。濯雨时期间：·普攻·濯雨时、重击·濯雨时命中目标时，回复【芳菲信】。
+  //      ·施放共鸣技能·濯雨时期间为队伍中登场角色时，回复100点【芳菲信】。·施放闪避·拨云雾见触发成功闪避时，回复102点【芳菲信】。」
+  //  Wu 2026-12-12 口径：**命中回复不再是「未知」**，默认按技能 **Lv10 总倍率**换算 ——
+  //    浣尘时（a01/a02/a03/a04/s1）= 该技能总倍率 / 3.579；濯雨时（a11/a12/a13/a14/z1）= 该技能总倍率 / 0.94。
+  //    轴级 `ssSyxHit`/`ssFfxHit` 只剩「手填覆盖」职责：`axisProvided(key)` 为真才读 `axisVal(key)`（**含填 0**）。
+  //  ⚠ 「成功闪避 +35 / +102」原文有数，但引擎**没有 `dodgeSuccess` 事件档** ⇒ 状态 = **待通用 dodgeSuccess
+  //    事件接入**（Wu 20:16：通用事件另开 lane，本批不自动、也不在角色规则里写代理）。本臂**不断言它** ——
+  //    不把没做的说成做了；也不要求用户手填 dodge。
+  //  四件套（113 号）：
+  //    ① **生产调用**：`runSimulation` 真跑（读 `mech['穗穗'].syx/ffx`）；去重臂直打生产执行器 `Mech.post`
+  //       （同 ev 连派 N 次 = 同一次施放被展开成 N 段命中）。
+  //    ② **成对臂**：每 code 公式值 ↔ 0 起手；显式手填 0 覆盖 ↔ 手填 7/5 覆盖；形态门（浣尘↔濯雨互不串）；
+  //       多 hit 只一次；明确数 40（e01）/100（e21）/350（C3 点翠 a14）不被公式替换。
+  //    ③ **现场改坏必红**（3 处，逐处还原）：摘 浣尘 gain / 把 `axisProvided(...)` 改成 `true`（恒读手填值 0）/
+  //       摘 `oncePerAction`（同 ev 连派 6 次 ⇒ 公式值 ×6）。
+  //    ④ **逐字节还原**：`JSON.stringify(DATA_STATES['穗穗'])` 改前 ↔ 还原后相等。
+  // ==========================================================================
+  let c830 = false, n830 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('穗穗');
+      var S = window.DATA_STATES['穗穗'], R = S.rules, BASE = JSON.stringify(S);
+      var KS = 3.579, KF = 0.94;   // Wu 2026-12-12：水云息 = 总倍率/3.579、芳菲信 = 总倍率/0.94
+      var RS = { a01: 63.15, a02: 122.00, a03: 139.34, a04: 159.08, s1: 170.67 };
+      var RF = { a11: 78.28, a12: 159.07, a13: 165.12, a14: 159.05, z1: 238.59 };
+      function cfg(ch){ var x = ECHO_CONFIG['穗穗'] = ECHO_CONFIG['穗穗'] || {}; x.chain = ch || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '穗穗', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, ch, axis){
+        cfg(ch); if (axis) for (var k in axis) AxisIn.set(k, axis[k]);
+        Mon.resetRun(); var r = runSimulation(rows);
+        if (axis) AxisIn.reset();
+        return r;
+      }
+      function mech(r){ return (r.mech || {})['穗穗'] || {}; }
+      var iS = -1, iF = -1;
+      for (var i = 0; i < R.length; i++) {
+        var r = R[i];
+        if (r.gain && typeof r.gain.syx === 'string' && r.gain.syx.indexOf('/ 3.579') >= 0) iS = i;
+        if (r.gain && typeof r.gain.ffx === 'string' && r.gain.ffx.indexOf('/ 0.94') >= 0) iF = i;
+      }
+      var AX = ((window.DATA_AXIS_FIELDS || {})._axis || { fields: [] }).fields || [];
+      var axS = null, axF = null;
+      AX.forEach(function(f){ if (f && f.key === 'ssSyxHit') axS = f; if (f && f.key === 'ssFfxHit') axF = f; });
+      var out = {};
+      out.K = [KS, KF]; out.RS = RS; out.RF = RF;
+      out.decl = {
+        syx: iS >= 0 ? [R[iS].on, R[iS].phase, JSON.stringify((R[iS].when || {}).skills || null), R[iS].oncePerAction === true,
+          String(R[iS].gain.syx), String(R[iS].if || '')] : null,
+        ffx: iF >= 0 ? [R[iF].on, R[iF].phase, JSON.stringify((R[iF].when || {}).skills || null), R[iF].oncePerAction === true,
+          String(R[iF].gain.ffx), String(R[iF].if || '')] : null,
+        resS: [S.res.syx.max, S.res.syx.init, String(S.res.syx.gen || ''), String(S.res.syx.genWhy || '')],
+        resF: [S.res.ffx.max, S.res.ffx.init, String(S.res.ffx.gen || ''), String(S.res.ffx.genWhy || '')],
+        axS: axS ? [axS.def, axS.min, axS.max, String(axS.label || ''), String(axS.note || '')] : null,
+        axF: axF ? [axF.def, axF.min, axF.max, String(axF.label || ''), String(axF.note || '')] : null,
+        notes: String(S.note || ''), idx: [iS, iF],
+      };
+      // ---- ① 每 code 默认公式值（起手 0 ⇒ 读数 = 本次回复量）----
+      out.syx = {}; Object.keys(RS).forEach(function(s){ out.syx[s] = mech(sim([mk(s, 2, { syx: 0 })] , 0)).syx; });
+      out.ffx = {}; Object.keys(RF).forEach(function(s){ out.ffx[s] = mech(sim([mk('e11', 1, { syx: 0, ffx: 0 }), mk(s, 3)], 0)).ffx; });
+      // ---- ② 覆盖优先级：没填 ⇒ 公式；显式 0 ⇒ 0；手填 7/5 ⇒ 手填值 ----
+      out.cov = {
+        defS: mech(sim([mk('a01', 2, { syx: 0 })], 0)).syx,
+        zeroS: mech(sim([mk('a01', 2, { syx: 0 })], 0, { ssSyxHit: 0 })).syx,
+        fillS: mech(sim([mk('a01', 2, { syx: 0 })], 0, { ssSyxHit: 7 })).syx,
+        defF: mech(sim([mk('e11', 1, { syx: 0, ffx: 0 }), mk('a11', 3)], 0)).ffx,
+        zeroF: mech(sim([mk('e11', 1, { syx: 0, ffx: 0 }), mk('a11', 3)], 0, { ssFfxHit: 0 })).ffx,
+        fillF: mech(sim([mk('e11', 1, { syx: 0, ffx: 0 }), mk('a11', 3)], 0, { ssFfxHit: 5 })).ffx,
+        provZero: (function(){ AxisIn.set('ssSyxHit', 0); var v = AxisIn.provided('ssSyxHit'); AxisIn.reset(); return [v, AxisIn.provided('ssSyxHit')]; })(),
+      };
+      // ---- ③ 形态门：浣尘的 code 不进芳菲信、濯雨的 code 不回水云息 ----
+      out.gate = {
+        a11InChen: mech(sim([mk('a11', 2, { syx: 0, ffx: 0 })], 0)).ffx,
+        a01InRain: mech(sim([mk('e11', 1, { syx: 0, ffx: 0 }), mk('a01', 3)], 0)).syx,
+      };
+      // ---- ④ 明确数不被公式替换：e01 +40、e21 +100、C3 点翠 a14 +350 ----
+      out.num = { e01: mech(sim([mk('e01', 2, { syx: 0 })], 0)).syx,
+        e21: mech(sim([mk('e11', 1, { syx: 0, ffx: 0 }), mk('e21', 3)], 0)).ffx };
+      (function(){
+        var mBak = S.res.ffx.max; S.res.ffx.max = 100000;      // 临时放大上限：把公式值与 350 一起读出来（不封顶）
+        out.num.c3 = mech(sim([mk('e11', 1, { syx: 0, ffx: 0 }), mk('e21', 2), mk('a14', 3)], 3)).ffx;
+        S.res.ffx.max = mBak;
+      })();
+      // ---- ⑤ 多 hit 只一次：同 ev 连派 N 次（a04 6 段 / a13 12 段）----
+      function dupArm(sk, times, form){
+        var m = Mech.initTeam(['穗穗'], null);
+        Mech.stateSet(m, '穗穗', 'ssForm', form, 0);
+        Mech.stateSet(m, '穗穗', 'syx', 0, 0);
+        Mech.stateSet(m, '穗穗', 'ffx', 0, 0);
+        var sd = skillDef('穗穗', sk), bm = new Map(), hooks = { buffMap: bm };
+        var ev1 = { t: 2, chr: '穗穗', skill: sk };
+        for (var k = 0; k < times; k++) Mech.post(m, ev1, sd, 2, {}, [], hooks);
+        var rr = m.get('穗穗') || { res: {} };
+        return [rr.res.syx, rr.res.ffx];
+      }
+      out.dup = { a04x6: dupArm('a04', 6, 0), a04x1: dupArm('a04', 1, 0), a13x12: dupArm('a13', 12, 1), a13x1: dupArm('a13', 1, 1) };
+      // ---- ⑥ 反向自证（3 处改坏，逐处还原）----
+      var rev = {};
+      var bg = R[iS].gain; R[iS].gain = {};
+      rev.noGain = mech(sim([mk('a01', 2, { syx: 0 })], 0)).syx; R[iS].gain = bg;
+      rev.noGainBack = mech(sim([mk('a01', 2, { syx: 0 })], 0)).syx;
+      var bex = R[iS].gain.syx; R[iS].gain.syx = "true ? axisVal('ssSyxHit') : mainMult / 3.579";   // 恒读手填值(0) ⇒ 公式失效
+      rev.forceFill = mech(sim([mk('a01', 2, { syx: 0 })], 0)).syx; R[iS].gain.syx = bex;
+      rev.forceFillBack = mech(sim([mk('a01', 2, { syx: 0 })], 0)).syx;
+      // 去重臂要看**未封顶**的倍数：临时把 syx 上限放大（否则 6×44.448 被 120 夹成 120，看不出重复）
+      var mS = S.res.syx.max; S.res.syx.max = 100000;
+      R[iS].oncePerAction = false;
+      rev.noOnce = dupArm('a04', 6, 0)[0]; R[iS].oncePerAction = true;
+      rev.noOnceBack = dupArm('a04', 6, 0)[0];
+      S.res.syx.max = mS;
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, RS = o.RS || {}, RF = o.RF || {}, K = o.K || [3.579, 0.94];
+    const close = (a, b, eps = 1e-9) => Math.abs(Number(a) - Number(b)) <= Math.max(eps, Math.abs(b) * 1e-12);
+    const sy = o.syx || {}, fx = o.ffx || {}, cov = o.cov || {}, gt = o.gate || {}, num = o.num || {}, dup = o.dup || {};
+    const gS = d.syx || [], gF = d.ffx || [], rev = o.rev || {};
+    const declOk = gS[0] === 'hit' && gS[1] === 'after' && gS[3] === true
+      && gS[2] === '["a01","a02","a03","a04","s1"]' && /axisProvided\('ssSyxHit'\)/.test(gS[4]) && /mainMult \/ 3\.579/.test(gS[4])
+      && String(gS[5]).indexOf('ssForm === 0') >= 0
+      && gF[0] === 'hit' && gF[1] === 'after' && gF[3] === true
+      && gF[2] === '["a11","a12","a13","a14","z1"]' && /axisProvided\('ssFfxHit'\)/.test(gF[4]) && /mainMult \/ 0\.94/.test(gF[4])
+      && String(gF[5]).indexOf('ssForm === 1') >= 0
+      && d.resS[0] === 120 && d.resS[1] === 120 && d.resS[2] === 'known' && /3\.579/.test(d.resS[3])
+      && d.resF[0] === 600 && d.resF[1] === 600 && d.resF[2] === 'known' && /0\.94/.test(d.resF[3])
+      && !!d.axS && d.axS[0] === 0 && /手填覆盖/.test(d.axS[3])
+      && d.axS[4].indexOf('默认按该技能的 Lv10 总倍率 / 3.579 自动生成') >= 0
+      && d.axS[4].indexOf('仅在显式手填时覆盖') >= 0 && d.axS[4].indexOf('单次量原文未给') < 0
+      && !!d.axF && d.axF[0] === 0 && /手填覆盖/.test(d.axF[3])
+      && d.axF[4].indexOf('默认按该技能的 Lv10 总倍率 / 0.94 自动生成') >= 0
+      && d.axF[4].indexOf('仅在显式手填时覆盖') >= 0 && d.axF[4].indexOf('单次量原文未给') < 0
+      && /3\.579/.test(String(d.resS[3])) && /0\.94/.test(String(d.resF[3]));
+    const genOk = Object.keys(RS).every((k) => close(sy[k], RS[k] / K[0]))
+      && Object.keys(RF).every((k) => close(fx[k], RF[k] / K[1]));
+    const covOk = close(cov.defS, RS.a01 / K[0]) && cov.zeroS === 0 && close(cov.fillS, 7)
+      && close(cov.defF, RF.a11 / K[1]) && cov.zeroF === 0 && close(cov.fillF, 5)
+      && cov.provZero[0] === true && cov.provZero[1] === false;
+    const gateOk = gt.a11InChen === 0 && gt.a01InRain === 0;
+    const numOk = close(num.e01, 40) && close(num.e21, 100)
+      && close(num.c3, 100 + RF.a14 / K[1] + 350, 1e-6);          // e21 100 + a14 公式 + C3 350
+    const dupOk = close(dup.a04x6[0], RS.a04 / K[0]) && close(dup.a04x1[0], RS.a04 / K[0])
+      && close(dup.a13x12[1], RF.a13 / K[1]) && close(dup.a13x1[1], RF.a13 / K[1]);
+    const revOk = rev.noGain === 0 && close(rev.noGainBack, RS.a01 / K[0])
+      && rev.forceFill === 0 && close(rev.forceFillBack, RS.a01 / K[0])
+      && close(rev.noOnce, 6 * RS.a04 / K[0], 1e-6) && close(rev.noOnceBack, RS.a04 / K[0])
+      && o.restore === true;
+    c830 = !!declOk && genOk && covOk && gateOk && numOk && dupOk && revOk;
+    n830 = "①声明 规则#" + JSON.stringify(d.idx || []) + "：浣尘档 " + JSON.stringify((gS[4] || '')) + " if=" + JSON.stringify(gS[5])
+      + "；濯雨档 " + JSON.stringify((gF[4] || '')) + " if=" + JSON.stringify(gF[5])
+      + "；资源 syx [" + (d.resS || []).slice(0, 3).join('/') + "]、ffx [" + (d.resF || []).slice(0, 3).join('/') + "]"
+      + "；轴级 ssSyxHit/ssFfxHit def=" + ((d.axS || [])[0]) + "/" + ((d.axF || [])[0]) + "（label 均含「手填覆盖」）"
+      + "｜②公式值（Lv10 总倍率 / 常数）：水云息 " + JSON.stringify(sy)
+      + "｜芳菲信 " + JSON.stringify(fx)
+      + "｜③覆盖：默认 " + cov.defS + "/" + cov.defF + "、显式0 " + cov.zeroS + "/" + cov.zeroF
+      + "、手填 " + cov.fillS + "/" + cov.fillF + "、provided(填0后/复位后) " + JSON.stringify(cov.provZero)
+      + "｜④形态门：a11 在浣尘 ⇒ " + gt.a11InChen + "、a01 在濯雨 ⇒ " + gt.a01InRain
+      + "｜⑤明确数：e01 " + num.e01 + "、e21 " + num.e21 + "、C3 a14 合计 " + num.c3 + "（= 100 + " + (RF.a14 / K[1]) + " + 350）"
+      + "｜⑥多hit只一次：a04 同ev×6 " + dup.a04x6[0] + " / ×1 " + dup.a04x1[0]
+      + "、a13 同ev×12 " + dup.a13x12[1] + " / ×1 " + dup.a13x1[1]
+      + "｜⑦反向：摘 gain ⇒ " + rev.noGain + "（还原 " + rev.noGainBack + "）、恒读手填 ⇒ " + rev.forceFill
+      + "（还原 " + rev.forceFillBack + "）、摘 oncePerAction ⇒ ×6 " + rev.noOnce + "（还原 " + rev.noOnceBack + "）"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n830 = "ERR " + (e && e.stack); }
+  add("C830", "穗穗水云息/芳菲信倍率公式(浣尘/3.579·濯雨/0.94·手填仅覆盖含0·形态门·多hit一次·40/100/350不动·反向)", c830, n830);
+
+  // ==========================================================================
+  //  C831 · suisui-energy-formula（2026-12-12）：**「轴级输入是手填的吗」这根判据**（`AxisIn.provided`）
+  // ------------------------------------------------------------
+  //  为什么要它：穗穗两条能量改成「**默认公式 + 手填仅覆盖**」后，必须区分「没填（走公式）」与「填了 0
+  //  （覆盖成 0）」——`val() !== def` 猜不出来（填 0 会被当成没填，方向朝上的错）。
+  //  唯一出处 = `AxisIn.provided(key)`（`FEATURES.axisIn` 里有这个键 = 手填；`AxisIn.set` 仍是唯一写入口）。
+  //  ★ 表达式侧入口是 `axisProvided(key)`（env 绑定），规则里**不能**写 `AxisIn.xxx` —— 规则表达式由
+  //    `new Function` 编译在全局作用域，构建版（vite 把引擎包进模块闭包）下裸 `AxisIn` 会 ReferenceError
+  //    （实测：`resource-model-runtime-verify` 首跑 `AxisIn is not defined`）；`_fn` 的形参兜底还必须用
+  //    `window.__axisProvided`（模板求值路径同理，实测 C364 红）。
+  //  本臂：① 判据语义（默认 / set 含 0 / reset / 未声明 key / val 无关）；② 数据侧清洁（0 处 `AxisIn.`）；
+  //  ③ 缺省实现真的在 `window` 上（`window.__axisProvided` 返回 false）。反面：摘掉 provided ⇒ C830 红。
+  // ==========================================================================
+  let c831 = false, n831 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      var out = {};
+      AxisIn.reset();
+      out.def = AxisIn.provided('ssSyxHit');
+      out.undecl = AxisIn.provided('nope_never_declared');
+      AxisIn.set('ssSyxHit', 0);
+      out.afterZero = AxisIn.provided('ssSyxHit');
+      out.valZero = AxisIn.val('ssSyxHit');
+      AxisIn.set('ssSyxHit', 5);
+      out.after5 = AxisIn.provided('ssSyxHit');
+      AxisIn.set('ssSyxHit', 0);                    // 回到与 def 相同的值：判据必须仍是 true
+      out.backToDef = AxisIn.provided('ssSyxHit');
+      AxisIn.reset();
+      out.afterReset = AxisIn.provided('ssSyxHit');
+      out.winFn = typeof window.__axisProvided === 'function' ? window.__axisProvided('ssSyxHit') : 'missing';
+      out.hasKey = Object.prototype.hasOwnProperty.call(AxisIn, 'provided');
+      out.setOnly = typeof AxisIn.set === 'function' && typeof AxisIn.reset === 'function';
+      return JSON.stringify(out);
+    })()`));
+    const dataSrc = await fs.readFile(path.join(WS, "data", "机制-状态.js"), "utf8");
+    const htmlSrc = await fs.readFile(path.join(WS, "鸣潮伤害模拟器.html"), "utf8");
+    // 表达式侧写 `AxisIn.` 的地方：**只扫非注释行**（注释里讲"为什么不能写 AxisIn."是合法的文档）
+    const codeLines = dataSrc.split(/\r?\n/).filter((l) => !/^\s*\/\//.test(l));
+    const codeSrc = codeLines.join("\n");
+    const m = codeSrc.match(/AxisIn\./g) || [];
+    const axisProvidedUses = (codeSrc.match(/axisProvided\('/g) || []).length;
+    const o832 = {};
+    c831 = o.hasKey === true && o.setOnly === true
+      && o.def === false && o.undecl === false
+      && o.afterZero === true && o.valZero === 0 && o.after5 === true && o.backToDef === true
+      && o.afterReset === false && o.winFn === false
+      && m.length === 0 && axisProvidedUses === 2
+      && htmlSrc.indexOf("axisProvided=env.axisProvided||window.__axisProvided") >= 0
+      && htmlSrc.indexOf("window.__axisProvided = _noAxisProvided;") >= 0
+      && htmlSrc.indexOf("axisProvided: _axisProvidedExpr,") >= 0;
+    n831 = "①判据 默认 " + o.def + "／未声明 key " + o.undecl + "／set(0) " + o.afterZero + "（val=" + o.valZero + "）"
+      + "／set(5) " + o.after5 + "／回到 def 同值 " + o.backToDef + "／reset 后 " + o.afterReset
+      + "／window.__axisProvided " + o.winFn + "／AxisIn.provided 存在 " + o.hasKey
+      + "｜②数据侧：`AxisIn.` 出现 " + m.length + " 处（应 0）、`axisProvided('` " + axisProvidedUses + " 处（应 2）"
+      + "｜③引擎接线：_fn 形参兜底 + window.__axisProvided + _env 绑定 = "
+      + [htmlSrc.indexOf("axisProvided=env.axisProvided||window.__axisProvided") >= 0,
+        htmlSrc.indexOf("window.__axisProvided = _noAxisProvided;") >= 0,
+        htmlSrc.indexOf("axisProvided: _axisProvidedExpr,") >= 0].join("/");
+  } catch (e) { n831 = "ERR " + (e && e.stack); }
+  add("C831", "轴级输入provided判据(默认false·填0仍true·reset后false·表达式走env通路·数据0处AxisIn.)", c831, n831);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

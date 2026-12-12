@@ -4392,6 +4392,13 @@
       decl: function () { return ((window.DATA_AXIS_FIELDS || {})._axis) || null; },
       fields: function () { return AXIS_IN_DEF.fields; },
       def: function (key) { const f = AXIS_IN_DEF.byKey[key]; return f ? f.def : 0; },
+      // ★ suisui-energy-formula（2026-12-12）：`provided(key)` = 「这个轴级输入**是用户手填的**吗」——
+      //   「显式填 0」与「没填」的唯一判据（`FEATURES.axisIn` 里**有键**即手填；`AxisIn.set` 是唯一写入口，
+      //   `reset()` 清空、读档 `AxisIn.set(k, AXISIN[k])` 复原手填）。判据与 `ui-v2\build\resourceModelRuntimeSource.js`
+      //   的 `_rmAxisProvided` **逐字同源**（那边是为模型面补的同一份判据的兜底实现，engine 有它就不再生效）。
+      //   为什么要它：有些机制「原文没给单次量」，现在改按**公式**给默认值（= 一个确定数），轴级输入只剩
+      //   「手填覆盖」职责 ⇒ 必须能区分「没填（走公式）」与「填了 0（覆盖成 0）」，`val() !== def` 猜不出来。
+      provided: function (key) { return Object.prototype.hasOwnProperty.call(FEATURES.axisIn || {}, String(key)); },
       // 取值：没改过 → 声明的 def；改过 → 用户值（有界字段再夹一次，防存档手改越界）
       val: function (key) {
         const f = AXIS_IN_DEF.byKey[key];
@@ -4596,6 +4603,22 @@
       function _zeroApproxV() { return 0; }
       // ★ v430：轴级输入的缺省实现（`axisVal('<key>')` 在 env 没覆盖时兜底）
       function _zeroAxisV() { return 0; }
+      // ★ suisui-energy-formula（2026-12-12）：表达式侧「这个轴级输入是**手填的**吗」的缺省实现
+      //   （`axisProvided('<key>')` 在 env 没覆盖时兜底 —— 返回 false = 「没手填」⇒ 走公式默认，
+      //    与 `AxisIn.provided` 的语义一致；fail-closed 方向也是「用默认公式」而不是「当成 0」）。
+      //   ⚠ 暴露到 `window.__axisProvided`：`_fn`/id 模板是 `new Function` 编译在**全局作用域**的，
+      //     裸标识符（如 `_noAxisProvided`）在那里不存在 → 模板求值会 `_noAxisProvided is not defined`
+      //     （实测 C364）。`_fn` 的形参兜底因此写成 `window.__axisProvided||function(){return false}`。
+      function _noAxisProvided() { return false; }
+      window.__axisProvided = _noAxisProvided;
+      // 表达式侧的 `axisProvided(key)`：**唯一出处**是 `AxisIn.provided`（不另造第二套判据）。
+      //   ★ 为什么规则里写 `axisProvided(...)` 而不是 `AxisIn.provided(...)`：规则表达式由 `new Function`
+      //     编译在**全局作用域**里，构建版（vite 把引擎包进模块闭包）下裸 `AxisIn` 会 ReferenceError
+      //     （实测：`resource-model-runtime-verify` 首跑 `AxisIn is not defined`）；env 是引擎唯一
+      //     可靠的入口，与 `axisVal` 走同一条路（`_env` 绑定 + `_fn` 形参兜底）。
+      function _axisProvidedExpr(key) {
+        return !!(window.AxisIn && typeof window.AxisIn.provided === 'function') && window.AxisIn.provided(key);
+      }
       // 把 hooks.buffMap 包成表达式里的 `hasBuff(id)`（「这条 id 现在生效吗」）
       //   ★ v588（112 号 §7.108 P0-2）：再挂一个 `hasBuff.on(id, t)` —— 回答的是**另一个问题**：
       //     `hasBuff(id)` = 「这条 id 开过窗、还在表里」（静态窗口过期后**不会**从 buffMap 删掉，
@@ -4733,6 +4756,10 @@
             // ★ v430 未建模批 2：`axisVal('<key>')` = **轴级输入**的当前值（目标档位 / 目标阶级 / 谐振层数；
             //   声明见 `DATA_AXIS_FIELDS._axis`）。缺省 = 0；未声明的 key 记进 `window.__AXIS_IN_MISS`（S5 硬错误）。
             + "axisVal=env.axisVal||window.__axisVal||_zeroAxisV,"
+            // ★ suisui-energy-formula（2026-12-12）：`axisProvided('<key>')` = 这个轴级输入**是用户手填的吗**
+            //   （判据唯一出处 `AxisIn.provided`；与 `axisVal` 同一条 env 通路 —— 表达式沙箱看不到全局，
+            //    规则里写 `AxisIn.provided(...)` 在构建版会 ReferenceError）。缺省 false = 没手填 ⇒ 走公式默认。
+            + "axisProvided=env.axisProvided||window.__axisProvided||function(k){return false;},"
             // ★ v481：`selfCN` = **声明者自己的中文名**（`chrCN(st.key)` 归一；`self` 是归一前的原值）。
             //   用途：声明侧的套装门要拼 id（`hasBuff('<套装>_own_' + selfCN)`）—— 静态条目的 id 模板
             //   `{chr}` 由 `buffIdOf()` 按 `chrCN(施放者)` 实例化（唯一出处），两者必须同一套归一。
@@ -5134,6 +5161,9 @@
           // ★ v423：近似机制开关（`approx('id')` / `approxV('id','key')`）——
           //   全局函数，与「本次命中」无关；语法糖只管接线，真正的开关状态在 window.Approx
           approx: approxOn, approxV: approxVal,
+          // ★ suisui-energy-formula（2026-12-12）：`axisProvided('<key>')` —— 「这个轴级输入是手填的吗」。
+          //   绑的是 `_axisProvidedExpr`（唯一出处 = `AxisIn.provided`），规则里只写 `axisProvided('key')`。
+          axisProvided: _axisProvidedExpr,
           // ★ v596（J-126 绯雪登场位）：本拍在场者（原值；空串 = 没有该值）。
           //   来源与 `presence:"wearer"` 同一份（`_hitOpts.onfieldChr`），调用方按 `extra.onfield` 传进来。
           onfield: "", onfieldIs: _noOnfield,

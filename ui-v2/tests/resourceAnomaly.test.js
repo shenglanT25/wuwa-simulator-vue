@@ -58,22 +58,28 @@ test('未知生成：生成行标「生成量未知」，消耗全部 ⇒ 只要
 })
 
 test('混合来源·固定消耗：已知量够 ⇒ 自动扣 + 非阻塞提示；不够 ⇒ 阻塞并给三个选择', () => {
-  // 绯雪 a21 固定消耗 100 点寒意；寒意有一条已知来源 + 一条未知来源（fxHyHit）
-  const enough = simulateAxis(axis(FX, [row(1, '绯雪', 'a21')]))
-  const ok = byRes(enough.resourceAnomalies, 'hy')[0]
+  // ★ suisui-energy-formula（2026-12-12）：原臂用绯雪【寒意】——**这批之后寒意全已知**
+  //   （s11 也改 163.54/4.7306，轴级 fxHyHit 已删、gen unknown→known ⇒ 全资源不再进异常扫描）。
+  //   改判「混合来源」仍活着的那条：露帕【狼焰】（一条已知来源 + 两条轴级未知来源，固定消耗 min(50, res.狼焰)）。
+  const LP = { main: '露帕', sub1: '千咲', sub2: '守岸人' }
+  const enough = simulateAxis(axis(LP, [row(1, '露帕', 'z11')]))
+  const ok = byRes(enough.resourceAnomalies, '狼焰')[0]
   assert.equal(ok.kind, 'consume')
-  assert.equal(ok.cap, 100)
-  assert.equal(ok.blocking, false, '已知量 300 ≥ 100 ⇒ 只留提示、不阻塞')
+  assert.equal(ok.cap, 50)
+  assert.equal(ok.blocking, false, '已知量 100（满值起手）≥ 50 ⇒ 只留提示、不阻塞')
   assert.match(ok.note, /部分生成未知/)
   assert.equal(ok.resolved, true)
   assert.equal(noteAnomalies(enough.resourceAnomalies).length >= 1, true)
-  // 显式 0 起手 ⇒ 已知量 0 < 100 ⇒ 阻塞
-  const short = simulateAxis(axis(FX, [row(1, '绯雪', 'a21', { fxHy: 0 })]))
-  const block = byRes(short.resourceAnomalies, 'hy')[0]
+  // 显式 0 起手 ⇒ 已知量 0 < 50 ⇒ 阻塞
+  const short = simulateAxis(axis(LP, [row(1, '露帕', 'z11', { lpFl: 0 })]))
+  const block = byRes(short.resourceAnomalies, '狼焰')[0]
   assert.equal(block.blocking, true)
   assert.equal(block.knownAmount, 0)
-  assert.deepEqual(fixOptions(block), { full: 100, known: 0 })
+  assert.deepEqual(fixOptions(block), { full: 50, known: 0 })
   assert.equal(blockingAnomalies(short.resourceAnomalies).length >= 1, true)
+  // ★ 同一句口径的**反面**：绯雪【寒意】现在是「已知生成」⇒ 连非阻塞提示都不该有（已自动）
+  const fxCalm = simulateAxis(axis(FX, [row(1, '绯雪', 'a21')]))
+  assert.deepEqual(byRes(fxCalm.resourceAnomalies, 'hy'), [], '寒意已全已知：a21 扣 100 不再产生任何异常/提示')
 })
 
 test('三个选择：满消耗 / 手填总消耗 / 按已知量，写进 row.resourceFixes 且只影响本行', () => {
