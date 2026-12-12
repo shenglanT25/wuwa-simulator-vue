@@ -71,7 +71,7 @@ test('时序按来源行归属，待处置异常、逆序与合法跨拍提示�
 test('布局由实测尺寸判，三倍边界、隐藏控件、原生校验和草稿状态', () => {
   const box = (width, nodes = {}) => ({ getBoundingClientRect: () => ({ width, right: width }), querySelector: selector => nodes[selector] })
   const table = box(672283, { 'thead th:last-child': box(672283) })
-  const viewport = box(1020, { '.rotation-table': table, '.buff-lane-overlay': box(5616) })
+  const viewport = box(1020, { '.rotation-table': table, '.rotation-table th.axis-buff-col': box(5616) })
   const drawer = box(510, { '.seg-damage-table-wrap': box(480, { '.seg-damage-table': box(650) }), '[data-resource-dirty]': {} })
   const invalid = { willValidate: true, validity: { valid: false }, getAttribute: () => '次数', value: '0', validationMessage: '最小为 1' }
   drawer.querySelectorAll = selector => selector.startsWith('input') ? [invalid, { ...invalid, willValidate: false }] : []

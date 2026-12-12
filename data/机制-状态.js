@@ -11662,6 +11662,8 @@ window.DATA_STATES = {
       {
         on: "hit", phase: "pre", when: { skill: "xw1" },
         set: { zmStart: "t", zmUntil: "t + 6" },
+        // 仅供 Buff 窗口观测器：在本规则实际执行后登记开窗，数值仍由下方逐击规则写入。
+        observeBuffWindow: { id: "ss_shanhe_er_dmg", start: "zmStart", end: "zmUntil" },
         why: "1110.json skill[5]「每次进行【翾舞】时，使附近队伍中所有角色获得6秒的【重明照影】」——"
           + "定时派生 `xw1` 是唯一开窗事件；每次刷新本次 6 秒窗。",
       },
@@ -11671,6 +11673,7 @@ window.DATA_STATES = {
         buff: [{
           id: "ss_shanhe_er_dmg", zone: "dmg", value: 0,
           start: "res.zmStart", end: "res.zmUntil", thisHit: true,
+          observeBuffWindowRead: true, // 按已开的状态窗读本击效果，不另记一次触发。
           suspendIf: "!field.山河水境.open || !(res.xwUntil >= t) || t < res.zmStart || t > res.zmUntil",
           erConv: { base: 200, per: 1, gain: 0.2, cap: 12 }, erConvOwner: "穗穗",
           name: "穗穗·山河水境·额外伤害：重明照影期间全队伤害+0.2%/超200%ER(上限12%,6s)",

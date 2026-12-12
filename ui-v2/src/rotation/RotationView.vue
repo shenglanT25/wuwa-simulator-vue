@@ -1,8 +1,8 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import AxisRotationTable from './AxisRotationTable.vue'
-import BuffLaneOverlay from './BuffLaneOverlay.vue'
-import { useBuffLanes } from './useBuffLanes.js'
+import AxisBuffTracking from './AxisBuffTracking.vue'
+import { useBuffRowTracking } from './useBuffRowTracking.js'
 import AxisRowCard from './AxisRowCard.vue'
 import AxisPanelHeading from './AxisPanelHeading.vue'
 import AxisHealthPanel from './AxisHealthPanel.vue'
@@ -52,8 +52,8 @@ const displayItems = computed(() => {
 })
 const orderGroupCount = computed(() => new Set(displayItems.value
   .filter(item => item.orderCount > 1).map(item => item.orderGroup)).size)
-const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, totalHeight, headerHeight, measure, queueMeasure, offsetOf, offsetAtTime } = useRotationWindow(displayItems)
-const { expanded: buffExpanded, sourceNames: buffSourceNames, lanes: buffLanes, offsetOfRow: buffOffsetOf, offsetAt: buffOffsetAtTime, height: buffTotalHeight, select: selectBuff } = useBuffLanes(props, { displayItems, offsetOf, offsetAtTime, totalHeight, headerHeight, rowSkill, openRow, openEvent })
+const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, queueMeasure, offsetOf } = useRotationWindow(displayItems)
+const buffTracking = useBuffRowTracking(props, { openRow, openEvent })
 const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
 const drawer = ref(null)
 const eventDialog = ref(null)
@@ -185,22 +185,20 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
       @apply-timing="emit('applyTiming', $event)" @copy-loop="copyLoop" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
     <ResourceAnomalyBar v-if="rows.length" :data="result.resourceAnomalies" :names="names" @locate="locateRow" />
+    <AxisBuffTracking v-if="desktop && rows.length" :tracking="buffTracking" />
     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
       :style="{ '--rotation-row': `${rowHeight}px`, '--rotation-followup': `${followHeight}px` }" :tabindex="virtual ? 0 : undefined"
       :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="queueMeasure">
-      <div v-if="desktop && rows.length" class="rotation-desktop-lanes">
-        <AxisRotationTable :rows="rows" :visible="visible" :before="before" :after="after"
+      <AxisRotationTable v-if="desktop && rows.length" :rows="rows" :visible="visible" :before="before" :after="after"
           :members="members" :names="names" :row-mode="rowMode" :row-skills="rowSkills" :derived-for="followUpSummary"
           :derived-title="followUpTitle" :highlighted-key="activeHighlightedKey" :last-edited-key="lastEditedKey"
           :batch-mode="batch.batchMode.value" :selected-keys="batch.selectedKeys.value" :all-selected="batch.allSelected.value"
           :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown"
           :anomaly-for="rowIndex => ({ items: result.resourceAnomalies?.byRow?.[rowIndex] ?? [], gen: result.resourceAnomalies?.genRows?.[rowIndex] ?? [] })"
+          :buff-for="buffTracking.cells" @locate-buff="buffTracking.selectSource" @filter-buff="buffTracking.selected.value = $event"
           @inspect="inspect" @edit-event="openEvent"
           @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp"
           @toggle-select="(key, checked, shift) => batch.toggle(key, checked, shift)" @toggle-all="toggleAll" />
-        <BuffLaneOverlay v-if="buffLanes.length" :lanes="buffLanes" :offset-of="buffOffsetOf" :offset-at-time="buffOffsetAtTime"
-          :total-height="buffTotalHeight" :duration="result.duration" :source-names="buffSourceNames" :expanded="buffExpanded" @toggle="buffExpanded = $event" @select="selectBuff" />
-      </div>
       <ol v-else-if="rows.length" class="rotation-cards" aria-label="输出轴步骤" @focusin="focusTime" @focusout="blurTime">
         <li v-if="before" aria-hidden="true" :style="{ height: `${before}px` }"></li>
         <template v-for="item in visible" :key="item.key">

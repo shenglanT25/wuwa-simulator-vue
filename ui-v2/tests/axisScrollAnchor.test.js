@@ -108,50 +108,17 @@ test('慢滑锚点：桌面换行行按实测高度补偿，112 步向上慢滑�
   assert.ok(derived.drift < 0.2, `派生行段向上慢滑最大跳变 ${derived.drift.toFixed(3)}px（scrollTop ${derived.st}）`)
 })
 
-test('Buff 泳道共用 totalHeight，112 步长轴向上慢滑仍不跳变', async t => {
+test('含派生小行的 112 步长轴，累计高度与慢滑锚点一致', async t => {
   desktopMedia(t)
   const real = realHeightTable()
   const mounted = mountWindow(real)
   const last = axisItems().at(-1)
   const heightOf = item => real.get(item.key) ?? (item.kind === 'row' ? 48 : 30)
   assert.equal(mounted.win.totalHeight.value, 112 * 48 + 41 * 30, '初始占位高度必须包含手动行与派生小行')
-  assert.equal(mounted.win.totalHeight.value, mounted.win.offsetOf(axisItems().length - 1) + heightOf(last), '覆盖层与滚动窗口必须读取同一 metrics')
-  assert.equal(mounted.win.offsetAtTime(-1), 0, '负时间钳制到轴首')
-  assert.equal(mounted.win.offsetAtTime(0.25), 12, '行间时间按展示列表像素插值')
-  assert.equal(mounted.win.offsetAtTime(0.5), 24, '同一手动行区间内连续插值')
-  const firstFollowUp = axisItems().findIndex(item => item.kind === 'auto')
-  assert.equal(mounted.win.offsetAtTime(axisItems()[firstFollowUp].t), mounted.win.offsetOf(firstFollowUp), '派生小行时刻映射到其真实偏移')
-  assert.equal(mounted.win.offsetAtTime(999), mounted.win.totalHeight.value, '超过末行钳制到 totalHeight')
+  assert.equal(mounted.win.totalHeight.value, mounted.win.offsetOf(axisItems().length - 1) + heightOf(last), '占位与行定位必须读取同一 metrics')
   const worst = await sweepUp(mounted, 4600, 4200, 3)
   assert.equal(mounted.win.totalHeight.value, mounted.win.offsetOf(axisItems().length - 1) + heightOf(last), '实测高度回填后仍保持同一累计口径')
   assert.ok(worst.drift < 0.2, `112 步长轴慢滑最大跳变 ${worst.drift.toFixed(3)}px`)
-})
-
-test('Buff 泳道补表格表头高度：<thead> 实测多少就整体下移多少', t => {
-  desktopMedia(t)
-  const items = ref([{ kind: 'row', key: 'r0', t: 0, order: 0 }, { kind: 'row', key: 'r1', t: 1, order: 1 }])
-  const win = useRotationWindow(items)
-  const thead = { getBoundingClientRect: () => ({ height: 36.08 }) }
-  win.viewport.value = {
-    scrollTop: 0, clientHeight: 400,
-    querySelectorAll: () => win.visible.value.map(() => ({ getBoundingClientRect: () => ({ height: 48 }) })),
-    querySelector: selector => selector === '.rotation-table thead' ? thead : null,
-  }
-  win.measure()
-  assert.equal(win.headerHeight.value, 36.08, '泳道坐标原点是表格顶部，必须带上表头高度')
-  // 手机卡片没有 thead：实测 0，不能凭常量猜。
-  thead.getBoundingClientRect = () => ({ height: 0 })
-  win.measure()
-  assert.equal(win.headerHeight.value, 0)
-  // 泳道桥接把表头高度加进 offsetOf / offsetAtTime / totalHeight（三处同源），RotationView 只接不重算。
-  const lanes = read('useBuffLanes.js')
-  assert.match(lanes, /const offsetOfRow = rowIndex => headerHeight\.value \+ offsetOf\(/)
-  assert.match(lanes, /const offsetAt = time => headerHeight\.value \+ offsetAtTime\(time\)/)
-  assert.match(lanes, /const height = computed\(\(\) => headerHeight\.value \+ totalHeight\.value\)/)
-  const view = read('RotationView.vue')
-  assert.match(view, /useBuffLanes\(props, \{ displayItems, offsetOf, offsetAtTime, totalHeight, headerHeight/)
-  assert.match(view, /:total-height="buffTotalHeight"/)
-  assert.match(view, /:offset-at-time="buffOffsetAtTime"/)
 })
 
 test('添加行浮窗按触发按钮夹进视口，窄屏不被左侧截断', () => {

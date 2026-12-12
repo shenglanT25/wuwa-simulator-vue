@@ -146,8 +146,8 @@ test('桌面状态列固定展示徽标，轴头提供类型说明与徽标说�
     rows: [row], visible: [{ kind: 'row', key: row.key, row }], before: 0, after: 0,
     members: [], names: new Map(), rowMode: () => '', rowSkills: () => [], derivedFor: () => ({ count: 2, total: 5 }), derivedTitle: () => '',
   }))
-  assert.match(table, /<th>状态<\/th>/)
-  assert.match(table, /class="row-status"/)
+  assert.match(table, /<th class="row-status">状态<\/th>/)
+  assert.match(table, /<td class="row-status">/)
   assert.match(table, /data-badge="关Buff"/)
   assert.match(table, /data-badge="派生"/)
   const heading = await renderToString(createSSRApp(Heading, {

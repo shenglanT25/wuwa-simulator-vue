@@ -40,8 +40,7 @@
 .rotation-cards li[data-order-edge="start"]::before { top: 50%; bottom: 0; }
 .rotation-cards li[data-order-edge="middle"]::before { top: 0; bottom: 0; }
 .rotation-cards li[data-order-edge="end"]::before { top: 0; bottom: 50%; }
-.rotation-table th:nth-child(7), .rotation-table td:nth-child(7) { width: 7rem; }
-.rotation-table.is-batch th:nth-child(8), .rotation-table.is-batch td:nth-child(8) { width: 7rem; }
+.rotation-table th.row-status { width: 7rem; }
 .rotation-table .row-status { white-space: normal; }
 .rotation-table .row-status .row-badges { flex-wrap: wrap; }
 .card-edit .row-badges { flex: 0 0 auto; }
@@ -58,6 +57,5 @@
   .axis-kind-hint { display: none; }
   .event-field { gap: .2rem; padding: .15rem .25rem; }
   .event-edit-entry { display: none; }
-  .rotation-table th:nth-child(7), .rotation-table td:nth-child(7) { width: 6.5rem; }
-  .rotation-table.is-batch th:nth-child(8), .rotation-table.is-batch td:nth-child(8) { width: 6.5rem; }
+  .rotation-table th.row-status { width: 6.5rem; }
 }

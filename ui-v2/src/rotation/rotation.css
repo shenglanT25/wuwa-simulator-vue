@@ -39,7 +39,7 @@
 }
 .rotation-table th:first-child { width: 4.5rem; }
 .rotation-table th:nth-child(2) { width: 6rem; }
-.rotation-table th:nth-child(5) { width: 3.5rem; }
+.rotation-table th.row-hit-count { width: 3.5rem; }
 .axis-field { width: 100%; min-width: 0; padding: .2rem .3rem; font: inherit; text-overflow: ellipsis; }
 .axis-actor { display: flex; align-items: center; gap: .25rem; min-width: 0; }
 .axis-actor select { flex: 1 1 auto; }
@@ -56,8 +56,7 @@ input.axis-field, .axis-range input {
 .axis-range input { width: 4.5rem; padding: .2rem; margin-inline-start: .25rem; }
 .rotation-table tr:focus-within { background: var(--surface); }
 .rotation-table th:nth-child(3) { width: 11rem; }
-.rotation-table th:nth-child(6), .rotation-table td:nth-child(6) { text-align: end; }
-.rotation-table th:nth-child(6) { width: 9rem; }
+.rotation-table th.row-direct { width: 9rem; }
 .rotation-table th:last-child { width: 170px; }
 .rotation-table td:last-child, .rotation-table th:last-child { text-align: start; padding-inline-start: .7rem; }
 .rotation-table thead { position: sticky; top: 0; z-index: 1; background: var(--background); }
@@ -135,8 +134,6 @@ input.axis-field, .axis-range input {
 .rotation-followup.is-unknown { opacity: .8; font-style: italic; }
 .rotation-cards li.rotation-followup { block-size: var(--rotation-followup); padding-bottom: 0; border: 1px dashed var(--line); border-radius: .45rem; }
 .rotation-cards li.rotation-followup .followup-open { padding-inline: .5rem; }
-.rotation-table .rotation-followup td:nth-child(6) { text-align: end; }
-.rotation-table.is-batch .rotation-followup td:nth-child(7) { text-align: end; }
 body:has(.breakdown-drawer[open]) { overflow: hidden; }
 .batch-select { width: 2.4rem; text-align: center; }
 .batch-select input { width: 1rem; height: 1rem; accent-color: var(--accent); }
@@ -146,6 +143,3 @@ body:has(.breakdown-drawer[open]) { overflow: hidden; }
 .rotation-table.is-batch th:nth-child(2) { width: 4.5rem; }
 .rotation-table.is-batch th:nth-child(3) { width: 6rem; }
 .rotation-table.is-batch th:nth-child(4) { width: 11rem; }
-.rotation-table.is-batch th:nth-child(6) { width: 3.5rem; }
-.rotation-table.is-batch th:nth-child(7), .rotation-table.is-batch td:nth-child(7) { text-align: end; }
-.rotation-table.is-batch th:nth-child(7) { width: 9rem; }

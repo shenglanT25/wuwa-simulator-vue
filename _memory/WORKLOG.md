@@ -16,6 +16,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| buff-row-tracking（`303a9941`） | Buff 行内追踪 | ✅ 主库 88/88，第 18／56 步通过，8787 双地址字节一致；`_work/buff-row-tracking.md` |
 | ui-buff-integration（`5a8486a1cbaf9d2398`，主库） | UI 前三项 `77eb700d` → `04c96ff3`；Buff 门 `dc537fea` → `96efede4` | ✅ 2026-12-13；UI 定向 25/25、Buff 定向 4/4、第 56 步通过；一次构建，8787 双地址字节一致；未推送；报告 `_work/ui-buff-integration.md` |
 | axis-stability（lane · 0cc93c324acb4c39bb · parallel/axis-stability · 77148b54） | 起手/草稿保护、轴体检 | ✅ lane UI 502/502、九闸9/9；主库 `34d745be`；集成定向13/13、build 4,330,013 B；8787本机/10.77.116.130字节一致；未推送；报告 `_work/axis-stability-integration.md` |
 | ui-fixes-integration | 资源异常归属／穗穗延奏死字段，`9b3a11b7`／`d8e34aa8` | ✅ 已归档，未推送；报告 `_work/ui-fixes-integration.md`，收尾 `0f659e7f` |

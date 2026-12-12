@@ -2,16 +2,17 @@
 import AxisRowFields from './AxisRowFields.vue'
 import AxisRowBadges from './AxisRowBadges.vue'
 import AxisFollowUpRow from './AxisFollowUpRow.vue'
+import AxisBuffCell from './AxisBuffCell.vue'
 import RowActions from './RowActions.vue'
 import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ rows: Array, visible: Array, before: Number, after: Number, members: Array, names: Map,
   rowMode: Function, rowSkills: Function, derivedFor: Function, derivedTitle: Function,
   highlightedKey: [Number, String], lastEditedKey: [Number, String],
-  anomalyFor: Function,
+  anomalyFor: Function, buffFor: Function,
   timerDisplay: Function, timerToActual: Function, countdown: Boolean,
   batchMode: Boolean, selectedKeys: Object, allSelected: Boolean })
-const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'openFollowUp', 'toggleSelect', 'toggleAll'])
+const emit = defineEmits(['inspect', 'editEvent', 'update', 'action', 'openFollowUp', 'toggleSelect', 'toggleAll', 'locateBuff', 'filterBuff'])
 function inspect(row, event) {
   if (event.target.closest('.row-actions, .axis-field, button, .batch-select')) return
   emit('inspect', row)
@@ -21,9 +22,9 @@ function isSelected(key) { return Boolean(props.selectedKeys?.has?.(key)) }
 
 <template>
   <table class="rotation-table" :class="{ 'is-batch': batchMode }" :aria-rowcount="visible.length + 1" aria-label="输出轴">
-    <thead><tr><th v-if="batchMode" class="batch-select"><input type="checkbox" aria-label="全选输出轴" :checked="allSelected" @change="emit('toggleAll', $event.target.checked)"></th><th>步</th><th>秒</th><th>角色</th><th>技能／事件</th><th>命中</th><th>直伤</th><th>状态</th><th>操作</th></tr></thead>
+    <thead><tr><th v-if="batchMode" class="batch-select"><input type="checkbox" aria-label="全选输出轴" :checked="allSelected" @change="emit('toggleAll', $event.target.checked)"></th><th>步</th><th>秒</th><th>角色</th><th>技能／事件</th><th class="axis-buff-col" scope="col">Buff 追踪</th><th class="row-hit-count">命中</th><th class="row-direct">直伤</th><th class="row-status">状态</th><th>操作</th></tr></thead>
     <tbody>
-      <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td :colspan="batchMode ? 9 : 8" :style="{ height: `${before}px` }"></td></tr>
+      <tr v-if="before" aria-hidden="true" class="rotation-spacer"><td :colspan="batchMode ? 10 : 9" :style="{ height: `${before}px` }"></td></tr>
       <template v-for="item in visible" :key="item.key">
         <tr v-if="item.kind === 'row'" :data-step="item.row.rowIndex + 1" :data-row-key="item.key" :data-event="item.row.event"
           :data-order-group="item.orderGroup" :data-order-edge="item.orderEdge"
@@ -39,7 +40,8 @@ function isSelected(key) { return Boolean(props.selectedKeys?.has?.(key)) }
           <AxisRowFields :row="item.row" :members="members" :names="names" :mode="rowMode(item.row)"
             :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown"
             @commit="(field, value) => emit('update', item.key, field, value)" @event="emit('editEvent', item.row)" />
-          <td>{{ item.row.event ? '—' : item.row.hitCount }}</td>
+          <AxisBuffCell :entries="buffFor?.(item)" @locate="emit('locateBuff', $event)" @filter="emit('filterBuff', $event)" />
+          <td class="row-hit-count">{{ item.row.event ? '—' : item.row.hitCount }}</td>
           <td class="row-direct">
             <span v-if="item.row.event" class="event-no-damage">不产生伤害</span>
             <template v-else>
@@ -56,9 +58,10 @@ function isSelected(key) { return Boolean(props.selectedKeys?.has?.(key)) }
             <RowActions :index="item.row.rowIndex" :count="rows.length" @edit="action => emit('action', action, item.row)" />
           </td>
         </tr>
-        <AxisFollowUpRow v-else :item="item" :names="names" :batch-mode="batchMode" @open="emit('openFollowUp', $event)" />
+        <AxisFollowUpRow v-else :item="item" :names="names" :batch-mode="batchMode" :buff-entries="buffFor?.(item)"
+          @open="emit('openFollowUp', $event)" @locate-buff="emit('locateBuff', $event)" @filter-buff="emit('filterBuff', $event)" />
       </template>
-      <tr v-if="after" aria-hidden="true" class="rotation-spacer"><td :colspan="batchMode ? 9 : 8" :style="{ height: `${after}px` }"></td></tr>
+      <tr v-if="after" aria-hidden="true" class="rotation-spacer"><td :colspan="batchMode ? 10 : 9" :style="{ height: `${after}px` }"></td></tr>
     </tbody>
   </table>
 </template>

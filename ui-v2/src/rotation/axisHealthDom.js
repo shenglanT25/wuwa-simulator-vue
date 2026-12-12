@@ -11,7 +11,7 @@ export function measureAxis(viewport, drawer, rowIndex) {
   const layout = {
     viewport: viewport?.clientWidth || width(viewport), table: width(table),
     viewportRight: rect(viewport)?.right, lastColumnRight: rect(one(table, 'thead th:last-child'))?.right,
-    lanes: width(one(viewport, '.buff-lane-overlay')), rowIndex,
+    lanes: width(one(viewport, '.rotation-table th.axis-buff-col')), rowIndex,
     drawer: wrapper?.clientWidth || width(drawer), segmentTable: width(one(wrapper, '.seg-damage-table')),
   }
   const invalid = []
@@ -32,7 +32,7 @@ export function countAggregateCells(root) {
 }
 
 const sections = {
-  table: '.rotation-table', lastColumn: '.rotation-table thead th:last-child', lanes: '.buff-lane-overlay',
+  table: '.rotation-table', lastColumn: '.rotation-table thead th:last-child', lanes: '.rotation-table th.axis-buff-col',
   settings: '.row-settings', conditions: '.cond-block', dead: '[data-dead-fields]', seed: '.axis-start',
   inactive: '[data-axis-fields-inactive]', segments: '.skill-damage-segments', plan: '.skill-segment-plan',
   candidate: '.row-buff-overrides', window: '[data-buff-flow]', resources: '[data-resource-flow]',

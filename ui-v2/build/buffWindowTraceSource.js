@@ -1,10 +1,9 @@
-// buff 窗口「全程历史」：把 runSimulation 那份 buffMap 的每次 set/delete 记成一条窗口。
+// Buff 窗口历史：观测 runSimulation 的写窗、覆盖和撤销，区分已证实的开窗与逐击读取。
 // 原版 `result.buffs` 只有终态快照 ⇒ 刷新 / 覆盖 / 多次触发全部丢失。
 // 这里只读旁路（每个观测动作都包 try），不新增判定、不改任何数字。
 export const buffWindowTraceSource = String.raw`
-    // ★ parallel/buff-core：窗口历史的三条口径都来自原版既有语义，不另立规则 ——
-    //   ① 一次 buffMap.set = 一条窗口；同一个 id 再 set = 旧窗口闭合、新窗口开始
-    //      （旧窗口先自然到期 ⇒ 按它自己的声明 end 闭合，否则按新窗口的 start 被覆盖）；
+    // 窗口历史沿用原版写入和闭合时刻，另记开窗证据。
+    //   ① 同 id 替换会结束上一窗口；已声明读取同一状态窗的重复 set 只留一条窗口记录；
     //   ② buffMap.delete = 拿得到当前事件时刻就按它闭合，拿不到就保留声明 end 并标记 closeKnown=false；
     //   ③ _openStaticWin 的「窗内续窗 / 过期重开」与 fieldGate 的窗口改写都**不经过 set**
     //      （它们原地改 start/end）⇒ 静态收尾口与每行同步各追一次边界。
@@ -31,28 +30,60 @@ export const buffWindowTraceSource = String.raw`
         return _bwText(sd && sd.name);
       } catch (e) { return ""; }
     }
-    // 上下文只从「真的在派发的那个 ev」来：轴行 / 轴级事件 / 进战点 / 没有（常驻预加载）。
-    // 自动派生行（followUp / repeat / 协同 / 定时序列）优先取 srcSkill —— 那才是这次窗口的来源技能。
+    // 保留原轴来源和实际执行的技能。定时序列显式沿用 _rowIdx，其余派生只认 srcRow。
     function _bwEnter(ev, t) {
       // 每个新上下文都复位「规则撤销」id 集合；没有真实窗口可删的 id 会留给同一规则后续的 delete。
       _bwOffIds = null;
       if (!ev) { _bwCtx = null; return; }
-      const auto = !!(ev.auto || ev.consumeTick || ev.seqTick);
-      const skill = auto ? _bwText(ev.srcSkill || ev.skill) : _bwText(ev.skill);
+      const derived = !!(ev.auto || ev.consumeTick || ev.seqTick || ev._segChild || ev._segmentCoopOnly || ev.srcRow != null);
+      const skill = _bwText(ev.skill);
       const event = _bwText(ev.event);
       const at = Number(t);
+      const rowIdx = Number.isInteger(ev._rowIdx) ? ev._rowIdx : Number.isInteger(ev.srcRow) ? ev.srcRow : null;
+      const origin = _bwTrace?.axis[rowIdx];
       _bwCtx = {
         t: Number.isFinite(at) ? at : (Number.isFinite(Number(ev.t)) ? Number(ev.t) : null),
         chr: _bwText(ev.chr), chrName: _bwChrName(ev.chr),
         skill: skill, skillName: _bwSkillName(ev.chr, skill),
-        event: event, rowIdx: Number.isInteger(ev._rowIdx) ? ev._rowIdx : null,
+        event: event, rowIdx: rowIdx, derived: derived, scheduled: !!ev.seqTick,
+        action: derived && origin?.skill ? {
+          skillId: _bwText(origin.skill), skillName: _bwSkillName(origin.chr, origin.skill),
+          at: Number.isFinite(Number(origin.t)) ? Number(origin.t) : null,
+        } : null,
         kind: skill ? "skill" : (event ? "event" : "unknown"),
       };
     }
     function _bwNow() { return (_bwCtx && Number.isFinite(_bwCtx.t)) ? _bwCtx.t : null; }
-    function _bwOpenWindow(trace, id, value, origin) {
+    function _bwObserveResourceWindow(rule, st) {
+      const spec = rule.observeBuffWindow, src = _bwCtx;
+      if (!spec || !src?.skill || !_bwTrace || !rule.set || !Object.hasOwn(rule.set, spec.start) || !Object.hasOwn(rule.set, spec.end)) return;
+      const start = st.res[spec.start], end = st.res[spec.end];
+      if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+        _bwTrace.producers.set(spec.id, { start, end, src, mode: src.scheduled ? "passive" : "" });
+      }
+    }
+    function _bwWriteDeclared(map, value, bf, rule) {
+      if (bf.observeBuffWindowRead) return _bwSet(map, value, { read: true, src: {} });
+      const skill = _bwCtx?.skill;
+      const directSkill = !!skill && rule.on === "hit" && !rule.anyChr &&
+        (rule.when?.skill === skill || rule.when?.skills?.includes(skill));
+      const eventRule = !!_bwCtx?.event && rule.on === _bwCtx.event;
+      return _bwSet(map, value, { confirmed: (directSkill || eventRule) && bf.start == null && bf.end == null });
+    }
+    function _bwSet(map, value, evidence) {
+      if (_bwTrace) _bwTrace.writes.set(value, evidence);
+      return map.set(value.id, value);
+    }
+    function _bwStaticMode(b, ev) {
+      if (b.onCoopHit || (b.realAttach && b.onEffect)) return "passive";
+      if (ev.skill && !_bwCtx?.derived && _bwCtx?.rowIdx != null && !b.onEffect && !b.onStack && !b.onAny?.length &&
+          (b.skills ? b.skills.includes(ev.skill) : b.skill === ev.skill)) return "active";
+      return "";
+    }
+    function _bwOpenWindow(trace, id, value, origin, evidence = {}) {
       const b = value || {};
-      const src = _bwCtx || {};
+      const src = evidence.src || _bwCtx || {};
+      const confirmed = evidence.confirmed === true;
       const start = Number(b.start), end = Number(b.end);
       const fallback = _bwNow();
       trace.history.push({
@@ -65,8 +96,13 @@ export const buffWindowTraceSource = String.raw`
         sourceEvent: _bwText(src.event),
         sourceRowIdx: Number.isInteger(src.rowIdx) ? src.rowIdx : null,
         sourceKind: _bwText(src.kind) || "unknown",
+        sourceDerived: !!src.derived,
         origin: _bwText(origin) || "set",
-        rowHits: _bwRowHit(null),
+        triggerConfirmed: confirmed,
+        triggerMode: confirmed ? evidence.mode || "" : "",
+        triggerAt: confirmed ? src.t ?? null : null,
+        sourceAction: confirmed ? src.action ?? null : null,
+        rowHits: confirmed ? _bwRowHit(null, src, evidence.mode) : [],
         sequence: ++trace.seq,
       });
       const rec = trace.history[trace.history.length - 1];
@@ -74,8 +110,7 @@ export const buffWindowTraceSource = String.raw`
     }
     // 同一条窗口被多个轴行持续（静态条目的「窗内续窗」）时按行留痕：
     // 展示层据此切段，把每一段归到真正触发它的那一行（来源行精确，不把窗口整体算给最后一次）。
-    function _bwRowHit(list) {
-      const ctx = _bwCtx;
+    function _bwRowHit(list, ctx = _bwCtx, mode = "") {
       const hits = list ? list.slice() : [];
       if (!ctx || hits.length >= _BW_ROW_HITS) return hits;
       const rowIdx = Number.isInteger(ctx.rowIdx) ? ctx.rowIdx : null;
@@ -83,7 +118,7 @@ export const buffWindowTraceSource = String.raw`
       if (rowIdx == null && at == null) return hits;
       const last = hits[hits.length - 1];
       if (last && last.rowIdx === rowIdx && last.t === at) return hits;
-      hits.push({ rowIdx: rowIdx, t: at });
+      hits.push({ rowIdx: rowIdx, t: at, triggerMode: mode, derived: !!ctx.derived, scheduled: !!ctx.scheduled });
       return hits;
     }
     function _bwClose(rec, at, reason, known) {
@@ -105,12 +140,21 @@ export const buffWindowTraceSource = String.raw`
     function _bwOnSet(trace, id, value) {
       const key = _bwText(id);
       const prev = trace.open.get(key);
+      let evidence = trace.writes.get(value) || {};
+      const producer = evidence.read ? trace.producers.get(key) : null;
+      if (producer && producer.start === value.start && producer.end === value.end) {
+        if (prev && trace.openProducers.get(key) === producer) return;
+        evidence = { confirmed: true, src: producer.src, mode: producer.mode };
+        trace.openProducers.set(key, producer);
+      } else {
+        if (evidence.read && prev && prev.origin === "read" && prev.start === value.start && prev.end === value.end) return;
+        trace.openProducers.delete(key);
+      }
       if (prev) {
         const edge = _bwSetBoundary(prev, value);
         _bwClose(prev, edge.at, edge.reason, true);
-        trace.open.delete(key);
       }
-      trace.open.set(key, _bwOpenWindow(trace, key, value, "set"));
+      trace.open.set(key, _bwOpenWindow(trace, key, value, evidence.read ? "read" : "set", evidence));
     }
     function _bwOnDelete(trace, id) {
       const key = _bwText(id);
@@ -157,26 +201,30 @@ export const buffWindowTraceSource = String.raw`
     }
     // _openStaticWin 是静态条目的唯一开窗口：窗内续窗只把 end 往后顶（一条连续窗口），
     // 过期重开是**原地改写** start/end ⇒ 旧窗口结在它自己的声明末尾，新窗口另起一条。
-    function _bwTouchStaticWin(map, id) {
+    function _bwTouchStaticWin(map, b, ev) {
       const trace = _bwTrace;
       if (!trace || !map) return;
-      const key = _bwText(id);
+      const key = _bwText(b.id);
       const live = map.get(key);
       if (!live) return;
       const rec = trace.open.get(key);
-      if (!rec) { trace.open.set(key, _bwOpenWindow(trace, key, live, "static")); return; }
+      const mode = _bwStaticMode(b, ev);
+      const evidence = { confirmed: true, mode };
+      if (!rec) { trace.open.set(key, _bwOpenWindow(trace, key, live, "static", evidence)); return; }
       const start = Number(live.start), end = Number(live.end);
       if (Number.isFinite(start) && Math.abs(start - rec.start) > 1e-9 && rec.end != null && start > rec.end + 1e-9) {
         _bwClose(rec, rec.end, "expire", true);
-        trace.open.set(key, _bwOpenWindow(trace, key, live, "static"));
+        trace.open.set(key, _bwOpenWindow(trace, key, live, "static", evidence));
         return;
       }
       if (Number.isFinite(start)) rec.start = start;
-      if (Number.isFinite(end) && (rec.end == null || end > rec.end)) rec.end = end;
-      rec.rowHits = _bwRowHit(rec.rowHits);
+      if (Number.isFinite(end) && (rec.end == null || end > rec.end)) {
+        rec.end = end;
+        rec.rowHits = _bwRowHit(rec.rowHits, _bwCtx, mode);
+      }
     }
-    function _bwBegin(map) {
-      const trace = { history: [], open: new Map(), seq: 0 };
+    function _bwBegin(map, axis) {
+      const trace = { history: [], open: new Map(), seq: 0, axis, writes: new WeakMap(), producers: new Map(), openProducers: new Map() };
       _bwTrace = trace;
       _bwCtx = null;
       _bwOffIds = null;
@@ -210,9 +258,9 @@ export const buffWindowTraceSource = String.raw`
       }
     }
 `;
-export function observeBuffWindowTrace({ before, after }) {
+export function observeBuffWindowTrace({ before, after, replace, replaceAll }) {
   // ① 观测器跟着 runSimulation 的 buffMap 建；历史随返回值带出去。
-  after('const buffMap = new Map();', '      const _buffWindowHistory = _bwBegin(buffMap);')
+  after('const buffMap = new Map();', '      const _buffWindowHistory = _bwBegin(buffMap, axis);')
   before('if (TL.setOnfield) TL.setOnfield(undefined);', '      _bwFinish(buffMap);')
   // ② 事件上下文：轴行 → 轴级事件 → 静态触发 → 晚判触发 → 进战点。
   after('for (const ev of fullAxis) {', '        _bwEnter(ev, ev.t);\n        _bwSyncWindows(buffMap);')
@@ -220,8 +268,18 @@ export function observeBuffWindowTrace({ before, after }) {
   after('TL.triggerBuffs = function (ev, allBuffs, buffMap, ctx) {', '      _bwEnter(ev, ev.t);')
   after('TL.lateTrig = function (ev, allBuffs, buffMap, nowActive, ctx) {', '      _bwEnter(ev, ev.t);')
   before('Mech.enter(_mech, _enterT, targetState,', '          _bwEnter({ event: "进战", t: _enterT }, _enterT);')
+  before('const _dt = Math.max(0, (ev.t || 0) - prevT);', '        _bwEnter(ev, ev.t);')
   // ③ 静态窗口的原地续窗 / 过期重开（_openStaticWin 不经过 buffMap.set）。
-  before('return buffMap.get(b.id);', '      _bwTouchStaticWin(buffMap, b.id);')
+  replace('buffMap.set(b.id, _nb0);', '_bwSet(buffMap, _nb0, { confirmed: true, mode: _bwStaticMode(b, ev) });')
+  replace('buffMap.set(b.id, Object.assign({}, b, { start: _winS, end: _winS }));',
+    '_bwSet(buffMap, Object.assign({}, b, { start: _winS, end: _winS }), { confirmed: true, mode: _bwStaticMode(b, ev) });')
+  before('return buffMap.get(b.id);', '      _bwTouchStaticWin(buffMap, b, ev);')
+  // 状态规则只读旁路。照常执行每次 set，只有显示用的账本合并已证实的同窗读取。
+  after('if (rule.set) for (const rid in rule.set) _set(st, rid, _num(rule.set[rid], env), env);',
+    '        if (rule.observeBuffWindow) _bwObserveResourceWindow(rule, st);')
+  replaceAll('hooks.buffMap.set(o.id, o);', '_bwWriteDeclared(hooks.buffMap, o, bf, rule);', 2)
+  replace('hooks.buffMap.set(src.id, Object.assign({}, src, { start: _bt, end: _bt + (src.dur || 30) }));',
+    '_bwWriteDeclared(hooks.buffMap, Object.assign({}, src, { start: _bt, end: _bt + (src.dur || 30) }), bf, rule);')
   // ④ 场地门在 triggerBuffs 之后原地改写窗口（start/end 换成场地窗）。
   after('if (_fields.length) Mech.fieldGate(_fields, buffMap);', '        _bwSyncWindows(buffMap);')
   // ⑤ ★ resource-buff-editing（审计 I7）：规则 `buff:[{off:true}]` 的撤销分支打标记 ——
