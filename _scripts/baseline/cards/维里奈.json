@@ -5,11 +5,11 @@
  "canonKey": "维里奈",
  "elem": "衍射",
  "role": "辅助（治疗+",
- "generatedAt": "2026-12-12T00:25:21.938Z",
+ "generatedAt": "2026-12-12T02:42:45.182Z",
  "engine": {
-  "git": "45b80ea",
+  "git": "668063a",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "50258d5a77f252a594842c33cb4bfc411b4a8e472d741b59e6b2312c77d85555",
+  "htmlSha": "ef3a47594ee0439eaf53c19db5d87f4fc0c09d3f6b67570646ecf296a35e3c64",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994

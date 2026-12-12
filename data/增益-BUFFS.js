@@ -869,7 +869,15 @@ window.DATA_BUFFS = [
   //     ⇒ **每一击**都开窗/续窗 + 「声明≠附加」（`skipEffects` 关掉附加时窗照开）。改法 = `realAttach:"self"`（v569 原语，引擎 0 行）。
   { id:"qing_set5",   chr:"qing", fromSet:"qingxie", onEffect:"集谐·偏移", realAttach:"self", dur:15, zone:"elem", elemType:"气动", value:0.30, name:"清邪荡煞之心5件套·气动+30%(集谐偏移后15s)", who:"清宵" },
   { id:"qing_set5c",  chr:"qing", fromSet:"qingxie", onEffect:"集谐·偏移", realAttach:"self", dur:15, zone:"cdm",  value:0.20, name:"清邪荡煞之心5件套·爆伤+20%(集谐偏移后15s)", who:"清宵" },
-  { id:"qing_lock",   chr:"qing", skill:"a01", dur:15, zone:"deep", value:0.65, team:true, name:"心识锁定15层·伤害加深+65%(队友集谐干涉)", who:"清宵" },
+  // ★ dmg-g6-readers（2026-12-12 · W-27 裁定 · ADR-10）：**删除静态 `qing_lock`**（原：
+  //   `{ chr:"qing", skill:"a01", dur:15, zone:"deep", value:0.65, team:true }` —— 「心识锁定 15 层·伤害加深 +65%·全队」）。
+  //   原文（1413.json skill[2]/skill[7] 逐字）：「目标每拥有 1 层【心识锁定】，受到**清宵**以下技能伤害加深 2%，
+  //   前 7 层每层额外加深 5%。· 重击·弦剑、普攻·昙体仙身、闪避反击·昙体仙身、重击·天钧荡煞·昙体仙身、共鸣解放
+  //   天光云影沧澜兴。」⇒ ①范围=**只有清宵的 5 类技能**（不发给队友、也不放大别的技能）
+  //   ②数值=**按真实层数逐层算**（0~15/25 层），不是「恒 15 层 = +65%」。
+  //   逐层那一半已由 `DATA_STATES.清宵.rules` 的 `add:{deep:"0.02*心识锁定+0.05*min(7,心识锁定)"}` 按原文接全；
+  //   本条静态条目与它**并存 ⇒ 清宵本人双算、队友白吃 65%**。裁定：保留逐层、删除本静态条目（依据见 ADR-10）。
+  //   ⚠ 别再按旧写法复活它：`qing_lock` 的 65% 恰好等于「15 层满配」的 0.02×15+0.05×7，容易被误当成另一条机制。
   // v356 去双算：云琅「附加效应后气动+56%(2s)」由 weaponResoBuffs() 的 wp:qing:0 产生，
   //            「无视防御10%」由 wp:qing:top:def 产生；静态常驻副本（qing_wp/qing_wpdef）已删。
   // —— 达妮娅（集谐核心副C）——
@@ -1834,7 +1842,12 @@ window.DATA_BUFFS = [
   // —— v321：条件链（勾选本行「满足」才生效） ——
   { id:"sh_c3_dmg", chr:"散华", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.35, name:"散华3链·目标<70%生命伤害+35%(条件)", cond:{"目标生命":{op:"<",v:70}}, condText:"目标生命低于 70%", who:"散华" },
   { id:"chx_c3_dmg", chr:"炽霞", chain:3, skill:"任意", dur:999, needFlag:true, zone:"dmg", value:0.40, name:"炽霞3链·目标<50%生命伤害+40%(条件)", cond:{"目标生命":{op:"<",v:50}}, condText:"目标生命低于 50%", who:"炽霞" },
-  { id:"chx_c5_atk", chr:"炽霞", chain:5, skill:"任意", dur:999, needFlag:true, zone:"atk", value:0.30, name:"炽霞5链·加麻加辣满层攻击+30%(条件)", cond:{"加麻加辣":{op:">=",v:30}}, condText:"【加麻加辣】叠加至满 30 层", who:"炽霞" },
+  // ★ dmg-g6-readers（2026-12-12）：C5「固有技能加麻加辣叠加至满层时，攻击额外提升30%」改读**真层数**
+  //   （`stack.加麻加辣`，0~30 层、每层攻击 +1%）。原来挂的是 `needFlag:true + cond:{"加麻加辣":{op:">=",v:30}}`
+  //   手工条件列 —— 层数接真后手工门与真层数会形成两套入口（同时满足时容易重复表态），故改为
+  //   `resGate:{res:"加麻加辣",min:30}`（读值口 = `Mech.stackLive`，衰减已计入；用户 2026-12-12 裁定：
+  //   W-27 同批的「单一入口」口径）。条件列术语「加麻加辣」随之标 `_deprecated`（见 DATA_COND_TERMS）。
+  { id:"chx_c5_atk", chr:"炽霞", chain:5, skill:"任意", dur:999, zone:"atk", value:0.30, resGate:{res:"加麻加辣",min:30}, name:"炽霞5链·加麻加辣满层攻击+30%(真层数)", who:"炽霞" },
   // —— v322：属性过滤、夏空/凌阳 ——
   // ★ v375 B5：夏空 C1「施放普攻时，夏空的攻击提升 35%，持续 10 秒」——原文是「施放**普攻**」而不是「普攻第 1 段」，
   //   原来写成 skill:"a1"（只有第一段能触发）→ 改成按技能类型触发（引擎 SKILL_TRIG_TYPES 认「普攻」，

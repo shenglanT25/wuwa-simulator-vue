@@ -5,11 +5,11 @@
  "canonKey": "qing",
  "elem": "气动",
  "role": "主力输出",
- "generatedAt": "2026-12-12T00:25:17.474Z",
+ "generatedAt": "2026-12-12T02:42:40.549Z",
  "engine": {
-  "git": "45b80ea",
+  "git": "668063a",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "50258d5a77f252a594842c33cb4bfc411b4a8e472d741b59e6b2312c77d85555",
+  "htmlSha": "ef3a47594ee0439eaf53c19db5d87f4fc0c09d3f6b67570646ecf296a35e3c64",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -1382,13 +1382,13 @@
     }
    ],
    "expect": {
-    "targetDmg": 131558.588,
+    "targetDmg": 91785.062,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 2,
       "mult": 795.63,
-      "dmg": 131558.588,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
@@ -1403,7 +1403,6 @@
      }
     ],
     "targetBuffIds": [
-     "qing_lock",
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
@@ -1417,15 +1416,15 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.433333324,
-    "compare": "ratio-range",
-    "expectExact": null,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
     "expectRange": [
-     1.35,
-     1.55
+     1,
+     1
     ]
    },
-   "note": "清宵 a01 触发 qing_lock（心识锁定·伤害加深+65%，team:true）→ 队友赞妮吃；区间判据=(1+0.65+基础deep)/(1+基础deep)",
+   "note": "W-27/ADR-10：qing_lock 已删（原文只加深清宵本人 5 类技能）⇒ 清宵 a01 不给队友赞妮任何加成 ⇒ ×1.000000（改前 qing_lock team:true 时 1.433333）",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -1806,13 +1805,13 @@
     }
    ],
    "expect": {
-    "targetDmg": 131558.588,
+    "targetDmg": 91785.062,
     "targetHits": 1,
     "targetParts": [
      {
       "idx": 3,
       "mult": 795.63,
-      "dmg": 131558.588,
+      "dmg": 91785.062,
       "auto": 0
      }
     ],
@@ -1827,7 +1826,6 @@
      }
     ],
     "targetBuffIds": [
-     "qing_lock",
      "wp:zan:0",
      "wp:zan:1",
      "wp:zan:top:atk",
@@ -1841,15 +1839,15 @@
      "zan_set5_crit",
      "zan_talent_elem"
     ],
-    "ratio": 1.433333324,
-    "compare": "ratio-range",
-    "expectExact": null,
+    "ratio": 1,
+    "compare": "ratio-exact",
+    "expectExact": 1,
     "expectRange": [
-     1.4,
-     1.47
+     1,
+     1
     ]
    },
-   "note": "同上且清宵 4 链：qing_c4_atk 自 v571 起是「附加者本人 +20% 攻击(8s)」（原文 C4「该角色」）—— 清宵 a01 附加只给她自己，赞妮不吃；本卡比例只剩 qing_lock 的 deep+65% ⇒ 1.433333（改前 team:true 时 1.550527）",
+   "note": "同上且清宵 4 链：qing_c4_atk 只给附加者本人（v571）、qing_lock 已删（W-27/ADR-10）⇒ 赞妮逐位不变 ×1.000000（改前 1.433333、更早 team:true 时 1.550527）",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },
@@ -2272,7 +2270,7 @@
      1
     ]
    },
-   "note": "「不吃」对照组：前置换成清宵 z11（不触发 qing_lock）→ 赞妮必须一位不变。",
+   "note": "「不吃」对照组：前置换成清宵 z11（不触发任何给队友的窗）→ 赞妮必须一位不变。",
    "verified": "pending",
    "verifyNote": "比值口径需人工核「是否落在我写下的机制区间内」，断言本身是精确值（同配置逐位可复现）"
   },

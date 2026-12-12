@@ -1013,6 +1013,7 @@ const AXES = {
 //   ★ dmg-dengdeng-light（2026-12-12）：灯灯自 dmg-res-g4 起**已有** `DATA_STATES` 块，本批再补「强光穿射段数」
 //     这个真伤害写口 ⇒ 上述「同一条通路」对她不再成立，已按事实移进下面的 `DECL_ONLY`（只跑声明侧）。
 //   ★ 现无 `DATA_STATES` 且仍两档对拍 = 漂泊者-衍射/桃祈/渊武/秧秧（椿 已在 `DECL_ONLY`）。
+//     ★ dmg-g6-readers：炽霞从「两档对拍」移进 `DECL_ONLY`（【加麻加辣】成为真伤害写口，见名单末条注释）。
 // ============================================================================
 const ROT_DIR = path.join(WS, "_scripts", "baseline", "rotations");
 // 角色 → 轴卡（缺省文件名 = `<角色>@c<chain>.json`；`file` 用于单链卡，如 卡提希娅.json）
@@ -1084,6 +1085,14 @@ const DECL_ONLY = [
   //   等价性改由 `--vs-archive` 逐行承担（新档 `fp-archive-dengdeng-light.json`，见 `_work/dmg-dengdeng-light.md`）；
   //   「声明在驱动数字」这半条另由 test-engine **C758 反向自证**（摘 append ⇒ 4 段回 1 段）守着。
   "灯灯",
+  // ★ dmg-g6-readers（2026-12-12）· 炽霞：
+  //   dmg-res-g6 起她有 `DATA_STATES` 块（【热压弹】只有账本、无伤害写口）⇒ 两档对拍仍是空转等价；
+  //   本批把【加麻加辣】接成真层数（`stack.加麻加辣` 每层攻击 +1%、C5 满层 +30%）—— 这是**真伤害写口**
+  //   ⇒ `--legacy on`（把声明整块关掉）不再是「历史实现」而是**另一种游戏状态**（层数不产生、攻击不涨）
+  //   ⇒ 两档对拍结构性必差（实测 4 链 × 8 行、累计 +324.886 / +368.863 / 同值两段）。
+  //   等价性改由 `--vs-archive` 逐行承担（新档 `fp-archive-dmg-g6-readers.json`，见 `_work/dmg-g6-readers.md`）；
+  //   「声明在驱动数字」这半条由 test-engine **C179**（改成 C178 同一口径：legacy on 必变）＋ **C780** 反向自证守着。
+  "炽霞",
 ];
 
 function officialCardOf(cn, chain) {

@@ -156,7 +156,10 @@ export const ENGINE_OPEN_BRIDGES = [
     // ★ fix-append-beforehit（2026-12-12）：行号 11842 → 11861 —— 本批把 `hitAdds` 的 `beforeHit` 档拆成
     //   「数值贡献 / 结算簿记」两截（`_bhSettle`），在它之前插了 19 行注释与代码，钩子定义整体下移 19 行。
     //   证据行号必须同步（adapter 的 ENGINE_OPEN_DRIFT 会抓，留旧行号 = 证据错位）。
-    source: { file: ENGINE_FILE, line: 11861 },
+    // ★ dmg-g6-readers（2026-12-12）：行号 11861 → **11868** —— 本批在 `TL.preloadBuffs` 里加了
+    //   `if (b.resGate) continue;`（7 行：含 6 行注释与 1 行判据），`_consumeArm` 整体下移 7 行。
+    //   证据行号必须同步（同上：留旧行号 = 证据错位）。
+    source: { file: ENGINE_FILE, line: 11868 },
     writes: ['chilingArm'],
     // 只点名**这个钩子**做了、而模型面表达不了的三件（世代票/到期清层在 `_consumeExpire` 等别的钩子里，
     // 不属于本开窗点的「不建模」范围 —— 校验器就是靠这条把「顺手多写」抓出来）。

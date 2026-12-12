@@ -44,8 +44,8 @@
   ],
   "harnessInputs": {
     "机制交流/98-近似机制清单.md": {
-      "bytes": 382052,
-      "sha256": "0D2B8FDE64813EA047005D36FD78DACD6710236AC59A8D594CDC62B168DD96EA"
+      "bytes": 383560,
+      "sha256": "DECB2195CAA4819CBD99FB440422547051C20C8233B11D06BB847B7331E52704"
     },
     "机制交流/段数与能量-全角色.json": {
       "bytes": 308672,

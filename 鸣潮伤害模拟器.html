@@ -10007,6 +10007,13 @@
         var b = allBuffs[i];
         var inAxis = (b.chr === "*") || axisChrs.has(b.chr) || axisCNs.has(chrCN(b.chr));
         if (b.needFlag || b.cond) continue;   // 条件链：不预加载，等轴行判定（数值条件 / 勾选「满足」）
+        // ★ dmg-g6-readers（2026-12-12 · 与 v480 `resGate` 同源）：**状态门条目不许从 t=0 预加载**。
+        //   本批实测：炽霞 C5 改成 `resGate:{res:"加麻加辣",min:30}` 后，`dur:999` + 无 `skills` ⇒
+        //   被这里无条件挂上，`isActive` 的 resGate 判据在账本里已有条目之后仍会逐拍复核（会掉），
+        //   但**预加载那一刻没有 ctx.resOf** ⇒ 等于「0 层也先挂上」；与 v481 记过的同族缺口一致
+        //   （`TL.preloadBuffs` 不查 resGate）。这里直接跳过：gated 条目改由 `TL.triggerBuffs` 每事件兜底
+        //   （`skill:"任意"`），`Engine.Buff.isActive` 再逐拍按真层数判。
+        if (b.resGate) continue;
         if (b.dur >= 999 && !b.once && inAxis && !b.skills) {
           // v369：链数/套装判定按 buff 归属角色的配置读 —— 走 canonKey（数据里 10 个角色写的是拼音键）
           // ★ v478（112 号 J-35）：这两句与 `Engine.Buff.isActive` **同源**（`Engine.Buff.cfgOf`）——
