@@ -9301,7 +9301,7 @@
       },
       "key": "ch",
       "kind": "count",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.ch",
       "sourceAnchors": {
@@ -9309,8 +9309,8 @@
           "绯雪.ch#use1"
         ],
         "legacyRules": [
-          24,
-          25
+          23,
+          24
         ],
         "resource": "bundle.resources[key=\"ch\"]",
         "sources": [
@@ -9333,7 +9333,7 @@
       },
       "key": "dg",
       "kind": "energy",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.dg",
       "sourceAnchors": {
@@ -9342,9 +9342,9 @@
         ],
         "legacyRules": [
           15,
+          24,
           25,
-          26,
-          27
+          26
         ],
         "resource": "bundle.resources[key=\"dg\"]",
         "sources": [
@@ -9369,7 +9369,7 @@
       },
       "key": "fxA3",
       "kind": "flag",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.fxA3",
       "sourceAnchors": {
@@ -9400,7 +9400,7 @@
       },
       "key": "fxForm",
       "kind": "internal",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.fxForm",
       "sourceAnchors": {
@@ -9431,14 +9431,14 @@
       },
       "key": "fxHy2",
       "kind": "internal",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.fxHy2",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          20,
-          27
+          19,
+          26
         ],
         "resource": "bundle.resources[key=\"fxHy2\"]",
         "sources": [],
@@ -9462,7 +9462,7 @@
       },
       "key": "fxJoinAt",
       "kind": "form",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.fxJoinAt",
       "sourceAnchors": {
@@ -9491,7 +9491,7 @@
       },
       "key": "fxJoinDone",
       "kind": "flag",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.fxJoinDone",
       "sourceAnchors": {
@@ -9520,7 +9520,7 @@
       },
       "key": "fxOutAt",
       "kind": "form",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.fxOutAt",
       "sourceAnchors": {
@@ -9545,14 +9545,14 @@
       },
       "key": "fxOutDone",
       "kind": "flag",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.fxOutDone",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          26,
-          27
+          25,
+          26
         ],
         "resource": "bundle.resources[key=\"fxOutDone\"]",
         "sources": [],
@@ -9576,7 +9576,7 @@
       },
       "key": "fxReviveAt",
       "kind": "form",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.fxReviveAt",
       "sourceAnchors": {
@@ -9605,7 +9605,7 @@
       },
       "key": "hy",
       "kind": "count",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.hy",
       "sourceAnchors": {
@@ -9619,15 +9619,13 @@
           17,
           18,
           19,
-          20,
-          23
+          22
         ],
         "resource": "bundle.resources[key=\"hy\"]",
         "sources": [
           "绯雪.hy#src1",
           "绯雪.hy#src2",
-          "绯雪.hy#src3",
-          "绯雪.hy#src4"
+          "绯雪.hy#src3"
         ],
         "stateWrites": [
           "绯雪.hy#set1"
@@ -9648,13 +9646,13 @@
       },
       "key": "hyFull",
       "kind": "flag",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.hyFull",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          21
+          20
         ],
         "resource": "bundle.resources[key=\"hyFull\"]",
         "sources": [],
@@ -9677,13 +9675,13 @@
       },
       "key": "jhBlocked",
       "kind": "count",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.jhBlocked",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          22
+          21
         ],
         "resource": "bundle.resources[key=\"jhBlocked\"]",
         "sources": [
@@ -9706,7 +9704,7 @@
       },
       "key": "ws",
       "kind": "count",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.ws",
       "sourceAnchors": {
@@ -9715,8 +9713,8 @@
         ],
         "legacyRules": [
           14,
-          24,
-          27
+          23,
+          26
         ],
         "resource": "bundle.resources[key=\"ws\"]",
         "sources": [
@@ -9741,7 +9739,7 @@
       },
       "key": "xn",
       "kind": "count",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.xn",
       "sourceAnchors": {
@@ -9779,14 +9777,14 @@
       },
       "key": "居合架势",
       "kind": "count",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.居合架势",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          28,
-          29
+          27,
+          28
         ],
         "resource": "bundle.resources[key=\"居合架势\"]",
         "sources": [],
@@ -9810,7 +9808,7 @@
       },
       "key": "雪锈",
       "kind": "count",
-      "packageSha256": "eaa0a771ae2ff27851c82841a1ef280d2aba8a44591496512372a03108531333",
+      "packageSha256": "9e7eda99b0bfa74dd83e76e6bd4351f6c739d988fb5c9db24ebf9ef6be058537",
       "reasons": [],
       "rid": "绯雪.雪锈",
       "sourceAnchors": {
@@ -13317,9 +13315,9 @@
       }
     },
     "data": {
-      "bytes": 1516327,
+      "bytes": 1516502,
       "file": "data/机制-状态.js",
-      "sha256": "e3c018f534e191544f6622285ee3eecc71467338ab2bcac4052e2cc7c6a20b11"
+      "sha256": "471056a0c57935dc9d457ae0a1fc94f2977ca98cef5950b77d8e9e923dd93fcb"
     },
     "engine": {
       "bytes": 1436464,
@@ -13332,9 +13330,9 @@
       "sha256": "11564767a9a944c1b2f20a5cbf85baf974c6a6faafca7971d5c5f23886844217"
     },
     "packages": {
-      "bytes": 971109,
+      "bytes": 970789,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "a1433dbcbe723f5bcc297a898b8aeb905da748e69b4f747c079834c5f08fada4"
+      "sha256": "2a7531dd71384882ed2086f3ed3bea3ec1739c7605382e02798229612dc05659"
     },
     "runtime": {
       "bytes": 105274,
