@@ -158,15 +158,27 @@ export function createSkillSegmentOverrideStore(getStorage = () => globalThis.lo
   }
 
   /** 合并导入（同键按导入内容覆盖）：返回 `{ overrides, count, replaced }`。 */
-  function importAll(text) {
+  function prepareImport(text) {
     const incoming = readOverrideText(text)
     const current = writableBase()
     const merged = { ...current, ...incoming }
     const normalized = normalizeOverrideMap(merged)
-    write(normalized)
-    cache = normalized
-    return { overrides: cache, count: Object.keys(incoming).length, replaced: Object.keys(incoming).filter(key => Object.hasOwn(current, key)).length }
+    return { overrides: normalized, count: Object.keys(incoming).length, replaced: Object.keys(incoming).filter(key => Object.hasOwn(current, key)).length }
   }
 
-  return { load, getAll, save, remove, clear, exportAll, importAll }
+  // 先由调用方拿 prepareImport 的候选去过引擎；通过后才落盘。写入失败时 cache 保持原样。
+  function commitImport(overrides) {
+    const normalized = normalizeOverrideMap(overrides)
+    write(normalized)
+    cache = normalized
+    return cache
+  }
+
+  function importAll(text) {
+    const result = prepareImport(text)
+    commitImport(result.overrides)
+    return result
+  }
+
+  return { load, getAll, save, remove, clear, exportAll, prepareImport, commitImport, importAll }
 }

@@ -95,8 +95,9 @@ function setKeepPending(event) {
       </div>
       <p class="seg-plan-help">cancelAfter 之后的段不再落地；已经发生的资源扣减不返还。at 只决定加性倍率与资源倍率在哪一段结算一次。</p>
     </fieldset>
-    <fieldset>
+    <fieldset :disabled="!planEnabled" data-seg-switch-policy>
       <legend>切人滞留（switchPolicy）</legend>
+      <p v-if="!planEnabled" class="seg-plan-help" data-seg-switch-policy-disabled>未启用段计划时，滞留/离场设置不会生效（先在上一组勾「为此行启用段计划」）。</p>
       <div class="seg-plan-grid">
         <label>滞留模式（mode）
           <select :value="mode" @change="setMode">

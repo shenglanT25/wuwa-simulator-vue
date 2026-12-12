@@ -70,6 +70,7 @@ test('SSR：没有 segments 的技能按 hits 生成空白帧表，明确提示�
   assert.match(html, /恢复默认/)
   assert.match(html, /导出全部本地帧表/)
   assert.match(html, /导入全部本地帧表/)
+  assert.match(html, /清空全部本机帧表覆盖/)
 })
 
 test('SSR：全局与段字段使用中文主标签，英文 key 保留为小字', async t => {
@@ -248,6 +249,26 @@ test('客户端：导入当前帧表 JSON 回填草稿；导入全部调 importA
   assert.match(statusText(collectAll(find)), /已导入 2 条本地帧表（覆盖同键 1 条）/)
 })
 
+test('客户端：清空全部本机帧表覆盖走 clearAll，并显示成功或失败', async t => {
+  const server = await componentServer(t)
+  const { default: Editor } = await server.ssrLoadModule('/src/rotation/SkillSegmentFrameEditor.vue.test-client.js')
+  const calls = []
+  let failure = ''
+  const find = mountComponent(t, Editor, {
+    chr: 'fei', skill: bareSkill(),
+    clearAll: () => { calls.push(1); return failure },
+  })
+  buttonByText(collectAll(find), '清空全部本机帧表覆盖').props.onClick()
+  await nextTick()
+  assert.equal(calls.length, 1)
+  assert.match(statusText(collectAll(find)), /已清空全部本机帧表覆盖并重算/)
+  failure = '本地存储不可用'
+  buttonByText(collectAll(find), '清空全部本机帧表覆盖').props.onClick()
+  await nextTick()
+  assert.equal(calls.length, 2)
+  assert.equal(statusText(collectAll(find)), '本地存储不可用')
+})
+
 test('客户端：导出当前帧表 / 导出全部都产出 JSON 文本（浏览器下载通路跑通）', async t => {
   const server = await componentServer(t)
   const { default: Editor } = await server.ssrLoadModule('/src/rotation/SkillSegmentFrameEditor.vue.test-client.js')
@@ -278,11 +299,19 @@ test('客户端：导出当前帧表 / 导出全部都产出 JSON 文本（浏�
   assert.match(statusText(collectAll(find)), /已导出全部本地帧表/)
 })
 
-test('源码纪律：编辑器不提供修改 hits 倍率的控件（倍率真源仍是 data）', () => {
+test('源码纪律与接线：编辑器不提供修改 hits 倍率的控件，清空/导入走 App 事务入口', () => {
   const editorSource = readFileSync(new URL('../src/rotation/SkillSegmentFrameEditor.vue', import.meta.url), 'utf8')
   const source = readFileSync(new URL('../src/rotation/SkillSegmentFrameTable.vue', import.meta.url), 'utf8')
+  const appSource = readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8')
+  const rotationSource = readFileSync(new URL('../src/rotation/RotationView.vue', import.meta.url), 'utf8')
+  const drawerSource = readFileSync(new URL('../src/rotation/RowBreakdownDrawer.vue', import.meta.url), 'utf8')
   assert.match(editorSource, /倍率与协同标记只读/)
   // 倍率列是纯文本单元格（不是 input），也没有任何写入倍率的分支
   assert.match(source, /data-seg-mult>\{\{ multiplier\(step\) \}\}/)
   assert.doesNotMatch(source, /data-seg-mult[^>]*<input/)
+  assert.match(appSource, /segmentOverrides\.importAll\(text, overrides => applySkillSegmentOverrides\(overrides\)/)
+  assert.match(appSource, /segmentOverrides\.clear\(overrides => applySkillSegmentOverrides\(overrides\)/)
+  assert.match(appSource, /:clear-segment-overrides="clearSegmentOverrides"/)
+  assert.match(rotationSource, /:clear-segment-overrides="clearSegmentOverrides"/)
+  assert.match(drawerSource, /:clear-all="clearSegmentOverrides"/)
 })

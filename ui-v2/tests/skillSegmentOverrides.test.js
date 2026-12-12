@@ -30,6 +30,7 @@ function memory(initial = {}) {
     raw: () => values.get(overrideStorageKey) ?? null,
   }
 }
+const validateWithEngine = team => overrides => team.applySkillSegmentOverrides(overrides) ? '' : team.error.value
 
 test('覆盖键：chr|code 双向解析，空值或含 | 一律拒绝', () => {
   assert.equal(overrideKeyOf('zan', 'z13'), 'zan|z13')
@@ -192,4 +193,63 @@ test('useSkillSegmentOverrides：save/remove/import/export 返回文案，损坏
   assert.match(blind.error.value, /本地存储不可用/)
   assert.match(blind.save('zan', 'z13', table()), /本地存储不可用/)
   assert.deepEqual(blind.getAll(), {})
+})
+
+test('导入全部先过引擎：坏段数拒绝且 localStorage 逐字节不变', () => {
+  const storage = memory()
+  const api = useSkillSegmentOverrides(() => storage)
+  api.save('zan', 'z13', table())
+  const previous = api.getAll()
+  const team = createTeamStore(null, previous)
+  team.selectPreset('plan_zanfei')
+  const before = storage.raw()
+  const bad = { ...table(), steps: table().steps.slice(0, 1) }
+  const rejected = api.importAll(writeOverrideText({ 'zan|z13': { segments: bad } }), validateWithEngine(team))
+  assert.match(rejected.error, /技能帧表覆盖无效：zan\|z13/)
+  assert.equal(rejected.count, 0)
+  assert.equal(storage.raw(), before, '引擎拒绝时不得写入 localStorage')
+  assert.deepEqual(api.getAll(), previous, '引擎拒绝时本机覆盖保持导入前')
+  assert.deepEqual(team.current.value.input.skillSegmentOverrides, previous, '引擎拒绝时计算态保持导入前')
+
+  const accepted = api.importAll(writeOverrideText({ 'zan|z13': { segments: table() } }), validateWithEngine(team))
+  assert.equal(accepted.error, undefined)
+  assert.equal(accepted.count, 1)
+  assert.equal(accepted.replaced, 1)
+  assert.ok(api.overrideFor('zan', 'z13'))
+  assert.deepEqual(Object.keys(team.current.value.input.skillSegmentOverrides), ['zan|z13'])
+})
+
+test('导入全部：引擎接受但本地写入失败时回滚引擎，storage 保持原样', () => {
+  const storage = memory()
+  const api = useSkillSegmentOverrides(() => storage)
+  const team = createTeamStore()
+  team.selectPreset('plan_zanfei')
+  const before = storage.raw()
+  storage.setItem = () => { throw new Error('QuotaExceededError') }
+  const result = api.importAll(writeOverrideText({ 'zan|z13': { segments: table() } }), validateWithEngine(team))
+  assert.match(result.error, /本地技能帧表写入失败/)
+  assert.equal(storage.raw(), before)
+  assert.deepEqual(api.getAll(), {})
+  assert.equal(Object.hasOwn(team.current.value.input, 'skillSegmentOverrides'), false, '写入失败必须把引擎回滚到导入前')
+})
+
+test('清空全部：引擎与 localStorage 同步清空；写入失败回滚引擎', () => {
+  const storage = memory()
+  const api = useSkillSegmentOverrides(() => storage)
+  api.save('zan', 'z13', table())
+  const team = createTeamStore(null, api.getAll())
+  team.selectPreset('plan_zanfei')
+  assert.ok(team.current.value.input.skillSegmentOverrides['zan|z13'])
+
+  assert.equal(api.clear(validateWithEngine(team)), '')
+  assert.deepEqual(api.getAll(), {})
+  assert.deepEqual(JSON.parse(storage.raw()).overrides, {})
+  assert.equal(Object.hasOwn(team.current.value.input, 'skillSegmentOverrides'), false)
+
+  api.save('zan', 'z13', table())
+  assert.equal(team.applySkillSegmentOverrides(api.getAll()), true)
+  storage.setItem = () => { throw new Error('QuotaExceededError') }
+  assert.match(api.clear(validateWithEngine(team)), /本地技能帧表写入失败/)
+  assert.ok(api.overrideFor('zan', 'z13'), '清空写入失败时本机覆盖仍在')
+  assert.ok(team.current.value.input.skillSegmentOverrides['zan|z13'], '清空写入失败时引擎覆盖仍在')
 })

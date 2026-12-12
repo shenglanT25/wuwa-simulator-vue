@@ -17,7 +17,7 @@ import { formatDamage } from '../format/damage.js'
 const props = defineProps({ row: Object, names: Map, selectedHit: Number, skill: Object, showShaoguangSummary: Boolean,
   followUp: Object, followUpKind: String, unknownGroup: Object, followUpSummary: Object, applySegment: Function,
   // 技能帧表的本地覆盖（parallel/skill-segments-frame-editor）：所有有 hits 的技能都能编辑，不限于已有 segments 的 4 条。
-  segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function,
+  segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function, clearSegmentOverrides: Function,
   exportSegmentOverrides: Function, importSegmentOverrides: Function,
   // ★ resource-buff-editing：资源流转 / Buff 流转 / 快捷轴级输入（三者都是只读台账 + 显式写入）。
   editContext: Object, buffWindowHistory: { type: Array, default: () => [] },
@@ -115,7 +115,7 @@ defineExpose({ open, close, isOpen: () => drawer.value.open })
       <p v-if="frameStatus" class="seg-frame-entry-status" role="status">{{ frameStatus }}</p>
       <SkillSegmentFrameEditor v-if="frameEditorOpen && skill?.hits?.length" :key="`frame:${row.chr}:${skill.id}`"
         :chr="row.chr" :skill="skill" :override="segmentOverride" :save="saveSegmentOverride" :reset="resetSegmentOverride"
-        :export-all="exportSegmentOverrides" :import-all="importSegmentOverrides" @close="frameEditorOpen = false" />
+        :clear-all="clearSegmentOverrides" :export-all="exportSegmentOverrides" :import-all="importSegmentOverrides" @close="frameEditorOpen = false" />
       <SkillSegmentPlanEditor v-if="skill?.segments?.steps?.length" :row="row" :skill="skill" :apply="applySegment" />
       <SkillSegmentTable :key="`seg:${row.chr}:${row.skill}`" :skill="skill" />
     </template>

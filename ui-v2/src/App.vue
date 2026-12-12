@@ -72,10 +72,12 @@ function resetSegmentOverride(chr, code) {
 }
 function exportSegmentOverrides() { return segmentOverrides.exportAll() }
 function importSegmentOverrides(text) {
-  const result = segmentOverrides.importAll(text)
-  if (result.error) return result
-  if (!syncSegmentOverrides()) return { error: team.error.value || '导入的帧表覆盖无法应用', count: 0, replaced: 0 }
-  return result
+  return segmentOverrides.importAll(text, overrides => applySkillSegmentOverrides(overrides)
+    ? '' : (team.error.value || '导入的帧表覆盖无法应用（未写入本地存储）'))
+}
+function clearSegmentOverrides() {
+  return segmentOverrides.clear(overrides => applySkillSegmentOverrides(overrides)
+    ? '' : (team.error.value || '清空帧表覆盖失败'))
 }
 useAxisHistoryShortcuts(team)
 const timingSummary = computed(() => team.current.value?.input.axisTiming
@@ -204,7 +206,7 @@ function queueSwitch(target) {
         <MobileNavDrawer :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout" />
         <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :history="team" :copy-loop="copyLoop" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" :target-options="targetOptions"
           :segment-overrides="segmentOverrideMap" :save-segment-override="saveSegmentOverride" :reset-segment-override="resetSegmentOverride"
-          :export-segment-overrides="exportSegmentOverrides" :import-segment-overrides="importSegmentOverrides"
+          :clear-segment-overrides="clearSegmentOverrides" :export-segment-overrides="exportSegmentOverrides" :import-segment-overrides="importSegmentOverrides"
           :timing="current.input.axisTiming" :timer-display="displayTime" :timer-to-actual="actualTime" @apply-timing="applyTiming" @return-to-dashboard="returnToDashboard"
           :apply-axis-inputs="applyAxisInputs" />
       </main>

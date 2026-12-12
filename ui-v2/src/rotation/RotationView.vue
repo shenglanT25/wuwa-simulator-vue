@@ -29,7 +29,7 @@ import './rotation.css'
 import './axisRowClarity.css'
 const props = defineProps({ rows: Array, names: Map, result: Object, members: Array, rotation: Object, resourceRules: Object, applyResourceRules: Function, zoneLabels: Object, targetOptions: { type: Array, default: () => [] }, timing: Object, timerDisplay: Function, timerToActual: Function, history: Object, copyLoop: Function,
   // 技能帧表本地覆盖（parallel/skill-segments-frame-editor）：由 App 的 useSkillSegmentOverrides 注入。
-  segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function, exportSegmentOverrides: Function, importSegmentOverrides: Function,
+  segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function, clearSegmentOverrides: Function, exportSegmentOverrides: Function, importSegmentOverrides: Function,
   // ★ resource-buff-editing：行检查器的「快捷轴级输入」写回口（App → teamStore.applyCalculationSettings）。
   applyAxisInputs: Function })
 const emit = defineEmits(['applyTiming', 'returnToDashboard'])
@@ -216,7 +216,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
       :follow-up="selectedFollowUp" :follow-up-kind="selectedFollowUpKind" :unknown-group="selectedUnknown" :follow-up-summary="inspected ? followUpSummary(inspected) : null"
       :apply-segment="(field, value) => updateRow(inspectedKey, field, value)"
       :segment-overrides="segmentOverrides" :save-segment-override="saveSegmentOverride" :reset-segment-override="resetSegmentOverride"
-      :export-segment-overrides="exportSegmentOverrides" :import-segment-overrides="importSegmentOverrides"
+      :clear-segment-overrides="clearSegmentOverrides" :export-segment-overrides="exportSegmentOverrides" :import-segment-overrides="importSegmentOverrides"
       :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang" :zone-labels="zoneLabels"
       :edit-context="editContext" :buff-window-history="result.buffWindowHistory ?? []"
       :save-row-state="applyOverrides" :apply-axis-inputs="applyAxisInputs"

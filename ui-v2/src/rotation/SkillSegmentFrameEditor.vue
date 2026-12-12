@@ -10,7 +10,7 @@ import { validateSegments } from './skillSegmentValidation.js'
 // 没有 segments 的技能也能编辑：按 hits.length 生成全 0 的空白帧表（pending-video，不参与计算）。
 const props = defineProps({
   chr: String, skill: Object, override: Object,
-  save: Function, reset: Function, exportAll: Function, importAll: Function,
+  save: Function, reset: Function, clearAll: Function, exportAll: Function, importAll: Function,
 })
 const emit = defineEmits(['close', 'saved'])
 const hits = computed(() => (Array.isArray(props.skill?.hits) ? props.skill.hits : []))
@@ -60,6 +60,10 @@ function resetDefault() {
   if (message) { status.value = message; return }
   draft.value = cloneSegments(props.skill?.segments) ?? blankSegments(hits.value)
   status.value = '已恢复默认：删除本机覆盖，重新读取 data 的原始段表'
+}
+function clearAllOverrides() {
+  const message = props.clearAll?.() ?? '未接线'
+  status.value = message || '已清空全部本机帧表覆盖并重算'
 }
 function download(text, filename) {
   try {
@@ -163,6 +167,7 @@ async function loadFile(event) {
       <button type="button" @click="pick('one')">导入当前帧表 JSON</button>
       <button type="button" @click="exportAllOverrides">导出全部本地帧表</button>
       <button type="button" @click="pick('all')">导入全部本地帧表</button>
+      <button type="button" data-seg-frame-clear-all @click="clearAllOverrides">清空全部本机帧表覆盖</button>
       <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="loadFile">
     </div>
     <p v-if="status" class="seg-frame-status" role="status" data-seg-frame-status>{{ status }}</p>

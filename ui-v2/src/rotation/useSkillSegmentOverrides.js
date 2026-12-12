@@ -43,13 +43,44 @@ export function useSkillSegmentOverrides(getStorage) {
     }
   }
 
-  function importAll(text) {
+  // validate(overrides) 由 App 注入：返回 '' 表示引擎接受，返回文案表示拒绝。
+  // 引擎先验、localStorage 后写；写入失败再把引擎回滚到导入前，避免两份状态分叉。
+  function importAll(text, validate) {
     try {
-      const result = store.importAll(text)
+      const result = store.prepareImport(text)
+      if (validate) {
+        const previous = overrides.value
+        const rejection = validate(result.overrides)
+        if (rejection) {
+          error.value = String(rejection)
+          return { error: error.value, count: 0, replaced: 0 }
+        }
+        try { store.commitImport(result.overrides) }
+        catch (cause) { validate(previous); throw cause }
+      } else store.commitImport(result.overrides)
       remember(result.overrides)
       return result
     } catch (cause) {
       return { error: fail(cause), count: 0, replaced: 0 }
+    }
+  }
+
+  function clear(validate) {
+    try {
+      const previous = overrides.value
+      if (validate) {
+        const rejection = validate({})
+        if (rejection) {
+          error.value = String(rejection)
+          return error.value
+        }
+        try { store.clear() }
+        catch (cause) { validate(previous); throw cause }
+      } else store.clear()
+      remember({})
+      return ''
+    } catch (cause) {
+      return fail(cause)
     }
   }
 
@@ -74,5 +105,5 @@ export function useSkillSegmentOverrides(getStorage) {
     }
   }
 
-  return { overrides, error, save, remove, importAll, exportAll, getAll, overrideFor }
+  return { overrides, error, save, remove, clear, importAll, exportAll, getAll, overrideFor }
 }

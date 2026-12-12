@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { createSSRApp, h, reactive } from 'vue'
+import { createSSRApp, h, nextTick, reactive } from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import { renderToString } from 'vue/server-renderer'
 import { readFileSync } from 'node:fs'
@@ -11,7 +11,7 @@ import { equipmentTextSource } from '../build/equipmentTextSource.js'
 import { createTeamStore } from '../src/team/teamStore.js'
 import { createPlanStore } from '../src/plans/planStore.js'
 import { createRotationStore } from '../src/rotation/rotationStore.js'
-import { getPresetInput, getTeamView } from '../src/engine/bridge.js'
+import { getPresetInput, getTeamView, simulateAxis } from '../src/engine/bridge.js'
 import { encodePlan, readPlan } from '../src/plans/planFile.js'
 import { copySegmentRows } from '../src/rotation/rotationSegments.js'
 import { selectRowBreakdown } from '../src/rotation/rowBreakdown.js'
@@ -179,6 +179,8 @@ test('组件交互：only/skip 当场互斥，switchPolicy 模式与帧数可编
   const nodes = []
   const visit = node => { nodes.push(node); for (const child of node.children ?? []) visit(child) }
   visit(find(node => node.tag === 'section'))
+  const policyFieldset = nodes.find(node => node.tag === 'fieldset' && node.props['data-seg-switch-policy'] !== undefined)
+  assert.notEqual(policyFieldset.props.disabled, true, '已启用 segPlan 时滞留控件必须可用')
   const checkboxes = nodes.filter(node => node.tag === 'input' && node.props.type === 'checkbox')
   checkboxes[6].props.onChange({ target: { checked: true } })
   assert.deepEqual(calls.at(-1), { field: 'segPlan', value: { skip: [1] } })
@@ -188,6 +190,69 @@ test('组件交互：only/skip 当场互斥，switchPolicy 模式与帧数可编
   const numbers = nodes.filter(node => node.tag === 'input' && node.props.type === 'number')
   numbers[0].props.onChange({ target: { value: '42' } })
   assert.deepEqual(calls.at(-1), { field: 'switchPolicy', value: { mode: 'frames', lingerFrames: 42 } })
+})
+
+test('组件交互：未启用 segPlan 时切人滞留整组禁用并提示，启用后解锁', async t => {
+  const server = await componentServer(t)
+  const { default: Editor } = await server.ssrLoadModule('/src/rotation/SkillSegmentPlanEditor.vue')
+  const calls = []
+  const row = reactive({})
+  const find = mountComponent(t, Editor, {
+    row, skill: videoSkill,
+    apply: (field, value) => { calls.push({ field, value }); row[field] = value; return true },
+  })
+  const collect = () => {
+    const nodes = []
+    const visit = node => { nodes.push(node); for (const child of node.children ?? []) visit(child) }
+    visit(find(node => node.tag === 'section'))
+    return nodes
+  }
+  const textOf = node => {
+    const texts = []
+    const visit = current => { texts.push(current.text); for (const child of current.children ?? []) visit(child) }
+    visit(node)
+    return texts.join('')
+  }
+  let nodes = collect()
+  const disabledFieldset = () => nodes.find(node => node.tag === 'fieldset' && node.props['data-seg-switch-policy'] !== undefined)
+  assert.equal(disabledFieldset().props.disabled, true)
+  const hint = nodes.find(node => node.props?.['data-seg-switch-policy-disabled'] !== undefined)
+  assert.match(textOf(hint), /未启用段计划时，滞留\/离场设置不会生效/)
+
+  nodes.find(node => node.tag === 'input' && node.props.type === 'checkbox').props.onChange({ target: { checked: true } })
+  await nextTick()
+  nodes = collect()
+  assert.notEqual(disabledFieldset().props.disabled, true)
+  assert.equal(nodes.find(node => node.props?.['data-seg-switch-policy-disabled'] !== undefined), undefined)
+  nodes.filter(node => node.tag === 'select')[2].props.onChange({ target: { value: 'none' } })
+  assert.deepEqual(calls.at(-1), { field: 'switchPolicy', value: { mode: 'none' } })
+})
+
+test('引擎：同一 switchPolicy 无 segPlan 不生效，有 segPlan 才截断', () => {
+  const chr = String.fromCharCode(0x574e, 0x7279, 0x857e, 0x62c9)
+  const code = String.fromCharCode(0x53d8) + '11'
+  const segments = {
+    fps: 60, status: 'video', calibrated: true, endFrame: 40,
+    steps: [0, 10, 20, 30].map((frame, index) => ({
+      id: `s${index + 1}`, name: `第${index + 1}段`, hit: index,
+      startFrame: frame, damageFrame: frame, endFrame: frame + 6,
+      cancelFromFrame: frame + 2, cancelToFrame: frame + 6,
+    })),
+    source: 'probe', note: 'probe',
+  }
+  const overrides = { [`${chr}|${code}`]: { segments } }
+  const run = row => simulateAxis({
+    version: 1, team: { main: chr, sub1: '千咲', sub2: '守岸人' },
+    rows: [{ t: 0, chr, skill: code, mult: null, times: 1, res: 0, ...row }],
+    axisInputs: { segMode: 1 }, skillSegmentOverrides: overrides,
+  })
+  const plain = run({})
+  const ignored = run({ switchPolicy: { mode: 'none', leaveFrame: 0 } })
+  const active = run({ segPlan: { at: 'last' }, switchPolicy: { mode: 'none', leaveFrame: 0 } })
+  assert.equal(ignored.total, plain.total, '无 segPlan 时策略必须逐位无效')
+  assert.equal(plain.hits.length, 4)
+  assert.equal(active.total, 296.27213642353195)
+  assert.equal(active.hits.length, 2, '有 segPlan 时只保留动作起点与第 1 段')
 })
 
 test('rowBreakdown：段行从动作起点行继承收尾字段（真转发判据，段行自身不带任何字段）', () => {
