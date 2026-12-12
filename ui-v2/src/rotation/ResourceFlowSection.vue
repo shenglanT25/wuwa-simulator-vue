@@ -1,4 +1,5 @@
 <script setup>
+import ResourceWriteTable from './ResourceWriteTable.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { overrideDraft, overridePayload, queueFlowSummary, selectQueueFlow, selectResourceChanges, selectResourceFlow } from './resourceFlow.js'
 
@@ -33,6 +34,11 @@ watch(dirty, (pending, _, cleanup) => {
   cleanup(() => window.removeEventListener('beforeunload', warnUnload))
 }, { flush: 'sync' })
 const flow = computed(() => selectResourceFlow(props.settings, { includeInternal: includeInternal.value }))
+const writes = computed(() => (props.records.length ? props.records : props.settings?.resourceStateRecords ?? [])
+  .filter(record => props.rowIndex == null || record.rowIndex === props.rowIndex)
+  .flatMap(record => record.writes ?? [])
+  .filter(write => includeInternal.value || !write.internal)
+  .sort((a, b) => a.order - b.order))
 const changes = computed(() => selectResourceChanges(props.records, { rowIndex: props.rowIndex,
   includeInternal: includeInternal.value, names: props.names,
   declarations: new Map((props.settings?.resourceStates?.rows ?? []).map(item => [item.key, item])) }))
@@ -67,12 +73,13 @@ function clearRow(row) {
 </script>
 
 <template>
-  <section v-if="changes.length || flow.length || settings?.resourceStates?.rows?.length" class="resource-flow" aria-label="资源变化账本（快照净变化 + 显式覆盖）" data-resource-flow>
+  <section v-if="writes.length || changes.length || flow.length || settings?.resourceStates?.rows?.length" class="resource-flow" aria-label="资源变化账本（逐笔明细 + 快照净变化 + 显式覆盖）" data-resource-flow>
     <h3>资源变化与覆盖 · {{ settings?.resourceStates?.chr }}</h3>
     <p class="rf-note">
-      前值 / 后值取引擎账本的行边界快照。下面的变化区间只代表该步骤净变化，不证明逐笔发生顺序或生成／消耗类型。
+      逐笔明细看每次写入，净变化看行首到行末的余额差。行首快照已含本行前覆盖和异常处置。
       「本行前 / 下一事件前」是显式覆盖输入，留空表示不覆盖；保存、撤销后重算。
     </p>
+    <ResourceWriteTable :writes="writes" />
     <div v-if="changes.length" class="rf-change-ledger" data-resource-change-ledger>
       <h4>本步全队资源净变化</h4>
       <p class="rf-note">前后值取引擎行边界快照；记录区间不等于逐笔事件顺序，净增／净减不代表已确认生成／消耗。</p>
@@ -81,7 +88,7 @@ function clearRow(row) {
         <tbody><tr v-for="change in changes" :key="change.id" :data-resource-change="change.key" :data-resource-owner="change.actor">
           <td>第 {{ change.rowIndex + 1 }} 步 · {{ change.start == null ? '时刻未记录' : `${fmt(change.start)} 秒` }}<template v-if="change.end != null && change.end !== change.start">– {{ fmt(change.end) }} 秒</template></td>
           <td>{{ change.actorName }}</td><th scope="row">{{ change.label }}</th>
-          <td>{{ fmt(change.before) }} → {{ fmt(change.after) }}</td><td>{{ signed(change.delta) }} <small>类型未记录</small></td>
+          <td>{{ fmt(change.before) }} → {{ fmt(change.after) }}</td><td>{{ signed(change.delta) }}</td>
         </tr></tbody>
       </table>
     </div>

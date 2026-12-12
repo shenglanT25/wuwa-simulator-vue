@@ -16,7 +16,9 @@
 //   ③ 覆盖只在**行的边界**生效：`before` = 本行开始前写入，`after` = 本行结束后写入；
 //      写入走 `Mech.stateSet`（与规则侧 `set` 同一个 `_set`：按 res.max 夹取、维护层数簿记），
 //      未知资源返回 null ⇒ 记进 `ignored`，绝不静默改数字。
+import { observeResourceWrites, resourceWriteSource } from './resourceWriteSource.js'
 export const resourceStateSource = String.raw`
+    ${resourceWriteSource}
     // ★ resource-buff-editing：本场模拟的资源流转台账（每次 runSimulation 开头重置）。
     let _rsLedger = [];
     let _rsOpen = null;
@@ -154,13 +156,15 @@ export const resourceStateSource = String.raw`
     function _rsReset() {
       _rsLedger = [];
       _rsOpen = null;
+      _rsOrder = 0;
+      _rsStage = null;
       _rsBeforeDone.clear();
       _rsAfterDone.clear();
     }
     function _rsClose(mech) {
       const open = _rsOpen;
-      _rsOpen = null;
       if (!open) return;
+      _rsStage = 'after';
       const pre = _rsSnap(mech);
       open.rawAfter = pre;
       // after 覆盖只对**这一行**生效一次（同一行延后派生再进来不重复写）。
@@ -173,6 +177,8 @@ export const resourceStateSource = String.raw`
       open.after = _rsSnap(mech);
       open.delta = _rsDiff(open.before, open.after);
       _rsLedger.push(open);
+      _rsOpen = null;
+      _rsStage = null;
     }
     // 派生事件的来源行（H3）：「repeat」定时跳 / 「followUp」落地追加 / 「auto」召唤由 expandAuto 新建，
     //   原版只写 srcSkill；构建旁路 autoSourceTrace 补 srcRow = 生成它的那条轴行。
@@ -188,6 +194,7 @@ export const resourceStateSource = String.raw`
       const idx = _rsRowOf(ev);
       // 同一行的连续事件合并（动作起点 + 段 / 协同 / 定时派生）：不关不开，只更新末刻。
       if (idx != null && _rsOpen && _rsOpen.rowIndex === idx) {
+        _rsEvent = ev;
         _rsOpen.lastT = Number(ev.t) || _rsOpen.lastT;
         return;
       }
@@ -207,8 +214,11 @@ export const resourceStateSource = String.raw`
         //   判定层（resAnomalyScan）读 resourceFixes 判断「当前事件是否已处置」，读 fixedBefore 取证。
         resourceFixes: Array.isArray(ev.resourceFixes) ? ev.resourceFixes : null,
         fixedBefore: [], ignoredFixes: [],
-        before: {}, rawAfter: {}, after: {}, delta: {},
+        writes: [], before: {}, rawAfter: {}, after: {}, delta: {},
       };
+      _rsOpen = open;
+      _rsEvent = ev;
+      _rsStage = 'before';
       // before 覆盖同样只写一次；写入发生在任何规则/命中之前 ⇒ 本行读到的是覆盖后的值。
       if (open.beforeOverrides && !_rsBeforeDone.has(idx)) {
         _rsBeforeDone.add(idx);
@@ -217,20 +227,24 @@ export const resourceStateSource = String.raw`
         for (const rid of res.ignored) open.ignoredBefore.push(rid);
       }
       // 异常处置写在 before 覆盖之后（同一点、同一份 stateSet）⇒ 本行规则/命中读到的是处置后的值。
+      _rsStage = 'fix';
       _raApplyFixes(mech, cn, ev, open);
+      _rsStage = null;
       open.before = _rsSnap(mech);
-      _rsOpen = open;
     }
     // 内联派生命中（同次施放追加段 attach）不经过事件边界，只有命中账本能把它算进来源行。
     // 只续「当前开着的那一行」的末刻，不另开记录、不写数值 ⇒ 数值口径逐位不变。
     function _rsTouchHit(ev, hit) {
       if (!_rsOpen || !ev || !hit) return;
+      _rsHits.set(hit, _rsOpen);
       if (!Number.isInteger(ev.srcRow) || _rsOpen.rowIndex !== ev.srcRow) return;
       const t = Number(hit.t);
       if (Number.isFinite(t) && t > _rsOpen.lastT) _rsOpen.lastT = t;
     }
 `;
-export function observeResourceState({ after, before }) {
+export function observeResourceState(observation) {
+  observeResourceWrites(observation)
+  const { after, before } = observation
   // ① 每次 runSimulation 重置台账（`simulateWithBuffOverrides` 会预跑一次，只保留最后一跑）。
   after('const _mech = (window.Mech && Mech.initTeam) ? Mech.initTeam(axisChrs, legacyOn) : new Map();',
     '      _rsReset();')

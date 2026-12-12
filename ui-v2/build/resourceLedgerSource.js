@@ -47,7 +47,7 @@ export const resourceLedgerSource = String.raw`
       const rg = (ev.resourceGain == null) ? null : Number(ev.resourceGain);
       if (rg != null && Number.isFinite(rg) && rg > 0 && window.Mech && Mech.stateSet) {
         const cur = Number(st.res[key]) || 0;
-        Mech.stateSet(mech, cn, key, Math.min(rule.cap, cur + rg), ev.t || 0);
+        Mech.stateSet(mech, cn, key, Math.min(rule.cap, cur + rg), ev.t || 0, 'gain');
       }
       // ② 其余全部读引擎真值
       const after = Number(st.res[key]) || 0;
