@@ -487,7 +487,7 @@ test('v2 窗口：冷却戳不升窗（role=icd）、B1d 三类放宽 + B1e 桥�
   assert.ok(rec.engineOpened.includes('心.chilingArm'), `open.fromEngine 的窗必须进对账白名单：${JSON.stringify(rec.engineOpened)}`);
 });
 
-test('B1d→B1e 生产件：23 条阻塞逐条收口（partial 19→0、targetScoped 3→0、passive 1→已结构化）、16 条 -99 与 fromInit/fromEngine 各 1 条', () => {
+test('B1d→B1e 生产件：23 条阻塞逐条收口（partial 19→0、targetScoped 3→0、passive 1→已结构化）、17 条 -99 与 fromInit/fromEngine 各 1 条', () => {
   const conv = convertAll(legacy, opts);
   const byCode = Object.fromEntries(conv.unmappedGroups.map((g) => [g.code, g.n]));
   assert.equal(byCode['window.partial'], undefined, 'B1e 起 window.partial 应为 0（心.chilingArm 由 open.fromEngine 桥接）');
@@ -504,10 +504,12 @@ test('B1d→B1e 生产件：23 条阻塞逐条收口（partial 19→0、targetSc
     threshold: 30, per: 0.25, zone: 'cdm', cap: 4, dur: 15, decay: 'layer',
   });
 
-  // init=0 的 16 条窗口在模型层归一 -99（生产数据未改，ds 仍 0）；动态时长 2 条；fromInit 1 条；fromEngine 1 条
+  // init=0 的 17 条窗口在模型层归一 -99（生产数据未改，ds 仍 0）；动态时长 2 条；fromInit 1 条；fromEngine 1 条
+  //   ★ dmg-res-g5（2026-12-12）：16 → 17 —— 新增第 17 条 = 露帕【狼魂】的到期时刻 `soulUntil`（init 0 = 开场即到期，
+  //     首个事件按原文返还成 +100 狼焰 / 50 点）。计数量纲随生产数据同步，不是放宽：判据仍是「全部归一 -99」。
   const all = [...conv.characters, ...conv.generics].flatMap((c) => c.windows || []);
   const norm = all.filter((w) => w.candidate && w.ok && /哨兵归一/.test(w.initNote || ''));
-  assert.equal(norm.length, 16, `init 0 归一 -99 的窗口应为 16 条：${JSON.stringify(norm.map((w) => w.rid))}`);
+  assert.equal(norm.length, 17, `init 0 归一 -99 的窗口应为 17 条：${JSON.stringify(norm.map((w) => w.rid))}`);
   assert.ok(norm.every((w) => w.plan.init.mode === 'const' && w.plan.init.value === NEVER_OPEN_SENTINEL));
   const exprDur = all.filter((w) => w.candidate && w.ok && w.plan.opens.some((o) => typeof o.dur === 'string'));
   assert.deepEqual(exprDur.map((w) => w.rid).sort(), ['xing', 'mtWin'].sort());
