@@ -191,6 +191,41 @@ test('生产件：景燃.lx 已是布尔写（0 violation）；改回 1/0 立刻
   assert.equal(r2.bundle.resources.length, good.bundle.resources.length, '改回数值写不应改变资源数（只拒绝该写）');
 });
 
+test('dmg-jingran-yinghuo：`oncePerAction`（按施放去重）随规则落进 source/consumer/write；摘掉必掉、非布尔被 schema 拒', () => {
+  // 为什么要模型面搬它：引擎 `Mech._afterRules` 的 `oncePerAction` 是**规则级门**（同一次施放只放行一次）。
+  // 搬漏时模型会按「每次命中都写」判 ⇒ 迁移后收益放大且不报错（与 icd/anyChr 同一类静默失效）。
+  const fx = fixture();
+  fx.states.甲.rules[0].oncePerAction = true;   // gain → SourceDef
+  fx.states.甲.rules[1].oncePerAction = true;   // take → ConsumerDef
+  fx.states.甲.rules[3].oncePerAction = true;   // set  → StateWriteDef
+  const c = convertCharacter('甲', fx, fopts());
+  const schemaOk = validateModel(c.bundle, fopts());
+  assert.equal(schemaOk.ok, true, `包应合法：${JSON.stringify(schemaOk.errors)}`);
+  const src = c.bundle.sources.find((s) => s.legacyRule === 0);
+  const use = c.bundle.consumers.find((u) => u.legacyRule === 1);
+  const wr = c.bundle.stateWrites.find((w) => w.legacyRule === 3);
+  assert.ok(src && use && wr, '三条规则应各自产出条目');
+  assert.equal(src.oncePerAction, true, 'SourceDef 必须带 oncePerAction');
+  assert.equal(use.oncePerAction, true, 'ConsumerDef 必须带 oncePerAction');
+  assert.equal(wr.oncePerAction, true, 'StateWriteDef 必须带 oncePerAction');
+
+  // 反向自证：摘掉三处 ⇒ 条目上也不该再有（说明这个字段真的来自规则，不是默认值）
+  const stripped = freeze(fx);
+  for (const i of [0, 1, 3]) delete stripped.states.甲.rules[i].oncePerAction;
+  const c2 = convertCharacter('甲', stripped, fopts());
+  const all = [...c2.bundle.sources, ...c2.bundle.consumers, ...(c2.bundle.stateWrites || [])];
+  assert.ok(all.length > 0);
+  assert.ok(all.every((e) => e.oncePerAction === undefined), '摘掉规则字段后条目不得残留 oncePerAction');
+
+  // 负例：非布尔 ⇒ schema 的 `oncePerAction` 必须是布尔（boolField）。适配器会把规则值归一成布尔
+  //   （`!!rule.oncePerAction`），所以这一臂直接打在**模型条目**上（schema 是最后一道门）。
+  const badBundle = structuredClone(c.bundle);
+  badBundle.sources.find((s) => s.legacyRule === 0).oncePerAction = 'yes';
+  const v3 = validateModel(badBundle, fopts());
+  assert.equal(v3.ok, false, 'oncePerAction 非布尔必须被 schema 拒');
+  assert.ok(v3.errors.some((x) => String(x.path || x.at || '').includes('oncePerAction')), JSON.stringify(v3.errors));
+});
+
 test('未知生成缺 why / 缺来源：两条硬错误分别报（C13 / C2 的双向）', () => {
   const noWhy = fixture();
   noWhy.states.甲.res.余烬.gen = 'unknown';

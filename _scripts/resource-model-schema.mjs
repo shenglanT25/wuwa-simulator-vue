@@ -1007,7 +1007,7 @@ function validateSource(ctx, src, at, indexes) {
 function validateConsumer(ctx, use, at, indexes) {
   if (!isObj(use)) { ctx.err('SCHEMA', at, 'ConsumerDef 必须是对象'); return null; }
   unknownKeys(ctx, use, at, ['id', 'res', 'on', 'phase', 'when', 'gate', 'icd', 'mode', 'amount', 'cap', 'clamp',
-    'ambiguous', 'thisHit', 'attribution', 'anyChr', 'why', 'legacyRule', 'note']);
+    'ambiguous', 'thisHit', 'attribution', 'anyChr', 'oncePerAction', 'why', 'legacyRule', 'note']);
   ctx.stats.consumers++;
 
   const id = stringField(ctx, use, 'id', at);
@@ -1028,6 +1028,9 @@ function validateConsumer(ctx, use, at, indexes) {
   });
   // v2（B1c 缺口 3）：旧 take 的触发间隔（清宵 jue 的 1 秒 ICD）。
   numberField(ctx, use, 'icd', at, { optional: true, min: 0 });
+  // ★ dmg-jingran-yinghuo（2026-12-12）：`oncePerAction` = 「每次施放只触发一次」（旧 `rules[].oncePerAction`）。
+  //   与 SourceDef 同名字段同一口径；ConsumerDef / StateWriteDef 一起收，才能让「施放时扣一次」这类规则搬家不丢门。
+  boolField(ctx, use, 'oncePerAction', at, { optional: true });
   checkAnyChrField(ctx, use, at);
 
   const mode = enumField(ctx, use, 'mode', at, CONSUMER_MODES, { code: 'C4' });
@@ -1193,7 +1196,7 @@ function validatePassive(ctx, pas, at, indexes, defaultRes = '') {
 function validateStateWrite(ctx, wr, at, indexes) {
   if (!isObj(wr)) { ctx.err('SCHEMA', at, 'StateWriteDef 必须是对象'); return null; }
   unknownKeys(ctx, wr, at, ['id', 'res', 'op', 'value', 'on', 'phase', 'when', 'gate', 'role', 'icd',
-    'clamp', 'thisHit', 'attribution', 'anyChr', 'why', 'legacyRule', 'note'], 'C17');
+    'clamp', 'thisHit', 'attribution', 'anyChr', 'oncePerAction', 'why', 'legacyRule', 'note'], 'C17');
   ctx.stats.stateWrites++;
 
   const id = stringField(ctx, wr, 'id', at);
@@ -1216,6 +1219,9 @@ function validateStateWrite(ctx, wr, at, indexes) {
   objectField(ctx, wr, 'when', at, { optional: true });
   // B5a：set 写点的 icd（引擎 `_steps` 的 icd 门对 set 同样生效；漏同步会让模型与引擎的“这条何时能再触发”不一致）。
   numberField(ctx, wr, 'icd', at, { optional: true, min: 0 });
+  // ★ dmg-jingran-yinghuo（2026-12-12）：`oncePerAction` = 「每次施放只触发一次」的规则级门（旧 `rules[].oncePerAction`）
+  //   —— 与 source/consumer 同名字段同一口径；写点漏搬会让「施放时开窗/置层」变成「每击都写」。
+  boolField(ctx, wr, 'oncePerAction', at, { optional: true });
   arrayField(ctx, wr, 'gate', at, { optional: true }).forEach((g, i) => {
     if (typeof g !== 'string' || !g.trim()) ctx.err('SCHEMA', `${at}.gate[${i}]`, '门必须是表达式字符串');
     else checkExprRefs(ctx, g, `${at}.gate[${i}]`, keysOfRes(indexes, res));

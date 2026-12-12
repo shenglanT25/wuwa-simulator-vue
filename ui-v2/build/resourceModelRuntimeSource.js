@@ -709,6 +709,10 @@ export const resourceModelRuntimeSource = String.raw`
         var icdWant = rule.icd == null ? null : String(rule.icd);
         if (icdGot !== icdWant) push(tag + ' icd 与引擎规则不一致（模型 ' + String(icdGot) + ' ≠ 引擎 ' + String(icdWant) + '）');
         if (!!entry.anyChr !== !!rule.anyChr) push(tag + ' anyChr 与引擎规则不一致');
+        // ★ dmg-jingran-yinghuo（2026-12-12）：oncePerAction（按施放去重）也必须逐字一致 ——
+        //   引擎在 Mech._afterRules 里按「这一次施放」只放行一次；模型若漏了这个门就是「每击都写」，
+        //   数字会放大而不会报错 ⇒ 这里 fail-closed（与 icd/anyChr 同一把尺子）。
+        if (!!entry.oncePerAction !== !!rule.oncePerAction) push(tag + ' oncePerAction 与引擎规则不一致');
         return ri;
       };
       var i, ri, entry, amt, mode, val, stag, utag, wtag, role, spec, op, openSeen = 0;

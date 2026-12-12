@@ -5,11 +5,11 @@
  "canonKey": "夏空",
  "elem": "气动",
  "role": "副C/辅助（",
- "generatedAt": "2026-12-11T23:29:55.078Z",
+ "generatedAt": "2026-12-12T00:25:18.463Z",
  "engine": {
-  "git": "fa2e36b",
+  "git": "45b80ea",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750",
+  "htmlSha": "50258d5a77f252a594842c33cb4bfc411b4a8e472d741b59e6b2312c77d85555",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994

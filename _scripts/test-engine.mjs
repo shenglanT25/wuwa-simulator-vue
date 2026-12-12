@@ -43784,6 +43784,11 @@ let c548 = false, n548 = "";
     // ★ dmg-mofei-layers（2026-12-12）：90 → **93**（+3）—— 莫特斐 @1/@3/@6 三段 cum 重锁：
     //   固有【节奏自由】的加强音层数接成真层数（1.5%/层、≤50、窗末重置），e11@3.8 的加强音各吃 1 层
     //   （增伤区 +0.015）⇒ cum 与 fp 都变、行数不变。逐行归因见 `_work\dmg-mofei-integration.md` §5。
+    // ★ dmg-jingran-yinghuo（2026-12-12）：**仍是 93**（+4 个新键、同 4 个键替换）—— 景燃 @0/@1/@3/@6 四段
+    //   **cum/rows 重锁**：本批接【荧惑】本体的魑魅魍魉召唤（每次重击仅 1 次，`oncePerAction` 按施放去重）
+    //   ⇒ 官方轴 r1 窗内 z01@7 / z11@8 各多 1 条 z21 命中行（18→20；@6 是 25→27，含既有 7 发万鬼同行
+    //   ＋ 1 发手写 z21）。这 4 条**替换** critical-resource-fix 那批的同键条目（旧 fpTo 已不是现状），
+    //   按既有口径「同键替换、不叠加」。逐段归因见 `_work\dmg-jingran-yinghuo.md` §5。
     const rebOk = fpSkip672 ? true : (rebaselined.length === 93 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
@@ -44499,6 +44504,8 @@ let c548 = false, n548 = "";
       //   判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值。
       // ★ dmg-mofei-layers（2026-12-12）：90 → **93**（+3，与 C672 同一批、同一个 fixture）：
       //   莫特斐 @1/@3/@6 的加强音层数接入 ⇒ cum/fp 重锁、行数不变。
+      // ★ dmg-jingran-yinghuo（2026-12-12）：**仍是 93**（同 C672：+4 个新键、同 4 个键替换）——
+      //   景燃 @0/@1/@3/@6 的荧惑本体召唤（每次重击 1 发 z21）⇒ cum/fp/rows 重锁，替换旧同键条目。
       const rebOk678 = rebaselined678.length === 93 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
@@ -52788,6 +52795,110 @@ let c548 = false, n548 = "";
       + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n758 = "ERR " + (e && e.stack); }
   add("C758", "景燃行途3层15秒(r1+3·重击−1并+200炁·到期清空·W-01·反向)", c758, n758);
+
+  // ==========================================================================
+  //  dmg-jingran-yinghuo（2026-12-12）· C767：景燃【荧惑】**本体**的魑魅魍魉召唤（`oncePerAction` 按施放去重）
+  //    原文（`_scripts\_appfeng-cache\1212.json` skill[3]「万鬼同葬」的【荧惑】小节，逐字）：
+  //      「重击·劫魄或重击·踏罡造成伤害时景燃召唤魑魅魍魉进行攻击，造成热熔伤害，本次伤害为重击伤害。
+  //        每次重击·劫魄或重击·踏罡仅可触发一次。」
+  //    四件套（113 号规范）：
+  //      ① **生产调用**：计数臂 = `runSimulation` 真跑（读 `hits[].chainHit.tag`）；
+  //         去重臂直打**生产规则执行器** `Mech.post`（同一件 `ev` 连派发两次 = 「同一次施放的第二次派发」，
+  //         换一件 `ev` = 另一次施放）——这正是引擎 `_castKeyOf` 的判据，不是复刻。
+  //      ② **成对臂**：荧惑窗内（t=2/3）↔ 窗外（t=17）；有 r1 ↔ 无 r1；两次重击 ↔ 一次（证明不是「每场 1 次」）。
+  //      ③ **现场改坏必红**：摘 `oncePerAction`（同一 ev 第二次也召唤）/ 摘整条规则（窗内 0）/
+  //         摘 `if` 的荧惑门（窗外也召唤）—— 三处各改一次复跑，随后逐位还原。
+  //      ④ **逐字节还原**：`JSON.stringify(DATA_STATES['景燃'])` 改前 ↔ 还原后相等。
+  //    ★ 用 `run()`（夹具把默认满值清 0）：本条只读 `res.yhUntil`，与默认满值无关；产品默认值由基准卡守。
+  // ==========================================================================
+  let c767 = false, n767 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('景燃');
+      var cfg = ECHO_CONFIG['景燃'] = ECHO_CONFIG['景燃'] || {};
+      cfg.chain = 0; delete cfg.mode;
+      var S = window.DATA_STATES['景燃'], BASE = JSON.stringify(S);
+      var PREFIX = '景燃·魑魅魍魉(荧惑本体';
+      function mk(sk, t){ return { t:t, chr:'景燃', skill:sk, mult:null, times:1, res:0, note:'' }; }
+      function sim(rows){ Mon.resetRun(); return runSimulation(rows); }
+      function hits(rows){ return (sim(rows).hits||[]).filter(function(h){
+        return h.chainHit && String(h.chainHit.tag).indexOf(PREFIX) === 0; }); }
+      var out = {};
+      var R = S.rules, idx = -1;
+      for (var i=0;i<R.length;i++) if (R[i].append && String(R[i].append.tag||'').indexOf(PREFIX) === 0) idx = i;
+      out.idx = idx;
+      var rule = idx >= 0 ? R[idx] : {};
+      out.shape = { on:rule.on, phase:rule.phase, skills:(rule.when||{}).skills, if:rule.if,
+        once:rule.oncePerAction === true, skill:(rule.append||{}).skill, tag:(rule.append||{}).tag,
+        why:!!rule.why };
+      // ② 窗内两发重击（不同施放）⇒ 2 次召唤，标签各自指认触发技能
+      var win = hits([mk('r1',1), mk('z01',2), mk('z11',3)]);
+      out.inWin = win.map(function(h){ return { t:h.t, tag:h.chainHit.tag, mult:h.chainHit.mult, sid:h.sid }; });
+      // ③ 窗外 / 没开窗
+      out.outWin = hits([mk('r1',1), mk('z01',17)]).length;
+      out.noR1 = hits([mk('z01',2)]).length;
+      // ④ 同一次施放重复派发（生产执行器 Mech.post）
+      var sdR = skillDef('景燃','r1'), sdZ = skillDef('景燃','z01');
+      function nAp(x){ return (x && x.appends) ? x.appends.length : 0; }
+      var m = Mech.initTeam(['景燃'], function(){ return false; });
+      var bm = new Map();
+      Mech.post(m, { t:1, chr:'景燃', skill:'r1' }, sdR, 1, {}, [], { buffMap: bm });
+      var evA = { t:2, chr:'景燃', skill:'z01' };
+      var p1 = Mech.post(m, evA, sdZ, 2, {}, [], { buffMap: bm });
+      var p2 = Mech.post(m, evA, sdZ, 2, {}, [], { buffMap: bm });
+      var p3 = Mech.post(m, { t:3, chr:'景燃', skill:'z11' }, sdZ, 3, {}, [], { buffMap: bm });
+      out.sameCast = { win:(m.get('景燃')||{res:{}}).res.yhUntil, first:nAp(p1), again:nAp(p2), other:nAp(p3),
+        tag:(p1 && p1.appends && p1.appends[0]) ? String(p1.appends[0].tag) : '' };
+      // ⑤ 反向：把 oncePerAction 改成 false ⇒ 同一 ev 第二次也召唤（用 false 不用 delete：delete 会改键序，
+      //    让「逐字节还原」这一臂变成假红）
+      R[idx].oncePerAction = false;
+      var m2 = Mech.initTeam(['景燃'], function(){ return false; });
+      var bm2 = new Map();
+      Mech.post(m2, { t:1, chr:'景燃', skill:'r1' }, sdR, 1, {}, [], { buffMap: bm2 });
+      var evC = { t:2, chr:'景燃', skill:'z01' };
+      out.noGate = { first:nAp(Mech.post(m2, evC, sdZ, 2, {}, [], { buffMap: bm2 })),
+                     again:nAp(Mech.post(m2, evC, sdZ, 2, {}, [], { buffMap: bm2 })) };
+      R[idx].oncePerAction = true;
+      // ⑥ 反向：整条规则摘掉 ⇒ 窗内 0（还原 2）
+      var keep = R.splice(idx,1)[0];
+      out.noRule = hits([mk('r1',1), mk('z01',2), mk('z11',3)]).length;
+      R.splice(idx,0,keep);
+      out.back = hits([mk('r1',1), mk('z01',2), mk('z11',3)]).length;
+      // ⑦ 反向：摘 if 的荧惑门 ⇒ 窗外也召唤（还原 0）
+      var bif = R[idx].if; R[idx].if = 'mainMult > 0';
+      out.noWinGate = hits([mk('r1',1), mk('z01',17)]).length;
+      R[idx].if = bif;
+      out.winGateBack = hits([mk('r1',1), mk('z01',17)]).length;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const sh = o.shape || {}, S1 = o.sameCast || {}, NG = o.noGate || {};
+    const shapeOk = o.idx >= 0 && sh.on === 'hit' && sh.phase === 'after'
+      && JSON.stringify(sh.skills) === '["z01","z11"]' && String(sh.if || '').indexOf('yhUntil') >= 0
+      && sh.once === true && sh.skill === 'z21' && String(sh.tag || '').indexOf('景燃·魑魅魍魉(荧惑本体') === 0
+      && sh.why === true;
+    const winOk = (o.inWin || []).length === 2
+      && o.inWin.every((h) => h.sid === 'z21' && Math.abs(Number(h.mult) - 83.51) < 1e-9)
+      && String(o.inWin[0].tag) === '景燃·魑魅魍魉(荧惑本体·z01)'
+      && String(o.inWin[1].tag) === '景燃·魑魅魍魉(荧惑本体·z11)';
+    const armOk = o.outWin === 0 && o.noR1 === 0;
+    const dedupeOk = S1.win === 16 && S1.first === 1 && S1.again === 0 && S1.other === 1
+      && String(S1.tag).indexOf('景燃·魑魅魍魉(荧惑本体') === 0;
+    const revOk = NG.first === 1 && NG.again === 1
+      && o.noRule === 0 && o.back === 2 && o.noWinGate === 1 && o.winGateBack === 0
+      && o.restore === true;
+    c767 = shapeOk && winOk && armOk && dedupeOk && revOk;
+    n767 = "①声明 规则#" + o.idx + " " + JSON.stringify(sh.skills) + "／oncePerAction=" + sh.once
+      + "／append " + sh.skill + "／tag " + sh.tag
+      + "｜②窗内 r1+z01@2+z11@3 ⇒ " + (o.inWin || []).length + " 次 " + JSON.stringify((o.inWin || []).map((h) => h.tag))
+      + "（倍率 " + ((o.inWin || [])[0] || {}).mult + "）"
+      + "｜③窗外 t=17 ⇒ " + o.outWin + "、无 r1 ⇒ " + o.noR1
+      + "｜④同一次施放重复派发：窗 " + S1.win + "、首次 " + S1.first + " 段、同 ev 再派 " + S1.again + " 段、换 ev " + S1.other + " 段"
+      + "｜⑤反向：摘 oncePerAction ⇒ 同 ev 再派 " + NG.again + " 段（应 1）；摘整条 ⇒ 窗内 " + o.noRule + "（应 0，还原 " + o.back + "）；"
+      + "摘荧惑门 ⇒ 窗外 " + o.noWinGate + "（应 1，还原 " + o.winGateBack + "）"
+      + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n767 = "ERR " + (e && e.stack); }
+  add("C767", "景燃荧惑本体魑魅魍魉(按施放去重·窗内外·同ev不重派·反向)", c767, n767);
 
   // ==========================================================================
   //  dmg-dengdeng-light（2026-12-12）· C761–C763：灯灯 强光穿射段数 / 聚光退出计数 / 替换门可得性

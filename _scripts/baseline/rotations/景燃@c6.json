@@ -410,8 +410,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 1907150,
-  "cumRaw": 1907150.102,
+  "cum": 1927760,
+  "cumRaw": 1927760.057,
   "hits": [
    {
     "sid": "z01",
@@ -607,24 +607,8 @@
     ]
    },
    {
-    "sid": "z11",
-    "idx": 14,
-    "dmg": 151585.425,
-    "buffIds": [
-     "auto_shield_布兰特",
-     "jr_c4_elem",
-     "jr_c6_vuln",
-     "mtyxzd_p2_景燃",
-     "set_mt_elem_景燃",
-     "set_mt_景燃",
-     "wp:景燃:1",
-     "wp:景燃:2",
-     "wp:景燃:top:elem:ALL"
-    ]
-   },
-   {
     "sid": "z21",
-    "idx": 15,
+    "idx": 14,
     "dmg": 10304.977,
     "buffIds": [
      "auto_shield_布兰特",
@@ -640,14 +624,29 @@
     ]
    },
    {
-    "sid": "z02",
-    "idx": 16,
-    "dmg": 183726.296,
+    "sid": "z11",
+    "idx": 15,
+    "dmg": 151585.425,
     "buffIds": [
      "auto_shield_布兰特",
-     "jr_c2_deep",
-     "jr_c2_mult",
      "jr_c4_elem",
+     "jr_c6_vuln",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z21",
+    "idx": 16,
+    "dmg": 10304.977,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "jr_c4_elem",
+     "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
      "set_mt_elem_景燃",
@@ -675,13 +674,14 @@
     ]
    },
    {
-    "sid": "z21",
+    "sid": "z02",
     "idx": 18,
-    "dmg": 28834.848,
+    "dmg": 183726.296,
     "buffIds": [
      "auto_shield_布兰特",
+     "jr_c2_deep",
+     "jr_c2_mult",
      "jr_c4_elem",
-     "jr_c6_mult",
      "jr_c6_vuln",
      "mtyxzd_p2_景燃",
      "set_mt_elem_景燃",
@@ -709,26 +709,9 @@
     ]
    },
    {
-    "sid": "变1",
-    "idx": 20,
-    "dmg": 24956.728,
-    "buffIds": [
-     "auto_shield_布兰特",
-     "jr_c4_elem",
-     "jr_c6_vuln",
-     "mtyxzd_p2_景燃",
-     "set_mt_elem_景燃",
-     "set_mt_景燃",
-     "wp:景燃:0",
-     "wp:景燃:1",
-     "wp:景燃:2",
-     "wp:景燃:top:elem:ALL"
-    ]
-   },
-   {
     "sid": "z21",
-    "idx": 21,
-    "dmg": 11348.519,
+    "idx": 20,
+    "dmg": 28834.848,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -737,16 +720,32 @@
      "mtyxzd_p2_景燃",
      "set_mt_elem_景燃",
      "set_mt_景燃",
-     "wp:景燃:0",
      "wp:景燃:1",
      "wp:景燃:2",
      "wp:景燃:top:elem:ALL"
     ]
    },
    {
-    "sid": "延1",
+    "sid": "z21",
+    "idx": 21,
+    "dmg": 10304.977,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "jr_c4_elem",
+     "jr_c6_mult",
+     "jr_c6_vuln",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "变1",
     "idx": 22,
-    "dmg": 134230.076,
+    "dmg": 24956.728,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -779,8 +778,43 @@
     ]
    },
    {
-    "sid": "z01",
+    "sid": "延1",
     "idx": 24,
+    "dmg": 134230.076,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "jr_c4_elem",
+     "jr_c6_vuln",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z21",
+    "idx": 25,
+    "dmg": 11348.519,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "jr_c4_elem",
+     "jr_c6_mult",
+     "jr_c6_vuln",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z01",
+    "idx": 26,
     "dmg": 145265.813,
     "buffIds": [
      "auto_shield_布兰特",
@@ -794,7 +828,7 @@
    },
    {
     "sid": "谐1",
-    "idx": 25,
+    "idx": 27,
     "dmg": 68956.89,
     "buffIds": [
      "auto_shield_布兰特",
@@ -817,7 +851,7 @@
     ]
    }
   ],
-  "hitCount": 25,
+  "hitCount": 27,
   "effTotal": 0
  },
  "verified": "pending",

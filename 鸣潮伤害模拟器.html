@@ -5145,6 +5145,36 @@
           effRecips: (ev2 && ev2.__effRecips) ? ev2.__effRecips.slice() : [],
         };
       }
+      // ★ dmg-jingran-yinghuo（2026-12-12）：**`rule.oncePerAction` 的施放身份**（「按施放去重」的唯一键源）。
+      // ------------------------------------------------------------
+      //  要解决的问题：原文里成句的「每次<技能>仅可触发一次」——例如 1212.json skill[3]【荧惑】
+      //    「重击·劫魄或重击·踏罡造成伤害时景燃召唤魑魅魍魉…**每次重击·劫魄或重击·踏罡仅可触发一次**」。
+      //  判据必须是**显式的事件归属**，不能用「时间相邻」猜来源：ICD 式的 0.x 秒窗会把两次快速连打并成一次，
+      //  也会把**同一次施放的多个命中**判成两次（方向相反的两种错）。
+      //  口径（三层，都是结构事实、不认角色名）：
+      //    · 一个「施放」= 一条轴行 = 一个事件对象（`runSimulation` 按 `fullAxis` 逐个事件派发规则）；
+      //    · 段模式（`expandAuto` 展开）下动作起点行与它的每个段事件**共享同一个 `_segRoot`**
+      //      （段事件是 `Object.assign({}, 动作起点行)` 的副本，`_segRoot` 指回那一个对象）
+      //      ⇒ 取 `ev._segRoot || ev` 当**施放根**，同一次施放的所有派发拿到同一个序号；
+      //    · 序号按**对象身份**发（WeakMap）⇒ 同刻的两次不同施放仍然是两个序号（不会像时间窗那样并成一次）；
+      //      每个 run 的事件对象都是新建的 ⇒ 序号不会跨场复用（`st.last` 本身就是每场新建的账）。
+      //  与其它去重原语的分工（互不替代）：
+      //    · `icd`        比**时间**（原文给了「间隔 N 秒」才用）；
+      //    · `oncePerChr` 比**施放者**（「该效果每名角色仅可触发 1 次」）；
+      //    · `stamp`      比**事件给出的角色名单**（一次处决多名应答者各记一次）；
+      //    · `oncePerAction` 比**这一次施放本身**（同一施放的多次命中只算一次；不同施放各算一次）。
+      //  账本键 = `"cp" + 命名空间 + ":" + 序号`，命名空间缺省 `r<规则下标>`、可写字符串给两条触发臂共用
+      //  （写法与 `oncePerChr` 逐字同源）。当前接线档位：`Mech._afterRules`（`hit/after`）——
+      //  与 `_scripts\phase-fields.mjs` 的 `hit/after` 行同步登记（S5 / C485 矩阵闸守）。
+      const _castSeq = new WeakMap();
+      let _castSeqN = 0;
+      function _castKeyOf(ev2) {
+        const root = (ev2 && ev2._segRoot) ? ev2._segRoot : ev2;
+        if (!root) return "x";
+        let id = _castSeq.get(root);
+        if (id == null) { _castSeqN += 1; id = _castSeqN; _castSeq.set(root, id); }
+        return id;
+      }
       // ★ v424 批 5-2（A2 · 97 号 §A2）：表达式 `segs` 改吃**真段数** —— 取运行时的 `hitSegs`
       //   （= `data\角色-技能.js` 的 `hits.length`，由 `loadSkillsFor()` 的白名单拷贝带过来）。
       //   为什么改：v422 只把**偏谐值槽**改成真段数，表达式 `segs` 仍是旧口径（`sd.hits` 在运行时不存在 → 恒 1），
@@ -7671,6 +7701,15 @@
             if (g.min != null && !(v >= g.min)) continue;
             if (g.max != null && !(v <= g.max)) continue;
             if (g.eq != null && v !== g.eq) continue;
+          }
+          // ★ dmg-jingran-yinghuo（2026-12-12）：**`oncePerAction` = 按施放去重**（同一次施放只触发一次）。
+          //   键源见 `_castKeyOf`（显式事件归属，不是时间相邻）；与下面的 `oncePerChr` 各管一件事：
+          //   这条守「每次<技能>仅可触发一次」，不是「每名角色只能吃一次」。
+          if (rule.oncePerAction) {
+            const _nsA = (typeof rule.oncePerAction === "string") ? rule.oncePerAction : ("r" + i);
+            const _ckA = "cp" + _nsA + ":" + _castKeyOf(ev2);
+            if (st.last[_ckA]) continue;
+            st.last[_ckA] = 1;
           }
           // ★ v524（J-94-a）：「每名角色仅可触发 1 次」—— `_afterRules` 补上这个原语（此前只有
           //   `effectNotice` 那一档有）。语义与那边一致：按**施放者**去重，账记在 `st.last`。

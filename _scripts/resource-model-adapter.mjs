@@ -151,7 +151,9 @@ export const ENGINE_OPEN_BRIDGES = [
     chr: '心',
     rid: 'chilingArm',
     hook: '_consumeArm',
-    source: { file: ENGINE_FILE, line: 11803 },
+    // ★ dmg-jingran-yinghuo（2026-12-12）：行号 11803 → 11842 —— 本批在 `_evInfo` 后面插了 `_castKeyOf`
+    //   （`oncePerAction` 的施放身份）共 39 行，钩子定义整体下移；证据行号必须同步（留旧行号 = 证据错位，D-类硬错误）。
+    source: { file: ENGINE_FILE, line: 11842 },
     writes: ['chilingArm'],
     // 只点名**这个钩子**做了、而模型面表达不了的三件（世代票/到期清层在 `_consumeExpire` 等别的钩子里，
     // 不属于本开窗点的「不建模」范围 —— 校验器就是靠这条把「顺手多写」抓出来）。
@@ -1233,6 +1235,9 @@ function stateWriteOf(chr, rid, kind, w, n, formRole) {
   // ★ B5a：写点/来源的 icd 必须随规则落进条目（引擎 `_steps` 的 icd 门对 set 同样生效）。
   //   漏掉时 loader 判「模型 null ≠ 引擎 N」并把该资源整条 fail-closed（心.txy / 景燃.gh/lx / 达妮娅.cores）。
   if (present(w.rule.icd)) wr.icd = w.rule.icd;
+  // ★ dmg-jingran-yinghuo（2026-12-12）：`oncePerAction`（按施放去重）随规则落进写点 —— 与 icd 同款：
+  //   漏搬 = 模型按「每次命中都写」，而引擎只写第一次。
+  if (present(w.rule.oncePerAction)) wr.oncePerAction = !!w.rule.oncePerAction;
   if (w.rule.when) wr.when = clone(w.rule.when);
   if (gates.length) wr.gate = gates;
   if (w.rule.anyChr === true) wr.anyChr = true;
@@ -1617,6 +1622,10 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
       if (gate.length) src.gate = gate;
       if (present(rule.icd)) src.icd = rule.icd;
       if (present(rule.oncePerChr)) src.oncePerChr = !!rule.oncePerChr;
+      // ★ dmg-jingran-yinghuo（2026-12-12）：`oncePerAction` = 「每次施放只触发一次」的**规则级门**。
+      //   模型面必须一起搬（与 icd/oncePerChr 同款）：漏搬 = 模型以为这条每次命中都写，
+      //   迁移后按「每击一次」判 ⇒ 收益放大。loader 的 `trigger()` 同批核这个字段（fail-closed）。
+      if (present(rule.oncePerAction)) src.oncePerAction = !!rule.oncePerAction;
       if (anyChr) src.anyChr = true;
       sources.push(src);
       const origin = { chr, rid, ruleIndex: i, op: 'gain' };
@@ -1656,6 +1665,8 @@ function convertSurface({ chr, resDefs, stackDefs, rules, initFromAxis, legacy, 
       if (when) use.when = when;
       if (gate.length) use.gate = gate;
       if (present(rule.icd)) use.icd = rule.icd;
+      // ★ dmg-jingran-yinghuo（2026-12-12）：按施放去重（与 sources 同源；见 rules[].oncePerAction 的注释）。
+      if (present(rule.oncePerAction)) use.oncePerAction = !!rule.oncePerAction;
       if (anyChr) use.anyChr = true;
       consumers.push(use);
       ruleOpIndex.push({ chr, rid, ruleIndex: i, op: 'take', entity: use.id });
