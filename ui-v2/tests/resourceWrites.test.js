@@ -45,6 +45,30 @@ test('同拍先加后扣净零，摘规则无事件，行检查器保留顺序�
   assert.doesNotMatch(old, /data-resource-write=/)
 })
 
+test('队友胶卷消耗归到触发动作拍，行检查器同区显示角色与类型', async t => {
+  const input = { version: 1, team: { main: '绯雪', sub1: '洛瑟菈', sub2: null },
+    rows: [row(1.48, '绯雪', 'a03'), row(1.6, '洛瑟菈', 'a02')] }
+  const result = simulateAxis(input)
+  const record = result.resourceStateLedger.find(item => item.rowIndex === 0)
+  const write = record.writes.find(item => item.actor === '洛瑟菈' && item.key === 'juan')
+  assert.deepEqual([write.operation, write.before, write.after, write.t, write.eventActor, write.skill, write.trigger],
+    ['take', 10, 9, 1.48, '绯雪', 'a03', 'effects'])
+  const server = await componentServer(t)
+  const { default: Section } = await server.ssrLoadModule('/src/rotation/ResourceFlowSection.vue.test-client.js')
+  const { default: Form } = await server.ssrLoadModule('/src/rotation/RowOverrideForm.vue.test-client.js')
+  const settings = getRowSettings(input, 0, result)
+  const html = await renderToString(createSSRApp(Section, { settings, records: result.resourceStateLedger,
+    rowIndex: 0, names: new Map([['绯雪', '绯雪'], ['洛瑟菈', '洛瑟菈']]), save: () => '' }))
+  assert.match(html, /data-row-resource-section/)
+  assert.match(html, /洛瑟菈 · 胶卷/)
+  assert.match(html, /10 → 9（-1）/)
+  assert.match(html, /data-resource-owner="洛瑟菈"/)
+  assert.match(html, />消耗</)
+  const form = await renderToString(createSSRApp(Form, { row: input.rows[0], settings,
+    apply: () => '', saveResources: () => ({ count: 0 }) }))
+  assert.doesNotMatch(form, /data-row-resource-section/, '资源异常/规则区只保留在合并账本入口')
+})
+
 test('今汐预设折枝墨鹤延迟入账两笔，归命中拍且不重复记到下一动作', () => {
   const result = simulateAxis(getPresetInput('plan_jin'))
   const ledger = result.resourceStateLedger
@@ -60,7 +84,7 @@ test('异常处置、手填和自动变化分别留痕，行末覆盖不补猜�
     row(2, chr, 'a11', { resourceStateOverrides: { before: { 喝彩: 1 }, after: { 喝彩: 5 } },
       resourceFixes: [{ res: '喝彩', mode: 'manual', amount: 30 }] })] }
   const writes = simulateAxis(input).resourceStateLedger[1].writes.filter(w => w.key === '喝彩')
-  // 布兰特 a11 的 hit/pre 声明 take: { 喝彩: 'all' }，处置后的 30 点全部消耗。
+  // 处置后的 30 点仍被生产 hit/pre take 全部消耗，不能因处置前有覆盖就省略这一笔。
   assert.deepEqual(writes.map(w => [w.operation, w.t, w.after]),
     [['before', 2, 1], ['fix', 2, 30], ['take', 2, 0], ['after', null, 5]])
   assert.equal(writes[2].delta, -30)

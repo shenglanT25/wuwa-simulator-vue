@@ -224,16 +224,16 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
       :clear-segment-overrides="clearSegmentOverrides" :export-segment-overrides="exportSegmentOverrides" :import-segment-overrides="importSegmentOverrides"
       :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang" :zone-labels="zoneLabels"
       :edit-context="editContext" :buff-window-history="result.buffWindowHistory ?? []"
-      :resource-ledger="result.resourceStateLedger ?? []" :resource-anomalies="result.resourceAnomalies"
+      :resource-ledger="result.resourceStateLedger ?? []" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
       :save-row-state="applyOverrides" :apply-axis-inputs="applyAxisInputs"
-      @closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null">
+      @closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null"
+      @locate-row="rowIndex => locateRow(rowIndex)">
       <div v-if="desktop && inspected" class="axis-toolbar">
         <button type="button" @click="insert(false)">行后插入动作</button>
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
-      <RowOverrideForm v-if="editContext" :key="inspectedKey" v-bind="editContext" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
-        :zone-labels="zoneLabels" :apply="applyOverrides" :save-resources="saveResources"
-        @locate-row="rowIndex => locateRow(rowIndex)">
+      <RowOverrideForm v-if="editContext" :key="inspectedKey" v-bind="editContext"
+        :zone-labels="zoneLabels" :apply="applyOverrides" :save-resources="saveResources">
         <template v-if="editContext.settings.resource.blaze">
           <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" :can-spend="editContext.settings.blazeRule.canSpend" />
           <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>

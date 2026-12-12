@@ -32,7 +32,8 @@ const fmt = value => (value == null || !Number.isFinite(Number(value)) ? '—' :
 function span(window) {
   const start = fmt(window.start)
   const sentinelEnd = Number(window.end) >= 1000
-  const end = window.end == null || sentinelEnd ? '常驻' : fmt(window.end)
+  if (sentinelEnd) return `${start} → 常驻规则`
+  const end = window.end == null ? '常驻' : fmt(window.end)
   return `${start} → ${end}${end === '常驻' ? '' : ' 秒'}`
 }
 function closed(window) {
@@ -50,7 +51,7 @@ function source(window) {
   <section v-if="rowIndex != null" class="buff-flow" aria-label="Buff 流转（只读）" data-buff-flow>
     <h3>{{ title || 'Buff 流转' }} · {{ total }} 条</h3>
     <p class="bf-note">
-      来源与开闭时刻取窗口账本；窗口覆盖区间不代替逐击收益证据。轴末仍开或使用常驻哨兵的窗口显示“常驻／实际结束未记录”。
+      来源与开闭时刻取窗口账本；窗口覆盖区间不代替逐击收益证据。千秒级哨兵显示“常驻规则”，实际是否关闭仍以关闭原因与时刻为准。
     </p>
     <h4 v-if="hitBuffs.length">本行命中的 Buff 证据</h4>
     <ul v-if="hitBuffs.length" class="bf-list" data-hit-buff-evidence>

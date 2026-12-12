@@ -421,6 +421,8 @@ test('Buff 流转组件：显示窗口名、起止、关闭原因与来源角色
       sourceChr: '达妮娅', sourceSkillId: '延1', sourceSkillName: '未竟的谎言', sourceRowIdx: 1, rowHits: [{ rowIdx: 1, t: 1 }], sequence: 1 },
     { id: 'b2', name: '测试·常驻', start: 0, end: 10000, closedAt: null, closeReason: 'end_of_axis', closeKnown: false,
       sourceChr: '', sourceSkillId: '', sourceSkillName: '', sourceRowIdx: 1, rowHits: [], sequence: 2 },
+    { id: 'b4', name: '测试·已刷新常驻规则', start: 1.48, end: 1000.48, closedAt: 1.6, closeReason: 'refresh', closeKnown: true,
+      sourceChr: '绯雪', sourceSkillId: 'a03', sourceSkillName: '普攻第三段', sourceRowIdx: 1, rowHits: [], sequence: 4 },
   ]
   const html = await renderToString(createSSRApp(Section, { windows, rowIndex: 1, names: new Map(), hits: [
     { t: 2, name: '重击', buffIds: ['b1', 'b2', 'b3'], buffs: ['测试·撤销窗', '测试·常驻', '证据缺失'],
@@ -430,13 +432,15 @@ test('Buff 流转组件：显示窗口名、起止、关闭原因与来源角色
   assert.match(html, /data-hit-buff-status="covered"/)
   assert.match(html, /data-hit-buff-status="unknown"/)
   assert.match(html, /本次命中是否覆盖：无法确认/)
-  assert.match(html, /0 → 常驻/)
+  assert.match(html, /0 → 常驻规则/)
   assert.match(html, /测试·撤销窗/)
   assert.match(html, /data-close-reason="off"/)
   assert.match(html, /规则撤销（off）/)
   assert.match(html, /达妮娅 · 未竟的谎言/)
   // 别的行的窗口不出现
   assert.equal(html.includes('测试·常驻'), true)
-  assert.match(html, /测试·常驻<\/b><span class="bf-span">0 → 常驻<\/span>/)
-  assert.doesNotMatch(html, /10000/)
+  assert.match(html, /测试·常驻<\/b><span class="bf-span">0 → 常驻规则<\/span>/)
+  assert.match(html, /测试·已刷新常驻规则<\/b><span class="bf-span">1.48 → 常驻规则<\/span>/)
+  assert.match(html, /同 id 重新触发（覆盖） · 1.6 秒/)
+  assert.doesNotMatch(html, /10000|1000\.48/)
 })

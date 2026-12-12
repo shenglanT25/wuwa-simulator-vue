@@ -21,9 +21,9 @@ const props = defineProps({ row: Object, rowKey: [Number, String], names: Map, s
   exportSegmentOverrides: Function, importSegmentOverrides: Function,
   // ★ resource-buff-editing：资源流转 / Buff 流转 / 快捷轴级输入（三者都是只读台账 + 显式写入）。
   editContext: Object, buffWindowHistory: { type: Array, default: () => [] }, resourceLedger: { type: Array, default: () => [] },
-  resourceAnomalies: Object,
+  resourceRules: Object, applyResourceRules: Function,
   saveRowState: Function, applyAxisInputs: Function })
-const emit = defineEmits(['closed', 'health'])
+const emit = defineEmits(['closed', 'health', 'locateRow'])
 const drawer = ref(null)
 const resourceFlow = ref(null)
 function confirmLeave() {
@@ -144,7 +144,12 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
     <!-- 资源异常分类提示与快照净变化同区显示；净变化不推断生成/消耗来源。 -->
     <ResourceFlowSection v-if="row && !followUp && !unknownGroup && editContext?.settings"
       ref="resourceFlow" :key="rowKey ?? row.rowIndex" :settings="editContext.settings"
-      :row-index="row.rowIndex" :records="resourceLedger" :names="names" :save="saveRowState" />
+      :row-index="row.rowIndex" :records="resourceLedger" :names="names" :save="saveRowState"
+      :anomalies="editContext.settings.resourceAnomalies ?? []" :gen="editContext.settings.resourceGenRows ?? []"
+      :fixes="editContext.settings.resourceFixes" :apply="saveRowState" :skill="row.skill"
+      :rules="resourceRules" :apply-rules="applyResourceRules"
+      :rule-visible="!!(editContext.settings.trackedResource?.unknownGain && resourceRules)"
+      @locate="rowIndex => emit('locateRow', rowIndex)" />
     <BuffFlowSection v-if="row && !followUp && !unknownGroup" :windows="buffWindowHistory"
       :row-index="row.rowIndex" :names="names" :hits="row.hits" />
     <template v-if="row && !followUp">

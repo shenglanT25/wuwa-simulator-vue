@@ -5,16 +5,12 @@ import RowConditions from './RowConditions.vue'
 import BlazeControls from './BlazeControls.vue'
 import RowBuffOverrides from './RowBuffOverrides.vue'
 import TrackedResource from './TrackedResource.vue'
-import ResourceRuleEditor from './ResourceRuleEditor.vue'
 import ResourceAutoReadout from './ResourceAutoReadout.vue'
-import RowResourceSection from './RowResourceSection.vue'
 import { mergeResourceDraft, resourceDraft } from './resourceDraft.js'
 import { resourceKindLabel } from './resourceFlow.js'
 
 const props = defineProps({ row: Object, settings: Object, apply: Function, saveResources: Function,
-  resourceRules: Object, applyResourceRules: Function, zoneLabels: Object })
-// 「定位来源行」只在检查器里转成「打开那一行」——本组件不持有轴，只把行号抛上去。
-const emit = defineEmits(['locateRow'])
+  zoneLabels: Object })
 const draft = ref({})
 const error = ref('')
 const resourceError = ref('')
@@ -136,10 +132,6 @@ function clearLegacyResources() {
           <p v-if="resource.auto && resource.used != null">上次结算使用 {{ resource.label }} {{ resource.used }} 点。</p>
           <p>消耗填 0 表示明确不消耗。资源与消耗仅在原版技能或机制读取时生效。</p>
         </template>
-        <RowResourceSection :anomalies="settings.resourceAnomalies ?? []" :gen="settings.resourceGenRows ?? []"
-          :fixes="settings.resourceFixes" :apply="apply" :skill="row.skill" :rules="resourceRules"
-          :apply-rules="applyResourceRules" :rule-visible="!!(settings.trackedResource?.unknownGain && resourceRules)"
-          @locate="(rowIndex) => emit('locateRow', rowIndex)" />
         <p v-if="settings.deadResourceOverrides?.length" data-legacy-resource role="note">
           本行不读取的旧资源覆盖：{{ settings.deadResourceOverrides.join('、') }}。
           <button type="button" data-clear-legacy-resource @click="clearLegacyResources">清除旧资源覆盖</button>

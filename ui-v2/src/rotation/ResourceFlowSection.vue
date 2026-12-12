@@ -1,5 +1,6 @@
 <script setup>
 import ResourceWriteTable from './ResourceWriteTable.vue'
+import RowResourceSection from './RowResourceSection.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { overrideDraft, overridePayload, queueFlowSummary, selectQueueFlow, selectResourceChanges, selectResourceFlow } from './resourceFlow.js'
 
@@ -14,7 +15,10 @@ import { overrideDraft, overridePayload, queueFlowSummary, selectQueueFlow, sele
 //   · 「显示内部记账键」开关只影响展示（`flag` / 时间戳 / 世代 / ICD 这类键默认折叠）。
 //   · `stack.*` 与引擎同口径并入资源声明；res/stack 同键只显示一行，不重复累计。
 const props = defineProps({ settings: Object, records: { type: Array, default: () => [] }, rowIndex: Number,
-  names: { type: Map, default: () => new Map() }, save: Function })
+  names: { type: Map, default: () => new Map() }, save: Function, anomalies: { type: Array, default: () => [] },
+  gen: { type: Array, default: () => [] }, fixes: Array, apply: Function, skill: String, rules: Object,
+  applyRules: Function, ruleVisible: Boolean })
+const emit = defineEmits(['locate'])
 const includeInternal = ref(false)
 const draft = ref(overrideDraft(props.settings?.resourceStateOverrides))
 const error = ref('')
@@ -79,6 +83,8 @@ function clearRow(row) {
       逐笔明细看每次写入，净变化看行首到行末的余额差。行首快照已含本行前覆盖和异常处置。
       「本行前 / 下一事件前」是显式覆盖输入，留空表示不覆盖；保存、撤销后重算。
     </p>
+    <RowResourceSection :anomalies="anomalies" :gen="gen" :fixes="fixes" :apply="apply" :skill="skill"
+      :rules="rules" :apply-rules="applyRules" :rule-visible="ruleVisible" @locate="rowIndex => emit('locate', rowIndex)" />
     <ResourceWriteTable :writes="writes" />
     <div v-if="changes.length" class="rf-change-ledger" data-resource-change-ledger>
       <h4>本步全队资源净变化</h4>
