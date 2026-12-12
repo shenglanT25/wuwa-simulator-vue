@@ -196,7 +196,10 @@ test('行检查器 settings：只按行号切同一份判定（不各写一套�
   assert.equal(first.resourceGenRows.some(item => item.rid === '锯环残响'), true)
   assert.equal(second.resourceAnomalies.length, 1)
   assert.equal(second.resourceAnomalies[0].rid, '锯环残响')
-  assert.equal(second.resourceGenRows.length, 0)
+  // ★ dmg-r5-form-c（2026-12-12）：【命弦·本流】的「随时间持续获得」是**无技能上下文**的来源
+  //   （`on:"hit"` + `anyChr`、无 `when` ⇒ 声明侧 genSkills 记 `*`）⇒ 它的「生成未知」会贴在本轴每一行
+  //   （与坎特蕾拉【迷离】的「水中每 5 秒 +1」同型）。r21 这一行只剩它，`锯环残响` 不该再出现。
+  assert.deepEqual(second.resourceGenRows.map(item => item.rid), ['命弦本流'])
 })
 
 test('轴行状态徽章：未处置标「资源异常」，生成量未知的行标「生成未知」', () => {

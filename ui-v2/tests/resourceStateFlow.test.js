@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict'
+﻿import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSSRApp, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -72,7 +72,9 @@ test('资源台账：每个轴行都有前/后快照，雪锈这类此前不可�
   //   默认满值、本轴里会被消耗 ⇒ 出现在默认视图）；形态位（fxForm）与 C2 剩余次数（fxHy2）声明了
   //   `internal:true`（执行器簿记，不占资源面板），flag/时间戳键仍按启发式折叠。
   const visible = selectResourceFlow(settings)
-  assert.deepEqual(visible.map(item => item.key), ['雪锈', 'xn', 'hy', 'ws', 'ch', 'dg', '落雪'])
+  // ★ dmg-r5-form-c（2026-12-12）：绯雪新增【居合架势】形态位与【jhBlocked】可得性诊断（都是 count ⇒ 默认视图可见，
+  //   与灯灯/莫宁的 `blocked` 同口径；形态位 `fxForm`/`fxHy2` 仍 internal、不进默认视图）。
+  assert.deepEqual(visible.map(item => item.key), ['雪锈', 'xn', 'hy', 'ws', 'ch', 'dg', '居合架势', 'jhBlocked', '落雪'])
   assert.equal(visible.find(item => item.key === '落雪').fromStack, true, '通用套装块的 stack.落雪 应进入默认视图')
   const all = selectResourceFlow(settings, { includeInternal: true })
   assert.ok(all.length >= 4)

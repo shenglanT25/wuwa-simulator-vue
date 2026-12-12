@@ -13,7 +13,7 @@
  *   ② `--admission`：只跑一次，打印逐资源准入矩阵（kind/写口/读者/unknown/target/window 六维 +
  *      supported/blocked 与原因），供报告与人工复核。
  *   ③ `--admission --write/--check`：把同一份现算矩阵冻结到 `_scripts/resource-model-admission.json`；
-*      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 393 supported / 0 blocked（dmg-r4-windows 起）
+*      `--check` 逐项对拍，任何字段漂移都 exit 1。冻结策略固定为 404 supported / 0 blocked（dmg-r5-form-c 起）
  *      （284 = dmg-jingran-xingtu 起；+3 = dmg-dengdeng-light 的 灯灯 `ddSeg`／`ddJgLeft`／`blocked`；
  *        +2 = dmg-linna-patrol 的 琳奈 `linPatrol`／`linLgLast`；+2 = dmg-mofei-layers 的 莫特斐 `加强音`／`mtSongIcd`；
  *        +2 = dmg-linna-c3-mofei-card 的 琳奈 `linYdLast`／`linYdMode`；
@@ -73,7 +73,11 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 //   爱弥斯【流溢辉光 / 光翼共奏之时窗 / 流光增幅窗 / 于此释放窗】4 ｜ 布兰特【喝彩 / 幕间掌声】2 ｜
 //   奥古斯塔【战势 / 权炳】2 ｜ 安可【失序值 / 黑咩失序】2 ｜ 守岸人【坍缩核】1。
 //   五人都已有包 ⇒ 角色包仍 64（角色 60）；11 条全部「无乘区读者」（资源账 + 入口），逐击伤害 0 漂移。
-const ADMISSION_POLICY = Object.freeze({ total: 393, supported: 393, blocked: 0 })
+// ★ dmg-r5-form-c 合入（2026-12-12）：R5 形态/段位批 C（六角色 11 条原文资源）⇒ 393 → **404**（+11）：
+//   釉瑚【霜色 / 飞白】2 ｜ 鉴心【气 / 周天】2 ｜ 秧秧·玄翎【贯珠】1 ｜ 景燃【阴阳】1 ｜
+//   千咲【电锯热力 / 命弦·本流 / 命弦·本流按秒簿记】3 ｜ 绯雪【居合架势 / 居合架势·寒意未满次数】2。
+//   六人都已有包 ⇒ 角色包仍 64（角色 60）；11 条全部「无乘区读者」（资源账 + 入口），逐击伤害 0 漂移。
+const ADMISSION_POLICY = Object.freeze({ total: 404, supported: 404, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)
