@@ -297,7 +297,14 @@ cd ui-v2; npm run build                                                   # dist
 
 | 项 | 值 |
 |---|---|
-| 收尾提交 | 见本节随提交回填（报告 `_work/dmg-r4-followup-integration.md` + `_memory/WORKLOG.md`） |
-| 终态九闸 | 报告与 WORKLOG 入库后**再跑一次**同一命令（标签不变，日志覆盖为终态树） |
-| 8787 二次核验 | 终态 dist 不变 ⇒ 双地址应仍为 4,277,646 B / SHA `a3c8d781…b1c5` / byteEqual=true |
-| 工作树 | 提交后 `git status --short` 仅 4 个长期未跟踪项；`ui-v2/dist/` 未提交 |
+| 实现提交 | **`7032e552`**（cherry-pick 落地，7 文件 +611/−100） |
+| 收尾提交 | **`1ae7cdf3`**　`docs(dmg-r4-followup-integration): R4 收尾批集成验收报告与 WORKLOG 登记`（2 文件 +313/−7） |
+| 终态九闸 | 报告与 WORKLOG 入库后**再跑一次**同一命令（18:46:00 起，**149.9 s**）⇒ **9 项：9 通过 / 0 失败 / 0 跳过｜skipLedger 1**（fingerprint 4253 行差异 0｜vs-archive 差异 0｜baseline 1255/1255｜test-engine **818**｜schema H=0/W=72｜audit ⑥0/⑦0｜role-branches 真分支 0｜phase-fields 踩点 0｜domtest 9/9） |
+| 日志 | `_work\verify\dmg-r4-followup-integration\`（本轮覆盖为**终态**树；旧一轮 18:40:30 读数已在 §6 留档） |
+| 8787 二次核验 | `127.0.0.1:8787` 与 `10.114.48.130:8787` 均 **200 / 4,277,646 B / SHA `a3c8d781…b1c5` / byteEqual=true**（终态 dist，与首建 SHA 逐位相同） |
+| 文档闸（终态） | `agent-text-lint` **PASS** errors=0 warnings=0（passedChecks 29）｜`doc-code-drift` 11 份 / 0 违规｜`check-paths` 352 文件 / 0 违规｜`diff --check` exit 0 |
+| WORKLOG | 集成行 + §4 摘要已入库；**30,252 B < 30,720 B**（ACTIVE-SIZE 限额，压了三条旧集成行为指针） |
+| 工作树 | 提交后 `git status --short` 仅 `_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md` 四项长期未跟踪；`ui-v2/dist/` 未提交 |
+| 推送 | **未推送**（按派单） |
+
+**结论不变**：R4 收尾批已进主库（`7032e552`），资源 **405 → 410**、0 数字漂移、不重锁 baseline、指纹不变；`818/1255/482`；426 轴 0 差、默认=显式关闭 426/0、准入 410/410/0、selftest 7/7/265；九闸 **9/0/0**；8787 双地址逐字节等于终态 dist；**未推送**。
