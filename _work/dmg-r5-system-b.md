@@ -92,8 +92,8 @@
 | 16 | `hit/pre` **anyChr** | `cmdAt>=0 && t>cmdUntil && 乐声>0` | `clear 乐声` | skill[3]「结束指挥状态时，清除所有【乐声】」（24 秒到点那一半） |
 
 **既有规则的两处扩写**（不是新增）
-- `rules[9]`（谢幕关窗）：`set cmdUntil:-1` **+ `clear:["乐声"]`** —— 「结束指挥状态时清空乐声」的主路径。
-- `rules[?]`（fieldEnter 提前关窗）：`set cmdUntil:-1` **+ `clear:["乐声"]`** —— 原文「若切换回弗洛洛，提前结束【指挥状态】」同属「结束」。
+- `rules[8]`（谢幕 r1 关窗）：`set cmdUntil:-1` **+ `clear:["乐声"]`** —— 「结束指挥状态时清空乐声」的主路径。
+- `rules[9]`（fieldEnter 提前关窗）：`set cmdUntil:-1` **+ `clear:["乐声"]`** —— 原文「若切换回弗洛洛，提前结束【指挥状态】」同属「结束」。
 - 两条的 `why` 已注明新增的 `clear` 与 `after` 档语义（本击先结算、再关窗清空）。
 
 **队列 / 窗口 / 入口**
@@ -181,7 +181,7 @@
 |---|---|---|---|---|
 | `rules[2]`（扩写 e03） | `e03` | — | `set` 增加 `tongyuUntil: t+13` | skill[2]「统御众机状态持续13秒」 |
 | `rules[3]`（扩写退出） | `z06` **+ `z07`** | — | `tongyu=false`、`tongyuUntil=-1` | skill[2]「施放重击·照世相·临寰宇**或镇寰宇**时，退出统御众机状态」 |
-| `rules[?]`（扩写清照世心） | `z06` **+ `z07`** | — | `clear zhao` | 同段「退出统御众机状态时，清除【照世心】」 |
+| `rules[5]`（扩写清照世心） | `z06` **+ `z07`** | — | `clear zhao` | 同段「退出统御众机状态时，清除【照世心】」 |
 | `rules[30]`（新） | `hit/pre` **anyChr** | `tongyu && t>tongyuUntil` | `tongyu=false` + `clear zhao` | 同段「持续13秒」+「退出时清除照世心」 |
 | `rules[31]`（新） | `hit/after` `z04` | `t>=chenReady` | `chen=true`、`chenReady=t+24` | 「施放…步红尘时，心将获得了尘愿…每24秒仅可获得1次」 |
 | `rules[32]`（新） | `hit/after` `z05` | `chen` | `chen=false` | 「此次…将消耗了尘愿替换为…镇红尘」 |
