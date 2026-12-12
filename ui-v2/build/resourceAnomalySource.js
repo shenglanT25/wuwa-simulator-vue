@@ -239,7 +239,14 @@ export const resourceAnomalySource = String.raw`
       const total = Array.isArray(rows) ? rows.length : 0;
       const lastRow = total ? total - 1 : -1;
       const vals = axisVals || {};
-      const records = Array.isArray(ledger) ? ledger : [];
+      // ★ H3（2026-12-12）：台账允许「同一行在别处再出现」另起一条（派生/重复事件把来源行续上）。
+      //   判定层只看**本行动作那一条**（「derived」= 由派生事件开的追随记录）：追随记录里的
+      //   生成/消耗事件本来也不会单独出现在旧台账里，跳过它们 ⇒ 异常面口径与 H3 修复前逐位相同，
+      //   不会给同一行刷出重复的「生成未知」。只有本行没有动作记录时（「consumeTick」/「seqTick」行）
+      //   才继续把派生记录当主体看。
+      const rowsWithOwn = new Set();
+      for (const rec of (Array.isArray(ledger) ? ledger : [])) if (rec && !rec.derived) rowsWithOwn.add(rec.rowIndex);
+      const records = (Array.isArray(ledger) ? ledger : []).filter(rec => rec && !(rec.derived && rowsWithOwn.has(rec.rowIndex)));
       const push = (item) => {
         item.id = item.chr + '|' + item.rid + '|' + item.kind + '|' + item.rowIndex;
         if (item.blocking == null) item.blocking = !item.resolved;

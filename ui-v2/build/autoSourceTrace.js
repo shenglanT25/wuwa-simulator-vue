@@ -8,7 +8,9 @@ export function observeAutoSource({ replace, replaceAll, before, after }) {
   replace('for (const _aev of planAutoSummons(ev.chr, ev.skill, Number(ev.t) || 0, _trigAll, ev.note || "")) out.push(_aev);',
     'for (const _aev of planAutoSummons(ev.chr, ev.skill, Number(ev.t) || 0, _trigAll, ev.note || "")) out.push({ ..._aev, srcRow: ev._rowIdx });')
   before('if (ledger.startT === null) ledger.startT = ev.t;',
-    "      if (ev.srcRow != null) (ledger.autoSources || (ledger.autoSources = [])).push([ledger.hits.length - 1, ev.srcRow, 'auto']);")
+    // ★ H3（2026-12-12）：`attach` 记录现在也带 `srcRow`（供资源台账续末刻用），它的来源行由下面
+    //   `attachedOf` 那一处记成 `'attach'`；这里跳过带 `attachOf` 的记录，避免同一条命中出现两条来源。
+    "      if (ev.srcRow != null && ev.attachOf == null) (ledger.autoSources || (ledger.autoSources = [])).push([ledger.hits.length - 1, ev.srcRow, 'auto']);")
   after('ledger.hits[ledger.hits.length - 1].attachedOf = String(ev.skill);',
     "            (ledger.autoSources || (ledger.autoSources = [])).push([ledger.hits.length - 1, ev._rowIdx, 'attach']);")
   replace('hits: ledger.hits, cum: ledger.cum, cumSeries:',

@@ -13911,7 +13911,11 @@
             });
             if (_dup) continue;                                             // 轴里手写过了 → 不双算
             const _rAt = Engine.Damage.hit(ev.chr, _atSid, nowActive, whiteAtk, null, 1, 0, _hitOpts);
-            TL.record(ledger, { t: _atT, chr: ev.chr, skill: _atSid, times: 1, attachOf: String(ev.skill) }, _atSd, _rAt, nowActive, targetState);
+            // ★ H3（2026-12-12）：同次施放的追加段也是**本行**的伤害 —— 记下生成它的轴行（`srcRow`），
+            //   资源台账才能把这一拍算进来源行（此前 `attachOf` 只有技能码、没有行号，
+            //   台账在下一次事件边界就把该行闭合成「末刻 = 主命中时刻」，与 `followUps` 的归属口相反）。
+            //   ⚠ 只加来源追踪：`_rowIdx` 仍然不写 ⇒ `hits[].rowIdx` 为空、`rows[].direct` 不变（不改显示口径）。
+            TL.record(ledger, { t: _atT, chr: ev.chr, skill: _atSid, times: 1, attachOf: String(ev.skill), srcRow: ev._rowIdx }, _atSd, _rAt, nowActive, targetState);
             ledger.hits[ledger.hits.length - 1].attachedOf = String(ev.skill);
           }
         }

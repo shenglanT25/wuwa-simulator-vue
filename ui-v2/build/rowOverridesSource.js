@@ -65,6 +65,16 @@ export const rowOverridesSource = String.raw`
       const blaze = hasBlaze(row);
       const blazeTrace = hits.find(hit => hit.blaze)?.blaze;
       const readers = rowInputReaders(owner, row.skill);
+      // ★ N3（2026-12-12）：轴行字段（DATA_AXIS_FIELDS）在引擎里**只读本角色第一条非事件行**
+      //   （「seedAxis」：axis.filter(r => chrCN(r.chr) === st.cn && !r.event)[0]）。
+      //   原界面每一行都渲染同一份输入框、标题还写「本行起始值」⇒ 非首行填的值静默无效。
+      //   这里把「本行是不是那一条」交给界面：非首行不渲染输入框、改为明确警告（旧轴数值原样保留）。
+      const firstFieldRow = input.rows.findIndex(item => item && !item.event && chrCN(item.chr) === owner);
+      const firstFieldSource = firstFieldRow >= 0 ? input.rows[firstFieldRow] : null;
+      const axisFieldDecl = axisFieldsDecl(row.chr)?.fields ?? [];
+      // 生效值（引擎真正读的那一行）—— 界面只在「本行值与首行不同」时点名旧值，避免旧卡整列同值时刷无意义警告。
+      const axisFieldEffective = {};
+      for (const field of axisFieldDecl) axisFieldEffective[field.row] = firstFieldSource ? firstFieldSource[field.row] : undefined;
       return {
         trackedResource: resourceRule(row),
         resourceRecord: result.resourceLedger?.find(entry => entry.rowIndex === index),
@@ -101,7 +111,13 @@ export const rowOverridesSource = String.raw`
         } : null,
         manualHint: blaze && row.skill === 'z13' ? { what: '旧版焰光前置', note: '释放前焰光为自动时沿用旧版前置：正数设定余额，只勾「满足」补到至少 40 点。' }
           : MANUAL_HINTS[owner + '|' + row.skill],
-        fields: axisFieldsDecl(row.chr)?.fields ?? [],
+        fields: axisFieldDecl,
+        fieldsEffective: axisFieldEffective,
+        // ★ N3：这些字段是**轴起手值**，只在本角色第一条非事件行生效。
+        //   fieldsActive = false 时界面必须给明确警告（并在有值时点名「本行填了不会进计算」），不许静默无效。
+        //   fieldsFirstRow 是 1 基步号（= 生效的那一行）；-1 表示本角色没有动作行（字段无处生效）。
+        fieldsActive: firstFieldRow >= 0 && firstFieldRow === index,
+        fieldsFirstRow: firstFieldRow >= 0 ? firstFieldRow + 1 : -1,
         conditionKeys: condKeysOfRow(row),
         // ★ resource-buff-editing：条件术语的 unit/hint/「_deprecated」（结构化条件编辑用；只读元数据）。
         conditionTerms: (() => {

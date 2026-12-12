@@ -60,6 +60,14 @@ const flags = [
   ['flag', '满足前置／条件'], ['skipBuffs', '关闭本行触发的 Buff'],
   ['skipEffects', '关闭本行附加效应'], ['skipUtility', '关闭本行治疗／护盾等辅助效果'],
 ]
+// ★ N3（2026-12-12）：轴行字段是**轴起手值** —— 引擎只读本角色第一条动作行。
+//   非首行不再渲染输入框（禁止「填了却没有一点提示」的静默无效），并把本行已存的旧值点名列出
+//   （旧轴兼容：值原样留在 row 上，不删不改，只是不再给新的输入口）。
+const axisFieldValues = computed(() => (props.settings.fields ?? [])
+  .map(field => ({ label: field.label, value: props.row?.[field.row], effective: props.settings.fieldsEffective?.[field.row] }))
+  .filter(item => item.value !== undefined && item.value !== null && item.value !== '')
+  // 与首行同值的旧值只是冗余，不点名（旧卡常有整列同值）；只有「本行与生效值不同」才算静默无效的风险。
+  .filter(item => String(item.value) !== String(item.effective ?? '')))
 
 function toggleResource(event) {
   const { used, cap } = resource.value
@@ -162,14 +170,28 @@ function submit() {
           <label v-if="settings.preUsable">前置{{ settings.manualHint?.what ? ` · ${settings.manualHint.what}` : '' }}
             <input type="number" min="0" step="1" :value="draft.pre ?? row.pre ?? 0" @input="draft.pre = $event.target.value">
           </label>
-          <label v-for="field in settings.fields" :key="field.row" :title="field.note">{{ field.label }}
-            <input type="number" :min="field.min" :max="field.max" :step="field.type === 'int' ? 1 : 'any'"
-              :value="draft.fields?.[field.row] ?? row[field.row] ?? field.def ?? ''"
-              @input="(draft.fields ??= {})[field.row] = $event.target.value">
-          </label>
+          <!-- ★ N3：轴起手值只在本角色第一条动作行渲染。非首行给明确警告 —— 不许静默无效。 -->
+          <template v-if="settings.fieldsActive">
+            <label v-for="field in settings.fields" :key="field.row" :title="field.note">{{ field.label }}
+              <input type="number" :min="field.min" :max="field.max" :step="field.type === 'int' ? 1 : 'any'"
+                :value="draft.fields?.[field.row] ?? row[field.row] ?? field.def ?? ''"
+                @input="(draft.fields ??= {})[field.row] = $event.target.value">
+            </label>
+          </template>
+          <p v-else-if="(settings.fields ?? []).length" class="axis-fields-off" data-axis-fields-inactive role="note">
+            轴起手值（{{ settings.fields.map(field => field.label).join('、') }}）只在
+            <b>{{ settings.fieldsFirstRow > 0 ? `第 ${settings.fieldsFirstRow} 步` : '本角色第一条动作行' }}</b>
+            生效 —— 引擎只读该角色的第一条非事件行；本行填的值<b>不会进计算</b>，所以这里不再给输入框。
+            <span v-if="axisFieldValues.length" data-axis-fields-stale>
+              本行已存：{{ axisFieldValues.map(item => `${item.label} ${item.value}`).join('、') }}（引擎不读，改到那一行才会生效）。
+            </span>
+          </p>
         </div>
         <p v-if="settings.preUsable">{{ settings.manualHint?.note || '原版有对应前置规则时才读取前置数值。' }}</p>
         <p v-else data-pre-hidden>本技能没有「前置」读者（引擎不读这一列），所以不显示前置输入。</p>
+        <p v-if="settings.fieldsActive" class="axis-fields-on" data-axis-fields-active>
+          轴起手值：只有本角色的第一条非事件行（本行）读它；之后按原文的获得/消耗/清空自动流转并按上限夹取。
+        </p>
         <div class="cond-block">
           <p class="cond-note" data-cond-note>条件只决定 Buff 是否生效，<b>不会写入资源层数</b>。要改【雪锈】/【黯核】这类层数，请用上面的行字段或「资源流转」。</p>
           <ul v-if="conditionRows.length" class="cond-chips" data-cond-chips>
@@ -221,6 +243,9 @@ p { margin: .25rem 0; font-size: .8rem; color: var(--muted); }
 .resource-save button { min-height: 36px; }
 .row-settings-error { color: var(--danger, #ff9e95); }
 .res-kind { margin-inline-start: .3rem; padding-inline: .25rem; border: 1px solid var(--line); border-radius: .25rem; font-size: .7rem; color: var(--muted); }
+.axis-fields-on { margin: 0; font-size: .78rem; color: var(--muted); }
+.axis-fields-off { margin: .25rem 0 0; padding: .35rem .5rem; font-size: .78rem; color: var(--text);
+  border-inline-start: 3px solid var(--danger, #ff9e95); background: var(--background); border-radius: .25rem; }
 .cond-block { margin-block: .35rem 0; display: grid; gap: .3rem; }
 .cond-note { margin: 0; padding: .3rem .45rem; font-size: .8rem; color: var(--text);
   border-inline-start: 3px solid var(--accent); background: var(--background); }

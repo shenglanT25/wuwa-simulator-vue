@@ -9,6 +9,10 @@
 //      所以「本行变化」包含同一时刻的衰减与场地推进 —— 与用户看到的「这一行发生了什么」一致。
 //   ② 同一轴行的连续事件（动作起点 + 派生段 / 协同 / 定时序列）合并成一条记录；
 //      同一行在别处再出现（延后派生的追随行）会另起一条，UI 按行号聚合。
+//      ★ H3（2026-12-12）：`repeat`（定时跳）/ `followUp`（落地追加）/ `auto` 召唤是 `expandAuto`
+//      新建的对象，原版不带 `_rowIdx`（只有 `srcSkill`）；构建旁路 `autoSourceTrace` 给它们补了
+//      `srcRow`（= 生成它的那条轴行）。边界按 `_rowIdx ?? srcRow(auto)` 认领，**不能**在第一个派生拍
+//      就把来源行闭合 —— 否则「本行前 / 本行后 / 差值」截断在首跳、`after` 覆盖提前到首跳写入。
 //   ③ 覆盖只在**行的边界**生效：`before` = 本行开始前写入，`after` = 本行结束后写入；
 //      写入走 `Mech.stateSet`（与规则侧 `set` 同一个 `_set`：按 res.max 夹取、维护层数簿记），
 //      未知资源返回 null ⇒ 记进 `ignored`，绝不静默改数字。
@@ -155,8 +159,18 @@ export const resourceStateSource = String.raw`
       open.delta = _rsDiff(open.before, open.after);
       _rsLedger.push(open);
     }
+    // 派生事件的来源行（H3）：「repeat」定时跳 / 「followUp」落地追加 / 「auto」召唤由 expandAuto 新建，
+    //   原版只写 srcSkill；构建旁路 autoSourceTrace 补 srcRow = 生成它的那条轴行。
+    //   **只信 auto === true 的派生事件**：手写轴行可以带任意键（导入 JSON），
+    //   不能让一个伪造的 srcRow 把该行抢先记到别的行上。
+    function _rsRowOf(ev) {
+      if (!ev) return null;
+      if (Number.isInteger(ev._rowIdx)) return ev._rowIdx;
+      if (ev.auto === true && Number.isInteger(ev.srcRow)) return ev.srcRow;
+      return null;
+    }
     function _rsBoundary(mech, ev) {
-      const idx = (ev && Number.isInteger(ev._rowIdx)) ? ev._rowIdx : null;
+      const idx = _rsRowOf(ev);
       // 同一行的连续事件合并（动作起点 + 段 / 协同 / 定时派生）：不关不开，只更新末刻。
       if (idx != null && _rsOpen && _rsOpen.rowIndex === idx) {
         _rsOpen.lastT = Number(ev.t) || _rsOpen.lastT;
@@ -192,6 +206,14 @@ export const resourceStateSource = String.raw`
       open.before = _rsSnap(mech);
       _rsOpen = open;
     }
+    // 内联派生命中（同次施放追加段 attach）不经过事件边界，只有命中账本能把它算进来源行。
+    // 只续「当前开着的那一行」的末刻，不另开记录、不写数值 ⇒ 数值口径逐位不变。
+    function _rsTouchHit(ev, hit) {
+      if (!_rsOpen || !ev || !hit) return;
+      if (!Number.isInteger(ev.srcRow) || _rsOpen.rowIndex !== ev.srcRow) return;
+      const t = Number(hit.t);
+      if (Number.isFinite(t) && t > _rsOpen.lastT) _rsOpen.lastT = t;
+    }
 `;
 export function observeResourceState({ after, before }) {
   // ① 每次 runSimulation 重置台账（`simulateWithBuffOverrides` 会预跑一次，只保留最后一跑）。
@@ -201,6 +223,10 @@ export function observeResourceState({ after, before }) {
   after('for (const ev of fullAxis) {', '        _rsBoundary(_mech, ev);')
   // ③ 轴末收尾：最后一个行记录用此刻状态闭合（之后再没有别的行）。
   before('if (TL.setOnfield) TL.setOnfield(undefined);', '      _rsClose(_mech);')
+  // 命中账本每记一笔就「续」一次本行末刻：内联追加段（`attach`）不经过 `fullAxis` 事件边界，
+  // 只有这里能把它的时刻算进来源行（否则台账 `lastT` 停在主命中时刻，与归属表/命中账对不上）。
+  // 只动观测用的 `lastT`，不写任何数值；非派生事件（无 `srcRow`）或不属于当前开着的行一律跳过。
+  after('ledger.cumSeries.push({ t: ev.t, cum: ledger.cum });', '      _rsTouchHit(ev, ledger.hits[ledger.hits.length - 1]);')
   // ④ 台账随返回值带出去（与 resourceLedger / buffWindowHistory 同一处出口）。
   before('hits: ledger.hits, cum: ledger.cum, cumSeries:', '    resourceStateLedger: _rsLedger,')
 }
