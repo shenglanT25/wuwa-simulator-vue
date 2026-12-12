@@ -380,13 +380,13 @@ export async function runAll() {
   //   字段 ⇒ 吃满值）＋ 指纹守（D205 的分工声明）。要看**产品默认值**的断言（KPI/方案/渲染等价那几条）用 `runFull()`
   //   —— 它把 init 临时还原成真值，跑完再归零。
   const FULL_KEYS = {
-    "仇远": ["tiandeng"], "嘉贝莉娜": ["yu"], "安可": ["stk"], "尤诺": ["stacks"], "弗洛洛": ["ys"],
+    "仇远": ["tiandeng"], "嘉贝莉娜": ["yu"], "安可": ["stk"], "尤诺": ["stacks", "灵性"], "弗洛洛": ["ys"],
     "洛瑟菈": ["juan", "jiao"], "清宵": ["wanwu", "qin", "jian"], "爱弥斯": ["starLeft", "aimStar"],
     "琳奈": ["xzcai", "溢彩"], "相里要": ["yansuan", "chaosuan", "huanfang"], "莫宁": ["jing", "xiang"],
     "西格莉卡": ["tianfu", "deling", "符文", "句点"], "赞妮": ["ember", "yan"], "达妮娅": ["vpor", "conformal", "jian"], "长离": ["lihuo"],
-    "陆·赫斯": ["layers", "energy"], "露帕": ["huntLv"], "露西": ["sql"],
+    "陆·赫斯": ["layers", "energy"], "露帕": ["huntLv", "狼焰", "狼魂"], "露西": ["sql", "传输协议", "根权限"],
     "景燃": ["gh", "ghx", "命火", "炁", "行途"], "秧秧·玄翎": ["zgLeft", "fengxi", "流响"],
-    "心": ["zx5Left", "ying", "zhao", "txy", "chiling"], "锁暝": ["wangzhi"], "吟霖": ["c6n"],
+    "心": ["zx5Left", "ying", "zhao", "txy", "chiling", "tn"], "锁暝": ["wangzhi"], "吟霖": ["c6n", "审判值"],
     // ★ integrate/dmg-res-p0（2026-12-12）：本批新接的默认满值资源也进夹具口径（机制断言一律从 0 起，
     //   要看产品默认值的用 `runFull()`）—— 卡卡罗【残忍 3】/【杀意 5】、卜灵【卦象 4】。
     "卡卡罗": ["残忍", "杀意"], "卜灵": ["卦象"],
@@ -396,6 +396,9 @@ export async function runAll() {
     // ★ dmg-res-g6（2026-12-12）：本批新接的默认满值资源也进夹具口径（机制断言一律从 0 起，产品默认值用 runFull()）——
     //   炽霞【热压弹 70】/ 丹瑾【彤华 120】/ 夏空【音律 3】。
     "炽霞": ["热压弹"], "丹瑾": ["彤华"], "夏空": ["音律"],
+    // ★ dmg-res-g5（2026-12-12）：同口径 —— 露帕【狼焰 100】/【狼魂 2】、露西【传输协议 100】/【根权限 100】、
+    //   心【霆霓 10】、吟霖【审判值 100】、尤诺【灵性 100】（上面各角色的行已并入）。
+    //   产品默认值（满值起手）由 C773–C777 的 `runFull()` 臂与基准卡守。
     "绯雪": ["雪锈"], "漂泊者-湮灭": ["anyong"],
     // ★ multiplier-pool-resources（2026-12-10）：四条**倍率池**资源的默认满值也归零（夹具口径同前一批）：
     //   今汐【韶光 50】/千咲【锯环残响 100】/赞妮【焰光 100】（上面已并入）/秧秧·玄翎【流响 100】（同上）。
@@ -10540,15 +10543,19 @@ export async function runAll() {
     const seven = ["吟霖","卡卡罗","凌阳","秋水","莫特斐","维里奈","鉴心"];
     c314 = o.missing.length === 0
       && seven.every((c) => o.legacy[c] === false)
-      && o.totalAppendRules === 11
-      && o.tags.length === 11
-      && o.zones.length === 3 && o.zones.every(function(x){ return x === "莫特斐"; })   // v431：C1 + 基础浮翼狂想（普攻/重击）
+      && o.totalAppendRules === 12
+      && o.tags.length === 12
+      // ★ dmg-res-g5（2026-12-12）：吟霖新增「审判之雷」append（`by:"owner"`：队友触发时算吟霖的伤害）
+      //   ⇒ 跨角色那条从「只有莫特斐」扩成「莫特斐 ×3 + 吟霖 ×1」，两支都必须写 owner，别的一律不许。
+      && o.zones.length === 4
+      && o.zones.filter(function(x){ return x === "莫特斐"; }).length === 3
+      && o.zones.filter(function(x){ return x === "吟霖"; }).length === 1
       && Object.keys(o.caps).sort().join(",") === ["卡卡罗","秋水","莫特斐"].sort().join(",");
     n314 = "7 人 legacy 全部关闭（声明式）" + JSON.stringify(o.legacy)
       + "｜append 规则共 " + o.totalAppendRules + " 条（7 条机制 = 8 条规则 + v431 莫特斐基础【浮翼狂想】普攻1发/重击2发 = 10 条"
-      + " + v488 凌阳固有【勤修苦练】的追加规则 = 11 条）"
-      + "｜带 tag 的 " + o.tags.length + " 条｜by:\"owner\" 只有 " + JSON.stringify(o.zones)
-      + "（跨角色协同）｜split（逐发一行）用在 " + JSON.stringify(Object.keys(o.caps));
+      + " + v488 凌阳固有【勤修苦练】的追加规则 = 11 条 + dmg-res-g5 吟霖审判之雷 = 12 条）"
+      + "｜带 tag 的 " + o.tags.length + " 条｜by:\"owner\" " + JSON.stringify(o.zones)
+      + "（跨角色协同：莫特斐 ×3 + 吟霖 ×1）｜split（逐发一行）用在 " + JSON.stringify(Object.keys(o.caps));
   } catch (e) { n314 = String(e.message); }
   add("C314", "七条原语自洽（声明式/无角色名分支）", c314, n314);
 
@@ -11883,10 +11890,12 @@ export async function runAll() {
       && anFind((r) => r[1] === '{"stype":"普攻"}') >= 0
       && anFind((r) => r[2] === "res.stk > 0" && r[3] === "an_c1_elem") >= 0
       && anFind((r) => r[3] === "an_c1_elem:off") >= 0
-      && eqJ(o.spec.ynRes, ["stacks", "start", "until", "domain", "lastTick"]) && o.spec.ynRules.length === 7
+      && eqJ(o.spec.ynRes, ["stacks", "start", "until", "domain", "lastTick", "灵性"]) && o.spec.ynRules.length === 13
       && o.spec.ynRules[0][1] === '{"stype":"变奏"}' && o.spec.ynRules[1][1] === '{"stype":"共鸣解放"}'
       && o.spec.ynRules[2][1] === '{"skill":"e4"}'
-      && o.spec.ynRules.slice(3).every(r => r[0] === true)
+      // ★ dmg-res-g5（2026-12-12）：尤诺追加 ⑧~⑬ 六条【灵性】规则（变奏/解放/告终·未终/C6/月环/月弓三技）
+      //   —— 原「后 4 条都是 anyChr」的范围收窄到 [3,7)，新增六条是**自己的**资源规则（非跨角色）。
+      && o.spec.ynRules.slice(3, 7).every(r => r[0] === true)
       && o.spec.ynRules[5][3] === "yn_c1_deep,yn_c2_deep" && o.spec.ynRules[6][3] === "yn_c1_deep:off,yn_c2_deep:off";
     const anOk = eqJ(anNames.slice(0, 8), ["", "安可1链·热熔+3%(6s)", "安可1链·热熔+6%(6s)", "安可1链·热熔+9%(6s)",
         "安可1链·热熔+12%(6s)", "安可1链·热熔+12%(6s)", "", ""])
@@ -13238,10 +13247,11 @@ export async function runAll() {
       && kept.outroMoved && kept.slotMoved
       && kept.declMod && kept.declSettle && kept.declClear && kept.declRes
       // ★ v537 +zxReady；v538（J-107）+zx5Left；★ parallel/heart（C688）+6 条（【敕令】六件：层数/到期/世代/开窗/秒桶/下次）
-      && st.res.length === 12
+      // ★ dmg-res-g5（2026-12-12）：+2 个 res（`tn` 霆霓 / `xxUntil` 心相心生截止）+5 条规则（㉑~㉕）
+      && st.res.length === 14
       // ★ v538（J-107）：+1 条（万阙连衡 5 次可生效计数）；★ C688 +2 条（转相授予 / down 清层）
       //   ⚠ 这一条原先被上一行尾注释吃掉了（`// … && st.rules === 23;` 整段在注释里）—— 本批顺手改成独立断言
-      && st.rules === 25
+      && st.rules === 30
     n357 = "旧状态对象 `const xinRes` / `const xinTxy` / `xinRes.`：" + (noObj ? "0 命中 ✓" : "仍在 ✗")
       + "｜机制分支 `=== 「心」` " + branchSelf + " 处 / `!== 「心」` " + branchOther
       + " 处 / `_cn === 「心」` " + branchDuet + " 处｜角色查找族 " + findKey + " 处"
@@ -17644,7 +17654,7 @@ export async function runAll() {
     const o = JSON.parse(run(`(function(){
       var D = (window.DATA_AXIS_FIELDS||{})._axis || {};
       var keys = (D.fields||[]).map(function(f){ return f.key; });
-      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fxOutAt: AxisIn.val('fxOutAt'), ssSyxHit: AxisIn.val('ssSyxHit'), ssFfxHit: AxisIn.val('ssFfxHit'), fxHyHit: AxisIn.val('fxHyHit'), ddHuangHit: AxisIn.val('ddHuangHit'), ddHongHit: AxisIn.val('ddHongHit'), linYcHit: AxisIn.val('linYcHit'), linFlowDir: AxisIn.val('linFlowDir'), linCombat: AxisIn.val('linCombat'), linChargeTicks: AxisIn.val('linChargeTicks'), mtNuHit: AxisIn.val('mtNuHit'), mtNuExtra: AxisIn.val('mtNuExtra'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), segMode: AxisIn.val('segMode'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv'), qxSawHit: AxisIn.val('qxSawHit'), qxSawUse: AxisIn.val('qxSawUse'), ktlWater5: AxisIn.val('ktlWater5'), yyLxUse: AxisIn.val('yyLxUse'), wdDyHit: AxisIn.val('wdDyHit'), wdTnHit: AxisIn.val('wdTnHit'), wdCwHit: AxisIn.val('wdCwHit'), wdAlHit: AxisIn.val('wdAlHit'),
+      var defs = { harmCost: AxisIn.val('harmCost'), targetTier: AxisIn.val('targetTier'), qingDown: AxisIn.val('qingDown'), fxJoinAt: AxisIn.val('fxJoinAt'), fxReviveAt: AxisIn.val('fxReviveAt'), fxOutAt: AxisIn.val('fxOutAt'), ssSyxHit: AxisIn.val('ssSyxHit'), ssFfxHit: AxisIn.val('ssFfxHit'), fxHyHit: AxisIn.val('fxHyHit'), ddHuangHit: AxisIn.val('ddHuangHit'), ddHongHit: AxisIn.val('ddHongHit'), linYcHit: AxisIn.val('linYcHit'), linFlowDir: AxisIn.val('linFlowDir'), linCombat: AxisIn.val('linCombat'), linChargeTicks: AxisIn.val('linChargeTicks'), mtNuHit: AxisIn.val('mtNuHit'), mtNuExtra: AxisIn.val('mtNuExtra'), lpHitFlame: AxisIn.val('lpHitFlame'), lxTpHit: AxisIn.val('lxTpHit'), lxRqHit: AxisIn.val('lxRqHit'), ylJdGain: AxisIn.val('ylJdGain'), ynLxHit: AxisIn.val('ynLxHit'), ynLxUse: AxisIn.val('ynLxUse'), fllCmdAt: AxisIn.val('fllCmdAt'), weaponLy: AxisIn.val('weaponLy'), xkMain: AxisIn.val('xkMain'), harmEff: AxisIn.val('harmEff'), resEnergy: AxisIn.val('resEnergy'), segMode: AxisIn.val('segMode'), ssEffDmg: AxisIn.val('ssEffDmg'), ssVoidPen: AxisIn.val('ssVoidPen'), ssYanlan: AxisIn.val('ssYanlan'), ssC2Src: AxisIn.val('ssC2Src'), ssC2Pos: AxisIn.val('ssC2Pos'), ssOutFrom: AxisIn.val('ssOutFrom'), ssOutTo: AxisIn.val('ssOutTo'), ssOut2From: AxisIn.val('ssOut2From'), ssOut2To: AxisIn.val('ssOut2To'), ssOut3From: AxisIn.val('ssOut3From'), ssOut3To: AxisIn.val('ssOut3To'), hpInit: AxisIn.val('hpInit'), hpCap: AxisIn.val('hpCap'), ssXwFfx: AxisIn.val('ssXwFfx'), ssXwIv: AxisIn.val('ssXwIv'), qxSawHit: AxisIn.val('qxSawHit'), qxSawUse: AxisIn.val('qxSawUse'), ktlWater5: AxisIn.val('ktlWater5'), yyLxUse: AxisIn.val('yyLxUse'), wdDyHit: AxisIn.val('wdDyHit'), wdTnHit: AxisIn.val('wdTnHit'), wdCwHit: AxisIn.val('wdCwHit'), wdAlHit: AxisIn.val('wdAlHit'),
       lbkKhHit: AxisIn.val('lbkKhHit'), ktyJdGain: AxisIn.val('ktyJdGain'), gblEmberHit: AxisIn.val('gblEmberHit'),
       jyPzGain: AxisIn.val('jyPzGain'), chunRuiUse: AxisIn.val('chunRuiUse'),
       chxHeatHit: AxisIn.val('chxHeatHit'), djThGain: AxisIn.val('djThGain') };
@@ -17689,7 +17699,7 @@ export async function runAll() {
       && html.indexOf("4C（基础 10027）") >= 0
       && html.indexOf("怒涛级 / 海啸级") >= 0
       && html.indexOf("满层（各效果按自己上限）") >= 0;
-    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain"
+    c416 = o.keys.join(",") === "harmCost,targetTier,qingDown,fxJoinAt,fxReviveAt,fxOutAt,ssSyxHit,ssFfxHit,fxHyHit,ddHuangHit,ddHongHit,linYcHit,linFlowDir,linCombat,linChargeTicks,mtNuHit,mtNuExtra,lpHitFlame,lxTpHit,lxRqHit,ylJdGain,ynLxHit,ynLxUse,fllCmdAt,weaponLy,xkMain,harmEff,resEnergy,ssEffDmg,ssVoidPen,ssYanlan,ssC2Src,ssC2Pos,ssOutFrom,ssOutTo,ssOut2From,ssOut2To,ssOut3From,ssOut3To,segMode,hpInit,hpCap,ssXwFfx,ssXwIv,qxSawHit,qxSawUse,ktlWater5,yyLxUse,wdDyHit,wdTnHit,wdCwHit,wdAlHit,lbkKhHit,ktyJdGain,jyPzGain,chunRuiUse,gblEmberHit,chxHeatHit,djThGain"
       && o.defs.linFlowDir === 1 && o.defs.linCombat === 1 && o.defs.linChargeTicks === 0
       && o.defs.harmCost === 4 && o.defs.targetTier === 1 && o.defs.qingDown === 0 && o.defs.fxJoinAt === 0 && o.defs.fxReviveAt === -1 && o.defs.fllCmdAt === -1 && o.defs.weaponLy === -1 && o.defs.xkMain === 0
       // ★ critical-resource-fix（2026-12-10）：绯雪【无常世】脱战时刻 + 三条「单次回复量原文未给」的输入
@@ -17699,6 +17709,10 @@ export async function runAll() {
       && o.defs.ddHuangHit === 0 && o.defs.ddHongHit === 0 && o.defs.linYcHit === 0 && o.defs.mtNuHit === 0 && o.defs.mtNuExtra === 0
       // ★ dmg-res-g6（2026-12-12）：炽霞【热压弹】/ 丹瑾【彤华】两条「单次量原文未给」的输入默认 **0**
       && o.defs.chxHeatHit === 0 && o.defs.djThGain === 0
+      // ★ dmg-res-g5（2026-12-12）：露帕狼焰 / 露西传输协议·根权限 / 吟霖审判值 / 尤诺灵性（获得·消耗）
+      //   —— 六条「单次量原文未给」的输入默认 **0**（不凭空造数字）
+      && o.defs.lpHitFlame === 0 && o.defs.lxTpHit === 0 && o.defs.lxRqHit === 0
+      && o.defs.ylJdGain === 0 && o.defs.ynLxHit === 0 && o.defs.ynLxUse === 0
       && o.defs.harmEff === 100 && o.defs.resEnergy === 0 && o.defs.hpInit === 100 && o.defs.hpCap === 100
       // ★ parallel/skill-segments（阶段 3）：`segMode` 默认 **0**（关 = 旧聚合路径）—— 三重闸之一。
       && o.defs.segMode === 0
@@ -51751,7 +51765,7 @@ let c548 = false, n548 = "";
   //   loader 注入在 ui-v2 工厂，而本文件 boot() 读的是**未改动**的原版 HTML（原版 HTML 与 data/ 逐字节不变
   //   是 B2a/B2b/B2c 的边界），所以结构性看不到注入。本条守 test-engine 吃得到的五件：
   //   ① 源码契约：★ B5c 构建期默认 = 1（默认开启）/ 显式关闭仍回 legacy（_rmFlagValue 缺省回落到构建期常量）/
-//      flag 0/1 读数 / 296 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
+//      flag 0/1 读数 / 309 条资源的 id 都由构建期编译投影内联 / 注入体内无 node 依赖 / fail-closed 入口在位；
   //   ② 写口契约：落账只走 `_set(`，**不许**再出现直写 `st.res[...] =`；env.removed / env.gained 回填在位
   //      （"优先复用正式写口、禁止直写"由本条结构守，行为由 runtime 专项的 ledger 断言守）；
   //   ③ 接线契约：工厂真的 import + 先 resourceState 后 modelRuntime + 开关在 simulate 之前 + 读数进返回值；
@@ -51773,14 +51787,15 @@ let c548 = false, n548 = "";
       && /RESOURCE_MODEL_RUNTIME_DEFAULT : raw;/.test(src)
       && /flag: \{ compiled: RESOURCE_MODEL_RUNTIME_DEFAULT, runtime: null, effective: 0 \}/.test(src)
       && /base\.flag\.effective = 1;/.test(src);
-// B4：生产包全覆盖 —— 55 个有资源的角色包 / 296 条资源；每条资源的 rid 都内联
+    // B4：生产包全覆盖 —— 55 个有资源的角色包 / 309 条资源；每条资源的 rid 都内联
     //   ★ dmg-jingran-xingtu（2026-12-12）：282 → 284（景燃【行途 3 层】+【行途截止时刻】）；
     //   ★ dmg-dengdeng-light（2026-12-12）：284 → 287（灯灯 `ddSeg`／`ddJgLeft`／`blocked`，三处同步）。
     //   ★ dmg-linna-patrol（2026-12-12）：287 → 289（琳奈 `linPatrol`／`linLgLast`，同上三处同步）。
     //   ★ dmg-mofei-layers（2026-12-12）：289 → 291（莫特斐【节奏自由】的 `加强音` 层数 + `mtSongIcd`，同上三处同步）；
     //     dmg-linna-c3-mofei-card：291 → 293（琳奈 `linYdLast` / `linYdMode`）。
     //   ★ dmg-res-g6（2026-12-12）：293 → 296（炽霞【热压弹】/ 丹瑾【彤华】/ 夏空【音律】；炽霞与夏空首次出包 ⇒ 53 → 55）。
-    const pilotsOk = pilotList.length === 55 && flatPilots.length === 296
+    //   ★ dmg-res-g5（2026-12-12）：296 → 309（露帕 3 + 露西 3 + 心 2 + 吟霖 4 + 尤诺 1，同上三处同步；五人都已有包 ⇒ 包数仍 55）。
+    const pilotsOk = pilotList.length === 55 && flatPilots.length === 309
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -51864,20 +51879,20 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 55 包/296 资源内联=${pilotsOk}`
+    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 55 包/309 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
       + `｜④锚点唯一=${anchorOk}${anchorOk ? "" : JSON.stringify(anchorCounts)} 注入顺序=${orderOk}（rest落账 ${restCount} 处：target ${restBeforeTargetRet}/tail ${restBeforeTailRet}） 缺锚点必抛=${throwsOk}`
       + `｜⑤runtime 专项：${spawnSkip ? "⚠ 跳过（起不到子进程：" + spawnSkip + "；跳过 ≠ 通过，换标准档复跑）" : spawnNote}`;
   } catch (e) { n743 = "ERR " + (e && e.stack); }
-add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(55包296资源/读者四族/准入六维/审计)", c743, n743);
+  add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(55包309资源/读者四族/准入六维/审计)", c743, n743);
 
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-//        ③ 包门槛：55 包 / 296 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-  //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，与 loader 逐条一致）。
+    //        ③ 包门槛：55 包 / 309 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -51899,7 +51914,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(55包
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-const kindsOk = flatPilots.length === 296
+    const kindsOk = flatPilots.length === 309
       && pilots.length === 55
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -53634,6 +53649,362 @@ const kindsOk = flatPilots.length === 296
   } catch (e) { n770 = "ERR " + (e && e.stack); }
   add("C770", "炽霞热压弹70(60+固有10·未知量轴级输入·C4+60·e11−1·协奏0.5·W-01·反向)", c770, n770);
 
+  // ==========================================================================
+  //  dmg-res-g5（2026-12-12）· C773–C777（来源 lane C767–C771；主库已占 C767/C768/C770/C771/C772 ⇒ 顺延）：**五角色资源接真**
+  //    范围：露帕【狼焰 100 / 狼魂 2】· 露西【传输协议 100 / 根权限 100】· 心【霆霓 10 + 心相心生 45 秒】·
+  //          吟霖【审判值 100 + 缚罪标记 → 惩罚印记 18 秒 → 审判之雷】· 尤诺【灵性 100】。
+  //    口径（W-01 已拍）：资源不足**不抹技能其他后果** —— 消耗一律 `min(res.x, N)` / `all`；
+  //      替换/可施放条件不建吞技能的门。「单次量原文未给」一律轴级输入默认 0（不凭空造数字）。
+  //    每条四件套（113 号规范）：① 生产调用（真 `runSimulation` / `Mech.initTeam`+`seedAxis`）
+  //      ② 成对臂（默认满值 ↔ 显式 0）③ 现场改坏必红 ④ 逐字节还原（`JSON.stringify(DATA_STATES[角色])` 逐字节相等）。
+  //    ★ 默认满值一律走 `runFull()`；未知量输入用 `AxisIn.set(...)` 现填现清。
+  // ==========================================================================
+  let c773 = false, n773 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('露帕');
+      var S = window.DATA_STATES['露帕'], F = window.DATA_AXIS_FIELDS['露帕'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(){ var x = ECHO_CONFIG['露帕'] = ECHO_CONFIG['露帕'] || {}; x.chain = 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t === undefined ? 1 : t, chr: '露帕', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows){ cfg(); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['露帕'] || {}); }
+      function initOf(row){
+        cfg(); var m = Mech.initTeam(['露帕'], null);
+        var r = { t: 1, chr: '露帕', skill: '', mult: null, times: 1, res: 0, note: '', event: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        var st = (m.get('露帕') || {}).res || {};
+        return { fl: st['狼焰'], soul: st['狼魂'], until: st.soulUntil };
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { fl: [S.res['狼焰'].max, S.res['狼焰'].init, S.res['狼焰'].gen],
+                          soul: [S.res['狼魂'].max, S.res['狼魂'].init],
+                          fields: fields, map: S.initFromAxis },
+                  init: initOf(null), zero: initOf({ lpFl: 0, lpSoul: 0 }) };
+      // 生成：共鸣技能 +15 / 解放 +100 / 常态攻击未知量 / 到期返还
+      //   ★ 每一臂都显式钉 lpSoul=0：否则默认满值 2 点【狼魂】会在首个事件按原文「到期返还 50/点」+100 狼焰（污染本格）
+      out.gen = { e01: stOf(sim([mk('e01', 1, { lpFl: 0, lpSoul: 0 })]))['狼焰'],
+                  e11: stOf(sim([mk('e11', 1, { lpFl: 0, lpSoul: 0 })]))['狼焰'],
+                  r01: stOf(sim([mk('r01', 1, { lpFl: 0, lpSoul: 0 })]))['狼焰'],
+                  a01def: stOf(sim([mk('a01', 1, { lpFl: 0, lpSoul: 0 })]))['狼焰'] };
+      AxisIn.set('lpHitFlame', 7);
+      out.gen.a01fill = stOf(sim([mk('a01', 1, { lpFl: 0, lpSoul: 0 })]))['狼焰'];
+      AxisIn.reset();
+      // 狼咬：−50 / +1 狼魂 / 刷新 10 秒窗
+      var z1 = stOf(sim([mk('z11', 1, { lpFl: 100, lpSoul: 0 })]));
+      out.bite = { fl: z1['狼焰'], soul: z1['狼魂'], until: z1.soulUntil };
+      // 到期返还：z11@1（soul 1 / until 11）→ a01@15 ⇒ +50 狼焰、soul 0
+      var ex = stOf(sim([mk('z11', 1, { lpFl: 100, lpSoul: 0 }), mk('a01', 15, { lpFl: 100, lpSoul: 0 })]));
+      out.expire = { fl: ex['狼焰'], soul: ex['狼魂'] };
+      // 破敌 e31 消耗全部；狼舞 e21 消耗全部狼魂
+      out.burst = { fl: stOf(sim([mk('e31', 1, { lpFl: 100, lpSoul: 0 })]))['狼焰'] };
+      out.dance = { soul: stOf(sim([mk('e21', 1, { lpFl: 0, lpSoul: 2 })]))['狼魂'] };
+      // W-01：狼咬伤害不吃资源
+      function dmgOf(rows){ return (sim(rows).hits || []).filter(function(h){ return h.sid === 'z11'; }).map(function(h){ return h.dmg; }); }
+      out.dmg = { full: dmgOf([mk('z11', 1, { lpFl: 100 })]), zero: dmgOf([mk('z11', 1, { lpFl: 0 })]) };
+      // 反向：摘 z11 的 take / 摘到期返还 / 摘 e01 的 gain
+      var R = S.rules, iTake = -1, iExp = -1, iGain = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.take && r.take['狼焰'] && r.when && r.when.skills && r.when.skills.indexOf('z11') >= 0) iTake = i;
+        if (r.clear && r.clear.indexOf('狼魂') >= 0 && r.gain && r.gain['狼焰'] && !r.when) iExp = i;
+        if (r.gain && r.gain['狼焰'] === 15 && r.when && r.when.skills && r.when.skills.indexOf('e01') >= 0) iGain = i;
+      }
+      var rev = { idx: [iTake, iExp, iGain] };
+      if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; rev.noTake = stOf(sim([mk('z11', 1, { lpFl: 100, lpSoul: 0 })]))['狼焰']; R[iTake].take = bt; }      rev.noTakeBack = stOf(sim([mk('z11', 1, { lpFl: 100, lpSoul: 0 })]))['狼焰'];
+      if (iExp >= 0) { var bg = R[iExp].gain; R[iExp].gain = {}; rev.noExp = stOf(sim([mk('z11', 1, { lpFl: 100, lpSoul: 0 }), mk('a01', 15, { lpFl: 100, lpSoul: 0 })]))['狼焰']; R[iExp].gain = bg; }
+      rev.noExpBack = stOf(sim([mk('z11', 1, { lpFl: 100, lpSoul: 0 }), mk('a01', 15, { lpFl: 100, lpSoul: 0 })]))['狼焰'];
+      if (iGain >= 0) { var b2 = R[iGain].gain; R[iGain].gain = {}; rev.noGain = stOf(sim([mk('e01', 1, { lpFl: 0, lpSoul: 0 })]))['狼焰']; R[iGain].gain = b2; }
+      rev.noGainBack = stOf(sim([mk('e01', 1, { lpFl: 0, lpSoul: 0 })]))['狼焰'];
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, I = o.init || {}, Z = o.zero || {}, G = o.gen || {}, B = o.bite || {}, R = o.rev || {};
+    const shapeOk = d.fl && d.fl[0] === 100 && d.fl[1] === 100 && d.fl[2] === 'unknown'
+      && d.soul && d.soul[0] === 2 && d.soul[1] === 2
+      && d.fields && d.fields['狼焰'] && d.fields['狼焰'][0] === 'lpFl' && d.fields['狼焰'][2] === 100
+      && d.fields['狼魂'] && d.fields['狼魂'][0] === 'lpSoul' && d.fields['狼魂'][2] === 2
+      && d.map && d.map['狼焰'] === 'lpFl' && d.map['狼魂'] === 'lpSoul';
+    const initOk = I.fl === 100 && I.soul === 2 && Z.fl === 0 && Z.soul === 0;
+    const genOk = G.e01 === 15 && G.e11 === 15 && G.r01 === 100 && G.a01def === 0 && G.a01fill === 7;
+    const biteOk = B.fl === 50 && B.soul === 1 && B.until === 11;
+    const expOk = o.expire && o.expire.fl === 100 && o.expire.soul === 0;
+    const takeOk = o.burst && o.burst.fl === 0 && o.dance && o.dance.soul === 0;
+    const w01 = o.dmg && JSON.stringify(o.dmg.full) === JSON.stringify(o.dmg.zero) && (o.dmg.full || []).length > 0;
+    const revOk = R.noTake === 100 && R.noTakeBack === 50 && R.noExp === 50 && R.noExpBack === 100
+      && R.noGain === 0 && R.noGainBack === 15 && o.restore === true;
+    c773 = !!shapeOk && initOk && genOk && biteOk && !!expOk && !!takeOk && !!w01 && revOk;
+    n773 = "①声明 狼焰 " + JSON.stringify(d.fl) + "、狼魂 " + JSON.stringify(d.soul) + "、轴行 " + JSON.stringify([d.fields && d.fields['狼焰'], d.fields && d.fields['狼魂']])
+      + "｜②满值 " + JSON.stringify(I) + " / 显式0 " + JSON.stringify(Z)
+      + "｜③生成 e01/e11 " + G.e01 + "/" + G.e11 + "、r01 " + G.r01 + "、常态攻击未知量 " + G.a01def + "→填7 " + G.a01fill
+      + "｜④狼咬 z11 −50/+1 狼魂/窗 " + JSON.stringify([B.fl, B.soul, B.until])
+      + "｜⑤到期返还（z11@1 → a01@15）" + JSON.stringify(o.expire)
+      + "｜⑥破敌清空 " + (o.burst || {}).fl + "、狼舞清空狼魂 " + (o.dance || {}).soul
+      + "｜⑦W-01 狼咬伤害逐位同 " + w01
+      + "｜⑧反向：摘 take ⇒ " + R.noTake + "（还原 " + R.noTakeBack + "）、摘返还 ⇒ " + R.noExp + "（还原 " + R.noExpBack + "）、摘 +15 ⇒ " + R.noGain + "（还原 " + R.noGainBack + "）"
+      + "｜⑨逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n773 = "ERR " + (e && e.stack); }
+  add("C773", "露帕狼焰100/狼魂2(满值·显式0·五来源·消耗·到期返还·W-01·反向)", c773, n773);
+
+  let c774 = false, n774 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('露西');
+      var S = window.DATA_STATES['露西'], F = window.DATA_AXIS_FIELDS['露西'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(){ var x = ECHO_CONFIG['露西'] = ECHO_CONFIG['露西'] || {}; x.chain = 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t === undefined ? 1 : t, chr: '露西', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows){ cfg(); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['露西'] || {}); }
+      function initOf(row){
+        cfg(); var m = Mech.initTeam(['露西'], null);
+        var r = { t: 1, chr: '露西', skill: '', mult: null, times: 1, res: 0, note: '', event: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        var st = (m.get('露西') || {}).res || {};
+        return { tp: st['传输协议'], rq: st['根权限'] };
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { tp: [S.res['传输协议'].max, S.res['传输协议'].init, S.res['传输协议'].gen],
+                          rq: [S.res['根权限'].max, S.res['根权限'].init, S.res['根权限'].gen],
+                          fields: fields },
+                  init: initOf(null), zero: initOf({ lxTp: 0, lxRq: 0 }) };
+      out.unk0 = { tp: stOf(sim([mk('a01', 1, { lxTp: 0 })])).传输协议, rq: stOf(sim([mk('a11', 1, { lxRq: 0 })])).根权限 };
+      AxisIn.set('lxTpHit', 7); out.fillTp = stOf(sim([mk('a01', 1, { lxTp: 0 })])).传输协议; AxisIn.reset();
+      AxisIn.set('lxRqHit', 9); out.fillRq = stOf(sim([mk('a11', 1, { lxRq: 0 })])).根权限; AxisIn.reset();
+      // 变奏后下一次脉冲干扰 +20（一次性）
+      var b1 = stOf(sim([mk('变1', 1, { lxTp: 0 }), mk('e11', 2, { lxTp: 0 })]));
+      var b2 = stOf(sim([mk('变1', 1, { lxTp: 0 }), mk('e11', 2, { lxTp: 0 }), mk('e11', 3, { lxTp: 0 })]));
+      out.bonus = { one: b1.传输协议, two: b2.传输协议 };
+      // 清空 / 消耗
+      out.clear = { r01: stOf(sim([mk('r01', 1, { lxTp: 100 })])).传输协议, r11: stOf(sim([mk('r11', 1, { lxTp: 100 })])).传输协议 };
+      out.take = { rq: stOf(sim([mk('z21', 1, { lxRq: 100 })])).根权限, rq0: stOf(sim([mk('z21', 1, { lxRq: 0 })])).根权限 };
+      function dmgOf(rows){ return (sim(rows).hits || []).filter(function(h){ return h.sid === 'z21'; }).map(function(h){ return h.dmg; }); }
+      out.dmg = { full: dmgOf([mk('z21', 1, { lxRq: 100 })]), zero: dmgOf([mk('z21', 1, { lxRq: 0 })]) };
+      var R = S.rules, iTake = -1, iClear = -1, iBonus = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.take && r.take['根权限'] && r.when && r.when.skill === 'z21') iTake = i;
+        if (r.clear && r.clear.indexOf('传输协议') >= 0) iClear = i;
+        if (r.gain && r.gain['传输协议'] === 20) iBonus = i;
+      }
+      var rev = { idx: [iTake, iClear, iBonus] };
+      if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; rev.noTake = stOf(sim([mk('z21', 1, { lxRq: 100 })])).根权限; R[iTake].take = bt; }
+      rev.noTakeBack = stOf(sim([mk('z21', 1, { lxRq: 100 })])).根权限;
+      if (iClear >= 0) { var bc = R[iClear].clear; R[iClear].clear = []; rev.noClear = stOf(sim([mk('r01', 1, { lxTp: 100 })])).传输协议; R[iClear].clear = bc; }
+      rev.noClearBack = stOf(sim([mk('r01', 1, { lxTp: 100 })])).传输协议;
+      if (iBonus >= 0) { var bg = R[iBonus].gain; R[iBonus].gain = {}; rev.noBonus = stOf(sim([mk('变1', 1, { lxTp: 0 }), mk('e11', 2, { lxTp: 0 })])).传输协议; R[iBonus].gain = bg; }
+      rev.noBonusBack = stOf(sim([mk('变1', 1, { lxTp: 0 }), mk('e11', 2, { lxTp: 0 })])).传输协议;
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, I = o.init || {}, Z = o.zero || {}, R = o.rev || {};
+    const shapeOk = d.tp && d.tp[0] === 100 && d.tp[1] === 100 && d.tp[2] === 'unknown'
+      && d.rq && d.rq[0] === 100 && d.rq[1] === 100 && d.rq[2] === 'unknown'
+      && d.fields && d.fields['传输协议'] && d.fields['传输协议'][0] === 'lxTp'
+      && d.fields['根权限'] && d.fields['根权限'][0] === 'lxRq';
+    const initOk = I.tp === 100 && I.rq === 100 && Z.tp === 0 && Z.rq === 0;
+    const unkOk = o.unk0.tp === 0 && o.unk0.rq === 0 && o.fillTp === 7 && o.fillRq === 9;
+    const bonusOk = o.bonus.one === 20 && o.bonus.two === 20;
+    const clrOk = o.clear.r01 === 0 && o.clear.r11 === 0;
+    const takeOk = o.take.rq === 0 && o.take.rq0 === 0;
+    const w01 = o.dmg && JSON.stringify(o.dmg.full) === JSON.stringify(o.dmg.zero) && (o.dmg.full || []).length > 0;
+    const revOk = R.noTake === 100 && R.noTakeBack === 0 && R.noClear === 100 && R.noClearBack === 0
+      && R.noBonus === 0 && R.noBonusBack === 20 && o.restore === true;
+    c774 = !!shapeOk && initOk && unkOk && bonusOk && clrOk && takeOk && !!w01 && revOk;
+    n774 = "①声明 传输协议 " + JSON.stringify(d.tp) + "、根权限 " + JSON.stringify(d.rq)
+      + "、轴行 " + JSON.stringify([d.fields && d.fields['传输协议'], d.fields && d.fields['根权限']])
+      + "｜②满值 " + JSON.stringify(I) + " / 显式0 " + JSON.stringify(Z)
+      + "｜③未知量默认 " + JSON.stringify(o.unk0) + "、填 7/9 ⇒ " + o.fillTp + "/" + o.fillRq
+      + "｜④变奏后下一次 e11 +20（一次性）" + JSON.stringify(o.bonus) + "（第二次回 0 起点）"
+      + "｜⑤清空 r01/r11 " + JSON.stringify(o.clear)
+      + "｜⑥双线程消耗全部 " + JSON.stringify(o.take)
+      + "｜⑦W-01 双线程伤害逐位同 " + w01
+      + "｜⑧反向：摘 take ⇒ " + R.noTake + "（还原 " + R.noTakeBack + "）、摘 clear ⇒ " + R.noClear + "（还原 " + R.noClearBack + "）、摘 +20 ⇒ " + R.noBonus + "（还原 " + R.noBonusBack + "）"
+      + "｜⑨逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n774 = "ERR " + (e && e.stack); }
+  add("C774", "露西传输协议100/根权限100(未知量·变奏+20·清空·消耗·W-01·反向)", c774, n774);
+
+  let c775 = false, n775 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('心'); ensureChar('漂泊者-导电');
+      var S = window.DATA_STATES['心'], F = window.DATA_AXIS_FIELDS['心'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(mode){ var x = ECHO_CONFIG['心'] = ECHO_CONFIG['心'] || {}; x.chain = 0; if (mode) x.mode = mode; else delete x.mode;
+        // ★ 漂泊者-导电 r1 的「附加 5 层电磁效应」带 applyChainMin:2 ⇒ 队友探针必须 2 链，否则一层都不附加
+        var y = ECHO_CONFIG['漂泊者-导电'] = ECHO_CONFIG['漂泊者-导电'] || {}; y.chain = 2; }
+      function mk(chr, sk, t, extra){ return Object.assign({ t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, mode){ cfg(mode); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['心'] || {}); }
+      function emOf(r){ var t = r.targetState || {}; return t['电磁效应'] ? (t['电磁效应'].stacks || 0) : 0; }
+      function initOf(mode, row){
+        cfg(mode); var m = Mech.initTeam(['心'], null);
+        var r = { t: 1, chr: '心', skill: '', mult: null, times: 1, res: 0, note: '', event: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        var st = (m.get('心') || {}).res || {};
+        return { tn: st.tn, xx: st.xxUntil };
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { tn: [S.res.tn.max, String(S.res.tn.init), S.res.tn.onlyMode],
+                          xx: [S.res.xxUntil.init],
+                          fields: fields },
+                  init: { dianci: initOf('电磁'), tongzou: initOf('同奏'), zero: initOf('电磁', { tn: 0 }) } };
+      // 心相心生窗：转相开（t+45）、万阙垂天 r01 关
+      var w1 = stOf(sim([mk('心','z04',0.5), mk('心','转相',1)], '电磁'));
+      var w2 = stOf(sim([mk('心','z04',0.5), mk('心','转相',1), mk('心','r01',5)], '电磁'));
+      out.win = { open: w1.xxUntil, close: w2.xxUntil };
+      // 生成：队友（漂泊者-导电 r1 = 5 层电磁）→ 心 +5 霆霓（不在心相心生）；心相心生期间不给
+      //   ★ 轴行初值只认「该角色第一行」⇒ tn:0 必须写在心的第一行（否则读到默认满值 10）
+      var g1 = stOf(sim([mk('漂泊者-导电','r1',1), mk('心','a01',2,{tn:0})], '电磁'));
+      var g2 = stOf(sim([mk('心','z04',0.5,{tn:0}), mk('心','转相',1), mk('漂泊者-导电','r1',2), mk('心','a01',3)], '电磁'));
+      out.gen = { out: g1.tn, inWin: g2.tn };
+      // 心自己的电磁附加不算（evChr !== self）：只有心自己 z05(1 层) ⇒ 0
+      out.self = stOf(sim([mk('心','z05',1,{tn:0})], '电磁')).tn;
+      // 疾霆：转相@1 给 5 层 → 15s 到期 → a01@20 时目标归零 ⇒ 满 10 层霆霓补到上限（cap 10）
+      var d1 = sim([mk('心','z04',0.5,{tn:10}), mk('心','转相',1), mk('心','a01',20)], '电磁');
+      var d2 = sim([mk('心','z04',0.5,{tn:0}), mk('心','转相',1), mk('心','a01',20)], '电磁');
+      out.jiting = { full: emOf(d1), zero: emOf(d2) };
+      // 反向：摘「疾霆」那条 target 步 / 摘生成 gain / 摘心相心生开窗
+      var R = S.rules, iTarget = -1, iGain = -1, iOpen = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.target && r.target.name === '电磁效应' && r.target.add === 16) iTarget = i;
+        if (r.gain && r.gain['tn'] === 'effStacks') iGain = i;
+        if (r.set && r.set.xxUntil === 't + 45') iOpen = i;
+      }
+      var rev = { idx: [iTarget, iGain, iOpen] };
+      if (iTarget >= 0) { var bt = R[iTarget].target; R[iTarget].target = null; rev.noTarget = emOf(sim([mk('心','z04',0.5,{tn:10}), mk('心','转相',1), mk('心','a01',20)], '电磁')); R[iTarget].target = bt; }
+      rev.noTargetBack = emOf(sim([mk('心','z04',0.5,{tn:10}), mk('心','转相',1), mk('心','a01',20)], '电磁'));
+      if (iGain >= 0) { var bg = R[iGain].gain; R[iGain].gain = {}; rev.noGain = stOf(sim([mk('漂泊者-导电','r1',1), mk('心','a01',2,{tn:0})], '电磁')).tn; R[iGain].gain = bg; }
+      rev.noGainBack = stOf(sim([mk('漂泊者-导电','r1',1), mk('心','a01',2,{tn:0})], '电磁')).tn;
+      if (iOpen >= 0) { var bs = R[iOpen].set; R[iOpen].set = {}; rev.noOpen = stOf(sim([mk('心','z04',0.5), mk('心','转相',1)], '电磁')).xxUntil; R[iOpen].set = bs; }
+      rev.noOpenBack = stOf(sim([mk('心','z04',0.5), mk('心','转相',1)], '电磁')).xxUntil;
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, I = o.init || {}, R = o.rev || {};
+    const shapeOk = d.tn && d.tn[0] === 10 && d.tn[2] === '电磁' && d.xx && d.xx[0] === -1
+      && d.fields && d.fields['tn'] && d.fields['tn'][0] === 'tn' && d.fields['tn'][2] === 10;
+    const initOk = I.dianci.tn === 10 && I.tongzou.tn === 0 && I.zero.tn === 0;
+    const winOk = o.win.open === 46 && o.win.close === -1;
+    const genOk = o.gen.out === 5 && o.gen.inWin === 0;
+    const selfOk = o.self === 0;
+    const jtOk = o.jiting.full === 10 && o.jiting.zero === 1;
+    const revOk = R.noTarget === 0 && R.noTargetBack === 10 && R.noGain === 0 && R.noGainBack === 5
+      && R.noOpen === -1 && R.noOpenBack === 46 && o.restore === true;
+    c775 = !!shapeOk && initOk && winOk && genOk && selfOk && jtOk && revOk;
+    n775 = "①声明 霆霓 " + JSON.stringify(d.tn) + "、心相心生截止 init " + JSON.stringify(d.xx)
+      + "、轴行 " + JSON.stringify(d.fields && d.fields['tn'])
+      + "｜②满值 电磁 " + I.dianci.tn + " / 同奏 " + I.tongzou.tn + " / 显式0 " + I.zero.tn
+      + "｜③窗 转相开 " + o.win.open + "、r01 关 " + o.win.close
+      + "｜④生成 队友 5 层 ⇒ " + o.gen.out + "、心相心生期间 ⇒ " + o.gen.inWin + "、心自己附加 ⇒ " + o.self
+      + "｜⑤疾霆（目标归零）满层 ⇒ " + o.jiting.full + " 层电磁、霆霓 0 ⇒ " + o.jiting.zero + " 层"
+      + "｜⑥反向：摘疾霆 target ⇒ " + R.noTarget + "（还原 " + R.noTargetBack + "）、摘生成 ⇒ " + R.noGain + "（还原 " + R.noGainBack + "）、摘开窗 ⇒ " + R.noOpen + "（还原 " + R.noOpenBack + "）"
+      + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n775 = "ERR " + (e && e.stack); }
+  add("C775", "心霆霓10/心相心生45s(满值·模态门·窗·生成·疾霆·反向)", c775, n775);
+
+  let c776 = false, n776 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('吟霖');
+      var S = window.DATA_STATES['吟霖'], F = window.DATA_AXIS_FIELDS['吟霖'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(chain){ var x = ECHO_CONFIG['吟霖'] = ECHO_CONFIG['吟霖'] || {}; x.chain = chain || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '吟霖', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, chain){ cfg(chain); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['吟霖'] || {}); }
+      function initOf(row){
+        cfg(0); var m = Mech.initTeam(['吟霖'], null);
+        var r = { t: 1, chr: '吟霖', skill: '', mult: null, times: 1, res: 0, note: '', event: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        var st = (m.get('吟霖') || {}).res || {};
+        return { jd: st['审判值'], bind: !!st.ylBind };
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { jd: [S.res['审判值'].max, S.res['审判值'].init, S.res['审判值'].gen],
+                          fields: fields },
+                  init: initOf(null), zero: initOf({ ylJd: 0 }) };
+      // 缚罪标记：a1 / r1 / 变1 命中附加
+      out.bind = { a1: initOf(null) && stOf(sim([mk('a1', 1)])).ylBind, e01: !!stOf(sim([mk('e01', 1)])).ylBind };
+      // 审判值：e31 消耗全部；未知量默认 0 / 填 8；C2 e21 +5
+      var c1 = stOf(sim([mk('a1', 1, { ylJd: 100 }), mk('e31', 2, { ylJd: 100 })]));
+      out.jd = { afterE31: c1.审判值, punishUntil: c1.punishUntil, bindAfter: !!c1.ylBind };
+      AxisIn.set('ylJdGain', 8);
+      out.jdFill = stOf(sim([mk('a1', 1, { ylJd: 0 })])).审判值;
+      AxisIn.reset();
+      var c2 = stOf(sim([mk('e21', 1, { ylJd: 0 })], 2));
+      out.jdC2 = c2.审判值;
+      // 审判之雷：e31 建印记后，a1 命中 ⇒ 追加 e41；1 秒内第二击不触发；1 秒后再触发
+      var r1 = sim([mk('a1', 1), mk('e31', 2), mk('a1', 3), mk('a1', 3.2), mk('a1', 4.1)]);
+      var th = (r1.hits || []).filter(function(h){ return h.sid === 'e41'; });
+      out.thunder = { n: th.length, ts: th.map(function(h){ return h.t; }), chr: th.map(function(h){ return h.chr; }) };
+      // 没有缚罪标记（e01 起手）⇒ e31 不建印记 ⇒ 没有审判之雷
+      var r2 = sim([mk('e01', 1), mk('e31', 2), mk('a1', 3)]);
+      out.noMark = { punish: stOf(r2).punishUntil, thunder: ((r2.hits || []).filter(function(h){ return h.sid === 'e41'; })).length };
+      // C4：4 链时审判之雷命中给全队攻击 buff
+      var r4 = sim([mk('a1', 1), mk('e31', 2), mk('a1', 3), mk('a1', 4.1)], 4);
+      //   ★ buff 写在规则上（生效 buff 表在写之前快照）⇒ 落到**下一击**：看 t=4.1 那行
+      var nxt = (r4.hits || []).filter(function(h){ return h.sid === 'a1' && h.t === 4.1; })[0] || null;
+      var r0 = sim([mk('a1', 1), mk('e31', 2), mk('a1', 3), mk('a1', 4.1)], 0);
+      var nxt0 = (r0.hits || []).filter(function(h){ return h.sid === 'a1' && h.t === 4.1; })[0] || null;
+      out.c4 = { hasBuff: !!(nxt && (nxt.buffIds || []).indexOf('yl_c4_atk_auto') >= 0),
+                 hasBuffC0: !!(nxt0 && (nxt0.buffIds || []).indexOf('yl_c4_atk_auto') >= 0) };
+      // W-01：千面魅影伤害不吃审判值
+      function dmgOf(rows){ return (sim(rows).hits || []).filter(function(h){ return h.sid === 'e31'; }).map(function(h){ return h.dmg; }); }
+      out.dmg = { full: dmgOf([mk('a1', 1, { ylJd: 100 }), mk('e31', 2, { ylJd: 100 })]), zero: dmgOf([mk('a1', 1, { ylJd: 0 }), mk('e31', 2, { ylJd: 0 })]) };
+      // 反向：摘 e31 的印记写 / 摘审判之雷 append / 摘 a1 缚罪
+      var R = S.rules, iPun = -1, iTh = -1, iBind = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.set && r.set.punishUntil && r.when && r.when.skill === 'e31') iPun = i;
+        if (r.append && r.append.skill === 'e41') iTh = i;
+        if (r.set && r.set.ylBind === true) iBind = i;
+      }
+      var rev = { idx: [iPun, iTh, iBind] };
+      function thunderN(){ return ((sim([mk('a1', 1), mk('e31', 2), mk('a1', 3), mk('a1', 3.2), mk('a1', 4.1)]).hits || []).filter(function(h){ return h.sid === 'e41'; })).length; }
+      if (iPun >= 0) { var bs = R[iPun].set; R[iPun].set = {}; rev.noPun = thunderN(); R[iPun].set = bs; }
+      rev.noPunBack = thunderN();
+      if (iTh >= 0) { var ba = R[iTh].append; R[iTh].append = null; rev.noTh = thunderN(); R[iTh].append = ba; }
+      rev.noThBack = thunderN();
+      if (iBind >= 0) { var bb = R[iBind].set; R[iBind].set = {}; rev.noBind = !!stOf(sim([mk('a1', 1)])).ylBind; R[iBind].set = bb; }
+      rev.noBindBack = !!stOf(sim([mk('a1', 1)])).ylBind;
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, I = o.init || {}, Z = o.zero || {}, R = o.rev || {};
+    const shapeOk = d.jd && d.jd[0] === 100 && d.jd[1] === 100 && d.jd[2] === 'unknown'
+      && d.fields && d.fields['审判值'] && d.fields['审判值'][0] === 'ylJd';
+    const initOk = I.jd === 100 && Z.jd === 0;
+    const bindOk = o.bind.a1 === true && o.bind.e01 === false;
+    const jdOk = o.jd.afterE31 === 0 && o.jd.punishUntil === 20 && o.jd.bindAfter === false
+      && o.jdFill === 8 && o.jdC2 === 5;
+    const thOk = o.thunder.n === 2 && JSON.stringify(o.thunder.ts) === JSON.stringify([3, 4.1])
+      && o.thunder.chr.every(function(c){ return c === '吟霖'; });
+    const noMarkOk = o.noMark.punish === -1 && o.noMark.thunder === 0;
+    const c4Ok = o.c4.hasBuff === true && o.c4.hasBuffC0 === false;
+    const w01 = o.dmg && JSON.stringify(o.dmg.full) === JSON.stringify(o.dmg.zero) && (o.dmg.full || []).length > 0;
+    const revOk = R.noPun === 0 && R.noPunBack === 2 && R.noTh === 0 && R.noThBack === 2
+      && R.noBind === false && R.noBindBack === true && o.restore === true;
+    c776 = !!shapeOk && initOk && bindOk && jdOk && thOk && noMarkOk && c4Ok && !!w01 && revOk;
+    n776 = "①声明 审判值 " + JSON.stringify(d.jd) + "、轴行 " + JSON.stringify(d.fields && d.fields['审判值'])
+      + "｜②满值 " + I.jd + " / 显式0 " + Z.jd
+      + "｜③缚罪 a1 " + o.bind.a1 + "、e01（非三条附加源）" + o.bind.e01
+      + "｜④千面魅影 e31：审判值 " + o.jd.afterE31 + "、印记到 " + o.jd.punishUntil + "、缚罪被替换 " + (o.jd.bindAfter === false)
+      + "、未知量填 8 ⇒ " + o.jdFill + "、C2 e21 ⇒ " + o.jdC2
+      + "｜⑤审判之雷 命中次数 " + o.thunder.n + "、时刻 " + JSON.stringify(o.thunder.ts) + "、归属 " + JSON.stringify(o.thunder.chr) + "（1 秒内第二击被挡）"
+      + "｜⑥无缚罪 ⇒ 无印记/无雷 " + JSON.stringify(o.noMark)
+      + "｜⑦C4 全队攻击 buff（下一击）" + o.c4.hasBuff + "、0 链不给 " + (o.c4.hasBuffC0 === false)
+      + "｜⑧W-01 千面魅影伤害逐位同 " + w01
+      + "｜⑨反向：摘印记 ⇒ 雷 " + R.noPun + "（还原 " + R.noPunBack + "）、摘 append ⇒ " + R.noTh + "（还原 " + R.noThBack + "）、摘缚罪 ⇒ " + R.noBind + "（还原 " + R.noBindBack + "）"
+      + "｜⑩逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n776 = "ERR " + (e && e.stack); }
+  add("C776", "吟霖审判值100/惩罚印记/审判之雷(每分钟1次·A类伤害行·W-01·反向)", c776, n776);
+
   let c771 = false, n771 = "";
   try {
     const o = JSON.parse(runFull(`(function(){
@@ -53778,6 +54149,79 @@ const kindsOk = flatPilots.length === 296
       + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n772 = "ERR " + (e && e.stack); }
   add("C772", "夏空音律3格(a4/变1生成·C3+1·z21清空·满值/显式0·W-01·反向)", c772, n772);
+
+  let c777 = false, n777 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('尤诺');
+      var S = window.DATA_STATES['尤诺'], F = window.DATA_AXIS_FIELDS['尤诺'] || {};
+      var BASE = JSON.stringify(S);
+      function cfg(chain){ var x = ECHO_CONFIG['尤诺'] = ECHO_CONFIG['尤诺'] || {}; x.chain = chain || 0; delete x.mode; }
+      function mk(sk, t, extra){ return Object.assign({ t: t, chr: '尤诺', skill: sk, mult: null, times: 1, res: 0, note: '' }, extra || {}); }
+      function sim(rows, chain){ cfg(chain); Mon.resetRun(); return runSimulation(rows); }
+      function stOf(r){ return ((r.mech || {})['尤诺'] || {}); }
+      function initOf(row){
+        cfg(0); var m = Mech.initTeam(['尤诺'], null);
+        var r = { t: 1, chr: '尤诺', skill: '', mult: null, times: 1, res: 0, note: '', event: '' };
+        if (row) for (var k in row) r[k] = row[k];
+        Mech.seedAxis(m, [r]);
+        var st = (m.get('尤诺') || {}).res || {};
+        return { lx: st['灵性'] };
+      }
+      var fields = {}; (F.fields || []).forEach(function(f){ fields[f.key] = [f.row, f.max, f.def]; });
+      var out = { decl: { lx: [S.res['灵性'].max, S.res['灵性'].init, S.res['灵性'].gen], fields: fields },
+                  init: initOf(null), zero: initOf({ ynLx: 0 }) };
+      out.gen = {
+        bian: stOf(sim([mk('变1', 1, { ynLx: 0 })])).灵性,
+        r01: stOf(sim([mk('r01', 1, { ynLx: 0 })])).灵性,
+        r11: stOf(sim([mk('r11', 1, { ynLx: 0 })])).灵性,
+        r21: stOf(sim([mk('r21', 1, { ynLx: 0 })])).灵性,
+        e4c6: stOf(sim([mk('e4', 1, { ynLx: 0 })], 6)).灵性,
+        e4c0: stOf(sim([mk('e4', 1, { ynLx: 0 })], 0)).灵性,
+        a01def: stOf(sim([mk('a01', 1, { ynLx: 0 })])).灵性,
+      };
+      AxisIn.set('ynLxHit', 7); out.gen.a01fill = stOf(sim([mk('a01', 1, { ynLx: 0 })])).灵性; AxisIn.reset();
+      AxisIn.set('ynLxUse', 30);
+      out.use = { a11: stOf(sim([mk('a11', 1, { ynLx: 100 })])).灵性,
+                  r31: stOf(sim([mk('r31', 1, { ynLx: 100 })])).灵性,
+                  s11: stOf(sim([mk('s11', 1, { ynLx: 100 })])).灵性 };
+      AxisIn.reset();
+      out.use0 = stOf(sim([mk('a11', 1, { ynLx: 100 })])).灵性;
+      function dmgOf(rows){ return (sim(rows).hits || []).filter(function(h){ return h.sid === 'a11'; }).map(function(h){ return h.dmg; }); }
+      out.dmg = { full: dmgOf([mk('a11', 1, { ynLx: 100 })]), zero: dmgOf([mk('a11', 1, { ynLx: 0 })]) };
+      var R = S.rules, iGain = -1, iTake = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.gain && r.gain['灵性'] === 40) iGain = i;
+        if (r.take && r.take['灵性']) iTake = i;
+      }
+      var rev = { idx: [iGain, iTake] };
+      if (iGain >= 0) { var bg = R[iGain].gain; R[iGain].gain = {}; rev.noGain = stOf(sim([mk('变1', 1, { ynLx: 0 })])).灵性; R[iGain].gain = bg; }
+      rev.noGainBack = stOf(sim([mk('变1', 1, { ynLx: 0 })])).灵性;
+      if (iTake >= 0) { var bt = R[iTake].take; R[iTake].take = {}; AxisIn.set('ynLxUse', 30); rev.noTake = stOf(sim([mk('a11', 1, { ynLx: 100 })])).灵性; AxisIn.reset(); R[iTake].take = bt; }
+      AxisIn.set('ynLxUse', 30); rev.noTakeBack = stOf(sim([mk('a11', 1, { ynLx: 100 })])).灵性; AxisIn.reset();
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, I = o.init || {}, Z = o.zero || {}, G = o.gen || {}, R = o.rev || {};
+    const shapeOk = d.lx && d.lx[0] === 100 && d.lx[1] === 100 && d.lx[2] === 'unknown'
+      && d.fields && d.fields['灵性'] && d.fields['灵性'][0] === 'ynLx';
+    const initOk = I.lx === 100 && Z.lx === 0;
+    const genOk = G.bian === 40 && G.r01 === 60 && G.r11 === 25 && G.r21 === 25
+      && G.e4c6 === 100 && G.e4c0 === 0 && G.a01def === 0 && G.a01fill === 7;
+    const useOk = o.use.a11 === 70 && o.use.r31 === 70 && o.use.s11 === 70 && o.use0 === 100;
+    const w01 = o.dmg && JSON.stringify(o.dmg.full) === JSON.stringify(o.dmg.zero) && (o.dmg.full || []).length > 0;
+    const revOk = R.noGain === 0 && R.noGainBack === 40 && R.noTake === 100 && R.noTakeBack === 70 && o.restore === true;
+    c777 = !!shapeOk && initOk && genOk && useOk && !!w01 && revOk;
+    n777 = "①声明 灵性 " + JSON.stringify(d.lx) + "、轴行 " + JSON.stringify(d.fields && d.fields['灵性'])
+      + "｜②满值 " + I.lx + " / 显式0 " + Z.lx
+      + "｜③生成 变奏 " + G.bian + " / 解放 " + G.r01 + " / 告终 " + G.r11 + " / 未终 " + G.r21 + " / C6 e4 " + G.e4c6 + "（0 链 " + G.e4c0 + "）、月环未知量 " + G.a01def + "→填7 " + G.a01fill
+      + "｜④月弓三技消耗 30 ⇒ " + JSON.stringify(o.use) + "、不填 " + o.use0
+      + "｜⑤W-01 月弓伤害逐位同 " + w01
+      + "｜⑥反向：摘变奏 gain ⇒ " + R.noGain + "（还原 " + R.noGainBack + "）、摘 take ⇒ " + R.noTake + "（还原 " + R.noTakeBack + "）"
+      + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n777 = "ERR " + (e && e.stack); }
+  add("C777", "尤诺灵性100(满值·显式0·四来源·月弓消耗未知量·W-01·反向)", c777, n777);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

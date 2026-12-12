@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 296,
-    "total": 296
+    "supported": 309,
+    "total": 309
   },
   "resources": [
     {
@@ -1489,7 +1489,7 @@
       },
       "key": "c6n",
       "kind": "count",
-      "packageSha256": "1d9f1d37207bc1f68f13fd149179764ca25bc77f12daae74ae7c215bbe119f10",
+      "packageSha256": "8213bad725baee72d7ddb456b4bc743cd6314b074d8df76ee49fd3fd060a75e6",
       "reasons": [],
       "rid": "吟霖.c6n",
       "sourceAnchors": {
@@ -1521,7 +1521,7 @@
       },
       "key": "c6win",
       "kind": "window",
-      "packageSha256": "1d9f1d37207bc1f68f13fd149179764ca25bc77f12daae74ae7c215bbe119f10",
+      "packageSha256": "8213bad725baee72d7ddb456b4bc743cd6314b074d8df76ee49fd3fd060a75e6",
       "reasons": [],
       "rid": "吟霖.c6win",
       "sourceAnchors": {
@@ -1534,6 +1534,132 @@
         "stateWrites": [
           "吟霖.c6win#set1"
         ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "吟霖",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "punishNext",
+      "kind": "form",
+      "packageSha256": "8213bad725baee72d7ddb456b4bc743cd6314b074d8df76ee49fd3fd060a75e6",
+      "reasons": [],
+      "rid": "吟霖.punishNext",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          6,
+          7
+        ],
+        "resource": "bundle.resources[key=\"punishNext\"]",
+        "sources": [],
+        "stateWrites": [
+          "吟霖.punishNext#set1",
+          "吟霖.punishNext#set2"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "吟霖",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
+      "key": "punishUntil",
+      "kind": "window",
+      "packageSha256": "8213bad725baee72d7ddb456b4bc743cd6314b074d8df76ee49fd3fd060a75e6",
+      "reasons": [],
+      "rid": "吟霖.punishUntil",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          6
+        ],
+        "resource": "bundle.resources[key=\"punishUntil\"]",
+        "sources": [],
+        "stateWrites": [
+          "吟霖.punishUntil#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "吟霖",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "ylBind",
+      "kind": "flag",
+      "packageSha256": "8213bad725baee72d7ddb456b4bc743cd6314b074d8df76ee49fd3fd060a75e6",
+      "reasons": [],
+      "rid": "吟霖.ylBind",
+      "sourceAnchors": {
+        "consumers": [
+          "吟霖.ylBind#use1"
+        ],
+        "legacyRules": [
+          5,
+          6
+        ],
+        "resource": "bundle.resources[key=\"ylBind\"]",
+        "sources": [],
+        "stateWrites": [
+          "吟霖.ylBind#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "吟霖",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "supported",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "审判值",
+      "kind": "count",
+      "packageSha256": "8213bad725baee72d7ddb456b4bc743cd6314b074d8df76ee49fd3fd060a75e6",
+      "reasons": [],
+      "rid": "吟霖.审判值",
+      "sourceAnchors": {
+        "consumers": [
+          "吟霖.审判值#use1"
+        ],
+        "legacyRules": [
+          2,
+          3,
+          4
+        ],
+        "resource": "bundle.resources[key=\"审判值\"]",
+        "sources": [
+          "吟霖.审判值#src1",
+          "吟霖.审判值#src2"
+        ],
+        "stateWrites": []
       },
       "status": "supported"
     },
@@ -2089,7 +2215,7 @@
       },
       "key": "domain",
       "kind": "window",
-      "packageSha256": "21340522a396ab7065892d0a3951f3b97a469c381621efac3c23bde3c201e4ec",
+      "packageSha256": "a6306483f4e1e212c9d702b97dc12328ea3652507c3bb8a0afaa29611b0c857a",
       "reasons": [],
       "rid": "尤诺.domain",
       "sourceAnchors": {
@@ -2118,7 +2244,7 @@
       },
       "key": "lastTick",
       "kind": "form",
-      "packageSha256": "21340522a396ab7065892d0a3951f3b97a469c381621efac3c23bde3c201e4ec",
+      "packageSha256": "a6306483f4e1e212c9d702b97dc12328ea3652507c3bb8a0afaa29611b0c857a",
       "reasons": [],
       "rid": "尤诺.lastTick",
       "sourceAnchors": {
@@ -2153,7 +2279,7 @@
       },
       "key": "stacks",
       "kind": "count",
-      "packageSha256": "21340522a396ab7065892d0a3951f3b97a469c381621efac3c23bde3c201e4ec",
+      "packageSha256": "a6306483f4e1e212c9d702b97dc12328ea3652507c3bb8a0afaa29611b0c857a",
       "reasons": [],
       "rid": "尤诺.stacks",
       "sourceAnchors": {
@@ -2188,7 +2314,7 @@
       },
       "key": "start",
       "kind": "form",
-      "packageSha256": "21340522a396ab7065892d0a3951f3b97a469c381621efac3c23bde3c201e4ec",
+      "packageSha256": "a6306483f4e1e212c9d702b97dc12328ea3652507c3bb8a0afaa29611b0c857a",
       "reasons": [],
       "rid": "尤诺.start",
       "sourceAnchors": {
@@ -2219,7 +2345,7 @@
       },
       "key": "until",
       "kind": "window",
-      "packageSha256": "21340522a396ab7065892d0a3951f3b97a469c381621efac3c23bde3c201e4ec",
+      "packageSha256": "a6306483f4e1e212c9d702b97dc12328ea3652507c3bb8a0afaa29611b0c857a",
       "reasons": [],
       "rid": "尤诺.until",
       "sourceAnchors": {
@@ -2236,6 +2362,46 @@
           "尤诺.until#set2",
           "尤诺.until#set3"
         ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "尤诺",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "supported",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "灵性",
+      "kind": "count",
+      "packageSha256": "a6306483f4e1e212c9d702b97dc12328ea3652507c3bb8a0afaa29611b0c857a",
+      "reasons": [],
+      "rid": "尤诺.灵性",
+      "sourceAnchors": {
+        "consumers": [
+          "尤诺.灵性#use1"
+        ],
+        "legacyRules": [
+          10,
+          11,
+          12,
+          7,
+          8,
+          9
+        ],
+        "resource": "bundle.resources[key=\"灵性\"]",
+        "sources": [
+          "尤诺.灵性#src1",
+          "尤诺.灵性#src2",
+          "尤诺.灵性#src3",
+          "尤诺.灵性#src4",
+          "尤诺.灵性#src5"
+        ],
+        "stateWrites": []
       },
       "status": "supported"
     },
@@ -2495,7 +2661,7 @@
       },
       "key": "chiling",
       "kind": "count",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.chiling",
       "sourceAnchors": {
@@ -2526,7 +2692,7 @@
       },
       "key": "chilingArm",
       "kind": "window",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.chilingArm",
       "sourceAnchors": {
@@ -2557,7 +2723,7 @@
       },
       "key": "chilingGainSec",
       "kind": "count",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.chilingGainSec",
       "sourceAnchors": {
@@ -2588,7 +2754,7 @@
       },
       "key": "chilingGen",
       "kind": "count",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.chilingGen",
       "sourceAnchors": {
@@ -2619,7 +2785,7 @@
       },
       "key": "chilingNext",
       "kind": "form",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.chilingNext",
       "sourceAnchors": {
@@ -2650,7 +2816,7 @@
       },
       "key": "chilingUntil",
       "kind": "window",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.chilingUntil",
       "sourceAnchors": {
@@ -2679,9 +2845,38 @@
         "window": "na",
         "write": "supported"
       },
+      "key": "tn",
+      "kind": "count",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
+      "reasons": [],
+      "rid": "心.tn",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          27
+        ],
+        "resource": "bundle.resources[key=\"tn\"]",
+        "sources": [
+          "心.tn#src1"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "心",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
       "key": "tongyu",
       "kind": "flag",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.tongyu",
       "sourceAnchors": {
@@ -2712,7 +2907,7 @@
       },
       "key": "txy",
       "kind": "count",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.txy",
       "sourceAnchors": {
@@ -2744,12 +2939,43 @@
         "reader": "na",
         "target": "na",
         "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
+      "key": "xxUntil",
+      "kind": "window",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
+      "reasons": [],
+      "rid": "心.xxUntil",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          25,
+          26
+        ],
+        "resource": "bundle.resources[key=\"xxUntil\"]",
+        "sources": [],
+        "stateWrites": [
+          "心.xxUntil#set1",
+          "心.xxUntil#set2"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "心",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
         "window": "na",
         "write": "supported"
       },
       "key": "ying",
       "kind": "count",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.ying",
       "sourceAnchors": {
@@ -2784,7 +3010,7 @@
       },
       "key": "zhao",
       "kind": "count",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.zhao",
       "sourceAnchors": {
@@ -2818,7 +3044,7 @@
       },
       "key": "zx5Left",
       "kind": "count",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.zx5Left",
       "sourceAnchors": {
@@ -2849,7 +3075,7 @@
       },
       "key": "zxReady",
       "kind": "count",
-      "packageSha256": "86fc60d42828a2e00de4731e54c1827b95593d35a2432154edb962373a4198b1",
+      "packageSha256": "f259f85e9a8b559a25dd57b623a4b07869b11528f9722eb27601e265e0df19fa",
       "reasons": [],
       "rid": "心.zxReady",
       "sourceAnchors": {
@@ -9275,7 +9501,7 @@
       },
       "key": "huntLv",
       "kind": "count",
-      "packageSha256": "acd81c9dfe9829dc5b2c0e72d2f0410538fdb7cae06f109267a0065bb65f1e57",
+      "packageSha256": "dae3ab473e9d6106a6b4b772dc2e7c5736ab54a237572b82fe0573031853c59e",
       "reasons": [],
       "rid": "露帕.huntLv",
       "sourceAnchors": {
@@ -9307,7 +9533,7 @@
       },
       "key": "huntStart",
       "kind": "form",
-      "packageSha256": "acd81c9dfe9829dc5b2c0e72d2f0410538fdb7cae06f109267a0065bb65f1e57",
+      "packageSha256": "dae3ab473e9d6106a6b4b772dc2e7c5736ab54a237572b82fe0573031853c59e",
       "reasons": [],
       "rid": "露帕.huntStart",
       "sourceAnchors": {
@@ -9336,7 +9562,7 @@
       },
       "key": "huntUntil",
       "kind": "window",
-      "packageSha256": "acd81c9dfe9829dc5b2c0e72d2f0410538fdb7cae06f109267a0065bb65f1e57",
+      "packageSha256": "dae3ab473e9d6106a6b4b772dc2e7c5736ab54a237572b82fe0573031853c59e",
       "reasons": [],
       "rid": "露帕.huntUntil",
       "sourceAnchors": {
@@ -9365,7 +9591,7 @@
       },
       "key": "rongUntil",
       "kind": "window",
-      "packageSha256": "acd81c9dfe9829dc5b2c0e72d2f0410538fdb7cae06f109267a0065bb65f1e57",
+      "packageSha256": "dae3ab473e9d6106a6b4b772dc2e7c5736ab54a237572b82fe0573031853c59e",
       "reasons": [],
       "rid": "露帕.rongUntil",
       "sourceAnchors": {
@@ -9382,6 +9608,113 @@
       "status": "supported"
     },
     {
+      "chr": "露帕",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "supported",
+        "write": "supported"
+      },
+      "key": "soulUntil",
+      "kind": "window",
+      "packageSha256": "dae3ab473e9d6106a6b4b772dc2e7c5736ab54a237572b82fe0573031853c59e",
+      "reasons": [],
+      "rid": "露帕.soulUntil",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          11
+        ],
+        "resource": "bundle.resources[key=\"soulUntil\"]",
+        "sources": [],
+        "stateWrites": [
+          "露帕.soulUntil#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "露帕",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "supported",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "狼焰",
+      "kind": "count",
+      "packageSha256": "dae3ab473e9d6106a6b4b772dc2e7c5736ab54a237572b82fe0573031853c59e",
+      "reasons": [],
+      "rid": "露帕.狼焰",
+      "sourceAnchors": {
+        "consumers": [
+          "露帕.狼焰#use1",
+          "露帕.狼焰#use2"
+        ],
+        "legacyRules": [
+          10,
+          11,
+          12,
+          6,
+          7,
+          8,
+          9
+        ],
+        "resource": "bundle.resources[key=\"狼焰\"]",
+        "sources": [
+          "露帕.狼焰#src1",
+          "露帕.狼焰#src2",
+          "露帕.狼焰#src3",
+          "露帕.狼焰#src4",
+          "露帕.狼焰#src5"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "露帕",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "狼魂",
+      "kind": "count",
+      "packageSha256": "dae3ab473e9d6106a6b4b772dc2e7c5736ab54a237572b82fe0573031853c59e",
+      "reasons": [],
+      "rid": "露帕.狼魂",
+      "sourceAnchors": {
+        "consumers": [
+          "露帕.狼魂#use1",
+          "露帕.狼魂#use2",
+          "露帕.狼魂#use3"
+        ],
+        "legacyRules": [
+          10,
+          11,
+          13,
+          6
+        ],
+        "resource": "bundle.resources[key=\"狼魂\"]",
+        "sources": [
+          "露帕.狼魂#src1"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
       "chr": "露西",
       "dimensions": {
         "admission": "na",
@@ -9394,7 +9727,7 @@
       },
       "key": "markUntil",
       "kind": "window",
-      "packageSha256": "ac4383515f3281a7dac2d3d5d6a08d3bac6702fe3f7b4e7b1e15f3720a694445",
+      "packageSha256": "4e988245ecae27cd409bab795034a67f71ba943e26761a0c64957f60c704baca",
       "reasons": [],
       "rid": "露西.markUntil",
       "sourceAnchors": {
@@ -9423,7 +9756,7 @@
       },
       "key": "sql",
       "kind": "count",
-      "packageSha256": "ac4383515f3281a7dac2d3d5d6a08d3bac6702fe3f7b4e7b1e15f3720a694445",
+      "packageSha256": "4e988245ecae27cd409bab795034a67f71ba943e26761a0c64957f60c704baca",
       "reasons": [],
       "rid": "露西.sql",
       "sourceAnchors": {
@@ -9453,9 +9786,75 @@
         "window": "na",
         "write": "supported"
       },
+      "key": "tpBonus",
+      "kind": "count",
+      "packageSha256": "4e988245ecae27cd409bab795034a67f71ba943e26761a0c64957f60c704baca",
+      "reasons": [],
+      "rid": "露西.tpBonus",
+      "sourceAnchors": {
+        "consumers": [
+          "露西.tpBonus#use1"
+        ],
+        "legacyRules": [
+          7,
+          8
+        ],
+        "resource": "bundle.resources[key=\"tpBonus\"]",
+        "sources": [],
+        "stateWrites": [
+          "露西.tpBonus#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "露西",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "supported",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "传输协议",
+      "kind": "count",
+      "packageSha256": "4e988245ecae27cd409bab795034a67f71ba943e26761a0c64957f60c704baca",
+      "reasons": [],
+      "rid": "露西.传输协议",
+      "sourceAnchors": {
+        "consumers": [
+          "露西.传输协议#use1"
+        ],
+        "legacyRules": [
+          6,
+          8,
+          9
+        ],
+        "resource": "bundle.resources[key=\"传输协议\"]",
+        "sources": [
+          "露西.传输协议#src1",
+          "露西.传输协议#src2"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "露西",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "supported",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
       "key": "后门",
       "kind": "stack",
-      "packageSha256": "ac4383515f3281a7dac2d3d5d6a08d3bac6702fe3f7b4e7b1e15f3720a694445",
+      "packageSha256": "4e988245ecae27cd409bab795034a67f71ba943e26761a0c64957f60c704baca",
       "reasons": [],
       "rid": "露西.后门",
       "sourceAnchors": {
@@ -9466,6 +9865,38 @@
         "resource": "bundle.resources[key=\"后门\"]",
         "sources": [
           "露西.后门#src1"
+        ],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "露西",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "supported",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "根权限",
+      "kind": "count",
+      "packageSha256": "4e988245ecae27cd409bab795034a67f71ba943e26761a0c64957f60c704baca",
+      "reasons": [],
+      "rid": "露西.根权限",
+      "sourceAnchors": {
+        "consumers": [
+          "露西.根权限#use1"
+        ],
+        "legacyRules": [
+          10,
+          11
+        ],
+        "resource": "bundle.resources[key=\"根权限\"]",
+        "sources": [
+          "露西.根权限#src1"
         ],
         "stateWrites": []
       },
@@ -9546,9 +9977,9 @@
       }
     },
     "data": {
-      "bytes": 1165111,
+      "bytes": 1211758,
       "file": "data/机制-状态.js",
-      "sha256": "89d3c0a9f2bb0b2ef7bc416e7d1a4f0ae78b34e2180b961ec02bf8f9460fba7f"
+      "sha256": "00b7c9b76b63bd15029aab0c5cde261b0411e2cbd1ddede39044d1b7c3a16fca"
     },
     "engine": {
       "bytes": 1427544,
@@ -9556,14 +9987,14 @@
       "sha256": "50258d5a77f252a594842c33cb4bfc411b4a8e472d741b59e6b2312c77d85555"
     },
     "generator": {
-      "bytes": 24629,
+      "bytes": 24965,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "eb96f0ddf180918b55958f3ae84bd5498fab96dca410d647630661191d799e1f"
+      "sha256": "ae3b0eadcff2c69b050b22ab7a3f0ef1edb5bd85122e75dd7f1d48fdae242a54"
     },
     "packages": {
-      "bytes": 678620,
+      "bytes": 713876,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "6b74fedcb901827b8aa43d43f755ba69224a1a9b787f888569f758eb543e8898"
+      "sha256": "cc1fc32b2b96b91cf6b7eaea2e1b37cd0149f2e80ac856d8c0abc4234275256d"
     },
     "runtime": {
       "bytes": 105274,
@@ -9582,41 +10013,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 296,
+        "na": 309,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 296
+        "supported": 309
       },
       "reader": {
         "blocked": 0,
-        "na": 258,
-        "supported": 38
+        "na": 270,
+        "supported": 39
       },
       "target": {
         "blocked": 0,
-        "na": 293,
+        "na": 306,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 278,
-        "supported": 18
+        "na": 286,
+        "supported": 23
       },
       "window": {
         "blocked": 0,
-        "na": 240,
-        "supported": 56
+        "na": 250,
+        "supported": 59
       },
       "write": {
         "blocked": 0,
         "na": 6,
-        "supported": 290
+        "supported": 303
       }
     },
-    "supported": 296,
-    "total": 296
+    "supported": 309,
+    "total": 309
   }
 }
