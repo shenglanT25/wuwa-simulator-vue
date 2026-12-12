@@ -186,8 +186,8 @@
  ],
  "why": "【以众愿为冕】6 链获取 ICD · **到期吃满**半：z31 挪到 t=2.5（距 z21 1.5 秒 > 1 秒）⇒ 再得 2 层、封顶 4 层（导电 +60%）⇒ r1 比 crownIcd 多 1 层。与 crownIcd 成对 ⇒ 摘掉 icd 分支时只有 crownIcd 的 r1 会变，crownReset 逐位不动。",
  "expect": {
-  "cum": 574092,
-  "cumRaw": 574092.303,
+  "cum": 602616,
+  "cumRaw": 602616.161,
   "hits": [
    {
     "sid": "变1",
@@ -223,7 +223,7 @@
    {
     "sid": "z21",
     "idx": 3,
-    "dmg": 30300.703,
+    "dmg": 44404.119,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",
@@ -257,7 +257,7 @@
    {
     "sid": "z31",
     "idx": 5,
-    "dmg": 31393.537,
+    "dmg": 45813.978,
     "buffIds": [
      "ags_c1_cdm",
      "ags_c2_crit",

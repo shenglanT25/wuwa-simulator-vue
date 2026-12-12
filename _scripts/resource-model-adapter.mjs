@@ -153,7 +153,10 @@ export const ENGINE_OPEN_BRIDGES = [
     hook: '_consumeArm',
     // ★ dmg-jingran-yinghuo（2026-12-12）：行号 11803 → 11842 —— 本批在 `_evInfo` 后面插了 `_castKeyOf`
     //   （`oncePerAction` 的施放身份）共 39 行，钩子定义整体下移；证据行号必须同步（留旧行号 = 证据错位，D-类硬错误）。
-    source: { file: ENGINE_FILE, line: 11842 },
+    // ★ fix-append-beforehit（2026-12-12）：行号 11842 → 11861 —— 本批把 `hitAdds` 的 `beforeHit` 档拆成
+    //   「数值贡献 / 结算簿记」两截（`_bhSettle`），在它之前插了 19 行注释与代码，钩子定义整体下移 19 行。
+    //   证据行号必须同步（adapter 的 ENGINE_OPEN_DRIFT 会抓，留旧行号 = 证据错位）。
+    source: { file: ENGINE_FILE, line: 11861 },
     writes: ['chilingArm'],
     // 只点名**这个钩子**做了、而模型面表达不了的三件（世代票/到期清层在 `_consumeExpire` 等别的钩子里，
     // 不属于本开窗点的「不建模」范围 —— 校验器就是靠这条把「顺手多写」抓出来）。

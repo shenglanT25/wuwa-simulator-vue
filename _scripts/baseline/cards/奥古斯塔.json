@@ -5,11 +5,11 @@
  "canonKey": "奥古斯塔",
  "elem": "导电",
  "role": "主C（重击/",
- "generatedAt": "2026-12-12T00:25:18.267Z",
+ "generatedAt": "2026-12-12T01:50:27.563Z",
  "engine": {
-  "git": "45b80ea",
+  "git": "9f9eaed",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "50258d5a77f252a594842c33cb4bfc411b4a8e472d741b59e6b2312c77d85555",
+  "htmlSha": "a1e2ca943b424d55d97e2ffab9070f6ad47d04afcc02d531a56dd3f456f77cf5",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -361,7 +361,7 @@
     },
     {
      "chain": 6,
-     "dmg": 123908.758,
+     "dmg": 135811.266,
      "hits": 2,
      "parts": [
       {
@@ -373,7 +373,7 @@
       {
        "idx": 2,
        "mult": 100,
-       "dmg": 25232.297,
+       "dmg": 37134.805,
        "auto": 0
       }
      ],
@@ -390,7 +390,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=40506.113 / c2=52917.024 / c3=66146.280 / c6=123908.758（共 5 档）"
+   "verifyNote": "链敏感：断点 c1=40506.113 / c2=52917.024 / c3=66146.280 / c6=135811.266（共 5 档）"
   },
   {
    "id": "case/奥古斯塔/z31",
@@ -530,7 +530,7 @@
     },
     {
      "chain": 6,
-     "dmg": 108288.931,
+     "dmg": 120191.438,
      "hits": 2,
      "parts": [
       {
@@ -542,7 +542,7 @@
       {
        "idx": 2,
        "mult": 100,
-       "dmg": 25232.297,
+       "dmg": 37134.805,
        "auto": 0
       }
      ],
@@ -559,7 +559,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=34094.265 / c2=44540.611 / c3=55675.764 / c6=108288.931（共 5 档）"
+   "verifyNote": "链敏感：断点 c1=34094.265 / c2=44540.611 / c3=55675.764 / c6=120191.438（共 5 档）"
   },
   {
    "id": "case/奥古斯塔/e31",
@@ -2532,7 +2532,7 @@
     }
    ],
    "expect": {
-    "targetDmg": 108288.931,
+    "targetDmg": 120191.438,
     "targetHits": 2,
     "targetParts": [
      {
@@ -2544,11 +2544,11 @@
      {
       "idx": 2,
       "mult": 100,
-      "dmg": 25232.297,
+      "dmg": 37134.805,
       "auto": 0
      }
     ],
-    "soloDmg": 108288.931,
+    "soloDmg": 120191.438,
     "soloHits": 2,
     "soloParts": [
      {
@@ -2560,7 +2560,7 @@
      {
       "idx": 2,
       "mult": 100,
-      "dmg": 25232.297,
+      "dmg": 37134.805,
       "auto": 0
      }
     ],

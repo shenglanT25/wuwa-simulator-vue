@@ -405,8 +405,8 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 1888620,
-  "cumRaw": 1888620.231,
+  "cum": 2058842,
+  "cumRaw": 2058841.821,
   "hits": [
    {
     "sid": "z01",
@@ -554,7 +554,7 @@
    {
     "sid": "z21",
     "idx": 11,
-    "dmg": 10304.977,
+    "dmg": 28834.848,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -587,7 +587,7 @@
    {
     "sid": "z21",
     "idx": 13,
-    "dmg": 10304.977,
+    "dmg": 28834.848,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -604,7 +604,7 @@
    {
     "sid": "z21",
     "idx": 14,
-    "dmg": 10304.977,
+    "dmg": 28834.848,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -637,7 +637,7 @@
    {
     "sid": "z21",
     "idx": 16,
-    "dmg": 10304.977,
+    "dmg": 28834.848,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -654,7 +654,7 @@
    {
     "sid": "z21",
     "idx": 17,
-    "dmg": 10304.977,
+    "dmg": 28834.848,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -689,7 +689,7 @@
    {
     "sid": "z21",
     "idx": 19,
-    "dmg": 10304.977,
+    "dmg": 28834.848,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -723,7 +723,7 @@
    {
     "sid": "z21",
     "idx": 21,
-    "dmg": 11348.519,
+    "dmg": 40869.702,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",
@@ -758,7 +758,7 @@
    {
     "sid": "z21",
     "idx": 23,
-    "dmg": 11348.519,
+    "dmg": 40869.702,
     "buffIds": [
      "auto_shield_布兰特",
      "jr_c4_elem",

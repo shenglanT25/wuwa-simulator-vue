@@ -7512,10 +7512,25 @@
         //   会改善本次结算读到的资源），而 `before` 用的是命中前快照（token.snap）读不到。
         //   第一个用户：赞妮重斩·终夜「命中时至多消耗 40 点【焰光】，每消耗 1 点使本次倍率额外增加」——
         //   消耗量与加成必须在「光噪附加即结算（+焰光）」之后才算。**只在本事件跑一次**（追加/协同命中复用 token）。
-        if (!token.bhDone) {
-          token.bhDone = true;
+        //   ★ fix-append-beforehit（2026-12-12）：**本档拆「数值贡献」与「结算/簿记」两截**——
+        //     ① `add` / `use`（本条命中吃到的乘区、倍率）按**每一次命中**各求一遍：主命中一份、append 派生段
+        //        （荧惑本体 / C6 万鬼同行 / 菲比 C6 额外星辉 / 秧秧·玄翎 止如槁木 / 奥古斯塔 C6 怒霆 …）、
+        //        协同段、attach 段各一份。派生段与手写轴行**同口径**（同 buff、同刻 ⇒ 同数字）。
+        //     ② 结算与簿记（`take`/`gain`/`set`/`clear`、`icd` 记账、`buff` 诊断账本）仍按**事件**只跑一次
+        //        （`token.bhDone`）：派生段复用同一 token，若重放就会把「消耗一次」变成「每段消耗一次」、
+        //        把一条诊断账记成 N 条 —— 那是触发粒度错，不是数值缺口。
+        //     改前两截一起锁在事件粒度上：派生段拿不到任何 `add`。实证（景燃 @c0，r1@1 + z01@2）：
+        //     同一发重击的魑魅魍魉追加段 **1,472.452**，而同一刻手写的 `z21` 轴行 **2,742.783**（差 46.3%）
+        //     —— 缺的正是本档 ②/③ 的 `fixAtk` + `elem`（本表 rules[1]/[2]）。缺口见
+        //     `_work\dmg-jingran-yinghuo-integration.md` §14.1-2。
+        //     派生段没有自己的轴行 ⇒ `spend` 按 `null`（与「手写行不填消耗列」同口径）、`resCol` 用调用方传来的
+        //     0（append 调用点的 resLayers 本来就是 0）；`icd` 只读判据、不记账 —— 同一刻已由主命中占用窗的规则
+        //     对派生段不重复触发（触发粒度仍是「一次触发」）。
+        const _bhSettle = !token.bhDone;
+        if (_bhSettle) token.bhDone = true;
+        {
           const envB = _env(st.res, targetState, token.t, {
-            chain: st.chain, spend: token.spend, resCol: resLayers || 0,
+            chain: st.chain, spend: _bhSettle ? token.spend : null, resCol: resLayers || 0,
           }, st);
           for (let i = 0; i < rules.length; i++) {
             const rule = rules[i];
@@ -7532,7 +7547,8 @@
               const _icd = (typeof rule.icd === "number") ? rule.icd : (Number(_num(rule.icd, envB)) || 0);
               const last = (st.last["bh" + i] == null) ? -1e9 : st.last["bh" + i];
               if ((token.t - last) < _icd) continue;
-              st.last["bh" + i] = token.t;
+              // ★ fix-append-beforehit：`icd` 记账属结算档 —— 派生段只按主命中已记的时刻判，不再改写
+              if (_bhSettle) st.last["bh" + i] = token.t;
             }
             if (rule.add) for (const z in rule.add) out[z] = (out[z] || 0) + Number(_num(rule.add[z], envB));
             if (rule.use) for (const rid in rule.use) {
@@ -7541,6 +7557,9 @@
               const z = spec.slice(0, cut);
               out[z] = (out[z] || 0) + Number(_num(spec.slice(cut + 1), envB)) * (Number(st.res[rid]) || 0);
             }
+            // ★ fix-append-beforehit：派生段到此为止 —— 数值已取，结算（`_steps` 的 take/gain/set）与
+            //   `buff` 诊断账本都只在主命中那一次写，避免「一次触发结算 N 次」。
+            if (!_bhSettle) continue;
             // buff 声明：只进诊断账本（见 runSimulation 里 nowActive 那一行的说明）
             if (rule.buff && token.nowActive) {
               for (const bf of rule.buff) {

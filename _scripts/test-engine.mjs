@@ -43811,7 +43811,13 @@ let c548 = false, n548 = "";
     //   ⇒ 官方轴 r1 窗内 z01@7 / z11@8 各多 1 条 z21 命中行（18→20；@6 是 25→27，含既有 7 发万鬼同行
     //   ＋ 1 发手写 z21）。这 4 条**替换** critical-resource-fix 那批的同键条目（旧 fpTo 已不是现状），
     //   按既有口径「同键替换、不叠加」。逐段归因见 `_work\dmg-jingran-yinghuo.md` §5。
-    const rebOk = fpSkip672 ? true : (rebaselined.length === 93 && rebaselined.every((r) => {
+    // ★ fix-append-beforehit（2026-12-12）：93 → **94**（+1 个新键、另 4 个键替换）—— `hitAdds` 的
+    //   beforeHit 档拆「数值贡献 / 结算簿记」两截后，追加段也按次求 `add`：景燃 @0/@1/@3/@6 的 z21
+    //   追加段（荧惑本体 + C6 万鬼同行）吃回 fixAtk/elem、菲比 @6 的 C6 额外星辉吃回 mult/elem ⇒ cum/fp
+    //   重锁（行数全不变），4 条**替换** dmg-jingran-yinghuo 那批的同键条目、菲比 @6 为新键。
+    //   判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值、其余 233 段严格相等。
+    //   逐段归因见 `_work\fix-append-beforehit.md` §5。
+    const rebOk = fpSkip672 ? true : (rebaselined.length === 94 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
         && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -44528,7 +44534,9 @@ let c548 = false, n548 = "";
       //   莫特斐 @1/@3/@6 的加强音层数接入 ⇒ cum/fp 重锁、行数不变。
       // ★ dmg-jingran-yinghuo（2026-12-12）：**仍是 93**（同 C672：+4 个新键、同 4 个键替换）——
       //   景燃 @0/@1/@3/@6 的荧惑本体召唤（每次重击 1 发 z21）⇒ cum/fp/rows 重锁，替换旧同键条目。
-      const rebOk678 = rebaselined678.length === 93 && rebaselined678.every((r) => {
+      // ★ fix-append-beforehit（2026-12-12）：93 → **94**（与 C672 同一份 fixture、同一批重录：
+      //   景燃 @0/@1/@3/@6 四条替换 + 菲比 @6 新键）—— 判据形状一字未改。
+      const rebOk678 = rebaselined678.length === 94 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
           && (p.cumOff ?? null) === (r.cum ?? null) && p.rows === r.rows;
@@ -54222,6 +54230,165 @@ let c548 = false, n548 = "";
       + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n777 = "ERR " + (e && e.stack); }
   add("C777", "尤诺灵性100(满值·显式0·四来源·月弓消耗未知量·W-01·反向)", c777, n777);
+
+  // ==========================================================================
+  //  fix-append-beforehit（2026-12-12）· C779：append 派生段消费 `beforeHit` 的 `add`
+  //    （与手写轴行同口径 · 结算不放大 · 反向自证）
+  //  缺口出处：`_work\dmg-jingran-yinghuo-integration.md` §14.1-2。
+  //    `Mech.hitAdds` 原来把「数值贡献（`add`/`use`）」和「结算与簿记（`take`/`gain`/`set`、`icd` 记账、
+  //    `buff` 诊断账本）」一起锁在 `if (!token.bhDone)` ＝**每个事件一次**。追加/协同/attach 段复用同一
+  //    token ⇒ 派生段一条 beforeHit 的 `add` 都拿不到：同一发重击的魑魅魍魉追加段 **1,472.452**，
+  //    而同一刻手写的 `z21` 轴行 **2,742.783**（−46.3%）。
+  //  修法（`鸣潮伤害模拟器.html` 的 `hitAdds`）：本档拆两截 —— `add`/`use` 按**每一次命中**各求一遍；
+  //    `take`/`gain`/`set`/`clear`、`icd` 记账、`buff` 诊断账本仍按**事件**只跑一次（`token.bhDone`）。
+  //    派生段没有自己的轴行 ⇒ `spend` 按 null、`resCol` 用调用方给的 0、`icd` 只读判据不记账。
+  //  四件套（113 号规范）：
+  //    ① **成对臂·端到端**（同一份生效 buff 面）：景燃 @c0 一发、@c6 三发（荧惑本体 + C6 万鬼同行）
+  //       全部与同刻手写 `z21` **逐位相同**（`dmg === dmg`，不是容差）。
+  //    ② **成对臂·生产入口**（`Mech.hitAdds` 直调，隔离「追加段 vs 全新 token」）：奥古斯塔（C2/C6 面板
+  //       暴击 → cdm）、弗洛洛穿 `sxbazm`（通用块 beforeHit → cdm/crit/skill）、秧秧·玄翎（→ deep）、
+  //       菲比（→ mult + elem）。这四人的 append 覆盖了 `mult`、或触发那一击吃不到自己新开的窗
+  //       ⇒ 端到端不能直接比，只能比 add 本身。
+  //    ③ **结算不放大（触发粒度）**：临时给一条「无 when」的 beforeHit 规则加 `take:{命火:20}` ——
+  //       主命中扣一次、派生段**不再扣**，且派生段的 add 与手写 token 逐位相同。
+  //    ④ **反向自证**：把 `Mech.hitAdds` 打回旧语义（派生段看不到任何 beforeHit）⇒ ① 的等值立刻破
+  //       （追加段回落 1,472.4521080115712、手写行仍 2,742.7833270935234）、② 的派生段变 `{}`；
+  //       还原 ⇒ 逐位复绿。⑤ `DATA_STATES` 三个角色 + 通用块 `DATA_STATES_GENERIC` 的 JSON 指纹复原。
+  // ==========================================================================
+  let c779 = false, n779 = "";
+  try {
+    const { openEngine } = await import("./baseline/core.mjs");
+    const eng779 = await openEngine();
+    // 一次性取齐四组读数（同一台引擎、同一份数据；反向臂在同一脚本里打完再还原）
+    const r779 = JSON.parse(eng779.run(`(function(){
+      var out = {};
+      var B0 = JSON.stringify(window.DATA_STATES['景燃']);
+      var B1 = JSON.stringify(window.DATA_STATES['奥古斯塔']);
+      var B2 = JSON.stringify(window.DATA_STATES_GENERIC);
+      var B3 = JSON.stringify(window.DATA_STATES['菲比']);
+      // ---- ① 端到端：景燃 append vs 同刻手写 ----
+      function mk(t, sk, chr){ return { t:t, chr:chr, skill:sk, mult:null, times:1, res:0, note:'' }; }
+      function sim(rows, chr, chain){ ECHO_CONFIG[chr].chain = chain; Mon.resetRun(); return runSimulation(rows); }
+      function bySid(res, sid, isApp){ return (res.hits||[]).filter(function(h){
+        return h.sid === sid && (isApp === null || !!h.mechAppend === isApp); }).map(function(h){ return h.dmg; }); }
+      out.zr0 = { app: bySid(sim([mk(1,'r1','景燃'), mk(2,'z01','景燃')], '景燃', 0), 'z21', true),
+                  hand: bySid(sim([mk(1,'r1','景燃'), mk(2,'z01','景燃'), mk(2,'z21','景燃')], '景燃', 0), 'z21', false) };
+      out.zr6 = { app: bySid(sim([mk(1,'r1','景燃'), mk(2,'z01','景燃')], '景燃', 6), 'z21', true),
+                  hand: bySid(sim([mk(1,'r1','景燃'), mk(2,'z01','景燃'), mk(2,'z21','景燃')], '景燃', 6), 'z21', false) };
+      // ---- ② 生产入口：派生段 vs 全新 token（四个 append 用户）----
+      var PANEL = { life: 20000, lifeBase: 20000, atk: 2000, def: 1000, crit: 1.6, cdm: 2.0, er: 1, hb: 10 };
+      function addsOf(tok, sd, chr){
+        Mech.setPanel(PANEL);
+        var v = Mech.hitAdds(tok, chr, sd, {}, 0);
+        Mech.setPanel(null);
+        return v;
+      }
+      function pairAdds(chr, chain, skillMain, skillDerived, prep){
+        ECHO_CONFIG[chr].chain = chain;
+        var sd = skillDef(chr, skillDerived);
+        var m = Mech.initTeam([chr], function(){ return false; });
+        var st = m.get(chr);
+        var bak = prep ? prep(st) : null;
+        var tHand = Mech.pre(m, { t: 2, chr: chr, skill: skillDerived }, sd, 2, {}, {});
+        var hand = addsOf(tHand, sd, chr);
+        var tMain = Mech.pre(m, { t: 2, chr: chr, skill: skillMain }, sd, 2, {}, {});
+        var main = addsOf(tMain, sd, chr);
+        var app = addsOf(tMain, sd, chr);
+        if (bak) bak();
+        return { hand: hand, main: main, app: app };
+      }
+      out.agst = pairAdds('奥古斯塔', 6, 'z21', 'z21', null);
+      out.yy = pairAdds('秧秧·玄翎', 1, 'e11', 'z52', function(st){
+        var b = st.res['xyPre']; st.res['xyPre'] = 4; return function(){ st.res['xyPre'] = b; };
+      });
+      out.fei = pairAdds('菲比', 6, 'e01', 'z21', function(st){
+        var a = st.res['shuzui'], b = st.res['gaojie'];
+        st.res['shuzui'] = false; st.res['gaojie'] = true;
+        return function(){ st.res['shuzui'] = a; st.res['gaojie'] = b; };
+      });
+      // 弗洛洛：通用块 sxbazm_p3 只在「穿这套」时实例化 ⇒ 临时把 set 换掉，跑完还原
+      var bakSet = ECHO_CONFIG['弗洛洛'].set;
+      ECHO_CONFIG['弗洛洛'].set = 'sxbazm';
+      out.fll = pairAdds('弗洛洛', 6, 'a21', 'a31', null);
+      ECHO_CONFIG['弗洛洛'].set = bakSet;
+      // ---- ③ 结算不放大：给「无 when」的 beforeHit 规则临时加 take ----
+      var S = window.DATA_STATES['景燃'], rule = S.rules[2];
+      var hadTake = Object.prototype.hasOwnProperty.call(rule, 'take'), oldTake = rule.take;
+      rule.take = { 命火: 20 };
+      var mS = Mech.initTeam(['景燃'], function(){ return false; });
+      var stS = mS.get('景燃');
+      stS.res['命火'] = 100;
+      var sdZ01 = skillDef('景燃','z01'), sdZ21 = skillDef('景燃','z21');
+      var tS = Mech.pre(mS, { t: 2, chr: '景燃', skill: 'z01' }, sdZ01, 2, {}, {});
+      Mech.setPanel(PANEL); Mech.hitAdds(tS, '景燃', sdZ01, {}, 0); Mech.setPanel(null);
+      out.p1 = stS.res['命火'];
+      Mech.setPanel(PANEL); out.settleApp = Mech.hitAdds(tS, '景燃', sdZ21, {}, 0); Mech.setPanel(null);
+      out.p2 = stS.res['命火'];
+      var tS2 = Mech.pre(mS, { t: 2, chr: '景燃', skill: 'z21' }, sdZ21, 2, {}, {});
+      Mech.setPanel(PANEL); out.settleHand = Mech.hitAdds(tS2, '景燃', sdZ21, {}, 0); Mech.setPanel(null);
+      if (hadTake) rule.take = oldTake; else delete rule.take;
+      // ---- ④ 反向自证：把 hitAdds 打回旧语义 ----
+      var origHA = Mech.hitAdds;
+      Mech.hitAdds = function(token, chr, sd, ts, rl){
+        var derived = !!(token && token.bhDone);
+        if (!derived) return origHA(token, chr, sd, ts, rl);
+        var stx = token.st, rules = (stx.def && stx.def.rules) || [], hid = [];
+        for (var i = 0; i < rules.length; i++) {
+          var r = rules[i];
+          if (r && r.on === 'hit' && r.phase === 'beforeHit') { hid.push([r, r.phase]); r.phase = '__old'; }
+        }
+        try { return origHA(token, chr, sd, ts, rl); }
+        finally { for (var k = 0; k < hid.length; k++) hid[k][0].phase = hid[k][1]; }
+      };
+      out.revApp = bySid(sim([mk(1,'r1','景燃'), mk(2,'z01','景燃')], '景燃', 0), 'z21', true);
+      out.revHand = bySid(sim([mk(1,'r1','景燃'), mk(2,'z01','景燃'), mk(2,'z21','景燃')], '景燃', 0), 'z21', false);
+      out.revAdds = (function(){
+        var sd = skillDef('奥古斯塔','z21');
+        var m = Mech.initTeam(['奥古斯塔'], function(){ return false; });
+        var t = Mech.pre(m, { t: 2, chr: '奥古斯塔', skill: 'z21' }, sd, 2, {}, {});
+        origHA(t, '奥古斯塔', sd, {}, 0);                       // 主命中（旧语义下也照跑）
+        return addsOf(m, t, sd, '奥古斯塔');                     // 派生段：旧语义下必须 {}
+      })();
+      Mech.hitAdds = origHA;
+      out.backApp = bySid(sim([mk(1,'r1','景燃'), mk(2,'z01','景燃')], '景燃', 0), 'z21', true);
+      // ---- ⑤ 逐字节还原 ----
+      out.bytes = JSON.stringify(window.DATA_STATES['景燃']) === B0
+        && JSON.stringify(window.DATA_STATES['奥古斯塔']) === B1
+        && JSON.stringify(window.DATA_STATES_GENERIC) === B2
+        && JSON.stringify(window.DATA_STATES['菲比']) === B3
+        && ECHO_CONFIG['弗洛洛'].set === bakSet;
+      return JSON.stringify(out);
+    })()`));
+    const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+    const oneArm = (r) => r.app.length > 0 && r.hand.length > 0 && r.app.every((v) => v === r.hand[0]);
+    const e2eOk = r779.zr0.app.length === 1 && eq(r779.zr0.app, r779.zr0.hand)
+      && r779.zr6.app.length === 3 && oneArm(r779.zr6);
+    // ② 派生段与「全新 token」逐位相同，且都不是空账（非退化）
+    const pairs = [r779.agst, r779.yy, r779.fei, r779.fll];
+    const pairOk = pairs.every((p) => JSON.stringify(p.hand) === JSON.stringify(p.app)
+      && Object.keys(p.app).length > 0 && JSON.stringify(p.main) === JSON.stringify(p.app));
+    // ③ 结算只跑一次：主命中后与派生段后余量相同；派生段的 add 与手写 token 逐位相同
+    const settleOk = r779.p1 === 55 && r779.p2 === r779.p1
+      && JSON.stringify(r779.settleApp) === JSON.stringify(r779.settleHand)
+      && r779.settleApp.fixAtk > 0;
+    // ④ 反向：旧语义下派生段 = 无 add 值（≠ 修后），手写行不受影响；还原 ⇒ 逐位复绿
+    const revOk779 = r779.revApp.length === 1 && r779.revHand.length === 1
+      && r779.revApp[0] !== r779.zr0.app[0]
+      && Object.keys(r779.revAdds).length === 0
+      && eq(r779.backApp, r779.zr0.app);
+    c779 = e2eOk && pairOk && settleOk && revOk779 && r779.bytes === true;
+    n779 = "分组[端到端/生产入口/结算一次/反向/还原]=" + JSON.stringify([e2eOk, pairOk, settleOk, revOk779, r779.bytes === true])
+      + "｜①景燃 @c0 追加=" + r779.zr0.app[0] + " 同刻手写=" + r779.zr0.hand[0]
+      + "；@c6 三发=[" + r779.zr6.app.join("/") + "] 手写=" + r779.zr6.hand[0]
+      + "｜②hitAdds 奥古斯塔 " + JSON.stringify(r779.agst.app)
+      + " / 弗洛洛(穿 sxbazm) " + JSON.stringify(r779.fll.app)
+      + " / 秧秧·玄翎 " + JSON.stringify(r779.yy.app)
+      + " / 菲比 " + JSON.stringify(r779.fei.app)
+      + "｜③命火 100 → 主命中后 " + r779.p1 + " → 派生段后 " + r779.p2 + "，派生段 add=" + JSON.stringify(r779.settleApp)
+      + "｜④旧语义：追加=" + r779.revApp[0] + "（手写仍 " + r779.revHand[0] + "）、派生段 add=" + JSON.stringify(r779.revAdds)
+      + "，还原后追加=" + r779.backApp[0] + "（逐位同=" + eq(r779.backApp, r779.zr0.app) + "）";
+  } catch (e) { n779 = "ERR " + (e && e.stack); }
+  add("C779", "append派生段吃beforeHit的add(手写行同口径·结算不放大·反向)", c779, n779);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };
