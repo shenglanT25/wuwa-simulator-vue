@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 291,
-    "total": 291
+    "supported": 293,
+    "total": 293
   },
   "resources": [
     {
@@ -5164,16 +5164,16 @@
       },
       "key": "linLgLast",
       "kind": "form",
-      "packageSha256": "97d2d4ebcd22cf12337bbecbb607f59b0dd978fd63e4b4caf4f65c1af4f3b349",
+      "packageSha256": "84dde8d35f2326702c81d650a9cee8d3dfa8cdb33dfdddaf18aaead21321d45b",
       "reasons": [],
       "rid": "琳奈.linLgLast",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          12,
-          6,
-          7,
-          8
+          10,
+          11,
+          15,
+          9
         ],
         "resource": "bundle.resources[key=\"linLgLast\"]",
         "sources": [],
@@ -5199,14 +5199,14 @@
       },
       "key": "linPatrol",
       "kind": "flag",
-      "packageSha256": "97d2d4ebcd22cf12337bbecbb607f59b0dd978fd63e4b4caf4f65c1af4f3b349",
+      "packageSha256": "84dde8d35f2326702c81d650a9cee8d3dfa8cdb33dfdddaf18aaead21321d45b",
       "reasons": [],
       "rid": "琳奈.linPatrol",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
-          12,
-          17
+          15,
+          20
         ],
         "resource": "bundle.resources[key=\"linPatrol\"]",
         "sources": [],
@@ -5228,9 +5228,73 @@
         "window": "na",
         "write": "supported"
       },
+      "key": "linYdLast",
+      "kind": "internal",
+      "packageSha256": "84dde8d35f2326702c81d650a9cee8d3dfa8cdb33dfdddaf18aaead21321d45b",
+      "reasons": [],
+      "rid": "琳奈.linYdLast",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "resource": "bundle.resources[key=\"linYdLast\"]",
+        "sources": [],
+        "stateWrites": [
+          "琳奈.linYdLast#set1",
+          "琳奈.linYdLast#set2",
+          "琳奈.linYdLast#set3",
+          "琳奈.linYdLast#set4"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "琳奈",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
+      "key": "linYdMode",
+      "kind": "internal",
+      "packageSha256": "84dde8d35f2326702c81d650a9cee8d3dfa8cdb33dfdddaf18aaead21321d45b",
+      "reasons": [],
+      "rid": "琳奈.linYdMode",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [
+          0
+        ],
+        "resource": "bundle.resources[key=\"linYdMode\"]",
+        "sources": [],
+        "stateWrites": [
+          "琳奈.linYdMode#set1"
+        ]
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "琳奈",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
+        "reader": "na",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "supported"
+      },
       "key": "xzcai",
       "kind": "count",
-      "packageSha256": "97d2d4ebcd22cf12337bbecbb607f59b0dd978fd63e4b4caf4f65c1af4f3b349",
+      "packageSha256": "84dde8d35f2326702c81d650a9cee8d3dfa8cdb33dfdddaf18aaead21321d45b",
       "reasons": [],
       "rid": "琳奈.xzcai",
       "sourceAnchors": {
@@ -5238,8 +5302,8 @@
           "琳奈.xzcai#use1"
         ],
         "legacyRules": [
-          3,
-          5
+          6,
+          8
         ],
         "resource": "bundle.resources[key=\"xzcai\"]",
         "sources": [
@@ -5262,22 +5326,24 @@
       },
       "key": "yudiao",
       "kind": "count",
-      "packageSha256": "97d2d4ebcd22cf12337bbecbb607f59b0dd978fd63e4b4caf4f65c1af4f3b349",
+      "packageSha256": "84dde8d35f2326702c81d650a9cee8d3dfa8cdb33dfdddaf18aaead21321d45b",
       "reasons": [],
       "rid": "琳奈.yudiao",
       "sourceAnchors": {
         "consumers": [
-          "琳奈.yudiao#use1"
+          "琳奈.yudiao#use1",
+          "琳奈.yudiao#use2"
         ],
         "legacyRules": [
-          0,
-          2
+          2,
+          3,
+          5
         ],
         "resource": "bundle.resources[key=\"yudiao\"]",
-        "sources": [],
-        "stateWrites": [
-          "琳奈.yudiao#set1"
-        ]
+        "sources": [
+          "琳奈.yudiao#src1"
+        ],
+        "stateWrites": []
       },
       "status": "supported"
     },
@@ -5294,7 +5360,7 @@
       },
       "key": "本色",
       "kind": "count",
-      "packageSha256": "97d2d4ebcd22cf12337bbecbb607f59b0dd978fd63e4b4caf4f65c1af4f3b349",
+      "packageSha256": "84dde8d35f2326702c81d650a9cee8d3dfa8cdb33dfdddaf18aaead21321d45b",
       "reasons": [],
       "rid": "琳奈.本色",
       "sourceAnchors": {
@@ -5303,9 +5369,9 @@
           "琳奈.本色#use2"
         ],
         "legacyRules": [
-          14,
-          15,
-          17
+          17,
+          18,
+          20
         ],
         "resource": "bundle.resources[key=\"本色\"]",
         "sources": [
@@ -5328,7 +5394,7 @@
       },
       "key": "流光",
       "kind": "count",
-      "packageSha256": "97d2d4ebcd22cf12337bbecbb607f59b0dd978fd63e4b4caf4f65c1af4f3b349",
+      "packageSha256": "84dde8d35f2326702c81d650a9cee8d3dfa8cdb33dfdddaf18aaead21321d45b",
       "reasons": [],
       "rid": "琳奈.流光",
       "sourceAnchors": {
@@ -5338,12 +5404,12 @@
           "琳奈.流光#use3"
         ],
         "legacyRules": [
+          10,
           11,
           14,
-          16,
           17,
-          7,
-          8
+          19,
+          20
         ],
         "resource": "bundle.resources[key=\"流光\"]",
         "sources": [
@@ -5368,7 +5434,7 @@
       },
       "key": "溢彩",
       "kind": "count",
-      "packageSha256": "97d2d4ebcd22cf12337bbecbb607f59b0dd978fd63e4b4caf4f65c1af4f3b349",
+      "packageSha256": "84dde8d35f2326702c81d650a9cee8d3dfa8cdb33dfdddaf18aaead21321d45b",
       "reasons": [],
       "rid": "琳奈.溢彩",
       "sourceAnchors": {
@@ -5377,10 +5443,10 @@
           "琳奈.溢彩#use2"
         ],
         "legacyRules": [
-          10,
-          11,
+          12,
           13,
-          9
+          14,
+          16
         ],
         "resource": "bundle.resources[key=\"溢彩\"]",
         "sources": [
@@ -9378,9 +9444,9 @@
       }
     },
     "data": {
-      "bytes": 1143553,
+      "bytes": 1148439,
       "file": "data/机制-状态.js",
-      "sha256": "2a7b892936585f2b1b127bc06eb5904c4410e2db11aa6dc93289f9ac5df690b0"
+      "sha256": "df8bb8faa746869684b2a3b13fd7f1000bc047237cb1e3d71e4287f8a5616039"
     },
     "engine": {
       "bytes": 1424107,
@@ -9388,14 +9454,14 @@
       "sha256": "09bc62579b33a977fe08d7d8b8f8c7e0dea891c9fef9e686901fef06099e5750"
     },
     "generator": {
-      "bytes": 24202,
+      "bytes": 24405,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "5af130387cb8ace550e7aa6256f4284059869772b22604b24d16d8739d70d58d"
+      "sha256": "b418b6bbc729abb3f21d50be4b06a82529fa9fb42d6d67f33ec3ac2c271a4727"
     },
     "packages": {
-      "bytes": 663290,
+      "bytes": 669131,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "a25cbed8032aefb26971d649dc1688cf9536ee690d34feb2224dc7039cf83b8d"
+      "sha256": "af590f5b3566a3d823dd0fd21674337032e03fed3faee7607f1dc94d0722653f"
     },
     "runtime": {
       "bytes": 104800,
@@ -9414,41 +9480,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 291,
+        "na": 293,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 291
+        "supported": 293
       },
       "reader": {
         "blocked": 0,
-        "na": 253,
+        "na": 255,
         "supported": 38
       },
       "target": {
         "blocked": 0,
-        "na": 288,
+        "na": 290,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 275,
+        "na": 277,
         "supported": 16
       },
       "window": {
         "blocked": 0,
-        "na": 235,
+        "na": 237,
         "supported": 56
       },
       "write": {
         "blocked": 0,
         "na": 6,
-        "supported": 285
+        "supported": 287
       }
     },
-    "supported": 291,
-    "total": 291
+    "supported": 293,
+    "total": 293
   }
 }
