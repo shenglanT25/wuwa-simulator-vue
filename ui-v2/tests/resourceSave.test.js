@@ -83,7 +83,7 @@ test('资源区两个按钮提交各自范围，保留待提交的倍率', async
   assert.deepEqual(applications, [{ mult: '70' }])
 })
 
-test('绯雪锻雪·归刃按原文上限 3 保存，4 钳到 3，0 与空值仍为 0', async t => {
+test('绯雪锻雪·归刃：编辑时拒绝越界 4 并留草稿，旧轴仍按上限 3 结算', async t => {
   const team = createTeamStore()
   const input = { version: 1, team: { main: '绯雪', sub1: null, sub2: null }, rows: [
     { t: 0, chr: '绯雪', skill: 'r11', mult: null, times: 1, res: 0 },
@@ -124,6 +124,10 @@ test('绯雪锻雪·归刃按原文上限 3 保存，4 钳到 3，0 与空值仍
   await save('3', false)
   assert.deepEqual(team.current.value.input.rows.map(row => row.res), [3, 0])
   await save('4', true)
+  assert.match(find(node => node.props.role === 'alert').text, /资源不得超过 3/)
+  assert.equal(resourceInput.props.value, '4')
+  assert.deepEqual(team.current.value.input.rows.map(row => row.res), [3, 0])
+  await save('3', true)
   assert.deepEqual(team.current.value.input.rows.map(row => row.res), [3, 3])
   await save('0', true)
   assert.deepEqual(team.current.value.input.rows.map(row => row.res), [0, 0])

@@ -9,6 +9,7 @@ const badges = computed(() => rowStatusBadges(props.row, props.derivedCount, pro
 
 <template>
   <span v-if="badges.length" class="row-badges" aria-label="本行特殊设置">
-    <span v-for="badge in badges" :key="badge" class="row-badge" :data-badge="badge">{{ badge }}</span>
+    <span v-for="badge in badges" :key="badge" class="row-badge" :data-badge="badge"
+      :title="badge === '起手' ? row.axisStartFields.join('、') : undefined">{{ badge }}</span>
   </span>
 </template>

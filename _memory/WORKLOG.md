@@ -16,8 +16,9 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
+| axis-editor-polish（`d89b406d`） | 输出轴编辑收尾 | ✅ 主库定向 81/81，8787 一次构建、双地址字节一致。来源报告 `_work/axis-editor-polish.md` |
 | buff-row-tracking（`303a9941`） | Buff 行内追踪 | ✅ 主库 88/88，第 18／56 步通过，8787 双地址字节一致；`_work/buff-row-tracking.md` |
-| ui-buff-integration（`5a8486a1cbaf9d2398`，主库） | UI 前三项 `77eb700d` → `04c96ff3`；Buff 门 `dc537fea` → `96efede4` | ✅ 2026-12-13；UI 定向 25/25、Buff 定向 4/4、第 56 步通过；一次构建，8787 双地址字节一致；未推送；报告 `_work/ui-buff-integration.md` |
+| ui-buff-integration | UI `04c96ff3`／Buff `96efede4` | ✅ 已归档，见 `_work/ui-buff-integration.md` |
 | axis-stability（lane · 0cc93c324acb4c39bb · parallel/axis-stability · 77148b54） | 起手/草稿保护、轴体检 | ✅ lane UI 502/502、九闸9/9；主库 `34d745be`；集成定向13/13、build 4,330,013 B；8787本机/10.77.116.130字节一致；未推送；报告 `_work/axis-stability-integration.md` |
 | ui-fixes-integration | 资源异常归属／穗穗延奏死字段，`9b3a11b7`／`d8e34aa8` | ✅ 已归档，未推送；报告 `_work/ui-fixes-integration.md`，收尾 `0f659e7f` |
 | resource-anomaly-owner-filter（lane · `parallel/resource-anomaly-owner-filter`，起点 `10a0b076`） | 资源异常按当前轴角色集合过滤；通配来源只贴所有者，点名技能跨角色仍归发生行；`resourceAnomaly.test.js` 15→19，生产源码 harness + 改坏必红 | ✅ 2026-12-12；lane ui-v2 486/486、test-engine 823/823、baseline 1255/1255；报告 `_work/resource-anomaly-owner-filter.md`；未推送 |

@@ -43,6 +43,9 @@ export const rowOverridesSource = String.raw`
       }
       return out;
     }
+    function deadResourceOverrideKeys(row, rule) {
+      return Object.keys(row.resourceOverrides ?? {}).filter(key => !rule || !['before', 'spend'].includes(key));
+    }
     function rowSettings(input, index, result) {
       applyInput(input);
       COND_GLOBAL = input.conditions ?? {};
@@ -78,8 +81,10 @@ export const rowOverridesSource = String.raw`
       for (const field of axisFieldDecl) axisFieldEffective[field.row] = firstFieldSource ? firstFieldSource[field.row] : undefined;
       // fieldsEffective 保留首行显式值契约。自动值另取本场快照，缺失时不猜 field.def。
       const fieldsInitial = initial?.values ?? {};
+      const trackedResource = resourceRule(row);
       return {
-        trackedResource: resourceRule(row),
+        trackedResource,
+        deadResourceOverrides: deadResourceOverrideKeys(row, trackedResource),
         resourceRecord: result.resourceLedger?.find(entry => entry.rowIndex === index),
         // ★ K1（parallel/dmg-queue-k1-pilot）：**牌型队列的只读视图**（引擎 result.seq[角色]，只含声明了
         //   types 的 K1 队列；没有 K1 队列的角色恒为 null ⇒ 面板不渲染这一段，老角色零变化）。
@@ -149,7 +154,7 @@ export const rowOverridesSource = String.raw`
       COND_GLOBAL = input.conditions ?? {};
       const row = { ...input.rows[index] };
       const skill = skillDef(row.chr, row.skill);
-      const integer = value => Math.max(0, Math.trunc(value));
+      const labels = { mult: '倍率', coopMult: '协同单段倍率', times: '次数', res: '资源', spend: '消耗', pre: '前置' };
       // ★ suisui-outro-ui-cleanup（2026-12-12）：**清除「无读者的存量行字段」**（行检查器那条「清除」按钮的落点）。
       //   只认 「pre」 一个键，且必须「本技能没有 「on:"manual"」 读者」才允许清 —— 判据与 「rowSettings.preUsable」
       //   **同源**（「rowInputReaders」）。**fail-closed**：别的键、有读者、本来就没有值 ⇒ 抛错，
@@ -165,18 +170,32 @@ export const rowOverridesSource = String.raw`
         if (row.pre == null) throw new RangeError('本行没有「前置」值');
         delete row.pre;
       }
-      for (const field of ['mult', 'coopMult', 'times', 'res', 'spend', 'pre']) {
+      if (Object.hasOwn(draft, '__clearResourceOverrides')) {
+        const dead = deadResourceOverrideKeys(row, resourceRule(row));
+        const keys = draft.__clearResourceOverrides;
+        if (Object.hasOwn(draft, 'resourceOverrides') || !Array.isArray(keys) || !keys.length || keys.some(key => !dead.includes(key))) {
+          throw new RangeError('只能清除本行没有读者的旧资源覆盖');
+        }
+        const retained = { ...row.resourceOverrides };
+        for (const key of keys) delete retained[key];
+        if (Object.keys(retained).length) row.resourceOverrides = retained;
+        else delete row.resourceOverrides;
+      }
+      for (const field of Object.keys(labels)) {
         if (!Object.hasOwn(draft, field)) continue;
         if (field === 'coopMult' && !(skill.coopSegments || []).length
           && !(skill.followUp || []).some(fu => skillDef(row.chr, fu.skill)?.coop))
           throw new RangeError('本动作没有协同段，不能手填协同单段倍率');
         const text = String(draft[field] ?? '').trim();
         const value = Number(text);
-        if (!Number.isFinite(value) || value < 0) throw new RangeError('行设置需要非负有限数值');
-        if (field === 'mult' || field === 'coopMult' || field === 'spend') row[field] = text === '' ? null : field === 'spend' ? integer(value) : value;
-        else if (field === 'times') row.times = Math.max(1, integer(value));
-        else if (field === 'res' && skill.resPerPoint) row.res = Math.min(skill.resMax || 50, integer(value));
-        else row[field] = integer(value);
+        const label = labels[field];
+        if (field === 'times' && text !== '' && (!Number.isSafeInteger(value) || value < 1)) throw new RangeError('次数须为正整数');
+        if (!Number.isFinite(value) || value < 0) throw new RangeError(label + '需要非负有限数值');
+        if (['res', 'spend', 'pre'].includes(field) && !Number.isSafeInteger(value)) throw new RangeError(label + '须为非负整数');
+        if (field === 'res' && skill.resPerPoint && value > (skill.resMax || 50)) {
+          throw new RangeError(label + '不得超过 ' + (skill.resMax || 50));
+        }
+        row[field] = text !== '' ? value : field === 'times' ? 1 : ['mult', 'coopMult', 'spend'].includes(field) ? null : 0;
       }
       for (const field of ['flag', 'skipBuffs', 'skipEffects', 'skipUtility']) {
         if (Object.hasOwn(draft, field)) row[field] = !!draft[field];
@@ -184,7 +203,16 @@ export const rowOverridesSource = String.raw`
       if (Object.hasOwn(draft, 'cond')) {
         const keys = condKeysOfRow(row);
         const { values, bad } = Engine.Cond.parse(draft.cond, keys.length === 1 ? keys[0] : null);
-        if (bad.length) throw new Error('未识别的条件写法：' + bad.join('、') + '（例如 彤华=60）');
+        if (bad.length) throw new Error('未识别的条件写法：' + bad.join('、') + '（例如 缚罪标记=1）');
+        const terms = Engine.Cond.terms() || {};
+        for (const [key, value] of Object.entries(values)) {
+          if (!Number.isFinite(value)) throw new RangeError('条件「' + key + '」需要有限数值');
+          if (!terms[key]?._deprecated) continue;
+          if (!Object.hasOwn(row.cond ?? {}, key) || Number(row.cond[key]) !== value) {
+            throw new RangeError('条件「' + key + '」已废弃，只能保留原值或移除');
+          }
+          values[key] = row.cond[key];
+        }
         row.cond = values;
       }
       if (Object.hasOwn(draft, 'buffStates')) {
@@ -225,8 +253,12 @@ export const rowOverridesSource = String.raw`
           delete row[key];
           return; // 原版对空串写 0，仅把非空输入交给它夹取。
         }
-        if (!Number.isFinite(Number(raw))) throw new RangeError(field.label + '需要有限数值');
-        return Number(raw);
+        const value = Number(raw);
+        if (!Number.isFinite(value)) throw new RangeError(field.label + '需要有限数值');
+        if (field.type === 'int' && !Number.isSafeInteger(value)) throw new RangeError(field.label + '须为整数');
+        if (field.min != null && value < field.min) throw new RangeError(field.label + '不得小于 ' + field.min);
+        if (field.max != null && value > field.max) throw new RangeError(field.label + '不得超过 ' + field.max);
+        return value;
       });
       return row;
     }

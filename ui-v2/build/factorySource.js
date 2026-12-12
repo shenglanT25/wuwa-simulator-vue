@@ -235,6 +235,7 @@ export function factorySource({ data, body, modelLoaderSource }) {
           const weaponName = wpOf(key).name || '';
           const first4c = first4cOf(key)?.name || '';
           return { slot, key, name: chrCN(key), chain: cfg.chain || 0,
+            axisFields: (axisFieldsDecl(key)?.fields ?? []).map(({ row, label }) => ({ row, label })),
             weapon: cfg.weapon || 1, weaponName, set: cfg.set, first4c, echo: echoLoadoutView(input, key),
             skills: (SKILLS[key] || []).map(({id, name, type, branch, group, sname}) => {
               // ★ parallel/skill-segments（阶段 1）：段表从**数据侧**读 —— 引擎 loadSkillsFor 的白名单

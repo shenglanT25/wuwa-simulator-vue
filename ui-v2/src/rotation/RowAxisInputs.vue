@@ -8,28 +8,47 @@ import { computed, ref, watch } from 'vue'
 // 本区把 `DATA_AXIS_ROW_INPUTS["<角色>|<技能>"]` 声明的几个轴级输入搬到本行旁边；
 // **写回仍是轴级 `axisInputs`（整条轴共用）**，不改成行级资源。
 const props = defineProps({ inputs: { type: Array, default: () => [] }, hint: Object, apply: Function })
-const draft = ref({})
+// 只保存编辑过的键；重算时更新未编辑字段，不覆盖未提交的原始输入。
+const edits = ref({})
 const error = ref('')
 const status = ref('')
-watch(() => props.inputs, list => {
-  const next = {}
-  for (const field of list ?? []) next[field.key] = String(field.value ?? field.def ?? '')
-  draft.value = next
-}, { deep: true, immediate: true })
-const dirty = computed(() => (props.inputs ?? []).some(field => String(field.value ?? field.def ?? '') !== draft.value[field.key]))
-function save() {
-  error.value = ''
-  status.value = ''
-  const patch = {}
-  for (const field of props.inputs ?? []) {
-    const raw = draft.value[field.key]
-    const num = Number(raw)
-    if (!Number.isFinite(num)) { error.value = `「${field.label}」需要数值`; return }
-    const min = field.min ?? -Infinity, max = field.max ?? Infinity
-    patch[field.key] = Math.max(min, Math.min(max, num))
+const fieldValue = field => edits.value[field.key] ?? String(field.value ?? field.def ?? '')
+const dirty = computed(() => props.inputs.some(field => Object.hasOwn(edits.value, field.key)))
+watch(() => props.inputs.map(field => field.key).join('|'), () => {
+  edits.value = {}
+  error.value = status.value = ''
+})
+function edit(field, value) {
+  if (value === String(field.value ?? field.def ?? '')) delete edits.value[field.key]
+  else edits.value[field.key] = value
+  error.value = status.value = ''
+}
+function validate(field, raw) {
+  const value = Number(raw)
+  if (field.type === 'select') {
+    if (!field.opts?.some(option => String(option.v) === raw)) return '请选择有效选项'
+  } else {
+    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw.trim()) || !Number.isFinite(value)) return '请输入有效数值'
+    if (field.type === 'int' && !Number.isSafeInteger(value)) return '请输入整数'
   }
+  if (field.min != null && value < field.min) return `不得小于 ${field.min}`
+  if (field.max != null && value > field.max) return `不得超过 ${field.max}`
+  return ''
+}
+function save() {
+  error.value = status.value = ''
+  const patch = {}
+  for (const field of props.inputs) {
+    if (!Object.hasOwn(edits.value, field.key)) continue
+    const raw = edits.value[field.key]
+    const failure = validate(field, raw)
+    if (failure) { error.value = `「${field.label}」${failure}`; return }
+    patch[field.key] = Number(raw)
+  }
+  if (!Object.keys(patch).length) return
   const message = props.apply?.(patch) ?? ''
   if (message) { error.value = message; return }
+  edits.value = {}
   status.value = '已写入轴级输入并重算'
 }
 </script>
@@ -41,12 +60,12 @@ function save() {
     <div class="rai-grid">
       <label v-for="field in inputs" :key="field.key">
         <span class="rai-label">{{ field.label }}<span v-if="field.unit" class="rai-unit">（{{ field.unit }}）</span></span>
-        <select v-if="field.type === 'select'" :value="draft[field.key]" :aria-label="field.label"
-          @change="draft[field.key] = $event.target.value">
+        <select v-if="field.type === 'select'" :value="fieldValue(field)" :aria-label="field.label"
+          @change="edit(field, $event.target.value)">
           <option v-for="option in field.opts ?? []" :key="option.v" :value="option.v">{{ option.label }}</option>
         </select>
-        <input v-else type="number" :min="field.min" :max="field.max" :step="field.type === 'int' ? 1 : 'any'"
-          :aria-label="field.label" :value="draft[field.key]" @input="draft[field.key] = $event.target.value">
+        <input v-else type="text" :inputmode="field.type === 'int' ? 'numeric' : 'decimal'"
+          :aria-label="field.label" :value="fieldValue(field)" @input="edit(field, $event.target.value)">
       </label>
     </div>
     <p v-if="inputs.some(field => field.note)" class="rai-note">

@@ -32,7 +32,7 @@ const emit = defineEmits(['change'])
         </select>
       </label>
       <ResourceAutoReadout v-if="before == null" :values="beforeValues" />
-      <input v-else type="number" min="0" max="150" step="1" required
+      <input v-else type="number" data-edit-resource min="0" max="150" step="1" required
         aria-label="手填释放前焰光点数" :value="before" @input="emit('change', 'blazeBefore', $event.target.value)">
     </div>
     <div v-if="rule.canSpend" class="blaze-control">
@@ -44,7 +44,7 @@ const emit = defineEmits(['change'])
         </select>
       </label>
       <ResourceAutoReadout v-if="spend == null" :values="spendValues" />
-      <input v-else type="number" min="0" step="1" required
+      <input v-else type="number" data-edit-resource min="0" step="1" required
         aria-label="手填实际消耗焰光点数" :value="spend" @input="emit('change', 'spend', $event.target.value)">
     </div>
     <p>释放前焰光自动沿用本轴结算，手填可设为 0，本行池上限 {{ rule.cap }} 点。</p>

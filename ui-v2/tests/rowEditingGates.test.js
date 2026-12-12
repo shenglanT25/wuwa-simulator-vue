@@ -108,7 +108,7 @@ test('条件区：固定提示「不会写入资源层数」+ 已废弃术语显
   const server = await componentServer(t)
   const { default: Form } = await server.ssrLoadModule('/src/rotation/RowOverrideForm.vue.test-client.js')
   const html = await renderToString(createSSRApp(Form, {
-    row: { skill: 'r11', res: 0, cond: { 雪锈: 3 } },
+    row: { skill: 'r11', res: 0, cond: { 雪锈: 3, 烟岚攻击提升: 1 } },
     settings: { mult: 50, resource: { label: '锻雪·归刃', kind: 'mult' }, fields: [], preUsable: false, spendUsable: false,
       conditionKeys: ['雪锈', '烟岚攻击提升'],
       conditionTerms: { 雪锈: { unit: '层', hint: '雪锈层数' }, 烟岚攻击提升: { unit: '层', _deprecated: true } },
@@ -121,7 +121,8 @@ test('条件区：固定提示「不会写入资源层数」+ 已废弃术语显
   assert.match(html, /data-cond-chips/)
   assert.match(html, /雪锈 = 3/)
   assert.match(html, /data-cond-deprecated/)
-  assert.match(html, /烟岚攻击提升（已废弃）/)
+  assert.match(html, /烟岚攻击提升 = 1（已废弃）/)
+  assert.doesNotMatch(html, /<option[^>]*value="烟岚攻击提升"/)
 })
 
 test('条件结构化编辑写回同一份文本（高级框仍是唯一提交口）', async t => {
@@ -142,7 +143,7 @@ test('条件结构化编辑写回同一份文本（高级框仍是唯一提交�
   await nextTick()
   byText('添加条件')?.props.onClick?.()
   await nextTick()
-  const text = find(node => node.props.placeholder === '例如 彤华=60')
+  const text = find(node => node.props.placeholder === '例如 缚罪标记=1')
   assert.equal(text?.props.value, '雪锈=3')
 })
 

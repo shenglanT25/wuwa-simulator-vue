@@ -17,7 +17,7 @@ test('体检与逐行检查器生产判据一致，事件跳过，显式零、�
   const rows = getAxisInspection(input, result)
   for (const i of [1, 2]) assert.deepEqual(JSON.parse(JSON.stringify(rows[i].settings)), getRowSettings(input, i, result))
   const issues = selectAxisHealth({ rows, result })
-  assert.ok(issues.some(i => i.rowIndex === 1 && i.code === 'missing-badge' && i.evidence.includes('xl=0')))
+  assert.ok(!issues.some(i => i.rowIndex === 1 && ['missing-badge', 'ignored-seed'].includes(i.code)))
   assert.ok(issues.some(i => i.rowIndex === 2 && i.code === 'dead-field' && i.key === 'pre'))
   assert.ok(issues.some(i => i.rowIndex === 2 && i.code === 'stuck-badge' && i.evidence.includes('old')))
   assert.ok(!issues.some(i => i.key === 'flag'))

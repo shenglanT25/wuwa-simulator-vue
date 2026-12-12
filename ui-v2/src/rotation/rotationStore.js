@@ -27,9 +27,11 @@ export function createRotationStore({ current, replaceRows, replaceAxis, error }
   const rows = computed(() => {
     const state = current.value
     if (!state) return []
+    const fieldsByActor = new Map(state.members.flatMap(member => [[member.key, member.axisFields], [member.name, member.axisFields]]))
+    const activeSeedRows = new Set(Object.values(state.result.axisInitial ?? {}).map(initial => initial.rowIndex))
     return selectDamageRows(state.result).map((row, index) => {
       const source = state.input.rows[index]
-      return { ...withRowBadgeFields(row, source), key: keyOf(source) }
+      return { ...withRowBadgeFields(row, source, activeSeedRows.has(index) ? fieldsByActor.get(source.chr) : []), key: keyOf(source) }
     })
   })
   const edit = (action, key) => editRow(current.value?.input.rows ?? [], action, key, keys, keyOf, replaceRows)

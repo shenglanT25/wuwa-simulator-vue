@@ -1,4 +1,4 @@
-import { rowStatusBadges } from './axisRowBadges.js'
+import { explicitAxisStartFields } from './axisRowBadges.js'
 import { anomalySummary, blockingAnomalies } from './resourceAnomaly.js'
 
 export const priorities = ['P0', 'P1', 'P2', 'P3']
@@ -6,7 +6,6 @@ const present = value => value != null && value !== ''
 const time = value => Number(value.toFixed(6))
 
 function inspectFields(row, settings, report) {
-  const badges = rowStatusBadges(row)
   for (const field of settings.deadFields ?? []) {
     report('P2', 'dead-field', '手改字段没有读者', `${field.label} ${field.key}=${field.value}，可在本行设置清除`, 'dead', field.key)
   }
@@ -16,9 +15,9 @@ function inspectFields(row, settings, report) {
   for (const term of Object.keys(row.cond ?? {})) {
     if (settings.conditionTerms?.[term]?._deprecated) report('P2', 'dead-field', '已废弃条件仍标手改', `${term}=${row.cond[term]}`, 'conditions', term)
   }
-  const unknown = Object.keys(row.resourceOverrides ?? {}).filter(key => !settings.trackedResource || !['before', 'spend'].includes(key))
-  if (unknown.length && badges.includes('资源')) {
-    report('P2', 'stuck-badge', '资源徽章包含无法编辑的覆盖', `resourceOverrides 中的 ${unknown.join('、')} 没有可用控件`, 'settings')
+  const unknown = settings.deadResourceOverrides ?? []
+  if (unknown.length) {
+    report('P2', 'stuck-badge', '本行有旧资源覆盖', `可在本行设置清除：${unknown.join('、')}`, 'settings')
   }
   const decl = settings.resourceStates?.rows
   if (decl) {
@@ -26,17 +25,11 @@ function inspectFields(row, settings, report) {
     const extra = new Set(['before', 'after'].flatMap(k => Object.keys(row.resourceStateOverrides?.[k] ?? {})).filter(k => !keys.has(k)))
     if (extra.size) report('P2', 'unknown-resource', '存在未声明的资源覆盖', [...extra].join('、'), 'resources', [...extra][0])
   }
-  const fields = (settings.fields ?? []).filter(field => present(row[field.row]))
-  if (fields.length) {
-    const evidence = fields.map(f => `${f.label} ${f.row}=${row[f.row]}`).join('、')
-    if (settings.fieldsActive === false) {
-      report('P2', 'ignored-seed', '本行起手字段不生效', `${evidence}，仅第 ${settings.fieldsFirstRow} 步生效`, 'inactive')
-    } else if (!badges.includes('资源')) {
-      report('P3', 'missing-badge', '显式起手值未标资源徽章', evidence, 'seed', fields[0].row)
-    }
+  const fields = explicitAxisStartFields(row, settings.fields)
+  if (fields.length && settings.fieldsActive === false) {
+    report('P2', 'ignored-seed', '本行起手字段不生效', `${fields.join('、')}，仅第 ${settings.fieldsFirstRow} 步生效`, 'inactive')
   }
-  if (row.switchPolicy && !row.segPlan) report('P2', 'orphan-policy', '切人策略未启用', '存有 switchPolicy，未启用 segPlan', 'plan')
-  else if (row.segPlan && !badges.includes('手改')) report('P3', 'missing-badge', '段计划未标手改', Object.keys(row.segPlan).join('、') || 'segPlan', 'plan')
+  if (row.switchPolicy != null && row.segPlan == null) report('P2', 'orphan-policy', '切人策略未启用', '存有 switchPolicy，未启用 segPlan', 'plan')
 }
 
 // red 可能只是候选。只报与“角色未享受”标签矛盾或缺证据的项，不重写引擎状态。

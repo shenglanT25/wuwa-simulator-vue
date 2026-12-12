@@ -25,7 +25,7 @@ test('体检入口 → 筛选 → 定位 → 改倍率重算 → 再定位，拒
   const { default: View } = await server.ssrLoadModule('/src/rotation/RotationView.vue.test-client.js')
   const team = createTeamStore()
   assert.ok(team.restoreInput({ version: 1, team: { main: '绯雪', sub1: '穗穗', sub2: '守岸人' }, rows: [
-    { t: 1, chr: '绯雪', skill: 'a02', times: 1, xl: 0 },
+    { t: 1, chr: '绯雪', skill: 'a02', times: 1, xl: 0, resourceOverrides: { old: 1 } },
     { t: 2, chr: '穗穗', skill: '延1', times: 1, pre: 600 },
   ] }), team.error.value)
   const rotation = createRotationStore(team)
@@ -43,10 +43,11 @@ test('体检入口 → 筛选 → 定位 → 改倍率重算 → 再定位，拒
   const before = JSON.stringify(team.current.value.input)
   await click(attr('data-axis-health'))
   assert.ok(panel().open)
-  assert.ok(issue('dead-field') && issue('missing-badge'))
-  await click(find(n => n.props['data-filter'] === 'P3'))
+  assert.ok(issue('dead-field') && issue('stuck-badge'))
+  await click(find(n => n.props['data-filter'] === 'P0'))
   assert.equal(issue('dead-field'), undefined)
-  await locate('missing-badge')
+  await click(find(n => n.props['data-filter'] === 'P2'))
+  await locate('stuck-badge')
   assert.ok(!panel().open)
   assert.equal(JSON.stringify(team.current.value.input), before)
   field().props.onInput({ target: { value: '2' } })

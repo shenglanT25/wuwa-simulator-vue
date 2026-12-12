@@ -22,7 +22,7 @@ const emit = defineEmits(['change'])
           <option value="auto">自动</option><option value="manual">手动</option>
         </select>
       </label>
-      <input v-if="overrides?.[key] != null" :aria-label="label + '手填点数'" type="number" min="0" :max="rule.cap" step="1" :value="overrides[key]" @input="emit('change', key, $event.target.value === '' ? '' : Number($event.target.value))">
+      <input v-if="overrides?.[key] != null" data-edit-resource :aria-label="label + '手填点数'" type="number" min="0" :max="rule.cap" step="1" :value="overrides[key]" @input="emit('change', key, $event.target.value === '' ? '' : Number($event.target.value))">
       <ResourceAutoReadout v-else :values="autoValues(record, key)" />
       <small v-if="key === 'before' && overrides?.[key] == null && record?.unknownGain">常规回复量未记录</small>
     </div>

@@ -115,7 +115,7 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
     <template v-else-if="row">
       <p class="drawer-row-summary">
         <span class="drawer-row-title" :title="rowTitle">{{ rowTitle }}</span>
-        <span class="drawer-row-time">{{ row.t }} 秒</span>
+        <span class="drawer-row-time">{{ format.format(row.t) }} 秒</span>
       </p>
       <p v-if="row.skill !== '进战'" class="skill-types">
         <span>技能类型 <b data-skill-types>{{ skillTypes.join(' / ') || '未记录' }}</b></span>
@@ -139,7 +139,7 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
     <slot v-if="!followUp && !unknownGroup" />
     <!-- ★ resource-buff-editing：本行的轴级输入快捷框（穗穗 芳菲信/间隔）→ 写回轴级 axisInputs -->
     <RowAxisInputs v-if="row && !followUp && !unknownGroup && editContext?.settings?.axisQuickInputs?.length"
-      :inputs="editContext.settings.axisQuickInputs" :hint="editContext.settings.manualHint" :apply="applyAxisInputs" />
+      :key="rowKey ?? row.rowIndex" :inputs="editContext.settings.axisQuickInputs" :hint="editContext.settings.manualHint" :apply="applyAxisInputs" />
     <!-- ★ resource-buff-editing：资源流转（前值/后值/差值 + 显式覆盖）与 Buff 流转（来源/关闭原因） -->
     <ResourceFlowSection v-if="row && !followUp && !unknownGroup && editContext?.settings"
       ref="resourceFlow" :key="rowKey ?? row.rowIndex"

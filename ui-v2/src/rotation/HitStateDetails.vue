@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { formatSeconds } from './skillSegments.js'
 
 const props = defineProps({ hit: Object, showShaoguang: { type: Boolean, default: true }, explicitMissing: Boolean })
 const number = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
@@ -47,7 +48,7 @@ const harmonize = computed(() => Number.isFinite(props.hit?.hg?.v) ? props.hit.h
     </template>
     <h4>目标状态快照（只读）</h4>
     <ul v-if="Object.keys(hit.targetState ?? {}).length">
-      <li v-for="(state, name) in hit.targetState" :key="name">{{ name }} · {{ state.stacks }} 层 · 截止 {{ state.until }} 秒</li>
+      <li v-for="(state, name) in hit.targetState" :key="name">{{ name }} · {{ state.stacks }} 层 · 截止 {{ formatSeconds(state.until) }} 秒</li>
     </ul>
     <p v-else>{{ hit.targetState ? '这份快照没有目标状态条目。' : '引擎未记录本次命中的目标状态快照。' }}</p>
   </section>

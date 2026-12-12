@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import AxisStartFields from './AxisStartFields.vue'
+import RowConditions from './RowConditions.vue'
 import BlazeControls from './BlazeControls.vue'
 import RowBuffOverrides from './RowBuffOverrides.vue'
 import TrackedResource from './TrackedResource.vue'
@@ -27,57 +28,20 @@ const manualResource = ref(Number(props.row.res) > 0)
 watch(() => props.row.res, value => {
   if (!Object.hasOwn(draft.value, 'res')) manualResource.value = Number(value) > 0
 })
-const conditionText = computed(() => Object.entries(props.row.cond ?? {}).map(([key, value]) => `${key}=${value}`).join(' '))
-// ★ resource-buff-editing：结构化条件编辑（术语 + 数值）。
-//   轴行条件的**比较运算**由 Buff 声明侧（`DATA_BUFFS[].cond` 的 op/v）决定，行内只能给「这个术语当前的数值」
-//   ⇒ 这里只做「术语 + 数值」，不摆一个会被忽略的运算符下拉（那是新造的假入口）。
-//   `draft.cond` 仍是唯一提交口（序列化成引擎 `Engine.Cond.parse` 认的同一份文本）。
-const conditionSource = computed(() => draft.value.cond ?? conditionText.value)
-const conditionRows = computed(() => {
-  if (draft.value.cond == null) return Object.entries(props.row.cond ?? {}).map(([key, value]) => ({ key, value: String(value) }))
-  const out = []
-  for (const token of String(draft.value.cond).split(/[;；,，、\s]+/)) {
-    const match = token.match(/^(.*?)\s*(?:>=|<=|==|>|<|=|：|:)\s*(-?\d+(?:\.\d+)?)$/)
-    if (match && match[1].trim()) out.push({ key: match[1].trim(), value: match[2] })
-  }
-  return out
-})
-const newTerm = ref('')
-const newValue = ref('')
-function writeConditions(rows) {
-  draft.value.cond = rows.filter(row => row.key).map(row => `${row.key}=${row.value}`).join(' ')
-}
-function addCondition() {
-  if (!newTerm.value || newValue.value === '') return
-  const rows = conditionRows.value.filter(row => row.key !== newTerm.value)
-  rows.push({ key: newTerm.value, value: String(newValue.value) })
-  writeConditions(rows)
-  newValue.value = ''
-}
-function removeCondition(index) {
-  writeConditions(conditionRows.value.filter((_, i) => i !== index))
-}
 const flags = [
   ['flag', '满足前置／条件'], ['skipBuffs', '关闭本行触发的 Buff'],
   ['skipEffects', '关闭本行附加效应'], ['skipUtility', '关闭本行治疗／护盾等辅助效果'],
 ]
-// ★ N3（2026-12-12）：轴行字段是**轴起手值** —— 引擎只读本角色第一条动作行。
-//   非首行不再渲染输入框（禁止「填了却没有一点提示」的静默无效），并把本行已存的旧值点名列出
-//   （旧轴兼容：值原样留在 row 上，不删不改，只是不再给新的输入口）。
-const axisFieldValues = computed(() => (props.settings.fields ?? [])
-  .map(field => ({ label: field.label, value: props.row?.[field.row], effective: props.settings.fieldsEffective?.[field.row] }))
-  .filter(item => item.value !== undefined && item.value !== null && item.value !== '')
-  // 与首行同值的旧值只是冗余，不点名（旧卡常有整列同值）；只有「本行与生效值不同」才算静默无效的风险。
-  .filter(item => String(item.value) !== String(item.effective ?? '')))
-
 function toggleResource(event) {
   const { used, cap } = resource.value
   manualResource.value = event.target.checked
   draft.value.res = manualResource.value ? String(Math.max(1, Math.min(cap, used || cap))) : '0'
 }
 
-function saveResourceEdits(sameSkill) {
+function saveResourceEdits(sameSkill, event) {
   resourceStatus.value = ''
+  resourceError.value = invalidNumberMessage(event?.currentTarget?.form?.querySelectorAll('[data-edit-resource]'))
+  if (resourceError.value) return
   const edits = resourceEdits.value
   if (resource.value.blaze && edits.spend === '') {
     resourceError.value = '请填写手动消耗量，或切换为自动'
@@ -91,7 +55,16 @@ function saveResourceEdits(sameSkill) {
   resourceStatus.value = sameSkill ? `已应用到 ${result.count} 行并重算` : '已应用到本行并重算'
 }
 
-function submit() {
+function invalidNumberMessage(controls = []) {
+  const invalid = [...controls].find(input => input.validity?.badInput || input.validity?.valueMissing)
+  if (!invalid) return ''
+  const label = invalid.getAttribute('aria-label') || invalid.labels?.[0]?.textContent.trim()
+  invalid.focus()
+  return `${label || '本行设置'}需要有效数值`
+}
+function submit(event) {
+  error.value = invalidNumberMessage(event.currentTarget?.elements)
+  if (error.value) return
   error.value = props.apply(mergeResourceDraft(props.row, draft.value))
   if (!error.value) {
     if (Object.hasOwn(draft.value, 'res')) manualResource.value = Number(draft.value.res) > 0
@@ -101,22 +74,24 @@ function submit() {
   }
 }
 
-// ★ suisui-outro-ui-cleanup（2026-12-12）：「清除」无读者的存量行字段（`settings.deadFields`）。
-//   为什么单独一个函数而不是走 `draft`：这些字段**没有输入框**（按 `preUsable` 隐藏），draft 里永远不会
-//   有它们的键 ⇒ 只能直接派发 `{ __clear: [...] }`（落点 `parseRowOverrides`，那边 fail-closed 复核读者）。
-//   判据留在数据/引擎侧：UI 只把「引擎判定为无读者」的那几个键原样交上去，不自己判断谁能清。
 function clearDeadFields() {
   error.value = ''
   const keys = (props.settings.deadFields ?? []).map(field => field.key)
   if (!keys.length) return
   error.value = props.apply({ __clear: keys }) ?? ''
 }
+
+function clearLegacyResources() {
+  resourceStatus.value = ''
+  resourceError.value = props.apply({ __clearResourceOverrides: props.settings.deadResourceOverrides }) ?? ''
+  if (!resourceError.value) resourceStatus.value = '已清除旧资源覆盖并重算'
+}
 </script>
 
 <template>
   <details class="row-settings" open>
     <summary>本行设置</summary>
-    <form @submit.prevent="submit">
+    <form novalidate @submit.prevent="submit">
       <fieldset>
         <legend>倍率与资源</legend>
         <div class="row-inputs">
@@ -138,11 +113,11 @@ function clearDeadFields() {
             :values="resource.manual === false ? [['实际使用', resource.used, '层']] : []" />
           <label v-if="!settings.trackedResource && (!resource.blaze || resource.blazeMult) && (!resource.shaoguang || manualResource)"
             :title="resource.blaze ? undefined : resource.hint">{{ resource.blaze ? '资源列焰光（额外倍率）' : resource.label }}{{ resource.auto && !manualResource ? '（自动）' : '' }}<span class="res-kind" data-res-kind>{{ resourceKindLabel(resource.kind) }}</span>
-            <input type="number" min="0" step="1" :max="resource.cap" :disabled="resource.auto && !manualResource"
+            <input data-edit-resource type="number" min="0" step="1" :max="resource.cap" :disabled="resource.auto && !manualResource"
               :value="draft.res ?? row.res ?? 0" @input="draft.res = $event.target.value">
           </label>
           <label v-if="!settings.trackedResource && !resource.shaoguang && !resource.blaze && settings.spendUsable">消耗（本技能读取）
-            <input type="number" min="0" step="1" placeholder="自动" :value="draft.spend ?? row.spend ?? ''"
+            <input data-edit-resource type="number" min="0" step="1" placeholder="自动" :value="draft.spend ?? row.spend ?? ''"
               @input="draft.spend = $event.target.value">
             <ResourceAutoReadout v-if="(draft.spend ?? row.spend ?? '') === ''" />
           </label>
@@ -161,17 +136,19 @@ function clearDeadFields() {
           <p v-if="resource.auto && resource.used != null">上次结算使用 {{ resource.label }} {{ resource.used }} 点。</p>
           <p>消耗填 0 表示明确不消耗。资源与消耗仅在原版技能或机制读取时生效。</p>
         </template>
+        <p v-if="settings.deadResourceOverrides?.length" data-legacy-resource role="note">
+          本行不读取的旧资源覆盖：{{ settings.deadResourceOverrides.join('、') }}。
+          <button type="button" data-clear-legacy-resource @click="clearLegacyResources">清除旧资源覆盖</button>
+        </p>
         <div class="resource-save">
-          <button type="button" :disabled="!Object.keys(resourceEdits).length" @click="saveResourceEdits(false)">保存资源到本行</button>
-          <button type="button" :disabled="!Object.keys(resourceEdits).length" @click="saveResourceEdits(true)">保存资源到同技能行</button>
+          <button type="button" :disabled="!Object.keys(resourceEdits).length" @click="saveResourceEdits(false, $event)">保存资源到本行</button>
+          <button type="button" :disabled="!Object.keys(resourceEdits).length" @click="saveResourceEdits(true, $event)">保存资源到同技能行</button>
         </div>
         <p>同技能行仅指当前方案内同一角色、同一技能的已有行。</p>
         <p v-if="resourceError" role="alert" class="row-settings-error">{{ resourceError }}</p>
         <p v-else-if="resourceStatus && !Object.keys(resourceEdits).length" role="status">{{ resourceStatus }}</p>
         <slot v-if="resource.shaoguang || resource.blaze" />
       </fieldset>
-      <!-- ★ resource-anomaly-consumption（2026-12-11）：资源生成/消耗/被动/异常收进一个分区，
-           异常提示与解决操作集中在资源区顶部（不再散落在平铺表单里）。 -->
       <RowResourceSection :anomalies="settings.resourceAnomalies ?? []" :gen="settings.resourceGenRows ?? []"
         :fixes="settings.resourceFixes" :apply="apply" :skill="row.skill" :rules="resourceRules"
         :apply-rules="applyResourceRules" :rule-visible="!!(settings.trackedResource?.unknownGain && resourceRules)"
@@ -182,24 +159,11 @@ function clearDeadFields() {
           <label v-if="settings.preUsable">前置{{ settings.manualHint?.what ? ` · ${settings.manualHint.what}` : '' }}
             <input type="number" min="0" step="1" :value="draft.pre ?? row.pre ?? 0" @input="draft.pre = $event.target.value">
           </label>
-          <!-- ★ N3：轴起手值只在本角色第一条动作行渲染。非首行给明确警告 —— 不许静默无效。 -->
-          <AxisStartFields v-if="settings.fieldsActive" :row="row" :settings="settings" :edits="draft.fields"
+          <AxisStartFields v-if="settings.fields?.length" :row="row" :settings="settings" :edits="draft.fields"
             @change="(key, value) => (draft.fields ??= {})[key] = value" />
-          <p v-else-if="(settings.fields ?? []).length" class="axis-fields-off" data-axis-fields-inactive role="note">
-            轴起手值（{{ settings.fields.map(field => field.label).join('、') }}）只在
-            <b>{{ settings.fieldsFirstRow > 0 ? `第 ${settings.fieldsFirstRow} 步` : '本角色第一条动作行' }}</b>
-            生效 —— 引擎只读该角色最早执行的动作行，跳过事件与进战标记；本行填的值<b>不会进计算</b>，所以这里不再给输入框。
-            <span v-if="axisFieldValues.length" data-axis-fields-stale>
-              本行已存：{{ axisFieldValues.map(item => `${item.label} ${item.value}`).join('、') }}（引擎不读，改到那一行才会生效）。
-            </span>
-          </p>
         </div>
         <p v-if="settings.preUsable">{{ settings.manualHint?.note || '原版有对应前置规则时才读取前置数值。' }}</p>
         <p v-else data-pre-hidden>本技能没有「前置」读者（引擎不读这一列），所以不显示前置输入。</p>
-        <!-- ★ suisui-outro-ui-cleanup（2026-12-12）：无读者的存量「前置」值必须**看得见、清得掉**。
-             旧样子：输入框按 preUsable 隐藏 ⇒ 值留在线上了，用户既看不到也删不掉，状态列却一直显示「手改」
-             （实证：穗穗延1 `pre:600`）。清除按钮只清 `deadFields`（引擎判定无读者的键），落点
-             `parseRowOverrides` 的 `__clear` 分支，那边会按同一份读者判据 fail-closed 复核。 -->
         <p v-if="(settings.deadFields ?? []).length" class="dead-fields" data-dead-fields role="note">
           本行还存着引擎<b>不读</b>的字段：{{ settings.deadFields.map(field => `${field.label} ${field.value}`).join('、') }}
           —— 它不改变任何数值（伤害 / 翾舞次数都不动），只是让状态列显示「手改」。
@@ -209,35 +173,7 @@ function clearDeadFields() {
           「满足前置／条件」勾着：这一列<b>有</b>通用读者（视为获得 1 层同奏 + Buff 的「需要满足」门），
           所以不随上面一起清；只想去掉状态列的「手改」，请自己取消勾选后再「应用到本行并重算」。
         </p>
-        <p v-if="settings.fieldsActive" class="axis-fields-on" data-axis-fields-active>
-          轴起手值只在本角色最早执行的动作行生效。清空或点「恢复自动」后应用到本行，按引擎初值重算。手填 0 会保留显式零值。
-        </p>
-        <div class="cond-block">
-          <p class="cond-note" data-cond-note>条件只决定 Buff 是否生效，<b>不会写入资源层数</b>。要改【雪锈】/【黯核】这类层数，请用上面的行字段或「资源流转」。</p>
-          <ul v-if="conditionRows.length" class="cond-chips" data-cond-chips>
-            <li v-for="(item, index) in conditionRows" :key="`${item.key}-${index}`">
-              <span>{{ item.key }} = {{ item.value }}</span>
-              <button type="button" :aria-label="`移除条件 ${item.key}`" @click="removeCondition(index)">×</button>
-            </li>
-          </ul>
-          <div v-if="settings.conditionKeys.length" class="cond-add">
-            <select :value="newTerm" aria-label="条件术语" @change="newTerm = $event.target.value">
-              <option value="">选择术语</option>
-              <option v-for="key in settings.conditionKeys" :key="key" :value="key"
-                :title="settings.conditionTerms?.[key]?.hint">{{ key }}{{ settings.conditionTerms?.[key]?._deprecated ? '（已废弃）' : '' }}</option>
-            </select>
-            <input type="number" step="any" aria-label="条件数值" placeholder="数值"
-              :value="newValue" @input="newValue = $event.target.value">
-            <button type="button" :disabled="!newTerm || newValue === ''" @click="addCondition">添加条件</button>
-          </div>
-          <p class="cond-terms">可用术语 {{ settings.conditionKeys.join('、') || '（本行没有可用术语）' }}</p>
-          <p v-if="settings.conditionKeys.some(key => settings.conditionTerms?.[key]?._deprecated)" class="cond-terms" data-cond-deprecated>
-            已废弃术语（填了不产生任何影响）：{{ settings.conditionKeys.filter(key => settings.conditionTerms?.[key]?._deprecated).join('、') }}
-          </p>
-          <label>高级：条件文本
-            <input type="text" placeholder="例如 彤华=60" :value="conditionSource" @input="draft.cond = $event.target.value">
-          </label>
-        </div>
+        <RowConditions :row="row" :settings="settings" :text="draft.cond" @change="draft.cond = $event" />
         <p>多个条件用空格分隔。行内数值覆盖全轴同名条件。两处都留空时，条件门可按「满足」判定。已开启的 Buff 按原版窗口结算。</p>
         <label v-for="[key, label] in flags" :key="key" class="row-check">
           <input type="checkbox" :checked="draft[key] ?? !!row[key]" @change="draft[key] = $event.target.checked"> {{ label }}
@@ -263,9 +199,6 @@ p { margin: .25rem 0; font-size: .8rem; color: var(--muted); }
 .resource-save button { min-height: 36px; }
 .row-settings-error { color: var(--danger, #ff9e95); }
 .res-kind { margin-inline-start: .3rem; padding-inline: .25rem; border: 1px solid var(--line); border-radius: .25rem; font-size: .7rem; color: var(--muted); }
-.axis-fields-on { margin: 0; font-size: .78rem; color: var(--muted); }
-.axis-fields-off { margin: .25rem 0 0; padding: .35rem .5rem; font-size: .78rem; color: var(--text);
-  border-inline-start: 3px solid var(--danger, #ff9e95); background: var(--background); border-radius: .25rem; }
 /* ★ suisui-outro-ui-cleanup（2026-12-12）：无读者的存量字段提示（可点「清除」）+ 「满足」有读者说明。 */
 .dead-fields { margin: .3rem 0 0; padding: .35rem .5rem; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center;
   font-size: .78rem; color: var(--text); border-inline-start: 3px solid var(--accent);
@@ -273,16 +206,4 @@ p { margin: .25rem 0; font-size: .8rem; color: var(--muted); }
 .dead-fields button { min-height: 26px; padding-inline: .5rem; }
 .dead-flag-note { margin: .25rem 0 0; padding-inline-start: .45rem; font-size: .76rem; color: var(--muted);
   border-inline-start: 3px solid var(--line); }
-.cond-block { margin-block: .35rem 0; display: grid; gap: .3rem; }
-.cond-note { margin: 0; padding: .3rem .45rem; font-size: .8rem; color: var(--text);
-  border-inline-start: 3px solid var(--accent); background: var(--background); }
-.cond-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
-.cond-chips li { display: flex; align-items: center; gap: .25rem; padding: .1rem .35rem;
-  border: 1px solid var(--line); border-radius: .3rem; font-size: .8rem; }
-.cond-chips button { min-height: 24px; padding-inline: .3rem; }
-.cond-add { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
-.cond-add select, .cond-add input { min-height: 30px; background: var(--surface); color: inherit;
-  border: 1px solid var(--line); border-radius: .3rem; }
-.cond-add input { width: 6rem; }
-.cond-terms { margin: 0; font-size: .76rem; color: var(--muted); overflow-wrap: anywhere; }
 </style>
