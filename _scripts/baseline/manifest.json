@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-12T13:31:15.127Z",
+ "generatedAt": "2026-12-12T14:51:27.113Z",
  "engine": {
-  "git": "6c38fde",
+  "git": "02d4ad6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "92e47fe92e48379c202546ee6d447055940a5c1b58e4e8a54a5c6a02f34f7c28",
+  "htmlSha": "c1b463d587413711ae5d9acf984c3d2124e04f7eaa2e8e4be7f4074668eb05a7",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 430
+  "rotations": 431
  },
  "files": [
   {
@@ -142,7 +142,7 @@
   },
   {
    "path": "_scripts/baseline/cards/守岸人.json",
-   "sha256": "9cf571d431e8e28a99232309e42e7d47c82de570ab4600183c4c11cc64168625"
+   "sha256": "582b66d576a918fee700425cd7384a84e97cc1863dcee172fd0800db74bf5937"
   },
   {
    "path": "_scripts/baseline/cards/安可.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "edddceea8e1855b7a7702c90030e4aaae48b3907241a4206e15eb487c3e1787b"
+   "sha256": "6cfae12f4288a215b86ad10ab5f5167882933c6f79f4437032dfc766860937fc"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -723,6 +723,10 @@
   {
    "path": "_scripts/baseline/rotations/奥古斯塔.json",
    "sha256": "44c8c587e378426f4ba6eb94fbbd9ed9c30a36ee463677cce5b700044406085e"
+  },
+  {
+   "path": "_scripts/baseline/rotations/守岸人.tshEvo@c0.json",
+   "sha256": "aafc77b53689c5c82ad3024d293b3792940e1e6c169a1025e369206be9fa191d"
   },
   {
    "path": "_scripts/baseline/rotations/守岸人@c0.json",
@@ -2050,116 +2054,17 @@
   }
  ],
  "relock": {
-  "mode": "verified",
-  "reason": "parallel/dodge-consumers：绯光【朱蚀+20%】的门从「轴行条件列手填 闪避反击=1」改成真 dodgeSuccess（通用事件 ⇒ stack.djDodge 窗口，dj_pass_gz.resGate 读它）；成对卡重写为「同一批行、只差轴级输入 djDodgeWin(3/0)」，两臂都补一条 s1（闪避反击）行 ⇒ cum 各 +一条闪避反击伤害（djGzOn 34684→44736、djGzOff 34128→44181）；旧 djGzOn 的 +20% 已由事件窗承担",
-  "at": "2026-12-12T13:31:15.314Z",
-  "oldValues": [
-   {
-    "file": "_scripts/baseline/rotations/丹瑾.djGzOn@c0.json",
-    "id": "rotation/丹瑾@c0.djGzOn",
-    "changed": 10,
-    "changes": [
-     {
-      "path": "rows[1].t",
-      "from": 2,
-      "to": 1
-     },
-     {
-      "path": "rows[2].t",
-      "from": 3,
-      "to": 2
-     },
-     {
-      "path": "expect.cum",
-      "from": 34684,
-      "to": 44736
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 34683.617,
-      "to": 44736.488
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 6165.183,
-      "to": 9219.363
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "dj_pass_gz/wp:丹瑾:0/wp:丹瑾:top:er",
-      "to": "chenri_p5_丹瑾/wp:丹瑾:0/wp:丹瑾:top:er"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 25193.828,
-      "to": 6998.691
-     },
-     {
-      "path": "expect.hits[2].buffIds",
-      "from": "chenri_p5_丹瑾/wp:丹瑾:0/wp:丹瑾:top:er",
-      "to": "chenri_p5_丹瑾/dj_pass_gz/wp:丹瑾:0/wp:丹瑾:top:er"
-     },
-     {
-      "path": "expect.hitCount",
-      "from": 3,
-      "to": 4
-     },
-     {
-      "path": "rows[1].cond.闪避反击",
-      "from": 1,
-      "to": null
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/丹瑾.djGzOff@c0.json",
-    "id": "rotation/丹瑾@c0.djGzOff",
-    "changed": 8,
-    "changes": [
-     {
-      "path": "rows[1].t",
-      "from": 2,
-      "to": 1
-     },
-     {
-      "path": "rows[2].t",
-      "from": 3,
-      "to": 2
-     },
-     {
-      "path": "expect.cum",
-      "from": 34128,
-      "to": 44181
-     },
-     {
-      "path": "expect.cumRaw",
-      "from": 34127.945,
-      "to": 44180.815
-     },
-     {
-      "path": "expect.hits[1].dmg",
-      "from": 5609.511,
-      "to": 9219.363
-     },
-     {
-      "path": "expect.hits[1].buffIds",
-      "from": "wp:丹瑾:0/wp:丹瑾:top:er",
-      "to": "chenri_p5_丹瑾/wp:丹瑾:0/wp:丹瑾:top:er"
-     },
-     {
-      "path": "expect.hits[2].dmg",
-      "from": 25193.828,
-      "to": 6443.019
-     },
-     {
-      "path": "expect.hitCount",
-      "from": 3,
-      "to": 4
-     }
-    ]
-   }
-  ],
+  "mode": "pending",
+  "reason": "",
+  "at": "2026-12-12T14:51:27.302Z",
+  "oldValues": [],
   "history": [
+   {
+    "at": "2026-12-12T14:51:27.304Z",
+    "mode": "pending",
+    "reason": "",
+    "oldValues": []
+   },
    {
     "at": "2026-12-12T13:31:15.318Z",
     "mode": "verified",
@@ -3499,101 +3404,6 @@
         "path": "expect.hits[15].buffIds",
         "from": "ch__3_cdm_84/ch__6_atk_85/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er",
         "to": "ch__3_cdm_84/ch__6_atk_85/mtf_song_dmg/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-11T22:55:30.015Z",
-    "mode": "pending",
-    "reason": "dmg-dengdeng-light（2026-12-12）：灯灯补【强光穿射段数】——skill[2]「每25点【光能】可使强光穿射的伤害段数加1，最多4段」⇒ 延1 的 take 后按真消耗量派生 ddSeg，轴行 a32 追加 ddSeg-1 段（默认满值 100 ⇒ 4 段）；4 条 rotation 卡 cum/行数重锁，case/panel/comp/unit 0 漂移",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/灯灯@c0.json",
-      "id": "rotation/灯灯@c0",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 129531,
-        "to": 140537
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 129531.248,
-        "to": 140536.681
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 12,
-        "to": 15
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/灯灯@c1.json",
-      "id": "rotation/灯灯@c1",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 129531,
-        "to": 140537
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 129531.248,
-        "to": 140536.681
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 12,
-        "to": 15
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/灯灯@c3.json",
-      "id": "rotation/灯灯@c3",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 148513,
-        "to": 159519
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 148513.43,
-        "to": 159518.863
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 12,
-        "to": 15
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/灯灯@c6.json",
-      "id": "rotation/灯灯@c6",
-      "changed": 3,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 175422,
-        "to": 202403
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 175421.745,
-        "to": 202403.094
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 12,
-        "to": 15
        }
       ]
      }
