@@ -58149,7 +58149,8 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   //      （默认 0 = 不猜）。
   //    · **门槛侧（★ 本批改口的地方）**：`hy` 台账**保留精确值**（295 就是 295，绝不改写成 300）；
   //      100 门槛 ⇒ `res.hy >= 95`（`jhBlocked` 反向写成 `res.hy < 95`）；
-  //      满 300 门槛 ⇒ `res.hy >= 295`（形态位 `hyFull`）。
+  //      满 300 门槛 ⇒ `res.hy >= 285`（形态位 `hyFull`；★ 18:06 Wu 实测「285 也算满」⇒ 门槛从 295 改 285，
+  //      统一口径 = 实际值 >= 需求的 95%：100 门槛 ⇒ 95、满 300 ⇒ 285）。
   //      **这不是「生成值取整」** —— 早先那版（`if res.hy >= 295 && res.hy < 300 → set hy = round(hy/10)*10`）
   //      已被 Wu 的口径②推翻并下线；改成「显示取整 → 门槛容差 5」，台账一位不动。
   //  四件套（113 号）：
@@ -58157,12 +58158,12 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   //       去重臂直打生产执行器 `Mech.post`（同一件 `ev` 连派 N 次 = 同一次施放被展开成 N 段命中，
   //       换一件 `ev` = 另一次施放）—— 这正是 `_castKeyOf` 的判据，不是复刻。
   //    ② **成对臂**：五段逐段增量 ↔ 累计 110；台账 295 组合 = **295（不取整）** ↔ 满值位 true；
-  //       294 不算满 ↔ 295 算满；100 门槛 94 不可 ↔ 95 可 ↔ 100 可（且起手 300 施放 a21 仍判「够」——
+  //       284 不算满 ↔ 285 算满 ↔ 294/295/300 仍满；100 门槛 94 不可 ↔ 95 可 ↔ 100 可（且起手 300 施放 a21 仍判「够」——
   //       证明判定跑在 `take` 之前）；12 套「1+2」= 300 正好顶到上限；空攻/闪避默认 0 ↔ 填 7；
   //       已知动作填了 `fxHyHit` 仍是固定值 10；form=0（未进预求身，不回）↔ form=1（回）；
   //       C2 两次额外 +50 ↔ 0 链没有。
   //    ③ **现场改坏必红**（7 处，逐处还原）：摘 ⑧a 的 `gain` / 摘 ⑧a 的 `oncePerAction` /
-  //       摘满值位的 `set`（⇒ 永远不满）/ 把满值位的 `295` 改成 `300`（⇒ 295 不算满）/
+  //       摘满值位的 `set`（⇒ 永远不满）/ 把满值位的 `285` 改成 `300`（⇒ 285 不算满）/
   //       把 `jhBlocked` 的 `95` 改回 `100`（⇒ 95 判不可）/ 把 a21 的 `take` 改回写死 `100`
   //       （寒意被扣成负数 −50，295 组合只剩 245）/ 把 ⑧a 的 `if` 改成 `true`（常世身也回）。
   //    ④ **逐字节还原**：`JSON.stringify(DATA_STATES['绯雪'])` 改前 ↔ 还原后相等。
@@ -58241,6 +58242,8 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       });
       out.knownFill = mech(sim([mk('r01', 1), mk('a11', 2)], 0, { fxHyHit: 7 })).hy - 50;
       // ---- ② 满值位 / 台账保精确（Wu 口径②：显示取整 ⇏ 台账取整）----
+      out.f284 = mech(sim([mk('a11', 1, { fxHy: 284 })], 0)).hyFull;   // 284 < 95% × 300 ⇒ 不满
+      out.f285 = mech(sim([mk('a11', 1, { fxHy: 285 })], 0)).hyFull;   // 285 = 95% × 300 ⇒ 满（Wu 18:06 实测）
       out.f294 = mech(sim([mk('a11', 1, { fxHy: 294 })], 0)).hyFull;
       out.f295 = mech(sim([mk('a11', 1, { fxHy: 295 })], 0)).hyFull;
       out.f300 = mech(sim([mk('a11', 1, { fxHy: 300 })], 0)).hyFull;
@@ -58270,7 +58273,9 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       var q2 = mech(sim(comboB(4), 0));
       out.sum295b = q2.hy; out.s295b = q2.hyFull; // 3 套 1+2+3+4 + 4 段 1 = 295 ⇒ 同上
       var q3 = mech(sim(comboA(1), 0));
-      out.sum285 = q3.hy; out.s285 = q3.hyFull;   // 285（<295）⇒ 不满
+      out.sum285 = q3.hy; out.s285 = q3.hyFull;   // 285 = 95% × 300 ⇒ **满**
+      var q3b = mech(sim(comboA(0), 0));
+      out.sum275 = q3b.hy; out.s275 = q3b.hyFull; // 275（<285）⇒ 不满
       var q4 = mech(sim(combo12(), 0));
       out.sum12 = q4.hy; out.s12 = q4.hyFull;     // 12 套 1+2 = 300 正好顶到上限（max 夹取）
       // ---- ⑤ 按施放一次：同 ev 连派 N 次 ----
@@ -58312,8 +58317,8 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       rev.noFull = mech(sim(comboA(2), 0)).hyFull; R[iFull].set = bset;
       rev.noFullBack = mech(sim(comboA(2), 0)).hyFull;
       var bfs = R[iFull].set.hyFull; R[iFull].set.hyFull = 'res.hy >= 300';
-      rev.full300 = mech(sim(comboA(2), 0)).hyFull; R[iFull].set.hyFull = bfs;
-      rev.full300Back = mech(sim(comboA(2), 0)).hyFull;
+      rev.full300 = mech(sim(comboA(1), 0)).hyFull; R[iFull].set.hyFull = bfs;
+      rev.full300Back = mech(sim(comboA(1), 0)).hyFull;
       var bbi = R[iBlk].if; R[iBlk].if = 'res.hy < 100';
       rev.blk100 = mech(sim([mk('a21', 2, { fxHy: 95 })], 0)).jhBlocked; R[iBlk].if = bbi;
       rev.blk100Back = mech(sim([mk('a21', 2, { fxHy: 95 })], 0)).jhBlocked;
@@ -58335,7 +58340,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       /a13' \|\| code === 'a14'\) \? 30/.test(g[4]), /: 25$/.test(g[4]), String(g[5]).indexOf('fxForm === 1') >= 0,
       ar[4] === '20' && ar[2] === '["空11","空12","空13"]' && ar[3] === true && ar[0] === 'hit' && ar[1] === 'after' && String(ar[5]).indexOf('fxForm === 1') >= 0,
       u[0] === 'hit', u[1] === 'after', u[2] === '["s11"]', u[3] === true, u[4] === "axisVal('fxHyHit')",
-      fu[2] === 'res.hy >= 295', fu[3] === '',
+      fu[2] === 'res.hy >= 285', fu[3] === '',
       bl[2] === 'res.hy < 95', bl[4] === '"a21"', /min\(res\.hy, 100\)/.test(tk[0]),
       d.res[0] === 300, d.res[1] === 300, d.res[2] === 'unknown', d.res[3] === true,
       d.fullRes[0] === true, d.fullRes[1] === true, d.fullRes[2] === true,
@@ -58358,10 +58363,11 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     const unkOk = airOk && near(one['s11'], 0) && near((o.oneFill || {})['s11'], 7) && near(o.knownFill, 10);
     // 台账保精确 + 满值位（显示取整）：295 就是 295、不是 300
     const keepOk = near(o.hy294, 294) && near(o.hy295, 295)
-      && o.f294 === false && o.f295 === true && o.f300 === true
+      && o.f284 === false && o.f285 === true && o.f294 === true && o.f295 === true && o.f300 === true
       && near(o.sum295a, 295) && o.s295a === true
       && near(o.sum295b, 295) && o.s295b === true
-      && near(o.sum285, 285) && o.s285 === false
+      && near(o.sum285, 285) && o.s285 === true
+      && near(o.sum275, 275) && o.s275 === false
       && near(o.sum12, 300) && o.s12 === true;
     // 100 门槛容差 5：94 不可 / 95 可 / 100 可；起手 300 施放 a21 仍判「够」（判定在 take 之前）
     const gateOk = near(o.jh94, 1) && near(o.jh95, 0) && near(o.jh100, 0) && near(o.jh300, 0);
@@ -58389,9 +58395,9 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "｜②段数事实 " + JSON.stringify(segs) + "（多 hit 不重复的靶）"
       + "｜③五段逐段 " + [one.a11, one.a12, one.a13, one.a14, one.a15].join('/') + " 累计 " + (one.a11 + one.a12 + one.a13 + one.a14 + one.a15)
       + "（r01 后 50 → " + o.five + "）、霜罚 " + one.e11 + "/" + one.e21
-      + "｜④台账保精确：294→" + o.hy294 + "（满 " + o.f294 + "）、295→" + o.hy295 + "（满 " + o.f295 + "）、300→满 " + o.f300
+      + "｜④台账保精确：284→满 " + o.f284 + "、285→满 " + o.f285 + "、294→" + o.hy294 + "（满 " + o.f294 + "）、295→" + o.hy295 + "（满 " + o.f295 + "）、300→满 " + o.f300
       + "；5套1+2+3+2段1 = " + o.sum295a + "（满 " + o.s295a + "）、3套1+2+3+4+4段1 = " + o.sum295b + "（满 " + o.s295b + "）"
-      + "、285 = " + o.sum285 + "（满 " + o.s285 + "）、12套1+2 = " + o.sum12 + "（满 " + o.s12 + "）、起手 " + o.startZero
+      + "、285 = " + o.sum285 + "（满 " + o.s285 + "）、275 = " + o.sum275 + "（满 " + o.s275 + "）、12套1+2 = " + o.sum12 + "（满 " + o.s12 + "）、起手 " + o.startZero
       + "｜⑤100门槛容差5：94→" + o.jh94 + "、95→" + o.jh95 + "、100→" + o.jh100 + "、起手300→" + o.jh300
       + "｜⑥按施放一次：同 ev 派 5 次 = " + dup.five + "、派 1 次 = " + dup.one + "、换 ev 两次 = " + dup.other
       + "｜⑦未知入口 空11/空12/空13/s11 默认 " + [one['空11'], one['空12'], one['空13'], one['s11']].join('/')
@@ -58401,12 +58407,12 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "｜⑨form 门：常世身 " + o.form0 + "（不回）、预求身 " + o.form1
       + "｜⑩反向：摘 gain ⇒ " + rev.noGain + "（还原 " + rev.noGainBack + "）、摘 oncePerAction ⇒ 同 ev 5 派 " + rev.noOnce
       + "（还原 " + rev.noOnceBack + "）、摘满值 set ⇒ 满 " + rev.noFull + "（还原 " + rev.noFullBack + "）"
-      + "、满值改 300 ⇒ 295 组合满 " + rev.full300 + "（还原 " + rev.full300Back + "）"
+      + "、满值改 300 ⇒ 285 组合满 " + rev.full300 + "（还原 " + rev.full300Back + "）"
       + "、门槛改回 <100 ⇒ 95 判不可 " + rev.blk100 + "（还原 " + rev.blk100Back + "）"
       + "、take 写死 100 ⇒ " + rev.rawTake + "（还原 " + rev.rawTakeBack + "）、摘 form 门 ⇒ " + rev.noForm + "（还原 " + rev.noFormBack + "）"
       + "｜⑪逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n822 = "ERR " + (e && e.stack); }
-  add("C822", "绯雪寒意命中回复(五段10/15/30/30/25·白玉切落华100·多hit不重复·显示取整→门槛容差5·未知走fxHyHit·反向)", c822, n822);
+  add("C822", "绯雪寒意命中回复(五段10/15/30/30/25·白玉切落华100·多hit不重复·门槛=需求的95%·未知走fxHyHit·反向)", c822, n822);
 
 
   const failed = checks.filter(c => !c.pass);
