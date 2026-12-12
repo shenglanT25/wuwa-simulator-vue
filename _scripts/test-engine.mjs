@@ -52247,7 +52247,8 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   } catch (e) { n744 = "ERR " + (e && e.stack); }
   add("C744", "构建期内联资源模型包确定性(跨进程逐字节/kind矩阵/多pilot/单包多资源)", c744, n744);
 
-  // C745 B4 准入的全库实测（派单 ⑥）：429 条真轴 **flag 关 / flag 开 双跑**，逐击逐位一致才算通过。
+// C745 B4 准入的全库实测（派单 ⑥）：430 条真轴 **flag 关 / flag 开 双跑**，逐击逐位一致才算通过。
+  //   ★ dmg-r5-guanzhu-card（2026-12-12）：429 → **430**（新增 `rotation/秧秧·玄翎@c3.guanzhu`，守 C2【贯珠】append）。
   //   ★ dmg-g5-readers（2026-12-12）：425 → 426（菲比 C6【额外星辉】新增一张输出轴卡 `rotation/菲比.c6extra@c6`）。
   //   ★ dmg-r4-shouan-card（2026-12-12）：426 → **427**（守岸人【坍缩核演化】新增 `rotation/守岸人.tshEvo@c0`；只加卡、不改机制）。
   //   ★ dmg-r5-reader-cards（2026-12-12）：427 → **429**（新增两张读者鉴别卡：
@@ -52269,15 +52270,15 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       const sum = parsed && parsed.summary;
       const defOff = sum && sum.defaultVsExplicitOff;
       const okRun = out.status === 0 && sum;
-      c745 = !!(okRun && sum.diffs === 0 && sum.rotations === 429 && sum.admission && sum.admission.supported > 0
-        && defOff && defOff.rotations === 429 && defOff.diffs === 0);
+      c745 = !!(okRun && sum.diffs === 0 && sum.rotations === 430 && sum.admission && sum.admission.supported > 0
+        && defOff && defOff.rotations === 430 && defOff.diffs === 0);
       n745 = okRun
-        ? `轴 ${sum.rotations}（433 张轴卡 − 4 张无 rows 预设方案卡）｜ 差异 ${sum.diffs}｜ 准入 supported ${sum.admission.supported}/${sum.admission.total}（blocked ${sum.admission.blocked}）`
+        ? `轴 ${sum.rotations}（434 张轴卡 − 4 张无 rows 预设方案卡）｜ 差异 ${sum.diffs}｜ 准入 supported ${sum.admission.supported}/${sum.admission.total}（blocked ${sum.admission.blocked}）`
           + `｜ 默认臂 vs 显式关闭：轴 ${defOff ? defOff.rotations : "缺"} 差异 ${defOff ? defOff.diffs : "缺"}（compiled=1/effective=1 vs 1/0）｜ exit 0`
         : `exit ${out.status}；首差异 ${sum ? JSON.stringify(sum.flagged.slice(0, 3)) : "(无 JSON)"}；输出 ${String(out.stdout || "").slice(0, 240)}`;
     }
   } catch (e) { n745 = "ERR " + (e && e.stack); }
-  add("C745", "B4资源模型准入全库实测(429轴 flag关=开逐位一致/默认1=显式0/未准入fail-closed)", c745, n745);
+  add("C745", "B4资源模型准入全库实测(430轴 flag关=开逐位一致/默认1=显式0/未准入fail-closed)", c745, n745);
 
   // ==========================================================================
   //  pilot/dmg-res-p0-3（2026-12-11）· C746–C749：**四角色资源机制接真**

@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-12T14:54:53.192Z",
+ "generatedAt": "2026-12-12T14:58:29.439Z",
  "engine": {
-  "git": "506a561",
+  "git": "7f5e43f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "c1b463d587413711ae5d9acf984c3d2124e04f7eaa2e8e4be7f4074668eb05a7",
   "testBaseline": {
@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 433
+  "rotations": 434
  },
  "files": [
   {
@@ -258,7 +258,7 @@
   },
   {
    "path": "_scripts/baseline/cards/秧秧·玄翎.json",
-   "sha256": "b3d2473fbb3b166d85a3568b7b2d3295d683c61a1f783daecc88e0976cd9d8b0"
+   "sha256": "b54f455354671e24685241bbfabfd35555ea2227f969e7f990868ffbfc30adb0"
   },
   {
    "path": "_scripts/baseline/cards/穗穗.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "9ba237573ea5fa84b35e3470991fb2a04f81c51e1b6b9c57b4300298ac036e84"
+   "sha256": "ed87304519682b8c419c4affb23f985791856d586e385d9132e84475e5535f3a"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1477,6 +1477,10 @@
    "sha256": "42118f6e5e879db27e27378f24ae8d0a7ed0d94bd5471168fe8f6155af4930ab"
   },
   {
+   "path": "_scripts/baseline/rotations/秧秧·玄翎.guanzhu@c3.json",
+   "sha256": "2adf516ca3e47eba8823ec9939e9ccfd596104aaccb9ac2493c71cc64fd6fec2"
+  },
+  {
    "path": "_scripts/baseline/rotations/秧秧·玄翎.multiKill@c0.json",
    "sha256": "e5ae85c8a7af16859e75ea22413e9a6ab6216ae23f8b1275872be430b6db05e4"
   },
@@ -2064,9 +2068,21 @@
  "relock": {
   "mode": "pending",
   "reason": "",
-  "at": "2026-12-12T14:54:53.356Z",
+  "at": "2026-12-12T14:58:29.551Z",
   "oldValues": [],
   "history": [
+   {
+    "at": "2026-12-12T14:58:29.553Z",
+    "mode": "pending",
+    "reason": "",
+    "oldValues": []
+   },
+   {
+    "at": "2026-12-12T14:58:24.972Z",
+    "mode": "pending",
+    "reason": "",
+    "oldValues": []
+   },
    {
     "at": "2026-12-12T14:54:53.359Z",
     "mode": "pending",
@@ -2734,536 +2750,6 @@
       ]
      }
     ]
-   },
-   {
-    "at": "2026-12-12T00:44:07.399Z",
-    "mode": "pending",
-    "reason": "dmg-jingran-yinghuo 集成：官方预设轴删手写 z21@10 及 mtWear/mtLazy 两段 extra 的手写 z21（自动召唤已由 oncePerAction 规则结算，手写行双算）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/景燃@c0.json",
-      "id": "rotation/景燃@c0",
-      "changed": 19,
-      "changes": [
-       {
-        "path": "rows[13].t",
-        "from": 10,
-        "to": 12
-       },
-       {
-        "path": "rows[14].t",
-        "from": 12,
-        "to": 13
-       },
-       {
-        "path": "rows[15].t",
-        "from": 13,
-        "to": 22
-       },
-       {
-        "path": "rows[16].t",
-        "from": 22,
-        "to": 23
-       },
-       {
-        "path": "expect.cum",
-        "from": 846627,
-        "to": 837585
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 846626.664,
-        "to": 837584.585
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 9042.079,
-        "to": 19466
-       },
-       {
-        "path": "expect.hits[15].buffIds",
-        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[16].dmg",
-        "from": 19466,
-        "to": 106794.956
-       },
-       {
-        "path": "expect.hits[17].dmg",
-        "from": 106794.956,
-        "to": 67621.61
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/mtyxzd_p2_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[18].dmg",
-        "from": 67621.61,
-        "to": 68956.89
-       },
-       {
-        "path": "expect.hits[18].buffIds",
-        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/blt_pass_melt/mtyxzd_p2_景燃/set_mt_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 20,
-        "to": 19
-       },
-       {
-        "path": "rows[16].res",
-        "from": 1,
-        "to": null
-       },
-       {
-        "path": "rows[17].t",
-        "from": 23,
-        "to": null
-       },
-       {
-        "path": "expect.hits[19].idx",
-        "from": 20,
-        "to": null
-       },
-       {
-        "path": "expect.hits[19].dmg",
-        "from": 68956.89,
-        "to": null
-       },
-       {
-        "path": "expect.hits[19].buffIds",
-        "from": "auto_shield_布兰特/blt_pass_melt/mtyxzd_p2_景燃/set_mt_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": null
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃@c1.json",
-      "id": "rotation/景燃@c1",
-      "changed": 19,
-      "changes": [
-       {
-        "path": "rows[13].t",
-        "from": 10,
-        "to": 12
-       },
-       {
-        "path": "rows[14].t",
-        "from": 12,
-        "to": 13
-       },
-       {
-        "path": "rows[15].t",
-        "from": 13,
-        "to": 22
-       },
-       {
-        "path": "rows[16].t",
-        "from": 22,
-        "to": 23
-       },
-       {
-        "path": "expect.cum",
-        "from": 911056,
-        "to": 902014
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 911055.823,
-        "to": 902013.744
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 9042.079,
-        "to": 19466
-       },
-       {
-        "path": "expect.hits[15].buffIds",
-        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[16].dmg",
-        "from": 19466,
-        "to": 106794.956
-       },
-       {
-        "path": "expect.hits[17].dmg",
-        "from": 106794.956,
-        "to": 67621.61
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/mtyxzd_p2_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[18].dmg",
-        "from": 67621.61,
-        "to": 68956.89
-       },
-       {
-        "path": "expect.hits[18].buffIds",
-        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/mtyxzd_p2_景燃/set_mt_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 20,
-        "to": 19
-       },
-       {
-        "path": "rows[16].res",
-        "from": 1,
-        "to": null
-       },
-       {
-        "path": "rows[17].t",
-        "from": 23,
-        "to": null
-       },
-       {
-        "path": "expect.hits[19].idx",
-        "from": 20,
-        "to": null
-       },
-       {
-        "path": "expect.hits[19].dmg",
-        "from": 68956.89,
-        "to": null
-       },
-       {
-        "path": "expect.hits[19].buffIds",
-        "from": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/mtyxzd_p2_景燃/set_mt_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": null
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃@c3.json",
-      "id": "rotation/景燃@c3",
-      "changed": 19,
-      "changes": [
-       {
-        "path": "rows[13].t",
-        "from": 10,
-        "to": 12
-       },
-       {
-        "path": "rows[14].t",
-        "from": 12,
-        "to": 13
-       },
-       {
-        "path": "rows[15].t",
-        "from": 13,
-        "to": 22
-       },
-       {
-        "path": "rows[16].t",
-        "from": 22,
-        "to": 23
-       },
-       {
-        "path": "expect.cum",
-        "from": 1367286,
-        "to": 1356533
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 1367286.38,
-        "to": 1356533.336
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 10753.044,
-        "to": 23149.406
-       },
-       {
-        "path": "expect.hits[15].buffIds",
-        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[16].dmg",
-        "from": 23149.406,
-        "to": 127002.97
-       },
-       {
-        "path": "expect.hits[17].dmg",
-        "from": 127002.97,
-        "to": 98727.551
-       },
-       {
-        "path": "expect.hits[17].buffIds",
-        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/mtyxzd_p2_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[18].dmg",
-        "from": 98727.551,
-        "to": 68956.89
-       },
-       {
-        "path": "expect.hits[18].buffIds",
-        "from": "auto_shield_布兰特/mtyxzd_p2_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/jr_c2_mult/mtyxzd_p2_景燃/set_mt_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 20,
-        "to": 19
-       },
-       {
-        "path": "rows[16].res",
-        "from": 1,
-        "to": null
-       },
-       {
-        "path": "rows[17].t",
-        "from": 23,
-        "to": null
-       },
-       {
-        "path": "expect.hits[19].idx",
-        "from": 20,
-        "to": null
-       },
-       {
-        "path": "expect.hits[19].dmg",
-        "from": 68956.89,
-        "to": null
-       },
-       {
-        "path": "expect.hits[19].buffIds",
-        "from": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/jr_c2_mult/mtyxzd_p2_景燃/set_mt_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": null
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃@c6.json",
-      "id": "rotation/景燃@c6",
-      "changed": 24,
-      "changes": [
-       {
-        "path": "rows[13].t",
-        "from": 10,
-        "to": 12
-       },
-       {
-        "path": "rows[14].t",
-        "from": 12,
-        "to": 13
-       },
-       {
-        "path": "rows[15].t",
-        "from": 13,
-        "to": 22
-       },
-       {
-        "path": "rows[16].t",
-        "from": 22,
-        "to": 23
-       },
-       {
-        "path": "expect.cum",
-        "from": 1927760,
-        "to": 1888620
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 1927760.057,
-        "to": 1888620.231
-       },
-       {
-        "path": "expect.hits[19].dmg",
-        "from": 28834.848,
-        "to": 24956.728
-       },
-       {
-        "path": "expect.hits[19].buffIds",
-        "from": "auto_shield_布兰特/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/jr_c4_elem/jr_c6_vuln/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[20].dmg",
-        "from": 10304.977,
-        "to": 11348.519
-       },
-       {
-        "path": "expect.hits[20].buffIds",
-        "from": "auto_shield_布兰特/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[21].dmg",
-        "from": 24956.728,
-        "to": 134230.076
-       },
-       {
-        "path": "expect.hits[23].dmg",
-        "from": 134230.076,
-        "to": 145265.813
-       },
-       {
-        "path": "expect.hits[23].buffIds",
-        "from": "auto_shield_布兰特/jr_c4_elem/jr_c6_vuln/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/jr_c4_elem/jr_c6_vuln/mtyxzd_p2_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hits[24].dmg",
-        "from": 11348.519,
-        "to": 68956.89
-       },
-       {
-        "path": "expect.hits[24].buffIds",
-        "from": "auto_shield_布兰特/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:0/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/jr_c2_mult/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/set_mt_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL"
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 27,
-        "to": 25
-       },
-       {
-        "path": "rows[16].res",
-        "from": 1,
-        "to": null
-       },
-       {
-        "path": "rows[17].t",
-        "from": 23,
-        "to": null
-       },
-       {
-        "path": "expect.hits[25].idx",
-        "from": 26,
-        "to": null
-       },
-       {
-        "path": "expect.hits[25].dmg",
-        "from": 145265.813,
-        "to": null
-       },
-       {
-        "path": "expect.hits[25].buffIds",
-        "from": "auto_shield_布兰特/jr_c4_elem/jr_c6_vuln/mtyxzd_p2_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": null
-       },
-       {
-        "path": "expect.hits[26].idx",
-        "from": 27,
-        "to": null
-       },
-       {
-        "path": "expect.hits[26].dmg",
-        "from": 68956.89,
-        "to": null
-       },
-       {
-        "path": "expect.hits[26].buffIds",
-        "from": "auto_shield_布兰特/blt_pass_melt/jr_c1_mult/jr_c2_mult/jr_c4_elem/jr_c6_mult/jr_c6_vuln/mtyxzd_p2_景燃/set_mt_景燃/wjltzy_p2/wjltzy_p5a/wjltzy_p5b/wp:布兰特:top:crit/wp:布兰特:top:skill:普攻/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": null
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃.mtWear@c0.json",
-      "id": "rotation/景燃@c0.mtWear",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 283399,
-        "to": 274357
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 283399.391,
-        "to": 274357.313
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 8,
-        "to": 7
-       },
-       {
-        "path": "rows[7].t",
-        "from": 6.4,
-        "to": null
-       },
-       {
-        "path": "expect.hits[7].idx",
-        "from": 8,
-        "to": null
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 9042.079,
-        "to": null
-       },
-       {
-        "path": "expect.hits[7].buffIds",
-        "from": "mtyxzd_p2_景燃/set_mt_elem_景燃/set_mt_景燃/wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": null
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/景燃.mtLazy@c0.json",
-      "id": "rotation/景燃@c0.mtLazy",
-      "changed": 7,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 259159,
-        "to": 251340
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 259158.655,
-        "to": 251339.643
-       },
-       {
-        "path": "expect.hitCount",
-        "from": 8,
-        "to": 7
-       },
-       {
-        "path": "rows[7].t",
-        "from": 6.4,
-        "to": null
-       },
-       {
-        "path": "expect.hits[7].idx",
-        "from": 8,
-        "to": null
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 7819.012,
-        "to": null
-       },
-       {
-        "path": "expect.hits[7].buffIds",
-        "from": "wp:景燃:1/wp:景燃:2/wp:景燃:top:elem:ALL",
-        "to": null
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "at": "2026-12-11T23:55:31.112Z",
-    "mode": "pending",
-    "reason": "parallel/dmg-linna-c3-mofei-card: 琳奈C3预调色改按原文时间门生成（删除manual满层入口、起手0）并新增高/低流光输出轴；莫特斐新增songLayers@c4多层/窗末边界输出轴",
-    "oldValues": []
    }
   ]
  }

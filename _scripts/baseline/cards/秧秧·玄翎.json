@@ -5,11 +5,11 @@
  "canonKey": "秧秧·玄翎",
  "elem": "湮灭",
  "role": "主C",
- "generatedAt": "2026-12-12T03:52:46.840Z",
+ "generatedAt": "2026-12-12T14:58:29.273Z",
  "engine": {
-  "git": "7c509b2",
+  "git": "7f5e43f",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3a75323848c3b6edb5bb98c4bf9d845e5512206094c2cde2e117485fda0c7838",
+  "htmlSha": "c1b463d587413711ae5d9acf984c3d2124e04f7eaa2e8e4be7f4074668eb05a7",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
