@@ -21764,10 +21764,12 @@ ${INJ}
       //   新的自称点是 **`rules[3]`**（断舍离退出追忆 ⇒ 保留 30 秒，why 点了「2 链【酣睡的月光】」），
       //   它**不挂** `chainMin`：2 链的链门搬到了 `stack.c2eff.buff[].if` 的 `chain >= 2`（同一句话的
       //   唯一出处，两条窗共用一格）。登记 = 说明「门在别处」，不是放宽。
-      ["洛瑟菈", 8, 2],
+      ["洛瑟菈", 9, 2],
       //   ★ dmg-r5-scatter-a（2026-12-12）：下标 3 → **8** —— 本批在它前面插了 5 条规则
       //     （印象 3 条 + 冲洗 1 条 + 铭记清零 1 条；其中铭记那条自称 mingzuo[5] 的 C6，且自身带 `chain >= 6` ⇒ 自动匹配）。
-      //     本表按**数组下标**登记，插规则要同步（与上面清宵/赞妮同一条纪律）。
+      //   ★ dmg-r5-readers（2026-12-12）：下标 8 → **9** —— 本批在【铭记】清零那条**紧后面**又插了
+      //     `beforeHit\{add:{dmg:"2.00 * res.铭记"}}` 的逐层读者（它自称 C6 但自身带 `chainMin:6` ⇒ 自动匹配，
+      //     不进本表）。本表按**数组下标**登记，插规则要同步（与上面清宵/赞妮同一条纪律）。
     ];
     const found = JSON.parse(run(`(function(){
       var S = window.DATA_STATES || {}, out = [];
@@ -42310,8 +42312,11 @@ let c548 = false, n548 = "";
       // ★ dmg-r5-scatter-a（2026-12-12）：36 → **39** 条、layer 6 → **9**
       //   （新增 卡提希娅.神权剑之影 / 异权剑之影 / 人权剑之影 三条 layer 容器：「持续20秒，至多仅存在1把」＝
       //   逐把独立 20 秒）。refresh 24 / none 5 / tick 1 逐字不动；layer 九名**逐条点名**（判据仍精确）。
-      && sh.n === 39
-      && (sh.byMode.refresh || []).length === 24 && layerNames.length === 9 && (sh.byMode.none || []).length === 5
+      // ★ dmg-r5-readers（2026-12-12）：39 → **40** 条、none 5 → **6**
+      //   （新增 `卡提希娅.sqxh`：神权之意×显化的**窗容器**，`decay:"none"` + 层数恒 1 —— 与 洛瑟菈.c2eff 同一形态；
+      //    refresh 24 / layer 9 / tick 1 逐字不动，none 只多这一名）。
+      && sh.n === 40
+      && (sh.byMode.refresh || []).length === 24 && layerNames.length === 9 && (sh.byMode.none || []).length === 6
       // ★ B0（2026-12-11）：全库 26 → **28** 条、refresh 18 → **20**（新增 `椿.蕾` 15 秒刷新 与 `布兰特.燃焰` 12 秒刷新）；
       //   layer 两名与 tick 一名逐字不动（判据仍精确，不是放宽）。
       // ★ dmg-res-g3（2026-12-12）：29 → **35** 条、refresh 21 → **24**、layer 2 → **5**
@@ -43984,6 +43989,11 @@ let c548 = false, n548 = "";
     //   旧轴手填 cond 没勾所以旧值少这 40%；账本 ch__3_deep_16 → yn_moon_deep + yn_moon_atk）。
     //   判据形状一字未改：`fpFrom ≠ fpTo`、当前 `fp/cum/rows` 恰等于重录值、其余段严格相等。
     //   逐段归因见 `_work\dmg-g5-readers.md` §5。
+    // ★ dmg-r5-readers（2026-12-12）：**仍是 108**（1 个键替换、0 个新键）—— 洛瑟菈 @6 一段 **cum 重锁**：
+    //   C6【铭记】改逐层真读者后，该轴没有消耗照片的 a11 ⇒ 铭记 0 层 ⇒ 断舍离那一行掉出 +600%
+    //   （166,955.367 → 38,856.620，×0.232737 = 1/(1+6.00/1.8195)），e21/变11 与行数(3)不动。
+    //   按既有口径「同键替换不叠加」，它**替换** default-full-resources 那条同键条目（fpFrom 仍是 5756197e）。
+    //   逐段归因见 `_work\dmg-r5-readers.md` §5。
     const rebOk = fpSkip672 ? true : (rebaselined.length === 108 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
@@ -52014,7 +52024,8 @@ let c548 = false, n548 = "";
     //     秧秧·玄翎【贯珠】1 ＋ 景燃【阴阳】1 ＋ 千咲【电锯热力/命弦·本流/命弦·本流按秒簿记】3 ＋
     //     绯雪【居合架势/居合架势·寒意未满次数】2；六人都已有包 ⇒ **包数仍 60**。
     // ★ dmg-r4-followup 合入（2026-12-12）：405 → **410**（爱弥斯即刻响应 1 / 安可白咩失序 1 / 守岸人坍缩核排程 3）
-    const pilotsOk = pilotList.length === 60 && flatPilots.length === 410
+    // ★ dmg-r5-readers 合入（2026-12-12）：410 → **411**（卡提希娅【sqxh（神权之意×显化·窗容器）】1）
+    const pilotsOk = pilotList.length === 60 && flatPilots.length === 411
       && flatPilots.every((p) => src.includes(p.rid))
       && pilotList.every((p) => p.bundle.resources.length === p.migration.pilots.length)
       && /var RESOURCE_MODEL_PACKAGES = JSON\.parse\(/.test(src);
@@ -52098,7 +52109,7 @@ let c548 = false, n548 = "";
     const staticOk = defaultOn && explicitOffOk && pilotsOk && b3Ok && b4Ok && browserOk && failClosedOk && setOnlyOk && envBackfillOk
       && wireImport && wireOrder && wireTopLevel && wireOpen && wireReport && anchorOk && orderOk && throwsOk;
     c743 = staticOk && (spawnSkip ? true : spawnOk);
-    n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/410 资源内联=${pilotsOk}`
+n743 = `①源码：默认开启=${defaultOn} 显式关闭回legacy+0/1读数=${explicitOffOk} 60 包/411 资源内联=${pilotsOk}`
       + ` B3读者/审计/provided=${b3Ok} B4准入/门镜像=${b4Ok} 无node依赖=${browserOk} fail-closed=${failClosedOk}`
       + `｜②写口：只走_set=${setOnlyOk} env 回填=${envBackfillOk}`
       + `｜③接线：import=${wireImport} 顺序=${wireOrder} 顶层不再注入=${wireTopLevel} 开关=${wireOpen} 读数=${wireReport}`
@@ -52110,8 +52121,8 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   // C744 构建期内联包的确定性（B3：一角色一包多资源；浏览器不跑编译器 ⇒ 包必须在构建期算好且可复现）
   //   三件：① 注入源码里的 `RESOURCE_MODEL_PACKAGES` 求值后 == 生产投影（不是另一份手写副本）；
   //        ② 跨进程两次构建的**逐字节**相同（sha256 相同；同进程内相同不算证据）；
-//        ③ 包门槛：60 包 / 410 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
-    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，dmg-r5-form-c 合入起 404，dmg-feixue-hy-gain 合入起 405，dmg-r4-followup 合入起 410，与 loader 逐条一致）。
+//        ③ 包门槛：60 包 / 411 资源、kind 覆盖全七种、一角色多资源（≥30 个角色）、单包多资源（≥30 个包）、
+    //           每个资源都留了整包 sha256；④ 准入双份（p0 起 supported 289 / blocked 0，dmg-mofei-layers 起 291，dmg-linna-c3-mofei-card 起 293，dmg-res-g6 起 296，dmg-res-g5 起 309，dmg-g6-readers 起 311，dmg-res-g3 合入起 320，dmg-g5-readers 合入起 327，dmg-r2-qiuluo 起 334，dmg-r3-emptyblocks 起 346，dmg-r5-system-b 起 359，dmg-r5-scatter-a 合入起 382，dmg-r4-windows 合入起 393，dmg-r5-form-c 合入起 404，dmg-feixue-hy-gain 合入起 405，dmg-r4-followup 合入起 410，dmg-r5-readers 合入起 411，与 loader 逐条一致）。
   let c744 = false, n744 = "";
   try {
     const packs = await import(pathToFileURL(path.join(WS, "ui-v2", "build", "resourceModelPackages.js")).href);
@@ -52133,7 +52144,7 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     for (const item of flatPilots) byChr.set(item.rid.split(".")[0], (byChr.get(item.rid.split(".")[0]) || 0) + 1);
     const multiPilot = [...byChr.values()].filter((n) => n >= 2).length;
     const multiRes = pilots.filter((p) => p.bundle.resources.length >= 2).length;
-    const kindsOk = flatPilots.length === 410
+    const kindsOk = flatPilots.length === 411
       && pilots.length === 60
       && JSON.stringify(kinds) === JSON.stringify(["count", "energy", "flag", "form", "internal", "stack", "window"])
       && multiPilot >= 40 && multiRes >= 40
@@ -58701,6 +58712,283 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
       + "｜⑦逐字节还原 " + (o.restore === true ? "✓" : "✗");
   } catch (e) { n826 = "ERR " + (e && e.stack); }
   add("C826", "守岸人坍缩核6秒自动演化(每枚1只e11·催生/演绎立即演化·队友推动·反向)", c826, n826);
+
+
+// ==========================================================================
+  //  dmg-r5-readers 合入主库（2026-12-12）· C827~C829（来源 C822~C824，主库已用 C822-C826 ⇒ 顺延 +5）：**R5 数值读者批**（三条既有资源改成真乘区读者）
+  //    范围：洛瑟菈【铭记】逐层增伤（替换静态满 3 层 600%）· 陆·赫斯【续写白昼】→ 目标【集谐·干涉】转移
+  //          （点亮六链 `target['集谐·干涉'] > 0` 乘区读者）· 卡提希娅【神权之意】×【显化】⇒ 目标受到的风蚀伤害加深 50%。
+  //    口径（113 号四件套）：① 生产调用（runSimulation 真轴 / rank 真链）② 成对臂（有窗 ↔ 无窗 / 有层 ↔ 无层）
+  //      ③ 现场改坏必红 ④ 逐字节还原（JSON.stringify(DATA_STATES[角色]) 相等）。
+  //    ★ 三条都**严格区分三个词**（原文主语不许混）：
+  //      · 施放者/持有者（谁的资源/状态）· 受益者（谁吃到乘区）· 阈值（层数/时刻/状态合取）。
+  // ==========================================================================
+
+  // C827 洛瑟菈【铭记】逐层读者（C6 · 断舍离增伤 200%/层、至多 600%）
+  //   施放者/受益者 = 洛瑟菈自己（断舍离是她的技能，进**她的增伤区**）；阈值 = 层数 0~3（不是「满 3 层才生效」）。
+  let c827 = false, n827 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      ensureChar('洛瑟菈');
+      var S = window.DATA_STATES['洛瑟菈'];
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['洛瑟菈'] = ECHO_CONFIG['洛瑟菈'] || {}; x.chain = ch; x.mode = '霜渐'; }
+      function mk(t, sk){ return { t: t, chr: '洛瑟菈', skill: sk, mult: null, times: 1, res: 0, note: '' }; }
+      function sim(rows, ch){ cfg(ch); Mon.resetRun(); return runSimulation(rows); }
+      function a41s(rows, ch){
+        var r = sim(rows, ch);
+        return (r.hits || []).filter(function(h){ return h.sid === 'a41'; }).map(function(h){
+          return { dmg: h.dmg, dm: h.detail.dmgMult, ids: (h.buffIds || []).slice() };
+        });
+      }
+      var stat = (window.DATA_BUFFS || []).filter(function(b){ return b.id === 'ls_c6_dmg'; });
+      var R = S.rules, iAdd = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.phase === 'beforeHit' && r.when && r.when.skill === 'a41' && r.add && r.add.dmg) iAdd = i; }
+      var out = { decl: { statN: stat.length, idx: iAdd,
+        add: iAdd >= 0 ? String(R[iAdd].add.dmg) : null, chainMin: iAdd >= 0 ? R[iAdd].chainMin : null,
+        iff: iAdd >= 0 ? String(R[iAdd].if || '') : '',
+        ledger: iAdd >= 0 ? (R[iAdd].buff || []).map(function(b){ return b.id; }) : [],
+        memoMax: String(S.res['铭记'].max), memoInit: S.res['铭记'].init } };
+      // 夹具臂：z0 = 无 a21 无层；a21z = 有 a21 无层（a21 给 +30% 普攻增伤 10s，三臂共同基线）
+      out.arm = {
+        z0: a41s([mk(1,'a41')], 6)[0],
+        a21z: a41s([mk(1,'a21'), mk(2,'a41')], 6)[0],
+        one: a41s([mk(1,'a21'), mk(2,'a11'), mk(3,'a41')], 6)[0],
+        three: a41s([mk(1,'a21'), mk(2,'a11'), mk(3,'a11'), mk(4,'a11'), mk(5,'a41')], 6)[0],
+        c3: a41s([mk(1,'a21'), mk(2,'a11'), mk(3,'a11'), mk(4,'a11'), mk(5,'a41')], 3)[0],
+        two: a41s([mk(1,'a21'), mk(2,'a11'), mk(3,'a11'), mk(4,'a41'), mk(5,'a41')], 6),
+      };
+      // 反向自证 ①：把逐层表达式 2.00 改成 1.00（3 层应只剩 +3.00，必红）
+      var rev = {};
+      if (iAdd >= 0) {
+        var b0 = R[iAdd].add.dmg;
+        R[iAdd].add.dmg = '1.00 * res.铭记';
+        rev.lowThree = a41s([mk(1,'a21'), mk(2,'a11'), mk(3,'a11'), mk(4,'a11'), mk(5,'a41')], 6)[0];
+        R[iAdd].add.dmg = b0;
+      }
+      rev.backThree = a41s([mk(1,'a21'), mk(2,'a11'), mk(3,'a11'), mk(4,'a11'), mk(5,'a41')], 6)[0];
+      // 反向自证 ②：把静态条目按旧口径（dur:999 / +600%）塞回去（z0 应立即多吃 +6.00，必红）
+      var reAdd = { id: 'ls_c6_dmg', chr: '洛瑟菈', chain: 6, skill: '任意', onlySkills: ['a41'], dur: 999,
+        zone: 'dmg', value: 6.00, name: '反向自证·旧静态条目', who: '洛瑟菈' };
+      if (window.DATA_BUFFS) window.DATA_BUFFS.push(reAdd);
+      rev.withStatic = a41s([mk(1,'a41')], 6)[0];
+      if (window.DATA_BUFFS) { var k = window.DATA_BUFFS.indexOf(reAdd); if (k >= 0) window.DATA_BUFFS.splice(k, 1); }
+      rev.afterRemove = a41s([mk(1,'a41')], 6)[0];
+      rev.statBack = (window.DATA_BUFFS || []).filter(function(b){ return b.id === 'ls_c6_dmg'; }).length;
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, A = o.arm || {}, R = o.rev || {};
+    const near = (a, b) => Math.abs(a - b) < 1e-9;
+    const shapeOk = d.statN === 0 && d.idx >= 0 && d.add === "2.00 * res.铭记" && d.chainMin === 6
+      && d.iff === "res.铭记 > 0" && JSON.stringify(d.ledger) === JSON.stringify(["ls_c6_dmg"])
+      && d.memoMax === "chain >= 6 ? 3 : 0" && d.memoInit === 0;
+    const base = A.a21z && A.a21z.dm;
+    // ① 逐层：1 层 = +2.00、3 层 = +6.00（相对同一基线；a21 的 +30% 在基线上，差分里抵掉）
+    const layerOk = near(A.one.dm - base, 2.00) && near(A.three.dm - base, 6.00);
+    // ② 0 层：不带 a11 的 a41 与 a21 基线逐位同（旧静态条目下这里会是 +6.00）
+    const zeroOk = near(A.z0.dm - base, -0.30) && !A.z0.ids.includes("ls_c6_dmg") && !A.c3.ids.includes("ls_c6_dmg");
+    // ③ 链门：C3 同轴（3 次 a11）仍 0 层 ⇒ 与基线逐位同（chain 表达式把上限夹成 0）
+    const chainOk = near(A.c3.dm - base, 0);
+    // ④ 清零：两次 a41 的第一击吃 2 层（+4.00）、第二击已被清零 ⇒ 回基线
+    const clearOk = A.two.length === 2 && near(A.two[0].dm - base, 4.00) && near(A.two[1].dm - base, 0);
+    // ⑤ 成对臂：层数真的进了增伤区 ⇒ 伤害比 = (基线增伤 +6)/(基线增伤) 严格成立
+    const pairOk = A.three.dmg > A.one.dmg && A.one.dmg > A.a21z.dmg && A.a21z.dmg > A.z0.dmg;
+    // ⑥ 反向：2.00→1.00 时 3 层只剩 +3.00；静态条目塞回去 z0 立即 +6.00；都还原
+    const revOk = near(R.lowThree.dm - base, 3.00) && near(R.backThree.dm - base, 6.00)
+      && near(R.withStatic.dm - A.z0.dm, 6.00) && near(R.afterRemove.dm - A.z0.dm, 0) && R.statBack === 0;
+    c827 = shapeOk && layerOk && zeroOk && chainOk && clearOk && pairOk && revOk && o.restore === true;
+    n827 = "①形状：静态条目 " + d.statN + " 条（应 0，已迁规则）｜规则 rules[" + d.idx + "] add.dmg=" + d.add
+      + " chainMin=" + d.chainMin + " if=" + JSON.stringify(d.iff) + " 账本 " + JSON.stringify(d.ledger)
+      + "｜铭记 max=" + JSON.stringify(d.memoMax) + "/init=" + d.memoInit
+      + "｜②逐层：1 层 Δ=" + (A.one.dm - base).toFixed(6) + "（应 2.00）、3 层 Δ=" + (A.three.dm - base).toFixed(6) + "（应 6.00）"
+      + "｜③0 层 a41 buffIds 含 ls_c6_dmg=" + A.z0.ids.includes("ls_c6_dmg") + "（应 false）"
+      + "｜④链门 C3 同轴 Δ=" + (A.c3.dm - base).toFixed(6) + "（应 0）"
+      + "｜⑤清零：两击 Δ=" + A.two.map(function(h){ return (h.dm - base).toFixed(6); }).join("/") + "（应 4.00/0）"
+      + "｜⑥伤害单调（3层>1层>基线>无层）=" + pairOk
+      + "｜⑦反向：2.00→1.00 三层 Δ=" + (R.lowThree.dm - base).toFixed(6) + "（应 3.00）、塞回静态条目 Δ=" + (R.withStatic.dm - A.z0.dm).toFixed(6)
+      + "（应 6.00）、摘掉后 Δ=" + (R.afterRemove.dm - A.z0.dm).toFixed(6) + "（应 0），残留 " + R.statBack + " 条"
+      + "｜⑧逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n827 = "ERR " + (e && e.stack); }
+  add("C827", "洛瑟菈铭记逐层读者(静态600%→2.00×层/清零/0层不出600%/反向)", c827, n827);
+
+// C828 陆·赫斯【续写白昼】→ 目标【集谐·干涉】转移（点亮六链乘区读者）
+  //   施放者 = 队伍中任何角色的【谐度破坏】（本表按「已排进轴就按释放结算」）；**付出方** = 陆·赫斯（失去层数）；
+  //   受益者 = **目标**（获得等层数集谐·干涉）；阈值 = 目标有【集谐·偏移】+ 续写白昼 ≥ 1 + 1 秒 ICD。
+  //   ★ 反向臂一律**覆盖赋值**（`R[i].target = undefined`）而不是 `delete`：删键会让 `JSON.stringify` 的
+  //     键序变化，④逐字节还原就永远判红（这是本项目「还原」判据的硬要求，不是宽容）。
+  let c828 = false, n828 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ensureChar('陆·赫斯');
+      var S = window.DATA_STATES['陆·赫斯'];
+      var BASE = JSON.stringify(S);
+      function cfg(ch){ var x = ECHO_CONFIG['陆·赫斯'] = ECHO_CONFIG['陆·赫斯'] || {}; x.chain = ch; }
+      function mk(t, sk){ return { t: t, chr: '陆·赫斯', skill: sk, mult: null, times: 1, res: 0, note: '' }; }
+      function sim(rows, ch){
+        cfg(ch);
+        Mon.setQueue([{ hp: 1, name: 'A' }, { hp: 900000, name: 'B' }]); Mon.setMode(0); Mon.resetRun();
+        return runSimulation(rows, { hgV: 100, targetState: { '集谐·干涉': { stacks: 2, until: 999 } } });
+      }
+      function pick(r){
+        var st = (r.mech || {})['陆·赫斯'] || {}, ts = r.targetState || {};
+        var r1 = (r.hits || []).filter(function(h){ return h.sid === 'r1'; })[0] || {};
+        return { xw: st['续写白昼'], cd: st['续写Cd'], xcMax: String(S.res['续写白昼'].max),
+                 jx: ts['集谐·干涉'] ? ts['集谐·干涉'].stacks : null,
+                 py: ts['集谐·偏移'] ? ts['集谐·偏移'].stacks : null,
+                 fin: r1.detail ? r1.detail.finalMult : null };
+      }
+      var R = S.rules, iT = -1;
+      for (var i = 0; i < R.length; i++) { var r = R[i];
+        if (r.on === 'hit' && r.when && r.when.skill === '谐1' && r.target) iT = i; }
+      var out = { decl: { idx: iT,
+        tgt: iT >= 0 ? String(R[iT].target.name) : null,
+        add: iT >= 0 ? String(R[iT].target.add) : null,
+        dur: iT >= 0 ? R[iT].target.dur : null,
+        take: iT >= 0 ? String(R[iT].take && R[iT].take['续写白昼']) : null,
+        iff: iT >= 0 ? String(R[iT].if || '') : '',
+        xmax: String(S.res['续写白昼'].max) } };
+      var M = [mk(1,'空02'), mk(2,'空04'), mk(3,'谐1'), mk(4,'r1')];
+      out.main = pick(sim(M, 6));
+      out.noOffset = pick(sim([mk(1,'空02'), mk(3,'谐1'), mk(4,'r1')], 6));
+      out.c5 = pick(sim(M, 5));
+      out.c0 = pick(sim(M, 0));
+      var rev = {};
+      if (iT >= 0) {
+        var bAdd = R[iT].target.add;
+        R[iT].target.add = '1';
+        rev.one = pick(sim(M, 6));
+        R[iT].target.add = bAdd;
+        var bTake = R[iT].take; R[iT].take = { '续写白昼': '1' };
+        rev.takeOne = pick(sim(M, 6));
+        R[iT].take = bTake;
+        var bTgt = R[iT].target; R[iT].target = undefined;
+        rev.noTarget = pick(sim(M, 6));
+        R[iT].target = bTgt;
+      }
+      rev.back = pick(sim(M, 6));
+      out.rev = rev;
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, M = o.main || {}, N = o.noOffset || {}, C5 = o.c5 || {}, C0 = o.c0 || {}, R = o.rev || {};
+    const near = (a, b) => a != null && b != null && Math.abs(a - b) < 1e-9;
+    const shapeOk = d.idx >= 0 && d.tgt === "集谐·干涉" && d.add === "removed" && d.dur === 30
+      && d.take === "all" && d.iff.includes("集谐·偏移") && d.iff.includes("续写Cd") && d.xmax === "chain >= 3 ? 4 : 2";
+    const moveOk = M.xw === 0 && near(M.cd, 4) && M.jx === 2 && M.py === 1;
+    const gateOk = N.xw === 2 && N.jx === null && near(N.cd, -99);
+    const readerOk = near(M.fin, 1.048) && near(C5.fin, 1.024) && near(C0.fin, 1.024) && C5.jx === 2 && C0.jx === 2;
+    const revOk = R.one && R.one.jx === 1 && R.takeOne && R.takeOne.jx === 1 && R.takeOne.xw === 1
+      && R.noTarget && R.noTarget.jx === null && R.back && R.back.jx === 2 && R.back.xw === 0;
+    c828 = shapeOk && moveOk && gateOk && readerOk && revOk && o.restore === true;
+    n828 = "①形状：rules[" + d.idx + "] target.name=" + d.tgt + " add=" + d.add + " dur=" + d.dur
+      + " take=" + d.take + " if 含偏移/ICD=" + (d.iff.includes("集谐·偏移") && d.iff.includes("续写Cd"))
+      + " 上限表达式=" + JSON.stringify(d.xmax)
+      + "｜②转移：续写白昼 →" + M.xw + "、续写Cd=" + M.cd + "（应 4）、目标干涉=" + M.jx + "（应 2）、偏移=" + M.py
+      + "｜③阈值：无偏移臂 续写白昼=" + N.xw + "（应 2）/干涉=" + N.jx + "（应 null）/Cd=" + N.cd + "（应 -99）"
+      + "｜④六链读者：final 链6=" + M.fin + "（应 1.048）/链5=" + C5.fin + "（应 1.024）/链0=" + C0.fin + "（应 1.024），转移层数 5/0 链=" + C5.jx + "/" + C0.jx
+      + "｜⑤反向：add→1 得 " + (R.one && R.one.jx) + "、take→1 得 " + (R.takeOne && (R.takeOne.jx + "/" + R.takeOne.xw))
+      + "、摘 target 得 " + (R.noTarget && R.noTarget.jx) + "、还原 " + (R.back && (R.back.jx + "/" + R.back.xw))
+      + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n828 = "ERR " + (e && e.stack); }
+  add("C828", "陆·赫斯续写白昼→目标集谐·干涉(转移/偏移门/ICD记账/六链读者final)", c828, n828);
+
+  // C829 卡提希娅【神权之意】×【显化】⇒ 目标受到的风蚀伤害加深 50%（effectdeep）
+  //   持有者 = 【芙露德莉斯】= 卡提希娅；**受益者 = 目标侧**（谁的风蚀都吃 ⇒ 本项专门用**夏空**挂的风蚀验）
+  //   阈值 = 拥有【神权之意】**且** 拥有【显化】（且 t ≤ 显化Until）。
+  //   ★ 两条口径写清（免得后来人误判「多余条件」）：
+  //     · `t <= res.显化Until` 是**必需的**：`显化Until` 只有开显化才被写，所以它蕴含「显化开过」；
+  //       它的真正作用是让**到期那一拍**就摘掉 buff（见数据侧注释）。
+  //     · `res.显化` 是原文直译（「拥有【神权之意】和【显化】状态时」），行为上被上一条蕴含 ⇒ **反向臂不可观测**，
+  //       本项不拿它当判据（只断言它在 `if` 里；不作假的必红臂 —— 登记报告 §6）。
+  //   ★ `team:true` 同理是**声明口径**（受益者在目标侧）：stack 声明出来的 buff 没有 `chr` 字段，
+  //     引擎的归属过滤（`b.chr && !b.team && ...`）本来就不拦它 ⇒ 摘 `team` 行为不变。真正证明「受益者是
+  //     目标侧、不是持有者」的是**跨角色臂**：风蚀由夏空挂、加深归卡提希娅的窗。
+  let c829 = false, n829 = "";
+  try {
+    const o = JSON.parse(run(`(function(){
+      ['卡提希娅','夏空'].forEach(ensureChar);
+      var S = window.DATA_STATES['卡提希娅'];
+      var BASE = JSON.stringify(S);
+      function cfg(){ var a = ECHO_CONFIG['卡提希娅'] = ECHO_CONFIG['卡提希娅'] || {}; a.chain = 0;
+                      var b = ECHO_CONFIG['夏空'] = ECHO_CONFIG['夏空'] || {}; b.chain = 0; }
+      function mk(t, chr, sk){ return { t: t, chr: chr, skill: sk, mult: null, times: 1, res: 0, note: '' }; }
+      function ticks(r){
+        return (r.effDetail || []).filter(function(x){ return x.name === '风蚀效应'; })
+          .map(function(x){ return { t: x.t, n: x.stacks, d: x.dmg, boost: x.boost }; });
+      }
+      function sim(rows, xhAt){
+        cfg(); AxisIn.set('ktyXhAt', xhAt);
+        Mon.setQueue([{ hp: 900000, name: 'B' }]); Mon.setMode(0); Mon.resetRun();
+        var r = runSimulation(rows);
+        var st = (r.mech || {})['卡提希娅'] || {};
+        return { ticks: ticks(r), eff: r.effTotal, xh: st['显化'], sq: st['神权之意'] };
+      }
+      var solo = [mk(1,'卡提希娅','a04'), mk(2,'卡提希娅','空12'),
+                  mk(4.1,'卡提希娅','a01'), mk(7.1,'卡提希娅','a01'), mk(10.1,'卡提希娅','a01'), mk(13.1,'卡提希娅','a01')];
+      var soloNoSq = [mk(1,'卡提希娅','a04'),
+                      mk(4.1,'卡提希娅','a01'), mk(7.1,'卡提希娅','a01'), mk(10.1,'卡提希娅','a01'), mk(13.1,'卡提希娅','a01')];
+      var team = [mk(1,'夏空','a4'), mk(2,'卡提希娅','空12'),
+                  mk(4.1,'夏空','a4'), mk(7.1,'夏空','a4'), mk(10.1,'夏空','a4'), mk(13.1,'夏空','a4')];
+      var out = { decl: (function(){
+          var b = (S.stack && S.stack.sqxh && S.stack.sqxh.buff) || [];
+          var e = b[0] || {};
+          return { n: b.length, id: e.id, zone: e.zone, effect: e.effect, per: e.per, team: e.team === true,
+                   iff: String(e.if || ''), resMax: S.res.sqxh ? S.res.sqxh.max : null, resInit: S.res.sqxh ? S.res.sqxh.init : null };
+        })() };
+      out.soloNo = sim(solo, -1);
+      out.soloXh = sim(solo, 0.5);
+      out.soloNoSq = sim(soloNoSq, 0.5);
+      out.teamNo = sim(team, -1);
+      out.teamXh = sim(team, 0.5);
+      var B = S.stack.sqxh.buff[0], rev = {};
+      var bPer = B.per; B.per = 0.25; rev.half = sim(solo, 0.5); B.per = bPer;
+      var bIf = B.if; B.if = 'res.神权之意 && res.显化'; rev.noUntil = sim(solo, 0.5);
+      B.if = 'res.显化 && t <= res.显化Until'; rev.noSq = sim(soloNoSq, 0.5); B.if = bIf;
+      var bEff = B.effect; B.effect = '霜冻效应'; rev.noEffect = sim(solo, 0.5); B.effect = bEff;
+      var bTeam = B.team; B.team = undefined; rev.noTeamDecl = sim(team, 0.5); B.team = bTeam;
+      rev.back = sim(solo, 0.5);
+      out.rev = rev;
+      AxisIn.reset();
+      out.restore = JSON.stringify(S) === BASE;
+      return JSON.stringify(out);
+    })()`));
+    const d = o.decl || {}, SN = o.soloNo || {}, SX = o.soloXh || {}, SS = o.soloNoSq || {};
+    const TN = o.teamNo || {}, TX = o.teamXh || {}, R = o.rev || {};
+    const near = (a, b) => a != null && b != null && Math.abs(a - b) < 1e-9;
+    const shapeOk = d.n === 1 && d.id === "kty_sq_deep" && d.zone === "effectdeep" && d.effect === "风蚀效应"
+      && near(d.per, 0.5) && d.team === true && d.iff.includes("res.神权之意") && d.iff.includes("res.显化")
+      && d.iff.includes("显化Until") && d.resMax === 1 && d.resInit === 1;
+    const soloOk = SN.ticks.length === 4 && SX.ticks.length === 4
+      && near(SX.ticks[0].d / SN.ticks[0].d, 1.5) && near(SX.ticks[1].d / SN.ticks[1].d, 1.5)
+      && near(SX.ticks[2].d / SN.ticks[2].d, 1.5) && near(SX.ticks[3].d / SN.ticks[3].d, 1);
+    const teamOk = TN.ticks.length === 4 && TX.ticks.length === 4
+      && near(TX.ticks[0].d / TN.ticks[0].d, 1.5) && near(TX.ticks[2].d / TN.ticks[2].d, 1.5)
+      && near(TX.ticks[3].d / TN.ticks[3].d, 1);
+    // 无【神权之意】臂（真 if 下必须一点不加深）
+    const noSqOk = SS.ticks.length === 4 && near(SS.ticks[0].d / SN.ticks[0].d, 1);
+    const revOk = near(R.half.ticks[0].d / SN.ticks[0].d, 1.25)
+      && near(R.noUntil.ticks[3].d / SN.ticks[3].d, 1.5)
+      && near(R.noSq.ticks[0].d / SN.ticks[0].d, 1.5)
+      && near(R.noEffect.ticks[0].d / SN.ticks[0].d, 1)
+      && near(R.back.ticks[0].d / SN.ticks[0].d, 1.5);
+    c829 = shapeOk && soloOk && teamOk && noSqOk && revOk && o.restore === true;
+    const rel = (x, y) => (x && y) ? (x / y).toFixed(6) : "—";
+    n829 = "①形状：stack.sqxh.buff " + d.n + " 条 id=" + d.id + " zone=" + d.zone + "/" + d.effect
+      + " per=" + d.per + " team=" + d.team + " if=" + JSON.stringify(d.iff) + " 容器 max/init=" + d.resMax + "/" + d.resInit
+      + "｜②单角色臂 风蚀跳 " + SN.ticks.length + " 条，窗内比值 " + rel(SX.ticks[0].d, SN.ticks[0].d) + "/" + rel(SX.ticks[1].d, SN.ticks[1].d) + "/" + rel(SX.ticks[2].d, SN.ticks[2].d)
+      + "（应 1.5）、窗末 13.1s 比值 " + rel(SX.ticks[3].d, SN.ticks[3].d) + "（应 1）"
+      + "｜③跨角色臂（夏空挂风蚀）窗内 " + rel(TX.ticks[0].d, TN.ticks[0].d) + "/" + rel(TX.ticks[2].d, TN.ticks[2].d) + "、窗后 " + rel(TX.ticks[3].d, TN.ticks[3].d)
+      + "（受益者 = 目标侧，不是持有者）"
+      + "｜④无神权之意臂 " + rel(SS.ticks[0].d, SN.ticks[0].d) + "（应 1）"
+      + "｜⑤反向：per→0.25 " + rel(R.half.ticks[0].d, SN.ticks[0].d) + "（应 1.25）、摘时刻判据 13.1s " + rel(R.noUntil.ticks[3].d, SN.ticks[3].d)
+      + "（应 1.5）、摘神权之意 " + rel(R.noSq.ticks[0].d, SN.ticks[0].d) + "（应 1.5）、effect→霜冻 " + rel(R.noEffect.ticks[0].d, SN.ticks[0].d)
+      + "（应 1）、摘 team 声明（行为不变，登记 §6）" + rel(R.noTeamDecl.ticks[0].d, TN.ticks[0].d) + "、还原 " + rel(R.back.ticks[0].d, SN.ticks[0].d)
+      + "｜⑥逐字节还原 " + (o.restore === true ? "✓" : "✗");
+  } catch (e) { n829 = "ERR " + (e && e.stack); }
+  add("C829", "卡提希娅神权之意×显化风蚀加深50%(effectdeep/窗末/受益者team/反向)", c829, n829);
 
   const failed = checks.filter(c => !c.pass);
   return { checks, failed: failed.length, at: new Date().toISOString() };

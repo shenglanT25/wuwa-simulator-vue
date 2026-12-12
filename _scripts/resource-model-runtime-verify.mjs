@@ -84,7 +84,12 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 // ★ dmg-r4-followup 合入（2026-12-12）：R4 收尾批 ⇒ 405 → **410**（+5）：
 //   爱弥斯【即刻响应】1 ｜ 安可【白咩失序】1 ｜ 守岸人【坍缩核·最近生成时刻 / 待演化枚数 / 已演化枚数】3。
 //   前两条是状态位、后三条是派生排程字段（都无乘区读者；守岸人那三条的读者是「演化派生段」，不是乘区）。
-const ADMISSION_POLICY = Object.freeze({ total: 410, supported: 410, blocked: 0 })
+// ★ dmg-r5-readers 合入（2026-12-12）：R5 数值**读者**批（三条既有资源的乘区读者 + 一个窗容器）⇒ 410 → **411**（+1）：
+//   卡提希娅【sqxh（神权之意×显化·窗容器）】1 —— 其余两条读者不新增资源对象
+//   （洛瑟菈【铭记】改用规则 `add` 读既有资源、陆·赫斯【续写白昼】改写入既有目标状态）。
+//   角色包仍 64（角色 60）。**本批反向**：三条读者**都会动数字**，逐行归因见
+//   `_work\dmg-r5-readers.md` §5；baseline 已按 `--relock=verified` 留痕重锁。
+const ADMISSION_POLICY = Object.freeze({ total: 411, supported: 411, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)

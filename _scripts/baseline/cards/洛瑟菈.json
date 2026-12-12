@@ -5,11 +5,11 @@
  "canonKey": "洛瑟菈",
  "elem": "冷凝",
  "role": "副C/辅助（",
- "generatedAt": "2026-12-12T03:52:45.862Z",
+ "generatedAt": "2026-12-12T10:09:09.248Z",
  "engine": {
-  "git": "7c509b2",
+  "git": "acbaffc",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3a75323848c3b6edb5bb98c4bf9d845e5512206094c2cde2e117485fda0c7838",
+  "htmlSha": "4e46e805742e7fa4e4ba39e28325aa3ee27fe18dcfc0ad2ec9d52c374dd597f0",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -348,19 +348,18 @@
     },
     {
      "chain": 6,
-     "dmg": 360254.433,
+     "dmg": 83844.382,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 1696.14,
-       "dmg": 360254.433,
+       "dmg": 83844.382,
        "auto": 0
       }
      ],
      "buffIds": [
       "ls_c3_mult",
-      "ls_c6_dmg",
       "wp:洛瑟菈:1",
       "wp:洛瑟菈:top:atk"
      ]
@@ -369,7 +368,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c3=83844.382 / c6=360254.433（共 3 档）｜★ 本卡锁在共鸣模态「霜渐」档（spec.mode 显式写入；不写会落「未指定」档，换档时卡不响 —— v444 §2.4）"
+   "verifyNote": "链敏感：断点 c3=83844.382（共 2 档）｜★ 本卡锁在共鸣模态「霜渐」档（spec.mode 显式写入；不写会落「未指定」档，换档时卡不响 —— v444 §2.4）"
   },
   {
    "id": "case/洛瑟菈/e21",

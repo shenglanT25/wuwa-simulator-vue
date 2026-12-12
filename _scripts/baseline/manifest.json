@@ -1,10 +1,10 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-12T03:52:47.551Z",
+ "generatedAt": "2026-12-12T10:09:09.592Z",
  "engine": {
-  "git": "7c509b2",
+  "git": "acbaffc",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3a75323848c3b6edb5bb98c4bf9d845e5512206094c2cde2e117485fda0c7838",
+  "htmlSha": "4e46e805742e7fa4e4ba39e28325aa3ee27fe18dcfc0ad2ec9d52c374dd597f0",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -194,7 +194,7 @@
   },
   {
    "path": "_scripts/baseline/cards/洛瑟菈.json",
-   "sha256": "cb5222d73dc93b7b010db7d76be94f6c52d8c9cd93e3eadbf0a2557bbc1da68c"
+   "sha256": "a28a438d177eb8b5187b2a2422a8ee7f9dd77e4777b7cd3d49718d6a1b829033"
   },
   {
    "path": "_scripts/baseline/cards/清宵.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "112467d863671fbea3f0ae7cb96ff0d419137c8c9318a000bb3d95b421d5bec0"
+   "sha256": "62ebbd379077b6df16a77995e85d296926bea3848903d365676a71f10ad7b946"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -1162,7 +1162,7 @@
   },
   {
    "path": "_scripts/baseline/rotations/洛瑟菈@c6.json",
-   "sha256": "b9ef950195c334dafec001095355dff2e3f286297c1a3e2371931114fdabd1a8"
+   "sha256": "300065bfdea9d81e7c96f100ddf2b46a2e38a8889d1801fa61420129667e1936"
   },
   {
    "path": "_scripts/baseline/rotations/清宵.j131Boundary@c0.json",
@@ -2050,48 +2050,117 @@
   }
  ],
  "relock": {
-  "mode": "pending",
-  "reason": "dmg-r5-system-b（2026-12-12）：露帕【追杀】按原文接通 —— 施放变奏技能·你无法逃离！（r21）后「清除队伍中所有角色追猎和荣光效果」（C6 起「不再结束」），三条 team buff 从下一拍起失效；三张露帕轴卡第 5 行（延1）的 buff 账本各少 lp_hunt_atk/lp_hunt_elem/lp_rong_res，**逐行伤害一位未动**（延1 mult=0，且 r21@2.5 自身仍按 after 档先结算再清）",
-  "at": "2026-12-12T06:30:10.000Z",
+  "mode": "verified",
+  "reason": "dmg-r5-readers：洛瑟菈 C6【铭记】从静态满3层+600%（dur:999 常驻、无资源读者）改成逐层真读者（hit/beforeHit·a41 按 res.铭记 每层 +200% 增伤区）；本卡单技能轴/单段 a41 没有消耗【照片】的 a11 ⇒ 铭记=0 层 ⇒ 断舍离不再凭空吃 +600%（360254.433→83844.382，与 c3 同值；整轴 407391→130981）；e21/变11 两行逐位不变",
+  "at": "2026-12-12T10:09:09.741Z",
   "oldValues": [
    {
-    "file": "_scripts/baseline/rotations/露帕.json",
-    "id": "rotation/露帕",
-    "changed": 1,
+    "file": "_scripts/baseline/rotations/洛瑟菈@c6.json",
+    "id": "rotation/洛瑟菈@c6",
+    "changed": 4,
     "changes": [
      {
-      "path": "expect.hits[4].buffIds",
-      "from": "bllyzy_p5a/bllyzy_p5b/lp_hunt_atk/lp_hunt_elem/lp_rong_res/wp:露帕:0/wp:露帕:1/wp:露帕:top:atk",
-      "to": "bllyzy_p5a/bllyzy_p5b/wp:露帕:0/wp:露帕:1/wp:露帕:top:atk"
+      "path": "expect.cum",
+      "from": 407391,
+      "to": 130981
+     },
+     {
+      "path": "expect.cumRaw",
+      "from": 407390.893,
+      "to": 130980.843
+     },
+     {
+      "path": "expect.hits[0].dmg",
+      "from": 360254.433,
+      "to": 83844.382
+     },
+     {
+      "path": "expect.hits[0].buffIds",
+      "from": "ls_c3_mult/ls_c6_dmg/wp:洛瑟菈:1/wp:洛瑟菈:top:atk",
+      "to": "ls_c3_mult/wp:洛瑟菈:1/wp:洛瑟菈:top:atk"
      }
     ]
    },
    {
-    "file": "_scripts/baseline/rotations/露帕.blOff@c0.json",
-    "id": "rotation/露帕@c0.blOff",
-    "changed": 1,
+    "file": "_scripts/baseline/cards/洛瑟菈.json",
+    "id": "panel/洛瑟菈",
+    "changed": 3,
     "changes": [
      {
-      "path": "expect.hits[4].buffIds",
-      "from": "lp_hunt_atk/lp_hunt_elem/lp_rong_res/wp:露帕:0/wp:露帕:1/wp:露帕:top:atk",
-      "to": "wp:露帕:0/wp:露帕:1/wp:露帕:top:atk"
-     }
-    ]
-   },
-   {
-    "file": "_scripts/baseline/rotations/露帕.rlWear@c0.json",
-    "id": "rotation/露帕@c0.rlWear",
-    "changed": 1,
-    "changes": [
+      "path": "cases[0].rows[6].dmg",
+      "from": 360254.433,
+      "to": 83844.382
+     },
      {
-      "path": "expect.hits[4].buffIds",
-      "from": "lp_hunt_atk/lp_hunt_elem/lp_rong_res/rslg_p5_露帕/wp:露帕:0/wp:露帕:1/wp:露帕:top:atk",
-      "to": "rslg_p5_露帕/wp:露帕:0/wp:露帕:1/wp:露帕:top:atk"
+      "path": "cases[0].rows[6].parts[0].dmg",
+      "from": 360254.433,
+      "to": 83844.382
+     },
+     {
+      "path": "cases[0].rows[6].buffIds",
+      "from": "ls_c3_mult/ls_c6_dmg/wp:洛瑟菈:1/wp:洛瑟菈:top:atk",
+      "to": "ls_c3_mult/wp:洛瑟菈:1/wp:洛瑟菈:top:atk"
      }
     ]
    }
   ],
   "history": [
+   {
+    "at": "2026-12-12T10:09:09.745Z",
+    "mode": "verified",
+    "reason": "dmg-r5-readers：洛瑟菈 C6【铭记】从静态满3层+600%（dur:999 常驻、无资源读者）改成逐层真读者（hit/beforeHit·a41 按 res.铭记 每层 +200% 增伤区）；本卡单技能轴/单段 a41 没有消耗【照片】的 a11 ⇒ 铭记=0 层 ⇒ 断舍离不再凭空吃 +600%（360254.433→83844.382，与 c3 同值；整轴 407391→130981）；e21/变11 两行逐位不变",
+    "oldValues": [
+     {
+      "file": "_scripts/baseline/rotations/洛瑟菈@c6.json",
+      "id": "rotation/洛瑟菈@c6",
+      "changed": 4,
+      "changes": [
+       {
+        "path": "expect.cum",
+        "from": 407391,
+        "to": 130981
+       },
+       {
+        "path": "expect.cumRaw",
+        "from": 407390.893,
+        "to": 130980.843
+       },
+       {
+        "path": "expect.hits[0].dmg",
+        "from": 360254.433,
+        "to": 83844.382
+       },
+       {
+        "path": "expect.hits[0].buffIds",
+        "from": "ls_c3_mult/ls_c6_dmg/wp:洛瑟菈:1/wp:洛瑟菈:top:atk",
+        "to": "ls_c3_mult/wp:洛瑟菈:1/wp:洛瑟菈:top:atk"
+       }
+      ]
+     },
+     {
+      "file": "_scripts/baseline/cards/洛瑟菈.json",
+      "id": "panel/洛瑟菈",
+      "changed": 3,
+      "changes": [
+       {
+        "path": "cases[0].rows[6].dmg",
+        "from": 360254.433,
+        "to": 83844.382
+       },
+       {
+        "path": "cases[0].rows[6].parts[0].dmg",
+        "from": 360254.433,
+        "to": 83844.382
+       },
+       {
+        "path": "cases[0].rows[6].buffIds",
+        "from": "ls_c3_mult/ls_c6_dmg/wp:洛瑟菈:1/wp:洛瑟菈:top:atk",
+        "to": "ls_c3_mult/wp:洛瑟菈:1/wp:洛瑟菈:top:atk"
+       }
+      ]
+     }
+    ]
+   },
    {
     "at": "2026-12-12T03:01:55.986Z",
     "mode": "pending",
@@ -3460,275 +3529,6 @@
         "path": "expect.hitCount",
         "from": 2,
         "to": 3
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "mode": "pending",
-    "reason": "dmg-g5-readers 集成（2026-12-12）：露西【算法压缩】65% 衍射/8s 真窗（退出 r01/r11 同时撤 lx_algo_elem ⇒ z41@8 回基）· 尤诺【月相流转】15s 窗 + 弦月/新月（C1/C3 从静态条目改真窗：panel a11/a13/r31 链 3~6 行不再常驻吃 65%、@c6 窗内补 C1 攻击 +40%）· 菲比 C6【额外星辉】新增输出轴卡 rotation/菲比.c6extra@c6",
-    "at": "2026-12-12T03:52:47.683Z",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/cards/尤诺.json",
-      "id": "panel/尤诺",
-      "changed": 54,
-      "changes": [
-       {
-        "path": "cases[0].rows[3].dmg",
-        "from": 13517.037,
-        "to": 8192.144
-       },
-       {
-        "path": "cases[0].rows[3].parts[0].dmg",
-        "from": 13517.037,
-        "to": 8192.144
-       },
-       {
-        "path": "cases[0].rows[3].buffIds",
-        "from": "ch__3_deep_16/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk",
-        "to": "wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk"
-       },
-       {
-        "path": "cases[0].rows[4].dmg",
-        "from": 13517.037,
-        "to": 8192.144
-       },
-       {
-        "path": "cases[0].rows[4].parts[0].dmg",
-        "from": 13517.037,
-        "to": 8192.144
-       },
-       {
-        "path": "cases[0].rows[4].buffIds",
-        "from": "ch__3_deep_16/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk",
-        "to": "wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk"
-       },
-       {
-        "path": "cases[0].rows[5].dmg",
-        "from": 14925.062,
-        "to": 9045.492
-       },
-       {
-        "path": "cases[0].rows[5].parts[0].dmg",
-        "from": 14925.062,
-        "to": 9045.492
-       },
-       {
-        "path": "cases[0].rows[5].buffIds",
-        "from": "ch__3_deep_16/ch__5_skill_17/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk",
-        "to": "ch__5_skill_17/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk"
-       },
-       {
-        "path": "cases[0].rows[6].dmg",
-        "from": 14925.062,
-        "to": 9045.492
-       },
-       {
-        "path": "cases[0].rows[6].parts[0].dmg",
-        "from": 14925.062,
-        "to": 9045.492
-       },
-       {
-        "path": "cases[0].rows[6].buffIds",
-        "from": "ch__3_deep_16/ch__5_skill_17/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk",
-        "to": "ch__5_skill_17/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk"
-       },
-       {
-        "path": "cases[1].rows[3].dmg",
-        "from": 35705.502,
-        "to": 21639.698
-       },
-       {
-        "path": "cases[1].rows[3].parts[0].dmg",
-        "from": 35705.502,
-        "to": 21639.698
-       },
-       {
-        "path": "cases[1].rows[3].buffIds",
-        "from": "ch__3_deep_16/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk",
-        "to": "wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk"
-       },
-       {
-        "path": "cases[1].rows[4].dmg",
-        "from": 35705.502,
-        "to": 21639.698
-       },
-       {
-        "path": "cases[1].rows[4].parts[0].dmg",
-        "from": 35705.502,
-        "to": 21639.698
-       },
-       {
-        "path": "cases[1].rows[4].buffIds",
-        "from": "ch__3_deep_16/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk",
-        "to": "wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk"
-       },
-       {
-        "path": "cases[1].rows[5].dmg",
-        "from": 39424.825,
-        "to": 23893.833
-       },
-       {
-        "path": "cases[1].rows[5].parts[0].dmg",
-        "from": 39424.825,
-        "to": 23893.833
-       },
-       {
-        "path": "cases[1].rows[5].buffIds",
-        "from": "ch__3_deep_16/ch__5_skill_17/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk",
-        "to": "ch__5_skill_17/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk"
-       },
-       {
-        "path": "cases[1].rows[6].dmg",
-        "from": 39424.825,
-        "to": 23893.833
-       },
-       {
-        "path": "cases[1].rows[6].parts[0].dmg",
-        "from": 39424.825,
-        "to": 23893.833
-       },
-       {
-        "path": "cases[1].rows[6].buffIds",
-        "from": "ch__3_deep_16/ch__5_skill_17/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk",
-        "to": "ch__5_skill_17/wp:尤诺:0/wp:尤诺:1/wp:尤诺:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/露西@c0.json",
-      "id": "rotation/露西@c0",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 450107,
-        "to": 470263
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 450106.934,
-        "to": 470263.463
-       },
-       {
-        "path": "expect.hits[10].dmg",
-        "from": 93898.417,
-        "to": 114054.946
-       },
-       {
-        "path": "expect.hits[10].buffIds",
-        "from": "smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk",
-        "to": "lx_algo_elem/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/露西@c1.json",
-      "id": "rotation/露西@c1",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 450745,
-        "to": 470901
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 450744.87,
-        "to": 470901.4
-       },
-       {
-        "path": "expect.hits[10].dmg",
-        "from": 93898.417,
-        "to": 114054.946
-       },
-       {
-        "path": "expect.hits[10].buffIds",
-        "from": "smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk",
-        "to": "lx_algo_elem/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/露西@c3.json",
-      "id": "rotation/露西@c3",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 801261,
-        "to": 841125
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 801260.758,
-        "to": 841125.396
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 185707.885,
-        "to": 225572.523
-       },
-       {
-        "path": "expect.hits[11].buffIds",
-        "from": "lx_c3_cdm/lx_c3_mult/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk",
-        "to": "lx_algo_elem/lx_c3_cdm/lx_c3_mult/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/露西@c6.json",
-      "id": "rotation/露西@c6",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 1574518,
-        "to": 1654247
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 1574518.079,
-        "to": 1654247.355
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 395947.855,
-        "to": 475677.132
-       },
-       {
-        "path": "expect.hits[11].buffIds",
-        "from": "lx_c3_cdm/lx_c3_mult/lx_c4_elem/lx_c5_util/lx_c6_vulnH/lx_c6_vulnZ/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk",
-        "to": "lx_algo_elem/lx_c3_cdm/lx_c3_mult/lx_c4_elem/lx_c5_util/lx_c6_vulnH/lx_c6_vulnZ/smwgzy_p1a_露西/smwgzy_p1b_露西/wp:露西:0/wp:露西:1/wp:露西:top:atk"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/露西.smLazy@c0.json",
-      "id": "rotation/露西@c0.smLazy",
-      "changed": 4,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 423866,
-        "to": 444022
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 423865.517,
-        "to": 444022.046
-       },
-       {
-        "path": "expect.hits[10].dmg",
-        "from": 83044.901,
-        "to": 103201.43
-       },
-       {
-        "path": "expect.hits[10].buffIds",
-        "from": "wp:露西:0/wp:露西:1/wp:露西:top:atk",
-        "to": "lx_algo_elem/wp:露西:0/wp:露西:1/wp:露西:top:atk"
        }
       ]
      }

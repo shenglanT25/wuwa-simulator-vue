@@ -1155,7 +1155,14 @@ window.DATA_BUFFS = [
   // 洛瑟菈5链：遗忘倍率+50%
   { id:"ls_c5_mult", chr:"洛瑟菈", chain:5, skill:"任意", onlySkills:["a11"], dur:999, zone:"mult", value:0.50, name:"洛瑟菈5链·遗忘伤害倍率提升50%", who:"洛瑟菈" },
   // 洛瑟菈6链：每层铭记使断舍离伤害+200%(至多600%)
-  { id:"ls_c6_dmg",  chr:"洛瑟菈", chain:6, skill:"任意", onlySkills:["a41"], dur:999, zone:"dmg", value:6.00, name:"洛瑟菈6链·3层铭记使断舍离伤害+600%", who:"洛瑟菈" },
+  // ★ dmg-r5-readers（2026-12-12）：**条目迁走** —— 旧写法是 `dur:999` 常驻 +600%（按满 3 层写死），
+  //   与原文「每层…提升200%，至多提升600%」「施放断舍离后清除全部的铭记层数」都对不上：
+  //   ① 常驻项在 `TL.preloadBuffs` 里从 t=0 就挂上、命中遍不复查任何资源 ⇒ 铭记 0 层也是 +600%；
+  //   ② 层数根本没有读者。
+  //   现在由 `DATA_STATES.洛瑟菈.rules` 里那条 `hit/beforeHit · a41` 规则按 `res.铭记` 逐层给
+  //   （`add:{dmg:"2.00 * res.铭记"}` + 同名账本 buff），**id 仍叫 `ls_c6_dmg`**（buffIds 对得上）。
+  //   所以这里只留注释、不再有静态条目 —— 删条目是本次唯一「既有条目下线」，见报告 §4。
+  // { id:"ls_c6_dmg",  chr:"洛瑟菈", chain:6, skill:"任意", onlySkills:["a41"], dur:999, zone:"dmg", value:6.00, name:"洛瑟菈6链·3层铭记使断舍离伤害+600%", who:"洛瑟菈" },
   // ══════ 第 1 批：景燃 / 绯雪（技能 id 已查实）══════
   // 景燃1链：撞煞四技能倍率+80%
   { id:"jr_c1_mult", chr:"景燃", chain:1, skill:"任意", onlySkills:["e01","e11","e21","e31"], dur:999, zone:"mult", value:0.80, name:"景燃1链·阴蚀骨/黄泉渡/阳焚身/往生送倍率+80%", who:"景燃" },

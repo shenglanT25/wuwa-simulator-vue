@@ -3,8 +3,8 @@
   "generatedBy": "_scripts/resource-model-runtime-verify.mjs --admission --write",
   "policy": {
     "blocked": 0,
-    "supported": 410,
-    "total": 410
+    "supported": 411,
+    "total": 411
   },
   "resources": [
     {
@@ -1446,6 +1446,31 @@
       "dimensions": {
         "admission": "na",
         "kind": "supported",
+        "reader": "supported",
+        "target": "na",
+        "unknown": "na",
+        "window": "na",
+        "write": "na"
+      },
+      "key": "sqxh",
+      "kind": "stack",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
+      "reasons": [],
+      "rid": "卡提希娅.sqxh",
+      "sourceAnchors": {
+        "consumers": [],
+        "legacyRules": [],
+        "resource": "bundle.resources[key=\"sqxh\"]",
+        "sources": [],
+        "stateWrites": []
+      },
+      "status": "supported"
+    },
+    {
+      "chr": "卡提希娅",
+      "dimensions": {
+        "admission": "na",
+        "kind": "supported",
         "reader": "na",
         "target": "na",
         "unknown": "na",
@@ -1454,7 +1479,7 @@
       },
       "key": "人权之心",
       "kind": "flag",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.人权之心",
       "sourceAnchors": {
@@ -1486,7 +1511,7 @@
       },
       "key": "人权剑之影",
       "kind": "stack",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.人权剑之影",
       "sourceAnchors": {
@@ -1522,7 +1547,7 @@
       },
       "key": "决意",
       "kind": "count",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.决意",
       "sourceAnchors": {
@@ -1559,7 +1584,7 @@
       },
       "key": "决意层",
       "kind": "stack",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.决意层",
       "sourceAnchors": {
@@ -1591,7 +1616,7 @@
       },
       "key": "异权之力",
       "kind": "flag",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.异权之力",
       "sourceAnchors": {
@@ -1623,7 +1648,7 @@
       },
       "key": "异权剑之影",
       "kind": "stack",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.异权剑之影",
       "sourceAnchors": {
@@ -1659,7 +1684,7 @@
       },
       "key": "显化",
       "kind": "flag",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.显化",
       "sourceAnchors": {
@@ -1690,7 +1715,7 @@
       },
       "key": "显化Until",
       "kind": "form",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.显化Until",
       "sourceAnchors": {
@@ -1719,7 +1744,7 @@
       },
       "key": "神权之意",
       "kind": "flag",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.神权之意",
       "sourceAnchors": {
@@ -1751,7 +1776,7 @@
       },
       "key": "神权剑之影",
       "kind": "stack",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.神权剑之影",
       "sourceAnchors": {
@@ -1787,7 +1812,7 @@
       },
       "key": "集意Cd",
       "kind": "form",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.集意Cd",
       "sourceAnchors": {
@@ -1816,7 +1841,7 @@
       },
       "key": "集意Until",
       "kind": "window",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.集意Until",
       "sourceAnchors": {
@@ -1847,7 +1872,7 @@
       },
       "key": "集意层",
       "kind": "count",
-      "packageSha256": "ca523066d328b048c6e905c87e59d0e1cc37979aa61c5e7bf3626cd581d6f354",
+      "packageSha256": "d3226059a1912c3a5b6cd1c21e2c66fbd72908819ff936f25960860cae0babad",
       "reasons": [],
       "rid": "卡提希娅.集意层",
       "sourceAnchors": {
@@ -5519,7 +5544,7 @@
       },
       "key": "c2eff",
       "kind": "stack",
-      "packageSha256": "cd0aec53bdb645308e51965594e248368434d9427735daa586165ff32662be2f",
+      "packageSha256": "4893c73cdf89ec02c20d0197ddcecf7df9798c748b1050a440a3a0f1378cdf95",
       "reasons": [],
       "rid": "洛瑟菈.c2eff",
       "sourceAnchors": {
@@ -5548,7 +5573,7 @@
       },
       "key": "impAcc",
       "kind": "internal",
-      "packageSha256": "cd0aec53bdb645308e51965594e248368434d9427735daa586165ff32662be2f",
+      "packageSha256": "4893c73cdf89ec02c20d0197ddcecf7df9798c748b1050a440a3a0f1378cdf95",
       "reasons": [],
       "rid": "洛瑟菈.impAcc",
       "sourceAnchors": {
@@ -5583,7 +5608,7 @@
       },
       "key": "jiao",
       "kind": "stack",
-      "packageSha256": "cd0aec53bdb645308e51965594e248368434d9427735daa586165ff32662be2f",
+      "packageSha256": "4893c73cdf89ec02c20d0197ddcecf7df9798c748b1050a440a3a0f1378cdf95",
       "reasons": [],
       "rid": "洛瑟菈.jiao",
       "sourceAnchors": {
@@ -5614,7 +5639,7 @@
       },
       "key": "juan",
       "kind": "stack",
-      "packageSha256": "cd0aec53bdb645308e51965594e248368434d9427735daa586165ff32662be2f",
+      "packageSha256": "4893c73cdf89ec02c20d0197ddcecf7df9798c748b1050a440a3a0f1378cdf95",
       "reasons": [],
       "rid": "洛瑟菈.juan",
       "sourceAnchors": {
@@ -5624,7 +5649,7 @@
         "legacyRules": [
           0,
           1,
-          7
+          8
         ],
         "resource": "bundle.resources[key=\"juan\"]",
         "sources": [
@@ -5648,14 +5673,14 @@
       },
       "key": "keepAt",
       "kind": "window",
-      "packageSha256": "cd0aec53bdb645308e51965594e248368434d9427735daa586165ff32662be2f",
+      "packageSha256": "4893c73cdf89ec02c20d0197ddcecf7df9798c748b1050a440a3a0f1378cdf95",
       "reasons": [],
       "rid": "洛瑟菈.keepAt",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
           0,
-          8,
+          10,
           9
         ],
         "resource": "bundle.resources[key=\"keepAt\"]",
@@ -5681,14 +5706,14 @@
       },
       "key": "recall",
       "kind": "count",
-      "packageSha256": "cd0aec53bdb645308e51965594e248368434d9427735daa586165ff32662be2f",
+      "packageSha256": "4893c73cdf89ec02c20d0197ddcecf7df9798c748b1050a440a3a0f1378cdf95",
       "reasons": [],
       "rid": "洛瑟菈.recall",
       "sourceAnchors": {
         "consumers": [],
         "legacyRules": [
           0,
-          8,
+          10,
           9
         ],
         "resource": "bundle.resources[key=\"recall\"]",
@@ -5714,7 +5739,7 @@
       },
       "key": "印象",
       "kind": "count",
-      "packageSha256": "cd0aec53bdb645308e51965594e248368434d9427735daa586165ff32662be2f",
+      "packageSha256": "4893c73cdf89ec02c20d0197ddcecf7df9798c748b1050a440a3a0f1378cdf95",
       "reasons": [],
       "rid": "洛瑟菈.印象",
       "sourceAnchors": {
@@ -5747,7 +5772,7 @@
       },
       "key": "照片",
       "kind": "count",
-      "packageSha256": "cd0aec53bdb645308e51965594e248368434d9427735daa586165ff32662be2f",
+      "packageSha256": "4893c73cdf89ec02c20d0197ddcecf7df9798c748b1050a440a3a0f1378cdf95",
       "reasons": [],
       "rid": "洛瑟菈.照片",
       "sourceAnchors": {
@@ -5779,7 +5804,7 @@
       },
       "key": "铭记",
       "kind": "count",
-      "packageSha256": "cd0aec53bdb645308e51965594e248368434d9427735daa586165ff32662be2f",
+      "packageSha256": "4893c73cdf89ec02c20d0197ddcecf7df9798c748b1050a440a3a0f1378cdf95",
       "reasons": [],
       "rid": "洛瑟菈.铭记",
       "sourceAnchors": {
@@ -12291,7 +12316,7 @@
       },
       "key": "energy",
       "kind": "count",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.energy",
       "sourceAnchors": {
@@ -12328,7 +12353,7 @@
       },
       "key": "golden",
       "kind": "flag",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.golden",
       "sourceAnchors": {
@@ -12363,7 +12388,7 @@
       },
       "key": "layers",
       "kind": "count",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.layers",
       "sourceAnchors": {
@@ -12395,7 +12420,7 @@
       },
       "key": "日辉Cd",
       "kind": "internal",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.日辉Cd",
       "sourceAnchors": {
@@ -12424,7 +12449,7 @@
       },
       "key": "日辉庇覆",
       "kind": "count",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.日辉庇覆",
       "sourceAnchors": {
@@ -12458,7 +12483,7 @@
       },
       "key": "流金层",
       "kind": "stack",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.流金层",
       "sourceAnchors": {
@@ -12487,7 +12512,7 @@
       },
       "key": "续写Cd",
       "kind": "internal",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.续写Cd",
       "sourceAnchors": {
@@ -12516,7 +12541,7 @@
       },
       "key": "续写白昼",
       "kind": "count",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.续写白昼",
       "sourceAnchors": {
@@ -12548,7 +12573,7 @@
       },
       "key": "诊律",
       "kind": "flag",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.诊律",
       "sourceAnchors": {
@@ -12579,7 +12604,7 @@
       },
       "key": "诊律Until",
       "kind": "internal",
-      "packageSha256": "ab24f44f50f9fea1e7dd9981e5132cf2e3475941869ae4df4d0876ef39d5f4a2",
+      "packageSha256": "1517d148c648a01a49d5396f01480cc7d8cfb588a01cac489c39ff1443b6054d",
       "reasons": [],
       "rid": "陆·赫斯.诊律Until",
       "sourceAnchors": {
@@ -13315,9 +13340,9 @@
       }
     },
     "data": {
-      "bytes": 1516502,
+      "bytes": 1525092,
       "file": "data/机制-状态.js",
-      "sha256": "471056a0c57935dc9d457ae0a1fc94f2977ca98cef5950b77d8e9e923dd93fcb"
+      "sha256": "c71a21011f2fdede95aeeddd760b3bb668926e180c2307346781a9847c7deae1"
     },
     "engine": {
       "bytes": 1436464,
@@ -13325,14 +13350,14 @@
       "sha256": "2663f0480115cd88bb26c20b7dbb30c8a0780ed66d2e5c7323a21c0764b23ebc"
     },
     "generator": {
-      "bytes": 29522,
+      "bytes": 30117,
       "file": "_scripts/resource-model-runtime-verify.mjs",
-      "sha256": "11564767a9a944c1b2f20a5cbf85baf974c6a6faafca7971d5c5f23886844217"
+      "sha256": "fbd2400a34cc1127c1397bd474af72981f10344e9cd5b018b6df2f39ed502600"
     },
     "packages": {
-      "bytes": 970789,
+      "bytes": 972287,
       "file": "ui-v2/build/resourceModelPackagesData.js",
-      "sha256": "2a7531dd71384882ed2086f3ed3bea3ec1739c7605382e02798229612dc05659"
+      "sha256": "6b89f78e6e3a8c9d92fb34e8bb514c5fdfd356f7618014823ae200182742fa81"
     },
     "runtime": {
       "bytes": 105274,
@@ -13351,41 +13376,41 @@
     "dimensions": {
       "admission": {
         "blocked": 0,
-        "na": 410,
+        "na": 411,
         "supported": 0
       },
       "kind": {
         "blocked": 0,
         "na": 0,
-        "supported": 410
+        "supported": 411
       },
       "reader": {
         "blocked": 0,
         "na": 365,
-        "supported": 45
+        "supported": 46
       },
       "target": {
         "blocked": 0,
-        "na": 407,
+        "na": 408,
         "supported": 3
       },
       "unknown": {
         "blocked": 0,
-        "na": 371,
+        "na": 372,
         "supported": 39
       },
       "window": {
         "blocked": 0,
-        "na": 329,
+        "na": 330,
         "supported": 81
       },
       "write": {
         "blocked": 0,
-        "na": 6,
+        "na": 7,
         "supported": 404
       }
     },
-    "supported": 410,
-    "total": 410
+    "supported": 411,
+    "total": 411
   }
 }
