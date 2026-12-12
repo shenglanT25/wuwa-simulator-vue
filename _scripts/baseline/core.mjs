@@ -199,7 +199,11 @@ export async function openEngine() {
         Object.keys(opts.axisIn).forEach(function(k){ AxisIn.set(k, opts.axisIn[k]); });
       }
       window.__EV_LOG = [];
-      var r = runSimulation(rows);
+      // ★ dmg-r5-reader-cards（2026-12-12）：opts.hgV = 轴前预置【偏谐值】槽（引擎
+      //   runSimulation(rows, {hgV}) 原生支持，见引擎「{ hgV, targetState } 可预置偏谐值/目标状态」）。
+      //   卡模式过去没暴露它 ⇒「谐度破坏 真的处决」在短轴上结构性不可观测（槽要从 0 攒 ~72 段）。
+      //   ★ 本段在模板字符串里 —— 注释里不许出现反引号（会把外层模板截断，本次就踩了一次）。
+      var r = runSimulation(rows, (opts && opts.hgV != null) ? { hgV: opts.hgV } : undefined);
       var out = {
         hits: r.hits.map(function(h){ return {t:h.t, chr:h.chr, sid:h.sid, idx:h.idx, dmg:h.dmg, mult:h.mult, type:h.type, auto:!!h.auto, buffIds:h.buffIds}; }),
         cum: r.cum, effTotal: r.effTotal,

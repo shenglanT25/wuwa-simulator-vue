@@ -211,6 +211,10 @@ export function cmpRotation(eng, r) {
   const runOpts = {
     ...(Array.isArray(r.monsters) && r.monsters.length ? { monsters: r.monsters, monMode: r.monMode || 0 } : {}),
     ...(r.axisIn ? { axisIn: r.axisIn } : {}),
+    // ★ dmg-r5-reader-cards（2026-12-12）：`r.hgV` = 轴前预置【偏谐值】槽（引擎 `runSimulation(rows,{hgV})`
+    //   早就支持，只是卡模式一直没暴露它）。用于「谐度破坏 必须真的处决」的轴：
+    //   不预置时偏谐槽要从 0 攒（1.4/段，约 72 段才满）⇒ 处决在短轴上结构性不可观测。
+    ...(r.hgV != null ? { hgV: r.hgV } : {}),
   };
   const res = eng.runAxis(r.rows.map(fullRow), runOpts);
   // parallel/evcov：事件行七字段 + 引擎消费旁路账逐字段比；命中/累计/效应伤害仍由下面原闸守数字变化。

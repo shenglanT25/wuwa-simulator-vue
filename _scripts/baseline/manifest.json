@@ -1,8 +1,8 @@
 {
  "schema": "ww-baseline/1",
- "generatedAt": "2026-12-12T14:51:27.113Z",
+ "generatedAt": "2026-12-12T14:54:53.192Z",
  "engine": {
-  "git": "02d4ad6",
+  "git": "506a561",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
   "htmlSha": "c1b463d587413711ae5d9acf984c3d2124e04f7eaa2e8e4be7f4074668eb05a7",
   "testBaseline": {
@@ -81,7 +81,7 @@
   "comps": 181,
   "units": 288,
   "exempt": 1,
-  "rotations": 431
+  "rotations": 433
  },
  "files": [
   {
@@ -118,7 +118,7 @@
   },
   {
    "path": "_scripts/baseline/cards/卡提希娅.json",
-   "sha256": "e9380ba023fde24ab29169e180364ab04c72d4c6076acc6b3740e158754e8db4"
+   "sha256": "9ba689226f9c60b7c7ef254a163b92c7254509447398d0211ac612eea4e35e8c"
   },
   {
    "path": "_scripts/baseline/cards/吟霖.json",
@@ -314,7 +314,7 @@
   },
   {
    "path": "_scripts/baseline/cards/陆·赫斯.json",
-   "sha256": "29ff3072a0289a3d29906ca0bfc91caa2b716e9eaa7db51c6b9a1de185557f64"
+   "sha256": "2a81a9e94167531ec019afe077f61f7d0b13cef39907d6fa2ed2fd7d7c21afa7"
   },
   {
    "path": "_scripts/baseline/cards/露帕.json",
@@ -326,7 +326,7 @@
   },
   {
    "path": "_scripts/baseline/manifest.json",
-   "sha256": "6cfae12f4288a215b86ad10ab5f5167882933c6f79f4437032dfc766860937fc"
+   "sha256": "9ba237573ea5fa84b35e3470991fb2a04f81c51e1b6b9c57b4300298ac036e84"
   },
   {
    "path": "_scripts/baseline/rotations/plan_jin.json",
@@ -619,6 +619,10 @@
   {
    "path": "_scripts/baseline/rotations/卡提希娅.feng4@c6.json",
    "sha256": "fe0728612cf49025fe5e3d74e6274d41107c12b4ad5e1138ef4644c70df15359"
+  },
+  {
+   "path": "_scripts/baseline/rotations/卡提希娅.fzDeep@c6.json",
+   "sha256": "bb3daf5181e4f4dd887310eb5f5bcba380504e9290bf8f99846ad04f48c1e8b1"
   },
   {
    "path": "_scripts/baseline/rotations/卡提希娅.json",
@@ -2005,6 +2009,10 @@
    "sha256": "13c0df7224bdca46ce52dfa461d305cc38b4eaa9b421dccbd0524c6f5a99426c"
   },
   {
+   "path": "_scripts/baseline/rotations/陆·赫斯.xwXfer@c6.json",
+   "sha256": "58425825ace663bee357a5ce669663b27ab920c6f39753c5dafee4ad1102e32b"
+  },
+  {
    "path": "_scripts/baseline/rotations/陆·赫斯@c0.json",
    "sha256": "42accaafdc37697972b35c47976eca46a45cc69df97a8b52bcd5e937ec2a4758"
   },
@@ -2056,9 +2064,15 @@
  "relock": {
   "mode": "pending",
   "reason": "",
-  "at": "2026-12-12T14:51:27.302Z",
+  "at": "2026-12-12T14:54:53.356Z",
   "oldValues": [],
   "history": [
+   {
+    "at": "2026-12-12T14:54:53.359Z",
+    "mode": "pending",
+    "reason": "",
+    "oldValues": []
+   },
    {
     "at": "2026-12-12T14:51:27.304Z",
     "mode": "pending",
@@ -3250,164 +3264,6 @@
     "mode": "pending",
     "reason": "parallel/dmg-linna-c3-mofei-card: 琳奈C3预调色改按原文时间门生成（删除manual满层入口、起手0）并新增高/低流光输出轴；莫特斐新增songLayers@c4多层/窗末边界输出轴",
     "oldValues": []
-   },
-   {
-    "at": "2026-12-11T23:30:02.541Z",
-    "mode": "pending",
-    "reason": "parallel/dmg-mofei-layers: 莫特斐固有【节奏自由】加强音层数接成真层数（1.5%/层、上限50、窗末重置、0.35s 叠层 ICD）⇒ 加强音伤害进增伤区；莫特斐@c1/c3/c6 三张 rotation 卡重锁（oldValues 记 from→to）",
-    "oldValues": [
-     {
-      "file": "_scripts/baseline/rotations/莫特斐@c1.json",
-      "id": "rotation/莫特斐@c1",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 44871,
-        "to": 44891
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 44871.405,
-        "to": 44890.78
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 1188.307,
-        "to": 1197.994
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "qingyun_p2/wp:莫特斐:top:er",
-        "to": "mtf_song_dmg/qingyun_p2/wp:莫特斐:top:er"
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 1188.307,
-        "to": 1197.994
-       },
-       {
-        "path": "expect.hits[7].buffIds",
-        "from": "qingyun_p2/wp:莫特斐:top:er",
-        "to": "mtf_song_dmg/qingyun_p2/wp:莫特斐:top:er"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/莫特斐@c3.json",
-      "id": "rotation/莫特斐@c3",
-      "changed": 6,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 48595,
-        "to": 48616
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 48594.579,
-        "to": 48616.344
-       },
-       {
-        "path": "expect.hits[6].dmg",
-        "from": 1334.917,
-        "to": 1345.799
-       },
-       {
-        "path": "expect.hits[6].buffIds",
-        "from": "ch__3_cdm_84/qingyun_p2/st_mtf_c2/wp:莫特斐:top:er",
-        "to": "ch__3_cdm_84/mtf_song_dmg/qingyun_p2/st_mtf_c2/wp:莫特斐:top:er"
-       },
-       {
-        "path": "expect.hits[7].dmg",
-        "from": 1334.917,
-        "to": 1345.799
-       },
-       {
-        "path": "expect.hits[7].buffIds",
-        "from": "ch__3_cdm_84/qingyun_p2/st_mtf_c2/wp:莫特斐:top:er",
-        "to": "ch__3_cdm_84/mtf_song_dmg/qingyun_p2/st_mtf_c2/wp:莫特斐:top:er"
-       }
-      ]
-     },
-     {
-      "file": "_scripts/baseline/rotations/莫特斐@c6.json",
-      "id": "rotation/莫特斐@c6",
-      "changed": 14,
-      "changes": [
-       {
-        "path": "expect.cum",
-        "from": 56677,
-        "to": 56724
-       },
-       {
-        "path": "expect.cumRaw",
-        "from": 56677.155,
-        "to": 56724.299
-       },
-       {
-        "path": "expect.hits[10].dmg",
-        "from": 722.872,
-        "to": 728.765
-       },
-       {
-        "path": "expect.hits[10].buffIds",
-        "from": "ch__3_cdm_84/ch__6_atk_85/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er",
-        "to": "ch__3_cdm_84/ch__6_atk_85/mtf_song_dmg/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er"
-       },
-       {
-        "path": "expect.hits[11].dmg",
-        "from": 722.872,
-        "to": 728.765
-       },
-       {
-        "path": "expect.hits[11].buffIds",
-        "from": "ch__3_cdm_84/ch__6_atk_85/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er",
-        "to": "ch__3_cdm_84/ch__6_atk_85/mtf_song_dmg/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er"
-       },
-       {
-        "path": "expect.hits[12].dmg",
-        "from": 722.872,
-        "to": 728.765
-       },
-       {
-        "path": "expect.hits[12].buffIds",
-        "from": "ch__3_cdm_84/ch__6_atk_85/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er",
-        "to": "ch__3_cdm_84/ch__6_atk_85/mtf_song_dmg/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er"
-       },
-       {
-        "path": "expect.hits[13].dmg",
-        "from": 722.872,
-        "to": 728.765
-       },
-       {
-        "path": "expect.hits[13].buffIds",
-        "from": "ch__3_cdm_84/ch__6_atk_85/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er",
-        "to": "ch__3_cdm_84/ch__6_atk_85/mtf_song_dmg/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er"
-       },
-       {
-        "path": "expect.hits[14].dmg",
-        "from": 1445.744,
-        "to": 1457.53
-       },
-       {
-        "path": "expect.hits[14].buffIds",
-        "from": "ch__3_cdm_84/ch__6_atk_85/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er",
-        "to": "ch__3_cdm_84/ch__6_atk_85/mtf_song_dmg/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er"
-       },
-       {
-        "path": "expect.hits[15].dmg",
-        "from": 1445.744,
-        "to": 1457.53
-       },
-       {
-        "path": "expect.hits[15].buffIds",
-        "from": "ch__3_cdm_84/ch__6_atk_85/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er",
-        "to": "ch__3_cdm_84/ch__6_atk_85/mtf_song_dmg/qingyun_p2/st_mtf_c2/st_mtf_c4/wp:莫特斐:top:er"
-       }
-      ]
-     }
-    ]
    }
   ]
  }
