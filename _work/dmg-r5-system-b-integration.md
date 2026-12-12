@@ -61,7 +61,7 @@
 | — | `6752b3e7` | 主库起点（R3 集成报告与 WORKLOG 收尾） |
 | `2cbf98ecd38b5c76484702c5d38ad5dee0f53e45` | **`2dab52e9`** | `feat(res): R5体系链批B——弗洛洛乐声6/定音 + 西格莉卡专注/回声20s/凝语30s + 露帕追杀 + 心统御13s/了尘愿/承天则24s`；12 文件 / +2162 −900 |
 | `ba31418f96417cea31def1578387074a9d7a79c9` | **`97b1962b`** | `docs(dmg-r5-system-b): 报告补记——弗洛洛/心 既有规则下标校正（rules[8]/[9]、rules[5]）`；1 文件 / +3 −3 |
-| — | 收尾 docs 提交 | 本报告 + `_memory/WORKLOG.md` 登记（主题 `docs(dmg-r5-system-b-integration): 集成验收报告与 WORKLOG 登记`）；未推送 |
+| — | **`ddb1aabe`** ＋ 其后一条措辞补记提交 | 收尾 docs 提交：本报告 + `_memory/WORKLOG.md` 登记（主题 `docs(dmg-r5-system-b-integration): 集成验收报告与 WORKLOG 登记`，2 文件 / +324 −7）；补记提交只补收尾提交号与末轮九闸读数（不涉生产件）；未推送 |
 
 - 拉取方式：主库 `git fetch C:\002START\ww-parallel\lane-dmg-r5-system-b parallel/dmg-r5-system-b`，只引入提交对象，不改来源分支。
 - **两次 cherry-pick 都是零冲突**：来源 lane 起点 `6752b3e7` 与本批主库 HEAD **同一个提交**，因此
@@ -253,6 +253,8 @@ node _scripts/verify-all.mjs --final --metrics --tag dmg-r5-system-b-integration
 
 **9 项：9 通过 / 0 失败 / 0 跳过｜skipLedger 1｜199.3 s**。明细：`C:\002START\鸣潮伤害模拟器2\_work\verify\dmg-r5-system-b-integration\summary.json`、`metrics.json` 与同目录 `*.log`。
 
+两轮均 **9/0/0**、门内项数完全相同：**首轮 199.3 s**（实现提交 `2dab52e9`＋`97b1962b` 之后）、**末轮 224.2 s**（`ddb1aabe` 收尾提交后的树上复跑；此后文档未再改动，`_work/`／`_memory/` 均不在任何闸的输入里）。首轮日志另存 `C:\002START\鸣潮伤害模拟器2\.jxai\tmp\dmg-r5-system-b-integration\verify-run1\`。
+
 ### 7.2 交付构建与 dist 差额归因
 
 | 项 | 值 |
@@ -282,7 +284,7 @@ dist 差额归因（A/B 实测，可加性成立）：
 | 服务进程 | PID **15220**：`node server/serve.mjs --port 8787`（`0.0.0.0:8787` LISTENING；`serveStatic` 每请求现读 `dist/index.html`，重建后即时生效，**未重启**） |
 | 地址 1 | `http://127.0.0.1:8787/` → **HTTP 200**，4,083,006 B，SHA-256 `5c26f5eb…05eb` |
 | 地址 2 | `http://10.114.48.130:8787/` → **HTTP 200**，4,083,006 B，SHA-256 `5c26f5eb…05eb` |
-| 逐字节核验 | `[Linq.Enumerable]::SequenceEqual` 三对比：`dist==local` / `dist==lan` / `local==lan` **全 True**；下载件与 dist 均 4,083,006 B、SHA-256 相同 |
+| 逐字节核验 | `[Linq.Enumerable]::SequenceEqual` 三对比：`dist==local` / `dist==lan` / `local==lan` **全 True**；另以 `fc.exe /b` 复核 `dist↔local`、`dist↔lan` 均 `FC: no differences encountered`（exit 0）；下载件与 dist 均 4,083,006 B、SHA-256 相同 |
 
 > 说明：该服务是**单文件托管**（对任何非 `/api/*` 路径返回同一个 `dist/index.html`），所以 `http://…/sw.js` 取回的也是 index.html；**SW 版本以磁盘 `ui-v2\dist\sw.js` 的 `CACHE_VERSION` 为准**（`5c26f5ebfdb7`）。
 
@@ -291,9 +293,10 @@ dist 差额归因（A/B 实测，可加性成立）：
 ## 8. 工作树与提交
 
 - 实现提交 `2dab52e9` 已包含来源 12 文件（`data/机制-状态.js`、`_scripts/test-engine.mjs`、`_scripts/resource-model-admission.json`、`_scripts/resource-model-runtime-verify.mjs`、`_scripts/resource-model-runtime-selftest.mjs`、`ui-v2/build/resourceModelPackagesData.js`、`ui-v2/tests/resourceModelRuntime.test.js`、`_scripts/baseline/manifest.json`、3 张露帕 rotation 卡、来源报告 `_work/dmg-r5-system-b.md`）。
-- 收尾只提交：
+- 收尾只用 `git add` 加两条显式路径并提交为 **`ddb1aabe`**（`git diff --cached --name-only` 恰为下面两行，`git diff --cached --check` exit 0）；其后一条 docs 补记提交只补收尾提交号与末轮九闸读数（本报告措辞），**不涉任何生产件**，故九闸读数与 dist 哈希均不受影响：
   - `C:\002START\鸣潮伤害模拟器2\_memory\WORKLOG.md`
   - `C:\002START\鸣潮伤害模拟器2\_work\dmg-r5-system-b-integration.md`（`_work/` 在 `.gitignore`，用 `git add -f -- <显式路径>`）
+- WORKLOG 限额：合并前 **29,608 B**（上限 30,720 B）。为容纳本批集成本行与 §4 摘要，把 4 条已完成的 lane 行（`dmg-r1-followup`／`dmg-r2-qiuluo`／`dmg-g5-readers`／`dmg-g6-readers`）与 3 条已完成集成行（`dmg-g5-readers-integration`／`dmg-res-g6-integration`／`fix-t3-t4-followup-integration`）压成指针（**保留认领行与报告路径**）；终态 **30,372 B**，`agent-text-lint --json` 复跑 **ok=true／0 errors／0 warnings／29 passedChecks**（`--strict-path-refs` 同批 0 违规）。
 - 既有未跟踪项保持不动、不入库：`_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md`。
 - 未提交：`ui-v2/dist/`、`.jxai/tmp/…`、`_work/verify/…`。
 - 提交前核 `git diff --cached --name-only` 与 `git diff --cached --check`；全程**未使用 `git add -A`**。
