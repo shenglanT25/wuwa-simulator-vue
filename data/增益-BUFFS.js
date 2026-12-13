@@ -65,6 +65,9 @@ window.DATA_BUFFS = [
   //   ★ 段位门槛（原 `starStage:1`）v415 起在 `window.DATA_FIELDS` 的 `gate` 里声明。
   { id:"shou_pass_er", chr:"shou", skill:"r01", dur:30, zone:"er", value:0.10, name:"守岸人固有·自我引力 星域内共鸣效率+10%", who:"守岸人" },
   { id:"shou_deep",chr:"shou",skill:"延1",    dur:30,  zone:"deep", value:0.15, team:true,name:"守岸人延奏·全队全伤加深15%(30s)", who:"守岸人" },
+  // 穗穗延奏【渌水盈盈】（_scripts/_appfeng-cache/1110.json /skill/5/des）：
+  // 原文「队伍中的角色全伤害加深25%，持续30秒。」；与 shou_deep 同型，zone 为 deep。
+  { id:"ss_yanzou_deep",chr:"穗穗",skill:"延1", dur:30, zone:"deep", value:0.25, team:true,name:"穗穗延奏·全队全伤加深25%(30s)", who:"穗穗" },
   // —— 菲比共鸣链（对齐 Excel 3号位链数加成：2链加深+120%、4链减抗+10%）——
   { id:"fei_c2_deep", chr:"fei", chain:2, skill:"延1", dur:30, zone:"effectdeep", effect:"光噪效应", value:1.20, team:true, name:"菲比2链·光噪效应伤害加深额外+120%(30s)", who:"菲比" },
   { id:"fei_c4_res",  chr:"fei", chain:4, skills:["a01", "a02", "a03", "a11", "a12", "a13", "a14", "s1", "s2", "z01"], dur:30, zone:"res", elemType:"衍射", value:-0.10, name:"菲比4链·普攻/闪避命中衍射抗-10%(30s)", who:"菲比" },

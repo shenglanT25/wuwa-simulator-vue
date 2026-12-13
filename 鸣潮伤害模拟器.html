@@ -2824,8 +2824,9 @@
             type: keyOk,                       // null = 全属性/全类型（skilldeep/vuln 用）
             skillTypes: (e.z === "skill" && keyOk) ? [keyOk] : undefined,   // 技能类型过滤
             elemType: ((e.z === "elem" || e.z === "elemdeep" || e.z === "res" || e.z === "def" || e.z === "defIgnore" || e.z === "deep" || e.z === "vuln") && _elemT) ? _elemT : undefined,        // 属性过滤
-            onlyTypes: (e.z === "defIgnore" ? undefined : ((_onlyTypes && _onlyTypes.length) ? _onlyTypes : undefined)),
-            onlyCastTypes: (e.z === "defIgnore" && _onlyTypes && _onlyTypes.length) ? _onlyTypes : undefined,
+            // onlyTypes 始终是伤害类型限定；施放类型只接受显式 onlyCastTypes。
+            onlyTypes: (_onlyTypes && _onlyTypes.length) ? _onlyTypes : undefined,
+            onlyCastTypes: (e.onlyCastTypes && e.onlyCastTypes.length) ? e.onlyCastTypes : undefined,
             triggerTypes: _tt.length ? _tt : undefined,
             effect: (e.z === "effect" || e.z === "effectdeep") ? (e.k || "") : null,
             name: "武器·" + (wp.name || "") + (trig ? "（" + trig + "）" : "（常驻）")

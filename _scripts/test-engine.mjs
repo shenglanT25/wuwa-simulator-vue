@@ -1948,7 +1948,7 @@ export async function runAll() {
         zsDef:eff(zs,'defIgnore'), zsDeep:eff(zs,'elemdeep','冷凝'), zsVuln:eff(zs,'vuln','霜渐效应'),
         tzTopElem:tz.reso[1].elem, tzDef:eff(tz,'defIgnore'), tzDeep:eff(tz,'skilldeep','重击'),
         syElem:eff(sy,'elem','衍射'), syDef:eff(sy,'defIgnore'), syDeep:eff(sy,'skilldeep','重击'),
-        buffZone:wb.zone, buffDur:wb.dur, buffOnly:wb.onlyCastTypes
+        buffZone:wb.zone, buffDur:wb.dur, buffOnly:wb.onlyTypes, buffCast:wb.onlyCastTypes
       });
     })()`));
     const near = (a,b) => Math.abs(a-b) < 1e-6;
@@ -1958,7 +1958,7 @@ export async function runAll() {
           && o.zsDeep.dur === 6 && near(o.zsVuln.v, 0.2) && o.zsVuln.team === 1
           && near(o.tzTopElem && o.tzTopElem.ALL, 0.12) && o.tzDef.dur === 8 && o.tzDeep.dur === 8
           && o.syElem.dur === 14 && o.syDef.dur === 14 && o.syDeep.dur === 14
-          && o.buffZone === 'def' && o.buffDur === 6 && (o.buffOnly||[])[0] === '普攻';
+          && o.buffZone === 'def' && o.buffDur === 6 && (o.buffOnly||[])[0] === '普攻' && !o.buffCast;
     n49 = "白昼 def6/普攻+elem4+deep6｜灼霜 def6/解放+elemdeep6+霜渐易伤0.2｜天之苍苍 全属性12%+def8/deep8｜蜃影 elem14+def14/deep14";
   } catch (e) { n49 = String(e.message); }
   add("C49", "四把条件武器（白昼/灼霜/天之苍苍/蜃影）", c49, n49);
@@ -2857,8 +2857,8 @@ export async function runAll() {
   //     被点亮（a21 的伤害类型 = 普攻）⇒ 非黄金档变成 ×1.20。这 20% **不是**黄金的 +110%（×2.1），
   //     所以判据改成三段比值，把两个来源分开：
   //       ① 不附加偏移的填充（z1）→ ×1.000（既无武器项、也无黄金）
-  //       ② 非黄金 e31 → ×1.20（**只有**武器那 20%）
-  //       ③ 黄金 e31 → ×2.52 = 1.20 × **2.1**（黄金的 +110% 确实只在 res≥300 生效）
+  //       ② 非黄金 e31 → ×1.20 × 穿防因子（武器20%加深＋10%无视防御）
+  //       ③ 黄金 e31 → 上一档 × **2.1**（黄金的 +110% 确实只在 res≥300 生效）
   let c89 = false, n89 = "";
   try {
     const o = JSON.parse(run(`(function(){
@@ -2872,11 +2872,12 @@ export async function runAll() {
       return JSON.stringify({ base:base, z1:z1/base, e31:e31/base, gold:gold/base });
     })()`));
     const near = (a, b) => Math.abs(a - b) < 1e-6;
-    c89 = near(o.z1, 1) && near(o.e31, 1.2) && near(o.gold, 2.52)
+    const weaponRatio = 1.2 * 0.5147656461663506 / 0.4884318766066838;
+    c89 = near(o.z1, 1) && near(o.e31, weaponRatio) && near(o.gold, weaponRatio * 2.1)
       && near(o.gold / o.e31, 2.1) && o.e31 < 1.5;
     n89 = "陆·赫斯 不附加偏移(z1)→a21 ×" + o.z1.toFixed(3)
-      + "｜非黄金 e31→a21 ×" + o.e31.toFixed(3) + "（= 武器【白昼之脊】附加偏移后普攻+20%，不含黄金）"
-      + "｜黄金 e31→a21 ×" + o.gold.toFixed(3) + "（= 1.20 × 2.1）";
+      + "｜非黄金 e31→a21 ×" + o.e31.toFixed(3) + "（= 武器【白昼之脊】普攻+20% × 10%穿防因子，不含黄金）"
+      + "｜黄金 e31→a21 ×" + o.gold.toFixed(3) + "（= 非黄金 × 2.1）";
   } catch (e) { n89 = String(e.message); }
   add("C89", "陆·赫斯非黄金不强化日髓", c89, n89);
   // C90 陆·赫斯6链：对集谐干涉目标视为+2层
@@ -5735,7 +5736,7 @@ export async function runAll() {
       return JSON.stringify({ name:w && w.name, white:w && w.white, crit:w && w.crit,
         atkTop: (all.filter(function(b){ return /:top:atk$/.test(b.id); })[0]||{}).value,
         elemV:elem.value, elemEl:elem.elemType, elemDur:elem.dur,
-        deepV:deep.value, deepDur:deep.dur, defV:def.value, defDur:def.dur, defOnly:def.onlyCastTypes,
+        deepV:deep.value, deepDur:deep.dur, defV:def.value, defDur:def.dur, defOnly:def.onlyTypes, defCast:def.onlyCastTypes,
         onOff:onOff, onOn:onOn, onSelf:onSelf, onReal:onReal, defGain:w1/w0, deepGain:wd/w0,
         whiteAtk:wa, atk:(CHARS['陆·赫斯']||{}).atk });
     })()`));
@@ -5743,7 +5744,7 @@ export async function runAll() {
       && Math.abs(o.atkTop - 0.12) < 1e-9
       && Math.abs(o.elemV - 0.2) < 1e-9 && o.elemEl === '衍射' && o.elemDur === 4
       && Math.abs(o.deepV - 0.2) < 1e-9 && o.deepDur === 6
-      && Math.abs(o.defV - 0.1) < 1e-9 && o.defDur === 6 && (o.defOnly || []).indexOf('普攻') >= 0
+      && Math.abs(o.defV - 0.1) < 1e-9 && o.defDur === 6 && (o.defOnly || []).indexOf('普攻') >= 0 && !o.defCast
       && o.onOff === false && o.onOn === false && o.onSelf === false && o.onReal === true
       && o.defGain > 1.01 && o.deepGain > 1.19
       && Math.abs(o.whiteAtk - (o.atk + 588)) < 1e-6;
@@ -31251,7 +31252,7 @@ let c548 = false, n548 = "";
       && o.o_空02 === 0 && o.o_空03 === 0        // v512：剖解段按原文不挂（多挂已删）
       && o.o_a11 === 0 && o.o_r1 === 0
       && JSON.stringify(o.list) === JSON.stringify(want)
-      && Math.abs(o.viaE31 / o.base - 1.2) < 1e-6
+      && Math.abs(o.viaE31 / o.base - 1.2 * 0.5147656461663506 / 0.4884318766066838) < 1e-6
       && o.rev === 0 && o.back >= 1
       && Math.abs(o.revE31 / o.base - 1) < 1e-9;
     n565 = "①五招偏移层数 e01=" + o.o_e01 + " e11=" + o.o_e11 + " e21=" + o.o_e21 + " e31=" + o.o_e31
@@ -31259,7 +31260,7 @@ let c548 = false, n548 = "";
       + "｜③不挂：a11=" + o.o_a11 + "、r1=" + o.o_r1 + "（须 0）"
       + "｜③b 剖解 空02/空03 = " + o.o_空02 + "/" + o.o_空03 + " 层（v512 起须 0）、裁断 空04/空05 = " + o.o_空04 + "/" + o.o_空05 + "（须 ≥1）"
       + "｜②数据白名单 " + o.list.join("/") + "（须 7 条逐字）"
-      + "｜④e31→a21 ×" + (o.viaE31 / o.base).toFixed(3) + "（须 1.200 = 白昼之脊附加偏移后普攻+20%）"
+      + "｜④e31→a21 ×" + (o.viaE31 / o.base).toFixed(3) + "（须 1.20 × 10%穿防因子 = 白昼之脊普攻+20%且无视防御）"
       + "｜⑤反向：摘 e01.applyOffset → " + o.rev + " 层、还原 " + o.back + " 层；摘 e31 → ×" + (o.revE31 / o.base).toFixed(3);
   } catch (e) { n565 = "ERR " + e.message; }
   add("C565", "陆·赫斯五招附加集谐偏移(J-79/v511)", c565, n565);
@@ -35810,7 +35811,7 @@ let c548 = false, n548 = "";
           .map(function(b){ return [b.id, b.start, b.end]; });
         var hits = (r.hits||[]).map(function(h){
           var w = h.targetState && h.targetState['聚爆效应'];
-          return [h.t, h.sid, h.dmg, (w&&w.stacks)||0]; });
+          return [h.t, h.sid, h.dmg, (w&&w.stacks)||0, h.detail.defF, h.detail.resF, h.buffIds||[]]; });
         Mon.setMode(0); Mon.resetRun();
         return { win: win, hits: hits };
       }
@@ -35854,13 +35855,15 @@ let c548 = false, n548 = "";
     const shape610 = defLate && callLate && openDef && openA && openB && extOne && noDecl && oneLeg && hasRa && hasOf;
     const W610 = (a) => (a || []).map((x) => x[1] + "-" + x[2]).join(",");
     const d1 = (o) => o.hits[0] && o.hits[0][2];
-    // ② 主臂：窗 [1,9]、1 层、当拍吃到（×4/3 = 1.2/0.9 = 热熔抗 −30%）
+    // ② 主臂：窗 [1,9]、1 层、当拍吃到；比值 = 减抗因子 × 穿防因子（不再硬编码 4/3）。
+    //    永远的启明星 onlyTypes=[共鸣解放] 现按伤害类型读取；a01 同时吃到减抗与无视防御。
+    const ratio610 = (on, off) => (on[4] / off[4]) * (on[5] / off[5]);
     const main610 = o610.main.win.length === 2 && W610(o610.main.win) === "1-9,1-9"
       && o610.main.hits.length === 1 && o610.main.hits[0][3] === 1
-      && Math.abs(d1(o610.main) / d1(o610.mainOff) - 4 / 3) < 1e-9;
-    // ③ 声明路径不回退：窗 [1,9]、当拍 dmg 与 v565 逐位相同
+      && Math.abs(d1(o610.main) / d1(o610.mainOff) - ratio610(o610.main.hits[0], o610.mainOff.hits[0])) < 1e-9;
+    // ③ 声明路径不回退：窗 [1,9]、当拍 dmg 与同一公式逐位相同
     const decl610 = o610.decl.win.length === 2 && W610(o610.decl.win) === "1-9,1-9"
-      && o610.declOff.win.length === 0 && Math.abs(d1(o610.decl) / d1(o610.declOff) - 4 / 3) < 1e-9;
+      && o610.declOff.win.length === 0 && Math.abs(d1(o610.decl) / d1(o610.declOff) - ratio610(o610.decl.hits[0], o610.declOff.hits[0])) < 1e-9;
     // ④ 旧拍不残留：t=3 不刷新（end 仍 9）
     const stale610 = o610.stale.win.length === 2 && W610(o610.stale.win) === "1-9,1-9"
       && o610.stale.hits.length === 2 && o610.stale.hits[1][3] === 1;
@@ -35883,8 +35886,8 @@ let c548 = false, n548 = "";
       + "、extFrom 唯一=" + extOne + "、无声明腿=" + noDecl + "、合并腿=" + oneLeg + "、evAttach 读口=" + hasRa + "、attachOf=" + hasOf
       + "｜②主臂（floor 补层 a01@1）窗 " + JSON.stringify(o610.main.win) + "（须 1-9）、层 " + (o610.main.hits[0]||[])[3]
       + "、当拍 dmg " + (d1(o610.main)||0).toFixed(3) + " / 无 buff " + (d1(o610.mainOff)||0).toFixed(3)
-      + " = " + ((d1(o610.main)||0)/(d1(o610.mainOff)||1)).toFixed(9) + "（须 4/3）"
-      + "｜③声明路径 a03@1 窗 " + JSON.stringify(o610.decl.win) + "、dmg 比 " + ((d1(o610.decl)||0)/(d1(o610.declOff)||1)).toFixed(9) + "（须 4/3）"
+      + " = " + ((d1(o610.main)||0)/(d1(o610.mainOff)||1)).toFixed(9) + "（= 减抗因子 × 穿防因子）"
+      + "｜③声明路径 a03@1 窗 " + JSON.stringify(o610.decl.win) + "、dmg 比 " + ((d1(o610.decl)||0)/(d1(o610.declOff)||1)).toFixed(9) + "（同一乘区公式）"
       + "｜④旧拍 a01@3 窗 " + JSON.stringify(o610.stale.win) + "（须仍 1-9）、层级 " + JSON.stringify(o610.stale.hits.map(function(h){return h[3];}))
       + "｜⑤他人附加（达妮娅 a03@1）窗 " + JSON.stringify(o610.ally.win) + "（须空）、层 " + o610.ally.hits[0][3]
       + "｜⑥ICD（a03@1→a03@2）窗 " + JSON.stringify(o610.icd.win) + "（须 1-9）、层级 " + JSON.stringify(o610.icd.hits.map(function(h){return h[3];}))
@@ -60157,8 +60160,100 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
   } catch (e) { n838 = "ERR " + (e && e.stack); }
   add("C838", "穗穗重明照影6秒窗门控山河水境额外伤害(四门/ER12%/边界/反向/来源行)", c838, n838);
 
-  const failed = checks.filter(c => !c.pass);
-  return { checks, failed: failed.length, at: new Date().toISOString() };
+  // ------------------------------------------------------------
+  //  C839–C843 · buff-model：准入、语义守恒、穗穗/灼霜成对臂、缺口确定性
+  // ------------------------------------------------------------
+  let c839 = false, n839 = "";
+  try {
+    const { compileBuffModel } = await import("./buff-model-compile.mjs");
+    const admission = JSON.parse(await fs.readFile(WS + "_scripts/buff-model-admission.json", "utf8"));
+    const good = await compileBuffModel(admission);
+    const removed = structuredClone(admission);
+    removed.items.find(i => i.declarationId === "ss_yanzou_deep").declarationId = "ss_yanzou_deep_removed";
+    const noDeclaration = await compileBuffModel(removed);
+    const badSource = structuredClone(admission);
+    badSource.items.find(i => i.declarationId === "ss_yanzou_deep").source.quote = "不存在的原文";
+    const sourceRed = await compileBuffModel(badSource);
+    c839 = good.ok && good.mappings.length === 7 && !noDeclaration.ok && !sourceRed.ok;
+    n839 = "supported 映射 " + good.mappings.length + "；摘 ss_yanzou_deep 声明 ⇒ " + noDeclaration.errors.join("; ")
+      + "；来源 quote 改坏 ⇒ " + sourceRed.errors.join("; ");
+  } catch (e) { n839 = "ERR " + (e && e.stack); }
+  add("C839", "Buff当前队伍admission合法且官方来源可解析(摘声明/改来源必红)", c839, n839);
+
+  let c840 = false, n840 = "";
+  try {
+    const html = await fs.readFile(WS + "鸣潮伤害模拟器.html", "utf8");
+    const { fromWeaponEffect } = await import("./buff-model-adapter.mjs");
+    const ir = fromWeaponEffect({ z: "defIgnore", v: 0.1, onlyTypes: ["共鸣解放"] }, "灼霜", 1, "灼霜", 1);
+    const noImplicit = html.includes("onlyTypes: (_onlyTypes && _onlyTypes.length) ? _onlyTypes : undefined")
+      && html.includes("onlyCastTypes: (e.onlyCastTypes && e.onlyCastTypes.length) ? e.onlyCastTypes : undefined")
+      && !html.includes('onlyCastTypes: (e.z === "defIgnore"');
+    c840 = noImplicit && ir.applicability.appliesToDamageTypes.join() === "共鸣解放"
+      && ir.applicability.appliesToCastTypes.length === 0 && !("onlyTypes" in ir);
+    n840 = "生产编译不再把 defIgnore.onlyTypes 写入 onlyCastTypes；canonical damage=[共鸣解放]、cast=[]、无 onlyTypes 别名";
+  } catch (e) { n840 = "ERR " + (e && e.stack); }
+  add("C840", "禁止onlyTypes隐式转onlyCastTypes(生产源码+canonical双向检查)", c840, n840);
+
+  let c841 = false, n841 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      var ns=['绯雪','穗穗','洛瑟菈'],bk={};for(var i=0;i<ns.length;i++){var n=ns[i];ensureChar(n);bk[n]=ECHO_CONFIG[n];ECHO_CONFIG[n]={set:'none',slots:[],weaponName:'',weapon:1,fixedAtk:true,chain:0};}
+      try{
+        function sim(withOutro){var rows=[{t:0,chr:'穗穗',skill:'延1',mult:null,times:1,res:0},{t:1,chr:'绯雪',skill:'r11',mult:null,times:1,res:0}];if(!withOutro)rows.shift();var r=runSimulation(rows);var h=r.hits[r.hits.length-1];return {deep:h.detail.deepMult,ids:h.buffIds||[],sid:h.sid};}
+        var off=sim(false),on=sim(true);return JSON.stringify({off:off,on:on});
+      }finally{for(var j=0;j<ns.length;j++)ECHO_CONFIG[ns[j]]=bk[ns[j]];}
+    })()`));
+    c841 = o.off.sid === "r11" && o.on.sid === "r11" && Math.abs(o.off.deep - 1) < 1e-12
+      && Math.abs(o.on.deep - 1.25) < 1e-12 && Math.abs(o.on.deep - o.off.deep - 0.25) < 1e-12
+      && !o.off.ids.includes("ss_yanzou_deep") && o.on.ids.includes("ss_yanzou_deep");
+    n841 = "同轴无延奏 deep=" + o.off.deep + "、有延奏 deep=" + o.on.deep + "、Δ=" + (o.on.deep-o.off.deep)
+      + "；ss_yanzou_deep " + JSON.stringify([o.off.ids.includes("ss_yanzou_deep"),o.on.ids.includes("ss_yanzou_deep")]);
+  } catch (e) { n841 = "ERR " + (e && e.stack); }
+  add("C841", "穗穗延奏同轴成对臂(无=1.0/有=1.25/Δ+0.25/声明入账)", c841, n841);
+
+  let c842 = false, n842 = "";
+  try {
+    const o = JSON.parse(runFull(`(function(){
+      var ns=['绯雪','穗穗','洛瑟菈'],bk={};for(var i=0;i<ns.length;i++){var n=ns[i];ensureChar(n);bk[n]=ECHO_CONFIG[n];ECHO_CONFIG[n]={set:'none',slots:[],weaponName:n==='绯雪'?'灼霜':'',weapon:1,fixedAtk:true,chain:0};}
+      var e=(DATA_WEAPON_DB['迅刀']||[]).find(function(w){return w.n==='灼霜';}).reso['1'].eff[1],ov=e.v,ot=e.onlyTypes;
+      try{
+        function sim(){var rows=[{t:0,chr:'穗穗',skill:'a14',mult:null,times:1,res:0},{t:0.5,chr:'穗穗',skill:'延1',mult:null,times:1,res:0},{t:1,chr:'绯雪',skill:'a21',mult:null,times:1,res:0},{t:2,chr:'绯雪',skill:'r11',mult:null,times:1,res:0}];var r=runSimulation(rows);return r.hits.map(function(h){return {sid:h.sid,types:h.detail.types,cast:h.detail.castTypes,defF:h.detail.defF,ids:h.buffIds||[]};});}
+        var on=sim();e.v=0;var off=sim();e.v=ov;e.onlyCastTypes=e.onlyTypes;delete e.onlyTypes;var legacy=sim();e.onlyTypes=ot;delete e.onlyCastTypes;var back=sim();
+        return JSON.stringify({on:on,off:off,legacy:legacy,back:back});
+      }finally{e.v=ov;e.onlyTypes=ot;delete e.onlyCastTypes;for(var j=0;j<ns.length;j++)ECHO_CONFIG[ns[j]]=bk[ns[j]];}
+    })()`));
+    const a = o.on.find(h => h.sid === "a21"), r = o.on.find(h => h.sid === "r11");
+    const off = o.off.find(h => h.sid === "a21"), old = o.legacy.find(h => h.sid === "a21"), back = o.back.find(h => h.sid === "a21");
+    const near = (x,y) => Math.abs(x-y) < 1e-12;
+    c842 = a.types.join() === "共鸣解放" && a.cast.join() === "普攻" && a.ids.includes("wp:绯雪:1")
+      && near(a.defF,0.5147656461663506) && near(off.defF,0.4884318766066838) && near(old.defF,off.defF)
+      && near(r.defF,a.defF) && near(back.defF,a.defF);
+    n842 = "a21 伤害=[共鸣解放]/施放=[普攻]；无穿防 defF=" + off.defF + "、有穿防=" + a.defF
+      + "、Δ=" + (a.defF-off.defF) + "；回退旧 onlyCastTypes ⇒ " + old.defF + "、还原 " + back.defF + "；r11=" + r.defF;
+  } catch (e) { n842 = "ERR " + (e && e.stack); }
+  add("C842", "灼霜按伤害类型判定(a21普攻施放解放伤害/成对臂/回退旧语义必红)", c842, n842);
+
+  let c843 = false, n843 = "";
+  try {
+    const { gapReport } = await import("./buff-model-compile.mjs");
+    const admission = JSON.parse(await fs.readFile(WS + "_scripts/buff-model-admission.json", "utf8"));
+    const a = await gapReport(admission), b = await gapReport(admission);
+    const removed = structuredClone(admission);
+    removed.items = removed.items.filter(i => i.declarationId !== "ss_yanzou_deep");
+    const changed = await gapReport(removed);
+    const restored = await gapReport(admission);
+    c843 = a.sha256 === b.sha256 && a.sha256 === restored.sha256 && changed.mapped === a.mapped - 1
+      && changed.gaps.length === a.gaps.length + 1 && changed.sha256 !== a.sha256
+      && a.gaps.length === new Set(a.gaps.map(g => g.declarationId)).size;
+    n843 = "声明 " + a.totalDeclarations + "、已准入 " + a.mapped + "、缺口 " + a.gaps.length + "；SHA " + a.sha256
+      + "；摘穗穗准入 ⇒ 已准入 " + changed.mapped + "/缺口 " + changed.gaps.length + "/SHA变、还原SHA相同";
+  } catch (e) { n843 = "ERR " + (e && e.stack); }
+  add("C843", "Buff全库gap-report可复现(摘声明改变清单/还原逐位复绿)", c843, n843);
+
+  const onlyArg = process.argv.find(a => a.startsWith("--only="));
+  const visible = onlyArg ? checks.filter(c => onlyArg.slice(7).split(",").includes(c.id)) : checks;
+  const failed = visible.filter(c => !c.pass);
+  return { checks: visible, failed: failed.length, at: new Date().toISOString() };
 }
 
 export function print(report) {
