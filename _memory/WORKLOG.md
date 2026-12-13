@@ -18,6 +18,7 @@
 |---|---|---|
 
 | buff-model-p3p4-integration（主库唯一集成会话 `01a26e55-7eda-7e98-8cff-40f96de2b698`；来源 Buff `e62b361a`、C691 `1050a16f`；禁止触碰 v3） | 按序合入 Buff 审计整改与 C691 测试修复；逐行归因 C469/C512，按受影响角色处理 C672/C678；定向验收、正式九闸、报告与显式路径提交；不推送、不构建 dist、不改存档语义 | ✅ 2026-12-13；`d3763b13`→认领 `bd1c5773`→Buff **`e1bcf2b6`**→C691 **`9243d210`**→基准/指纹 **`54ccbd38`**；C469/C512/C672/C678 全绿，旧轴 234 段漂移 0；全库 baseline **1259/1259**；正式九闸 **9/9**（skipLedger 1 为固定沙箱档，不计 PASS）；存档 SHA `9fd5ee73…3cf` 前后一致；报告 `_work/buff-model-p3p4-integration.md`；未推送、未构建 dist |
+| 01-feiluosui-postfix-recheck（主库只读复测） | 用 version 690 当前存档复现第56步，量化穗穗延奏／灼霜穿防修复贡献并核对图侧配置差异 | ✅ 2026-12-13；第56步 **531,318.42**；穗穗延奏贡献 **+86,816.74**；灼霜穿防每笔 **+3,804.41**；栖霞饮露窗口 7.58–8.74 秒正常到期；当前3点归刃/攻击2993.48/增伤2.16/抗性0.98，与图侧2点/3461.6/2.702/0.88不同；未改生产代码或存档；报告 `_work/01-feiluosui-postfix-recheck.md` |
 
 | c691-void-expiry（独立 lane · `C:\002START\ww-parallel\lane-c691-void-expiry` · `parallel/c691-void-expiry` · 基线 `05f2b2834093183862823ad1a9cfe0e9b4378f25`） | 定位并修复 C691 穗穗【虚湮】到期清零臂；仅写本 lane 的测试、必要生产件、探针与 `_work/c691-void-expiry.md`；定向 C691／邻近闸／schema／受影响 baseline；禁止修改主库与 Buff lane、禁止推送、禁止构建 dist、禁止全量九闸 | ✅ 2026-12-13；根因=测试口径错（重击 `e01` 吃到天之苍苍 12% 穿防），引擎 `stateTick` 到期正常；C691、C690/C692/C693 均绿，反向改坏必红；schema 既有 H=1 单列；0 数字漂移；报告 `_work/c691-void-expiry.md`；未推送、未构建 dist |
 
