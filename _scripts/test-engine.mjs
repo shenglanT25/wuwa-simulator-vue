@@ -44054,6 +44054,9 @@ let c548 = false, n548 = "";
     //   （166,955.367 → 38,856.620，×0.232737 = 1/(1+6.00/1.8195)），e21/变11 与行数(3)不动。
     //   按既有口径「同键替换不叠加」，它**替换** default-full-resources 那条同键条目（fpFrom 仍是 5756197e）。
     //   逐段归因见 `_work\dmg-r5-readers.md` §5。
+    // ★ buff-model-p1p2（2026-12-13）：**仍是 108**（13 个同键替换）—— 爱弥斯 @3/@6、陆·赫斯 @0/@1/@3、
+    //   露西 @0/@1/@3/@6 因 defIgnore onlyTypes 按伤害类型生效而 cum/fp 重锁；穗穗 @0/@1/@3/@6 因新增
+    //   ss_yanzou_deep 账本而 fp 变、cum/rows 不动。判据形状不变，逐段归因见 `_work/buff-model-p3p4-integration.md`。
     const rebOk = fpSkip672 ? true : (rebaselined.length === 108 && rebaselined.every((r) => {
       const p = curMap.get([r.chr, r.mode, r.chain].join("|"));
       return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo
@@ -44778,6 +44781,8 @@ let c548 = false, n548 = "";
       //   炽霞 @0/@1/@3/@5/@6（加麻加辣真层数）+ 清宵 @0/@1/@2/@3/@6（删 qing_lock，W-27/ADR-10）共 10 段。
       // ★ dmg-g5-readers（2026-12-12）：104 → **108**（与 C672 同一份 fixture：露西 @0/@1/@3/@6 四条新键
       //   + 尤诺 @6 同键替换）—— 判据形状一字未改。
+      // ★ buff-model-p1p2（2026-12-13）：**仍是 108**（13 个同键替换，与 C672 同一份 fixture）——
+      //   爱弥斯/陆·赫斯/露西 defIgnore 伤害类型语义修复与穗穗延奏账本新增；判据形状不变。
       const rebOk678 = rebaselined678.length === 108 && rebaselined678.every((r) => {
         const p = curMap678.get([r.chr, r.mode, r.chain].join("|"));
         return !!p && r.fpFrom !== r.fpTo && p.fpOff === r.fpTo

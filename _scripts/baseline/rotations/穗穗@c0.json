@@ -591,6 +591,7 @@
     "idx": 18,
     "dmg": 0,
     "buffIds": [
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
@@ -605,6 +606,7 @@
     "buffIds": [
      "bbfs_p5a",
      "da_echo_atk",
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:da:0",
      "wp:da:1",

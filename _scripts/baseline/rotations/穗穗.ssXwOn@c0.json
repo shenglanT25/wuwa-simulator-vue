@@ -342,8 +342,8 @@
  },
  "why": "**600 芳菲信 = 3 次【翾舞】**（原文三档里的最高档）。延奏在 t=1 ⇒ 后台飞仙演舞每 6 秒一跳 ⇒ `xw1` 落在 **7 / 13 / 19**，每次为山河水境内目标附加 1 层【霜渐效应】（即时结算）⇒ `effTotal` 三跳累加；两行千咲只提供「穗穗不在场」的在场时间线，不打断计时（Wu 口径「后台不被打断」）。与 `ssXwOff` 成对（逐行对齐、**只差 `ssXwFfx=0`**）。",
  "expect": {
-  "cum": 3608,
-  "cumRaw": 3608.217,
+  "cum": 4510,
+  "cumRaw": 4510.271,
   "hits": [
    {
     "sid": "r1",
@@ -359,6 +359,7 @@
     "idx": 2,
     "dmg": 0,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
     ]
@@ -366,8 +367,9 @@
    {
     "sid": "a11",
     "idx": 3,
-    "dmg": 3608.217,
+    "dmg": 4510.271,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
     ]
@@ -378,6 +380,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanzou_deep",
      "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
@@ -389,6 +392,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL",
@@ -401,6 +405,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -413,6 +418,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",

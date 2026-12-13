@@ -342,8 +342,8 @@
  },
  "why": "`ssXwOn` 的对照半边（**只差 `ssXwFfx=0`**）：0 点【芳菲信】⇒ 三档一个都不命中 ⇒ 一次【翾舞】都不派生（`xw1` 行数 0、`effTotal` 归 0）。★ 它同时是「默认值 = 旧口径」的证据：`ssXwFfx` 的 `def` 就是 0，所以全部既有基准卡/两条预设基线一位不动。",
  "expect": {
-  "cum": 3608,
-  "cumRaw": 3608.217,
+  "cum": 4510,
+  "cumRaw": 4510.271,
   "hits": [
    {
     "sid": "r1",
@@ -359,6 +359,7 @@
     "idx": 2,
     "dmg": 0,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
     ]
@@ -366,8 +367,9 @@
    {
     "sid": "a11",
     "idx": 3,
-    "dmg": 3608.217,
+    "dmg": 4510.271,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
     ]
@@ -377,6 +379,7 @@
     "idx": 4,
     "dmg": 0,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
     ]

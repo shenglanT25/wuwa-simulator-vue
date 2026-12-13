@@ -337,8 +337,8 @@
  },
  "why": "**山河水境到期 ⇒ 退出【仙游碧落】，计时终止**（不是暂停）：`r1@0` 的窗口到 t=30 结束，延奏却在 t=22 ⇒ 第 1 跳 28 落在窗内（生产），第 2 跳 34 已越过 `until=30` ⇒ **整行被丢弃**（不生成 0 伤幽灵行）⇒ 只有 1 条 `xw1`、`effTotal` 只有 1 层。若「场地到期」被实现成「暂停」，34 那行会照打（多 1 层）。",
  "expect": {
-  "cum": 3608,
-  "cumRaw": 3608.217,
+  "cum": 4510,
+  "cumRaw": 4510.271,
   "hits": [
    {
     "sid": "r1",
@@ -354,6 +354,7 @@
     "idx": 2,
     "dmg": 0,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
     ]
@@ -361,8 +362,9 @@
    {
     "sid": "a11",
     "idx": 3,
-    "dmg": 3608.217,
+    "dmg": 4510.271,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
     ]
@@ -373,6 +375,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanzou_deep",
      "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"

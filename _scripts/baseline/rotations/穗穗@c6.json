@@ -603,6 +603,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_c2_cdm",
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
@@ -620,6 +621,7 @@
      "ss_c2_cdm",
      "ss_c5_mult",
      "ss_c6_cdm",
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:da:0",
      "wp:da:1",

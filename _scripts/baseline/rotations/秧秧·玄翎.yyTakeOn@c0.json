@@ -349,8 +349,8 @@
  },
  "why": "「消耗 1 层虚湮」的正向臂：a04×3 把目标堆到 3 层 → e01 命中取走 1 层（剩 2 层）⇒ 【山河水境】第三圆点「消耗【虚湮效应】层数后，湮灭伤害无视 6% 防御 + 12% 湮灭抗性 30 秒」在 e01 这一拍**本击就吃**、并延续到 a01@5。与 `yyTakeOff` 逐行相同、只差 `ssVoidPen` ⇒ 差值只来自这条链。",
  "expect": {
-  "cum": 38022,
-  "cumRaw": 38022.403,
+  "cum": 38276,
+  "cumRaw": 38275.794,
   "hits": [
    {
     "sid": "r1",
@@ -397,12 +397,13 @@
    {
     "sid": "e01",
     "idx": 5,
-    "dmg": 3536.441,
+    "dmg": 3789.832,
     "buffIds": [
      "effcap_yyxl",
      "ss_shanhe_voidpen_def",
      "ss_shanhe_voidpen_res",
      "wp:秧秧·玄翎:0",
+     "wp:秧秧·玄翎:1",
      "wp:秧秧·玄翎:top:elem:ALL",
      "ylhc_p2",
      "ylhc_p5a",

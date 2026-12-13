@@ -347,8 +347,8 @@
  },
  "why": "**穗穗切回前台 ⇒ 计时暂停（保留进度）**：`a01@4` 让她重新成为登场角色，`[4, 10)` 这 6 秒**不走表**（原文「穗穗为队伍中登场角色时，**暂停**飞仙演舞」）⇒ 三跳被整体后移 6 秒，落在 **13 / 19 / 25**（不是 7/13/19，也不是「清零重来」）。千咲 a11@10 一登场就恢复走表 ⇒ 若把「暂停」实现成「丢弃进度」，本卡会掉到只有 2 跳或 3 跳但时刻错位。",
  "expect": {
-  "cum": 4335,
-  "cumRaw": 4334.813,
+  "cum": 5419,
+  "cumRaw": 5418.517,
   "hits": [
    {
     "sid": "r1",
@@ -364,6 +364,7 @@
     "idx": 2,
     "dmg": 0,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
     ]
@@ -371,8 +372,9 @@
    {
     "sid": "a01",
     "idx": 3,
-    "dmg": 726.596,
+    "dmg": 908.246,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
     ]
@@ -380,8 +382,9 @@
    {
     "sid": "a11",
     "idx": 4,
-    "dmg": 3608.217,
+    "dmg": 4510.271,
     "buffIds": [
+     "ss_yanzou_deep",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL"
     ]
@@ -392,6 +395,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanzou_deep",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
     ]
@@ -402,6 +406,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL",
@@ -414,6 +419,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
@@ -426,6 +432,7 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
