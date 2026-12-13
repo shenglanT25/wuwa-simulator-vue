@@ -47123,6 +47123,7 @@ let c548 = false, n548 = "";
                    vp:((h.buffIds||[]).filter(function(x){ return String(x).indexOf('voidpen')>=0; })).length }; };
         var bd = pick('ss_shanhe_voidpen_def'), br = pick('ss_shanhe_voidpen_res'), by = pick('ss_yanlan_er_atk');
         return { cum: hits.reduce(function(s,h){ return s+(h.dmg||0); },0), rows: hits.map(mapRow),
+          ts: r.targetState || {},
           def: bd ? { id:bd.id, zone:bd.zone, el:bd.elemType, v:bd.value, start:bd.start, end:bd.end, forChr:(bd.forChr||[]).join('/') } : null,
           res: br ? { id:br.id, zone:br.zone, el:br.elemType, v:br.value, start:br.start, end:br.end, forChr:(br.forChr||[]).join('/') } : null,
           yl: by ? { id:by.id, v:by.value, win:+(by.end-by.start).toFixed(6), forChr:(by.forChr||[]).join('/') } : null,
@@ -47140,8 +47141,11 @@ let c548 = false, n548 = "";
       o.off = arm(AX, { ssVoidPen: 0 });
       // 只附加、不消耗（fixture 的 skill 是 e01，本臂不排 e01）
       o.noConsume = arm([ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'千咲','a01'), mk(3,'千咲','a01') ], { ssVoidPen: 1 });
-      // ③(a) 到期清零：虚湮 dur 25（until 26），观测命中在 t=27
-      o.expire = arm([ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(27,'秧秧·玄翎','e01') ], { ssVoidPen: 1 });
+      // ③(a) 到期清零：虚湮 dur 25（until 26）。观测行统一用非重击 a01：
+      //   重击 e01 会吃到天之苍苍「附加虚湮后重击无视防御12%」的武器窗，defF 本身就被抬高，
+      //   不能拿来判虚湮是否到期。t=26 含等仍吃两层，t=27 已清零回基线。
+      o.expire = arm([ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'),
+                       mk(26,'秧秧·玄翎','a01'), mk(27,'秧秧·玄翎','a01') ], { ssVoidPen: 1 });
       // ③(b) 满层：2+2+2 被夹到上限 3（无 clearsOnMax ⇒ 不清、不消耗）
       o.full = arm([ mk(0,'穗穗','r1'), mk(1,'秧秧·玄翎','z21'), mk(2,'秧秧·玄翎','z21'), mk(3,'秧秧·玄翎','z21') ], { ssVoidPen: 1 });
       // ③(c) 别的效应被消耗：菲比 z11 上光噪 → 千咲 e01 清光噪（烟岚当探测器，ssYanlan=0）
@@ -47237,10 +47241,13 @@ let c548 = false, n548 = "";
       && b691.noConsume.def === null && b691.noConsume.res === null;  // 只附加、不消耗 ⇒ 一条都没有
     // ---- ③ 非消耗负向 ----
     const exRows = b691.expire.rows;
+    const exTs = b691.expire.ts['虚湮效应'] || {};
     const expireOk691 = b691.expire.def === null && b691.expire.res === null
-      && exRows.length === 3
+      && exRows.length === 4
       && exRows[1].defF > exRows[0].defF + 1e-9                    // t=1 附加 2 层 ⇒ 防御区确实变过
-      && near691(exRows[2].defF, exRows[0].defF);                   // t=27 到期清零 ⇒ 回基线
+      && exRows[2].defF > exRows[0].defF + 1e-9                    // t=26 == until：含等，仍吃两层
+      && near691(exRows[3].defF, exRows[0].defF)                   // t=27 到期清零 ⇒ 回基线
+      && exTs.stacks === 0 && exTs.until === 26;                  // 直接钉目标状态确已清零
     const fuRows = b691.full.rows;
     const fullOk691 = b691.full.def === null && b691.full.res === null
       && fuRows.length === 4
@@ -47297,7 +47304,9 @@ let c548 = false, n548 = "";
       + "｜①effectConsume " + sh.ecTotal + " 条（穿透 " + sh.vpCount + " 条）、buff " + J691(vpB) + "、开关 " + J691(sh.axis)
       + "｜②消耗@2 ⇒ 窗 " + J691([(b691.on.def || {}).start, (b691.on.def || {}).end]) + "，千咲 e01 " + offR2.dmg.toFixed(4) + " → " + onR2.dmg.toFixed(4)
       + "、a01 " + offR3.dmg.toFixed(4) + " → " + onR3.dmg.toFixed(4) + "；只附加不消耗 ⇒ " + J691([b691.noConsume.def, b691.noConsume.res])
-      + "｜③到期 t=27 defF " + exRows[2].defF.toFixed(9) + "（t=0 基线 " + exRows[0].defF.toFixed(9) + "、t=1 两层 " + exRows[1].defF.toFixed(9) + "）"
+      + "｜③到期 t=26 defF " + exRows[2].defF.toFixed(9) + "（含等）/ t=27 " + exRows[3].defF.toFixed(9)
+      + "（t=0 基线 " + exRows[0].defF.toFixed(9) + "、t=1 两层 " + exRows[1].defF.toFixed(9) + "）、目标状态 "
+      + J691(exTs)
       + "；满层 " + fuRows[3].defF.toFixed(9) + " vs 3 层 " + fuRows[2].defF.toFixed(9)
       + "；光噪消耗臂 烟岚 " + J691(b691.other.yl) + " / 穿透 " + J691([b691.other.def, b691.other.res])
       + "｜④defIgn 差 " + (ignOf(zR.defF) - ignOf(zO.defF)).toFixed(9) + "、resF 差 " + (zR.resF - zO.resF).toFixed(9)
