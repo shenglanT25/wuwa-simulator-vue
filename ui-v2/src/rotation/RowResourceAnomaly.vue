@@ -45,8 +45,8 @@ function manualValue(item) {
       <li v-for="item in gen" :key="`gen-${item.rid}`" :data-gen-res="item.rid">
         <span class="anomaly-tag is-gen">{{ item.param ? '参数未知' : '生成量未知' }}</span>
         <span>本行生成【{{ item.label }}】：{{ item.amount == null ? '—' : item.amount }}</span>
-        <small v-if="item.param">外参 {{ (item.paramKeys || []).join('、') }}</small>
-        <small v-else-if="item.axisKeys?.length">轴级输入 {{ item.axisKeys.join('、') }}（填了就不再提示）</small>
+        <small v-if="item.param">该数值需要从游戏外参数补齐</small>
+        <small v-else-if="item.axisKeys?.length">请在轴级输入中补齐该数值</small>
         <small v-else>{{ item.why }}</small>
       </li>
     </ul>
@@ -68,10 +68,10 @@ function manualValue(item) {
           </button>
           <!-- 参数未知只补参数、分支歧义先明确分支：这两类不给消耗三选一 -->
           <span v-if="item.resolveBy === 'param'" class="anomaly-hint" data-anomaly-param>
-            参数未知：请在外部参数表补 {{ (item.paramKeys || []).join('、') || '该参数' }}（补完自动重算）
+            参数未知：请在外部参数表补齐该参数（补完自动重算）
           </span>
           <span v-else-if="item.resolveBy === 'branch'" class="anomaly-hint" data-anomaly-branch>
-            同 code 多分支消耗不明确（{{ item.skill }}）：请明确走哪一支，或手填本次消耗
+            该技能有多种消耗分支，请明确走哪一支，或手填本次消耗
           </span>
           <template v-else>
             <button type="button" data-anomaly-fix="full" @click="save(item, { mode: 'full' })">

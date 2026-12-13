@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import BuffStatus from './BuffStatus.vue'
-import { zoneTextOf } from './zoneLabels.js'
+import { buffDisplayName } from './buffDisplayText.js'
 
 const props = defineProps({ groups: Object, states: Object, zoneLabels: Object })
 const candidates = computed(() => Object.values(props.groups).flat())
@@ -28,7 +28,8 @@ function change(id, value) {
   else states[id] = value
   emit('change', states)
 }
-const zoneText = zone => zoneTextOf(props.zoneLabels, zone)
+const zoneText = zone => zone && props.zoneLabels?.[zone] ? props.zoneLabels[zone] : ''
+const displayName = name => buffDisplayName(name, props.zoneLabels)
 </script>
 
 <template>
@@ -40,8 +41,8 @@ const zoneText = zone => zoneTextOf(props.zoneLabels, zone)
     <template v-for="(entries, group) in groups" :key="group">
       <fieldset v-if="entries.length">
         <legend>{{ labels[group] }}</legend>
-        <label v-for="buff in entries" :key="buff.id" :title="buff.id">
-          <span>{{ buff.name }}<small v-if="buff.who"> · {{ buff.who }}</small><BuffStatus :status="buff.status" :effect="buff.effect && !buff.direct" /><BuffStatus v-if="buff.effect && buff.direct" status="skill" effect /><small v-if="buff.zone" class="buff-zone"> · {{ zoneText(buff.zone) }}</small><small v-if="buff.sourceLabel" class="buff-source"> · 来源：{{ buff.sourceLabel }}</small></span>
+        <label v-for="buff in entries" :key="buff.id" :title="buff.sourceLabel || displayName(buff.name)">
+          <span>{{ displayName(buff.name) }}<small v-if="buff.who"> · {{ buff.who }}</small><BuffStatus :status="buff.status" :effect="buff.effect && !buff.direct" /><BuffStatus v-if="buff.effect && buff.direct" status="skill" effect /><small v-if="buff.zone" class="buff-zone"> · {{ zoneText(buff.zone) }}</small><small v-if="buff.sourceLabel" class="buff-source"> · 来源：{{ buff.sourceLabel }}</small></span>
           <select :value="states[buff.id] ?? 'auto'" @change="change(buff.id, $event.target.value)">
             <option value="auto">自动</option>
             <option value="on" :disabled="buff.canForceOn === false">强制生效</option>

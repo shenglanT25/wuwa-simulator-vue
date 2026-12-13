@@ -4,14 +4,21 @@ import AxisStartFields from './AxisStartFields.vue'
 import RowConditions from './RowConditions.vue'
 import BlazeControls from './BlazeControls.vue'
 import RowBuffOverrides from './RowBuffOverrides.vue'
+import BuffFlowGraph from './BuffFlowGraph.vue'
 import TrackedResource from './TrackedResource.vue'
 import ResourceAutoReadout from './ResourceAutoReadout.vue'
 import { mergeResourceDraft, resourceDraft } from './resourceDraft.js'
 import { resourceKindLabel } from './resourceFlow.js'
+import { buildBuffFlowGraph } from './buffFlowGraph.js'
 
 const props = defineProps({ row: Object, settings: Object, apply: Function, saveResources: Function,
-  zoneLabels: Object })
+  zoneLabels: Object, buffWindows: { type: Array, default: () => [] }, hits: { type: Array, default: () => [] },
+  names: { type: Map, default: () => new Map() }, skillName: String, rowIndex: Number })
+const emit = defineEmits(['locateRow', 'dirty-change'])
 const draft = ref({})
+const dirty = computed(() => Object.keys(draft.value).length > 0)
+watch(dirty, pending => emit('dirty-change', pending), { immediate: true })
+defineExpose({ dirty })
 const error = ref('')
 const resourceError = ref('')
 const resourceStatus = ref('')
@@ -19,6 +26,22 @@ const resourceEdits = computed(() => resourceDraft(draft.value))
 watch(resourceEdits, () => { resourceError.value = '' }, { flush: 'sync' })
 const trackedEdits = computed(() => mergeResourceDraft(props.row, resourceEdits.value).resourceOverrides ?? props.row.resourceOverrides)
 const overrides = computed(() => draft.value.buffStates ?? props.settings.states)
+const buffGraph = computed(() => buildBuffFlowGraph({ row: { ...props.row, rowIndex: props.rowIndex ?? props.row.rowIndex },
+  hits: props.hits, windows: props.buffWindows, groups: props.settings.buffs, states: overrides.value,
+  names: props.names, zoneLabels: props.zoneLabels, skillName: props.skillName }))
+function setBuffStates(states) {
+  const saved = props.settings.states ?? {}
+  const same = Object.keys(states).length === Object.keys(saved).length
+    && Object.keys(states).every(key => states[key] === saved[key])
+  if (same) delete draft.value.buffStates
+  else draft.value.buffStates = states
+}
+function changeBuffState(id, value) {
+  const states = { ...overrides.value }
+  if (value === 'auto') delete states[id]
+  else states[id] = value
+  setBuffStates(states)
+}
 const resource = computed(() => props.settings.resource)
 const manualResource = ref(Number(props.row.res) > 0)
 watch(() => props.row.res, value => {
@@ -88,6 +111,8 @@ function clearLegacyResources() {
   <details class="row-settings" open>
     <summary>本行设置</summary>
     <form novalidate @submit.prevent="submit">
+      <BuffFlowGraph :graph="buffGraph" :states="overrides"
+        @buff-state="changeBuffState" @locate="rowIndex => emit('locateRow', rowIndex)" />
       <fieldset>
         <legend>倍率与资源</legend>
         <div class="row-inputs">
@@ -171,7 +196,7 @@ function clearLegacyResources() {
           <input type="checkbox" :checked="draft[key] ?? !!row[key]" @change="draft[key] = $event.target.checked"> {{ label }}
         </label>
       </fieldset>
-      <RowBuffOverrides :groups="settings.buffs" :states="overrides" :zone-labels="zoneLabels" @change="draft.buffStates = $event" />
+      <RowBuffOverrides :groups="settings.buffs" :states="overrides" :zone-labels="zoneLabels" @change="setBuffStates" />
       <p v-if="error" role="alert" class="row-settings-error">{{ error }}</p>
       <button type="submit" :disabled="!Object.keys(draft).length">应用到本行并重算</button>
     </form>

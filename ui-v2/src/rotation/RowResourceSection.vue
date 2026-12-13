@@ -14,6 +14,7 @@ const props = defineProps({
   fixes: { type: Array, default: null },
   apply: Function,
   skill: String,
+  skillName: String,
   rules: Object,
   applyRules: Function,
   ruleVisible: { type: Boolean, default: false },
@@ -37,7 +38,7 @@ const text = computed(() => anomalyBarText(view.value))
     </summary>
     <!-- 异常集中展示：先在资源区顶部把「待处置 / 已自动处理」讲清楚，再往下才是输入与规则 -->
     <RowResourceAnomaly :items="anomalies" :gen="gen" :fixes="fixes" :apply="apply" @locate="rowIndex => emit('locate', rowIndex)" />
-    <ResourceRuleEditor v-if="ruleVisible" :skill="skill" :rules="rules" :apply="applyRules" />
+    <ResourceRuleEditor v-if="ruleVisible" :skill="skill" :skill-name="skillName" :rules="rules" :apply="applyRules" />
     <slot />
   </details>
 </template>

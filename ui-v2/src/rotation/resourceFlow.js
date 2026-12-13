@@ -148,7 +148,7 @@ export function selectBuffFlow(windows, rowIndex) {
 export function closeReasonLabel(reason) {
   switch (String(reason ?? '')) {
     case 'expire': return '自然到期'
-    case 'refresh': return '同 id 重新触发（覆盖）'
+    case 'refresh': return '同一 Buff 重新触发（覆盖）'
     case 'off': return '规则撤销（off）'
     case 'delete': return '清理（delete）'
     case 'end_of_axis': return '轴结束仍开着'

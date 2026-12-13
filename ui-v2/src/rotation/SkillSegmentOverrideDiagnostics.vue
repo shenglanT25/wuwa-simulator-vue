@@ -24,10 +24,10 @@ function run(action, success) {
     <h2>技能帧表本机存档异常</h2>
     <p v-if="message" class="seg-override-diagnostic-message">{{ message }}</p>
     <template v-if="diagnostic">
-      <p>存储键：<code>{{ diagnostic.storageKey }}</code>。系统不会自动删字段；请先核对坏键，再选择修复或清空。</p>
+      <p>本机帧表存档有字段无法读取。系统不会自动删字段；请先核对问题，再选择修复或清空。</p>
       <ul class="seg-override-issues">
         <li v-for="(issue, index) in diagnostic.issues" :key="index" data-seg-override-issue>
-          <code>{{ issue.key }}</code>：{{ issue.message }}
+          {{ issue.message }}
           <span v-if="!issue.repairable">（无法自动修复，请清空后重新导入）</span>
         </li>
       </ul>

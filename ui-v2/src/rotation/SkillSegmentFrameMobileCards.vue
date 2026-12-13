@@ -15,13 +15,13 @@ const emit = defineEmits(['update-name', 'update-frame'])
       <header class="seg-frame-mobile-head">
         <span class="seg-frame-mobile-index">第 {{ index + 1 }} 段</span>
         <label>
-          <span class="seg-frame-label">段名称 <small class="seg-frame-key">name</small></span>
+          <span class="seg-frame-label">段名称</span>
           <input type="text" :value="step.name" @input="emit('update-name', index, $event.target.value)">
         </label>
       </header>
       <dl class="seg-frame-mobile-readonly">
         <div>
-          <dt>倍率段 <small class="seg-frame-key">hit</small></dt>
+          <dt>倍率段</dt>
           <dd data-seg-hit>{{ step.hit }}</dd>
         </div>
         <div>
@@ -35,7 +35,7 @@ const emit = defineEmits(['update-name', 'update-frame'])
       </dl>
       <div class="seg-frame-mobile-grid">
         <label v-for="item in SEGMENT_FRAME_FIELDS" :key="item.field">
-          <span class="seg-frame-label">{{ item.label }} <small class="seg-frame-key">{{ item.key }}</small></span>
+          <span class="seg-frame-label">{{ item.label }}</span>
           <input type="number" min="0" step="1" :value="step[item.field]" @change="emit('update-frame', index, item.field, $event.target.value)">
         </label>
       </div>
@@ -45,7 +45,6 @@ const emit = defineEmits(['update-name', 'update-frame'])
 
 <style scoped>
 .seg-frame-mobile-cards { display: none; }
-.seg-frame-key { display: block; font-size: .68rem; font-weight: 400; color: var(--muted); }
 .seg-frame-label { min-width: 0; }
 @media (max-width: 720px) {
   .seg-frame-mobile-cards { display: grid; gap: .6rem; margin-block: .5rem; min-width: 0; }

@@ -18,6 +18,7 @@ const conditionRows = computed(() => {
 })
 const available = computed(() => props.settings.conditionKeys.filter(key => !deprecated(key)))
 const deprecated = key => key && props.settings.conditionTerms?.[key]?._deprecated
+const termLabel = key => props.settings.conditionTerms?.[key]?.label || key
 const newTerm = ref('')
 const newValue = ref('')
 function writeConditions(rows) {
@@ -41,8 +42,8 @@ function removeCondition(index) {
     <ul v-if="conditionRows.some(item => item.key)" class="cond-chips" data-cond-chips>
       <template v-for="(item, index) in conditionRows" :key="`${item.key}-${index}`">
         <li v-if="item.key">
-          <span>{{ item.key }} = {{ item.value }}{{ deprecated(item.key) ? '（已废弃）' : '' }}</span>
-          <button type="button" :aria-label="`移除条件 ${item.key}`" @click="removeCondition(index)">×</button>
+          <span>{{ termLabel(item.key) }} = {{ item.value }}{{ deprecated(item.key) ? '（已废弃）' : '' }}</span>
+          <button type="button" :aria-label="`移除条件 ${termLabel(item.key)}`" @click="removeCondition(index)">×</button>
         </li>
       </template>
     </ul>
@@ -50,13 +51,13 @@ function removeCondition(index) {
       <select :value="newTerm" aria-label="条件术语" @change="newTerm = $event.target.value">
         <option value="">选择术语</option>
         <option v-for="key in available" :key="key" :value="key"
-          :title="settings.conditionTerms?.[key]?.hint">{{ key }}</option>
+          :title="settings.conditionTerms?.[key]?.hint">{{ termLabel(key) }}</option>
       </select>
       <input type="number" step="any" aria-label="条件数值" placeholder="数值"
         :value="newValue" @input="newValue = $event.target.value">
       <button type="button" :disabled="!available.includes(newTerm) || newValue === ''" @click="addCondition">添加条件</button>
     </div>
-    <p class="cond-terms">可用术语 {{ available.join('、') || '（本行没有可用术语）' }}</p>
+    <p class="cond-terms">可用术语 {{ available.map(termLabel).join('、') || '（本行没有可用术语）' }}</p>
     <p v-if="conditionRows.some(item => deprecated(item.key))" class="cond-terms" data-cond-deprecated>
       已废弃条件不能新加或改值；点 × 移除旧值后，应用到本行。
     </p>

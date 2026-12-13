@@ -46,19 +46,25 @@ export function mountComponent(t, component, props) {
     node.parent.children.splice(node.parent.children.indexOf(node), 1)
     node.parent = null
   }
+  const root = make('root')
+  function insert(node, parent, anchor) {
+    remove(node)
+    parent.children.splice(anchor ? parent.children.indexOf(anchor) : parent.children.length, 0, node)
+    node.parent = parent
+  }
   const { createApp } = createRenderer({
     createElement: make, createText: text => make('#text', text), createComment: text => make('#comment', text),
     setText: (node, text) => { node.text = text }, setElementText: (node, text) => { node.text = text; node.children = [] },
     parentNode: node => node.parent,
     nextSibling: node => node.parent?.children[node.parent.children.indexOf(node) + 1],
     patchProp: (node, key, before, value) => { node.props[key] = value }, remove,
-    insert(node, parent, anchor) {
-      remove(node)
-      parent.children.splice(anchor ? parent.children.indexOf(anchor) : parent.children.length, 0, node)
-      node.parent = parent
+    insertStaticContent(content, parent, anchor) {
+      const node = make('#static', content)
+      insert(node, parent, anchor)
+      return [node, node]
     },
+    insert,
   })
-  const root = make('root')
   const app = createApp(component, props)
   app.mount(root)
   t.after(() => app.unmount())

@@ -17,7 +17,7 @@ import { overrideDraft, overridePayload, queueFlowSummary, selectQueueFlow, sele
 const props = defineProps({ settings: Object, records: { type: Array, default: () => [] }, rowIndex: Number,
   names: { type: Map, default: () => new Map() }, save: Function, anomalies: { type: Array, default: () => [] },
   gen: { type: Array, default: () => [] }, fixes: Array, apply: Function, skill: String, rules: Object,
-  applyRules: Function, ruleVisible: Boolean })
+  applyRules: Function, ruleVisible: Boolean, skillName: String })
 const emit = defineEmits(['locate'])
 const includeInternal = ref(false)
 const draft = ref(overrideDraft(props.settings?.resourceStateOverrides))
@@ -83,7 +83,7 @@ function clearRow(row) {
       逐笔明细看每次写入，净变化看行首到行末的余额差。行首快照已含本行前覆盖和异常处置。
       「本行前 / 下一事件前」是显式覆盖输入，留空表示不覆盖；保存、撤销后重算。
     </p>
-    <RowResourceSection :anomalies="anomalies" :gen="gen" :fixes="fixes" :apply="apply" :skill="skill"
+    <RowResourceSection :anomalies="anomalies" :gen="gen" :fixes="fixes" :apply="apply" :skill="skill" :skill-name="skillName"
       :rules="rules" :apply-rules="applyRules" :rule-visible="ruleVisible" @locate="rowIndex => emit('locate', rowIndex)" />
     <ResourceWriteTable :writes="writes" />
     <div v-if="changes.length" class="rf-change-ledger" data-resource-change-ledger>
@@ -131,7 +131,7 @@ function clearRow(row) {
         </tr>
       </tbody>
     </table>
-    <p v-if="!flow.length" class="rf-empty">本行没有可编辑的资源覆盖项（勾选下面可看全部声明资源）。</p>
+    <p v-if="!flow.length" class="rf-empty">本行没有可编辑的资源覆盖项（勾选下方可看全部资源）。</p>
     <!-- ★ K1（parallel/dmg-queue-k1-pilot）：牌型队列（只读）。最左 = 最早获得；「?」= 牌型未知（原文没给的场合不编）。
          口径：读的是**本行角色在轴末的终态**（引擎 `result.seq` 只有终态；逐行快照是后续项）。 -->
     <div v-if="queues.length" class="rf-queue" data-queue-flow data-queue-scope="end" :aria-label="`牌型队列（轴末终态）：${queueText}`">
@@ -151,7 +151,7 @@ function clearRow(row) {
     <div class="rf-actions">
       <button type="button" :disabled="!dirty" data-save-resource-state @click="save">保存覆盖并重算</button>
       <button type="button" :disabled="!dirty" @click="reset">放弃改动</button>
-      <label class="rf-toggle"><input type="checkbox" v-model="includeInternal"> 显示内部记账键</label>
+      <label class="rf-toggle"><input type="checkbox" v-model="includeInternal"> 显示内部计时与标记</label>
     </div>
     <p v-if="error" role="alert" class="rf-error">{{ error }}</p>
     <p v-else-if="dirty" role="status" data-resource-dirty>资源覆盖尚未保存</p>

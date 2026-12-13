@@ -295,7 +295,7 @@ test('Buff 流转：本行来源窗口按行号取，关闭原因区分 off / en
   // ③ delete 与 off 不同名、文案不猜
   assert.equal(closeReasonLabel('delete'), '清理（delete）')
   assert.equal(closeReasonLabel('expire'), '自然到期')
-  assert.equal(closeReasonLabel('refresh'), '同 id 重新触发（覆盖）')
+  assert.equal(closeReasonLabel('refresh'), '同一 Buff 重新触发（覆盖）')
   // ④ 续窗（静态条目被本行续窗）不混进「本行来源窗口」
   const jin = getPresetInput('plan_jin')
   const jinResult = simulateAxis(jin)
@@ -431,7 +431,7 @@ test('Buff 流转组件：显示窗口名、起止、关闭原因与来源角色
   assert.match(html, /data-buff-flow/)
   assert.match(html, /data-hit-buff-status="covered"/)
   assert.match(html, /data-hit-buff-status="unknown"/)
-  assert.match(html, /本次命中是否覆盖：无法确认/)
+  assert.match(html, /本次命中是否吃到：无法确认/)
   assert.match(html, /0 → 常驻规则/)
   assert.match(html, /测试·撤销窗/)
   assert.match(html, /data-close-reason="off"/)
@@ -441,6 +441,6 @@ test('Buff 流转组件：显示窗口名、起止、关闭原因与来源角色
   assert.equal(html.includes('测试·常驻'), true)
   assert.match(html, /测试·常驻<\/b><span class="bf-span">0 → 常驻规则<\/span>/)
   assert.match(html, /测试·已刷新常驻规则<\/b><span class="bf-span">1.48 → 常驻规则<\/span>/)
-  assert.match(html, /同 id 重新触发（覆盖） · 1.6 秒/)
+  assert.match(html, /同一 Buff 重新触发（覆盖） · 1.6 秒/)
   assert.doesNotMatch(html, /10000|1000\.48/)
 })

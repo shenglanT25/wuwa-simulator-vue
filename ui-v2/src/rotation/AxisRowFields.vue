@@ -47,7 +47,7 @@ function changeActor(event) {
       <select class="axis-field marker-select" :aria-label="`第 ${row.rowIndex + 1} 步进战标记`" :value="row.skill"
         @change="emit('commit', 'skill', $event.target.value)">
         <option value="进战">进战标记</option>
-        <option v-for="item in skills" :key="item.id" :value="item.id">改为技能 · {{ item.name || item.id }}</option>
+        <option v-for="item in skills" :key="item.id" :value="item.id">改为技能 · {{ item.name || '技能名称未记录' }}</option>
       </select>
     </template>
     <div v-else class="axis-skill-cell" :title="skillLabel">

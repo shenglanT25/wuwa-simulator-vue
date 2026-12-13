@@ -48,7 +48,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
       <div class="quick-axis-skills" role="group" aria-label="快捷技能">
         <button v-for="(skill, index) in quickSkills" :key="skill.id" type="button" :data-quick="index + 1"
           :aria-keyshortcuts="String(index + 1)" :title="`${skill.name || skill.id} · ${skill.id}`" @click="append(skill.id)">
-          <kbd>{{ index + 1 }}</kbd><span>{{ skill.name || skill.id }}</span>
+          <kbd>{{ index + 1 }}</kbd><span>{{ skill.name || '技能名称未记录' }}</span>
         </button>
       </div>
       <div class="quick-axis-more">

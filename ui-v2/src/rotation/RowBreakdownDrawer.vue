@@ -11,7 +11,7 @@ import ResourceFlowSection from './ResourceFlowSection.vue'
 import BuffFlowSection from './BuffFlowSection.vue'
 import HitBreakdown from './HitBreakdown.vue'
 import { selectHitFactors, selectSegmentDamageSummary } from './rowBreakdown.js'
-import { skillOptionLabel } from './skillOptions.js'
+import { skillOptionLabel, skillDescription } from './skillOptions.js'
 import { formatDamage } from '../format/damage.js'
 
 const props = defineProps({ row: Object, rowKey: [Number, String], names: Map, selectedHit: Number, skill: Object, showShaoguangSummary: Boolean,
@@ -21,13 +21,13 @@ const props = defineProps({ row: Object, rowKey: [Number, String], names: Map, s
   exportSegmentOverrides: Function, importSegmentOverrides: Function,
   // ★ resource-buff-editing：资源流转 / Buff 流转 / 快捷轴级输入（三者都是只读台账 + 显式写入）。
   editContext: Object, buffWindowHistory: { type: Array, default: () => [] }, resourceLedger: { type: Array, default: () => [] },
-  resourceRules: Object, applyResourceRules: Function,
+  resourceRules: Object, applyResourceRules: Function, formDirty: Boolean, zoneLabels: { type: Object, default: () => ({}) },
   saveRowState: Function, applyAxisInputs: Function })
 const emit = defineEmits(['closed', 'health', 'locateRow'])
 const drawer = ref(null)
 const resourceFlow = ref(null)
 function confirmLeave() {
-  return !resourceFlow.value?.dirty || globalThis.confirm('资源流转有未保存的改动。放弃改动并离开本行吗？')
+  return !(resourceFlow.value?.dirty || props.formDirty) || globalThis.confirm('本行有未保存的改动。放弃改动并离开本行吗？')
 }
 const frameEditorOpen = ref(false)
 const frameStatus = ref('')
@@ -102,7 +102,7 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
         <span>施放类型 <b data-hit-casts>{{ hitCasts.join(' / ') || '未记录' }}</b></span>
       </p>
       <p v-if="followUp.tag" class="hit-tag">机制标记：{{ followUp.tag }}</p>
-      <HitBreakdown :hit="followUpDetail" title="这一击的结算" explicit-missing />
+      <HitBreakdown :hit="followUpDetail" title="这一击的结算" explicit-missing :zone-labels="zoneLabels" />
       <p v-if="row" class="source-row">来源行：第 {{ row.rowIndex + 1 }} 步 · {{ names.get(row.chr) ?? row.chr }} · {{ skill ? skillOptionLabel(skill) : row.skill }} · 释放于 {{ format.format(row.t) }} 秒<template v-if="castTypes.length"> · 来源施放类型 {{ castTypes.join(' / ') }}</template>。以上只作定位，本页的类型、Buff 与资源均取这一笔自己的快照。</p>
     </section>
     <section v-else-if="unknownGroup" class="breakdown-followup" aria-label="来源未确认的命中">
@@ -147,11 +147,13 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
       :row-index="row.rowIndex" :records="resourceLedger" :names="names" :save="saveRowState"
       :anomalies="editContext.settings.resourceAnomalies ?? []" :gen="editContext.settings.resourceGenRows ?? []"
       :fixes="editContext.settings.resourceFixes" :apply="saveRowState" :skill="row.skill"
-      :rules="resourceRules" :apply-rules="applyResourceRules"
+      :rules="resourceRules" :apply-rules="applyResourceRules" :skill-name="skill ? skillDescription(skill) : ''"
       :rule-visible="!!(editContext.settings.trackedResource?.unknownGain && resourceRules)"
       @locate="rowIndex => emit('locateRow', rowIndex)" />
-    <BuffFlowSection v-if="row && !followUp && !unknownGroup" :windows="buffWindowHistory"
-      :row-index="row.rowIndex" :names="names" :hits="row.hits" />
+    <details v-if="row && !followUp && !unknownGroup" class="buff-raw-details">
+      <summary>Buff 窗口与命中证据 · 原始明细</summary>
+      <BuffFlowSection :windows="buffWindowHistory" :row-index="row.rowIndex" :names="names" :hits="row.hits" :zone-labels="zoneLabels" />
+    </details>
     <template v-if="row && !followUp">
       <p>本行直伤 {{ formatDamage(row.direct) }}</p>
       <p v-if="respDerivedNote" class="resp-derived-note" data-resp-derived>
@@ -163,8 +165,8 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
       <p v-if="row.skill === '进战'">此行记录进战时刻，供原版进战机制判定。</p>
       <p v-else-if="!row.hits.length">原版账本未归属命中到此行。</p>
       <HitBreakdown v-for="(hit, index) in row.hits" :key="hit.idx ?? index" :hit="hit"
-        :title="`命中 ${index + 1} · ${hit.name || hit.sid} · ${formatDamage(hit.dmg)}`"
-        :segment-summary="segmentSummary"
+        :title="`命中 ${index + 1} · ${hit.name || '命中记录'} · ${formatDamage(hit.dmg)}`"
+        :segment-summary="segmentSummary" :zone-labels="zoneLabels"
         :data-selected-hit="index === selectedHit ? '' : undefined" :tabindex="index === selectedHit ? -1 : undefined"
         :show-shaoguang="!showShaoguangSummary || !hit.shgSpend">
         <button v-if="index === selectedHit" type="button" @click="drawer.scrollTop = 0">回到本行设置</button>
@@ -196,6 +198,8 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
 .seg-frame-entry .seg-frame-state { font-size: .78rem; color: var(--muted); }
 .seg-frame-entry .seg-frame-state[data-has-override='yes'] { color: var(--text); }
 .seg-frame-entry-status { margin: 0 0 .3rem; font-size: .8rem; color: var(--muted); }
+.buff-raw-details { margin-block: .65rem; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); }
+.buff-raw-details > summary { cursor: pointer; font-size: .84rem; color: var(--muted); }
 @media (max-width: 1023px) {
   .breakdown-drawer { inset: auto 0 0; width: 100%; height: 72dvh; border-radius: .8rem .8rem 0 0; }
 }

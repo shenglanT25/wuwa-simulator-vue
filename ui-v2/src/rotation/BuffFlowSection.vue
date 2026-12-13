@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { closeReasonLabel, selectBuffFlow } from './resourceFlow.js'
+import { buffDisplayName } from './buffDisplayText.js'
 
 // 行检查器「Buff 流转」区（resource-buff-editing 2026-12-10）。
 //
@@ -11,7 +12,7 @@ import { closeReasonLabel, selectBuffFlow } from './resourceFlow.js'
 // delete 普通清理（调用点不可区分时如实写「清理」，不猜）/ end_of_axis 轴结束仍开着。
 // Buff 时间泳道仍在轴表旁边，这里不重复造时间轴。
 const props = defineProps({ windows: { type: Array, default: () => [] }, rowIndex: Number, names: Map, title: String,
-  hits: { type: Array, default: () => [] } })
+  hits: { type: Array, default: () => [] }, zoneLabels: { type: Object, default: () => ({}) } })
 const hitBuffs = computed(() => props.hits.flatMap((hit, index) => {
   const evidence = new Map((hit?.buffTrace ?? []).filter(trace => trace?.id).map(trace => [trace.id, trace]))
   for (const id of hit?.effectBuffIds ?? []) evidence.set(id, { ...evidence.get(id), id, effect: true })
@@ -19,8 +20,8 @@ const hitBuffs = computed(() => props.hits.flatMap((hit, index) => {
   return [...ids].map(id => {
     const trace = evidence.get(id)
     const buffIndex = hit?.buffIds?.indexOf(id) ?? -1
-    const name = trace?.name ?? hit?.buffs?.[buffIndex] ?? id
-    return { id, name, time: hit?.t, hit: hit?.name || hit?.code || hit?.sid || `命中 ${index + 1}`,
+    const name = buffDisplayName(trace?.name ?? hit?.buffs?.[buffIndex], props.zoneLabels)
+    return { id, name, time: hit?.t, hit: hit?.name || `命中 ${index + 1}`,
       status: trace?.status === 'skill' || trace?.effect ? 'covered'
         : trace?.status === 'red' ? 'not-covered' : 'unknown' }
   })
@@ -41,31 +42,32 @@ function closed(window) {
   return `${closeReasonLabel(window.closeReason)} · ${fmt(window.closedAt)} 秒`
 }
 function source(window) {
-  const who = window.sourceChr || '（不明）'
-  const skill = window.sourceSkillName || window.sourceSkillId || window.sourceEvent || ''
-  return skill ? `${who} · ${skill}` : who
+  const who = props.names.get(window.sourceChr) ?? window.sourceChr ?? '来源角色未记录'
+  const skill = window.sourceSkillName || '技能未记录'
+  return `${who} · ${skill}`
 }
+const displayName = name => buffDisplayName(name, props.zoneLabels)
 </script>
 
 <template>
   <section v-if="rowIndex != null" class="buff-flow" aria-label="Buff 流转（只读）" data-buff-flow>
     <h3>{{ title || 'Buff 流转' }} · {{ total }} 条</h3>
     <p class="bf-note">
-      来源与开闭时刻取窗口账本；窗口覆盖区间不代替逐击收益证据。千秒级哨兵显示“常驻规则”，实际是否关闭仍以关闭原因与时刻为准。
+      来源与开闭时刻来自 Buff 窗口记录；窗口存在不代表本次命中一定享受。长期有效的规则显示为「常驻规则」，实际关闭仍以关闭原因与时刻为准。
     </p>
     <h4 v-if="hitBuffs.length">本行命中的 Buff 证据</h4>
     <ul v-if="hitBuffs.length" class="bf-list" data-hit-buff-evidence>
       <li v-for="entry in hitBuffs" :key="`${entry.hit}:${entry.id}`" :data-hit-buff-id="entry.id" :data-hit-buff-status="entry.status">
         <b>{{ entry.name }}</b><span>{{ entry.time == null ? '时刻未记录' : `${fmt(entry.time)} 秒` }} · {{ entry.hit }}</span>
-        <strong v-if="entry.status === 'covered'">逐击账本：本次命中有覆盖证据</strong>
-        <strong v-else-if="entry.status === 'not-covered'">逐击账本：本次命中明确未受益</strong>
-        <strong v-else>本次命中是否覆盖：无法确认（逐击记录缺失）</strong>
+        <strong v-if="entry.status === 'covered'">本次命中实际吃到</strong>
+        <strong v-else-if="entry.status === 'not-covered'">本次命中未吃到</strong>
+        <strong v-else>本次命中是否吃到：无法确认</strong>
       </li>
     </ul>
     <h4 v-if="flow.own.length">本行来源窗口</h4>
     <ul v-if="flow.own.length" class="bf-list">
       <li v-for="window in flow.own" :key="window.sequence" :data-buff-id="window.id" :data-close-reason="window.closeReason">
-        <b>{{ window.name || window.id }}</b>
+        <b>{{ displayName(window.name) }}</b>
         <span class="bf-span">{{ span(window) }}</span>
         <span class="bf-close">{{ closed(window) }}</span>
         <span class="bf-src">{{ source(window) }}</span>
@@ -74,7 +76,7 @@ function source(window) {
     <h4 v-if="flow.touched.length">本行续窗（来源在更早的行）</h4>
     <ul v-if="flow.touched.length" class="bf-list">
       <li v-for="window in flow.touched" :key="window.sequence" :data-buff-id="window.id" :data-close-reason="window.closeReason">
-        <b>{{ window.name || window.id }}</b>
+        <b>{{ displayName(window.name) }}</b>
         <span class="bf-span">{{ span(window) }}</span>
         <span class="bf-close">{{ closed(window) }}</span>
         <span class="bf-src">{{ source(window) }}</span>

@@ -17,9 +17,9 @@ const phases = new Map([['pre', '命中前'], ['post', '命中后']])
         <tbody>
           <tr v-for="w in writes" :key="w.order" :data-resource-write="w.key" :data-write-order="w.order">
             <td>#{{ w.order }} · {{ w.t == null ? '时刻未记录' : `${w.t} 秒` }}
-              <small v-if="w.phase">{{ w.trigger === 'hit' ? phases.get(w.phase) ?? w.phase : w.phase }}</small></td>
+              <small v-if="w.phase">{{ w.trigger === 'hit' ? phases.get(w.phase) ?? '时机未记录' : '动作结算后' }}</small></td>
             <td>{{ w.eventActor || '角色未记录' }} · {{ w.action || '动作未记录' }}</td>
-            <th scope="row">{{ w.actor || '角色未记录' }} · {{ w.label || w.key }}<small v-if="w.target">（{{ w.target }}）</small></th>
+            <th scope="row">{{ w.actor || '角色未记录' }} · {{ w.label || '名称未记录' }}<small v-if="w.target">（{{ w.target }}）</small></th>
             <td>{{ w.before }} → {{ w.after }}（{{ w.delta > 0 ? '+' : '' }}{{ Number(w.delta.toPrecision(10)) }}）</td>
             <td>{{ types.get(w.operation) ?? '类型未记录' }}</td>
           </tr>

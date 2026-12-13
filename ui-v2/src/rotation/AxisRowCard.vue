@@ -61,7 +61,7 @@ function placeMenu(event) {
           <select :aria-label="`第 ${row.rowIndex + 1} 步进战标记`" :value="row.skill"
             @change="emit('update', 'skill', $event.target.value)">
             <option value="进战">进战标记</option>
-            <option v-for="item in skills" :key="item.id" :value="item.id">改为技能 · {{ item.name || item.id }}</option>
+            <option v-for="item in skills" :key="item.id" :value="item.id">改为技能 · {{ item.name || '技能名称未记录' }}</option>
           </select>
         </div>
         <div v-else class="card-skill">

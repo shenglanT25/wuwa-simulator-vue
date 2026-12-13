@@ -4,9 +4,11 @@ import BuffStatus from './BuffStatus.vue'
 import HitStateDetails from './HitStateDetails.vue'
 import SegmentHitMeta from './SegmentHitMeta.vue'
 import { formatDamage } from '../format/damage.js'
+import { buffDisplayName } from './buffDisplayText.js'
 
 const props = defineProps({ hit: Object, title: String, showShaoguang: { type: Boolean, default: true },
   explicitMissing: { type: Boolean, default: false },
+  zoneLabels: { type: Object, default: () => ({}) },
   // 段模式伤害汇总（parallel/skill-segments-frame-editor）：只挂在**动作起点行**上渲染一次，
   // 旧聚合模式调用方不传 ⇒ 原显示一字不动。
   segmentSummary: { type: Object, default: null } })
@@ -26,12 +28,12 @@ const showSegmentSummary = computed(() => Boolean(props.segmentSummary?.parts?.l
     </p>
     <slot />
     <dl v-if="hit.factors?.length" class="breakdown-factors">
-      <div v-for="factor in hit.factors" :key="factor.key"><dt>{{ factor.label }}<small class="factor-key">{{ factor.key }}</small></dt><dd>{{ factor.value.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) }}</dd></div>
+      <div v-for="factor in hit.factors" :key="factor.key"><dt>{{ factor.label }}</dt><dd>{{ factor.value.toLocaleString('zh-CN', { maximumFractionDigits: 2 }) }}</dd></div>
     </dl>
     <p v-else>原版未记录这次命中的乘区明细。</p>
     <h4>本次命中 Buff 状态</h4>
     <ul v-if="hit.buffs?.length">
-      <li v-for="(buff, i) in hit.buffs" :key="i">{{ buff || hit.buffIds?.[i] }}
+      <li v-for="(buff, i) in hit.buffs" :key="i">{{ buffDisplayName(buff || hit.buffs?.[i], zoneLabels) }}
         <BuffStatus :status="hit.buffTrace?.find(b => b.id === hit.buffIds?.[i])?.status" />
         <BuffStatus v-if="hit.effectBuffIds?.includes(hit.buffIds?.[i])" status="skill" effect />
         <small v-if="!hit.buffTrace?.some(b => b.id === hit.buffIds?.[i]) && !hit.effectBuffIds?.includes(hit.buffIds?.[i])">逐击覆盖：无法确认</small>
@@ -46,7 +48,6 @@ const showSegmentSummary = computed(() => Boolean(props.segmentSummary?.parts?.l
 .breakdown-hit { padding: .75rem; margin-block: .65rem; background: var(--surface); overflow-wrap: anywhere; }
 .breakdown-factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
 .breakdown-factors dd { font-size: 1rem; font-variant-numeric: tabular-nums; }
-.factor-key { margin-inline-start: .3rem; font-size: .7rem; color: var(--muted); }
 .segment-damage-summary { margin: .35rem 0 0; font-size: .85rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .segment-damage-summary strong { font-weight: 600; }
 h4 { margin-block: .5rem .2rem; }

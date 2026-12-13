@@ -20,6 +20,7 @@ import RowOverrideForm from './RowOverrideForm.vue'
 import ShaoguangLedger from './ShaoguangLedger.vue'
 import BlazeLedger from './BlazeLedger.vue'
 import { selectRowBreakdown } from './rowBreakdown.js'
+import { skillDescription } from './skillOptions.js'
 import { useRotationWindow } from './useRotationWindow.js'
 import { useMobileTimeFocus } from './useMobileTimeFocus.js'
 import { useAxisRowDisplay } from './useAxisRowDisplay.js'
@@ -56,6 +57,7 @@ const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, af
 const buffTracking = useBuffRowTracking(props, { openRow, openEvent })
 const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
 const drawer = ref(null)
+const rowFormDirty = ref(false)
 const eventDialog = ref(null)
 const inspectedKey = ref(null)
 const { lastEditedKey, markEdited, updateRow, applyOverrides, saveResources } = useRowFocus(props, inspectedKey)
@@ -225,15 +227,19 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
       :show-shaoguang-summary="desktop && editContext?.settings.resource.shaoguang" :zone-labels="zoneLabels"
       :edit-context="editContext" :buff-window-history="result.buffWindowHistory ?? []"
       :resource-ledger="result.resourceStateLedger ?? []" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
-      :save-row-state="applyOverrides" :apply-axis-inputs="applyAxisInputs"
-      @closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null"
+      :save-row-state="applyOverrides" :apply-axis-inputs="applyAxisInputs" :form-dirty="rowFormDirty"
+      @closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null; rowFormDirty = false"
       @locate-row="rowIndex => locateRow(rowIndex)">
       <div v-if="desktop && inspected" class="axis-toolbar">
         <button type="button" @click="insert(false)">行后插入动作</button>
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
       <RowOverrideForm v-if="editContext" :key="inspectedKey" v-bind="editContext"
-        :zone-labels="zoneLabels" :apply="applyOverrides" :save-resources="saveResources">
+        :zone-labels="zoneLabels" :apply="applyOverrides" :save-resources="saveResources"
+        :buff-windows="result.buffWindowHistory ?? []" :hits="inspected.hits" :names="names"
+        :row-index="inspected.rowIndex"
+        :skill-name="inspectedSkill ? skillDescription(inspectedSkill) : ''"
+        @locate-row="rowIndex => locateRow(rowIndex)" @dirty-change="rowFormDirty = $event">
         <template v-if="editContext.settings.resource.blaze">
           <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" :can-spend="editContext.settings.blazeRule.canSpend" />
           <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>

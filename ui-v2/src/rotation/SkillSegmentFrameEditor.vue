@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import SkillSegmentFrameTable from './SkillSegmentFrameTable.vue'
 import SkillSegmentFrameMobileCards from './SkillSegmentFrameMobileCards.vue'
-import { blankSegments, cloneSegments, encodeFrameTable, frameValue, readFrameTable, SEGMENT_STATUSES } from './skillSegmentFrames.js'
+import { blankSegments, cloneSegments, encodeFrameTable, frameValue, readFrameTable } from './skillSegmentFrames.js'
 import { validateSegments } from './skillSegmentValidation.js'
 
 // 技能帧表编辑器（parallel/skill-segments-frame-editor）：**本地覆盖**的唯一编辑入口。
@@ -26,6 +26,11 @@ const showErrors = computed(() => errors.value.slice(0, 4))
 const multiplier = step => (Number.isFinite(hits.value[step?.hit]) ? hits.value[step.hit] : '—')
 const fileInput = ref(null)
 const importTarget = ref('one')
+const statusOptions = [
+  { value: 'video', label: '视频校准' },
+  { value: 'derived', label: '推导' },
+  { value: 'pending-video', label: '待视频校准' },
+]
 
 // 保存/恢复默认后父层会重算并换一份 override/skill，草稿随之回到「已保存」状态。
 watch(() => [props.override?.segments, props.skill?.segments], () => { draft.value = initialDraft() })
@@ -79,7 +84,7 @@ function download(text, filename) {
 }
 function exportOne() {
   download(encodeFrameTable(props.chr, props.skill?.id, cloneSegments(draft.value)),
-    `技能帧表-${props.chr}-${props.skill?.id}.json`)
+    `技能帧表-${props.skill?.name || '当前技能'}.json`)
   status.value = '已导出当前帧表 JSON（未保存的改动也一并导出）'
 }
 function exportAllOverrides() {
@@ -106,7 +111,7 @@ async function loadFile(event) {
     const data = readFrameTable(text)
     draft.value = cloneSegments(data.segments)
     const same = data.chr === props.chr && data.code === props.skill?.id
-    status.value = same ? '已导入当前帧表（点「保存并重算」生效）' : `已导入 ${data.chr}|${data.code} 的帧表（与当前技能不同，请核对后保存）`
+    status.value = same ? '已导入当前帧表（点「保存并重算」生效）' : '已导入其他角色或技能的帧表（与当前技能不同，请核对后保存）'
   } catch (cause) { status.value = `无法导入：${cause.message}` }
 }
 </script>
@@ -114,40 +119,40 @@ async function loadFile(event) {
 <template>
   <section class="seg-frame-editor" aria-label="编辑技能帧表" data-seg-frame-editor>
     <header class="seg-frame-head">
-      <h3>编辑技能帧表 · {{ skill?.name || skill?.id }}</h3>
+      <h3>编辑技能帧表 · {{ skill?.name || '技能名称未记录' }}</h3>
       <span class="seg-frame-tag" :data-override="override ? 'on' : 'off'">{{ override ? '本机覆盖生效中' : '当前读 data 原始段表' }}</span>
     </header>
     <p v-if="blank" class="seg-frame-blank" role="note" data-seg-frame-blank>
-      本技能还没有帧表：已按 hits 的 {{ hits.length }} 段生成空白帧表（帧位全 0 · pending-video）。尚未校准，不会参与计算。
+      本技能还没有帧表：已按 {{ hits.length }} 个命中段生成空白帧表（帧位全 0 · 待视频校准）。尚未校准，不会参与计算。
     </p>
     <p class="seg-frame-help">
-      帧位是 60fps 的整数帧；倍率与协同标记只读，真源是 data 的 hits / coopSegments。保存后立即重算，只影响本机。
+      帧位是 60fps 的整数帧；倍率与协同标记只读，来自技能原始数据。保存后立即重算，只影响本机。
     </p>
     <div class="seg-frame-globals">
       <label>
-        <span class="seg-frame-label">帧率 <small class="seg-frame-key">fps</small></span>
+        <span class="seg-frame-label">帧率</span>
         <input type="number" min="1" step="1" :value="draft.fps" @change="setField('fps', $event.target.value)">
       </label>
       <label>
-        <span class="seg-frame-label">帧表状态 <small class="seg-frame-key">status</small></span>
+        <span class="seg-frame-label">帧表状态</span>
         <select :value="draft.status" @change="setStatus">
-          <option v-for="value in SEGMENT_STATUSES" :key="value" :value="value">{{ value }}</option>
+          <option v-for="option in statusOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
       <label class="seg-frame-check">
         <input type="checkbox" :checked="draft.calibrated" @change="setCalibrated">
-        <span class="seg-frame-label">已校准 <small class="seg-frame-key">calibrated</small></span>
+        <span class="seg-frame-label">已校准</span>
       </label>
       <label>
-        <span class="seg-frame-label">动作结束帧 <small class="seg-frame-key">endFrame</small></span>
+        <span class="seg-frame-label">动作结束帧</span>
         <input type="number" min="0" step="1" :value="draft.endFrame" @change="setField('endFrame', $event.target.value)">
       </label>
       <label class="seg-frame-wide">
-        <span class="seg-frame-label">帧表来源 <small class="seg-frame-key">source</small></span>
-        <input type="text" :value="draft.source" @input="setField('source', $event.target.value)" placeholder="video:xxx.mp4#frame1831">
+        <span class="seg-frame-label">帧表来源</span>
+        <input type="text" :value="draft.source" @input="setField('source', $event.target.value)" placeholder="例如：视频文件 · 第 1831 帧">
       </label>
       <label class="seg-frame-wide">
-        <span class="seg-frame-label">备注 <small class="seg-frame-key">note</small></span>
+        <span class="seg-frame-label">备注</span>
         <input type="text" :value="draft.note" @input="setField('note', $event.target.value)" placeholder="为什么是这个帧位">
       </label>
     </div>
@@ -183,7 +188,6 @@ async function loadFile(event) {
 .seg-frame-blank { margin-block: .4rem; padding: .35rem .45rem; border-inline-start: 3px solid var(--accent); background: var(--background); font-size: .82rem; }
 .seg-frame-help { margin: .3rem 0; font-size: .78rem; color: var(--muted); }
 .seg-frame-label { min-width: 0; }
-.seg-frame-key { display: block; font-size: .68rem; font-weight: 400; color: var(--muted); }
 .seg-frame-globals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem .6rem; }
 .seg-frame-globals label { display: grid; align-content: start; gap: .2rem; min-width: 0; font-size: .8rem; }
 .seg-frame-globals input, .seg-frame-globals select { width: 100%; min-width: 0; box-sizing: border-box; color: inherit; background: var(--background); border: 1px solid var(--line); border-radius: .25rem; }
