@@ -11,6 +11,7 @@ export const buffWindowTraceSource = String.raw`
     const _BW_ROW_HITS = 256;   // 单条窗口最多记 256 次续窗取证（超长轴不无限膨胀）
     let _bwTrace = null;   // 本场模拟的观测器 { history, open, seq }
     let _bwCtx = null;     // 当前事件上下文（谁的动作在写这条窗口）
+    let _bwHitSeq = 0;     // 稳定命中身份：同刻同行多段命中不得被 t+rowIdx 去重吞掉
     // ★ resource-buff-editing（2026-12-10 · 审计 I7/B2）：规则 「buff:[{off:true}]」 的撤销与普通
     //   「buffMap.delete」 共用一条通路 ⇒ 观测层只能靠**调用点标记**区分。一次 off 规则可能展开成
     //   多个受益者 id，标记必须是**集合**；只有真实删到对应窗口才消费该 id，落空不消费（防第一个
@@ -115,12 +116,18 @@ export const buffWindowTraceSource = String.raw`
       const latest = a && b ? (a.at >= b.at ? a : b) : (a || b);
       return { confirmed, src: latest?.src || {} };
     }
+    function _bwIdentity(value) {
+      const b = value || {};
+      return JSON.stringify([_bwText(b.zone), b.value ?? null, b.target ?? null, b.who ?? null, b.instOf ?? null]);
+    }
     function _bwConsume(id, hit, read) {
       const trace = _bwTrace, rec = trace?.open.get(_bwText(id));
       if (!rec || !hit) return;
       const t = Number(hit.t), rowIdx = Number.isInteger(hit.rowIdx) ? hit.rowIdx : null;
-      if (rec.consumedHits.some(h => h.t === t && h.rowIdx === rowIdx && h.zone === read?.zone)) return;
-      rec.consumedHits.push({ t, rowIdx, zone: _bwText(read?.zone), value: read?.value ?? null });
+      const hitId = Number.isFinite(Number(hit.hitId)) ? Number(hit.hitId) : ++_bwHitSeq;
+      const key = "hit:" + hitId;
+      if (rec.consumedHits.some(h => h.hitKey === key && h.zone === read?.zone)) return;
+      rec.consumedHits.push({ hitId, hitKey: key, t, rowIdx, zone: _bwText(read?.zone), value: read?.value ?? null });
       _bwLifecycle(rec, "consumed", t, "本次命中实际读取");
     }
     function _bwOpenWindow(trace, id, value, origin, evidence = {}) {
@@ -131,9 +138,13 @@ export const buffWindowTraceSource = String.raw`
       const confirmed = pair ? pairEvidence.confirmed : evidence.confirmed === true;
       const start = Number(b.start), end = Number(b.end);
       const fallback = _bwNow();
+      const windowConfirmed = Number.isFinite(start);
+      const resolvedStart = Number.isFinite(start) ? start : (fallback == null ? 0 : fallback);
+      const instanceStatus = windowConfirmed ? "active" : "candidate";
       trace.history.push({
         id: id, name: _bwText(b.name == null ? id : b.name), zone: _bwText(b.zone), value: b.value ?? null,
-        start: Number.isFinite(start) ? start : (fallback == null ? 0 : fallback),
+        instanceIdentity: _bwIdentity(b),
+        start: resolvedStart,
         end: Number.isFinite(end) ? end : null,
         closedAt: null, closeReason: "", closeKnown: false,
         sourceChr: _bwText(src.chrName), sourceChrKey: _bwText(src.chr),
@@ -144,19 +155,20 @@ export const buffWindowTraceSource = String.raw`
         sourceDerived: !!src.derived,
         origin: _bwText(origin) || "set",
         triggerConfirmed: confirmed,
+        windowConfirmed,
         triggerMode: confirmed ? evidence.mode || (pair ? "pair" : "") : "",
         triggerAt: confirmed ? src.t ?? null : null,
         sourceAction: confirmed ? src.action ?? null : null,
         rowHits: confirmed ? _bwRowHit(null, src, evidence.mode) : [],
         instanceId: _bwText(id) + "#" + (trace.seq + 1),
-        lifecycle: [], status: confirmed ? "triggered" : "candidate",
+        lifecycle: [], status: instanceStatus,
         consumedHits: [], refreshCount: 0, overwriteCount: 0,
         conditions: pair ? _bwPairConditions(pair) : [],
         sequence: ++trace.seq,
       });
       const rec = trace.history[trace.history.length - 1];
-      _bwLifecycle(rec, confirmed ? "triggered" : "candidate", rec.start, confirmed ? "条件满足" : "来源或触发未确认");
-      if (confirmed) _bwLifecycle(rec, "active", rec.start, "窗口已生效");
+      _bwLifecycle(rec, instanceStatus, rec.start, windowConfirmed ? "窗口已生效" : "窗口边界未确认");
+      if (confirmed) rec.lifecycle.unshift({ state: "triggered", at: rec.start, reason: "条件满足" });
       return rec;
     }
     // 同一条窗口被多个轴行持续（静态条目的「窗内续窗」）时按行留痕：
@@ -179,22 +191,24 @@ export const buffWindowTraceSource = String.raw`
       rec.closedAt = Number.isFinite(time) ? time : null;
       rec.closeReason = _bwText(reason);
       rec.closeKnown = !!known && rec.closedAt != null;
-      const state = ({ expire: "expired", off: "cleared", delete: "cleared", refresh: "overwritten" })[rec.closeReason] || "cleared";
+      const state = ({ expire: "expired", off: "cleared", delete: "cleared", refresh: "overwritten", overwrite: "overwritten" })[rec.closeReason] || "cleared";
       _bwLifecycle(rec, state, rec.closedAt, rec.closeReason);
       return rec;
     }
-    // 旧窗口的收尾点：先自然到期就用自己的 end（expire），否则被新窗口覆盖（refresh）。
+    // 旧窗口收尾：实例身份变了才是 overwrite；同一实例重触发才是 refresh；先自然到期不记刷新/覆盖。
     function _bwSetBoundary(prev, value) {
       const start = Number(value && value.start);
       if (!Number.isFinite(start)) return { at: prev.end, reason: "expire" };
       if (prev.end != null && prev.end <= start + 1e-9) return { at: prev.end, reason: "expire" };
+      if (prev.instanceIdentity !== _bwIdentity(value)) return { at: start, reason: "overwrite" };
       return { at: start, reason: "refresh" };
     }
     function _bwOnSet(trace, id, value) {
       const key = _bwText(id);
       const prev = trace.open.get(key);
-      // 双条件窗在每个事件重算同一段窗口不是一次刷新；保留原实例与真实条件来源。
-      if (prev && trace.pairDefs.has(key) && prev.start === value.start && prev.end === value.end && prev.name === value.name) {
+      // 双条件窗按实例身份合并：同窗重算不是刷新；同 id 不同值/目标/归属必须另起实例。
+      if (prev && trace.pairDefs.has(key) && prev.start === value.start && prev.end === value.end
+          && prev.instanceIdentity === _bwIdentity(value)) {
         prev.conditions = _bwPairConditions(trace.pairDefs.get(key));
         return;
       }
@@ -211,7 +225,7 @@ export const buffWindowTraceSource = String.raw`
       if (prev) {
         const edge = _bwSetBoundary(prev, value);
         if (edge.reason === "refresh") prev.refreshCount++;
-        else prev.overwriteCount++;
+        else if (edge.reason === "overwrite") prev.overwriteCount++;
         _bwClose(prev, edge.at, edge.reason, true);
       }
       trace.open.set(key, _bwOpenWindow(trace, key, value, evidence.read ? "read" : "set", evidence));

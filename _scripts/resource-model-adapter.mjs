@@ -173,7 +173,9 @@ export const ENGINE_OPEN_BRIDGES = [
     // ★ parallel/event-dodge-success（2026-12-12）：行号 11957 → **12038**（+81） —— 本批在行内管线里插了
     //   「派生前置事件」的调用点（`Mech.actionEvents` ＋ 注释共 81 行，位置在 `_consumeArm` 之前），
     //   钩子定义整体下移 81 行；证据行号必须同步（adapter 的 ENGINE_OPEN_DRIFT 会抓，留旧行号 = 证据错位）。
-    source: { file: ENGINE_FILE, line: 12038 },
+    // ★ buff-model-p3p4（2026-12-13）：行号 12038 → **12051**（+13）—— 实例生命周期与逐击贡献回读插入
+    //   命中管线，`_consumeArm` 定义整体下移 13 行；只更新证据行号，不改桥接语义。
+    source: { file: ENGINE_FILE, line: 12051 },
     writes: ['chilingArm'],
     // 只点名**这个钩子**做了、而模型面表达不了的三件（世代票/到期清层在 `_consumeExpire` 等别的钩子里，
     // 不属于本开窗点的「不建模」范围 —— 校验器就是靠这条把「顺手多写」抓出来）。

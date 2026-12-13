@@ -56,6 +56,21 @@ test('多击部分覆盖与明确未吃到分开，缺失证据统一为无法�
   assert.equal(missing.nodes[0].statusLabel, '无法确认')
 })
 
+test('Buff 图显示中文逐击贡献，固定伤害与固定攻击保持平数', () => {
+  const contributionHits = [{ buffTrace: [
+    { id: 'fix:damage', name: 'fix:damage', status: 'skill', contribution: { zone: 'fixDmg', value: 61803 } },
+    { id: 'fix:attack', name: 'fix:attack', status: 'skill', contribution: { zone: 'fixAtk', value: 250 } },
+    { id: 'atk', name: '武器 atk+20%', status: 'skill', contribution: { zone: 'atk', value: 0.2 } },
+  ] }]
+  const graph = buildBuffFlowGraph({ row, hits: contributionHits, groups: {}, windows: [], names,
+    zoneLabels: { atk: '攻击', fixDmg: '固定伤害', fixAtk: '固定攻击' }, skillName: '测试技能' })
+  assert.equal(graph.nodes.find(node => node.id === 'fix:damage').contributionLabel, '固定伤害 +61803.00')
+  assert.equal(graph.nodes.find(node => node.id === 'fix:attack').contributionLabel, '固定攻击 +250.00')
+  assert.equal(graph.nodes.find(node => node.id === 'atk').contributionLabel, '攻击 +20.00%')
+  assert.equal(graph.nodes.find(node => node.id === 'atk').name, '武器 攻击+20%')
+  assert.doesNotMatch(JSON.stringify(graph.nodes.map(node => node.contributionLabel)), /fixDmg|fixAtk|\batk\b/)
+})
+
 test('Buff 图组件只显示玩家文案，来源可定位，开关派发原 Buff 草稿事件', async t => {
   const server = await componentServer(t)
   const { default: Graph } = await server.ssrLoadModule('/src/rotation/BuffFlowGraph.vue.test-client.js')

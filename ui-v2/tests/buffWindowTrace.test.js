@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getPresetInput, simulateAxis } from '../src/engine/bridge.js'
+import { buffWindowTraceSource } from '../build/buffWindowTraceSource.js'
 
 // 真实引擎：两条预设覆盖「同一 id 反复刷新」与「同 id 换定义覆盖 / 删除闭合」两种形状。
 const zanfei = getPresetInput('plan_zanfei')
@@ -111,11 +112,40 @@ test('双条件窗：真实标记合并且逐击消费，不把同窗重算记�
   assert.equal(window.status,'cleared')
 })
 
+test('预加载常驻窗真实存在且可消费，触发来源未确认不冒充候选', () => {
+  const unknown = zanfeiRun.buffWindowHistory.find(w => !w.triggerConfirmed && w.consumedHits.length > 0)
+  assert.ok(unknown)
+  assert.equal(unknown.windowConfirmed, true)
+  assert.equal(unknown.triggerConfirmed, false)
+  assert.ok(['active', 'consumed', 'cleared', 'expired'].includes(unknown.status))
+})
+
+test('消费身份：同刻同行同乘区多段与无 hitId 路径均不得吞并', () => {
+  const body = buffWindowTraceSource.match(/function _bwConsume\(id, hit, read\) \{[\s\S]*?\n    \}/)[0]
+  const rec = { consumedHits: [] }, trace = { open: new Map([['a', rec]]) }
+  const fn = new Function('_bwTrace', '_bwLifecycle', '_bwText', `let _bwHitSeq = 0; ${body}; return _bwConsume;`)(trace, () => {}, String)
+  fn('a', { t: 1, rowIdx: 2, hitId: 11 }, { zone: 'atk', value: 0.2 })
+  fn('a', { t: 1, rowIdx: 2, hitId: 12 }, { zone: 'atk', value: 0.2 })
+  fn('a', { t: 1, rowIdx: 2 }, { zone: 'atk', value: 0.2 })
+  fn('a', { t: 1, rowIdx: 2 }, { zone: 'atk', value: 0.2 })
+  assert.deepEqual(rec.consumedHits.map(h => h.hitId), [11, 12, 1, 2])
+})
+
+test('实例边界：先到期不计刷新覆盖，活跃同实例刷新，活跃异实例覆盖', () => {
+  const identity = buffWindowTraceSource.match(/function _bwIdentity\(value\) \{[\s\S]*?\n    \}/)[0]
+  const boundary = buffWindowTraceSource.match(/function _bwSetBoundary\(prev, value\) \{[\s\S]*?\n    \}/)[0]
+  const fn = new Function('_bwText', `${identity}\n${boundary}; return _bwSetBoundary;`)(String)
+  const prev = { end: 5, instanceIdentity: JSON.stringify(['atk', 0.2, null, null, null]) }
+  assert.deepEqual(fn(prev, { start: 5, zone: 'atk', value: 0.3 }), { at: 5, reason: 'expire' })
+  assert.deepEqual(fn(prev, { start: 4, zone: 'atk', value: 0.2 }), { at: 4, reason: 'refresh' })
+  assert.deepEqual(fn(prev, { start: 4, zone: 'atk', value: 0.3 }), { at: 4, reason: 'overwrite' })
+})
+
 test('窗口记录的字段齐全且序号唯一递增', () => {
   const history = zanfeiRun.buffWindowHistory
   const required = ['id', 'name', 'start', 'end', 'closedAt', 'closeReason', 'closeKnown', 'sourceChr',
     'sourceChrKey', 'sourceSkillId', 'sourceSkillName', 'sourceEvent', 'sourceRowIdx', 'sourceKind',
-    'triggerConfirmed', 'triggerMode', 'triggerAt', 'sourceDerived', 'sourceAction', 'sequence']
+    'triggerConfirmed', 'windowConfirmed', 'triggerMode', 'triggerAt', 'sourceDerived', 'sourceAction', 'sequence']
   const sequences = history.map(window => window.sequence)
   assert.equal(new Set(sequences).size, sequences.length)
   assert.deepEqual(sequences, [...sequences].sort((a, b) => a - b))

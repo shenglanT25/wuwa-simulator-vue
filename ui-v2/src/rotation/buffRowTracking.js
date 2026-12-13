@@ -1,6 +1,7 @@
-import { EVENT_TYPES } from './axisEvent.js'
 import { formatSeconds } from './skillSegments.js'
-import { buffLifecycleLabel, buffConditionLabel } from './buffEvidenceText.js'
+import { buffLifecycleLabel, buffConditionLabel, buffTraceView, buffWindowView } from './buffEvidenceText.js'
+import { closeReasonLabel } from './resourceFlow.js'
+import { buffDisplayName } from './buffDisplayText.js'
 
 export const buffStates = {
   trigger: { mark: '◆', label: '本拍触发／续窗' },
@@ -22,19 +23,21 @@ const triggerMode = mode => ({ active: '主动', passive: '被动' })[mode] ?? '
 const step = index => Number.isInteger(index) ? `第 ${index + 1} 步` : '未记录'
 
 export function describeBuffWindow(w) {
-  const source = [w.sourceChr || w.sourceChrKey, w.sourceSkillName || w.sourceSkillId || (EVENT_TYPES[w.sourceEvent] ?? w.sourceEvent)].filter(Boolean).join(' · ')
+  const view = buffWindowView(w)
+  const source = [view.sourceRole === '来源角色未记录' ? '' : view.sourceRole,
+    view.sourceSkill === '技能未记录' ? '' : view.sourceSkill].filter(Boolean).join(' · ')
   const mode = triggerMode(w.triggerMode)
-  const end = closed(w) ? `${time(w.closedAt)}${({ expire: '（到期）', refresh: '（覆盖刷新）', off: '（撤销）', delete: '（移除）' })[w.closeReason] ?? ''}`
+  const end = closed(w) ? `${time(w.closedAt)}${({ expire: '（到期）', refresh: '（覆盖刷新）', overwrite: '（被新实例覆盖）', off: '（撤销）', delete: '（移除）' })[w.closeReason] ?? ''}`
     : w.closeReason === 'end_of_axis' ? '轴末仍开，实际结束未记录' : '实际结束未记录'
   const actual = Number.isFinite(w.triggerAt) && w.triggerAt !== w.start ? `；开窗事件时刻：${time(w.triggerAt)}` : ''
   const action = w.sourceAction
   const origin = w.sourceDerived && w.triggerConfirmed && Number.isInteger(w.sourceRowIdx)
-    ? `\n来源动作：${step(w.sourceRowIdx)} · ${action?.skillName || action?.skillId || '未记录'} · ${time(action?.at)}` : ''
+    ? `\n来源动作：${step(w.sourceRowIdx)} · ${action?.skillName || '技能未记录'} · ${time(action?.at)}` : ''
   const start = w.sourceDerived && w.triggerConfirmed ? `窗口开始：${time(w.start)}（派生事件）`
     : `开始：${step(w.triggerConfirmed ? w.sourceRowIdx : null)} · ${time(w.start)}`
   const conditions = (w.conditions ?? []).map(c => `${buffConditionLabel(c.name)} ${time(c.at)}–${time(c.until)}`).join('；')
   const consumed = (w.consumedHits ?? []).length
-  return `${w.name || 'Buff 名称未记录'}\n状态：${buffLifecycleLabel(w.status)}；触发方式：${mode}；来源：${w.triggerConfirmed && source ? source : '未记录'}${origin}\n${start}${actual}；结束：${end}；声明结束：${time(w.end)}${conditions ? `\n触发条件：${conditions}` : ''}${consumed ? `\n实际读取：${consumed} 次命中` : ''}`
+  return `${buffDisplayName(w.name)}\n状态：${view.stateLabel}；触发方式：${mode}；来源：${w.triggerConfirmed && source ? source : '来源未记录'}${origin}\n${start}${actual}；结束：${end}；声明结束：${time(w.end)}${conditions ? `\n触发条件：${conditions}` : ''}${consumed ? `\n实际读取：${consumed} 次命中` : ''}`
 }
 
 function hitReads(hit) {
@@ -47,8 +50,9 @@ function hitReads(hit) {
 function classify(hit, trace, candidate, windows, historyKnown, openedHere) {
   const possible = windows.filter(w => contains(w, hit.t))
   const definite = possible.length === 1 && inside(possible[0], hit.t) ? possible[0] : null
-  if (trace?.status === 'skill' || trace?.effect) return ['used', definite]
-  if (['character', 'red'].includes(trace?.status)) return ['unused', definite]
+  const view = trace ? buffTraceView(trace) : null
+  if (view?.status === 'covered') return ['used', definite]
+  if (view?.status === 'not-covered') return ['unused', definite]
   if (!trace && Array.isArray(hit.buffTrace) && Number.isFinite(hit.t)) {
     if (definite && candidate) return ['unused', definite]
     if ((candidate?.triggerCandidate || candidate?.state === 'off') && candidate.status === 'inactive' && historyKnown && !openedHere && !possible.length && windows.every(w =>
@@ -62,7 +66,7 @@ export function buildBuffRowTracking(result = {}, rows = [], inspections = []) {
   const byId = new Map(), triggers = new Map(), options = new Map()
   const rowOf = new Map(rows.map(row => [row.rowIndex, row]))
   const historyKnown = Array.isArray(result.buffWindowHistory)
-  const nameOf = (id, name) => { if (!options.has(id) || (name && options.get(id) === id)) options.set(id, name || id) }
+  const nameOf = (id, name) => { const display = buffDisplayName(name); if (!options.has(id) || display !== 'Buff 名称未记录') options.set(id, display) }
   for (const w of result.buffWindowHistory ?? []) {
     if (!w.id) continue
     nameOf(w.id, w.name)
@@ -100,7 +104,7 @@ export function buildBuffRowTracking(result = {}, rows = [], inspections = []) {
   function summarize(hits, configured = new Map(), opened = []) {
     const cells = new Map()
     const entry = id => {
-      if (!cells.has(id)) cells.set(id, { id, name: options.get(id) ?? id, triggers: [], hits: [] })
+      if (!cells.has(id)) cells.set(id, { id, name: options.get(id) ?? 'Buff 名称未记录', triggers: [], hits: [] })
       return cells.get(id)
     }
     for (const trigger of opened) entry(trigger.w.id).triggers.push(trigger)
@@ -116,7 +120,7 @@ export function buildBuffRowTracking(result = {}, rows = [], inspections = []) {
           windows, historyKnown, cells.get(id)?.triggers.length)
         if (!trace && !contextual && state === 'unknown' && !candidate?.triggerCandidate && candidate?.state !== 'off' &&
           !windows.some(w => contains(w, hit.t))) continue
-        entry(id).hits.push({ state, window, time: hit.t, name: hit.name || hit.code || hit.sid, index: hit.idx,
+        entry(id).hits.push({ state, window, time: hit.t, name: hit.name || '技能未记录', index: hit.idx,
           reason: trace?.exclusionReason ?? '',
           channel: trace?.effect ? (trace.status === 'skill' ? '直伤与效应' : '效应') : trace?.status === 'skill' ? '直伤' : '' })
       }
@@ -145,7 +149,7 @@ export function buffCellTitle(cell) {
   const triggers = cell.triggers.map(item => item.state === 'delayed'
     ? `${item.scheduled ? '本行安排的派生开窗' : '本行派生事件开窗／续窗'}：${time(item.at)}（${triggerMode(item.mode)}）`
     : `本拍开窗／续窗：${step(item.rowIndex)} · ${time(item.at)}（${triggerMode(item.mode)}）`)
-  return [cell.name || 'Buff 名称未记录', ...triggers, ...hitLines, ...cell.windows.map(describeBuffWindow),
+  return [buffDisplayName(cell.name), ...triggers, ...hitLines, ...cell.windows.map(describeBuffWindow),
     ...(cell.windows.length ? [] : ['开窗来源、触发方式、覆盖结束：未记录或无法定位到本次命中']),
     cell.sourceRowIdx == null ? '无可唯一定位的轴行；点击筛选此 Buff' : `点击定位${step(cell.sourceRowIdx)}`].join('\n')
 }

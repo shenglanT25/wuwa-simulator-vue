@@ -48,6 +48,7 @@ function locate(source) {
             <div class="bfg-node-meta">
               <span>{{ node.who }}<template v-if="node.zone"> · {{ node.zone }}</template></span>
               <span>{{ node.hitLabel }}</span>
+              <span v-if="node.contributionLabel">乘区贡献：{{ node.contributionLabel }}</span>
             </div>
             <div class="bfg-window">
               <span>{{ node.window.label }}</span>

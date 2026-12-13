@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { closeReasonLabel, selectBuffFlow } from './resourceFlow.js'
 import { buffDisplayName } from './buffDisplayText.js'
-import { buffLifecycleLabel, buffConditionLabel, buffContributionText } from './buffEvidenceText.js'
+import { buffLifecycleLabel, buffConditionLabel, buffContributionText, buffTraceView, buffWindowView } from './buffEvidenceText.js'
 
 // 行检查器「Buff 流转」区（resource-buff-editing 2026-12-10）。
 //
@@ -22,10 +22,10 @@ const hitBuffs = computed(() => props.hits.flatMap((hit, index) => {
     const trace = evidence.get(id)
     const buffIndex = hit?.buffIds?.indexOf(id) ?? -1
     const name = buffDisplayName(trace?.name ?? hit?.buffs?.[buffIndex], props.zoneLabels)
+    const view = buffTraceView(trace)
     return { id, name, time: hit?.t, hit: hit?.name || `命中 ${index + 1}`,
-      reason: trace?.exclusionReason ?? '', contribution: buffContributionText(trace?.contribution, props.zoneLabels),
-      status: trace?.status === 'skill' || trace?.effect ? 'covered'
-        : trace?.status === 'red' ? 'not-covered' : 'unknown' }
+      reason: view.reason, contribution: buffContributionText(trace?.contribution, props.zoneLabels),
+      status: view.status, statusLabel: view.label }
   })
 }))
 const flow = computed(() => selectBuffFlow(props.windows, props.rowIndex))
@@ -44,9 +44,9 @@ function closed(window) {
   return `${closeReasonLabel(window.closeReason)} · ${fmt(window.closedAt)} 秒`
 }
 function source(window) {
-  const who = props.names.get(window.sourceChr) ?? window.sourceChr ?? '来源角色未记录'
-  const skill = window.sourceSkillName || '技能未记录'
-  return `${who} · ${skill}`
+  const view = buffWindowView(window)
+  const who = props.names.get(window.sourceChr) ?? view.sourceRole
+  return `${who} · ${view.sourceSkill} · ${view.triggerLabel}`
 }
 const displayName = name => buffDisplayName(name, props.zoneLabels)
 </script>
@@ -61,9 +61,7 @@ const displayName = name => buffDisplayName(name, props.zoneLabels)
     <ul v-if="hitBuffs.length" class="bf-list" data-hit-buff-evidence>
       <li v-for="entry in hitBuffs" :key="`${entry.hit}:${entry.id}`" :data-hit-buff-id="entry.id" :data-hit-buff-status="entry.status">
         <b>{{ entry.name }}</b><span>{{ entry.time == null ? '时刻未记录' : `${fmt(entry.time)} 秒` }} · {{ entry.hit }}</span>
-        <strong v-if="entry.status === 'covered'">本次命中实际吃到</strong>
-        <strong v-else-if="entry.status === 'not-covered'">本次命中未吃到</strong>
-        <strong v-else>本次命中是否吃到：无法确认</strong>
+        <strong>{{ entry.statusLabel }}</strong>
         <small v-if="entry.reason">{{ entry.reason }}</small>
         <small v-if="entry.contribution">乘区贡献：{{ entry.contribution }}</small>
       </li>
@@ -75,7 +73,7 @@ const displayName = name => buffDisplayName(name, props.zoneLabels)
         <span class="bf-span">{{ span(window) }}</span>
         <span class="bf-close">{{ closed(window) }}</span>
         <span class="bf-src">{{ source(window) }}</span>
-        <span class="bf-state">{{ buffLifecycleLabel(window.status) }}</span>
+        <span class="bf-state">{{ buffWindowView(window).stateLabel }}</span>
         <small v-if="window.conditions?.length">触发条件：{{ window.conditions.map(c => `${buffConditionLabel(c.name)} ${fmt(c.at)}–${fmt(c.until)} 秒`).join('；') }}</small>
         <small v-if="window.consumedHits?.length">实际读取：{{ window.consumedHits.length }} 次命中</small>
       </li>
@@ -87,7 +85,7 @@ const displayName = name => buffDisplayName(name, props.zoneLabels)
         <span class="bf-span">{{ span(window) }}</span>
         <span class="bf-close">{{ closed(window) }}</span>
         <span class="bf-src">{{ source(window) }}</span>
-        <span class="bf-state">{{ buffLifecycleLabel(window.status) }}</span>
+        <span class="bf-state">{{ buffWindowView(window).stateLabel }}</span>
         <small v-if="window.conditions?.length">触发条件：{{ window.conditions.map(c => `${buffConditionLabel(c.name)} ${fmt(c.at)}–${fmt(c.until)} 秒`).join('；') }}</small>
         <small v-if="window.consumedHits?.length">实际读取：{{ window.consumedHits.length }} 次命中</small>
       </li>

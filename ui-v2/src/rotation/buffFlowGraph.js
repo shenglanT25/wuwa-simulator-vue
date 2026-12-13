@@ -1,26 +1,26 @@
 import { closeReasonLabel } from './resourceFlow.js'
 import { formatSeconds } from './skillSegments.js'
 import { buffDisplayName } from './buffDisplayText.js'
-import { buffLifecycleLabel } from './buffEvidenceText.js'
+import { buffContributionText, buffTraceView, buffWindowView } from './buffEvidenceText.js'
 
 const statusRank = { covered: 0, mixed: 1, unknown: 2, 'not-covered': 3 }
 const statusLabels = { covered: '实际吃到', mixed: '部分命中吃到', unknown: '无法确认', 'not-covered': '未吃到' }
-const sourceActor = (window, candidate, names) => names.get(window?.sourceChr) ?? names.get(candidate?.who)
-  ?? candidate?.who ?? window?.sourceChr ?? null
+const sourceActor = (window, candidate, names) => names.get(window?.sourceChr) || names.get(candidate?.who)
+  || window?.sourceChr || candidate?.who || '来源角色未记录'
 
 function hitEvidence(hits) {
   const map = new Map()
   const ensure = (id, name) => {
     if (!id) return null
-    if (!map.has(id)) map.set(id, { id, name: name || '名称未记录', covered: 0, notCovered: 0, unknown: 0, effect: false })
+    if (!map.has(id)) map.set(id, { id, name: name || '名称未记录', covered: 0, notCovered: 0, unknown: 0, effect: false, contributions: new Map() })
     return map.get(id)
   }
   for (const hit of Array.isArray(hits) ? hits : []) {
     const perHit = new Map()
     for (const trace of hit?.buffTrace ?? []) {
-      if (trace?.id) perHit.set(trace.id, { name: trace.name, status: trace.status })
+      if (trace?.id) perHit.set(trace.id, { name: trace.name, contribution: trace.contribution, ...buffTraceView(trace) })
     }
-    for (const id of hit?.effectBuffIds ?? []) perHit.set(id, { ...perHit.get(id), status: 'skill', effect: true })
+    for (const id of hit?.effectBuffIds ?? []) perHit.set(id, { ...perHit.get(id), ...buffTraceView({ status: 'skill', effect: true }) })
     for (let index = 0; index < (hit?.buffIds?.length ?? 0); index++) {
       const id = hit.buffIds[index]
       if (id && !perHit.has(id)) perHit.set(id, { name: hit?.buffs?.[index], status: 'unknown' })
@@ -29,8 +29,12 @@ function hitEvidence(hits) {
       const item = ensure(id, evidence.name)
       if (!item) continue
       if (evidence.effect) item.effect = true
-      if (evidence.status === 'skill') item.covered++
-      else if (evidence.status === 'red') item.notCovered++
+      if (evidence.contribution && Number.isFinite(Number(evidence.contribution.value))) {
+        const key = `${evidence.contribution.zone}:${evidence.contribution.value}`
+        if (!item.contributions.has(key)) item.contributions.set(key, evidence.contribution)
+      }
+      if (evidence.status === 'covered') item.covered++
+      else if (evidence.status === 'not-covered') item.notCovered++
       else item.unknown++
     }
   }
@@ -62,10 +66,10 @@ function sourceOf(window, candidate, names) {
   const rowIndex = Number.isInteger(window?.sourceRowIdx) ? window.sourceRowIdx
     : Number.isInteger(candidate?.sourceRowIdx) ? candidate.sourceRowIdx : null
   const actor = sourceActor(window, candidate, names)
-  const action = window?.sourceSkillName || candidate?.sourceLabel || null
+  const action = window?.sourceSkillName || candidate?.sourceLabel || '技能未记录'
   const sourceAction = action?.startsWith('第') ? action.replace(/^第\s*\d+\s*步\s*[^·]*·\s*/, '') : action
   const label = rowIndex == null ? (candidate?.sourceLabel || '来源未记录')
-    : `第 ${rowIndex + 1} 步 · ${actor || '角色未记录'}${sourceAction ? ` · ${sourceAction}` : ''}`
+    : `第 ${rowIndex + 1} 步 · ${actor || '来源角色未记录'}${sourceAction ? ` · ${sourceAction}` : ''}`
   return { rowIndex, actor, action, label, key: rowIndex == null ? `unknown:${actor ?? ''}:${action ?? ''}` : `row:${rowIndex}` }
 }
 
@@ -77,7 +81,8 @@ function windowOf(window) {
   const label = `${start == null ? '起点未记录' : `${formatSeconds(start)} 秒`} → ${end}`
   const closeLabel = window.closedAt == null ? closeReasonLabel(window.closeReason)
     : `${closeReasonLabel(window.closeReason)} · ${formatSeconds(window.closedAt)} 秒`
-  return { label, closeLabel, start, end: window.end ?? null, stateLabel: buffLifecycleLabel(window.status) }
+  const view = buffWindowView(window)
+  return { label, closeLabel, start, end: window.end ?? null, stateLabel: view.stateLabel }
 }
 
 /** 只构建 Buff 流向图；资源写入与资源快照不参与。 */
@@ -99,15 +104,17 @@ export function buildBuffFlowGraph({ row, hits = [], windows = [], groups = {}, 
     const status = hit?.covered ? (hit.notCovered || hit.unknown ? 'mixed' : 'covered')
       : hit?.notCovered ? (hit.unknown ? 'mixed' : 'not-covered') : 'unknown'
     const source = sourceOf(window, candidate, names)
-    const actor = names.get(candidate?.who) ?? candidate?.who ?? window?.sourceChr ?? '角色未记录'
+    const actor = names.get(candidate?.who) || window?.sourceChr || '来源角色未记录'
     const name = buffDisplayName(hit?.name && hit.name !== '名称未记录' ? hit.name : candidate?.name || window?.name, zoneLabels)
+    const contributionLabel = [...(hit?.contributions?.values() ?? [])]
+      .map(contribution => buffContributionText(contribution, zoneLabels)).join('；')
     nodes.push({
       id, name,
       who: actor, zone: candidate?.zone && zoneLabels?.[candidate.zone] ? zoneLabels[candidate.zone] : '', effect: !!candidate?.effect,
       direct: !!candidate?.direct, canForceOn: candidate?.canForceOn !== false,
       status, statusLabel: statusLabels[status],
       hitLabel: total ? `${hit.covered}/${total} 击吃到` : '本次命中是否吃到：无法确认',
-      source, window: windowOf(window), state: states[id] ?? 'auto',
+      source, window: windowOf(window), state: states[id] ?? 'auto', contributionLabel,
     })
   }
   nodes.sort((a, b) => (a.source.rowIndex ?? -1) - (b.source.rowIndex ?? -1)

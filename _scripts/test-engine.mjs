@@ -60267,15 +60267,20 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     const noHeal = simulateAxis({ ...pairInput, rows:pairInput.rows.filter(r=>!(r.chr==="穗穗"&&r.skill==="延1")) });
     const windows = run.buffWindowHistory.filter(w=>w.id==="wp:穗穗:0");
     const w = windows[0];
+    const bwSource = await fs.readFile(WS + "ui-v2/build/buffWindowTraceSource.js", "utf8");
+    const healHook = '_bwPairMark(_pp, "b", _stP.b, Object.assign({}, _bwCtx || {}, { chr: by, event: "治疗" }));';
+    const broken = bwSource.replace(healHook, "");
+    const restored = broken.replace("  replace('_stP.b = Math.max(_stP.b, Number(rec.t0) || 0);',\n    '_stP.b = Math.max(_stP.b, Number(rec.t0) || 0); ", `  replace('_stP.b = Math.max(_stP.b, Number(rec.t0) || 0);',\n    '_stP.b = Math.max(_stP.b, Number(rec.t0) || 0); ${healHook}`);
     c844 = windows.length===1 && noHeal.buffWindowHistory.every(w=>w.id!=="wp:穗穗:0")
-      && w.triggerConfirmed===true && w.refreshCount===0 && w.closeReason==="delete"
+      && w.triggerConfirmed===true && w.windowConfirmed===true && w.refreshCount===0 && w.closeReason==="delete"
       && w.conditions.map(c=>c.name).join()==="霜渐效应,生漪"
       && w.conditions.every(c=>Number.isFinite(c.at)&&Number.isFinite(c.until))
       && w.consumedHits.map(h=>h.rowIdx).join()==="2,3"
       && w.consumedHits.every(h=>h.zone==="atk"&&h.value===0.2)
-      && w.lifecycle[0].state==="triggered" && w.lifecycle.some(e=>e.state==="consumed") && w.status==="cleared";
+      && w.lifecycle[0].state==="triggered" && w.lifecycle.some(e=>e.state==="consumed") && w.status==="cleared"
+      && broken!==bwSource && !broken.includes(healHook) && restored===bwSource;
     n844 = "窗口 " + windows.length + " 条、instance=" + w?.instanceId + "、refresh=" + w?.refreshCount
-      + "、条件=" + JSON.stringify(w?.conditions) + "、消费=" + JSON.stringify(w?.consumedHits) + "；摘治疗标记后窗口 " + noHeal.buffWindowHistory.filter(x=>x.id==="wp:穗穗:0").length;
+      + "、条件=" + JSON.stringify(w?.conditions) + "、消费=" + JSON.stringify(w?.consumedHits) + "；摘治疗标记后窗口 " + noHeal.buffWindowHistory.filter(x=>x.id==="wp:穗穗:0").length + "；生产观测源改坏/还原逐位复绿=" + (restored===bwSource);
   } catch (e) { n844 = "ERR " + (e && e.stack); }
   add("C844", "Buff双条件窗实例账本(真实标记/同窗不刷新/逐击消费/摘治疗必红)", c844, n844);
 
@@ -60288,12 +60293,14 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     const expired = run.hits.find(h=>h.rowIdx===4).buffTrace.find(b=>b.id==="wp:穗穗:0");
     const off = simulateAxis({ ...pairInput, rows:pairInput.rows.map((r,i)=>i===3?{...r,buffStates:{"wp:穗穗:0":"off"}}:r) });
     const offTrace = off.hits.find(h=>h.rowIdx===3).buffTrace.find(b=>b.id==="wp:穗穗:0");
+    const restored = simulateAxis(pairInput);
     c845 = covered.status==="skill" && covered.instanceId===instance.instanceId
       && covered.contribution.instanceId===instance.instanceId && covered.contribution.zone==="atk" && covered.contribution.value===0.2
       && covered.matched===true && expired.status==="red" && expired.exclusionReason==="窗口已到期" && expired.contribution===null
-      && offTrace.status==="red" && offTrace.exclusionReason==="本行强制关闭" && off.hits.find(h=>h.rowIdx===3).dmg<run.hits.find(h=>h.rowIdx===3).dmg;
+      && offTrace.status==="red" && offTrace.exclusionReason==="本行强制关闭" && off.hits.find(h=>h.rowIdx===3).dmg<run.hits.find(h=>h.rowIdx===3).dmg
+      && JSON.stringify(restored)===JSON.stringify(run);
     n845 = "实吃贡献=" + JSON.stringify(covered.contribution) + "、到期排除=" + expired.exclusionReason
-      + "、强制关闭=" + offTrace.exclusionReason + "、伤害 " + off.hits.find(h=>h.rowIdx===3).dmg + "→" + run.hits.find(h=>h.rowIdx===3).dmg;
+      + "、强制关闭=" + offTrace.exclusionReason + "、伤害 " + off.hits.find(h=>h.rowIdx===3).dmg + "→" + run.hits.find(h=>h.rowIdx===3).dmg + "、还原逐位复绿=" + (JSON.stringify(restored)===JSON.stringify(run));
   } catch (e) { n845 = "ERR " + (e && e.stack); }
   add("C845", "Buff逐击贡献回读(实例/乘区/数值/到期与关闭排除/反向)", c845, n845);
 
@@ -60305,14 +60312,28 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     const base={version:1,team:{main:"绯雪",sub1:"洛瑟菈",sub2:"穗穗"},loadout};
     const withFrost=simulateAxis({...base,rows:[row(1,"穗穗","e11"),row(2,"绯雪","延1"),row(3,"绯雪","a01"),row(4,"洛瑟菈","a01")]});
     const noFrost=simulateAxis({...base,rows:[row(2,"绯雪","延1"),row(3,"绯雪","a01"),row(4,"洛瑟菈","a01")].map(r=>({...r,skipEffects:true}))});
+    const offFrost=simulateAxis({...base,rows:[row(1,"穗穗","e11"),row(2,"绯雪","延1"),row(3,"绯雪","a01"),row(4,"洛瑟菈","a01")].map(r=>r.chr==="洛瑟菈"?{...r,buffStates:{bx_outro_cond_deep:"off"}}:r)});
+    const controlRows=[row(1,"穗穗","e11"),row(2,"绯雪","延1"),row(3,"赞妮","e11")];
+    const controlBase={...base,team:{main:"绯雪",sub1:"穗穗",sub2:"赞妮"},loadout:{...loadout,"赞妮":loadout["穗穗"]}};
+    const controlOn=simulateAxis({...controlBase,rows:controlRows});
+    const controlOff=simulateAxis({...controlBase,rows:controlRows.map(r=>r.chr==="赞妮"?{...r,buffStates:{bx_outro_cond_deep:"off"}}:r)});
     const self=withFrost.hits.find(h=>h.rowIdx===2).buffTrace.find(b=>b.id==="bx_outro_cond_deep");
     const mate=withFrost.hits.find(h=>h.rowIdx===3).buffTrace.find(b=>b.id==="bx_outro_cond_deep");
+    const mateOff=offFrost.hits.find(h=>h.rowIdx===3).buffTrace.find(b=>b.id==="bx_outro_cond_deep");
     const absent=noFrost.hits.find(h=>h.chr==="洛瑟菈"&&h.sid==="a01").buffTrace.find(b=>b.id==="bx_outro_cond_deep");
+    const control=controlOn.hits.find(h=>h.rowIdx===2), controlOffHit=controlOff.hits.find(h=>h.rowIdx===2);
+    const controlTrace=control.buffTrace.find(b=>b.id==="bx_outro_cond_deep");
+    const mateHit=withFrost.hits.find(h=>h.rowIdx===3), offHit=offFrost.hits.find(h=>h.rowIdx===3);
     c846 = self.status==="red" && self.exclusionReason==="目标或归属不匹配"
       && mate.status==="skill" && mate.contribution.zone==="elemdeep" && mate.contribution.value===0.2
+      && mateHit.stateSnap["霜冻效应"]>0 && !(mateHit.stateSnap["霜渐效应"]>0)
+      && Math.abs(mateHit.dmg/offHit.dmg-1.2)<1e-12 && mateOff.exclusionReason==="本行强制关闭"
+      && control.elem!=="冷凝" && controlTrace.status==="red" && controlTrace.exclusionReason==="属性不匹配"
+      && control.dmg===controlOffHit.dmg
       && absent.status!=="skill" && absent.exclusionReason==="目标效应条件不满足";
     n846 = "绯雪本人=" + self.exclusionReason + "、洛瑟菈贡献=" + JSON.stringify(mate.contribution)
-      + "、无霜渐/霜冻目标=" + absent.exclusionReason + "（霜渐别名规则已生效）";
+      + "、目标状态=" + JSON.stringify(mateHit.stateSnap) + "、同轴冷凝伤害 " + offHit.dmg + "→" + mateHit.dmg
+      + "、非冷凝对照=" + control.dmg + "=" + controlOffHit.dmg + "、无霜渐/霜冻目标=" + absent.exclusionReason;
   } catch (e) { n846 = "ERR " + (e && e.stack); }
   add("C846", "绯雪延奏目标效应条件(霜冻可视霜渐/本人排除/无目标必红)", c846, n846);
 
@@ -60325,24 +60346,51 @@ add("C743", "B4资源模型运行时loader接线/默认开启/正式写口(60包
     removed.items.find(i=>i.declarationId==="ss_pass_crit_dyn").declarationId="missing_rule_declaration";
     const red = await compileBuffModel(removed);
     const supported = admission.items.filter(i=>i.status==="supported").map(i=>i.declarationId);
-    c847 = good.ok && good.mappings.length===10 && !red.ok
-      && ["ss_pass_crit_dyn","bx_outro_cond_deep","ls_c4_atk"].every(id=>supported.includes(id));
-    n847 = "准入 " + good.mappings.length + " 条；三条 pending 已关闭；摘规则声明 ⇒ " + red.errors.join("; ");
+    const target = good.mappings.find(m=>m.declarationId==="bx_outro_cond_deep");
+    c847 = good.ok && good.mappings.length===admission.items.filter(i=>i.status==="supported").length && !red.ok
+      && ["ss_pass_crit_dyn","bx_outro_cond_deep","ls_c4_atk"].every(id=>supported.includes(id))
+      && target?.ir?.applicability?.targetEffects?.join()==="霜渐效应"
+      && target?.ir?.applicability?.excludedCharacters?.join()==="绯雪";
+    n847 = "准入 " + good.mappings.length + " 条；目标条件=" + JSON.stringify(target?.ir?.applicability) + "；摘规则声明 ⇒ " + red.errors.join("; ");
   } catch (e) { n847 = "ERR " + (e && e.stack); }
   add("C847", "Buff admission 覆盖规则声明与目标条件(10条/摘声明必红)", c847, n847);
 
   let c848 = false, n848 = "";
   try {
     const { buffLifecycleLabel, buffConditionLabel, buffContributionText } = await import("../ui-v2/src/rotation/buffEvidenceText.js");
-    const tracking = await fs.readFile(WS + "ui-v2/src/rotation/buffRowTracking.js", "utf8");
-    const graph = await fs.readFile(WS + "ui-v2/src/rotation/BuffFlowGraph.vue", "utf8");
+    const { createZoneLabels } = await import("../ui-v2/src/rotation/zoneLabels.js");
+    const { componentServer } = await import("../ui-v2/tests/helpers/componentHost.js");
     const labels = buffLifecycleLabel("consumed") + buffConditionLabel("霜渐效应") + buffContributionText({zone:"atk",value:0.2});
-    c848 = labels==="命中实际吃到染雪色攻击 +20.00%" && !labels.includes("instanceId")
-      && !tracking.includes("${cell.name} · ${cell.id}") && graph.includes("node.window.stateLabel")
-      && !graph.includes("node.window.instanceId");
-    n848 = "可见文案=" + labels + "；工具tip不拼内部id；流向图显示中文生命周期";
+    const cleanup=[]; const server=await componentServer({after:fn=>cleanup.push(fn)});
+    try {
+      const { createSSRApp } = await import(pathToFileURL(WS + "ui-v2/node_modules/vue/index.mjs").href);
+      const { renderToString } = await import(pathToFileURL(WS + "ui-v2/node_modules/vue/server-renderer/index.mjs").href);
+      const { default: Form } = await server.ssrLoadModule("/src/rotation/RowOverrideForm.vue.test-client.js");
+      const { simulateAxis, getRowSettings, getZoneCatalog } = await import("../ui-v2/src/engine/bridge.js");
+      const input={version:1,team:{main:"绯雪",sub1:"洛瑟菈",sub2:"穗穗"},rows:[
+        {t:0,chr:"绯雪",event:"fieldEnter"},{t:0.8,chr:"绯雪",skill:"a02"},{t:1.48,chr:"绯雪",skill:"a03"}]};
+      const result=simulateAxis(input), settings=getRowSettings(input,2,result);
+      const zoneLabels=createZoneLabels(getZoneCatalog());
+      const base={id:"raw:internal",name:"raw:internal",start:0,end:9,sourceRowIdx:2,sourceChr:"",sourceChrKey:"rawChr",sourceSkillId:"e11",sourceSkillName:"",windowConfirmed:true,triggerConfirmed:false,status:"active",closeReason:"",rowHits:[]};
+      const windows=[...result.buffWindowHistory,
+        {...base,id:"fix:window:consumed",sequence:9001,status:"consumed",consumedHits:[{hitId:1}]},
+        {...base,id:"fix:window:cleared",sequence:9002,status:"cleared",closeReason:"delete",closedAt:2,closeKnown:true},
+        {...base,id:"fix:window:expired",sequence:9003,status:"expired",closeReason:"expire",closedAt:2,closeKnown:true},
+        {...base,id:"fix:window:overwritten",sequence:9004,status:"overwritten",closeReason:"overwrite",closedAt:2,closeKnown:true}];
+      const hits=result.hits.filter(hit=>hit.rowIdx===2).map((hit,i)=>({...hit,buffTrace:[...(hit.buffTrace??[]),
+        {id:"fix:damage",name:"fix:damage",status:"skill",matched:true,contribution:{zone:"fixDmg",value:61803}},
+        {id:"fix:attack",name:"fix:attack",status:"skill",matched:true,contribution:{zone:"fixAtk",value:250}}],hitName:i===0?"":hit.name}));
+      const html=await renderToString(createSSRApp(Form,{row:input.rows[2],settings,buffWindows:windows,hits,names:new Map(),skillName:"普攻·常世身第三段伤害",rowIndex:2,zoneLabels,apply:()=>"",saveResources:()=>({count:0})}));
+      const visible=html.replace(/<[^>]+>/g," ").replace(/&[^;]+;/g," ");
+      const forbidden=/\b(?:off|delete|expire|refresh|overwrite|sourceChrKey|sourceSkillId|sourceAction|instanceId|status|candidate|triggered|consumed|exclusionReason|contribution|atk|elemdeep|vuln|fixDmg|fixAtk)\b|raw:internal|rawChr|fix:damage|fix:attack/;
+      c848 = labels==="命中实际吃到染雪色攻击 +20.00%" && !forbidden.test(visible)
+        && visible.includes("固定伤害 +61803.00") && visible.includes("固定攻击 +250.00")
+        && visible.includes("命中实际吃到（开窗来源未确认）") && visible.includes("已清理") && visible.includes("已到期") && visible.includes("已被覆盖")
+        && visible.includes("来源角色未记录") && visible.includes("技能未记录") && visible.includes("Buff 名称未记录");
+      n848 = "生产组件可见文本扫描通过=" + c848 + "；labels=" + labels + "；forbidden=" + forbidden.test(visible) + "；visible=" + visible;
+    } finally { for (const fn of cleanup.reverse()) await fn(); }
   } catch (e) { n848 = "ERR " + (e && e.stack); }
-  add("C848", "Buff实例与贡献UI仅显示中文游戏语义(不暴露内部字段)", c848, n848);
+  add("C848", "Buff实例与贡献UI仅显示中文游戏语义(生产组件可见文本)", c848, n848);
 
   const onlyArg = process.argv.find(a => a.startsWith("--only="));
   const visible = onlyArg ? checks.filter(c => onlyArg.slice(7).split(",").includes(c.id)) : checks;

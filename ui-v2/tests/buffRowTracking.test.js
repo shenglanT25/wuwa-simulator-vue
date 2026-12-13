@@ -5,7 +5,7 @@ import { buildBuffRowTracking, buffCellTitle, describeBuffWindow } from '../src/
 
 const row = rowIndex => ({ rowIndex, skill: '同一技能', t: rowIndex })
 const window = (id, fields = {}) => {
-  const value = { id, name: '同名', start: 0, end: 9, sourceRowIdx: 0, sourceSkillName: '开窗技能', triggerConfirmed: true, ...fields }
+  const value = { id, name: '同名', start: 0, end: 9, sourceRowIdx: 0, sourceSkillName: '开窗技能', triggerConfirmed: true, windowConfirmed: true, ...fields }
   value.rowHits ??= [{ rowIdx: value.sourceRowIdx, t: value.start }]
   return value
 }
@@ -24,7 +24,7 @@ function fixture({ hits = [], history = [], inspections = [], sameRow = false })
 
 test('轴行 Buff：同名不同 ID 不串；实吃／未吃可同列，旧账本或未知快照不可算实吃', () => {
   const model = fixture({ sameRow: true, history: [window('a'), window('b', { sourceRowIdx: 2 })], hits: [
-    hit(2, [{ id: 'a', status: 'skill' }, { id: 'b', status: 'character' }], { idx: 7, name: '第一段' }),
+    hit(2, [{ id: 'a', status: 'skill' }, { id: 'b', status: 'character', matched: true }], { idx: 7, name: '第一段' }),
     hit(3, [{ id: 'a', status: 'red' }], { idx: 8, effectBuffIds: ['b'] }),
     hit(4, null, { idx: 9, buffIds: ['a', 'c'], detail: { appliedBuffIds: ['a', 'd'] } }),
   ] })
@@ -90,7 +90,7 @@ test('没有触发证据的写入只提供窗口上下文，写入行不显示�
   const used = byId(m.forRow(1), 'a')
   assert.deepEqual(used.states, ['used'])
   assert.equal(used.sourceRowIdx, null)
-  assert.match(buffCellTitle(used), /触发方式：未记录；来源：未记录/)
+  assert.match(buffCellTitle(used), /触发方式：未记录；来源：来源未记录/)
 })
 
 test('真实预设账本与正式候选：开窗、命中与 Buff 同 ID，渲染投影不改写结果', () => {

@@ -11,6 +11,7 @@ export function buffDisplayName(name, zoneLabels = {}) {
   const keys = Object.keys(labels).filter(key => key && labels[key] && labels[key] !== key)
     .sort((a, b) => b.length - a.length)
   let text = String(name)
+  if (/^[A-Za-z][A-Za-z0-9_]*:[^\s]+$/.test(text) || /^[a-z][a-z0-9_]{5,}$/.test(text)) return 'Buff 名称未记录'
   for (const key of keys) {
     const pattern = new RegExp(`(^|[^A-Za-z0-9_])${escapeRegExp(key)}(?=$|[^A-Za-z0-9_])`, 'g')
     text = text.replace(pattern, `$1${labels[key]}`)
