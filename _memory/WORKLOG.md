@@ -16,7 +16,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
-| buff-model-p1p2-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-buff-model-v4` 的 `a97ca20ad8163d730512ae0fa67a489d70d44782`；禁止触碰 v3） | Buff canonical schema／admission／compiler／gap-report；穗穗延奏与伤害类型语义修复；C839–C843；只跑派单定向测试、compile、受影响 baseline；不重锁、不改存档、不构建 dist、不推送 | 🔄 2026-12-13；起点 `f83cdea2`；预检工作树仅既有未跟踪 `_export/`、`ui-v2.zip`、`技能草稿/`、`机制交流/117-爱弥斯机制全覆盖描述.md` |
+| buff-model-p1p2-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-buff-model-v4` 的 `a97ca20ad8163d730512ae0fa67a489d70d44782`；禁止触碰 v3） | Buff canonical schema／admission／compiler／gap-report；穗穗延奏与伤害类型语义修复；C839–C843；只跑派单定向测试、compile、受影响 baseline；不重锁、不改存档、不构建 dist、不推送 | ✅ 2026-12-13；起点 `f83cdea2`，认领 `d1492e44`，`a97ca20a`→**`065135af`**（仅 WORKLOG 冲突按并集解）；schema/adapter **9/9**、compile ok、定向引擎 **10/10**；baseline **124/135**（verified 0、pending 11，穗穗 +25%／爱弥斯 z02 +19.57%／陆·赫斯 c6.xwXfer +4.39%）；未重锁、未改指纹；存档 SHA `9fd5ee73…3cf` 前后一致；报告 `_work/buff-model-p1p2-integration.md`；未构建 dist、未推送 |
 | buff-model（lane `lane-buff-model-v4` · `parallel/buff-model` · 基线 `f83cdea2`） | Buff canonical schema／admission／compiler；穗穗延奏与伤害类型判定修复；C839–C843 常驻闸与定向验收 | ✅ 2026-12-13；schema/adapter 9/9、定向引擎 10/10；全轴第56步 deep=1.53；灼霜成对臂 0.4884318766→0.5147656462；baseline 124/135（verified 0 漂移、pending 11，未重锁）；主库基线仅 C485；报告 `_work/buff-model-p1p2.md`／`_work/buff-model-gap-report.md`；未推送、未构建 dist |
 | resource-buff-graph-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `e18e0ff50658d91693cbdf51239da1da266f0507`） | Buff 专用流向图、行检查器可见文案去内部术语；定向测试、构建、8787 字节核验与独立浏览器截图 | ✅ 2026-12-13；`e18e0ff5`→`b61e28fa`；视觉验收发现净变化表仍显示内部键，最小修复 `1fdc662e`（复用逐笔中文标签与 internal 标记，资源逻辑不改）；定向 75/75；dist 4,364,967 B／SHA `0197efc9…d9377`／SW `0197efc923b4`；8787 双地址 200 且逐字节一致；独立 Edge 截图 1508×1008，8 节点与无内部键回读通过；报告 `_work/resource-buff-graph-integration.md`；未推送 |
 | resource-buff-timing-followup-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `6daed190`／`3c5b5f65`／`ef701403`） | 续接第 8 项：合并资源检查器入口、常驻规则文案与配套测试；核对其他近期 lane 已等效／未合项 | ✅ 2026-12-13；`6daed190`→`1be6e44c`；`3c5b5f65` 与 `850d006f` 等效，不重复合；`e8487ce6`／`e532926d`／`ef701403` 为验证记录，已并入主库台账；定向 49/49；dist 4,351,172 B／SHA `d40f1f3b…966153`／SW `d40f1f3be126`；8787 双地址 200 且逐字节一致；报告 `_work/resource-buff-timing-followup-integration.md`；未推送 |
@@ -61,6 +61,8 @@
 当前无。权限、验收资源或外部依赖阻塞应在此点名，并写明解除条件。
 
 ## 4. 最近完成摘要
+
+- **Buff 模型 P1/P2 集成（`buff-model-p1p2-integration`）**：`f83cdea2`→认领 `d1492e44`→来源 **`a97ca20a`→`065135af`**（仅 WORKLOG 冲突，主库认领行与 lane 完成行并集）。canonical damage/cast 语义保持 v4，不把 `onlyTypes` 回退为 `onlyCastTypes`；schema/adapter **9/9**、compile `ok=true`、定向引擎 **10/10**。受影响 baseline **124/135**：verified 漂移 0、pending 漂移 11；穗穗 5 张窗口卡 **+25%**、爱弥斯 `case/z02` c3–c6 **+19.57%**、陆·赫斯 `rotation/@c6.xwXfer` **+4.39%**，均未重锁卡或指纹；baseline 生成的人工清单已还原。用户 `workspace.json` SHA-256 前后均 `9fd5ee73…3cf`。C485 为主库既有失败，单列不扩大修复；未跑全量九闸/UI、未构建 dist、未推送。报告 `_work/buff-model-p1p2-integration.md`。
 
 - **Buff 模型 P1/P2（`buff-model`，`f83cdea2` 基线）**：新增 canonical schema／adapter／12 条当前队伍 admission（7 supported、5 pending）／compiler 与全库 gap-report（524 静态声明、518 缺口）；穗穗延奏全队全伤加深 25%/30 秒已接入，完整 version 690 第 56 步 `deepMult=1.53`；武器 `onlyTypes` 不再隐式转 `onlyCastTypes`。新增 C839–C843，更新 C49/C89/C214/C565/C610 精确断言；schema/adapter 9/9、定向引擎 10/10。按生产防御公式确认 `defIgn=0→0.4884318766`、`0.1→0.5147656462`，纠正原任务书倒置；C842 回退旧语义必红。受影响 baseline 124/135（verified 0、pending 11），穗穗约 +25%、爱弥斯 z02 +19.57%、陆·赫斯 c6.xwXfer +4.39%，均未重锁；主库 test-engine 829/830（仅既有 C485）。报告 `_work/buff-model-p1p2.md`；未推送、未构建 dist。
 
