@@ -46,6 +46,8 @@ export function selectResourceChanges(records, { rowIndex, includeInternal = fal
     const before = record.before && typeof record.before === 'object' ? record.before : {}
     const after = record.after && typeof record.after === 'object' ? record.after : {}
     const delta = record.delta && typeof record.delta === 'object' ? record.delta : {}
+    const writeMeta = new Map((record.writes ?? []).filter(write => write?.actor && write?.key)
+      .map(write => [`${write.actor}\u0000${write.key}`, write]))
     for (const actor of new Set([...Object.keys(before), ...Object.keys(after), ...Object.keys(delta)])) {
       const oldValues = before[actor] ?? {}, newValues = after[actor] ?? {}, deltas = delta[actor] ?? {}
       for (const key of new Set([...Object.keys(oldValues), ...Object.keys(newValues), ...Object.keys(deltas)])) {
@@ -54,7 +56,8 @@ export function selectResourceChanges(records, { rowIndex, includeInternal = fal
         if (!Number.isFinite(amount) || Math.abs(amount) < 1e-9) continue
         const declaration = actor === record.chrName
           ? (declarations instanceof Map ? declarations.get(key) : declarations?.[key]) : null
-        const internal = declaration?.internal === true
+        const write = writeMeta.get(`${actor}\u0000${key}`)
+        const internal = declaration?.internal === true || write?.internal === true
           || (actor !== record.chrName && /(?:At|Until|Icd|Done|Gen|Start|End|Prev|Last)$/.test(String(key)))
         if (!includeInternal && internal) continue
         changes.push({
@@ -63,7 +66,7 @@ export function selectResourceChanges(records, { rowIndex, includeInternal = fal
           start: Number.isFinite(record.t) ? record.t : null,
           end: Number.isFinite(record.lastT) ? record.lastT : null,
           actor, actorName: names.get(actor) ?? actor, key,
-          label: declaration?.label ?? key,
+          label: declaration?.label ?? write?.label ?? '资源名称未记录',
           before: from, after: to, delta: amount,
           type: 'net-change', typeLabel: '净变化（生成／消耗类型未记录）',
           source: record.derived ? '派生行账本' : '轴行账本',

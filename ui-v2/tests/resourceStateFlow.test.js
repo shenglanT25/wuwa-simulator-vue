@@ -50,14 +50,21 @@ function songAxis() {
 
 test('全队资源净变化按账本行和时间区间归属，不推断生成/消耗类型', () => {
   const records = [{ rowIndex: 3, chrName: '绯雪', t: 1.48, lastT: 2.1,
-    before: { 绯雪: { 雪锈: 2 }, 洛瑟菈: { 胶卷: 1 } },
-    after: { 绯雪: { 雪锈: 1 }, 洛瑟菈: { 胶卷: 3 } },
-    delta: { 绯雪: { 雪锈: -1 }, 洛瑟菈: { 胶卷: 2 } } }];
+    before: { 绯雪: { 雪锈: 2, luoxueIcd: -99 }, 洛瑟菈: { juan: 1 } },
+    after: { 绯雪: { 雪锈: 1, luoxueIcd: 26.48 }, 洛瑟菈: { juan: 3 } },
+    delta: { 绯雪: { 雪锈: -1, luoxueIcd: 125.48 }, 洛瑟菈: { juan: 2 } },
+    writes: [
+      { actor: '绯雪', key: '雪锈', label: '雪锈', internal: false },
+      { actor: '绯雪', key: 'luoxueIcd', label: '【落雪】下次可获得时刻', internal: true },
+      { actor: '洛瑟菈', key: 'juan', label: '胶卷', internal: false },
+    ] }];
   const changes = selectResourceChanges(records, { rowIndex: 3, names: new Map([['洛瑟菈', '洛瑟菈']]) });
-  assert.deepEqual(changes.map(item => [item.rowIndex, item.start, item.end, item.actor, item.key, item.before, item.after, item.delta]), [
-    [3, 1.48, 2.1, '绯雪', '雪锈', 2, 1, -1], [3, 1.48, 2.1, '洛瑟菈', '胶卷', 1, 3, 2],
+  assert.deepEqual(changes.map(item => [item.rowIndex, item.start, item.end, item.actor, item.key, item.label, item.before, item.after, item.delta]), [
+    [3, 1.48, 2.1, '绯雪', '雪锈', '雪锈', 2, 1, -1], [3, 1.48, 2.1, '洛瑟菈', 'juan', '胶卷', 1, 3, 2],
   ]);
   assert.ok(changes.every(item => item.typeLabel.includes('类型未记录')));
+  const withInternal = selectResourceChanges(records, { rowIndex: 3, includeInternal: true });
+  assert.equal(withInternal.find(item => item.key === 'luoxueIcd').label, '【落雪】下次可获得时刻');
   assert.deepEqual(selectResourceChanges(records, { rowIndex: 2 }), []);
 });
 
