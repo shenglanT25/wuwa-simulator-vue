@@ -50,9 +50,11 @@ const STEPS_NO_TARGET = ["take", "gain", "set", "clear", "seqPush", "seqClear", 
 const EVENT_READS = ["when", "chainMin", "anyChr", "excludeSelf", "if", "gate", "icd", "buff", "write", "heal", ...STEPS];
 export const PHASE_READS = {
   // `Mech.pre` html:4671（循环 4690 / icd 分支 4710）—— v460 补上 icd
-  "hit/pre": ["when", "chainMin", "if", "gate", "anyChr", "block", "blockWhy", "field", "buff", "write", "icd", ...STEPS],
+  // observeBuffWindow 是 UI 观测契约：生产计算不读；ui-v2/build/buffWindowTraceSource.js 在 _steps 后读取，
+  // 用规则声明的资源 start/end 证明窗口来源。只有 hit/pre 与 hit/preAny 允许，其他档仍判静默忽略。
+  "hit/pre": ["when", "chainMin", "if", "gate", "anyChr", "block", "blockWhy", "field", "buff", "write", "icd", "observeBuffWindow", ...STEPS],
   // `Mech.preAny` html:4736（循环 4749 / icd 4762）
-  "hit/preAny": ["when", "chainMin", "if", "gate", "anyChr", "buff", "write", "icd", ...STEPS],
+  "hit/preAny": ["when", "chainMin", "if", "gate", "anyChr", "buff", "write", "icd", "observeBuffWindow", ...STEPS],
   // `Mech.settle` html:4866（循环 4874 / if 4880 / gate 4881 / icd 4887）
   "hit/settle": ["when", "chainMin", "if", "gate", "buff", "settle", "icd", ...STEPS],
   // `Mech.hitAdds` html:4944（循环 4955）—— 只读 add/use

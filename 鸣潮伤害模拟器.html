@@ -3331,6 +3331,10 @@
       if (b.forCaster) {
         if (!b.instOf || !chrSame(b.instOf, chr)) return false;
       }
+      if (b.excludeChr) {
+        const excluded = Array.isArray(b.excludeChr) ? b.excludeChr : [b.excludeChr];
+        if (excluded.some(function (c) { return chrSame(c, chr); })) return false;
+      }
       if (b.owner && !b.team && !chrSame(b.owner, chr)) return false;
       return true;
     };
@@ -9213,6 +9217,14 @@
           //   旧写法下 B 会吃到 A 开的那条窗：实测 2.19 → 2.34、整轴 +539.245366883）。
           //   判据唯一出处 = `Engine.Buff.selfSetOwnedBy`（内部复用 `chrSame`，与上面几处归属判据同源）。
           if (!Engine.Buff.selfSetOwnedBy(b, chr)) continue;
+        }
+        // 目标效应条件：原文点名「对拥有某效应的敌人」时按本击真实目标层数判定。
+        if (b.targetEffect) {
+          const _targetEffects = Array.isArray(b.targetEffect) ? b.targetEffect : [b.targetEffect];
+          if (!_targetEffects.some(function (name) {
+            const aliases = name === "霜渐效应" ? [name, "霜冻效应"] : [name];
+            return aliases.some(function (alias) { return (opts && opts.targetState && opts.targetState[alias] && opts.targetState[alias].stacks) > 0; });
+          })) continue;
         }
         // onlyTypes：只对该技能类型生效（如武器「普攻无视防御」）
         if (b.onlyTypes && !b.onlyTypes.some(function (t) { return sdTypes.indexOf(t) >= 0; })) continue;

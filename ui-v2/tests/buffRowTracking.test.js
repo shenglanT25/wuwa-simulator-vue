@@ -146,7 +146,10 @@ test('穗穗延奏安排三次翾舞，窗内重复读数只显示受益，R11 �
   const r11 = byId(model.forRow(7), id)
   assert.equal(r11.hits[0].window, windows[2])
   assert.match(buffCellTitle(r11), /触发方式：被动；来源：穗穗 · 翾舞\n来源动作：第 2 步 · 渌水盈盈 · 1 秒\n窗口开始：19 秒/)
-  assert.equal(byId(model.forRow(9), id), undefined)
+  const expired = byId(model.forRow(9), id)
+  assert.deepEqual(expired.states, ['unused'])
+  assert.equal(expired.hits[0].reason, '窗口已到期')
+  assert.match(buffCellTitle(expired), /窗口已到期/)
 
   const belowGate = simulateAxis({ ...input, axisInputs: { ...input.axisInputs, ssXwFfx: 200 } })
   assert.ok(belowGate.hits.some(h => h.sid === 'xw1'), '仍会执行一次翾舞')

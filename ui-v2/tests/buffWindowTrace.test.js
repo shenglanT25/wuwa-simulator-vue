@@ -87,6 +87,30 @@ test('来源不明：常驻预加载窗口显式标记，不被猜成某一行',
   for (const window of derived) assert.notEqual(window.sourceSkillId, '')
 })
 
+test('双条件窗：真实标记合并且逐击消费，不把同窗重算记成刷新', () => {
+  const input = { version:1, team:{main:'绯雪',sub1:'洛瑟菈',sub2:'穗穗'}, rows:[
+    {t:1,chr:'穗穗',skill:'e11',mult:null,times:1,res:0},
+    {t:2,chr:'穗穗',skill:'延1',mult:null,times:1,res:0},
+    {t:3,chr:'洛瑟菈',skill:'变01',mult:null,times:1,res:0},
+    {t:4,chr:'绯雪',skill:'a01',mult:null,times:1,res:0},
+    {t:10,chr:'绯雪',skill:'a01',mult:null,times:1,res:0},
+  ], loadout:Object.fromEntries(['绯雪','洛瑟菈','穗穗'].map(chr=>[chr,{set:'none',slots:[],weaponName:chr==='穗穗'?'栖霞饮露':'',weapon:1,fixedAtk:true,chain:0}])) }
+  const result = simulateAxis(input)
+  const windows = result.buffWindowHistory.filter(w=>w.id==='wp:穗穗:0')
+  assert.equal(windows.length,1)
+  const window = windows[0]
+  assert.equal(window.triggerConfirmed,true)
+  assert.equal(window.refreshCount,0)
+  assert.equal(window.closeReason,'delete')
+  assert.deepEqual(window.conditions.map(c=>c.name),['霜渐效应','生漪'])
+  assert.ok(window.conditions.every(c=>Number.isFinite(c.at)&&Number.isFinite(c.until)))
+  assert.deepEqual(window.consumedHits.map(h=>h.rowIdx),[2,3])
+  assert.ok(window.consumedHits.every(h=>h.zone==='atk'&&h.value===0.2))
+  assert.equal(window.lifecycle[0].state,'triggered')
+  assert.ok(window.lifecycle.some(e=>e.state==='consumed'))
+  assert.equal(window.status,'cleared')
+})
+
 test('窗口记录的字段齐全且序号唯一递增', () => {
   const history = zanfeiRun.buffWindowHistory
   const required = ['id', 'name', 'start', 'end', 'closedAt', 'closeReason', 'closeKnown', 'sourceChr',

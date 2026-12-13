@@ -80,14 +80,59 @@ export const buffWindowTraceSource = String.raw`
           (b.skills ? b.skills.includes(ev.skill) : b.skill === ev.skill)) return "active";
       return "";
     }
+    function _bwLifecycle(rec, state, at, reason) {
+      if (!rec) return;
+      rec.lifecycle.push({ state: state, at: Number.isFinite(Number(at)) ? Number(at) : null, reason: _bwText(reason) });
+      rec.status = state;
+    }
+    function _bwPairDef(id, def) {
+      if (!_bwTrace || !def) return;
+      _bwTrace.pairDefs.set(_bwText(id), { id: _bwText(id), a: _bwText(def.a), b: _bwText(def.b) || "heal",
+        win: Number(def.win) || 6, markers: { a: null, b: null } });
+    }
+    function _bwPairMark(def, kind, at, src) {
+      const pair = _bwTrace?.pairDefs.get(_bwText(def.id));
+      if (!pair || !["a", "b"].includes(kind)) return;
+      const base = src || _bwCtx || {};
+      const chr = base.chr || "";
+      const origin = Object.assign({}, base, { chr, chrName: base.chrName || _bwChrName(chr),
+        kind: base.kind || (base.skill ? "skill" : (base.event ? "event" : "unknown")),
+        skillName: base.skillName || _bwSkillName(chr, base.skill),
+        rowIdx: Number.isInteger(base.rowIdx) ? base.rowIdx : (Number.isInteger(base._rowIdx) ? base._rowIdx : _bwCtx?.rowIdx ?? null) });
+      pair.markers[kind] = { at: Number(at), until: Number(at) + pair.win, src: origin };
+    }
+    function _bwPairConditions(pair) {
+      return ["a", "b"].map(kind => {
+        const marker = pair.markers[kind], name = kind === "a" ? pair.a : (pair.b === "heal" ? "生漪" : pair.b);
+        return { kind, name, at: marker?.at ?? null, until: marker?.until ?? null,
+          sourceChr: _bwText(marker?.src?.chrName), sourceSkillName: _bwText(marker?.src?.skillName),
+          sourceRowIdx: Number.isInteger(marker?.src?.rowIdx) ? marker.src.rowIdx : null };
+      });
+    }
+    function _bwPairEvidence(pair) {
+      const a = pair.markers.a, b = pair.markers.b, now = _bwNow();
+      const confirmed = !!(a && b && now != null && now <= a.until + 1e-9 && now <= b.until + 1e-9);
+      const latest = a && b ? (a.at >= b.at ? a : b) : (a || b);
+      return { confirmed, src: latest?.src || {} };
+    }
+    function _bwConsume(id, hit, read) {
+      const trace = _bwTrace, rec = trace?.open.get(_bwText(id));
+      if (!rec || !hit) return;
+      const t = Number(hit.t), rowIdx = Number.isInteger(hit.rowIdx) ? hit.rowIdx : null;
+      if (rec.consumedHits.some(h => h.t === t && h.rowIdx === rowIdx && h.zone === read?.zone)) return;
+      rec.consumedHits.push({ t, rowIdx, zone: _bwText(read?.zone), value: read?.value ?? null });
+      _bwLifecycle(rec, "consumed", t, "本次命中实际读取");
+    }
     function _bwOpenWindow(trace, id, value, origin, evidence = {}) {
       const b = value || {};
-      const src = evidence.src || _bwCtx || {};
-      const confirmed = evidence.confirmed === true;
+      const pair = trace.pairDefs.get(_bwText(id));
+      const pairEvidence = pair ? _bwPairEvidence(pair) : null;
+      const src = pairEvidence?.src || evidence.src || _bwCtx || {};
+      const confirmed = pair ? pairEvidence.confirmed : evidence.confirmed === true;
       const start = Number(b.start), end = Number(b.end);
       const fallback = _bwNow();
       trace.history.push({
-        id: id, name: _bwText(b.name == null ? id : b.name),
+        id: id, name: _bwText(b.name == null ? id : b.name), zone: _bwText(b.zone), value: b.value ?? null,
         start: Number.isFinite(start) ? start : (fallback == null ? 0 : fallback),
         end: Number.isFinite(end) ? end : null,
         closedAt: null, closeReason: "", closeKnown: false,
@@ -99,13 +144,19 @@ export const buffWindowTraceSource = String.raw`
         sourceDerived: !!src.derived,
         origin: _bwText(origin) || "set",
         triggerConfirmed: confirmed,
-        triggerMode: confirmed ? evidence.mode || "" : "",
+        triggerMode: confirmed ? evidence.mode || (pair ? "pair" : "") : "",
         triggerAt: confirmed ? src.t ?? null : null,
         sourceAction: confirmed ? src.action ?? null : null,
         rowHits: confirmed ? _bwRowHit(null, src, evidence.mode) : [],
+        instanceId: _bwText(id) + "#" + (trace.seq + 1),
+        lifecycle: [], status: confirmed ? "triggered" : "candidate",
+        consumedHits: [], refreshCount: 0, overwriteCount: 0,
+        conditions: pair ? _bwPairConditions(pair) : [],
         sequence: ++trace.seq,
       });
       const rec = trace.history[trace.history.length - 1];
+      _bwLifecycle(rec, confirmed ? "triggered" : "candidate", rec.start, confirmed ? "条件满足" : "来源或触发未确认");
+      if (confirmed) _bwLifecycle(rec, "active", rec.start, "窗口已生效");
       return rec;
     }
     // 同一条窗口被多个轴行持续（静态条目的「窗内续窗」）时按行留痕：
@@ -128,6 +179,8 @@ export const buffWindowTraceSource = String.raw`
       rec.closedAt = Number.isFinite(time) ? time : null;
       rec.closeReason = _bwText(reason);
       rec.closeKnown = !!known && rec.closedAt != null;
+      const state = ({ expire: "expired", off: "cleared", delete: "cleared", refresh: "overwritten" })[rec.closeReason] || "cleared";
+      _bwLifecycle(rec, state, rec.closedAt, rec.closeReason);
       return rec;
     }
     // 旧窗口的收尾点：先自然到期就用自己的 end（expire），否则被新窗口覆盖（refresh）。
@@ -140,6 +193,11 @@ export const buffWindowTraceSource = String.raw`
     function _bwOnSet(trace, id, value) {
       const key = _bwText(id);
       const prev = trace.open.get(key);
+      // 双条件窗在每个事件重算同一段窗口不是一次刷新；保留原实例与真实条件来源。
+      if (prev && trace.pairDefs.has(key) && prev.start === value.start && prev.end === value.end && prev.name === value.name) {
+        prev.conditions = _bwPairConditions(trace.pairDefs.get(key));
+        return;
+      }
       let evidence = trace.writes.get(value) || {};
       const producer = evidence.read ? trace.producers.get(key) : null;
       if (producer && producer.start === value.start && producer.end === value.end) {
@@ -152,6 +210,8 @@ export const buffWindowTraceSource = String.raw`
       }
       if (prev) {
         const edge = _bwSetBoundary(prev, value);
+        if (edge.reason === "refresh") prev.refreshCount++;
+        else prev.overwriteCount++;
         _bwClose(prev, edge.at, edge.reason, true);
       }
       trace.open.set(key, _bwOpenWindow(trace, key, value, evidence.read ? "read" : "set", evidence));
@@ -224,7 +284,7 @@ export const buffWindowTraceSource = String.raw`
       }
     }
     function _bwBegin(map, axis) {
-      const trace = { history: [], open: new Map(), seq: 0, axis, writes: new WeakMap(), producers: new Map(), openProducers: new Map() };
+      const trace = { history: [], open: new Map(), seq: 0, axis, writes: new WeakMap(), producers: new Map(), openProducers: new Map(), pairDefs: new Map() };
       _bwTrace = trace;
       _bwCtx = null;
       _bwOffIds = null;
@@ -280,6 +340,17 @@ export function observeBuffWindowTrace({ before, after, replace, replaceAll }) {
   replaceAll('hooks.buffMap.set(o.id, o);', '_bwWriteDeclared(hooks.buffMap, o, bf, rule);', 2)
   replace('hooks.buffMap.set(src.id, Object.assign({}, src, { start: _bt, end: _bt + (src.dur || 30) }));',
     '_bwWriteDeclared(hooks.buffMap, Object.assign({}, src, { start: _bt, end: _bt + (src.dur || 30) }), bf, rule);')
+  // 双条件武器窗：登记两个真实标记，命中遍每次重算同窗不产生假刷新。
+  before('const _allBuffs = BUFFS.concat(_wpResoPlain);', '      for (const _ppDef of _wpPairList) _bwPairDef(_ppDef.id, _ppDef);')
+  replace('if (_sdP && skillEffectNames(_sdP, ev.chr).indexOf(_pp.a) >= 0) _stP.a = _tP;',
+    'if (_sdP && skillEffectNames(_sdP, ev.chr).indexOf(_pp.a) >= 0) { _stP.a = _tP; _bwPairMark(_pp, "a", _tP, ev); }')
+  replace('if (_sdP && healLiveOf(_sdP, ev.chr)) _stP.b = _tP;',
+    'if (_sdP && healLiveOf(_sdP, ev.chr)) { _stP.b = _tP; _bwPairMark(_pp, "b", _tP, ev); }')
+  replace('_stP.b = Math.max(_stP.b, Number(rec.t0) || 0);',
+    '_stP.b = Math.max(_stP.b, Number(rec.t0) || 0); _bwPairMark(_pp, "b", _stP.b, Object.assign({}, _bwCtx || {}, { chr: by, event: "治疗" }));')
+  replace('buffMap.set(_pp.id, {', '_bwSet(buffMap, {')
+  replace('scope: "team", who: _pp.who, start: Math.max(_stP.a, _stP.b), end: Math.min(_stP.a, _stP.b) + _pp.win\n              });',
+    'scope: "team", who: _pp.who, start: Math.max(_stP.a, _stP.b), end: Math.min(_stP.a, _stP.b) + _pp.win\n              }, { confirmed: true, mode: "pair" });')
   // ④ 场地门在 triggerBuffs 之后原地改写窗口（start/end 换成场地窗）。
   after('if (_fields.length) Mech.fieldGate(_fields, buffMap);', '        _bwSyncWindows(buffMap);')
   // ⑤ ★ resource-buff-editing（审计 I7）：规则 `buff:[{off:true}]` 的撤销分支打标记 ——

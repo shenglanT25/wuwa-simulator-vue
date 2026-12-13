@@ -1180,6 +1180,8 @@ window.DATA_BUFFS = [
   { id:"bx_c3_mult", chr:"绯雪", chain:3, skill:"任意", onlySkills:["z01","z21"], dur:999, zone:"mult", value:1.60, name:"绯雪3链·重击·寒簇常世身/枯霜预求身倍率+160%", who:"绯雪" },
   // 绯雪4链：技能后全队伤害+20%(30s)
   { id:"bx_c4_dmg",  chr:"绯雪", chain:4, skills:["e01","e11","e21"], dur:30, zone:"dmg", value:0.20, name:"绯雪4链·技能后全队伤害+20%(30s)", who:"绯雪", scope:"team" },
+  // 延奏【挽雪照身】（1108.json /skill/5/des）：附近队伍中除绯雪外的角色对拥有霜渐效应的敌人造成冷凝伤害加深20%/20s。
+  { id:"bx_outro_cond_deep", chr:"绯雪", skill:"延1", dur:20, zone:"elemdeep", elemType:"冷凝", value:0.20, team:true, excludeChr:["绯雪"], targetEffect:"霜渐效应", name:"绯雪延奏·对霜渐目标冷凝伤害加深20%(20s)", who:"绯雪" },
   // 绯雪5链：霜罚系技能倍率+80%
   { id:"bx_c5_mult", chr:"绯雪", chain:5, skill:"任意", onlySkills:["e01","e11","e21"], dur:999, zone:"mult", value:0.80, name:"绯雪5链·常世身/白玉切/落华倍率+80%", who:"绯雪" },
   // 绯雪6链：见心/归刃爆伤+500%；持2层雪锈时自身爆伤+40%

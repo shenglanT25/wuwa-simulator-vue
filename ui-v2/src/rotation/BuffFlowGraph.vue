@@ -51,7 +51,7 @@ function locate(source) {
             </div>
             <div class="bfg-window">
               <span>{{ node.window.label }}</span>
-              <small>{{ node.window.closeLabel }}</small>
+              <small>{{ node.window.stateLabel }} · {{ node.window.closeLabel }}</small>
             </div>
             <label class="bfg-toggle">
               <span>享受</span>

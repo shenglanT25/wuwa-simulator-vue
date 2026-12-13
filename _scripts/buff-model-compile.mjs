@@ -12,7 +12,7 @@ const readJSON = async file => JSON.parse(await fs.readFile(path.join(WS, file),
 export async function compileBuffModel(admission, options = {}) {
   const ledger = admission || await readJSON("_scripts/buff-model-admission.json");
   const pkg = await adaptBuffModel(ledger);
-  const byId = new Map([...pkg.models, ...pkg.weaponModels].map(m => [m.declarationId, m]));
+  const byId = new Map([...pkg.models, ...pkg.weaponModels, ...(pkg.ruleModels || [])].map(m => [m.declarationId, m]));
   const mappings = [], errors = [];
   for (const item of ledger.items || []) {
     if (item.status !== "supported") continue;
@@ -26,7 +26,7 @@ export async function compileBuffModel(admission, options = {}) {
       consumers: consumerOf(model),
     });
   }
-  const declared = new Set([...pkg.models, ...pkg.weaponModels].map(m => m.declarationId));
+  const declared = new Set([...pkg.models, ...pkg.weaponModels, ...(pkg.ruleModels || [])].map(m => m.declarationId));
   for (const item of ledger.items || []) if (item.status === "supported" && !declared.has(item.declarationId)) errors.push(`${item.id}: missing supported declaration`);
   return { ok: errors.length === 0, format: "ww-buff-model-compiled/1", admission: ledger.format, mappings, errors };
 }

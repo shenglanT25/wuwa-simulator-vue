@@ -5,6 +5,7 @@ import HitStateDetails from './HitStateDetails.vue'
 import SegmentHitMeta from './SegmentHitMeta.vue'
 import { formatDamage } from '../format/damage.js'
 import { buffDisplayName } from './buffDisplayText.js'
+import { buffContributionText } from './buffEvidenceText.js'
 
 const props = defineProps({ hit: Object, title: String, showShaoguang: { type: Boolean, default: true },
   explicitMissing: { type: Boolean, default: false },
@@ -37,6 +38,8 @@ const showSegmentSummary = computed(() => Boolean(props.segmentSummary?.parts?.l
         <BuffStatus :status="hit.buffTrace?.find(b => b.id === hit.buffIds?.[i])?.status" />
         <BuffStatus v-if="hit.effectBuffIds?.includes(hit.buffIds?.[i])" status="skill" effect />
         <small v-if="!hit.buffTrace?.some(b => b.id === hit.buffIds?.[i]) && !hit.effectBuffIds?.includes(hit.buffIds?.[i])">逐击覆盖：无法确认</small>
+        <small v-if="hit.buffTrace?.find(b => b.id === hit.buffIds?.[i])?.exclusionReason">{{ hit.buffTrace.find(b => b.id === hit.buffIds?.[i]).exclusionReason }}</small>
+        <small v-if="buffContributionText(hit.buffTrace?.find(b => b.id === hit.buffIds?.[i])?.contribution, zoneLabels)">乘区贡献：{{ buffContributionText(hit.buffTrace?.find(b => b.id === hit.buffIds?.[i])?.contribution, zoneLabels) }}</small>
       </li>
     </ul>
     <p v-else>无</p>

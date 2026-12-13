@@ -1,6 +1,7 @@
 import { closeReasonLabel } from './resourceFlow.js'
 import { formatSeconds } from './skillSegments.js'
 import { buffDisplayName } from './buffDisplayText.js'
+import { buffLifecycleLabel } from './buffEvidenceText.js'
 
 const statusRank = { covered: 0, mixed: 1, unknown: 2, 'not-covered': 3 }
 const statusLabels = { covered: '实际吃到', mixed: '部分命中吃到', unknown: '无法确认', 'not-covered': '未吃到' }
@@ -76,7 +77,7 @@ function windowOf(window) {
   const label = `${start == null ? '起点未记录' : `${formatSeconds(start)} 秒`} → ${end}`
   const closeLabel = window.closedAt == null ? closeReasonLabel(window.closeReason)
     : `${closeReasonLabel(window.closeReason)} · ${formatSeconds(window.closedAt)} 秒`
-  return { label, closeLabel, start, end: window.end ?? null }
+  return { label, closeLabel, start, end: window.end ?? null, stateLabel: buffLifecycleLabel(window.status) }
 }
 
 /** 只构建 Buff 流向图；资源写入与资源快照不参与。 */

@@ -9,21 +9,29 @@ import { validateModel } from "./buff-model-schema.mjs";
 const WS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..") + path.sep;
 const arr = v => v == null ? [] : Array.isArray(v) ? v : [v];
 
-export async function loadProduction() {
+let productionPromise = null;
+export function loadProduction() {
+  productionPromise ??= loadProductionUncached();
+  return productionPromise;
+}
+async function loadProductionUncached() {
   const ctx = { window: {}, console };
   vm.createContext(ctx);
-  for (const file of ["增益-BUFFS.js", "武器-数据.js"]) {
-    await vm.runInContext(await fs.readFile(path.join(WS, "data", file), "utf8"), ctx, { filename: file });
+  const sourceTexts = {}, sourceHashes = {};
+  for (const file of ["增益-BUFFS.js", "武器-数据.js", "机制-状态.js"]) {
+    const text = await fs.readFile(path.join(WS, "data", file), "utf8");
+    sourceTexts[file] = text;
+    sourceHashes[file] = createHash("sha256").update(text).digest("hex");
+    vm.runInContext(text, ctx, { filename: file });
   }
-  return { buffs: ctx.window.DATA_BUFFS || [], weapons: ctx.window.DATA_WEAPON_DB || {}, sourceHashes: {} };
+  return { buffs: ctx.window.DATA_BUFFS || [], weapons: ctx.window.DATA_WEAPON_DB || {}, states: ctx.window.DATA_STATES || {}, sourceTexts, sourceHashes };
 }
 
 async function declarationSource(declaration, file, production, admissionById) {
   const official = admissionById.get(declaration.declarationId)?.source;
   if (official) return official;
-  const text = await fs.readFile(path.join(WS, "data", file), "utf8");
   return { file: "data/" + file, pointer: declaration.pointer, quote: declaration.name || declaration.id,
-    sha256: createHash("sha256").update(text).digest("hex"), kind: "text" };
+    sha256: production.sourceHashes[file], kind: "text" };
 }
 
 function fromBuff(buff, pointer) {
@@ -39,6 +47,7 @@ function fromBuff(buff, pointer) {
       appliesToCastTypes: arr(buff.onlyCastTypes).map(String),
       skills: arr(buff.onlySkills || buff.skills).map(String),
       damageType: buff.type || null, element: buff.elemType || null, effect: buff.effect || null,
+      targetEffects: arr(buff.targetEffect).map(String), excludedCharacters: arr(buff.excludeChr).map(String),
       forNext: buff.forNext || false,
     },
     legacy: buff,
@@ -64,7 +73,16 @@ export function fromWeaponEffect(effect, owner, index, weapon, rank) {
   };
 }
 
+const adaptCache = new Map();
 export async function adaptBuffModel(admission) {
+  const cacheKey = createHash("sha256").update(JSON.stringify(admission || null)).digest("hex");
+  if (adaptCache.has(cacheKey)) return adaptCache.get(cacheKey);
+  const result = await adaptBuffModelUncached(admission);
+  if (adaptCache.size >= 4) adaptCache.delete(adaptCache.keys().next().value);
+  adaptCache.set(cacheKey, result);
+  return result;
+}
+async function adaptBuffModelUncached(admission) {
   const production = await loadProduction();
   const admissionById = new Map((admission?.items || []).map(item => [item.declarationId, item]));
   const models = [];
@@ -74,8 +92,7 @@ export async function adaptBuffModel(admission) {
     model.validation = validateModel(model);
     models.push(model);
   }
-  const weaponText = await fs.readFile(path.join(WS, "data", "武器-数据.js"), "utf8");
-  const weaponHash = createHash("sha256").update(weaponText).digest("hex");
+  const weaponHash = production.sourceHashes["武器-数据.js"];
   const weaponModels = [];
   const weapons = new Map();
   for (const list of Object.values(production.weapons)) for (const weapon of list) weapons.set(weapon.n, weapon);
@@ -87,7 +104,26 @@ export async function adaptBuffModel(admission) {
       weaponModels.push(model);
     });
   }
-  return { format: "ww-buff-model/1", models, weaponModels };
+  const ruleModels = [];
+  const stateHash = production.sourceHashes["机制-状态.js"];
+  for (const [chr, state] of Object.entries(production.states)) for (const [ruleIndex, rule] of (state.rules || []).entries()) {
+    for (const [buffIndex, buff] of [...arr(rule.buff), ...arr(rule.emit)].entries()) {
+      if (!buff?.id || buff.off) continue;
+      const id = String(buff.id).replace(/\{[^}]+\}/g, "*");
+      const model = fromBuff({ ...buff, chr: buff.chr || chr, value: Number(buff.value) || Number(buff.per) || 0,
+        dur: buff.thisHit ? 0.05 : Number(buff.dur) || 30 }, `/DATA_STATES/${chr}/rules/${ruleIndex}/buff/${buffIndex}`);
+      model.declarationId = id;
+      model.source = await declarationSource(model, "机制-状态.js", production, admissionById);
+      if (!admissionById.has(id)) {
+        model.source.pointer = `id: "${buff.id}"`;
+        model.source.quote = buff.name || buff.id;
+        model.source.sha256 = stateHash;
+      }
+      model.validation = validateModel(model);
+      ruleModels.push(model);
+    }
+  }
+  return { format: "ww-buff-model/1", models, weaponModels, ruleModels };
 }
 
 export function consumerOf(model) {

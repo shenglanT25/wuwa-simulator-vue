@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { closeReasonLabel, selectBuffFlow } from './resourceFlow.js'
 import { buffDisplayName } from './buffDisplayText.js'
+import { buffLifecycleLabel, buffConditionLabel, buffContributionText } from './buffEvidenceText.js'
 
 // 行检查器「Buff 流转」区（resource-buff-editing 2026-12-10）。
 //
@@ -22,6 +23,7 @@ const hitBuffs = computed(() => props.hits.flatMap((hit, index) => {
     const buffIndex = hit?.buffIds?.indexOf(id) ?? -1
     const name = buffDisplayName(trace?.name ?? hit?.buffs?.[buffIndex], props.zoneLabels)
     return { id, name, time: hit?.t, hit: hit?.name || `命中 ${index + 1}`,
+      reason: trace?.exclusionReason ?? '', contribution: buffContributionText(trace?.contribution, props.zoneLabels),
       status: trace?.status === 'skill' || trace?.effect ? 'covered'
         : trace?.status === 'red' ? 'not-covered' : 'unknown' }
   })
@@ -62,6 +64,8 @@ const displayName = name => buffDisplayName(name, props.zoneLabels)
         <strong v-if="entry.status === 'covered'">本次命中实际吃到</strong>
         <strong v-else-if="entry.status === 'not-covered'">本次命中未吃到</strong>
         <strong v-else>本次命中是否吃到：无法确认</strong>
+        <small v-if="entry.reason">{{ entry.reason }}</small>
+        <small v-if="entry.contribution">乘区贡献：{{ entry.contribution }}</small>
       </li>
     </ul>
     <h4 v-if="flow.own.length">本行来源窗口</h4>
@@ -71,6 +75,9 @@ const displayName = name => buffDisplayName(name, props.zoneLabels)
         <span class="bf-span">{{ span(window) }}</span>
         <span class="bf-close">{{ closed(window) }}</span>
         <span class="bf-src">{{ source(window) }}</span>
+        <span class="bf-state">{{ buffLifecycleLabel(window.status) }}</span>
+        <small v-if="window.conditions?.length">触发条件：{{ window.conditions.map(c => `${buffConditionLabel(c.name)} ${fmt(c.at)}–${fmt(c.until)} 秒`).join('；') }}</small>
+        <small v-if="window.consumedHits?.length">实际读取：{{ window.consumedHits.length }} 次命中</small>
       </li>
     </ul>
     <h4 v-if="flow.touched.length">本行续窗（来源在更早的行）</h4>
@@ -80,6 +87,9 @@ const displayName = name => buffDisplayName(name, props.zoneLabels)
         <span class="bf-span">{{ span(window) }}</span>
         <span class="bf-close">{{ closed(window) }}</span>
         <span class="bf-src">{{ source(window) }}</span>
+        <span class="bf-state">{{ buffLifecycleLabel(window.status) }}</span>
+        <small v-if="window.conditions?.length">触发条件：{{ window.conditions.map(c => `${buffConditionLabel(c.name)} ${fmt(c.at)}–${fmt(c.until)} 秒`).join('；') }}</small>
+        <small v-if="window.consumedHits?.length">实际读取：{{ window.consumedHits.length }} 次命中</small>
       </li>
     </ul>
     <p v-if="!total" class="bf-empty">本行既没有开窗，也没有续窗（Buff 时间泳道里仍可看到全轴窗口）。</p>

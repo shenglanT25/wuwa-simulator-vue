@@ -14,9 +14,9 @@
       "reason": "待裁：6秒重明照影抗打断实例与现有 ss_shanhe_er_dmg 的6秒窗是否同一实例；P1/P2 不建立第二套窗口真相。"
     },
     {
-      "id": "ss-passive-crit-dmg", "chr": "穗穗", "status": "pending", "declarationId": null,
+      "id": "ss-passive-crit-dmg", "chr": "穗穗", "status": "supported", "declarationId": "ss_pass_crit_dyn",
       "source": { "file": "_scripts/_appfeng-cache/1110.json", "pointer": "/skill/6/des", "quote": "该次攻击的暴击率提升80%，造成的冷凝伤害提升240%", "sha256": "16eaf28d493451a30f77a6df8099a3a3d1f1d9a7cf45fc986a9e470a6bede1b8" },
-      "reason": "待裁：25秒ICD的双乘区命中增益，当前无逐击实例回读；不能仅加静态常驻条目。"
+      "reason": "已由 DATA_STATES 规则声明 ss_pass_crit_dyn/ss_pass_ice_dyn 建模；P3/P4 记录本击实例与贡献，compiler 最小纳入规则声明。"
     },
     {
       "id": "bx-passive-cdm", "chr": "绯雪", "status": "supported", "declarationId": "bx_gy_cdm1",
@@ -24,9 +24,9 @@
       "reason": "细雪1层暴伤；声明由真实雪锈层数门控。"
     },
     {
-      "id": "bx-outro-cond-deep", "chr": "绯雪", "status": "pending", "declarationId": null,
-      "source": { "file": "_scripts/_appfeng-cache/1108.json", "pointer": "/skill/5/des", "quote": "对拥有【霜渐效应】的敌人造成的冷凝伤害加深20%，持续20秒", "sha256": "8d377dce5e7f6630674cdce3911892c5bb5fcc2cab8f585a66e1ceacc945ca07" },
-      "reason": "待裁：目标霜渐条件加深缺独立声明，现有静态BUFFS未找到对应id；需补目标条件与逐击读点，不能复用无条件elemdeep。"
+      "id": "bx-outro-cond-deep", "chr": "绯雪", "status": "supported", "declarationId": "bx_outro_cond_deep",
+      "source": { "file": "_scripts/_appfeng-cache/1108.json", "pointer": "/skill/5/des", "quote": "的敌人造成的冷凝伤害加深20%，持续20秒", "sha256": "8d377dce5e7f6630674cdce3911892c5bb5fcc2cab8f585a66e1ceacc945ca07" },
+      "reason": "已补独立声明；targetEffect 按真实目标层数过滤，excludeChr 排除绯雪本人，elemdeep/冷凝/20秒。"
     },
     {
       "id": "bx-weapon-zhuoshuang", "chr": "绯雪", "status": "supported", "declarationId": "wp:灼霜:1",
@@ -54,9 +54,9 @@
       "reason": "慢镜头声骸模态增伤；skill/声骸/30秒。"
     },
     {
-      "id": "ls-c4-stack-atk", "chr": "洛瑟菈", "status": "pending", "declarationId": "ls_c4_atk",
-      "source": { "file": "_scripts/_appfeng-cache/1109.json", "pointer": "/mingzuo/3/des", "quote": "施放遗忘时，洛瑟菈的攻击提升10%，可叠加3层，持续6秒", "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214" },
-      "reason": "待裁：ls_c4_atk 的6秒攻击窗口需对齐遗忘事件与真实层数；当前静态声明不能证明实例生命周期。"
+      "id": "ls-c4-stack-atk", "chr": "洛瑟菈", "status": "supported", "declarationId": "ls_c4_atk",
+      "source": { "file": "_scripts/_appfeng-cache/1109.json", "pointer": "/mingzuo/3/des", "quote": "洛瑟菈的攻击提升10%，可叠加3层，持续6秒", "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214" },
+      "reason": "生产声明已存在；P3 实例账本可对账遗忘触发、6秒窗口与逐击消费，准入编译通过。"
     },
     {
       "id": "ss-shanhe-extra", "chr": "穗穗", "status": "pending", "declarationId": "ss_shanhe_er_dmg",
