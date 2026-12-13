@@ -16,7 +16,7 @@
 
 | 会话/任务 | 范围 | 状态 |
 |---|---|---|
-| resource-buff-graph-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `e18e0ff50658d91693cbdf51239da1da266f0507`） | Buff 专用流向图、行检查器可见文案去内部术语；定向测试、构建、8787 字节核验与独立浏览器截图 | 🔄 2026-12-13 08:26 经理转达已批准交付；资源功能不改；保留用户存档与未跟踪项；不推送、不操作桌面 |
+| resource-buff-graph-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `e18e0ff50658d91693cbdf51239da1da266f0507`） | Buff 专用流向图、行检查器可见文案去内部术语；定向测试、构建、8787 字节核验与独立浏览器截图 | ✅ 2026-12-13；`e18e0ff5`→`b61e28fa`；视觉验收发现净变化表仍显示内部键，最小修复 `1fdc662e`（复用逐笔中文标签与 internal 标记，资源逻辑不改）；定向 75/75；dist 4,364,967 B／SHA `0197efc9…d9377`／SW `0197efc923b4`；8787 双地址 200 且逐字节一致；独立 Edge 截图 1508×1008，8 节点与无内部键回读通过；报告 `_work/resource-buff-graph-integration.md`；未推送 |
 | resource-buff-timing-followup-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `6daed190`／`3c5b5f65`／`ef701403`） | 续接第 8 项：合并资源检查器入口、常驻规则文案与配套测试；核对其他近期 lane 已等效／未合项 | ✅ 2026-12-13；`6daed190`→`1be6e44c`；`3c5b5f65` 与 `850d006f` 等效，不重复合；`e8487ce6`／`e532926d`／`ef701403` 为验证记录，已并入主库台账；定向 49/49；dist 4,351,172 B／SHA `d40f1f3b…966153`／SW `d40f1f3be126`；8787 双地址 200 且逐字节一致；报告 `_work/resource-buff-timing-followup-integration.md`；未推送 |
 | resource-buff-timing-integration（主库唯一集成会话，来源 `C:\002START\ww-parallel\lane-resource-buff-timing` 的 `4234b9fc`→`9c071883`） | 输出轴第 8 项：全队资源逐笔时序、净变化与 Buff 逐击证据；定向验证、构建并发布 8787 | ✅ 2026-12-13；来源提交映射 `20665ee3`／`3bb90342`／`98f95f29`，构建重复属性修复 `850d006f`；主库定向 47/47；dist 4,350,786 B／SHA `161539a6…560fb`／SW `161539a6cdd7`；8787 双地址 200 且逐字节一致；报告 `_work/resource-buff-timing-integration.md`；未推送 |
 | axis-editor-polish（`d89b406d`） | 输出轴编辑收尾 | ✅ 主库定向 81/81，8787 一次构建、双地址字节一致。来源报告 `_work/axis-editor-polish.md` |
