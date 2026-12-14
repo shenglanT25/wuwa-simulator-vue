@@ -97,15 +97,15 @@ test('绯雪锻雪·归刃：编辑时拒绝越界 4 并留草稿，旧轴仍按
   assert.equal(settings.resource.label, '锻雪·归刃')
   assert.equal(settings.resource.cap, 3)
   assert.equal(settings.resource.auto, false)
-  // ★ critical-resource-fix（2026-12-10）：【锻雪·归刃】已是**真资源**（上限 3、默认满值、`skillPool:true`）——
-  //   轴行「资源」列 > 0 = 显式手填（旧口径）；列 = 0 且行上没有 `fxDg` 字段 ⇒ 读真实资源（默认满值 3）；
+  // ★ 2026-12-15：0 链【锻雪·归刃】起手按无常世是 1 点（2 链起 C2 改 3 点）；上限仍是 3、`skillPool:true`。
+  //   轴行「资源」列 > 0 = 显式手填；列 = 0 且行上没有 `fxDg` ⇒ 读真实资源（0 链默认 1 点）；
   //   **显式 0** 的通道 = 轴行字段 `fxDg: 0`（`DATA_AXIS_FIELDS.绯雪`）。
   const damageAt = (res, extra) => simulateAxis({ ...input, rows: [{ ...input.rows[0], res, ...(extra ?? {}) }] }).hits[0].dmg
   const baseDamage = damageAt(0, { fxDg: 0 })
   assert.ok(Math.abs((damageAt(3) - baseDamage) / (damageAt(1) - baseDamage) - 3) < 1e-12, '引擎应按 3 点锻雪·归刃结算资源增量')
   assert.equal(damageAt(4), damageAt(3), '越界 4 点应按真实上限 3 结算')
-  assert.equal(damageAt(0), damageAt(3), '资源列 0 + 无行字段 ⇒ 读真实资源（默认满值 3）')
-  assert.ok(damageAt(0, { fxDg: 0 }) < damageAt(0), '显式 0（行字段 fxDg:0）必须覆盖默认满值')
+  assert.equal(damageAt(0), damageAt(1), '资源列 0 + 无行字段 ⇒ 读真实资源（0 链默认起手 1 点）')
+  assert.ok(damageAt(0, { fxDg: 0 }) < damageAt(0), '显式 0（行字段 fxDg:0）必须覆盖 0 链默认 1 点')
 
   const server = await componentServer(t)
   const { default: Form } = await server.ssrLoadModule('/src/rotation/RowOverrideForm.vue.test-client.js')

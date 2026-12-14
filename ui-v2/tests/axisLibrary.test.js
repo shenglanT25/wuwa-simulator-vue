@@ -46,7 +46,11 @@ test('UI 轴库只展示已核验/待核验三类元数据，旧预设仍可按 
   assert.equal(pendingInput.rows.length, 69)
   assert.deepEqual(getTeamView(pendingInput).map(member => member.name), ['绯雪', '洛瑟菈', '穗穗'])
   assert.deepEqual(Object.keys(pendingInput.skillSegmentOverrides), ['绯雪|a02'])
-  assert.equal(Math.round(pending.total), 3332805)
+  assert.equal(Math.round(pending.total), 3177123)
+  // 0 链绯雪【锻雪·归刃】按无常世起手 1 点（不是满值 3）；2 链起才是 3 点。
+  assert.equal(pending.resourceStateLedger.find(record => record.before?.['绯雪'])?.before?.['绯雪'].dg, 1)
+  const c2Input = { ...pendingInput, loadout: { ...pendingInput.loadout, 绯雪: { ...pendingInput.loadout['绯雪'], chain: 2 } } }
+  assert.equal(simulateAxis(c2Input).resourceStateLedger.find(record => record.before?.['绯雪'])?.before?.['绯雪'].dg, 3)
   // 反向自证：待核验轴固化的帧表覆盖真正作用到团队成员视图；摘掉后招式段表回到默认空值。
   const skillOf = input => getTeamView(input).find(member => member.name === '绯雪')
     .skills.find(skill => skill.id === 'a02')
