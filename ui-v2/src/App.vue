@@ -25,6 +25,7 @@ import { useAxisHistoryShortcuts } from './rotation/useAxisHistoryShortcuts.js'
 import PlanControls from './plans/PlanControls.vue'
 import { createPlanStore } from './plans/planStore.js'
 import { createRemoteWorkspace } from './plans/remoteWorkspace.js'
+import { shouldUseRemoteWorkspace } from './plans/remoteScope.js'
 import { useSkillSegmentOverrides } from './rotation/useSkillSegmentOverrides.js'
 import SkillSegmentOverrideDiagnostics from './rotation/SkillSegmentOverrideDiagnostics.vue'
 import './styles/layout.css'
@@ -124,7 +125,7 @@ function exportRules() {
 }
 const { catalog, current, schemeVersion, error, changeCharacter, changeLoadout, applyFullEchoLoadout } = team
 const workspace = createPlanStore(team, undefined,
-  globalThis.location?.protocol?.startsWith('http') ? createRemoteWorkspace() : null)
+  shouldUseRemoteWorkspace() ? createRemoteWorkspace() : null)
 const draftName = computed(() => workspace.active.value ? `${workspace.active.value} · 当前草稿` : '当前草稿')
 const analysisReader = createAxisAnalysisSnapshotReader({
   catalog, getPlans: () => workspace.plans.value, getDraft: () => current.value,

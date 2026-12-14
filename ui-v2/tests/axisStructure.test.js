@@ -32,6 +32,7 @@ test('空复制段自动消失，部分删除收缩且同步写回元数据', ()
 
 test('点击删除复制段原子移除全部实际行与对应元数据，撤回完整恢复', () => {
   const team = createTeamStore()
+  assert.equal(team.selectPreset('plan_jin'), true, team.error.value)
   let commits = 0
   const rotation = createRotationStore({ ...team, replaceAxis: (...args) => { commits++; return team.replaceAxis(...args) } })
   const before = structuredClone(team.current.value.input)
@@ -56,6 +57,7 @@ test('点击删除复制段原子移除全部实际行与对应元数据，撤�
 
 test('普通批量删除也收缩复制段元数据，撤一次恢复行与段', () => {
   const team = createTeamStore()
+  assert.equal(team.selectPreset('plan_jin'), true, team.error.value)
   const rotation = createRotationStore(team)
   const before = structuredClone(team.current.value.input)
   assert.equal(rotation.copyLoop({ ...before.axisTiming, loop: { start: 0, end: 1 }, copies: 3, gap: 0.2 }).ok, true)

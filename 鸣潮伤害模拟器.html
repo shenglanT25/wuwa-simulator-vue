@@ -19942,7 +19942,7 @@
       //     本批搬进去的三张表（DATA_SHIELD_GRANT / DATA_AXIS_HINTS / DATA_BRIDGES）都是**只读声明**，
       //     界面不编辑它们，所以不写回 = 不会丢数据。
       // ★ v421 迁移批 4-7：`方案-预设.js` 多了**方案表**（DATA_PLANS / DATA_TEAM），一并写回。
-      "方案-预设.js": { note: "预设轴（今折守 48 行 / 赞菲光 67 行）+ 方案表（PLANS/TEAM）", vars: () => [["DATA_PRESET_AXES", window.DATA_PRESET_AXES], ["DATA_PLANS", PLANS], ["DATA_TEAM", TEAM]] },
+      "方案-预设.js": { note: "预设轴（今折守 48 行 / 赞菲光 67 行）+ 方案表（PLANS/TEAM）+ UI 轴库分类（DATA_UI_AXES）", vars: () => [["DATA_PRESET_AXES", window.DATA_PRESET_AXES], ["DATA_PLANS", PLANS], ["DATA_TEAM", TEAM], ["DATA_UI_AXES", window.DATA_UI_AXES]] },
       // ★ v421 迁移批 4-7：**配装源表**（11 角色 / 181 行）。它同时是 P9 源数据写回的目标 →
       //   必须在这里登记（否则界面上的配装改动只活 localStorage），而且全局必须进 vars()
       //   （否则「保存」会用空文本把文件覆盖掉）。`ECHO_CONFIG_SRC` 就是 `window.DATA_ECHO_CONFIG` 本体

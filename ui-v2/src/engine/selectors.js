@@ -1,6 +1,8 @@
 // 选择器只投影桥接快照，保留每条命中的原版顺序和轴行归属。
 export function selectPresetOptions(catalog) {
-  return catalog.presets.map(({ id, name }) => ({ value: id, label: name }))
+  return catalog.presets.map(({ id, name, category, note }) => ({
+    value: id, label: name, category: category || 'verified', note: note || '',
+  }))
 }
 
 export function selectSummary(result, members) {

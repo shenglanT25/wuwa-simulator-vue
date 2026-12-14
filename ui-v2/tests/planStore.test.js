@@ -25,11 +25,12 @@ test('命名、自动保存与恢复保持完整计算快照，方案互不串�
   const disk = memory()
   const first = boot(disk)
   const { team, workspace, rotation } = first
+  const initialRows = team.current.value.input.rows.length
   workspace.saveAs('  样本 A  ')
   team.changeLoadout('jin', 'chain', 3)
   assert.equal(rotation.appendSkill('jin', 'a1'), true)
   const expected = team.current.value
-  assert.equal(expected.input.rows.length, 49)
+  assert.equal(expected.input.rows.length, initialRows + 1)
   assert.notEqual(expected.result.total, createTeamStore().current.value.result.total)
   workspace.rename('配装 A')
   assert.equal(workspace.active.value, '配装 A')
@@ -189,7 +190,7 @@ test('载入方案合并为一个下拉，分组值带前缀且自建方案可�
   visit(find(node => node.tag === 'section'))
   assert.equal(selects.length, 1)
   const groups = selects[0].children.filter(node => node.tag === 'optgroup')
-  assert.deepEqual(groups.map(node => node.props.label), ['当前草稿', '预设方案', '自建方案'])
+  assert.deepEqual(groups.map(node => node.props.label), ['已核验轴', '待核验轴', '自建轴'])
   const controlsSource = readFileSync(new URL('../src/plans/PlanControls.vue', import.meta.url), 'utf8')
   assert.match(controlsSource, /:value="`preset:\$\{option\.value\}`"/)
   assert.match(controlsSource, /:value="`plan:\$\{plan\.name\}`"/)
@@ -302,8 +303,8 @@ test('坏存档保留原文，存储读取或写入失败后仍可导出', () =>
   const disk = memory()
   disk.setItem(storageKey, '{')
   const broken = boot(disk)
-  // ★ multiplier-pool-resources（2026-12-10）：默认工作区的今折守随韶光默认满值 ⇒ 1,091,341 → 1,134,033
-  assert.equal(Math.round(broken.team.current.value.result.total), 1134033)
+  // 默认工作区已换成已核验轴「01今折守-双喷轴」（plan_jin_60s_ref，112 行）：整轴复算 3,863,026。
+  assert.equal(Math.round(broken.team.current.value.result.total), 3863026)
   assert.match(broken.workspace.status.value, /无法恢复/)
   broken.workspace.saveAs('备份方案')
   assert.equal(disk.getItem(storageKey), '{')

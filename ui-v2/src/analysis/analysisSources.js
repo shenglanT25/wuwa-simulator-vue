@@ -4,8 +4,10 @@ import { clonePlain } from '../utils/clonePlain.js'
 import { listAxisSources, stableRankingString } from '../ranking/axisRanking.js'
 
 export const currentDraftKey = 'draft:current'
-const groups = { draft: '当前草稿', plan: '已保存方案', preset: '内置预设' }
+const groups = { draft: '当前草稿', plan: '自建轴', preset: '已核验轴' }
 const order = ['draft', 'plan', 'preset']
+const groupOf = source => source.source === 'preset'
+  ? (source.category === 'pending' ? '待核验轴' : '已核验轴') : groups[source.source]
 const yieldFrame = () => new Promise(resolve => {
   if (typeof requestAnimationFrame === 'function') requestAnimationFrame(resolve)
   else setTimeout(resolve, 0)
@@ -13,7 +15,7 @@ const yieldFrame = () => new Promise(resolve => {
 
 export function analysisSources(catalog, plans, draft) {
   return listAxisSources(catalog, plans, draft?.input)
-    .map(source => ({ ...source, group: groups[source.source] }))
+    .map(source => ({ ...source, group: groupOf(source) }))
     .sort((left, right) => order.indexOf(left.source) - order.indexOf(right.source))
 }
 

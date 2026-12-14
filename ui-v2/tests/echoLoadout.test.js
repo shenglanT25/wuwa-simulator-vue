@@ -28,6 +28,7 @@ function comparePanel(panel, engine, key) {
 
 test('预设五槽独立修改主副词条，面板及整轴逐击对拍，可原样撤销', async t => {
   const team = createTeamStore()
+  assert.equal(team.selectPreset('plan_jin'), true, team.error.value)
   const { members, result: baseline } = team.current.value
   const { key, echo } = members[0]
   const draft = structuredClone(echo)

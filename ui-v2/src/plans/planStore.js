@@ -1,10 +1,11 @@
 import { ref, shallowRef, watch } from 'vue'
-import { encodePlan, normalizePlanSnapshot, planName, readJson, readPlan, readWorkspace, storageKey } from './planFile.js'
+import { encodePlan, normalizePlanSnapshot, planName, planNote, readJson, readPlan, readWorkspace, storageKey } from './planFile.js'
 import { clonePlain } from '../utils/clonePlain.js'
 
 export function createPlanStore(team, getStorage = () => globalThis.localStorage, remote = null) {
   const plans = shallowRef([])
   const active = ref(null)
+  const activePreset = ref(null)
   const source = ref(null)
   const status = ref('')
   // saveState 只描述本地存档：saved 已落盘、dirty 有改动未落盘、saving 正在写、failed 写入失败。
@@ -19,16 +20,30 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
     return { input: team.current.value.input, source: source.value }
   }
 
+  function visiblePresets() {
+    return team.catalog?.presets ?? []
+  }
+
+  function visiblePreset(id) {
+    return id ? visiblePresets().find(item => item.id === id) ?? null : null
+  }
+
+  function planRecord(plan) {
+    const note = planNote(plan.note ?? '')
+    return { name: plan.name, ...(note ? { note } : {}), ...normalizePlanSnapshot(plan) }
+  }
+
   function encode() {
     const draft = normalizePlanSnapshot(snapshot())
-    const savedPlans = plans.value.map(plan => ({ name: plan.name, ...normalizePlanSnapshot(plan) }))
-    return JSON.stringify({ version: 1, active: active.value, plans: savedPlans, draft })
+    const savedPlans = plans.value.map(planRecord)
+    return JSON.stringify({ version: 1, active: active.value, activePreset: activePreset.value, plans: savedPlans, draft })
   }
 
   function applySaved(saved) {
     if (!team.restoreInput(saved.draft.input)) return false
-    plans.value = saved.plans
+    plans.value = saved.plans.map(plan => ({ ...plan, note: plan.note ?? '' }))
     active.value = saved.active
+    activePreset.value = saved.active === null && visiblePreset(saved.activePreset) ? saved.activePreset : null
     source.value = saved.draft.source
     return true
   }
@@ -194,9 +209,15 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
     // 保留损坏的原始存档，当前会话仍可通过文件保存方案。
     storage = undefined
   }
+  if (active.value === null && activePreset.value === null) {
+    const pid = team.current.value?.input?.presetId
+    if (visiblePreset(pid)) activePreset.value = pid
+  }
 
-  function remember(name) {
-    plans.value = [...plans.value.filter(plan => plan.name !== name), { name, ...snapshot() }]
+  function remember(name, note) {
+    const existing = plans.value.find(plan => plan.name === name)
+    const cleanNote = note === undefined ? (existing?.note ?? '') : planNote(note)
+    plans.value = [...plans.value.filter(plan => plan.name !== name), { name, note: cleanNote, ...snapshot() }]
   }
 
   watch(team.current, () => {
@@ -207,13 +228,14 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
 
   if (remote) connectRemote()
 
-  function switchTo(action, name, origin) {
+  function switchTo(action, name, origin, presetId = null, note) {
     switching = true
     try {
       if (!action()) return false
       active.value = name
+      activePreset.value = name === null ? presetId : null
       source.value = origin
-      if (name !== null) remember(name)
+      if (name !== null) remember(name, note)
       persist()
       return true
     } finally {
@@ -226,12 +248,22 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
     return name
   }
 
-  function saveAs(value) {
+  function saveAs(value, note = '') {
     const name = freeName(planName(value))
+    const cleanNote = planNote(note)
     active.value = name
-    remember(name)
+    activePreset.value = null
+    remember(name, cleanNote)
     team.error.value = ''
     persist()
+  }
+
+  function setNote(value) {
+    if (active.value === null) return false
+    const note = planNote(value)
+    plans.value = plans.value.map(plan => plan.name === active.value ? { ...plan, note } : plan)
+    persist()
+    return true
   }
 
   function rename(value) {
@@ -247,7 +279,7 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
 
   function open(name) {
     const plan = plans.value.find(plan => plan.name === name)
-    return plan && switchTo(() => team.restoreInput(plan.input), name, plan.source)
+    return Boolean(plan && switchTo(() => team.restoreInput(plan.input), name, plan.source, null, plan.note ?? ''))
   }
 
   function newBlank() {
@@ -276,8 +308,8 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
       'loopEnd', 'loopTo', 'copies', 'loopCopies', 'count', 'gap', 'loopGap', 'loopSegments', 'mode', 'direction', 'timerMode']) delete settings[key]
     const blankInput = { ...settings, rows: [] }
     const previousText = encode()
-    const blankText = JSON.stringify({ version: 1, active: null,
-      plans: plans.value.map(plan => ({ name: plan.name, ...normalizePlanSnapshot(plan) })),
+    const blankText = JSON.stringify({ version: 1, active: null, activePreset: null,
+      plans: plans.value.map(planRecord),
       draft: { input: blankInput, source: null } })
     // 空白草稿也必须先成功落盘再切换；本地写入失败时不改当前轴，也不上传未采用的空白状态。
     persist(blankText, false)
@@ -289,6 +321,7 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
         return false
       }
       active.value = null
+      activePreset.value = null
       source.value = null
       return true
     } finally {
@@ -298,7 +331,7 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
 
   function importFile(text, filename) {
     const data = readJson(text)
-    if (data?.schema === 'ww-baseline/1') return switchTo(() => team.importCard(text), null, filename)
+    if (data?.schema === 'ww-baseline/1') return Boolean(switchTo(() => team.importCard(text), null, filename))
     const plan = readPlan(data)
     // 同名文件作为副本导入，现有方案保留原值。
     let name = plan.name
@@ -306,13 +339,26 @@ export function createPlanStore(team, getStorage = () => globalThis.localStorage
       const suffix = ` (${i})`
       name = plan.name.slice(0, 60 - suffix.length) + suffix
     }
-    return switchTo(() => team.restoreInput(plan.input), name, plan.source)
+    return Boolean(switchTo(() => team.restoreInput(plan.input), name, plan.source, null, plan.note ?? ''))
+  }
+
+  function exportAxis() {
+    if (active.value !== null) {
+      const plan = plans.value.find(item => item.name === active.value)
+      return { name: active.value, note: plan?.note ?? '' }
+    }
+    const preset = visiblePreset(activePreset.value)
+    if (preset) return { name: preset.name, note: preset.note ?? '' }
+    return { name: '当前方案', note: '' }
   }
 
   return {
-    plans, active, source, status, saveState, savedAt, lastError, syncState, saveNow, retryRemote,
-    saveAs, rename, open, newBlank, importFile,
-    selectPreset: id => switchTo(() => team.selectPreset(id), null, null),
-    exportFile: () => encodePlan(active.value ?? '当前方案', snapshot()),
+    plans, active, activePreset, source, status, saveState, savedAt, lastError, syncState, saveNow, retryRemote,
+    saveAs, setNote, rename, open, newBlank, importFile,
+    selectPreset: id => Boolean(switchTo(() => team.selectPreset(id), null, null, id)),
+    exportFile: () => {
+      const axis = exportAxis()
+      return encodePlan(axis.name, snapshot(), axis.note)
+    },
   }
 }

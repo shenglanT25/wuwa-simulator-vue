@@ -36,7 +36,8 @@ test('增删改行、移动、复制、插入、排序、按行复制、时间�
     if (label instanceof RegExp) assert.match(team.undoLabel.value, label)
     else assert.equal(team.undoLabel.value, label)
   }
-  run('追加第 49 步', () => assert.equal(rotation.appendSkill('jin', 'a1'), true))
+  const nextStep = team.current.value.input.rows.length + 1
+  run(`追加第 ${nextStep} 步`, () => assert.equal(rotation.appendSkill('jin', 'a1'), true))
   let first = rotation.rows.value[0]
   run('修改第 1 步', () => assert.equal(rotation.updateRow(first.key, 't', first.t + 0.01), true))
   run('复制第 1 步', () => assert.equal(rotation.edit('copy', first.key), true))

@@ -59,11 +59,11 @@ onBeforeUnmount(() => { clearTimeout(refreshTimer); ranking.cancel() })
       <div v-if="opened" class="ranking-body">
         <p class="ranking-note">排行使用各轴保存的队伍、配装、目标和输出轴；资源规则统一使用当前设置。</p>
         <div class="ranking-controls">
-          <label>搜索名称<input v-model="ranking.query.value" type="search" placeholder="预设、方案或当前草稿"></label>
+          <label>搜索名称<input v-model="ranking.query.value" type="search" placeholder="已核验、待核验、自建轴或当前草稿"></label>
           <label>来源
             <select v-model="ranking.source.value">
-              <option value="all">全部</option><option value="preset">预设</option>
-              <option value="plan">自建</option><option value="draft">当前草稿</option>
+              <option value="all">全部</option><option value="preset">已核验/待核验</option>
+              <option value="plan">自建轴</option><option value="draft">当前草稿</option>
             </select>
           </label>
           <label>排序

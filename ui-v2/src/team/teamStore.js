@@ -157,7 +157,15 @@ export function createTeamStore(initialRules = null, initialSegmentOverrides = n
   }
 
   function selectPreset(id) {
-    if (!update(() => getPresetInput(id))) return false
+    const next = getPresetInput(id)
+    const previous = segmentOverrides
+    if (next !== null && typeof next === 'object' && Object.hasOwn(next, 'skillSegmentOverrides')) {
+      segmentOverrides = next.skillSegmentOverrides == null ? null : clonePlain(next.skillSegmentOverrides)
+    }
+    if (!update(() => next)) {
+      segmentOverrides = previous
+      return false
+    }
     schemeVersion.value++
     clearHistory()
     return true
@@ -251,11 +259,12 @@ export function createTeamStore(initialRules = null, initialSegmentOverrides = n
     return true
   }
 
-  if (!selectPreset(catalog.presets[0].id)) {
+  const initialPresetId = catalog.defaultPresetId || catalog.presets[0]?.id
+  if (!initialPresetId || !selectPreset(initialPresetId)) {
     // 初始帧表覆盖无法应用（例如本机存档与当前 data 的 hits 段数不一致）⇒ 丢弃覆盖重来，
     // 保证普通配装照常可用，并把原因留在 error 上（不静默吞掉）。
     segmentOverrides = null
-    if (!update(() => getPresetInput(catalog.presets[0].id))) throw new Error(error.value)
+    if (!initialPresetId || !update(() => getPresetInput(initialPresetId))) throw new Error(error.value)
     error.value = '本机技能帧表覆盖无法应用，已忽略（可在行检查器里恢复默认或重新导入）'
   }
   return { catalog, current, schemeVersion, error, applyResourceRules, applySkillSegmentOverrides, selectPreset, changeCharacter, changeLoadout,

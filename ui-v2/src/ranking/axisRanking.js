@@ -1,7 +1,11 @@
 import { getPresetInput, getTeamView, simulateAxis } from '../engine/bridge.js'
 
-const sourceLabels = { preset: '预设', plan: '自建', draft: '当前草稿' }
+const sourceLabels = { preset: '已核验', plan: '自建', draft: '当前草稿' }
 const sourceOrder = { preset: 0, plan: 1, draft: 2 }
+function labelOf(base) {
+  if (base.source !== 'preset') return sourceLabels[base.source]
+  return base.category === 'pending' ? '待核验' : '已核验'
+}
 
 function canonicalize(value) {
   if (Array.isArray(value)) return value.map(canonicalize)
@@ -47,7 +51,7 @@ function candidate(base, input, context) {
     ...base,
     input,
     team: teamOf(input, context.catalog, context.getTeamViewFn),
-    sourceLabel: sourceLabels[base.source],
+    sourceLabel: labelOf(base),
     sourceOrder: sourceOrder[base.source],
     status: input ? 'pending' : 'error',
     error: input ? '' : '无法读取计算输入',
@@ -57,7 +61,7 @@ function candidate(base, input, context) {
 export function listAxisSources(catalog, plans, draft) {
   const sources = (catalog?.presets ?? []).filter(preset => !preset.hidden).map(preset => ({
     id: `preset:${preset.id}`, key: `preset:${preset.id}`, name: preset.name,
-    source: 'preset', load: { type: 'preset', id: preset.id },
+    source: 'preset', category: preset.category || 'verified', load: { type: 'preset', id: preset.id },
   }))
   for (const plan of plans ?? []) sources.push({ id: `plan:${plan.name}`, key: `plan:${plan.name}`, name: plan.name,
     source: 'plan', load: { type: 'plan', name: plan.name }, input: plan.input })

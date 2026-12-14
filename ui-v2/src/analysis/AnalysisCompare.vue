@@ -66,7 +66,7 @@ function scenarioSnapshot(item) {
       </div>
       <label class="analysis-select">添加方案
         <select :value="''" :disabled="loading || overlays.length >= ANALYSIS_OVERLAY_LIMIT" @change="addSource($event.target.value)">
-          <option value="">选择当前草稿、已保存方案或可见预设</option>
+          <option value="">选择当前草稿、自建轴或已核验／待核验轴</option>
           <option v-for="source in sources.filter(item => !overlays.some(entry => entry.source.key === item.key))" :key="source.key" :value="source.key">{{ source.group }} · {{ source.name }}</option>
         </select>
       </label>
