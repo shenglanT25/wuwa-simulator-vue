@@ -1,0 +1,399 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/秋水@c6",
+ "chr": "秋水",
+ "key": "秋水",
+ "chain": 6,
+ "multiChain": true,
+ "panels": [
+  {
+   "chr": "秋水",
+   "spec": {
+    "key": "秋水",
+    "set": "qingyun",
+    "setName": "轻云出月",
+    "setAlt": [],
+    "weaponName": "停驻之烟",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★气动增伤",
+     "3★气动增伤",
+     "4★暴击率"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "气动增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "气动增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.4,
+   "chr": "秋水",
+   "skill": "a1"
+  },
+  {
+   "t": 0.9,
+   "chr": "秋水",
+   "skill": "a2"
+  },
+  {
+   "t": 1.4,
+   "chr": "秋水",
+   "skill": "e01"
+  },
+  {
+   "t": 1.8,
+   "chr": "秋水",
+   "skill": "a1"
+  },
+  {
+   "t": 2.2,
+   "chr": "秋水",
+   "skill": "空1"
+  },
+  {
+   "t": 2.8,
+   "chr": "秋水",
+   "skill": "a6"
+  },
+  {
+   "t": 3.4,
+   "chr": "秋水",
+   "skill": "r1"
+  },
+  {
+   "t": 4.4,
+   "chr": "秋水",
+   "skill": "a7"
+  },
+  {
+   "t": 5.4,
+   "chr": "秋水",
+   "skill": "变1"
+  },
+  {
+   "t": 6.2,
+   "chr": "秋水",
+   "skill": "延1"
+  }
+ ],
+ "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
+ "expect": {
+  "cum": 48884,
+  "cumRaw": 48883.726,
+  "hits": [
+   {
+    "sid": "a1",
+    "idx": 1,
+    "dmg": 1450.716,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "a2",
+    "idx": 2,
+    "dmg": 2418.012,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 3,
+    "dmg": 2823.205,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 4,
+    "dmg": 1450.716,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 5,
+    "dmg": 362.679,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 6,
+    "dmg": 362.679,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "空1",
+    "idx": 7,
+    "dmg": 2720.377,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "空1",
+    "idx": 8,
+    "dmg": 680.094,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "空1",
+    "idx": 9,
+    "dmg": 680.094,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "a6",
+    "idx": 10,
+    "dmg": 2068.007,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 11,
+    "dmg": 18762.786,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "qs_c6_crit",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "a7",
+    "idx": 12,
+    "dmg": 5722.968,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "qs_c6_crit",
+     "qs_c6_heavy",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 13,
+    "dmg": 9381.393,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "qs_c6_crit",
+     "st_qs_c1",
+     "wp:秋水:top:er"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 14,
+    "dmg": 0,
+    "buffIds": [
+     "ch__2_atk_77",
+     "ch__5_elem_78",
+     "qingyun_p2",
+     "qs_c6_crit",
+     "st_qs_c1",
+     "wp:秋水:0",
+     "wp:秋水:top:er"
+    ]
+   }
+  ],
+  "hitCount": 14,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+}

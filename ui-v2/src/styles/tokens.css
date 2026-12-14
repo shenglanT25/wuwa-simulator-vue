@@ -1,0 +1,150 @@
+:root {
+  color-scheme: dark;
+  --background: #0d1117;
+  --background-2: #121826;
+  --surface: #161d2b;
+  --surface-2: #1b2434;
+  --line: #253043;
+  --line-strong: #34445d;
+  --text: #e6edf7;
+  --muted: #9aa9bd;
+  --muted-2: #6b7a90;
+  --accent: #e8a33d;
+  --accent-strong: #f4c26a;
+  --danger: #e26d5c;
+  --success: #63c7a8;
+  --warning: #e8c46b;
+  --info: #5ec8e6;
+  --violet: #9a7bff;
+  --chart-1: var(--accent);
+  --chart-2: var(--info);
+  --chart-3: var(--success);
+  --chart-4: var(--violet);
+  font: 15px/1.55 system-ui, 'Microsoft YaHei', sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
+
+:root[data-theme="abyss"] {
+  --background: #100f1c;
+  --background-2: #151326;
+  --surface: #1a1830;
+  --surface-2: #232040;
+  --line: #322b55;
+  --line-strong: #4a4078;
+  --text: #ece9ff;
+  --muted: #b6afd4;
+  --muted-2: #8279a8;
+  --danger: #ff8f9e;
+  --success: #79d9c0;
+  --warning: #efd080;
+  --info: #8fd3ff;
+  --violet: #d0a8ff;
+  --chart-1: #d0a8ff;
+  --chart-2: #8fd3ff;
+  --chart-3: #79d9c0;
+  --chart-4: #ff9fbd;
+}
+:root[data-theme="forest"] {
+  --background: #0c1513;
+  --background-2: #101d19;
+  --surface: #13211d;
+  --surface-2: #1a2c26;
+  --line: #30473f;
+  --line-strong: #426153;
+  --text: #e1ede7;
+  --muted: #a9beb4;
+  --muted-2: #789186;
+  --info: #7bc9d1;
+  --chart-1: #e8c37a;
+  --chart-2: #7bc9d1;
+  --chart-3: #8bd4a8;
+  --chart-4: #b7c98c;
+}
+:root[data-theme="ember"] {
+  --background: #17110e;
+  --background-2: #1e1612;
+  --surface: #211812;
+  --surface-2: #2b2018;
+  --line: #4a372b;
+  --line-strong: #654a39;
+  --text: #f0e7de;
+  --muted: #c0b1a2;
+  --muted-2: #917d6c;
+  --info: #8fc9da;
+  --chart-1: #f0b86d;
+  --chart-2: #8fc9da;
+  --chart-3: #d4bd7a;
+  --chart-4: #df9b90;
+}
+:root[data-theme="frost"] {
+  --background: #071218;
+  --background-2: #0a1a22;
+  --surface: #0e202a;
+  --surface-2: #132c38;
+  --line: #244353;
+  --line-strong: #365d70;
+  --text: #e2f1f7;
+  --muted: #9bbdca;
+  --muted-2: #6b919f;
+  --info: #8ad7ee;
+  --success: #7bd4c7;
+  --chart-1: #8ad7ee;
+  --chart-2: #dfe9f5;
+  --chart-3: #7bd4c7;
+  --chart-4: #9ab8ff;
+}
+:root[data-theme="crimson"] {
+  --background: #140c0f;
+  --background-2: #1c1014;
+  --surface: #21151a;
+  --surface-2: #2d1c23;
+  --line: #4c2c36;
+  --line-strong: #6c3c4a;
+  --text: #f4e6ea;
+  --muted: #c3a6af;
+  --muted-2: #93727d;
+  --danger: #ff8a8a;
+  --info: #f0a8bb;
+  --chart-1: #ffb06b;
+  --chart-2: #f0a8bb;
+  --chart-3: #e9c58c;
+  --chart-4: #c9a3ff;
+}
+html[data-density="comfortable"] { font-size: 15px; }
+html[data-density="compact"] { font-size: 14px; }
+
+html[data-atmosphere="aurora"] body {
+  background:
+    radial-gradient(60rem 35rem at 8% -10%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 65%),
+    radial-gradient(48rem 30rem at 96% 0%, color-mix(in srgb, var(--info) 17%, transparent), transparent 62%),
+    radial-gradient(45rem 30rem at 55% 110%, color-mix(in srgb, var(--violet) 12%, transparent), transparent 60%),
+    var(--background);
+  background-attachment: fixed;
+}
+html[data-atmosphere="grid"] body {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--line) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 42%, transparent) 1px, transparent 1px),
+    radial-gradient(50rem 30rem at 80% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%);
+  background-size: 2rem 2rem, 2rem 2rem, auto;
+  background-attachment: fixed;
+}
+html[data-atmosphere="vignette"] body {
+  background:
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--surface-2) 55%, var(--background)) 0%, var(--background) 72%);
+  background-attachment: fixed;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--text); }
+button, select { font: inherit; color: inherit; }
+button, select {
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  background: var(--surface-2);
+  padding: .4rem .55rem;
+}
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

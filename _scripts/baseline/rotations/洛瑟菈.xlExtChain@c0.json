@@ -1,0 +1,205 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/洛瑟菈@c0.xlExtChain",
+ "chr": "洛瑟菈",
+ "key": "洛瑟菈",
+ "chain": 0,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "洛瑟菈",
+   "spec": {
+    "key": "洛瑟菈",
+    "setName": "xlls",
+    "set": "xlls",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0,
+    "mode": "霜渐"
+   },
+   "specFrom": "echoConfig",
+   "specAtGen": {
+    "set": "xlls",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "洛瑟菈",
+   "t": 0.5,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 1.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 2.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 3.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 12,
+   "skill": "a01"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 16,
+   "skill": "a01"
+  }
+ ],
+ "why": "J-37 ②「**后续命中延长 6→10→14**」：两次 `a41` 各 +4 ⇒ 边界 15.5；12.0 吃到、16.0 不吃。对照 `xlExtSelf`（同样两条 `a01` 探针在 7.4/7.6）可看出「延长」到底来自哪一次命中。",
+ "expect": {
+  "cum": 108500,
+  "cumRaw": 108500.406,
+  "hits": [
+   {
+    "sid": "e21",
+    "idx": 1,
+    "dmg": 13694.413,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 2,
+    "dmg": 30294.662,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 3,
+    "dmg": 30294.662,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 4,
+    "dmg": 30294.662,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a01",
+    "idx": 5,
+    "dmg": 2117.951,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a01",
+    "idx": 6,
+    "dmg": 1804.056,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   }
+  ],
+  "hitCount": 6,
+  "effTotal": 9525.881
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「配装通路覆盖卡」：面板不来自 panel.spec，而是比较器每次**现读**引擎的配装通路（core.useEchoConfig：`data\\方案-配装.js` 手写行 → 否则 buildDefaultEchoConfig/SET_BY_ELEM），所以改配装源表或 SET_BY_ELEM 会直接让本卡判红（v447 查明此前 862 张卡全走官方 spec、看不见这条通路）。生成时的配置见 panels[0].specAtGen（套装 xlls／武器 (未预设，走 DEF_WN 默认专武)／5 槽）。"
+}

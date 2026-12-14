@@ -1,0 +1,13 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/plan_zanfei",
+ "plan": "plan_zanfei",
+ "why": "预设队·赞菲光（同上）",
+ "expect": {
+  "kpi": 2496994,
+  "hitCount": 67
+ },
+ "authoritative": "test-engine.mjs 的 BASELINE 常量（本卡只是镜像，方便一眼看到是否漂）",
+ "verified": "pending",
+ "verifyNote": "与 test-engine.mjs C5 的 BASELINE 必须一致；不一致说明基准体系自己的隔离有问题"
+}

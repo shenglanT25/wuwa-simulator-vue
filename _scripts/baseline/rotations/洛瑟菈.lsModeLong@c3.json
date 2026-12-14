@@ -1,0 +1,2025 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/洛瑟菈@c3.lsModeLong",
+ "chr": "洛瑟菈",
+ "key": "洛瑟菈",
+ "chain": 3,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "洛瑟菈",
+   "spec": {
+    "key": "洛瑟菈",
+    "set": "xlls",
+    "setName": "雪落无声之愿",
+    "setAlt": [
+     "轻云出月",
+     "轻云出月"
+    ],
+    "weaponName": "存帧",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★冷凝增伤",
+     "3★冷凝增伤",
+     "4★暴击率"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "洛瑟菈",
+   "t": 0.2,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 0.6,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 1,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 1.4,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 2,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 2.4,
+   "event": "modeSwitch",
+   "mode": "声骸",
+   "note": "切声骸-1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 3,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 3.4,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 3.8,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 4.2,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 5,
+   "event": "modeSwitch",
+   "mode": "霜渐",
+   "note": "切霜渐-1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 6,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 7,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 8,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 10.2,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 10.6,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 11,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 11.4,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 12,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 12.4,
+   "event": "modeSwitch",
+   "mode": "声骸",
+   "note": "切声骸-2"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 13,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 13.4,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 13.8,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 14.2,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 15,
+   "event": "modeSwitch",
+   "mode": "霜渐",
+   "note": "切霜渐-2"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 16,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 17,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 18,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 20.2,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 20.6,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 21,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 21.4,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 22,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 22.4,
+   "event": "modeSwitch",
+   "mode": "声骸",
+   "note": "切声骸-3"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 23,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 23.4,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 23.8,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 24.2,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 25,
+   "event": "modeSwitch",
+   "mode": "霜渐",
+   "note": "切霜渐-3"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 26,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 27,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 28,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 30.2,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 30.6,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 31,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 31.4,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 32,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 32.4,
+   "event": "modeSwitch",
+   "mode": "声骸",
+   "note": "切声骸-4"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 33,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 33.4,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 33.8,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 34.2,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 35,
+   "event": "modeSwitch",
+   "mode": "霜渐",
+   "note": "切霜渐-4"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 36,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 37,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 38,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 40.2,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 40.6,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 41,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 41.4,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 42,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 42.4,
+   "event": "modeSwitch",
+   "mode": "声骸",
+   "note": "切声骸-5"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 43,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 43.4,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 43.8,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 44.2,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 45,
+   "event": "modeSwitch",
+   "mode": "霜渐",
+   "note": "切霜渐-5"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 46,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 47,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 48,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 50.2,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 50.6,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 51,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 51.4,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 52,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 52.4,
+   "event": "modeSwitch",
+   "mode": "声骸",
+   "note": "切声骸-6"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 53,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 53.4,
+   "skill": "a21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 53.8,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 54.2,
+   "skill": "a11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 55,
+   "event": "modeSwitch",
+   "mode": "霜渐",
+   "note": "切霜渐-6"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 56,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 57,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 58,
+   "skill": "延1"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 60.4,
+   "skill": "a41"
+  }
+ ],
+ "why": "**60.4 秒洛瑟菈 modeSwitch 覆盖长轴**：六轮「霜渐开蒙太奇/慢镜头/2 链窗 → 切声骸 → 声骸重新开窗 → 切回霜渐」。每条 modeSwitch 都是真实事件行、零命中；切走当拍清胶卷/变焦与旧模态窗，切回不复活。本卡与 migrate-fingerprint 的 `lsModeLong` 段共用同一份行表，事件行和窗口清理旁路账都进指纹。",
+ "expect": {
+  "cum": 3260009,
+  "cumRaw": 3260008.548,
+  "hits": [
+   {
+    "sid": "延1",
+    "idx": 1,
+    "dmg": 0,
+    "buffIds": [
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 2,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 3,
+    "dmg": 9371.802,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 4,
+    "dmg": 111362.538,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_c3_mult",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 5,
+    "dmg": 18743.605,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 6,
+    "dmg": 34279.65,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 7,
+    "dmg": 11192.187,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 8,
+    "dmg": 154531.101,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_c3_mult",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 9,
+    "dmg": 26009.374,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 10,
+    "dmg": 102271.719,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c3_mult",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 11,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 12,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 13,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 14,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 15,
+    "dmg": 9371.802,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 16,
+    "dmg": 111362.538,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_c3_mult",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 17,
+    "dmg": 18743.605,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 18,
+    "dmg": 34279.65,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 19,
+    "dmg": 9575.987,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 20,
+    "dmg": 137794.881,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_c3_mult",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 21,
+    "dmg": 23192.474,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 22,
+    "dmg": 102271.719,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c3_mult",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 23,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 24,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 25,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 26,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 27,
+    "dmg": 9371.802,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 28,
+    "dmg": 111362.538,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_c3_mult",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 29,
+    "dmg": 18743.605,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 30,
+    "dmg": 34279.65,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 31,
+    "dmg": 9575.987,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 32,
+    "dmg": 137794.881,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_c3_mult",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 33,
+    "dmg": 23192.474,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 34,
+    "dmg": 102271.719,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c3_mult",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 35,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 36,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 37,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 38,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 39,
+    "dmg": 9371.802,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 40,
+    "dmg": 111362.538,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_c3_mult",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 41,
+    "dmg": 18743.605,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 42,
+    "dmg": 34279.65,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 43,
+    "dmg": 9575.987,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 44,
+    "dmg": 137794.881,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_c3_mult",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 45,
+    "dmg": 23192.474,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 46,
+    "dmg": 102271.719,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c3_mult",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 47,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 48,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 49,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 50,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 51,
+    "dmg": 9371.802,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 52,
+    "dmg": 111362.538,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_c3_mult",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 53,
+    "dmg": 18743.605,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 54,
+    "dmg": 34279.65,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 55,
+    "dmg": 9575.987,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 56,
+    "dmg": 137794.881,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_c3_mult",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 57,
+    "dmg": 23192.474,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 58,
+    "dmg": 102271.719,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c3_mult",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 59,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 60,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 61,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 62,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 63,
+    "dmg": 9371.802,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 64,
+    "dmg": 111362.538,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_c3_mult",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 65,
+    "dmg": 18743.605,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_gndeep",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 66,
+    "dmg": 34279.65,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 67,
+    "dmg": 9575.987,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_skl",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 68,
+    "dmg": 137794.881,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_c3_mult",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 69,
+    "dmg": 23192.474,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c2_skl",
+     "ls_gy_skl",
+     "ls_jiao_cdm",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 70,
+    "dmg": 102271.719,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c3_mult",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 71,
+    "dmg": 37326.73,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 72,
+    "dmg": 0,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 73,
+    "dmg": 111362.538,
+    "buffIds": [
+     "ls_c1_crit",
+     "ls_c3_mult",
+     "ls_gy_res",
+     "ls_yy_gndeep",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   }
+  ],
+  "hitCount": 73,
+  "effTotal": 126648.125,
+  "eventCount": 12,
+  "events": [
+   {
+    "row": {
+     "t": 2.4,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "声骸",
+     "note": "切声骸-1"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 2.4,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "juan:10"
+     ],
+     "windows": [
+      "ls_yy_gndeep",
+      "ls_gy_res"
+     ],
+     "mode": "声骸",
+     "fromMode": "霜渐",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 5,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "霜渐",
+     "note": "切霜渐-1"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 5,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "jiao:4"
+     ],
+     "windows": [
+      "ls_gy_skl"
+     ],
+     "mode": "霜渐",
+     "fromMode": "声骸",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 12.4,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "声骸",
+     "note": "切声骸-2"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 12.4,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "juan:6"
+     ],
+     "windows": [
+      "ls_gy_res",
+      "ls_yy_gndeep"
+     ],
+     "mode": "声骸",
+     "fromMode": "霜渐",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 15,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "霜渐",
+     "note": "切霜渐-2"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 15,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "jiao:2"
+     ],
+     "windows": [
+      "ls_gy_skl"
+     ],
+     "mode": "霜渐",
+     "fromMode": "声骸",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 22.4,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "声骸",
+     "note": "切声骸-3"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 22.4,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "juan:6"
+     ],
+     "windows": [
+      "ls_gy_res",
+      "ls_yy_gndeep"
+     ],
+     "mode": "声骸",
+     "fromMode": "霜渐",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 25,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "霜渐",
+     "note": "切霜渐-3"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 25,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "jiao:2"
+     ],
+     "windows": [
+      "ls_gy_skl"
+     ],
+     "mode": "霜渐",
+     "fromMode": "声骸",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 32.4,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "声骸",
+     "note": "切声骸-4"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 32.4,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "juan:6"
+     ],
+     "windows": [
+      "ls_gy_res",
+      "ls_yy_gndeep"
+     ],
+     "mode": "声骸",
+     "fromMode": "霜渐",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 35,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "霜渐",
+     "note": "切霜渐-4"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 35,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "jiao:2"
+     ],
+     "windows": [
+      "ls_gy_skl"
+     ],
+     "mode": "霜渐",
+     "fromMode": "声骸",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 42.4,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "声骸",
+     "note": "切声骸-5"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 42.4,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "juan:6"
+     ],
+     "windows": [
+      "ls_gy_res",
+      "ls_yy_gndeep"
+     ],
+     "mode": "声骸",
+     "fromMode": "霜渐",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 45,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "霜渐",
+     "note": "切霜渐-5"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 45,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "jiao:2"
+     ],
+     "windows": [
+      "ls_gy_skl"
+     ],
+     "mode": "霜渐",
+     "fromMode": "声骸",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 52.4,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "声骸",
+     "note": "切声骸-6"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 52.4,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "juan:6"
+     ],
+     "windows": [
+      "ls_gy_res",
+      "ls_yy_gndeep"
+     ],
+     "mode": "声骸",
+     "fromMode": "霜渐",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 55,
+     "chr": "洛瑟菈",
+     "event": "modeSwitch",
+     "mode": "霜渐",
+     "note": "切霜渐-6"
+    },
+    "log": {
+     "kind": "modeSwitch",
+     "t": 55,
+     "chr": "洛瑟菈",
+     "target": "",
+     "rules": 1,
+     "cleared": [
+      "jiao:2"
+     ],
+     "windows": [
+      "ls_gy_skl"
+     ],
+     "mode": "霜渐",
+     "fromMode": "声骸",
+     "targetRes": {},
+     "attached": []
+    }
+   }
+  ]
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
+}

@@ -1,0 +1,15 @@
+node_modules/
+ui-v2/node_modules/
+ui-v2/dist/
+ui-v2/.workspace/
+ui-v2/.jxai/
+.jxai/
+.workspace/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.env
+.env.*

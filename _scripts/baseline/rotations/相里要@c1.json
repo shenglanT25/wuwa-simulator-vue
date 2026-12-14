@@ -1,0 +1,537 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/相里要@c1",
+ "chr": "相里要",
+ "key": "相里要",
+ "chain": 1,
+ "multiChain": true,
+ "panels": [
+  {
+   "chr": "相里要",
+   "spec": {
+    "key": "相里要",
+    "set": "ckml",
+    "setName": "彻空冥雷",
+    "setAlt": [],
+    "weaponName": "诸方玄枢",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★导电伤害加成&导电伤害加成+攻击",
+     "3★导电伤害加成&导电伤害加成+攻击",
+     "4★暴击&暴击伤害"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "导电伤害加成&导电伤害加成+攻击",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "导电伤害加成&导电伤害加成+攻击",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击&暴击伤害",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.4,
+   "chr": "相里要",
+   "skill": "a1"
+  },
+  {
+   "t": 1,
+   "chr": "相里要",
+   "skill": "a2"
+  },
+  {
+   "t": 1.6,
+   "chr": "相里要",
+   "skill": "a3"
+  },
+  {
+   "t": 2.2,
+   "chr": "相里要",
+   "skill": "a5"
+  },
+  {
+   "t": 2.8,
+   "chr": "相里要",
+   "skill": "z1"
+  },
+  {
+   "t": 3.4,
+   "chr": "相里要",
+   "skill": "e01"
+  },
+  {
+   "t": 4,
+   "chr": "相里要",
+   "skill": "e11"
+  },
+  {
+   "t": 4.6,
+   "chr": "相里要",
+   "skill": "r1"
+  },
+  {
+   "t": 5.4,
+   "chr": "相里要",
+   "skill": "r2"
+  },
+  {
+   "t": 6,
+   "chr": "相里要",
+   "skill": "r3"
+  },
+  {
+   "t": 6.6,
+   "chr": "相里要",
+   "skill": "r5"
+  },
+  {
+   "t": 7.2,
+   "chr": "相里要",
+   "skill": "r6"
+  },
+  {
+   "t": 7.8,
+   "chr": "相里要",
+   "skill": "e21"
+  },
+  {
+   "t": 8.6,
+   "chr": "相里要",
+   "skill": "空11"
+  },
+  {
+   "t": 9.4,
+   "chr": "相里要",
+   "skill": "变1"
+  },
+  {
+   "t": 10.2,
+   "chr": "相里要",
+   "skill": "延1"
+  },
+  {
+   "t": 11,
+   "chr": "相里要",
+   "skill": "q"
+  }
+ ],
+ "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
+ "expect": {
+  "cum": 243580,
+  "cumRaw": 243580.126,
+  "hits": [
+   {
+    "sid": "a1",
+    "idx": 1,
+    "dmg": 1936.203,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "a2",
+    "idx": 2,
+    "dmg": 2912.492,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "a3",
+    "idx": 3,
+    "dmg": 3487.622,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "a5",
+    "idx": 4,
+    "dmg": 5812.996,
+    "buffIds": [
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z1",
+    "idx": 5,
+    "dmg": 7401.158,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 6,
+    "dmg": 7457.119,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 7,
+    "dmg": 14670.006,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 8,
+    "dmg": 71016.897,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "r2",
+    "idx": 9,
+    "dmg": 5796.892,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "r3",
+    "idx": 10,
+    "dmg": 11804.017,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "r5",
+    "idx": 11,
+    "dmg": 24020.264,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "r6",
+    "idx": 12,
+    "dmg": 19230.169,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 13,
+    "dmg": 31611.101,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 14,
+    "dmg": 2528.888,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 15,
+    "dmg": 2528.888,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 16,
+    "dmg": 2528.888,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 17,
+    "dmg": 2528.888,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 18,
+    "dmg": 2528.888,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 19,
+    "dmg": 2528.888,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "空11",
+    "idx": 20,
+    "dmg": 11071.176,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 21,
+    "dmg": 7982.425,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 22,
+    "dmg": 0,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   },
+   {
+    "sid": "q",
+    "idx": 23,
+    "dmg": 2196.259,
+    "buffIds": [
+     "ckml_p5a_相里要",
+     "ckml_p5b_相里要",
+     "st_xly_pass2",
+     "wp:相里要:0",
+     "wp:相里要:top:elem:ALL",
+     "xly_ruizhi_elem"
+    ]
+   }
+  ],
+  "hitCount": 23,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+}

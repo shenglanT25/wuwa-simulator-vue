@@ -1,0 +1,62 @@
+.heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.axis-kind-hint { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .78rem; }
+.badge-legend { position: relative; }
+.badge-legend > summary { padding: .25rem .55rem; color: var(--muted); border: 1px solid var(--line); border-radius: .35rem; font-size: .78rem; cursor: pointer; list-style: none; }
+.badge-legend > summary::-webkit-details-marker { display: none; }
+.badge-legend dl { position: absolute; z-index: 13; inset-inline-end: 0; top: calc(100% + .35rem); width: min(20rem, calc(100vw - 2rem)); margin: 0; padding: .65rem; display: grid; gap: .45rem; background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; box-shadow: 0 6px 20px rgb(0 0 0 / 22%); }
+.badge-legend dl > div { display: grid; grid-template-columns: 3.2rem 1fr; align-items: start; gap: .45rem; }
+/* 下方空间不足时向上展开，配合 JS 水平夹位保证浮窗完整落在视口内。 */
+.badge-legend dl.is-up { top: auto; bottom: calc(100% + .35rem); }
+.badge-legend dt, .badge-legend dd { margin: 0; }
+.badge-legend dd { color: var(--muted); font-size: .78rem; line-height: 1.4; }
+.axis-kind { padding: .08rem .38rem; border-radius: .3rem; font-size: .75rem; font-weight: 650; line-height: 1.35; vertical-align: middle; }
+.axis-kind.is-skill { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.axis-kind.is-event { color: #e8c281; background: rgb(232 194 129 / 12%); border-color: rgb(232 194 129 / 48%); }
+.axis-kind.is-marker { color: #9ecbff; background: rgb(158 203 255 / 12%); border-color: rgb(158 203 255 / 48%); }
+.event-field { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .3rem; width: auto; max-width: 100%; padding: .2rem .35rem; border: 1px solid rgb(232 194 129 / 35%); border-radius: .35rem; background: rgb(232 194 129 / 7%); font-size: .85rem; line-height: 1.2; white-space: normal; text-align: start; }
+.event-edit-entry { flex: none; padding: .05rem .3rem; color: #e8c281; border: 1px solid rgb(232 194 129 / 45%); border-radius: .25rem; font-size: .7rem; }
+.marker-select { color: #9ecbff; }
+.card-skill.marker-card::after, .card-skill.event-card::after { display: none; }
+.card-skill.marker-card select { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.card-title .axis-kind { margin-inline-end: .15rem; }
+.insertion-notice, .sort-notice { margin: 0 0 .5rem; padding: .35rem .55rem; color: var(--accent); background: var(--surface); border-inline-start: 3px solid var(--accent); border-radius: .3rem; font-size: .82rem; }
+.axis-order-key { color: var(--muted); font-size: .75rem; white-space: nowrap; }
+.axis-step-cell, .card-step-cell { display: flex; align-items: center; gap: .2rem; min-width: 0; }
+.card-step-cell { flex: none; }
+.axis-order-badge { flex: none; padding: 0 .22rem; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 999px; font-size: .66rem; font-variant-numeric: tabular-nums; line-height: 1.35; white-space: nowrap; cursor: help; }
+/* 同刻连接线只占绝对定位像素，不参与行高或虚拟滚动测量。 */
+.rotation-table tr[data-order-edge] td:first-child { position: relative; }
+.rotation-table tr[data-order-edge] td:first-child::before,
+.rotation-cards li[data-order-edge]::before {
+  content: ''; position: absolute; width: 2px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 55%, transparent); pointer-events: none;
+}
+.rotation-table tr[data-order-edge] td:first-child::before { left: .06rem; }
+.rotation-table tr[data-order-edge="start"] td:first-child::before { top: 50%; bottom: 0; }
+.rotation-table tr[data-order-edge="middle"] td:first-child::before { top: 0; bottom: 0; }
+.rotation-table tr[data-order-edge="end"] td:first-child::before { top: 0; bottom: 50%; }
+.rotation-cards li[data-order-edge] { position: relative; }
+.rotation-cards li[data-order-edge]::before { left: 0; z-index: 2; }
+.rotation-cards li[data-order-edge="start"]::before { top: 50%; bottom: 0; }
+.rotation-cards li[data-order-edge="middle"]::before { top: 0; bottom: 0; }
+.rotation-cards li[data-order-edge="end"]::before { top: 0; bottom: 50%; }
+.rotation-table th.row-status { width: 8.5rem; }
+.rotation-table .row-status { white-space: normal; }
+.rotation-table tr[data-step] td.row-status { overflow: visible; }
+.rotation-table .row-status .row-badges { flex-wrap: wrap; }
+.card-edit .row-badges { flex: 0 0 auto; }
+.rotation-table tr.is-inserted, .rotation-cards li.is-inserted article { animation: inserted-row 2.5s ease-out; }
+/* 最新编辑／打开行：明显但不过分的强调色底与左侧标记，切到下一行后焦点跟随，不持久化。 */
+.rotation-table tr.is-last-edited { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.rotation-table tr.is-last-edited td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.rotation-cards li.is-last-edited article { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+@keyframes inserted-row {
+  0%, 35% { background: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
+  100% { background: var(--surface); }
+}
+@media (max-width: 720px) {
+  .axis-kind-hint { display: none; }
+  .event-field { gap: .2rem; padding: .15rem .25rem; }
+  .event-edit-entry { display: none; }
+  .rotation-table th.row-status { width: 6.5rem; }
+}

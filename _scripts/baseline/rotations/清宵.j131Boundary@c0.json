@@ -1,0 +1,259 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/清宵@c0.j131Boundary",
+ "chr": "清宵",
+ "key": "清宵",
+ "chain": 0,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "清宵",
+   "spec": {
+    "key": "清宵",
+    "set": "qingxie",
+    "setName": "清邪荡煞之心",
+    "setAlt": [],
+    "weaponName": "云琅",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★攻击%",
+     "3★攻击%",
+     "4★暴击伤害"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "清宵",
+   "t": 0.5,
+   "event": "down"
+  },
+  {
+   "chr": "清宵",
+   "t": 1.2,
+   "event": "revive"
+  },
+  {
+   "chr": "清宵",
+   "t": 2,
+   "skill": "z01"
+  },
+  {
+   "chr": "清宵",
+   "t": 3,
+   "skill": "a11"
+  }
+ ],
+ "why": "J-131 边界：轴首「down → revive」再开打 —— 进战那 1 层【凝识】被倒地清掉后不该再回来（改前会多给 1 层 ⇒ 心识锁定多 1 层 ⇒ a11 的 deep 多 0.07、累计多约 166）",
+ "expect": {
+  "cum": 45186,
+  "cumRaw": 45185.931,
+  "hits": [
+   {
+    "sid": "z01",
+    "idx": 1,
+    "dmg": 26065.782,
+    "buffIds": [
+     "wp:qing:top:atk",
+     "wp:qing:top:def"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 2,
+    "dmg": 19120.15,
+    "buffIds": [
+     "qing_4c_trig",
+     "qing_set5",
+     "qing_set5c",
+     "wp:qing:0",
+     "wp:qing:top:atk",
+     "wp:qing:top:def"
+    ]
+   }
+  ],
+  "hitCount": 2,
+  "effTotal": 0,
+  "eventCount": 2,
+  "events": [
+   {
+    "row": {
+     "t": 0.5,
+     "chr": "清宵",
+     "event": "down"
+    },
+    "log": {
+     "kind": "down",
+     "t": 0.5,
+     "chr": "清宵",
+     "target": "",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   },
+   {
+    "row": {
+     "t": 1.2,
+     "chr": "清宵",
+     "event": "revive"
+    },
+    "log": {
+     "kind": "revive",
+     "t": 1.2,
+     "chr": "清宵",
+     "target": "",
+     "rules": 1,
+     "cleared": [],
+     "windows": [],
+     "mode": "",
+     "targetRes": {},
+     "attached": []
+    }
+   }
+  ]
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「机制窗口卡」：轴里每一行的时间点都是刻意的（进状态 / 窗口内 / 窗口过期后退出），改轴等于改证明对象"
+}

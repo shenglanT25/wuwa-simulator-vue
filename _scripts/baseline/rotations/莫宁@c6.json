@@ -1,0 +1,258 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/莫宁@c6",
+ "chr": "莫宁",
+ "key": "莫宁",
+ "chain": 6,
+ "multiChain": true,
+ "panels": [
+  {
+   "chr": "莫宁",
+   "spec": {
+    "key": "莫宁",
+    "set": "xgxhz",
+    "setName": "星构寻辉之环",
+    "setAlt": [],
+    "weaponName": "宙算仪轨",
+    "mains": [
+     "1★防御",
+     "1★防御",
+     "3★共鸣效率",
+     "3★共鸣效率",
+     "4★防御"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "防御",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "防御",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "共鸣效率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "共鸣效率",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "防御",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.5,
+   "chr": "莫宁",
+   "skill": "s01"
+  },
+  {
+   "t": 1.5,
+   "chr": "莫宁",
+   "skill": "z21"
+  },
+  {
+   "t": 2.5,
+   "chr": "莫宁",
+   "skill": "e21"
+  },
+  {
+   "t": 3.5,
+   "chr": "莫宁",
+   "skill": "r11"
+  },
+  {
+   "t": 4.5,
+   "chr": "莫宁",
+   "skill": "变1"
+  }
+ ],
+ "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
+ "expect": {
+  "cum": 133985,
+  "cumRaw": 133985.441,
+  "hits": [
+   {
+    "sid": "s01",
+    "idx": 1,
+    "dmg": 1749.167,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "z21",
+    "idx": 2,
+    "dmg": 4007.305,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 3,
+    "dmg": 9020.524,
+    "buffIds": [
+     "mo_c5_jet",
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 4,
+    "dmg": 116677.142,
+    "buffIds": [
+     "mo_c5_mult",
+     "mo_c6_dmg",
+     "mo_cdm_proto",
+     "mo_crit_proto",
+     "mo_echo_atk",
+     "mo_passive_er",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 5,
+    "dmg": 2531.302,
+    "buffIds": [
+     "mo_echo_atk",
+     "mo_passive_er",
+     "set_xg_atk_莫宁",
+     "wp:mo:0",
+     "wp:mo:top:defPct"
+    ]
+   }
+  ],
+  "hitCount": 5,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+}

@@ -1,0 +1,169 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/洛瑟菈@c0.xlExtSelf",
+ "chr": "洛瑟菈",
+ "key": "洛瑟菈",
+ "chain": 0,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "洛瑟菈",
+   "spec": {
+    "key": "洛瑟菈",
+    "setName": "xlls",
+    "set": "xlls",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0,
+    "mode": "霜渐"
+   },
+   "specFrom": "echoConfig",
+   "specAtGen": {
+    "set": "xlls",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "洛瑟菈",
+   "t": 0.5,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 1.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 7.4,
+   "skill": "a01"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 7.6,
+   "skill": "a41"
+  }
+ ],
+ "why": "J-37 ①「**开窗那一击不自延长**」：`ext.noSelf`（原文「该效果**持续期间**…时，将延长4秒」）。7.4 / 7.6 两格夹住 6 秒的真实边界（1.5+6=7.5）；反向证据 = 摘掉 `noSelf` 后 7.6 那击立刻吃到（v482 报告 §5 R2，整轴 31,859→…）。",
+ "expect": {
+  "cum": 71912,
+  "cumRaw": 71911.807,
+  "hits": [
+   {
+    "sid": "e21",
+    "idx": 1,
+    "dmg": 13694.413,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 2,
+    "dmg": 30294.662,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a01",
+    "idx": 3,
+    "dmg": 2117.951,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 4,
+    "dmg": 25804.781,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   }
+  ],
+  "hitCount": 4,
+  "effTotal": 5195.612
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「配装通路覆盖卡」：面板不来自 panel.spec，而是比较器每次**现读**引擎的配装通路（core.useEchoConfig：`data\\方案-配装.js` 手写行 → 否则 buildDefaultEchoConfig/SET_BY_ELEM），所以改配装源表或 SET_BY_ELEM 会直接让本卡判红（v447 查明此前 862 张卡全走官方 spec、看不见这条通路）。生成时的配置见 panels[0].specAtGen（套装 xlls／武器 (未预设，走 DEF_WN 默认专武)／5 槽）。"
+}

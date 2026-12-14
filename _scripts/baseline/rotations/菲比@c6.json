@@ -1,0 +1,306 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/菲比@c6",
+ "chr": "菲比",
+ "key": "菲比",
+ "chain": 6,
+ "multiChain": true,
+ "panels": [
+  {
+   "chr": "菲比",
+   "spec": {
+    "key": "菲比",
+    "set": "yongzhu",
+    "setName": "此间永驻之光",
+    "setAlt": [
+     "轻云出月"
+    ],
+    "weaponName": "和光回唱",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★衍射伤害加成 > 衍射伤害加成+攻击",
+     "3★衍射伤害加成 > 衍射伤害加成+攻击",
+     "4★暴击伤害"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "衍射伤害加成 > 衍射伤害加成+攻击",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.5,
+   "chr": "菲比",
+   "skill": "z11"
+  },
+  {
+   "t": 1.2,
+   "chr": "菲比",
+   "skill": "z21"
+  },
+  {
+   "t": 2,
+   "chr": "菲比",
+   "skill": "r1"
+  },
+  {
+   "t": 3,
+   "chr": "菲比",
+   "skill": "e11"
+  },
+  {
+   "t": 3.8,
+   "chr": "菲比",
+   "skill": "z21"
+  },
+  {
+   "t": 4.6,
+   "chr": "菲比",
+   "skill": "r1"
+  },
+  {
+   "t": 5.4,
+   "chr": "菲比",
+   "skill": "延1"
+  }
+ ],
+ "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
+ "expect": {
+  "cum": 424038,
+  "cumRaw": 424037.513,
+  "hits": [
+   {
+    "sid": "z11",
+    "idx": 1,
+    "dmg": 36833.974,
+    "buffIds": [
+     "fei_echo_elem",
+     "wp:fei:0",
+     "wp:fei:top:atk"
+    ]
+   },
+   {
+    "sid": "z21",
+    "idx": 2,
+    "dmg": 74415.72,
+    "buffIds": [
+     "fei_c3_dyn",
+     "fei_c3_mult",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 3,
+    "dmg": 114952.584,
+    "buffIds": [
+     "fei_c1_dyn",
+     "fei_c1_mult",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 4,
+    "dmg": 8466.932,
+    "buffIds": [
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ]
+   },
+   {
+    "sid": "z21",
+    "idx": 5,
+    "dmg": 74415.72,
+    "buffIds": [
+     "fei_c3_dyn",
+     "fei_c3_mult",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 6,
+    "dmg": 114952.584,
+    "buffIds": [
+     "fei_c1_dyn",
+     "fei_c1_mult",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "wp:fei:0",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 7,
+    "dmg": 0,
+    "buffIds": [
+     "fei_c2_deep",
+     "fei_deep",
+     "fei_echo_elem",
+     "fei_pass_dyn",
+     "fei_res",
+     "wp:fei:0",
+     "wp:fei:1",
+     "wp:fei:top:atk",
+     "yongzhu_p5a_菲比"
+    ]
+   }
+  ],
+  "hitCount": 7,
+  "effTotal": 878.425
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+}

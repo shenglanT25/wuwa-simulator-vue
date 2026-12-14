@@ -1,0 +1,313 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/桃祈@c3",
+ "chr": "桃祈",
+ "key": "桃祈",
+ "chain": 3,
+ "multiChain": true,
+ "panels": [
+  {
+   "chr": "桃祈",
+   "spec": {
+    "key": "桃祈",
+    "set": "qingyun",
+    "setName": "轻云出月",
+    "setAlt": [],
+    "weaponName": "浩境粼光",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★湮灭增伤",
+     "3★湮灭增伤",
+     "4★暴击率"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "湮灭增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.4,
+   "chr": "桃祈",
+   "skill": "a01"
+  },
+  {
+   "t": 0.9,
+   "chr": "桃祈",
+   "skill": "a11"
+  },
+  {
+   "t": 1.5,
+   "chr": "桃祈",
+   "skill": "e1"
+  },
+  {
+   "t": 2.1,
+   "chr": "桃祈",
+   "skill": "a21"
+  },
+  {
+   "t": 2.7,
+   "chr": "桃祈",
+   "skill": "r1"
+  },
+  {
+   "t": 3.5,
+   "chr": "桃祈",
+   "skill": "变1"
+  },
+  {
+   "t": 4.3,
+   "chr": "桃祈",
+   "skill": "延1"
+  }
+ ],
+ "why": "多链输出轴（同一套轴 × 链 3）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
+ "expect": {
+  "cum": 44306,
+  "cumRaw": 44306.358,
+  "hits": [
+   {
+    "sid": "a01",
+    "idx": 1,
+    "dmg": 3808.57,
+    "buffIds": [
+     "ch__2_cdm_87",
+     "qingyun_p2",
+     "st_tq_c1",
+     "tq_c2_crit",
+     "wp:桃祈:top:er"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 2,
+    "dmg": 2765.687,
+    "buffIds": [
+     "ch__2_cdm_87",
+     "qingyun_p2",
+     "st_tq_c1",
+     "tq_c2_crit",
+     "wp:桃祈:top:er"
+    ]
+   },
+   {
+    "sid": "e1",
+    "idx": 3,
+    "dmg": 5588.821,
+    "buffIds": [
+     "ch__2_cdm_87",
+     "qingyun_p2",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "tq_pass_def",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
+   },
+   {
+    "sid": "a21",
+    "idx": 4,
+    "dmg": 3423.687,
+    "buffIds": [
+     "auto_shield_now",
+     "ch__2_cdm_87",
+     "qingyun_p2",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "tq_pass_def",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 5,
+    "dmg": 19900.102,
+    "buffIds": [
+     "auto_shield_桃祈",
+     "ch__2_cdm_87",
+     "qingyun_p2",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "tq_pass_def",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 6,
+    "dmg": 8819.491,
+    "buffIds": [
+     "auto_shield_桃祈",
+     "ch__2_cdm_87",
+     "qingyun_p2",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "tq_pass_def",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 7,
+    "dmg": 0,
+    "buffIds": [
+     "auto_shield_桃祈",
+     "ch__2_cdm_87",
+     "qingyun_p2",
+     "st_tq_c1",
+     "st_tq_c3",
+     "tq_c2_crit",
+     "tq_pass_def",
+     "wp:桃祈:0",
+     "wp:桃祈:top:er"
+    ]
+   }
+  ],
+  "hitCount": 7,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+}

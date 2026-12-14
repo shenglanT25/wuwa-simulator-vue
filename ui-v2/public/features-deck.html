@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-deck-theme="deep" data-deck-atmos="aurora">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>鸣潮 · 输出轴伤害模拟器 · Vue 版功能演示</title>
+<meta name="description" content="鸣潮输出轴伤害模拟器 Vue 重构版的功能演示幻灯片：配装、输出轴编辑、时间线分析、链阶扫描、技能文本与外观系统。">
+<style>
+  /* ============ DECK TOKENS ============ */
+  :root {
+    --bg: #0d1117;
+    --bg-2: #121826;
+    --surface: #161d2b;
+    --surface-2: #1b2434;
+    --line: #253043;
+    --line-strong: #34445e;
+    --text: #e6edf7;
+    --muted: #a5b3c7;
+    --dim: #74849a;
+    --gold: #e8a33d;
+    --gold-2: #f4c26a;
+    --cyan: #5ec8e6;
+    --violet: #9a7bff;
+    --green: #63c7a8;
+    --red: #e26d5c;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --font: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", -apple-system, system-ui, sans-serif;
+    --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --shadow: 0 18px 60px rgba(0, 0, 0, .38);
+  }
+  :root[data-deck-theme="abyss"] {
+    --bg: #0a0c17; --bg-2: #101326; --surface: #151a31; --surface-2: #1b2140; --line: #283055; --line-strong: #3b4675;
+    --gold: #b79bff; --gold-2: #d3c2ff; --cyan: #7ed7f2; --violet: #d28cff; --green: #74d6b5; --red: #f07b7b;
+  }
+  :root[data-deck-theme="forest"] {
+    --bg: #0b1310; --bg-2: #102019; --surface: #14271f; --surface-2: #1a3127; --line: #284536; --line-strong: #3a604d;
+    --gold: #8fcf99; --gold-2: #b8e6be; --cyan: #75d5cf; --violet: #a9b9ff; --green: #63c7a8; --red: #e59b7f;
+  }
+  :root[data-deck-theme="ember"] {
+    --bg: #130f0c; --bg-2: #1e1711; --surface: #271e16; --surface-2: #30251b; --line: #483527; --line-strong: #664b35;
+    --gold: #e8a35a; --gold-2: #f7c88d; --cyan: #d7a77b; --violet: #d69a8c; --green: #b6c48d; --red: #ee7f65;
+  }
+  :root[data-deck-theme="frost"] {
+    --bg: #0a121a; --bg-2: #0f1d2a; --surface: #132433; --surface-2: #193044; --line: #263f56; --line-strong: #3b5d7e;
+    --gold: #86c9ff; --gold-2: #b9e1ff; --cyan: #7ce6f0; --violet: #b2a8ff; --green: #79d7c1; --red: #f08c8c;
+  }
+  :root[data-deck-theme="crimson"] {
+    --bg: #150b0e; --bg-2: #231015; --surface: #2a141b; --surface-2: #351921; --line: #4b2530; --line-strong: #703746;
+    --gold: #f08a8a; --gold-2: #ffc0b8; --cyan: #e2a8c0; --violet: #c3a0ff; --green: #9bd0ae; --red: #ff7a72;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+  body { overflow: hidden; -webkit-font-smoothing: antialiased; }
+  button, a { font-family: inherit; }
+  button { color: inherit; }
+  a { color: var(--gold-2); }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+  ::selection { background: color-mix(in srgb, var(--gold) 35%, transparent); }
+
+  /* ============ DECK SHELL ============ */
+  .deck { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate; }
+  .deck::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 70% 55% at 12% 8%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 62%),
+      radial-gradient(ellipse 58% 52% at 92% 92%, color-mix(in srgb, var(--cyan) 11%, transparent), transparent 64%),
+      linear-gradient(160deg, var(--bg) 0%, var(--bg-2) 55%, var(--bg) 100%);
+  }
+  .deck::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .55;
+    background-image: linear-gradient(color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--line) 55%, transparent) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(ellipse 78% 74% at 50% 46%, #000 20%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 74% at 50% 46%, #000 20%, transparent 78%);
+    transition: opacity .35s ease;
+  }
+  :root[data-deck-atmos="plain"] .deck::after { opacity: 0; }
+  :root[data-deck-atmos="plain"] .deck::before { opacity: .55; }
+  :root[data-deck-atmos="grid"] .deck::after { opacity: .95; }
+  :root[data-deck-atmos="grid"] .deck::before { opacity: .4; }
+  :root[data-deck-atmos="vignette"] .deck::after {
+    opacity: 1; background: radial-gradient(ellipse 62% 58% at 50% 48%, transparent 36%, rgba(0, 0, 0, .68) 100%);
+    background-size: auto; mask-image: none; -webkit-mask-image: none;
+  }
+
+  .slide {
+    position: absolute; inset: 0; z-index: 1; padding: clamp(52px, 7vh, 76px) clamp(20px, 4.6vw, 72px) clamp(66px, 8vh, 84px);
+    overflow-y: auto; overflow-x: hidden; opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(22px) scale(.985); transition: opacity .42s ease, transform .42s cubic-bezier(.2,.8,.2,1), visibility .42s;
+    scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  }
+  .slide.is-active { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+  .slide-inner { width: 100%; max-width: 1240px; min-height: 100%; margin: 0 auto; position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(16px, 2.4vh, 26px); }
+  .slide-kicker { display: flex; align-items: center; gap: 10px; color: var(--gold-2); font-size: clamp(11px, 1vw, 13px); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+  .slide-kicker::before { content: ""; width: 26px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--gold), transparent); }
+  .slide-title { margin: 0; font-size: clamp(27px, 3.5vw, 46px); line-height: 1.16; letter-spacing: -.02em; font-weight: 800; }
+  .slide-title em { color: var(--gold-2); font-style: normal; }
+  .slide-sub { margin: 0; max-width: 820px; color: var(--muted); font-size: clamp(13px, 1.2vw, 16px); line-height: 1.75; }
+  .slide-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--gold) 10%, var(--surface)); color: var(--gold-2); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .tag.cyan { border-color: color-mix(in srgb, var(--cyan) 38%, transparent); background: color-mix(in srgb, var(--cyan) 10%, var(--surface)); color: var(--cyan); }
+  .tag.green { border-color: color-mix(in srgb, var(--green) 38%, transparent); background: color-mix(in srgb, var(--green) 10%, var(--surface)); color: var(--green); }
+  .tag.violet { border-color: color-mix(in srgb, var(--violet) 38%, transparent); background: color-mix(in srgb, var(--violet) 10%, var(--surface)); color: #c8b8ff; }
+  .demo-note { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 11.5px; }
+  .demo-note::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+
+  /* cards & grids */
+  .card { background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 94%, #fff 2%), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(14px, 1.7vw, 22px); box-shadow: 0 12px 34px rgba(0,0,0,.2); position: relative; }
+  .card.glow { border-color: color-mix(in srgb, var(--gold) 24%, var(--line)); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 20px); }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 18px); }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .muted { color: var(--muted); }
+  .dim { color: var(--dim); }
+  .gold { color: var(--gold-2); }
+  .cyan { color: var(--cyan); }
+  .green { color: var(--green); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 11.5px; }
+  .kbd { font-family: var(--mono); font-size: 11px; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 9px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; transition: border-color .18s, background .18s, transform .18s, color .18s; }
+  .btn:hover { border-color: var(--gold); color: var(--gold-2); transform: translateY(-1px); }
+  .btn.primary { background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 88%, #1a1208), var(--gold)); border-color: transparent; color: #14100a; font-weight: 800; }
+  .btn.primary:hover { color: #14100a; filter: brightness(1.07); }
+  .btn.small { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+  .icon-btn { width: 34px; height: 34px; padding: 0; border-radius: 9px; }
+</style>
+<style>
+  /* ============ CHROME ============ */
+  .topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 14px clamp(14px, 3vw, 34px); pointer-events: none; }
+  .topbar > * { pointer-events: auto; }
+  .brandline { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .04em; min-width: 0; }
+  .brandline .mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 28%, var(--surface-2)), var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); color: var(--gold-2); font-size: 14px; flex: 0 0 auto; }
+  .brandline span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .deck-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 11px; border-radius: 9px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 86%, transparent); color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px); transition: border-color .18s, color .18s, background .18s; }
+  .deck-btn:hover { border-color: var(--gold); color: var(--gold-2); }
+  .deck-btn[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, var(--surface)); }
+  .deck-btn .glyph { font-size: 14px; line-height: 1; }
+  .progress-track { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: color-mix(in srgb, var(--line) 55%, transparent); z-index: 35; }
+  .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--cyan)); transition: width .4s ease; box-shadow: 0 0 18px color-mix(in srgb, var(--gold) 55%, transparent); }
+  .bottombar { position: absolute; bottom: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 12px; padding: 12px clamp(14px, 3vw, 34px); pointer-events: none; }
+  .bottombar > * { pointer-events: auto; }
+  .slide-dots { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 999px; background: color-mix(in srgb, var(--bg-2) 78%, transparent); border: 1px solid var(--line); backdrop-filter: blur(8px); }
+  .dot { width: 7px; height: 7px; padding: 0; border-radius: 999px; border: 0; background: var(--line-strong); cursor: pointer; transition: width .22s ease, background .22s ease; }
+  .dot:hover { background: var(--gold-2); }
+  .dot.is-active { width: 20px; background: linear-gradient(90deg, var(--gold), var(--gold-2)); }
+  .nav-group { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .nav-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 86%, transparent); color: var(--text); font-size: 16px; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); transition: border-color .18s, color .18s, transform .18s; }
+  .nav-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-2); transform: translateY(-1px); }
+  .nav-btn:disabled { opacity: .35; cursor: default; }
+  .counter { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 0 4px; min-width: 62px; text-align: center; letter-spacing: .04em; }
+  .counter b { color: var(--gold-2); font-size: 14px; }
+  .hintline { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 25; color: var(--dim); font-size: 11px; display: flex; align-items: center; gap: 6px; pointer-events: none; opacity: .9; white-space: nowrap; }
+  @media (max-width: 860px) { .hintline { display: none; } .brandline .long { display: none; } }
+
+  /* overview */
+  .overview { position: fixed; inset: 0; z-index: 60; background: rgba(5, 8, 13, .82); backdrop-filter: blur(14px); padding: clamp(18px, 4vw, 46px); overflow-y: auto; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
+  .overview.is-open { opacity: 1; visibility: visible; }
+  .overview-panel { max-width: 1160px; margin: 0 auto; }
+  .overview-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .ov-card { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 15px; cursor: pointer; color: var(--text); transition: border-color .18s, transform .18s, background .18s; display: flex; flex-direction: column; gap: 6px; min-height: 124px; }
+  .ov-card:hover { border-color: var(--gold); transform: translateY(-2px); background: var(--surface-2); }
+  .ov-card.is-current { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 9%, var(--surface)); }
+  .ov-index { font-family: var(--mono); font-size: 11px; color: var(--gold); }
+  .ov-title { font-size: 14px; font-weight: 700; line-height: 1.35; }
+  .ov-desc { font-size: 11.5px; color: var(--dim); line-height: 1.55; }
+
+  /* reveal */
+  .slide.is-active [data-reveal] { animation: revealUp .56s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d, 0) * .075s + .08s); }
+  @keyframes revealUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* ============ SLIDE 1 · COVER ============ */
+  .cover-inner { min-height: 100%; justify-content: center; }
+  .cover-glow { position: absolute; width: 520px; height: 520px; right: -80px; top: 50%; transform: translateY(-50%); border-radius: 50%; background: conic-gradient(from 120deg, transparent, color-mix(in srgb, var(--gold) 25%, transparent), transparent 62%); filter: blur(4px); opacity: .65; pointer-events: none; animation: spinSlow 26s linear infinite; }
+  .cover-glow::before, .cover-glow::after { content: ""; position: absolute; inset: 44px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent); }
+  .cover-glow::after { inset: 96px; border-color: color-mix(in srgb, var(--cyan) 22%, transparent); }
+  @keyframes spinSlow { to { transform: translateY(-50%) rotate(360deg); } }
+  .cover-badge { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 6px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); background: color-mix(in srgb, var(--gold) 8%, var(--bg-2)); color: var(--gold-2); font-size: 11.5px; font-weight: 700; letter-spacing: .08em; }
+  .cover-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px var(--gold); display: inline-block; animation: pulseDot 2.2s ease-in-out infinite; }
+  @keyframes pulseDot { 50% { opacity: .4; transform: scale(.8); } }
+  .cover-title { margin: 0; font-size: clamp(42px, 6.4vw, 86px); line-height: 1.02; letter-spacing: -.035em; font-weight: 900; max-width: 960px; }
+  .cover-title .line2 { display: block; background: linear-gradient(105deg, var(--gold-2), var(--gold) 48%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .cover-sub { margin: 0; max-width: 710px; color: var(--muted); font-size: clamp(14px, 1.45vw, 19px); line-height: 1.8; }
+  .cover-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .cover-stats { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .cover-stat { padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: blur(6px); min-width: 132px; }
+  .cover-stat b { display: block; font-size: clamp(19px, 2.1vw, 28px); font-weight: 800; color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cover-stat span { display: block; color: var(--dim); font-size: 11px; margin-top: 4px; letter-spacing: .02em; }
+  .cover-watermark { position: absolute; right: 0; bottom: -6px; font-size: clamp(120px, 22vw, 300px); font-weight: 900; letter-spacing: -.08em; line-height: 1; color: color-mix(in srgb, var(--gold) 6%, transparent); pointer-events: none; user-select: none; z-index: -1; white-space: nowrap; }
+  @media (min-height: 700px) { .slide.cover { overflow: hidden; } }
+
+  /* ============ PIPELINE / WORKFLOW ============ */
+  .flowline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; position: relative; }
+  .flow-node { position: relative; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 84%, var(--bg))); overflow: hidden; }
+  .flow-node::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--gold), transparent); opacity: .65; }
+  .flow-node .fn-num { font-family: var(--mono); font-size: 11px; color: var(--gold); letter-spacing: .1em; }
+  .flow-node h4 { margin: 8px 0 5px; font-size: 15px; }
+  .flow-node p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+  .flow-node:not(:last-child)::after { content: "→"; position: absolute; right: -11px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-2); border: 1px solid var(--line); color: var(--gold); font-size: 11px; z-index: 2; }
+  .pillar { display: flex; gap: 12px; align-items: flex-start; }
+  .pillar .p-ico { width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto; display: grid; place-items: center; background: color-mix(in srgb, var(--gold) 11%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent); color: var(--gold-2); font-size: 16px; }
+  .pillar b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+  .pillar span { color: var(--muted); font-size: 12px; line-height: 1.55; }
+</style>
+<style>
+  /* ============ SLIDE 4 · AXIS EDITOR ============ */
+  .editor-layout { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(280px, .78fr); gap: 16px; align-items: stretch; }
+  .axis-mock { padding: 0; overflow: hidden; }
+  .am-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 65%, var(--surface)); flex-wrap: wrap; }
+  .am-top .dots { display: flex; gap: 5px; }
+  .am-top .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); display: block; }
+  .am-top .dots i:nth-child(1) { background: var(--red); }
+  .am-top .dots i:nth-child(2) { background: var(--gold); }
+  .am-top .dots i:nth-child(3) { background: var(--green); }
+  .am-title { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .am-head, .am-row { display: grid; grid-template-columns: 36px 48px 62px minmax(130px, 1fr) 76px 112px; align-items: center; gap: 6px; padding: 8px 12px; }
+  .am-head { color: var(--dim); font-size: 10.5px; border-bottom: 1px solid var(--line); letter-spacing: .04em; }
+  .am-row { border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); font-size: 11.5px; color: var(--muted); transition: background .2s ease; }
+  .am-row:last-child { border-bottom: 0; }
+  .am-row.active { background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 13%, transparent), transparent 72%); color: var(--text); box-shadow: inset 2px 0 0 var(--gold); }
+  .am-row .idx { color: var(--dim); font-family: var(--mono); font-size: 10.5px; }
+  .am-role { display: inline-flex; width: fit-content; padding: 2px 7px; border-radius: 6px; font-size: 10.5px; font-weight: 700; }
+  .am-role.r1 { color: var(--gold-2); background: color-mix(in srgb, var(--gold) 16%, transparent); }
+  .am-role.r2 { color: var(--cyan); background: color-mix(in srgb, var(--cyan) 14%, transparent); }
+  .am-role.r3 { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+  .am-skill { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+  .am-chip { display: inline-flex; align-items: center; justify-content: center; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
+  .am-chip.gold { border-color: color-mix(in srgb, var(--gold) 35%, transparent); color: var(--gold-2); }
+  .am-detail { margin: 0 12px 12px; border: 1px solid color-mix(in srgb, var(--gold) 24%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--bg-2) 75%, var(--surface)); padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .codex-mini { border: 1px solid #2a3d58; border-radius: 10px; background: linear-gradient(180deg, #0c1522, #0b111c); padding: 10px 11px; min-width: 0; }
+  .codex-mini .cm-k { font-size: 10px; letter-spacing: .1em; color: var(--cyan); margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+  .codex-mini .cm-k::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--cyan) 35%, transparent), transparent); }
+  .codex-mini h5 { margin: 0 0 5px; font-size: 12px; color: var(--gold-2); }
+  .codex-mini p { margin: 0; color: #b8c6da; font-size: 10.5px; line-height: 1.7; }
+  .codex-mini mark { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold-2); padding: 0 2px; border-radius: 3px; }
+  .am-side { display: flex; flex-direction: column; gap: 9px; }
+  .am-detail-title { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .am-detail-title b { font-size: 12px; color: var(--text); }
+  .am-field { border: 1px solid var(--line); border-radius: 9px; background: var(--surface); padding: 8px 9px; }
+  .am-field .f-k { font-size: 10px; color: var(--dim); margin-bottom: 3px; }
+  .am-field .f-v { font-size: 11px; color: var(--text); line-height: 1.5; }
+  .phone-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px dashed color-mix(in srgb, var(--cyan) 32%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--cyan) 5%, var(--surface)); color: var(--muted); font-size: 11.5px; line-height: 1.6; }
+  .phone-strip b { color: var(--cyan); }
+
+  /* ============ SLIDE 5 · ECHO / OCR ============ */
+  .echo-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 16px; align-items: stretch; }
+  .ocr-stage { position: relative; overflow: hidden; padding: 14px; min-height: 320px; display: flex; flex-direction: column; gap: 10px; }
+  .ocr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ocr-head .file { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .ocr-head .file i { width: 18px; height: 18px; border-radius: 5px; background: color-mix(in srgb, var(--cyan) 16%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent); display: grid; place-items: center; color: var(--cyan); font-style: normal; font-size: 10px; }
+  .echo-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; position: relative; }
+  .echo-mini { grid-column: span 2; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(180deg, #f2f5f9, #e9eef5); color: #1a2433; padding: 8px; min-height: 112px; position: relative; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  .echo-mini:nth-child(4), .echo-mini:nth-child(5) { grid-column: span 3; min-height: 98px; }
+  .echo-mini .ec-top { display: flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 800; color: #2a3950; margin-bottom: 4px; }
+  .echo-mini .ec-top .cost { margin-left: auto; padding: 1px 4px; border-radius: 4px; background: #dbe5f2; color: #405675; font-family: var(--mono); font-size: 8px; }
+  .echo-mini .ec-main { font-size: 9.5px; font-weight: 800; color: #a3630d; background: #fff1cf; border-radius: 4px; padding: 2px 4px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .echo-mini .ec-sub { display: flex; justify-content: space-between; gap: 4px; font-size: 8.5px; color: #52657e; padding: 1px 0; border-bottom: 1px solid rgba(80,100,130,.12); white-space: nowrap; }
+  .echo-mini .ec-sub b { color: #24364e; font-family: var(--mono); font-weight: 700; }
+  .echo-mini .ec-ok { position: absolute; right: 5px; top: 5px; width: 13px; height: 13px; border-radius: 50%; background: var(--green); color: #082018; display: grid; place-items: center; font-size: 8px; opacity: 0; transform: scale(.6); }
+  .slide.is-active .echo-mini .ec-ok { animation: okIn .35s ease forwards; animation-delay: calc(1.5s + var(--i) * .22s); }
+  @keyframes okIn { to { opacity: 1; transform: scale(1); } }
+  .scanline { position: absolute; left: 0; right: 0; height: 2px; top: 0; background: linear-gradient(90deg, transparent, var(--cyan), var(--gold), transparent); box-shadow: 0 0 20px 3px color-mix(in srgb, var(--cyan) 45%, transparent); opacity: 0; pointer-events: none; }
+  .slide.is-active .scanline { animation: scanMove 2.6s cubic-bezier(.3,.1,.6,.9) .25s 1 both; }
+  @keyframes scanMove { 0% { top: 52px; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: calc(100% - 16px); opacity: 0; } }
+  .ocr-steps { display: flex; flex-direction: column; gap: 8px; }
+  .ocr-step { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); transition: border-color .2s, background .2s; }
+  .ocr-step:hover { border-color: color-mix(in srgb, var(--cyan) 42%, var(--line)); background: var(--surface-2); }
+  .ocr-step .n { width: 22px; height: 22px; flex: 0 0 auto; border-radius: 7px; display: grid; place-items: center; background: color-mix(in srgb, var(--cyan) 12%, var(--surface-2)); color: var(--cyan); font-family: var(--mono); font-size: 10px; font-weight: 800; }
+  .ocr-step b { display: block; font-size: 12px; margin-bottom: 1px; }
+  .ocr-step span { color: var(--muted); font-size: 11px; line-height: 1.55; }
+  .slot-diagram { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); font-size: 11.5px; color: var(--muted); }
+  .slot-diagram .slot-dot { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-family: var(--mono); font-size: 9px; font-weight: 800; color: var(--gold-2); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
+</style>
+<style>
+  /* ============ SLIDE 6 · TIMELINE DEMO ============ */
+  .timeline-demo { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .tl-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tl-info { margin-left: auto; font-size: 11px; color: var(--dim); min-height: 18px; }
+  .tl-info b { color: var(--gold-2); }
+  .tl-lane { display: grid; grid-template-columns: 126px minmax(0, 1fr); align-items: center; gap: 10px; }
+  .tl-lane-label { font-size: 10.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: center; }
+  .tl-step { height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; transition: opacity .2s, border-color .2s, background .2s, color .2s, box-shadow .2s; }
+  .tl-step small { font-family: var(--mono); font-size: 9px; color: var(--dim); font-weight: 500; }
+  .tl-step:hover { border-color: var(--gold); color: var(--text); }
+  .tl-step.is-selected { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, var(--surface-2)); color: var(--gold-2); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent); }
+  .tl-step.is-read { border-color: var(--cyan); background: color-mix(in srgb, var(--cyan) 16%, var(--surface-2)); color: var(--cyan); }
+  .tl-step.is-muted { opacity: .28; }
+  .tl-divider { height: 1px; background: var(--line); margin: 2px 0; }
+  .tl-buff-head { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--dim); letter-spacing: .05em; }
+  .tl-buff-row { display: grid; grid-template-columns: 270px minmax(0, 1fr) 52px; align-items: center; gap: 10px; padding: 5px 6px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; transition: opacity .2s, background .2s, border-color .2s; }
+  .tl-buff-row:hover { background: color-mix(in srgb, var(--surface-2) 50%, transparent); }
+  .tl-buff-name { display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: var(--muted); min-width: 0; }
+  .tl-buff-name .cat { flex: 0 0 auto; font-size: 9px; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg-2); color: var(--dim); }
+  .tl-buff-name .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-buff-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; height: 16px; align-items: center; }
+  .tl-bar { grid-column: var(--s) / calc(var(--e) + 1); height: 9px; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 55%, var(--surface)), color-mix(in srgb, var(--gold) 30%, var(--surface-2))); opacity: .45; position: relative; transition: opacity .2s, filter .2s, box-shadow .2s; }
+  .tl-bar::after { content: ""; position: absolute; right: -1px; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); transform: translateY(-50%); box-shadow: 0 0 0 2px var(--bg); }
+  .tl-buff-row .cov { text-align: right; font-family: var(--mono); font-size: 10px; color: var(--dim); }
+  .tl-buff-row.is-eaten { background: color-mix(in srgb, var(--gold) 7%, transparent); }
+  .tl-buff-row.is-eaten .tl-bar { opacity: 1; filter: brightness(1.2); box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 35%, transparent); }
+  .tl-buff-row.is-eaten .tl-buff-name { color: var(--text); }
+  .tl-buff-row.is-muted { opacity: .24; }
+  .tl-buff-row.is-buff-selected { border-color: color-mix(in srgb, var(--cyan) 55%, transparent); background: color-mix(in srgb, var(--cyan) 8%, transparent); }
+  .tl-buff-row.is-buff-selected .tl-bar { background: linear-gradient(90deg, color-mix(in srgb, var(--cyan) 60%, var(--surface)), color-mix(in srgb, var(--cyan) 30%, var(--surface-2))); }
+  .tl-buff-row.is-buff-selected .tl-bar::after { background: var(--cyan); }
+
+  /* ============ SLIDES 7–8 · ANALYSIS & COMPARE ============ */
+  .analysis-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 16px; align-items: stretch; }
+  .donut-panel { display: flex; flex-direction: column; gap: 12px; }
+  .dim-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seg-btn { border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer; transition: border-color .18s, color .18s, background .18s; }
+  .seg-btn:hover { border-color: var(--gold); color: var(--gold-2); }
+  .seg-btn.is-active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); color: var(--gold-2); }
+  .donut-body { display: flex; align-items: center; gap: clamp(14px, 2vw, 26px); flex-wrap: wrap; }
+  .donut-wrap { position: relative; width: clamp(150px, 14vw, 190px); aspect-ratio: 1; flex: 0 0 auto; }
+  .donut { width: 100%; height: 100%; border-radius: 50%; transition: background .5s ease, transform .3s ease; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 12px 32px rgba(0,0,0,.26); }
+  .donut::after { content: ""; position: absolute; inset: 24%; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); }
+  .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1; pointer-events: none; }
+  .donut-center b { font-size: clamp(18px, 2vw, 25px); color: var(--gold-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .donut-center span { font-size: 10px; color: var(--dim); margin-top: 2px; }
+  .donut-legend { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 140px; }
+  .legend-row { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); }
+  .legend-row i { width: 9px; height: 9px; border-radius: 3px; display: block; }
+  .legend-row b { color: var(--text); font-family: var(--mono); font-weight: 600; font-size: 11px; }
+  .analysis-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .mini-tab { border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); }
+  .mini-tab b { display: block; font-size: 11.5px; margin-bottom: 3px; color: var(--text); }
+  .mini-tab span { font-size: 10.5px; color: var(--dim); line-height: 1.5; display: block; }
+  .mini-tab.hot { border-color: color-mix(in srgb, var(--gold) 30%, var(--line)); background: color-mix(in srgb, var(--gold) 6%, var(--surface)); }
+
+  .compare-layout { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: 16px; align-items: stretch; }
+  .curve-panel { display: flex; flex-direction: column; gap: 10px; }
+  .curve-toggles { display: flex; gap: 6px; flex-wrap: wrap; }
+  .curve-toggle { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); border-radius: 8px; padding: 5px 8px; font-size: 10.5px; cursor: pointer; transition: opacity .2s, border-color .2s; }
+  .curve-toggle i { width: 12px; height: 3px; border-radius: 3px; background: var(--c, var(--gold)); display: block; }
+  .curve-toggle[aria-pressed="false"] { opacity: .35; }
+  .curve-toggle:hover { border-color: var(--line-strong); color: var(--text); }
+  .curve-svg { width: 100%; height: auto; display: block; border-radius: 10px; background: linear-gradient(180deg, color-mix(in srgb, var(--bg-2) 85%, transparent), transparent); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+  .curve-svg .gridline { stroke: var(--line); stroke-width: 1; opacity: .55; }
+  .curve-svg .axis-text { fill: var(--dim); font-size: 9px; font-family: var(--mono); }
+  .curve-svg .curve { fill: none; stroke: var(--c); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 35%, transparent)); transition: opacity .25s ease; }
+  .curve-svg .curve.hidden { opacity: .06; }
+  .slide.is-active .curve-svg .curve { stroke-dasharray: 620; stroke-dashoffset: 620; animation: drawLine 1.35s ease forwards; animation-delay: calc(var(--d, 0) * .12s + .2s); }
+  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+  .heat-panel { display: flex; flex-direction: column; gap: 10px; }
+  .heatmap { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+  .hm-cell { aspect-ratio: 1.25; border-radius: 7px; border: 1px solid transparent; background: color-mix(in srgb, var(--gold) var(--heat, 10%), var(--surface-2)); color: var(--text); font-family: var(--mono); font-size: 9.5px; cursor: pointer; display: grid; place-items: center; transition: transform .15s, border-color .15s, box-shadow .15s; }
+  .hm-cell:hover { transform: translateY(-1px) scale(1.04); border-color: var(--gold-2); z-index: 1; }
+  .hm-cell.is-picked { border-color: var(--cyan); box-shadow: 0 0 0 1px color-mix(in srgb, var(--cyan) 45%, transparent), 0 0 16px color-mix(in srgb, var(--cyan) 30%, transparent); }
+  .hm-axis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; font-size: 9.5px; color: var(--dim); text-align: center; font-family: var(--mono); }
+  .hm-detail { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg-2); font-size: 11px; color: var(--muted); min-height: 38px; }
+  .hm-detail b { color: var(--gold-2); font-family: var(--mono); }
+</style>
+<style>
+  /* ============ SLIDE 9 · CODEX ============ */
+  .codex-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 16px; align-items: stretch; }
+  .codex-panel { border: 1px solid #2a3d58; border-radius: 14px; background: linear-gradient(180deg, #0b1523, #0a101b); box-shadow: 0 18px 40px rgba(0,0,0,.3); overflow: hidden; display: flex; flex-direction: column; min-height: 300px; }
+  .codex-panel-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #22344c; background: rgba(255,255,255,.02); }
+  .codex-panel-head .cm-mark { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; background: color-mix(in srgb, var(--gold) 16%, #101a2a); color: var(--gold-2); font-size: 11px; border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+  .codex-panel-head b { font-size: 12px; color: var(--gold-2); }
+  .codex-panel-head span { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: #6f86a3; }
+  .codex-panel-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .codex-panel-body .skill-label { display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: #8fb4d8; letter-spacing: .06em; }
+  .codex-panel-body .skill-label::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, #2a466a, transparent); }
+  .codex-panel-body h4 { margin: 0; font-size: clamp(14px, 1.5vw, 18px); color: var(--gold-2); }
+  .codex-panel-body p { margin: 0; color: #b9c8dc; font-size: 11.5px; line-height: 1.85; }
+  .codex-panel-body mark { background: rgba(232,163,61,.16); color: var(--gold-2); border-radius: 3px; padding: 0 2px; }
+  .codex-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .codex-cat { font-size: 10px; padding: 3px 7px; border-radius: 5px; border: 1px solid #2b3f5a; color: #8aa4c2; background: rgba(10,20,34,.6); }
+  .codex-cat.on { border-color: color-mix(in srgb, var(--gold) 45%, transparent); color: var(--gold-2); background: color-mix(in srgb, var(--gold) 10%, #0a101b); }
+  .codex-side { display: flex; flex-direction: column; gap: 10px; }
+  .codex-point { display: flex; gap: 10px; align-items: flex-start; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+  .codex-point .cp-ico { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--gold) 11%, var(--surface-2)); color: var(--gold-2); font-size: 12px; border: 1px solid color-mix(in srgb, var(--gold) 26%, transparent); }
+  .codex-point b { display: block; font-size: 12px; margin-bottom: 2px; }
+  .codex-point span { color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+  /* ============ SLIDE 10 · FILTER ============ */
+  .filter-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 16px; align-items: stretch; }
+  .filter-board { display: flex; flex-direction: column; gap: 10px; }
+  .filter-group-title { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--dim); }
+  .filter-group-title b { color: var(--gold-2); font-family: var(--mono); font-size: 10.5px; }
+  .chip-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fchip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); font-size: 10.5px; transition: opacity .3s, border-color .3s, transform .3s; }
+  .fchip i { width: 5px; height: 5px; border-radius: 50%; background: var(--green); display: block; }
+  .fchip.hide { opacity: .28; border-style: dashed; }
+  .fchip.hide i { background: var(--dim); }
+  .slide.is-active .filter-board .fchip.hide { animation: chipQuiet .7s ease both; animation-delay: .55s; }
+  @keyframes chipQuiet { from { opacity: 1; transform: none; } to { opacity: .28; transform: scale(.97); } }
+  .filter-note { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--green) 26%, var(--line)); background: color-mix(in srgb, var(--green) 5%, var(--surface)); font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .filter-note b { color: var(--green); }
+  .engine-flow { display: flex; flex-direction: column; gap: 8px; }
+  .engine-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: center; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); font-size: 11.5px; }
+  .engine-row .er-k { font-size: 10px; color: var(--dim); letter-spacing: .05em; }
+  .engine-row .er-v { color: var(--muted); line-height: 1.55; }
+  .engine-row .er-v b { color: var(--gold-2); }
+
+  /* ============ SLIDE 11 · APPEARANCE ============ */
+  .theme-layout { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 16px; align-items: stretch; }
+  .theme-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .theme-swatch { border: 1px solid var(--line); background: var(--surface); border-radius: 11px; padding: 9px; cursor: pointer; text-align: left; color: var(--text); display: flex; flex-direction: column; gap: 7px; transition: border-color .18s, transform .18s; }
+  .theme-swatch:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .theme-swatch.is-active { border-color: var(--gold); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent); }
+  .theme-swatch .bars { display: flex; height: 18px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,.08); }
+  .theme-swatch .bars i { flex: 1; display: block; }
+  .theme-swatch b { font-size: 11px; }
+  .theme-swatch span { font-size: 9.5px; color: var(--dim); }
+  .atmo-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .atmo-btn { border: 1px solid var(--line); background: var(--bg-2); color: var(--muted); border-radius: 8px; padding: 6px 10px; font-size: 10.5px; cursor: pointer; transition: border-color .18s, color .18s, background .18s; }
+  .atmo-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .atmo-btn.is-active { border-color: var(--cyan); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, var(--surface)); }
+  .layout-points { display: flex; flex-direction: column; gap: 8px; }
+  .layout-point { display: flex; align-items: flex-start; gap: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+  .layout-point::before { content: "✦"; color: var(--gold); font-size: 10px; margin-top: 3px; flex: 0 0 auto; }
+
+  /* ============ SLIDE 12 · FINAL ============ */
+  .final-inner { align-items: center; text-align: center; gap: 18px; }
+  .final-title { margin: 0; font-size: clamp(32px, 4.6vw, 62px); line-height: 1.1; letter-spacing: -.03em; font-weight: 900; max-width: 940px; }
+  .final-title span { color: var(--gold-2); }
+  .final-sub { margin: 0; max-width: 680px; color: var(--muted); font-size: clamp(13px, 1.25vw, 16px); line-height: 1.8; }
+  .route-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: min(100%, 900px); text-align: left; }
+  .route-card { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; transition: border-color .18s, transform .18s; }
+  .route-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .route-card b { font-size: 12px; color: var(--text); }
+  .route-card code { font-family: var(--mono); font-size: 10px; color: var(--gold-2); }
+  .route-card span { font-size: 10.5px; color: var(--dim); line-height: 1.55; }
+  .final-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+  /* ============ RESPONSIVE & MOTION ============ */
+  @media (max-width: 1000px) {
+    .editor-layout, .echo-layout, .analysis-layout, .compare-layout, .codex-layout, .filter-layout, .theme-layout { grid-template-columns: 1fr; }
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flowline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flow-node:not(:last-child)::after { display: none; }
+    .route-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cover-glow { opacity: .35; right: -160px; }
+    .heat-panel { min-height: 0; }
+  }
+  @media (max-width: 680px) {
+    .slide { padding: 58px 14px 74px; }
+    .slide-inner { min-height: auto; justify-content: flex-start; gap: 14px; }
+    .grid-2, .grid-3, .grid-4, .flowline, .route-grid { grid-template-columns: 1fr; }
+    .cover-inner { justify-content: center; min-height: 100%; }
+    .cover-title { font-size: clamp(34px, 10.5vw, 46px); }
+    .cover-stats { gap: 7px; }
+    .cover-stat { min-width: 105px; padding: 8px 10px; }
+    .am-head, .am-row { grid-template-columns: 28px 44px 50px minmax(90px, 1fr) 66px; }
+    .am-head > :last-child, .am-row > :last-child { display: none; }
+    .am-detail { grid-template-columns: 1fr; }
+    .echo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .echo-mini, .echo-mini:nth-child(4), .echo-mini:nth-child(5) { grid-column: span 1; min-height: 104px; }
+    .tl-lane { grid-template-columns: 76px minmax(0, 1fr); gap: 6px; }
+    .tl-lane-label { font-size: 9.5px; }
+    .tl-buff-row { grid-template-columns: 168px minmax(0, 1fr); gap: 6px; }
+    .tl-buff-row .cov { display: none; }
+    .tl-step { font-size: 0; }
+    .tl-step small { font-size: 9px; }
+    .tl-buff-name .cat { display: none; }
+    .analysis-tabs { grid-template-columns: 1fr 1fr; }
+    .theme-swatches { grid-template-columns: 1fr 1fr; }
+    .top-actions .deck-btn .label { display: none; }
+    .deck-btn { padding: 0 9px; }
+    .bottombar { padding: 9px 10px; }
+    .slide-dots { gap: 4px; padding: 6px 8px; }
+    .dot { width: 5px; height: 5px; }
+    .dot.is-active { width: 14px; }
+    .counter { min-width: 50px; font-size: 10.5px; }
+    .cover-watermark { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .slide { transform: none; }
+  }
+  @media print {
+    html, body { height: auto; overflow: visible; background: #0d1117; }
+    .deck { height: auto; overflow: visible; }
+    .topbar, .bottombar, .progress-track, .hintline, .overview { display: none !important; }
+    .slide { position: relative; inset: auto; opacity: 1; visibility: visible; pointer-events: auto; transform: none; min-height: 100vh; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck" aria-label="功能演示幻灯片">
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+  <header class="topbar">
+    <div class="brandline">
+      <span class="mark">⚔</span>
+      <span>鸣潮 · 输出轴伤害模拟器 <span class="long">/ Vue 重构版 · 功能导览</span></span>
+    </div>
+    <div class="top-actions">
+      <a class="deck-btn" href="./index.html" target="_blank" rel="noopener" title="打开 Vue 计算器">
+        <span class="glyph" aria-hidden="true">↗</span><span class="label">打开计算器</span>
+      </a>
+      <button class="deck-btn" id="overviewBtn" type="button" aria-label="幻灯片总览（O）" title="幻灯片总览（O）">
+        <span class="glyph" aria-hidden="true">▦</span><span class="label">总览</span>
+      </button>
+      <button class="deck-btn" id="autoplayBtn" type="button" aria-pressed="false" aria-label="自动播放" title="自动播放">
+        <span class="glyph" aria-hidden="true">▶</span><span class="label">自动播放</span>
+      </button>
+      <button class="deck-btn" id="fullscreenBtn" type="button" aria-label="进入全屏（F）" title="全屏（F）">
+        <span class="glyph" aria-hidden="true">⛶</span><span class="label">全屏</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="bottombar">
+    <div class="slide-dots" id="slideDots" aria-label="幻灯片导航"></div>
+    <div class="nav-group">
+      <button class="nav-btn" id="prevBtn" type="button" aria-label="上一页（←）" title="上一页">←</button>
+      <div class="counter"><b id="currentNum">01</b> / <span id="totalNum">01</span></div>
+      <button class="nav-btn" id="nextBtn" type="button" aria-label="下一页（→）" title="下一页">→</button>
+    </div>
+  </div>
+
+  <div class="hintline" aria-hidden="true">
+    <span class="kbd">←</span><span class="kbd">→</span> 翻页
+    <span style="opacity:.4">·</span>
+    <span class="kbd">O</span> 总览
+    <span style="opacity:.4">·</span>
+    <span class="kbd">F</span> 全屏
+    <span style="opacity:.4">·</span>
+    <span class="kbd">Space</span> 下一页
+  </div>
+
+  <div class="overview" id="overview" role="dialog" aria-modal="true" aria-label="幻灯片总览" hidden>
+    <div class="overview-panel">
+      <div class="overview-head">
+        <div>
+          <div class="slide-kicker">Slides</div>
+          <h2 class="slide-title" style="font-size:clamp(20px,2.4vw,30px);margin-top:6px">全部幻灯片</h2>
+        </div>
+        <button class="deck-btn" id="overviewClose" type="button">关闭 ✕</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+  <!-- 01 · COVER -->
+  <section class="slide cover is-active" data-title="封面 · Vue 重构版" data-desc="鸣潮输出轴伤害模拟器功能导览">
+    <div class="cover-glow" aria-hidden="true"></div>
+    <div class="cover-watermark" aria-hidden="true">V2</div>
+    <div class="slide-inner cover-inner">
+      <div class="cover-badge" data-reveal style="--d:0"><i></i>VUE 3 · VITE · 原版引擎数值口径</div>
+      <h1 class="cover-title" data-reveal style="--d:1">把一场战斗<span class="line2">变成看得懂的数字。</span></h1>
+      <p class="cover-sub" data-reveal style="--d:2">鸣潮 · 输出轴伤害模拟器 <b class="gold">Vue 重构版</b> —— 从配装、输出轴编辑，到时间线、Buff 覆盖率、链阶扫描与多轴对比，把每一次释放放进可验证的计算流程。</p>
+      <div class="cover-actions" data-reveal style="--d:3">
+        <button class="btn primary" id="startDeck" type="button">开始导览 →</button>
+        <a class="btn" href="./index.html" target="_blank" rel="noopener">打开计算器 ↗</a>
+      </div>
+      <div class="cover-stats" data-reveal style="--d:4">
+        <div class="cover-stat"><b>61</b><span>角色技能文本收录</span></div>
+        <div class="cover-stat"><b>35</b><span>链阶组合扫描格</span></div>
+        <div class="cover-stat"><b>9</b><span>分析中心页签</span></div>
+        <div class="cover-stat"><b>6 × 4</b><span>主题 × 氛围组合</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 · POSITIONING -->
+  <section class="slide" data-title="一句话定位" data-desc="可控输入、透明过程、多维结论">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">01 · Positioning</div>
+          <h2 class="slide-title">不只是算一个数，<em>而是还原整场战斗。</em></h2>
+        </div>
+        <span class="tag" data-reveal>原版引擎 · UI 重构</span>
+      </div>
+      <p class="slide-sub" data-reveal style="--d:1">Vue 版没有改写原版数值与公式，而是把输入、过程与结论重新组织成一套可视化工作台：每一次伤害都能找到来源，每一个 Buff 都能追踪读取它的轴步。</p>
+      <div class="flowline" data-reveal style="--d:2">
+        <div class="flow-node">
+          <div class="fn-num">01 / LOADOUT</div>
+          <h4>配装与队伍</h4>
+          <p>角色、武器、共鸣链、声骸套装与主副词条。支持图片导入、模板保存与快速应用。</p>
+        </div>
+        <div class="flow-node">
+          <div class="fn-num">02 / ROTATION</div>
+          <h4>可编辑输出轴</h4>
+          <p>按战斗时间录入每次释放：时间、技能、伤害类型、前置、资源、条件与手动覆盖。</p>
+        </div>
+        <div class="flow-node">
+          <div class="fn-num">03 / ENGINE</div>
+          <h4>真实引擎演算</h4>
+          <p>复用原版引擎：资源流转、Buff 生效判定、乘区计算、异常效应与逐击台账。</p>
+        </div>
+        <div class="flow-node">
+          <div class="fn-num">04 / INSIGHTS</div>
+          <h4>输出轴分析</h4>
+          <p>时间线、伤害构成、命中、技能文本、方案叠图、链阶扫描与队伍对比。</p>
+        </div>
+      </div>
+      <div class="grid-3" data-reveal style="--d:3">
+        <div class="card pillar">
+          <div class="p-ico">✎</div>
+          <div><b>可控输入</b><span>精确到 0.1 秒的轴步；隐藏字段保留原值；只显示当前轴角色的轴级输入。</span></div>
+        </div>
+        <div class="card pillar">
+          <div class="p-ico">◎</div>
+          <div><b>透明过程</b><span>选中轴步高亮吃到的 Buff，选中 Buff 反向定位读取它的轴步，正向反向都能查。</span></div>
+        </div>
+        <div class="card pillar">
+          <div class="p-ico">◫</div>
+          <div><b>多维结论</b><span>环形伤害构成、累计曲线、35 格链阶扫描、最多 4 条方案叠图与内嵌队伍对比。</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · WORKSPACE -->
+  <section class="slide" data-title="工作台 · 四个入口" data-desc="输出轴编辑、队伍配装、分析中心、离线导入">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">02 · Workspace</div>
+          <h2 class="slide-title">一屏之内，<em>从输入走到结论。</em></h2>
+        </div>
+        <span class="tag cyan" data-reveal>桌面全宽 · 手机卡片化</span>
+      </div>
+      <div class="grid-2" data-reveal style="--d:1">
+        <div class="card stack">
+          <div class="row"><span class="tag">#axis</span><b style="font-size:16px">输出轴编辑</b></div>
+          <p class="muted" style="margin:0;font-size:12.5px;line-height:1.75">行列式轴表 + 行检查器。技能/事件、状态、命中、直伤与操作列按行展开；手机端切换为卡片，编辑与更多按钮保持大触控面积。</p>
+          <div class="row" style="margin-top:2px"><span class="pill">技能原文 Codex 风格</span><span class="pill">逐条 Buff 三级折叠</span><span class="pill">状态详情</span></div>
+        </div>
+        <div class="card stack">
+          <div class="row"><span class="tag cyan">#team</span><b style="font-size:16px">队伍与配装</b></div>
+          <p class="muted" style="margin:0;font-size:12.5px;line-height:1.75">三名队员、武器、共鸣链、声骸套装与主副词条同一面板配置；改动实时联动轴伤害与右侧配置高度。</p>
+          <div class="row" style="margin-top:2px"><span class="pill">声骸主副词条模板</span><span class="pill">副词条模板仅提取</span><span class="pill">原版存档兼容</span></div>
+        </div>
+        <div class="card stack">
+          <div class="row"><span class="tag violet">#analysis</span><b style="font-size:16px">输出轴分析中心</b></div>
+          <p class="muted" style="margin:0;font-size:12.5px;line-height:1.75">9 个只读页签集中查看：时间线、伤害构成、轴步与命中、Buff、效应、技能文本、对比、养成对比、多轴对比。</p>
+          <div class="row" style="margin-top:2px"><span class="pill">只读不改轴</span><span class="pill">桌宽更舒展</span><span class="pill">固定高度滚动</span></div>
+        </div>
+        <div class="card stack">
+          <div class="row"><span class="tag green">#echo-import</span><b style="font-size:16px">配装图片导入</b></div>
+          <p class="muted" style="margin:0;font-size:12.5px;line-height:1.75">库街区长截图离线 OCR：自动识别 5 张声骸卡，提取主词条、第二主条与 5 条副词条；复核后保存主副词条模板或直接应用。</p>
+          <div class="row" style="margin-top:2px"><span class="pill">本地 OCR 不上传</span><span class="pill">双通道纠错</span><span class="pill">复核后应用</span></div>
+        </div>
+      </div>
+      <div class="phone-strip" data-reveal style="--d:2"><b>布局原则</b> 页面全宽用满、桌面轴编辑与队伍配置底边对齐；手机端状态列支持横向查看，更多菜单使用 fixed 定位避免被滚动容器裁剪。</div>
+    </div>
+  </section>
+
+  <!-- 04 · AXIS EDITOR -->
+  <section class="slide" data-title="输出轴编辑" data-desc="行检查器、0.1s 精度、技能原文与折叠说明">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">03 · Axis Editor</div>
+          <h2 class="slide-title">每一行，都是<em>可解释的一次释放。</em></h2>
+        </div>
+        <span class="tag" data-reveal>#axis · 行检查器</span>
+      </div>
+      <div class="editor-layout" data-reveal style="--d:1">
+        <div class="card axis-mock">
+          <div class="am-top">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="am-title">输出轴 · 绯雪 / 洛瑟菈 / 穗穗</span>
+            <span class="pill">时间 0.1s</span>
+            <span class="pill">自动保存草稿</span>
+          </div>
+          <div class="am-head" aria-hidden="true"><span>#</span><span>秒</span><span>角色</span><span>技能 / 事件</span><span>状态</span><span>操作</span></div>
+          <div class="am-row"><span class="idx">01</span><span class="mono">0.0</span><span><i class="am-role r3">穗穗</i></span><span class="am-skill">延奏 · 微光</span><span class="am-chip">常驻 20s</span><span class="am-chip gold">编辑</span></div>
+          <div class="am-row"><span class="idx">02</span><span class="mono">0.8</span><span><i class="am-role r2">洛瑟菈</i></span><span class="am-skill">共鸣技能 · 折镜</span><span class="am-chip">2 层</span><span class="am-chip gold">编辑</span></div>
+          <div class="am-row"><span class="idx">03</span><span class="mono">2.1</span><span><i class="am-role r1">绯雪</i></span><span class="am-skill">普攻 · 第三段</span><span class="am-chip">灼霜 4.2s</span><span class="am-chip gold">编辑</span></div>
+          <div class="am-row active"><span class="idx">04</span><span class="mono">3.6</span><span><i class="am-role r1">绯雪</i></span><span class="am-skill">共鸣技能 · 常世身</span><span class="am-chip gold">霜渐 ×2</span><span class="am-chip gold">编辑</span></div>
+          <div class="am-detail">
+            <div class="am-detail-title">
+              <b>行检查器 · 第 4 步</b>
+              <span class="tag">当前技能</span>
+              <span class="tag cyan">前置：已满足</span>
+              <span class="demo-note" style="margin-left:auto">界面示意</span>
+            </div>
+            <div class="codex-mini">
+              <div class="cm-k">技能原文 · CODEX STYLE</div>
+              <h5>共鸣技能 · 常世身</h5>
+              <p>施放后造成<mark>冷凝伤害</mark>，并附加<mark>霜渐效应</mark>；命中时读取当前层数，消耗 1 层并触发对应增益。</p>
+            </div>
+            <div class="grid-2" style="gap:8px">
+              <div class="am-field"><div class="f-k">时间 / 类型</div><div class="f-v"><span class="mono">3.600s</span> · 冷凝 · 共鸣技能</div></div>
+              <div class="am-field"><div class="f-k">状态读取</div><div class="f-v">霜渐 2 层 · 灼霜生效中</div></div>
+              <div class="am-field"><div class="f-k">资源与消耗</div><div class="f-v">自动累积 2 层 → 本行消耗 1 层</div></div>
+              <div class="am-field"><div class="f-k">条件</div><div class="f-v">满足判定 · 手动覆盖可逐项展开</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="am-side">
+          <div class="card pillar"><div class="p-ico">⏱</div><div><b>0.1 秒级时间输入</b><span>所有时间数值保留一位小数；资源、前置与手动覆盖都限定在具体行上。</span></div></div>
+          <div class="card pillar"><div class="p-ico">▤</div><div><b>技能原文同风格</b><span>行检查器的技能下拉采用 Codex 深色面板，保留「当前技能」高亮标识。</span></div></div>
+          <div class="card pillar"><div class="p-ico">≡</div><div><b>逐条 Buff 三级折叠</b><span>逐条 Buff → 角色 → 来源分组，默认收起；释放前设置说明同样默认折叠。</span></div></div>
+          <div class="card pillar"><div class="p-ico">◈</div><div><b>状态列可展开详情</b><span>桌面表格与手机卡片都能展开查看状态详情；过长内容不再挤压主编辑区。</span></div></div>
+        </div>
+      </div>
+      <div class="phone-strip" data-reveal style="--d:2"><b>手机端</b> 状态列移到「编辑 / 更多」之后，可向右横滑查看，每列最多 3 行自动换列；按钮高度统一 36px，更多菜单通过 fixed 定位稳定呼出。</div>
+    </div>
+  </section>
+
+  <!-- 05 · ECHO / OCR -->
+  <section class="slide" data-title="声骸与图片 OCR 导入" data-desc="5 张声骸卡切片、双通道识别、主副词条模板">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">04 · Echo &amp; OCR</div>
+          <h2 class="slide-title">把一张长截图，<em>变成可用的声骸配装。</em></h2>
+        </div>
+        <span class="tag green" data-reveal>本地离线 OCR · 通用流程</span>
+      </div>
+      <div class="echo-layout" data-reveal style="--d:1">
+        <div class="card ocr-stage">
+          <div class="ocr-head">
+            <span class="file"><i>IMG</i> 主副词条图 / echo-loadout.jpg</span>
+            <span class="tag green">5 / 5 槽位</span>
+          </div>
+          <div class="echo-grid">
+            <div class="echo-mini" style="--i:0">
+              <div class="ec-top">天傀劫煞 <span class="cost">COST 4</span></div>
+              <div class="ec-main">暴击伤害 44.0%</div>
+              <div class="ec-sub"><span>共鸣效率</span><b>8.4%</b></div>
+              <div class="ec-sub"><span>暴击</span><b>6.9%</b></div>
+              <span class="ec-ok">✓</span>
+            </div>
+            <div class="echo-mini" style="--i:1">
+              <div class="ec-top">封庭械囿 <span class="cost">COST 3</span></div>
+              <div class="ec-main">气动伤害加成 30.0%</div>
+              <div class="ec-sub"><span>暴击伤害</span><b>12.6%</b></div>
+              <div class="ec-sub"><span>重击增伤</span><b>7.9%</b></div>
+              <span class="ec-ok">✓</span>
+            </div>
+            <div class="echo-mini" style="--i:2">
+              <div class="ec-top">啸聚尊兽 <span class="cost">COST 3</span></div>
+              <div class="ec-main">气动伤害加成 30.0%</div>
+              <div class="ec-sub"><span>攻击</span><b>7.9%</b></div>
+              <div class="ec-sub"><span>攻击</span><b>40</b></div>
+              <span class="ec-ok">✓</span>
+            </div>
+            <div class="echo-mini" style="--i:3">
+              <div class="ec-top">心傀 · 祈 <span class="cost">COST 1</span></div>
+              <div class="ec-main">攻击 18.0%</div>
+              <div class="ec-sub"><span>暴击</span><b>9.3%</b></div>
+              <div class="ec-sub"><span>共鸣效率</span><b>6.8%</b></div>
+              <span class="ec-ok">✓</span>
+            </div>
+            <div class="echo-mini" style="--i:4">
+              <div class="ec-top">金庭候 <span class="cost">COST 1</span></div>
+              <div class="ec-main">攻击 18.0%</div>
+              <div class="ec-sub"><span>暴击伤害</span><b>15.0%</b></div>
+              <div class="ec-sub"><span>生命</span><b>320</b></div>
+              <span class="ec-ok">✓</span>
+            </div>
+          </div>
+          <div class="scanline" aria-hidden="true"></div>
+          <div class="slot-diagram">
+            <span class="slot-dot">4C</span><span class="slot-dot">3C</span><span class="slot-dot">3C</span><span class="slot-dot">1C</span><span class="slot-dot">1C</span>
+            <span>5 槽 ×（主词条 + 第二主条 + 5 副词条档位）</span>
+            <span class="demo-note" style="margin-left:auto">界面示意 · 示例截图已验证</span>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="ocr-steps">
+            <div class="ocr-step"><span class="n">01</span><div><b>定位装配区域并自动分列 / 分行</b><span>基于 OCR 坐标与段落标题聚类，不依赖 COST 行是否全部识别；右侧漏检也能切出卡片。</span></div></div>
+            <div class="ocr-step"><span class="n">02</span><div><b>逐卡裁剪放大 · 彩色 + 灰度双通道</b><span>长截图保持原始分辨率，每张声骸卡放大识别；两路结果互补合并。</span></div></div>
+            <div class="ocr-step"><span class="n">03</span><div><b>词条归一化与档位校验</b><span>修正形近数字、多字误识与 OCR 错字；主词条 / 第二主条按 COST 校验，副词条映射到 8 档数值。</span></div></div>
+            <div class="ocr-step"><span class="n">04</span><div><b>模板与配装联动</b><span>复核后保存「主副词条模板」；副词条模板可从主副词条模板仅提取副词条生成，也可直接应用到草稿。</span></div></div>
+          </div>
+          <div class="card stack" style="gap:8px">
+            <div class="row"><span class="tag">主副词条模板</span><span class="tag cyan">副词条模板</span></div>
+            <p class="muted" style="margin:0;font-size:12px;line-height:1.7">一条模板保存五槽的 COST、主词条、第二主条与副词条；支持重命名、删除与套用到当前草稿。未知词条保留原值并给出复核提示。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · TIMELINE -->
+  <section class="slide" data-title="时间线 · Buff 覆盖率" data-desc="点击轴步高亮吃到的 Buff，点击 Buff 反查轴步">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">05 · Timeline &amp; Buffs</div>
+          <h2 class="slide-title">每个 Buff 的去向，<em>一眼看清。</em></h2>
+        </div>
+        <span class="tag violet" data-reveal>正向 / 反向追踪</span>
+      </div>
+      <div class="card timeline-demo" data-reveal style="--d:1">
+        <div class="tl-toolbar">
+          <span class="tag cyan">交互演示</span>
+          <span class="demo-note">点击任意轴步，或点击下方 Buff 行</span>
+          <button class="btn small" id="tlReset" type="button" style="margin-left:auto">重置选择</button>
+        </div>
+        <div class="tl-lane">
+          <div class="tl-lane-label">1号位 · 绯雪</div>
+          <div class="tl-track">
+            <button class="tl-step" type="button" data-step="1" style="grid-column:1 / span 1">#1 <small>0.0s</small></button>
+            <button class="tl-step" type="button" data-step="3" style="grid-column:3 / span 1">#3 <small>2.1s</small></button>
+            <button class="tl-step" type="button" data-step="5" style="grid-column:5 / span 1">#5 <small>4.2s</small></button>
+          </div>
+        </div>
+        <div class="tl-lane">
+          <div class="tl-lane-label">2号位 · 洛瑟菈</div>
+          <div class="tl-track">
+            <button class="tl-step" type="button" data-step="2" style="grid-column:2 / span 1">#2 <small>0.8s</small></button>
+            <button class="tl-step" type="button" data-step="6" style="grid-column:6 / span 1">#6 <small>5.6s</small></button>
+          </div>
+        </div>
+        <div class="tl-lane">
+          <div class="tl-lane-label">3号位 · 穗穗</div>
+          <div class="tl-track">
+            <button class="tl-step" type="button" data-step="4" style="grid-column:4 / span 1">#4 <small>3.4s</small></button>
+          </div>
+        </div>
+        <div class="tl-lane">
+          <div class="tl-lane-label">协同 · 折枝</div>
+          <div class="tl-track">
+            <span class="am-chip cyan" style="grid-column:3 / span 2;justify-content:center;border-color:color-mix(in srgb,var(--cyan) 35%,transparent);color:var(--cyan)">协同伤害轨 · 自动跟随触发</span>
+          </div>
+        </div>
+        <div class="tl-divider"></div>
+        <div class="tl-buff-head"><span>Buff 覆盖率 · 仅显示当前队伍与当前轴会触发的窗口</span><span>悬浮 / 点击查看</span></div>
+        <div class="tl-buff-list" id="tlBuffs">
+          <div class="tl-buff-row" data-buff="b1" data-steps="1,2,3,4,5,6" tabindex="0" role="button" aria-pressed="false">
+            <div class="tl-buff-name"><span class="cat">绯雪 · 武器</span><span class="nm">灼霜（附加效应）无视防御 +10.0%</span></div>
+            <div class="tl-buff-track"><span class="tl-bar" style="--s:1;--e:6"></span></div>
+            <span class="cov">82%</span>
+          </div>
+          <div class="tl-buff-row" data-buff="b2" data-steps="3,5" tabindex="0" role="button" aria-pressed="false">
+            <div class="tl-buff-name"><span class="cat">绯雪 · 共鸣链</span><span class="nm">霜渐层数增益 · 暴击伤害提升</span></div>
+            <div class="tl-buff-track"><span class="tl-bar" style="--s:2;--e:6"></span></div>
+            <span class="cov">64%</span>
+          </div>
+          <div class="tl-buff-row" data-buff="b3" data-steps="4" tabindex="0" role="button" aria-pressed="false">
+            <div class="tl-buff-name"><span class="cat">穗穗 · 声骸套装</span><span class="nm">隐世回光 · 治疗增益</span></div>
+            <div class="tl-buff-track"><span class="tl-bar" style="--s:1;--e:5"></span></div>
+            <span class="cov">55%</span>
+          </div>
+          <div class="tl-buff-row" data-buff="b4" data-steps="2,4,6" tabindex="0" role="button" aria-pressed="false">
+            <div class="tl-buff-name"><span class="cat">洛瑟菈 · 延奏</span><span class="nm">延奏 · 微光伤害加深</span></div>
+            <div class="tl-buff-track"><span class="tl-bar" style="--s:2;--e:6"></span></div>
+            <span class="cov">71%</span>
+          </div>
+          <div class="tl-buff-row" data-buff="b5" data-steps="1" tabindex="0" role="button" aria-pressed="false">
+            <div class="tl-buff-name"><span class="cat">队伍 · 其他</span><span class="nm">变奏入场 · 攻击提升</span></div>
+            <div class="tl-buff-track"><span class="tl-bar" style="--s:1;--e:2"></span></div>
+            <span class="cov">22%</span>
+          </div>
+        </div>
+        <div class="tl-info" id="tlInfo" aria-live="polite">点击任意轴步，高亮它<strong>实际吃到</strong>的 Buff；点击 Buff 反查读取它的轴步。</div>
+      </div>
+      <div class="grid-3" data-reveal style="--d:2">
+        <div class="card pillar"><div class="p-ico">≋</div><div><b>号位轴步 + 协同轨</b><span>1 / 2 / 3 号位各一行，不同角色协同攻击自动追加独立轨道。</span></div></div>
+        <div class="card pillar"><div class="p-ico">⊹</div><div><b>Buff 行统一命名</b><span>左侧分类 + 右侧名称，红线引出 Buff 名，与逐条 Buff 编辑器风格一致。</span></div></div>
+        <div class="card pillar"><div class="p-ico">↔</div><div><b>双向高亮</b><span>选中轴步：吃到的高亮、其余灰化；选中 Buff：读取它的轴步高亮。</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · ANALYSIS -->
+  <section class="slide" data-title="伤害构成与分析矩阵" data-desc="环形图、图例、异常效应 DoT 与 9 个分析页签">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">06 · Analysis Center</div>
+          <h2 class="slide-title">九个页签，<em>把伤害拆成多个维度。</em></h2>
+        </div>
+        <span class="tag cyan" data-reveal>环形图 + 图例联动</span>
+      </div>
+      <div class="analysis-layout" data-reveal style="--d:1">
+        <div class="card donut-panel">
+          <div class="row" style="justify-content:space-between">
+            <div class="dim-tabs" role="group" aria-label="切换伤害构成维度">
+              <button class="seg-btn is-active" type="button" data-dim="skill">技能类型</button>
+              <button class="seg-btn" type="button" data-dim="attr">伤害属性</button>
+              <button class="seg-btn" type="button" data-dim="owner">角色来源</button>
+            </div>
+            <span class="demo-note">点击切换维度</span>
+          </div>
+          <div class="donut-body">
+            <div class="donut-wrap">
+              <div class="donut" id="donut" role="img" aria-label="伤害构成环形图"></div>
+              <div class="donut-center" id="donutCenter"><b>100%</b><span>技能类型占比</span></div>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+          <p class="muted" style="margin:0;font-size:11.5px;line-height:1.65">角色伤害分布会统计该角色触发的<strong class="gold">异常效应 DoT</strong>；环形图前 7 项单独配色，其余合并为「其他 N 项」，图例与表格行同色对应。</p>
+        </div>
+        <div class="stack">
+          <div class="analysis-tabs">
+            <div class="mini-tab"><b>时间线</b><span>轴步、协同轨、Buff 覆盖率</span></div>
+            <div class="mini-tab hot"><b>伤害构成</b><span>环形占比、图例、维度切换</span></div>
+            <div class="mini-tab"><b>轴步与命中</b><span>逐击台账、固定高度滚动</span></div>
+            <div class="mini-tab"><b>Buff</b><span>逐条触发与覆盖率明细</span></div>
+            <div class="mini-tab"><b>效应</b><span>异常效应层数与伤害</span></div>
+            <div class="mini-tab"><b>技能文本</b><span>61 角色 Codex 风格图鉴</span></div>
+            <div class="mini-tab"><b>对比</b><span>方案叠图 + 链阶扫描</span></div>
+            <div class="mini-tab"><b>养成对比</b><span>内嵌展示，不再浮窗</span></div>
+            <div class="mini-tab"><b>多轴对比</b><span>配置 + 结果同页内嵌</span></div>
+          </div>
+          <div class="card stack" style="gap:8px">
+            <div class="row"><span class="tag">只读分析</span><span class="tag cyan">真实引擎投影</span><span class="tag violet">不会改动草稿</span></div>
+            <p class="muted" style="margin:0;font-size:12px;line-height:1.7">所有分析页都来自同一次真实引擎演算的只读结果：切换页签、打开角色伤害分布或对比视图，都不会反向修改当前输出轴。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 · COMPARE & SCAN -->
+  <section class="slide" data-title="方案叠图与链阶扫描" data-desc="最多 4 条叠图，35 格链阶真实引擎试算">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">07 · Compare &amp; Scan</div>
+          <h2 class="slide-title">同一套真实引擎，<em>跑出更多可能。</em></h2>
+        </div>
+        <span class="tag" data-reveal>方案叠图 × 链阶扫描</span>
+      </div>
+      <div class="compare-layout" data-reveal style="--d:1">
+        <div class="card curve-panel">
+          <div class="row" style="justify-content:space-between">
+            <div class="row"><span class="tag cyan">方案叠图</span><span class="dim" style="font-size:11px">最多 4 条 · 累计曲线 / 相对基准</span></div>
+            <span class="demo-note">点击图例显隐曲线</span>
+          </div>
+          <div class="curve-toggles">
+            <button class="curve-toggle" type="button" data-curve-toggle="c1" style="--c:var(--gold)" aria-pressed="true"><i></i>当前草稿</button>
+            <button class="curve-toggle" type="button" data-curve-toggle="c2" style="--c:var(--cyan)" aria-pressed="true"><i></i>01 赞菲光</button>
+            <button class="curve-toggle" type="button" data-curve-toggle="c3" style="--c:var(--violet)" aria-pressed="true"><i></i>链阶扫描 · C2</button>
+            <button class="curve-toggle" type="button" data-curve-toggle="c4" style="--c:var(--green)" aria-pressed="true"><i></i>可见预设</button>
+          </div>
+          <svg class="curve-svg" viewBox="0 0 520 232" role="img" aria-label="方案叠图累计伤害曲线示意">
+            <g aria-hidden="true">
+              <line class="gridline" x1="40" y1="20" x2="40" y2="204"></line>
+              <line class="gridline" x1="40" y1="204" x2="506" y2="204"></line>
+              <line class="gridline" x1="40" y1="160" x2="506" y2="160"></line>
+              <line class="gridline" x1="40" y1="116" x2="506" y2="116"></line>
+              <line class="gridline" x1="40" y1="72" x2="506" y2="72"></line>
+              <line class="gridline" x1="40" y1="28" x2="506" y2="28"></line>
+              <text class="axis-text" x="14" y="207">0</text>
+              <text class="axis-text" x="8" y="120">50</text>
+              <text class="axis-text" x="4" y="32">100%</text>
+              <text class="axis-text" x="40" y="221">0s</text>
+              <text class="axis-text" x="188" y="221">20s</text>
+              <text class="axis-text" x="338" y="221">40s</text>
+              <text class="axis-text" x="476" y="221">60s</text>
+            </g>
+            <path class="curve" data-curve="c1" style="--c:var(--gold);--d:0" d="M40 200 C80 190 96 152 130 146 C166 139 180 110 214 102 C252 93 276 82 316 72 C354 63 386 48 430 38 C462 30 486 26 504 24"></path>
+            <path class="curve" data-curve="c2" style="--c:var(--cyan);--d:1" d="M40 202 C76 195 98 166 132 158 C170 149 190 126 224 116 C262 105 292 94 330 82 C372 69 412 56 456 44 C476 38 492 34 504 31"></path>
+            <path class="curve" data-curve="c3" style="--c:var(--violet);--d:2" d="M40 203 C82 195 108 172 144 162 C184 151 208 134 244 124 C282 113 316 100 354 88 C392 76 430 62 470 50 C484 46 496 43 504 40"></path>
+            <path class="curve" data-curve="c4" style="--c:var(--green);--d:3" d="M40 204 C88 198 114 178 150 170 C188 162 214 142 250 132 C288 121 324 108 362 96 C398 84 438 72 478 60 C490 56 498 54 504 52"></path>
+          </svg>
+          <p class="muted" style="margin:0;font-size:11.5px;line-height:1.65">支持当前草稿、已保存方案与可见预设；每个角色可独立选链 / 阶。曲线数据来自真实引擎试算，切换叠加不会改动当前编辑草稿。</p>
+        </div>
+        <div class="card heat-panel">
+          <div class="row" style="justify-content:space-between">
+            <div class="row"><span class="tag violet">链阶扫描</span><span class="dim" style="font-size:11px">0–6 链 × 1–5 阶 = 35 格</span></div>
+            <span class="tag green">真实引擎试算</span>
+          </div>
+          <div class="hm-axis" aria-hidden="true"><span>C0</span><span>C1</span><span>C2</span><span>C3</span><span>C4</span><span>C5</span><span>C6</span></div>
+          <div class="heatmap" id="heatmap" role="group" aria-label="35 格链阶扫描热力图（交互示意）"></div>
+          <div class="hm-detail" id="hmDetail" aria-live="polite">点击任意格查看链 / 阶详情 <span class="demo-note">数值为交互示意</span></div>
+          <p class="muted" style="margin:0;font-size:11.5px;line-height:1.65">扫描结果可展开只读变体、查看详情或加入叠图；基准配置保持与当前方案一致，0 阶特殊规则不会丢失。</p>
+        </div>
+      </div>
+      <div class="phone-strip" data-reveal style="--d:2"><b>队伍对比</b> 养成对比与多轴对比已迁入输出轴分析页，并改为与同级页签一致的内嵌展示，不再以浮窗打开。</div>
+    </div>
+  </section>
+
+  <!-- 09 · CODEX -->
+  <section class="slide" data-title="技能文本 · Codex" data-desc="60 角色技能图鉴，与行检查器同风格">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">08 · Skill Codex</div>
+          <h2 class="slide-title">技能文本，<em>像图鉴一样可查。</em></h2>
+        </div>
+        <span class="tag violet" data-reveal>61 个角色收录</span>
+      </div>
+      <div class="codex-layout" data-reveal style="--d:1">
+        <div class="codex-panel">
+          <div class="codex-panel-head">
+            <span class="cm-mark">✦</span>
+            <b>角色技能文本 · 绯雪</b>
+            <span>CODEX / 技能原文</span>
+          </div>
+          <div class="codex-panel-body">
+            <div class="skill-label">共鸣技能 · 当前技能</div>
+            <h4>共鸣技能 · 常世身</h4>
+            <p>施放后造成<mark>冷凝伤害</mark>，并附加<mark>霜渐效应</mark>；根据当前层数获得对应强化。命中时读取状态层数，消耗 1 层并触发增益效果。</p>
+            <div class="codex-cats">
+              <span class="codex-cat">常态攻击</span>
+              <span class="codex-cat on">共鸣技能</span>
+              <span class="codex-cat">共鸣解放</span>
+              <span class="codex-cat">共鸣回路</span>
+              <span class="codex-cat">固有技能</span>
+              <span class="codex-cat">共鸣链文本</span>
+            </div>
+          </div>
+        </div>
+        <div class="codex-side">
+          <div class="codex-point"><span class="cp-ico">✦</span><div><b>分析页独立入口</b><span>分析中心新增「技能文本」页签，页头同时提供快捷按钮，随时打开当前轴角色图鉴。</span></div></div>
+          <div class="codex-point"><span class="cp-ico">◇</span><div><b>分类清晰 · 离线可用</b><span>按常态攻击、共鸣技能、共鸣解放、共鸣回路、固有技能、共鸣链文本整理；数据来自本地生成。</span></div></div>
+          <div class="codex-point"><span class="cp-ico">▤</span><div><b>行检查器同款风格</b><span>技能原文下拉采用深色面板、金色标题与当前技能高亮，阅读体验统一。</span></div></div>
+          <div class="codex-point"><span class="cp-ico">⌄</span><div><b>说明默认收起</b><span>释放前设置说明与逐条 Buff 目录默认折叠，需要时再展开查看。</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · CALCULATION -->
+  <section class="slide" data-title="计算口径与轴级输入" data-desc="只显示当前轴角色相关项，隐藏值不丢失">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">09 · Calculation</div>
+          <h2 class="slide-title">只看相关的输入，<em>口径一分不改。</em></h2>
+        </div>
+        <span class="tag green" data-reveal>原版引擎数值口径不变</span>
+      </div>
+      <div class="filter-layout" data-reveal style="--d:1">
+        <div class="card filter-board">
+          <div class="filter-group-title"><span>当前轴角色 · 显示相关项</span><b id="filterShownCount">4 项</b></div>
+          <div class="chip-cloud">
+            <span class="fchip"><i></i>绯雪 · 延奏层数</span>
+            <span class="fchip"><i></i>绯雪 · 入场增益</span>
+            <span class="fchip"><i></i>技能分段模式</span>
+            <span class="fchip"><i></i>穗穗 · 声骸层数</span>
+            <span class="fchip"><i></i>洛瑟菈 · 延奏窗口</span>
+          </div>
+          <div class="filter-group-title" style="margin-top:4px"><span>其他角色 · 自动隐藏（保留原值）</span><b>不丢失</b></div>
+          <div class="chip-cloud">
+            <span class="fchip hide" style="--d:0"><i></i>清宵 · 共鸣解放条件</span>
+            <span class="fchip hide" style="--d:1"><i></i>赞妮 · 焰光层数</span>
+            <span class="fchip hide" style="--d:2"><i></i>相里要 · 能量阈值</span>
+            <span class="fchip hide" style="--d:3"><i></i>守岸人 · 延奏增益</span>
+            <span class="fchip hide" style="--d:4"><i></i>折枝 · 协同条件</span>
+          </div>
+          <div class="filter-note"><span>↺</span><div><b>隐藏 ≠ 清空</b>：提交表单时只合并当前可见字段，`settings.axisInputs` 中的其他角色原值继续保留，切换方案或角色后自动恢复。</div></div>
+        </div>
+        <div class="stack">
+          <div class="card engine-flow">
+            <div class="engine-row"><div class="er-k">同源引擎</div><div class="er-v"><b>原版伤害公式</b>、资源流转、Buff 判定、异常效应与逐击台账</div></div>
+            <div class="engine-row"><div class="er-k">UI 层</div><div class="er-v">只读投影、轴级输入过滤、图表与多视图展示</div></div>
+            <div class="engine-row"><div class="er-k">存档</div><div class="er-v">沿用原有存档与用户工作区结构，不移动用户数据</div></div>
+            <div class="engine-row"><div class="er-k">边界</div><div class="er-v">分析页只读；编辑草稿与已保存方案分离，覆盖规则明确可见</div></div>
+          </div>
+          <div class="card stack" style="gap:8px">
+            <div class="row"><span class="tag">条件只决定是否生效</span><span class="tag cyan">不写入资源层数</span></div>
+            <p class="muted" style="margin:0;font-size:12px;line-height:1.7">目标与计算口径、释放前设置与行内条件都仍由原版规则读取；界面只负责把复杂口径拆开讲清楚。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 · APPEARANCE -->
+  <section class="slide" data-title="外观与响应式布局" data-desc="主题、氛围、密度与桌面/手机布局">
+    <div class="slide-inner">
+      <div class="slide-head">
+        <div>
+          <div class="slide-kicker">10 · Appearance &amp; Layout</div>
+          <h2 class="slide-title">风格可换，<em>信息结构不散。</em></h2>
+        </div>
+        <span class="tag" data-reveal>主题 × 氛围 × 密度</span>
+      </div>
+      <div class="theme-layout" data-reveal style="--d:1">
+        <div class="card stack">
+          <div class="row" style="justify-content:space-between">
+            <span class="dim" style="font-size:11px">点击切换主题 · 当前演示页实时预览</span>
+            <span class="demo-note">6 套主题</span>
+          </div>
+          <div class="theme-swatches" role="group" aria-label="切换演示主题">
+            <button class="theme-swatch is-active" type="button" data-theme-pick="deep" aria-pressed="true">
+              <span class="bars"><i style="background:#0d1117"></i><i style="background:#161d2b"></i><i style="background:#e8a33d"></i><i style="background:#5ec8e6"></i></span>
+              <b>鸣潮原版</b><span>深海蓝 + 金色</span>
+            </button>
+            <button class="theme-swatch" type="button" data-theme-pick="abyss" aria-pressed="false">
+              <span class="bars"><i style="background:#0a0c17"></i><i style="background:#151a31"></i><i style="background:#b79bff"></i><i style="background:#7ed7f2"></i></span>
+              <b>紫晶夜</b><span>深紫 + 冷蓝</span>
+            </button>
+            <button class="theme-swatch" type="button" data-theme-pick="forest" aria-pressed="false">
+              <span class="bars"><i style="background:#0b1310"></i><i style="background:#14271f"></i><i style="background:#8fcf99"></i><i style="background:#75d5cf"></i></span>
+              <b>墨绿夜</b><span>松绿 + 青瓷</span>
+            </button>
+            <button class="theme-swatch" type="button" data-theme-pick="ember" aria-pressed="false">
+              <span class="bars"><i style="background:#130f0c"></i><i style="background:#271e16"></i><i style="background:#e8a35a"></i><i style="background:#d7a77b"></i></span>
+              <b>暖棕夜</b><span>炭棕 + 琥珀</span>
+            </button>
+            <button class="theme-swatch" type="button" data-theme-pick="frost" aria-pressed="false">
+              <span class="bars"><i style="background:#0a121a"></i><i style="background:#132433"></i><i style="background:#86c9ff"></i><i style="background:#7ce6f0"></i></span>
+              <b>霜蓝夜</b><span>冰蓝 + 青绿</span>
+            </button>
+            <button class="theme-swatch" type="button" data-theme-pick="crimson" aria-pressed="false">
+              <span class="bars"><i style="background:#150b0e"></i><i style="background:#2a141b"></i><i style="background:#f08a8a"></i><i style="background:#e2a8c0"></i></span>
+              <b>绯红夜</b><span>暗红 + 玫瑰</span>
+            </button>
+          </div>
+          <div class="row" style="justify-content:space-between;margin-top:2px">
+            <span class="dim" style="font-size:11px">氛围背景</span>
+            <div class="atmo-row" role="group" aria-label="切换氛围">
+              <button class="atmo-btn" type="button" data-atmo-pick="plain" aria-pressed="false">极简</button>
+              <button class="atmo-btn is-active" type="button" data-atmo-pick="aurora" aria-pressed="true">极光</button>
+              <button class="atmo-btn" type="button" data-atmo-pick="grid" aria-pressed="false">网格</button>
+              <button class="atmo-btn" type="button" data-atmo-pick="vignette" aria-pressed="false">暗角</button>
+            </div>
+          </div>
+          <p class="muted" style="margin:0;font-size:11.5px;line-height:1.65">默认配色对齐原版 <span class="mono">鸣潮伤害模拟器.html</span>；主题与氛围写入 tokens，图表、卡片、边框和强调色一起联动。另有舒适 / 紧凑两档密度与强调色预设。</p>
+        </div>
+        <div class="stack">
+          <div class="card layout-points">
+            <div class="layout-point">页面全宽用满，桌面轴编辑区与右侧队伍配置底边对齐</div>
+            <div class="layout-point">手机端状态列横向查看，更多菜单固定定位不被滚动容器裁剪</div>
+            <div class="layout-point">长说明与逐条 Buff 默认折叠，重要数据始终留在第一屏</div>
+            <div class="layout-point">伤害构成、时间线、叠图与热力图共享同一套语义色</div>
+            <div class="layout-point">所有动效遵循 <span class="mono">prefers-reduced-motion</span>，并提供打印 / PDF 样式</div>
+          </div>
+          <div class="grid-2" style="gap:10px">
+            <div class="card" style="padding:12px"><b class="gold" style="font-size:12px">桌面</b><p class="muted" style="margin:4px 0 0;font-size:11px;line-height:1.6">全宽布局、固定高度滚动区、底边对齐、固定表格头。</p></div>
+            <div class="card" style="padding:12px"><b class="cyan" style="font-size:12px">手机</b><p class="muted" style="margin:4px 0 0;font-size:11px;line-height:1.6">卡片式轴表、大触控高度、状态横滑、更多菜单可点。</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 · FINAL -->
+  <section class="slide" data-title="开始使用" data-desc="入口、快捷键与演示结束页">
+    <div class="slide-inner final-inner">
+      <div class="cover-badge" data-reveal style="--d:0"><i></i>READY TO CALCULATE</div>
+      <h2 class="final-title" data-reveal style="--d:1">现在，打开 Vue 版<span>算一条轴。</span></h2>
+      <p class="final-sub" data-reveal style="--d:2">从配装到输出轴，从单次伤害到多轴对比，所有视图都服务于同一个目标：让每一次伤害都有据可查。</p>
+      <div class="route-grid" data-reveal style="--d:3">
+        <a class="route-card" href="./index.html#axis" target="_blank" rel="noopener"><b>输出轴编辑</b><code>#axis</code><span>录入技能、时间与状态，逐行查看命中与 Buff。</span></a>
+        <a class="route-card" href="./index.html#analysis" target="_blank" rel="noopener"><b>输出轴分析</b><code>#analysis</code><span>时间线、伤害构成、方案叠图、链阶扫描与技能文本。</span></a>
+        <a class="route-card" href="./index.html#echo-import" target="_blank" rel="noopener"><b>配装图片导入</b><code>#echo-import</code><span>离线识别声骸主副词条，保存并复用模板。</span></a>
+        <a class="route-card" href="./index.html#team" target="_blank" rel="noopener"><b>队伍与配装</b><code>#team</code><span>武器、共鸣链、声骸套装与主副词条配置。</span></a>
+      </div>
+      <div class="final-actions" data-reveal style="--d:4">
+        <a class="btn primary" href="./index.html" target="_blank" rel="noopener">打开计算器 ↗</a>
+        <button class="btn" id="restartDeck" type="button">重新开始导览 ↺</button>
+      </div>
+      <p class="dim" data-reveal style="--d:5;margin:0;font-size:11px">鸣潮 · 输出轴伤害模拟器 / Vue 重构版 · 单文件离线演示页 · 使用 ← → / Space 翻页，O 打开总览</p>
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+  'use strict';
+
+  /* ============ DECK CONTROLLER ============ */
+  const slides = [...document.querySelectorAll('.slide')];
+  const total = slides.length;
+  const dotsWrap = document.getElementById('slideDots');
+  const progressFill = document.getElementById('progressFill');
+  const currentNum = document.getElementById('currentNum');
+  const totalNum = document.getElementById('totalNum');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const overview = document.getElementById('overview');
+  const overviewGrid = document.getElementById('overviewGrid');
+  const overviewBtn = document.getElementById('overviewBtn');
+  const overviewClose = document.getElementById('overviewClose');
+  const autoplayBtn = document.getElementById('autoplayBtn');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const pad = value => String(value).padStart(2, '0');
+  let index = 0;
+  let overviewOpen = false;
+  let overviewHideTimer = null;
+  let autoplayTimer = null;
+  let slide6Seen = false;
+
+  totalNum.textContent = pad(total);
+
+  slides.forEach((slide, i) => {
+    slide.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
+    if (i !== 0) slide.setAttribute('inert', '');
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'dot';
+    dot.setAttribute('aria-label', `第 ${i + 1} 页：${slide.dataset.title || '幻灯片'}`);
+    dot.addEventListener('click', () => go(i, { user: true }));
+    dotsWrap.appendChild(dot);
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'ov-card';
+    card.innerHTML = `<span class="ov-index">${pad(i + 1)}</span><span class="ov-title"></span><span class="ov-desc"></span>`;
+    card.querySelector('.ov-title').textContent = slide.dataset.title || `第 ${i + 1} 页`;
+    card.querySelector('.ov-desc').textContent = slide.dataset.desc || '';
+    card.addEventListener('click', () => { go(i, { user: true }); closeOverview(); });
+    overviewGrid.appendChild(card);
+  });
+
+  const dots = [...dotsWrap.children];
+  const overviewCards = [...overviewGrid.children];
+
+  function go(next, { user = false, updateHash = true } = {}) {
+    const target = Math.max(0, Math.min(total - 1, next));
+    index = target;
+    slides.forEach((slide, i) => {
+      const active = i === index;
+      slide.classList.toggle('is-active', active);
+      slide.setAttribute('aria-hidden', String(!active));
+      if (active) slide.removeAttribute('inert');
+      else slide.setAttribute('inert', '');
+      if (active) slide.scrollTop = 0;
+    });
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === index);
+      if (i === index) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
+    overviewCards.forEach((card, i) => card.classList.toggle('is-current', i === index));
+    currentNum.textContent = pad(index + 1);
+    progressFill.style.width = `${((index + 1) / total) * 100}%`;
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === total - 1;
+    if (updateHash) {
+      try { history.replaceState(null, '', `#slide-${index + 1}`); } catch (error) { /* file:// 等环境忽略 */ }
+    }
+    if (index === 5) {
+      if (!slide6Seen) { slide6Seen = true; resetTimeline(); }
+    }
+    if (user && autoplayTimer) restartAutoplay();
+  }
+
+  function next() { go(index + 1, { user: true }); }
+  function prev() { go(index - 1, { user: true }); }
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+  document.getElementById('startDeck')?.addEventListener('click', () => go(1, { user: true }));
+  document.getElementById('restartDeck')?.addEventListener('click', () => go(0, { user: true }));
+
+  /* ============ OVERVIEW ============ */
+  function openOverview() {
+    clearTimeout(overviewHideTimer);
+    overviewOpen = true;
+    overview.hidden = false;
+    requestAnimationFrame(() => overview.classList.add('is-open'));
+    overviewBtn.setAttribute('aria-pressed', 'true');
+    overviewClose.focus({ preventScroll: true });
+  }
+  function closeOverview() {
+    if (!overviewOpen) return;
+    overviewOpen = false;
+    overview.classList.remove('is-open');
+    overviewBtn.setAttribute('aria-pressed', 'false');
+    overviewHideTimer = setTimeout(() => { overview.hidden = true; }, 260);
+    overviewBtn.focus({ preventScroll: true });
+  }
+  overviewBtn.addEventListener('click', () => overviewOpen ? closeOverview() : openOverview());
+  overviewClose.addEventListener('click', closeOverview);
+  overview.addEventListener('click', event => { if (event.target === overview) closeOverview(); });
+
+  /* ============ AUTOPLAY & FULLSCREEN ============ */
+  const AUTOPLAY_MS = 9500;
+  function updateAutoplayButton() {
+    const running = Boolean(autoplayTimer);
+    autoplayBtn.setAttribute('aria-pressed', String(running));
+    autoplayBtn.querySelector('.glyph').textContent = running ? '⏸' : '▶';
+    autoplayBtn.querySelector('.label').textContent = running ? '暂停' : '自动播放';
+  }
+  function startAutoplay() {
+    if (autoplayTimer) return;
+    autoplayTimer = setInterval(() => {
+      if (overviewOpen) return;
+      go(index >= total - 1 ? 0 : index + 1);
+    }, AUTOPLAY_MS);
+    updateAutoplayButton();
+  }
+  function stopAutoplay() {
+    if (!autoplayTimer) return;
+    clearInterval(autoplayTimer);
+    autoplayTimer = null;
+    updateAutoplayButton();
+  }
+  function restartAutoplay() {
+    if (!autoplayTimer) return;
+    clearInterval(autoplayTimer);
+    autoplayTimer = setInterval(() => {
+      if (overviewOpen) return;
+      go(index >= total - 1 ? 0 : index + 1);
+    }, AUTOPLAY_MS);
+  }
+  autoplayBtn.addEventListener('click', () => autoplayTimer ? stopAutoplay() : startAutoplay());
+
+  async function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch (error) { /* 浏览器拒绝或环境不支持时保持原状 */ }
+  }
+  fullscreenBtn.addEventListener('click', toggleFullscreen);
+  document.addEventListener('fullscreenchange', () => {
+    const active = Boolean(document.fullscreenElement);
+    fullscreenBtn.setAttribute('aria-pressed', String(active));
+    fullscreenBtn.querySelector('.label').textContent = active ? '退出全屏' : '全屏';
+  });
+
+  /* ============ KEYBOARD & TOUCH ============ */
+  document.addEventListener('keydown', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (overviewOpen) {
+      if (event.key === 'Escape') { event.preventDefault(); closeOverview(); }
+      return;
+    }
+    const target = event.target;
+    const tag = (target?.tagName || '').toLowerCase();
+    const editing = tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable;
+    if (editing) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown' || event.key === 'PageDown') {
+      event.preventDefault(); next(); return;
+    }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' || event.key === 'PageUp') {
+      event.preventDefault(); prev(); return;
+    }
+    if (event.key === ' ' || event.key === 'Spacebar') {
+      if (target?.closest('button, a, [role="button"]')) return;
+      event.preventDefault(); next(); return;
+    }
+    if (event.key === 'Home') { event.preventDefault(); go(0, { user: true }); return; }
+    if (event.key === 'End') { event.preventDefault(); go(total - 1, { user: true }); return; }
+    if (event.key === 'o' || event.key === 'O') { event.preventDefault(); openOverview(); return; }
+    if (event.key === 'f' || event.key === 'F') { event.preventDefault(); toggleFullscreen(); }
+  });
+
+  let touchStart = null;
+  document.addEventListener('touchstart', event => {
+    if (overviewOpen || event.touches.length !== 1) { touchStart = null; return; }
+    const touch = event.touches[0];
+    touchStart = { x: touch.clientX, y: touch.clientY, time: Date.now(), target: event.target };
+  }, { passive: true });
+  document.addEventListener('touchend', event => {
+    if (!touchStart || overviewOpen) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - touchStart.x;
+    const dy = touch.clientY - touchStart.y;
+    const elapsed = Date.now() - touchStart.time;
+    if (elapsed > 650 || Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+    if (touchStart.target?.closest('button, a, [role="button"]')) return;
+    if (dx < 0) next(); else prev();
+  }, { passive: true });
+
+  /* ============ SLIDE 6 · TIMELINE DEMO ============ */
+  const tlSteps = [...document.querySelectorAll('.tl-step')];
+  const tlBuffRows = [...document.querySelectorAll('.tl-buff-row')];
+  const tlInfo = document.getElementById('tlInfo');
+  const TL_DEFAULT_INFO = '点击任意轴步，高亮它<strong>实际吃到</strong>的 Buff；点击 Buff 反查读取它的轴步。';
+
+  function resetTimeline() {
+    tlSteps.forEach(step => step.classList.remove('is-selected', 'is-read', 'is-muted'));
+    tlBuffRows.forEach(row => {
+      row.classList.remove('is-eaten', 'is-muted', 'is-buff-selected');
+      row.setAttribute('aria-pressed', 'false');
+    });
+    if (tlInfo) tlInfo.innerHTML = TL_DEFAULT_INFO;
+  }
+  function pickStep(stepNumber) {
+    resetTimeline();
+    let eaten = 0;
+    tlSteps.forEach(step => { if (step.dataset.step === stepNumber) step.classList.add('is-selected'); });
+    tlBuffRows.forEach(row => {
+      const steps = (row.dataset.steps || '').split(',').filter(Boolean);
+      if (steps.includes(stepNumber)) {
+        row.classList.add('is-eaten');
+        eaten += 1;
+      } else {
+        row.classList.add('is-muted');
+      }
+    });
+    if (tlInfo) tlInfo.innerHTML = `选中第 <strong>${stepNumber}</strong> 步 · 实际吃到 <strong>${eaten}</strong> 条 Buff；其余 Buff 已灰化。`;
+  }
+  function pickBuff(row) {
+    resetTimeline();
+    const steps = (row.dataset.steps || '').split(',').filter(Boolean);
+    const name = row.querySelector('.nm')?.textContent || 'Buff';
+    row.classList.add('is-buff-selected');
+    row.setAttribute('aria-pressed', 'true');
+    tlSteps.forEach(step => {
+      if (steps.includes(step.dataset.step)) step.classList.add('is-read');
+      else step.classList.add('is-muted');
+    });
+    if (tlInfo) tlInfo.innerHTML = `<strong>${name}</strong> · 被第 <strong>${steps.join('、')}</strong> 步读取。`;
+  }
+  tlSteps.forEach(step => step.addEventListener('click', () => pickStep(step.dataset.step)));
+  tlBuffRows.forEach(row => {
+    row.addEventListener('click', () => pickBuff(row));
+    row.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        pickBuff(row);
+      }
+    });
+  });
+  document.getElementById('tlReset')?.addEventListener('click', resetTimeline);
+
+  /* ============ SLIDE 7 · DONUT DISTRIBUTION ============ */
+  const donut = document.getElementById('donut');
+  const donutCenter = document.getElementById('donutCenter');
+  const donutLegend = document.getElementById('donutLegend');
+  const DONUT_DATA = {
+    skill: {
+      label: '技能类型占比',
+      slices: [
+        ['共鸣解放', 38, 'var(--gold)'],
+        ['共鸣技能', 24, 'var(--cyan)'],
+        ['普攻 / 重击', 21, 'var(--violet)'],
+        ['协同 / 延奏', 10, 'var(--green)'],
+        ['异常效应', 7, 'var(--red)'],
+      ],
+    },
+    attr: {
+      label: '伤害属性占比',
+      slices: [
+        ['冷凝伤害', 44, 'var(--cyan)'],
+        ['气动伤害', 27, 'var(--green)'],
+        ['热熔伤害', 18, 'var(--red)'],
+        ['异常效应', 7, 'var(--gold)'],
+        ['其他', 4, 'var(--violet)'],
+      ],
+    },
+    owner: {
+      label: '角色来源占比',
+      slices: [
+        ['绯雪', 48, 'var(--gold)'],
+        ['穗穗', 23, 'var(--green)'],
+        ['洛瑟菈', 17, 'var(--cyan)'],
+        ['异常效应 DoT', 12, 'var(--violet)'],
+      ],
+    },
+  };
+  function renderDonut(dim) {
+    const data = DONUT_DATA[dim] || DONUT_DATA.skill;
+    const sum = data.slices.reduce((totalValue, item) => totalValue + item[1], 0) || 1;
+    let cursor = 0;
+    const stops = data.slices.map(([, value, color]) => {
+      const start = cursor;
+      cursor += (value / sum) * 360;
+      return `${color} ${start.toFixed(2)}deg ${cursor.toFixed(2)}deg`;
+    });
+    donut.style.background = `conic-gradient(${stops.join(', ')})`;
+    donut.setAttribute('aria-label', `伤害构成环形图：${data.label}`);
+    if (donutCenter) donutCenter.querySelector('span').textContent = data.label;
+    donutLegend.innerHTML = data.slices.map(([name, value, color]) =>
+      `<div class="legend-row"><i style="background:${color}"></i><span>${name}</span><b>${Math.round((value / sum) * 100)}%</b></div>`
+    ).join('');
+    document.querySelectorAll('[data-dim]').forEach(button => {
+      const active = button.dataset.dim === dim;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+  document.querySelectorAll('[data-dim]').forEach(button => {
+    button.addEventListener('click', () => renderDonut(button.dataset.dim));
+  });
+  if (donut && donutLegend) renderDonut('skill');
+
+  /* ============ SLIDE 8 · CURVES & HEATMAP ============ */
+  document.querySelectorAll('[data-curve-toggle]').forEach(button => {
+    button.addEventListener('click', () => {
+      const id = button.dataset.curveToggle;
+      const visible = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(visible));
+      document.querySelectorAll(`.curve-svg [data-curve="${id}"]`).forEach(path => {
+        path.classList.toggle('hidden', !visible);
+      });
+    });
+  });
+
+  const heatmap = document.getElementById('heatmap');
+  const hmDetail = document.getElementById('hmDetail');
+  if (heatmap) {
+    for (let step = 1; step <= 5; step++) {
+      for (let chain = 0; chain <= 6; chain++) {
+        const value = Math.round(100 + chain * 9 + (step - 1) * 5 + chain * (step - 1) * 0.6);
+        const heat = Math.round(8 + ((value - 100) / 86) * 44);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'hm-cell';
+        cell.dataset.chain = String(chain);
+        cell.dataset.step = String(step);
+        cell.style.setProperty('--heat', `${heat}%`);
+        cell.textContent = String(value);
+        cell.title = `${chain} 链 · ${step} 阶`;
+        cell.setAttribute('aria-label', `${chain} 链 ${step} 阶，示意指数 ${value}`);
+        cell.addEventListener('click', () => {
+          heatmap.querySelectorAll('.hm-cell.is-picked').forEach(item => item.classList.remove('is-picked'));
+          cell.classList.add('is-picked');
+          if (hmDetail) hmDetail.innerHTML = `<span><b>${chain} 链 · ${step} 阶</b> · 只读配置变体 <span class="dim">（数值为交互示意）</span></span><span class="tag green">加入叠图 +</span>`;
+        });
+        heatmap.appendChild(cell);
+      }
+    }
+  }
+
+  /* ============ SLIDE 11 · THEME & ATMOSPHERE PREVIEW ============ */
+  const themeButtons = [...document.querySelectorAll('[data-theme-pick]')];
+  themeButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const theme = button.dataset.themePick;
+      document.documentElement.dataset.deckTheme = theme;
+      themeButtons.forEach(item => {
+        const active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+    });
+  });
+  const atmoButtons = [...document.querySelectorAll('[data-atmo-pick]')];
+  atmoButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      const atmo = button.dataset.atmoPick;
+      document.documentElement.dataset.deckAtmos = atmo;
+      atmoButtons.forEach(item => {
+        const active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+    });
+  });
+
+  /* ============ INIT ============ */
+  const hashMatch = /^#slide-(\d+)$/.exec(location.hash || '');
+  if (hashMatch) {
+    const start = Number(hashMatch[1]) - 1;
+    if (start >= 0 && start < total) index = start;
+  }
+  go(index, { updateHash: false });
+})();
+</script>
+</body>
+</html>

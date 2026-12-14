@@ -1,0 +1,750 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/达妮娅@c6",
+ "chr": "达妮娅",
+ "key": "达妮娅",
+ "chain": 6,
+ "multiChain": true,
+ "panels": [
+  {
+   "chr": "达妮娅",
+   "spec": {
+    "key": "达妮娅",
+    "set": "bbfs",
+    "setName": "斑驳粉饰之沫",
+    "setAlt": [
+     "剪心辑梦之影",
+     "剪心辑梦之影"
+    ],
+    "weaponName": "赝作的矮星",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★热熔增伤",
+     "3★热熔增伤",
+     "4★暴击伤害"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "热熔增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "热熔增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.5,
+   "chr": "达妮娅",
+   "skill": "变01"
+  },
+  {
+   "t": 1,
+   "chr": "达妮娅",
+   "skill": "a11"
+  },
+  {
+   "t": 1.6,
+   "chr": "达妮娅",
+   "skill": "a12"
+  },
+  {
+   "t": 2.2,
+   "chr": "达妮娅",
+   "skill": "a13"
+  },
+  {
+   "t": 2.8,
+   "chr": "达妮娅",
+   "skill": "a14"
+  },
+  {
+   "t": 3.4,
+   "chr": "达妮娅",
+   "skill": "e01"
+  },
+  {
+   "t": 4,
+   "chr": "达妮娅",
+   "skill": "z01"
+  },
+  {
+   "t": 4.6,
+   "chr": "达妮娅",
+   "skill": "r01"
+  },
+  {
+   "t": 5.2,
+   "chr": "达妮娅",
+   "skill": "r02",
+   "res": 3
+  },
+  {
+   "t": 6,
+   "chr": "达妮娅",
+   "skill": "r21"
+  },
+  {
+   "t": 7,
+   "chr": "达妮娅",
+   "skill": "z11"
+  },
+  {
+   "t": 8,
+   "chr": "达妮娅",
+   "skill": "e11"
+  },
+  {
+   "t": 9,
+   "chr": "达妮娅",
+   "skill": "延1"
+  },
+  {
+   "t": 30.5,
+   "chr": "达妮娅",
+   "skill": "a04"
+  },
+  {
+   "t": 31,
+   "chr": "达妮娅",
+   "skill": "e01"
+  },
+  {
+   "t": 32,
+   "chr": "达妮娅",
+   "skill": "r31"
+  },
+  {
+   "t": 34,
+   "chr": "达妮娅",
+   "skill": "r11"
+  },
+  {
+   "t": 36,
+   "chr": "达妮娅",
+   "skill": "谐1"
+  }
+ ],
+ "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
+ "expect": {
+  "cum": 947403,
+  "cumRaw": 947402.579,
+  "hits": [
+   {
+    "sid": "变01",
+    "idx": 1,
+    "dmg": 9447.351,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 2,
+    "dmg": 7888.248,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "a12",
+    "idx": 3,
+    "dmg": 20264.005,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "a13",
+    "idx": 4,
+    "dmg": 13479.809,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "a14",
+    "idx": 5,
+    "dmg": 25594.136,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 6,
+    "dmg": 192068.857,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "z01",
+    "idx": 7,
+    "dmg": 23774.779,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r01",
+    "idx": 8,
+    "dmg": 20980.018,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_r01",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r02",
+    "idx": 9,
+    "dmg": 95188.896,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_r01",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r21",
+    "idx": 10,
+    "dmg": 73360.207,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c5_dmg",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 11,
+    "dmg": 29675.86,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_c6_elem",
+     "dania_entropy_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 12,
+    "dmg": 20550.868,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_c6_elem",
+     "dania_entropy_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 13,
+    "dmg": 0,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_c6_elem",
+     "dania_entropy_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "a04",
+    "idx": 14,
+    "dmg": 7689.351,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_echo_atk",
+     "da_yy_pb",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 15,
+    "dmg": 8297.733,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_echo_atk",
+     "da_yy_pb",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r31",
+    "idx": 16,
+    "dmg": 188806.006,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c3_r31",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "da_yy_pb",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 17,
+    "dmg": 19636.719,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 18,
+    "dmg": 19636.719,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "谐1",
+    "idx": 19,
+    "dmg": 0,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_r01",
+     "da_c3_r31",
+     "da_c5_dmg",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 20,
+    "dmg": 19636.719,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "da_yy_pb",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 21,
+    "dmg": 19636.719,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:0",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 22,
+    "dmg": 19612.203,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 23,
+    "dmg": 19612.203,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 24,
+    "dmg": 19612.203,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:1",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 25,
+    "dmg": 18238.243,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 26,
+    "dmg": 18238.243,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 27,
+    "dmg": 18238.243,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 28,
+    "dmg": 18238.243,
+    "buffIds": [
+     "bbfs_p5a",
+     "da_c1_cdm",
+     "da_c2_elem_达妮娅",
+     "da_c2_jian_res",
+     "da_c6_atk_dyn",
+     "da_c6_elem_dyn",
+     "da_echo_atk",
+     "dania_etch_elem",
+     "wp:da:top:atk"
+    ]
+   }
+  ],
+  "hitCount": 28,
+  "effTotal": 52004.573
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+}

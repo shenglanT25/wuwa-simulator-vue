@@ -1,0 +1,436 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/莫特斐@c6",
+ "chr": "莫特斐",
+ "key": "莫特斐",
+ "chain": 6,
+ "multiChain": true,
+ "panels": [
+  {
+   "chr": "莫特斐",
+   "spec": {
+    "key": "莫特斐",
+    "set": "qingyun",
+    "setName": "轻云出月",
+    "setAlt": [],
+    "weaponName": "停驻之烟",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★热熔增伤",
+     "3★热熔增伤",
+     "4★暴击率"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "热熔增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "热熔增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.4,
+   "chr": "莫特斐",
+   "skill": "a1"
+  },
+  {
+   "t": 0.9,
+   "chr": "莫特斐",
+   "skill": "e01"
+  },
+  {
+   "t": 1.4,
+   "chr": "莫特斐",
+   "skill": "a5"
+  },
+  {
+   "t": 2,
+   "chr": "莫特斐",
+   "skill": "r01"
+  },
+  {
+   "t": 3,
+   "chr": "莫特斐",
+   "skill": "r11"
+  },
+  {
+   "t": 3.8,
+   "chr": "莫特斐",
+   "skill": "e11"
+  },
+  {
+   "t": 4.4,
+   "chr": "莫特斐",
+   "skill": "变1"
+  },
+  {
+   "t": 5.2,
+   "chr": "莫特斐",
+   "skill": "延1"
+  }
+ ],
+ "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
+ "expect": {
+  "cum": 56724,
+  "cumRaw": 56724.299,
+  "hits": [
+   {
+    "sid": "a1",
+    "idx": 1,
+    "dmg": 1804.314,
+    "buffIds": [
+     "qingyun_p2",
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 2,
+    "dmg": 8133.348,
+    "buffIds": [
+     "qingyun_p2",
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 3,
+    "dmg": 594.153,
+    "buffIds": [
+     "qingyun_p2",
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 4,
+    "dmg": 594.153,
+    "buffIds": [
+     "qingyun_p2",
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 5,
+    "dmg": 594.153,
+    "buffIds": [
+     "qingyun_p2",
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 6,
+    "dmg": 594.153,
+    "buffIds": [
+     "qingyun_p2",
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "a5",
+    "idx": 7,
+    "dmg": 4756.536,
+    "buffIds": [
+     "qingyun_p2",
+     "st_mtf_c2",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r01",
+    "idx": 8,
+    "dmg": 7228.719,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 9,
+    "dmg": 1445.744,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 10,
+    "dmg": 17468.42,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "mtf_pass_dmg",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 11,
+    "dmg": 728.765,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "mtf_song_dmg",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 12,
+    "dmg": 728.765,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "mtf_song_dmg",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 13,
+    "dmg": 728.765,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "mtf_song_dmg",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 14,
+    "dmg": 728.765,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "mtf_song_dmg",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 15,
+    "dmg": 1457.53,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "mtf_song_dmg",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "r11",
+    "idx": 16,
+    "dmg": 1457.53,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "mtf_song_dmg",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 17,
+    "dmg": 7680.486,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:top:er"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 18,
+    "dmg": 0,
+    "buffIds": [
+     "ch__3_cdm_84",
+     "ch__6_atk_85",
+     "qingyun_p2",
+     "st_mtf_c2",
+     "st_mtf_c4",
+     "wp:莫特斐:0",
+     "wp:莫特斐:top:er"
+    ]
+   }
+  ],
+  "hitCount": 18,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+}

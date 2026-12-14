@@ -1,0 +1,57 @@
+.team-compare { display: contents; }
+.team-compare-dialog { width: min(96rem, calc(100% - .5rem)); max-height: calc(100dvh - .5rem); padding: .8rem; color: var(--text); background: var(--background); border: 1px solid var(--line); border-radius: .65rem; overflow: auto; }
+.team-compare-dialog::backdrop { background: rgb(0 0 0 / 62%); }
+.team-compare-dialog.is-embedded { position: static; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.team-compare-dialog.is-embedded::backdrop { display: none; }
+.team-compare-header, .team-compare-controls, .team-compare-actions, .team-compare-picker-head, .team-compare-picker-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.team-compare-header { justify-content: space-between; margin-bottom: .65rem; }
+.team-compare-body { display: grid; gap: .75rem; }
+.team-compare-note, .team-compare-status { margin: 0; color: var(--muted); font-size: .84rem; }
+.team-compare-muted, .team-compare-config-status { color: var(--muted); font-size: .78rem; }
+.team-compare-config-panel { display: grid; gap: .5rem; min-width: 0; }
+.team-compare-config-panel > .team-compare-actions > label { display: grid; gap: .2rem; color: var(--muted); font-size: .82rem; }
+.team-compare-config-panel select { min-width: 10rem; max-width: 100%; padding: .35rem .5rem; color: var(--text); background: var(--background); border: 1px solid var(--line); border-radius: .35rem; }
+.team-compare-preview { display: grid; gap: .3rem; }
+.team-compare-preview-detail { color: var(--muted); font-size: .82rem; }
+.team-compare-preview-detail summary { cursor: pointer; }
+.team-compare-preview-detail ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.team-compare-error { margin: 0; color: var(--danger); }
+.team-compare-errors { margin: 0; padding-left: 1.1rem; color: var(--danger); font-size: .84rem; }
+.team-compare-warning { margin: 0; padding: .45rem .6rem; color: var(--text); background: var(--surface); border-left: 3px solid var(--accent); font-size: .84rem; }
+.team-compare-picker, .team-compare-summary, .team-compare-detail { display: grid; gap: .5rem; padding: .65rem; background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; }
+.team-compare-picker-head { justify-content: space-between; align-items: flex-start; }
+.team-compare-picker h3, .team-compare-summary h3, .team-compare-detail h3 { margin: 0; font-size: .95rem; }
+.team-compare-picker-controls label, .team-compare-controls label { display: grid; gap: .2rem; min-width: 0; color: var(--muted); font-size: .82rem; }
+.team-compare-picker-controls input, .team-compare-picker-controls select, .team-compare-controls select { min-width: 0; max-width: 16rem; padding: .35rem .5rem; color: var(--text); background: var(--background); border: 1px solid var(--line); border-radius: .35rem; }
+.team-compare-check { display: flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .84rem; }
+.team-compare-team-list { display: grid; gap: .3rem; max-height: 13rem; padding: .35rem; margin: 0; overflow: auto; list-style: none; background: var(--background); border: 1px solid var(--line); border-radius: .4rem; }
+.team-compare-team-list label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .84rem; }
+.team-compare-summary-scroll, .team-compare-table-wrap { max-width: 100%; overflow: auto; border: 1px solid var(--line); border-radius: .4rem; }
+.team-compare-summary-table, .team-compare-table { table-layout: auto; font-size: .82rem; }
+.team-compare-summary-table { min-width: 62rem; }
+.team-compare-summary-table th, .team-compare-summary-table td, .team-compare-table th, .team-compare-table td { padding: .42rem .4rem; white-space: nowrap; text-align: left; }
+.team-compare-summary-table thead th, .team-compare-table thead th { color: var(--muted); background: var(--background); }
+.team-compare-table { min-width: 96rem; }
+.team-compare-table th button { padding: 0; border: 0; color: inherit; background: none; cursor: pointer; font: inherit; }
+.team-compare-summary-table tbody tr, .team-compare-table tbody tr { cursor: pointer; }
+.team-compare-summary-table tbody tr:hover, .team-compare-summary-table tbody tr.selected,
+.team-compare-table tbody tr:hover, .team-compare-table tbody tr.selected { background: var(--background); }
+.team-compare-table tbody tr.selected, .team-compare-summary-table tbody tr.selected { outline: 2px solid var(--accent); outline-offset: -2px; }
+.team-compare-cards { display: none; padding: 0; margin: 0; gap: .55rem; list-style: none; }
+.team-compare-cards li { padding: .65rem; background: var(--background); border: 1px solid var(--line); border-radius: .45rem; cursor: pointer; }
+.team-compare-cards li.selected { border-color: var(--accent); }
+.team-compare-cards dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin: .45rem 0; }
+.team-compare-cards dt { color: var(--muted); font-size: .74rem; }
+.team-compare-cards dd { margin: 0; font-size: .84rem; font-weight: 650; }
+.team-compare-card-config { margin: .35rem 0; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.team-compare-card-detail { margin: .2rem 0; color: var(--muted); font-size: .78rem; }
+.team-compare-actions { justify-content: space-between; }
+@media (max-width: 720px) {
+  .team-compare-dialog { width: calc(100% - .25rem); padding: .6rem; }
+  .team-compare-controls, .team-compare-picker-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .team-compare-picker-controls input, .team-compare-picker-controls select, .team-compare-controls select { width: 100%; max-width: none; }
+  .team-compare-table-wrap { display: none; }
+  .team-compare-cards { display: grid; }
+  .team-compare-summary-scroll { overflow-x: auto; }
+  .team-compare-actions { align-items: stretch; }
+}

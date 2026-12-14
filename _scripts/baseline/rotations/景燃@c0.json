@@ -1,0 +1,672 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/景燃@c0",
+ "chr": "景燃",
+ "key": "景燃",
+ "chain": 0,
+ "multiChain": true,
+ "panels": [
+  {
+   "chr": "景燃",
+   "spec": {
+    "key": "景燃",
+    "set": "mtyxzd",
+    "setName": "冥途夜行之灯",
+    "setAlt": [],
+    "weaponName": "千般渡",
+    "mains": [
+     "1★生命%",
+     "1★生命%",
+     "3★热熔增伤",
+     "3★热熔增伤",
+     "4★暴击率"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "生命%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "生命%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "热熔增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "热熔增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "chr": "布兰特",
+   "spec": {
+    "key": "布兰特",
+    "set": "wjltzy",
+    "setName": "无惧浪涛之勇",
+    "setAlt": [],
+    "weaponName": "不灭航路",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★共鸣效率",
+     "3★共鸣效率",
+     "4★暴击率"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "共鸣效率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "共鸣效率",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击率",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.5,
+   "chr": "景燃",
+   "skill": "z01",
+   "res": 1
+  },
+  {
+   "t": 1,
+   "chr": "景燃",
+   "skill": "z02"
+  },
+  {
+   "t": 1.6,
+   "chr": "景燃",
+   "skill": "e01"
+  },
+  {
+   "t": 2.2,
+   "chr": "景燃",
+   "skill": "e11"
+  },
+  {
+   "t": 2.8,
+   "chr": "景燃",
+   "skill": "e21"
+  },
+  {
+   "t": 3.4,
+   "chr": "景燃",
+   "skill": "e31"
+  },
+  {
+   "t": 4,
+   "chr": "景燃",
+   "skill": "z11",
+   "res": 1
+  },
+  {
+   "t": 4.6,
+   "chr": "景燃",
+   "skill": "z12"
+  },
+  {
+   "t": 5.2,
+   "chr": "布兰特",
+   "skill": "a11"
+  },
+  {
+   "t": 6,
+   "chr": "景燃",
+   "skill": "r1"
+  },
+  {
+   "t": 7,
+   "chr": "景燃",
+   "skill": "z01",
+   "res": 1
+  },
+  {
+   "t": 8,
+   "chr": "景燃",
+   "skill": "z11",
+   "res": 1
+  },
+  {
+   "t": 9,
+   "chr": "景燃",
+   "skill": "z02"
+  },
+  {
+   "t": 12,
+   "chr": "景燃",
+   "skill": "变1"
+  },
+  {
+   "t": 13,
+   "chr": "景燃",
+   "skill": "延1"
+  },
+  {
+   "t": 22,
+   "chr": "景燃",
+   "skill": "z01",
+   "res": 1
+  },
+  {
+   "t": 23,
+   "chr": "景燃",
+   "skill": "谐1"
+  }
+ ],
+ "why": "多链输出轴（同一套轴 × 链 0）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
+ "expect": {
+  "cum": 848085,
+  "cumRaw": 848085.426,
+  "hits": [
+   {
+    "sid": "z01",
+    "idx": 1,
+    "dmg": 51194.83,
+    "buffIds": [
+     "mtyxzd_p2_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z02",
+    "idx": 2,
+    "dmg": 22738.269,
+    "buffIds": [
+     "mtyxzd_p2_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "e01",
+    "idx": 3,
+    "dmg": 13352.521,
+    "buffIds": [
+     "mtyxzd_p2_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 4,
+    "dmg": 25854.967,
+    "buffIds": [
+     "mtyxzd_p2_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 5,
+    "dmg": 14172.233,
+    "buffIds": [
+     "mtyxzd_p2_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "e31",
+    "idx": 6,
+    "dmg": 27156.729,
+    "buffIds": [
+     "mtyxzd_p2_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 7,
+    "dmg": 58604.061,
+    "buffIds": [
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z12",
+    "idx": 8,
+    "dmg": 26027.241,
+    "buffIds": [
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "a11",
+    "idx": 9,
+    "dmg": 106286.954,
+    "buffIds": [
+     "auto_shield_now",
+     "blt_pass_melt",
+     "blt_xzrs_atk",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 10,
+    "dmg": 80686.829,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z01",
+    "idx": 11,
+    "dmg": 57115.274,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z21",
+    "idx": 12,
+    "dmg": 9042.079,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z11",
+    "idx": 13,
+    "dmg": 58604.061,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z21",
+    "idx": 14,
+    "dmg": 9042.079,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z02",
+    "idx": 15,
+    "dmg": 25367.844,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 16,
+    "dmg": 19466,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 17,
+    "dmg": 106794.956,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "mtyxzd_p2_景燃",
+     "set_mt_elem_景燃",
+     "set_mt_景燃",
+     "wp:景燃:0",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "z01",
+    "idx": 18,
+    "dmg": 67621.61,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "mtyxzd_p2_景燃",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "谐1",
+    "idx": 19,
+    "dmg": 68956.89,
+    "buffIds": [
+     "auto_shield_布兰特",
+     "blt_pass_melt",
+     "mtyxzd_p2_景燃",
+     "set_mt_景燃",
+     "wjltzy_p2",
+     "wjltzy_p5a",
+     "wjltzy_p5b",
+     "wp:布兰特:top:crit",
+     "wp:布兰特:top:skill:普攻",
+     "wp:景燃:1",
+     "wp:景燃:2",
+     "wp:景燃:top:elem:ALL"
+    ]
+   }
+  ],
+  "hitCount": 19,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+}

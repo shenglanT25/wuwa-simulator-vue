@@ -1,0 +1,381 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/吟霖@c1",
+ "chr": "吟霖",
+ "key": "吟霖",
+ "chain": 1,
+ "multiChain": true,
+ "panels": [
+  {
+   "chr": "吟霖",
+   "spec": {
+    "key": "吟霖",
+    "set": "gtgzzq",
+    "setName": "高天共奏之曲",
+    "setAlt": [
+     "轻云出月",
+     "彻空冥雷"
+    ],
+    "weaponName": "掣傀之手",
+    "mains": [
+     "1★攻击%",
+     "1★攻击%",
+     "3★导电增伤",
+     "3★导电增伤",
+     "4★暴击伤害"
+    ],
+    "subTier": 7,
+    "fixedAtk": true,
+    "echo4c": true,
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "生命%",
+        "t": 3
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 2
+       },
+       {
+        "k": "攻击%",
+        "t": 5
+       }
+      ]
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": [
+       {
+        "k": "重击增伤",
+        "t": 7
+       },
+       {
+        "k": "暴击率",
+        "t": 8
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "共鸣技能增伤",
+        "t": 6
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "导电增伤",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 5
+       },
+       {
+        "k": "暴击伤害",
+        "t": 1
+       },
+       {
+        "k": "暴击率",
+        "t": 3
+       },
+       {
+        "k": "生命%",
+        "t": 7
+       },
+       {
+        "k": "重击增伤",
+        "t": 4
+       }
+      ]
+     },
+     {
+      "star": 3,
+      "main": "导电增伤",
+      "subs": [
+       {
+        "k": "暴击伤害",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 1
+       },
+       {
+        "k": "生命%",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 3
+       },
+       {
+        "k": "攻击%",
+        "t": 3
+       }
+      ]
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": [
+       {
+        "k": "攻击%",
+        "t": 3
+       },
+       {
+        "k": "攻击固定",
+        "t": 4
+       },
+       {
+        "k": "暴击伤害",
+        "t": 8
+       },
+       {
+        "k": "重击增伤",
+        "t": 5
+       },
+       {
+        "k": "暴击率",
+        "t": 7
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "rows": [
+  {
+   "t": 0.4,
+   "chr": "吟霖",
+   "skill": "e01"
+  },
+  {
+   "t": 0.9,
+   "chr": "吟霖",
+   "skill": "e11"
+  },
+  {
+   "t": 1.4,
+   "chr": "吟霖",
+   "skill": "e21"
+  },
+  {
+   "t": 2,
+   "chr": "吟霖",
+   "skill": "z1"
+  },
+  {
+   "t": 2.6,
+   "chr": "吟霖",
+   "skill": "e41"
+  },
+  {
+   "t": 3.4,
+   "chr": "吟霖",
+   "skill": "r1"
+  },
+  {
+   "t": 4,
+   "chr": "吟霖",
+   "skill": "a1"
+  },
+  {
+   "t": 4.5,
+   "chr": "吟霖",
+   "skill": "a2"
+  },
+  {
+   "t": 5,
+   "chr": "吟霖",
+   "skill": "a3"
+  },
+  {
+   "t": 5.5,
+   "chr": "吟霖",
+   "skill": "a4"
+  },
+  {
+   "t": 6.2,
+   "chr": "吟霖",
+   "skill": "变1"
+  },
+  {
+   "t": 7,
+   "chr": "吟霖",
+   "skill": "延1"
+  }
+ ],
+ "why": "多链输出轴（同一套轴 × 链 1）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
+ "expect": {
+  "cum": 121048,
+  "cumRaw": 121047.64,
+  "hits": [
+   {
+    "sid": "e01",
+    "idx": 1,
+    "dmg": 14261.743,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL",
+     "yl_c1_mult",
+     "yl_pass_crit"
+    ]
+   },
+   {
+    "sid": "e11",
+    "idx": 2,
+    "dmg": 28521.891,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL",
+     "yl_c1_mult",
+     "yl_pass_crit"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 3,
+    "dmg": 1161.489,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
+    ]
+   },
+   {
+    "sid": "z1",
+    "idx": 4,
+    "dmg": 4353.493,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
+    ]
+   },
+   {
+    "sid": "e41",
+    "idx": 5,
+    "dmg": 4592.233,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
+    ]
+   },
+   {
+    "sid": "r1",
+    "idx": 6,
+    "dmg": 45684.702,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
+    ]
+   },
+   {
+    "sid": "a1",
+    "idx": 7,
+    "dmg": 1613.119,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
+    ]
+   },
+   {
+    "sid": "a2",
+    "idx": 8,
+    "dmg": 3787.275,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
+    ]
+   },
+   {
+    "sid": "a3",
+    "idx": 9,
+    "dmg": 5483.262,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL",
+     "yl_pass_crit"
+    ]
+   },
+   {
+    "sid": "a4",
+    "idx": 10,
+    "dmg": 3988.765,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "变1",
+    "idx": 11,
+    "dmg": 7599.669,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL"
+    ]
+   },
+   {
+    "sid": "延1",
+    "idx": 12,
+    "dmg": 0,
+    "buffIds": [
+     "gtgzzq_p2",
+     "wp:吟霖:0",
+     "wp:吟霖:top:atk",
+     "wp:吟霖:top:elem:ALL"
+    ]
+   }
+  ],
+  "hitCount": 12,
+  "effTotal": 0
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。多链卡之间互为对照：某链若出现别的链没有的命中行/倍率跳变，就是「链专属机制」的落点"
+}

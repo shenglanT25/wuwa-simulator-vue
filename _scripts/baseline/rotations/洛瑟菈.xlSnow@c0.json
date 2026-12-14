@@ -1,0 +1,203 @@
+{
+ "schema": "ww-baseline/1",
+ "id": "rotation/洛瑟菈@c0.xlSnow",
+ "chr": "洛瑟菈",
+ "key": "洛瑟菈",
+ "chain": 0,
+ "multiChain": false,
+ "extra": true,
+ "panels": [
+  {
+   "chr": "洛瑟菈",
+   "spec": {
+    "key": "洛瑟菈",
+    "setName": "xlls",
+    "set": "xlls",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0,
+    "mode": "霜渐"
+   },
+   "specFrom": "echoConfig",
+   "specAtGen": {
+    "set": "xlls",
+    "slots": [
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 1,
+      "main": "攻击%",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 3,
+      "main": "冷凝增伤",
+      "subs": []
+     },
+     {
+      "star": 4,
+      "main": "暴击伤害",
+      "subs": []
+     }
+    ],
+    "weaponName": "",
+    "fixedAtk": true,
+    "weapon": 1,
+    "echo4c": true,
+    "chain": 0
+   }
+  }
+ ],
+ "rows": [
+  {
+   "chr": "洛瑟菈",
+   "t": 0.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 1.5,
+   "skill": "e21"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 2.5,
+   "skill": "a41"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 4,
+   "skill": "a01"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 5.5,
+   "skill": "变11"
+  },
+  {
+   "chr": "洛瑟菈",
+   "t": 10.5,
+   "skill": "a41"
+  }
+ ],
+ "why": "【落雪】门控成对轴（v480 / 112 号 J-36）：① 无落雪的共鸣解放不吃 ② 有落雪立刻吃 ③ 6 秒窗内后续命中吃 ④ 5.5 秒再次施加霜渐**不许**刷新落雪（25 秒 ICD 的判据） ⑤ 10.5 秒窗过期后必须不吃。这五格裡 ①⑤ 是「无【落雪】不吃」的反向半、②③ 是「有【落雪】吃」的正半 —— 同一张卡、同一面板，只差状态这一维（D199 的档位卡形状：拿同一条轴把状态清零再跑，而不是换一条轴比）。走 `echoPath` 面板是因为官方 spec 暴击率已满 100%（+25% 被 min(1,…) 吃掉 = 结构性看不见，D267）",
+ "expect": {
+  "cum": 99687,
+  "cumRaw": 99687.085,
+  "hits": [
+   {
+    "sid": "a41",
+    "idx": 1,
+    "dmg": 19428.31,
+    "buffIds": [
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk"
+    ]
+   },
+   {
+    "sid": "e21",
+    "idx": 2,
+    "dmg": 16704.174,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 3,
+    "dmg": 30294.662,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a01",
+    "idx": 4,
+    "dmg": 2117.951,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "变11",
+    "idx": 5,
+    "dmg": 5337.207,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a",
+     "xlls_p5b_洛瑟菈"
+    ]
+   },
+   {
+    "sid": "a41",
+    "idx": 6,
+    "dmg": 25804.781,
+    "buffIds": [
+     "ls_gy_res",
+     "wp:洛瑟菈:0",
+     "wp:洛瑟菈:1",
+     "wp:洛瑟菈:top:atk",
+     "xlls_p5a"
+    ]
+   }
+  ],
+  "hitCount": 6,
+  "effTotal": 12173.592
+ },
+ "verified": "pending",
+ "verifyNote": "整轴累计按 Math.round 比（与 C5 同口径）；逐命中行按 3 位小数比。★ 这张是「配装通路覆盖卡」：面板不来自 panel.spec，而是比较器每次**现读**引擎的配装通路（core.useEchoConfig：`data\\方案-配装.js` 手写行 → 否则 buildDefaultEchoConfig/SET_BY_ELEM），所以改配装源表或 SET_BY_ELEM 会直接让本卡判红（v447 查明此前 862 张卡全走官方 spec、看不见这条通路）。生成时的配置见 panels[0].specAtGen（套装 xlls／武器 (未预设，走 DEF_WN 默认专武)／5 槽）。"
+}

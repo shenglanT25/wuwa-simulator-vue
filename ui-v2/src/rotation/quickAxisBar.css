@@ -1,0 +1,34 @@
+.app-shell:has(.quick-axis) { padding-bottom: calc(12rem + env(safe-area-inset-bottom)); }
+.quick-axis {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
+  padding: .55rem 1rem calc(.55rem + env(safe-area-inset-bottom));
+  background: var(--background);
+  border-top: 1px solid var(--line);
+}
+.quick-axis-inner { max-width: 88rem; margin: auto; display: grid; gap: .35rem; }
+.quick-axis-team, .quick-axis-skills, .quick-axis-more { display: flex; gap: .35rem; min-width: 0; }
+.quick-axis button { min-width: 0; }
+.quick-axis-team button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
+.quick-axis-skills button { flex: 1; min-height: 44px; display: flex; align-items: center; gap: .35rem; }
+.quick-axis-skills span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.quick-axis-skills kbd { color: var(--accent); }
+.quick-axis-more select { flex: 1; min-width: 0; }
+.quick-axis-more button { min-height: 44px; }
+.quick-axis-status { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; min-height: 1.2em; font-size: .8rem; color: var(--muted); }
+.quick-axis-locate { padding: .12rem .35rem; }
+@media (min-width: 1024px) {
+  .quick-axis-locate-last { display: none; }
+  .app-shell:has(.quick-axis) { padding-bottom: 6rem; }
+  .quick-axis-inner { grid-template-columns: max-content minmax(0, 1fr) minmax(10rem, 17rem); }
+  .quick-axis-status { grid-column: 1 / -1; }
+}
+@media (max-width: 1023px) {
+  .app-shell:has(.quick-axis) { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+  .quick-axis-skills { display: none; }
+  .quick-axis-team button { flex: 1; }
+  /* 键盘收起时输入框仍可能保持焦点，底栏跟随视口恢复。 */
+  .app-shell:has(.is-time-keyboard-open) .quick-axis { visibility: hidden; }
+  .app-shell:has(.is-time-keyboard-open) .summary { position: static; }
+}
