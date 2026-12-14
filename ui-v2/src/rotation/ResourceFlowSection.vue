@@ -30,7 +30,9 @@ const dirty = computed(() => signature() !== saved.value)
 defineExpose({ dirty })
 function warnUnload(event) {
   event.preventDefault()
-  event.returnValue = true
+  try { event.returnValue = true } catch {
+    // Node/jsdom 的原生 Event 可能只有 getter；真实浏览器里 returnValue 可写。
+  }
 }
 watch(dirty, (pending, _, cleanup) => {
   if (!pending || typeof window === 'undefined') return
