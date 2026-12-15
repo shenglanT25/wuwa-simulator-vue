@@ -2,34 +2,29 @@
 import { computed, ref } from 'vue'
 import { damageDistribution } from './analysisLedger.js'
 import { formatDamage, formatTime } from './axisAnalysis.js'
+import DamageDonutChart from './DamageDonutChart.vue'
+import ChainComposition from './ChainComposition.vue'
+import {
+  CHART_COLORS, DISTRIBUTION_DIMENSIONS, TIMING_MODES,
+  buildChartSlices, filterRecordsForMode,
+} from './damageComposition.js'
 
-const props = defineProps({ records: Array, effects: Boolean })
+const props = defineProps({
+  records: Array, effects: Boolean,
+  snapshot: { type: Object, default: null },
+  timing: { type: Object, default: null },
+  range: { type: Object, default: null },
+  actor: { type: String, default: 'all' },
+})
 const emit = defineEmits(['select'])
 const dimension = ref('actor')
-const distribution = computed(() => damageDistribution(props.records, dimension.value))
-const chartColors = ['var(--chart-1, var(--accent))', 'var(--chart-2, var(--info))', 'var(--chart-3, var(--success))',
-  'var(--chart-4, var(--violet))', 'var(--warning)', 'var(--danger)', 'var(--muted)', 'var(--accent-strong, var(--accent))']
-const sliceColor = index => chartColors[index % chartColors.length]
-const chartSlices = computed(() => {
-  const items = distribution.value.items.filter(item => (item.ratio ?? 0) > 0)
-  const top = items.slice(0, 7).map((item, index) => ({ ...item, color: sliceColor(index) }))
-  const rest = items.slice(7)
-  if (!rest.length) return top
-  const damage = rest.reduce((sum, item) => sum + item.damage, 0)
-  const total = distribution.value.total
-  return [...top, { key: '__other', label: `其他 ${rest.length} 项`, damage, ratio: total ? damage / total : null, color: sliceColor(7) }]
-})
-const donutStyle = computed(() => {
-  let cursor = 0
-  const stops = []
-  for (const slice of chartSlices.value) {
-    const span = Math.max(0, (slice.ratio ?? 0) * 100)
-    if (!span) continue
-    stops.push(`${slice.color} ${cursor.toFixed(3)}% ${(cursor + span).toFixed(3)}%`)
-    cursor += span
-  }
-  return stops.length ? { background: `conic-gradient(${stops.join(', ')})` } : {}
-})
+const timingMode = ref('ideal')
+const scoped = computed(() => filterRecordsForMode(props.records, props.timing, timingMode.value, props.range))
+const distribution = computed(() => damageDistribution(scoped.value.records, dimension.value))
+const chartSlices = computed(() => buildChartSlices(distribution.value.items, 7))
+const dimensionLabel = computed(() => DISTRIBUTION_DIMENSIONS.find(item => item.key === dimension.value)?.label ?? '按角色')
+const scope = computed(() => scoped.value.scope)
+const sliceColor = index => CHART_COLORS[index % CHART_COLORS.length]
 const effectGroups = computed(() => {
   const groups = new Map()
   for (const item of props.records) {
@@ -42,7 +37,7 @@ const effectGroups = computed(() => {
     }
     if (Number.isFinite(item.effect.stacks)) group.layers = Math.max(group.layers ?? item.effect.stacks, item.effect.stacks)
     group.records.push(item)
-    groups.set(group.name, group)
+    groups.set(item.name, group)
   }
   return [...groups.values()].sort((a, b) => (b.total ?? 0) - (a.total ?? 0))
 })
@@ -52,35 +47,34 @@ const time = value => value === null ? '未记录' : `${formatTime(value)} 秒`
 <template>
   <section v-if="!effects" class="analysis-distribution" aria-label="伤害构成明细">
     <div class="analysis-toolbar">
-      <label>归类<select v-model="dimension"><option value="actor">按角色</option><option value="skill">按技能</option>
-        <option value="type">按伤害类型</option><option value="element">按属性</option></select></label>
-      <b>所选区间伤害 {{ formatDamage(distribution.total) }}</b>
+      <label>归类<select v-model="dimension" aria-label="伤害归类">
+        <option v-for="item in DISTRIBUTION_DIMENSIONS" :key="item.key" :value="item.key">{{ item.label }}</option>
+      </select></label>
+      <label>统计口径<select v-model="timingMode" aria-label="统计口径" data-timing-mode>
+        <option v-for="item in TIMING_MODES" :key="item.key" :value="item.key" :title="item.hint">{{ item.label }}</option>
+      </select></label>
+      <b>{{ scope.label }}伤害 {{ formatDamage(distribution.total) }}</b>
     </div>
-    <p v-if="!distribution.items.length" class="analysis-empty">当前范围没有伤害记录。</p>
+    <p class="analysis-scope-note" data-distribution-scope>{{ scope.label }}：{{ scope.text }}<template v-if="scope.hint"> · {{ scope.hint }}</template></p>
+    <p v-if="!distribution.items.length" class="analysis-empty">
+      <template v-if="!scope.configured">{{ scope.text }}<template v-if="scope.hint">（{{ scope.hint }}）</template>，当前没有可统计的伤害。</template>
+      <template v-else>当前范围没有伤害记录。</template>
+    </p>
     <template v-else>
       <div class="analysis-distribution-visual">
-        <div class="analysis-donut-wrap">
-          <div class="analysis-donut" :style="donutStyle" role="img" :aria-label="`伤害占比环图，共 ${chartSlices.length} 项`">
-            <span><b>{{ formatDamage(distribution.total) }}</b><small>合计伤害</small></span>
-          </div>
-        </div>
-        <ul class="analysis-distribution-legend" aria-label="伤害占比图例">
-          <li v-for="slice in chartSlices" :key="slice.key">
-            <i :style="{ background: slice.color }" aria-hidden="true"></i>
-            <span class="legend-label">{{ slice.label }}</span>
-            <b>{{ formatDamage(slice.damage) }}</b>
-            <small>{{ slice.ratio === null ? '—' : `${(slice.ratio * 100).toFixed(1)}%` }}</small>
-          </li>
-        </ul>
+        <DamageDonutChart :slices="chartSlices" :total="distribution.total" :initial-width="680" caption="合计伤害"
+          :aria-label="`${scope.label} ${dimensionLabel}伤害占比环形图，共 ${chartSlices.length} 项，合计 ${formatDamage(distribution.total)}`" />
       </div>
       <table class="analysis-distribution-table">
-        <thead><tr><th scope="col">来源</th><th scope="col">伤害</th><th scope="col">占比</th></tr></thead>
+        <thead><tr><th scope="col">来源（{{ dimensionLabel }}）</th><th scope="col">伤害</th><th scope="col">占比</th></tr></thead>
         <tbody><tr v-for="(item, index) in distribution.items" :key="item.key">
           <th scope="row"><i class="analysis-distribution-dot" :style="{ background: sliceColor(index) }" aria-hidden="true"></i>{{ item.label }}<span class="analysis-distribution-bar" aria-hidden="true"><i :data-tone="index % 4" :style="{ width: `${Math.max(0, Math.min(100, (item.ratio ?? 0) * 100))}%` }"></i></span></th>
           <td>{{ formatDamage(item.damage) }}</td><td>{{ item.ratio === null ? '—' : `${(item.ratio * 100).toFixed(1)}%` }}</td>
         </tr></tbody>
       </table>
     </template>
+    <ChainComposition v-if="snapshot" :snapshot="snapshot" :timing="timing" :range="range"
+      :dimension="dimension" :timing-mode="timingMode" :actor="actor" />
   </section>
   <section v-else class="analysis-effects" aria-label="异常效应账本">
     <h3>异常效应账本</h3>

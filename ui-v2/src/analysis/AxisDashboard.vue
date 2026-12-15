@@ -14,6 +14,7 @@ import { currentDraftKey, useAnalysisSources } from './analysisSources.js'
 import { analysisCurve, inAnalysisRange, selectAnalysisLedger } from './analysisLedger.js'
 import { analysisBuffReadStepKeys, analysisEatenBuffKeys, filterAnalysisWindows, selectAnalysisBuffs } from './analysisBuffs.js'
 import { selectAnalysisRange } from './analysisTimeline.js'
+import { selectTimingSummary } from '../rotation/axisTiming.js'
 import './axisDashboard.css'
 
 const props = defineProps({ active: Boolean, draft: Object, draftName: String, draftVersion: Number,
@@ -36,6 +37,7 @@ const sourceGroups = computed(() => [...new Set(sources.value.map(item => item.g
 const ledger = computed(() => visited.value && snapshot.value ? selectAnalysisLedger(snapshot.value, props.names) : null)
 const fullRange = computed(() => ledger.value?.range ?? { start: 0, end: 0 })
 const range = computed(() => appliedRange.value ?? fullRange.value)
+const timingSummary = computed(() => snapshot.value ? selectTimingSummary(snapshot.value.result, snapshot.value.input) : null)
 const wholeRange = computed(() => range.value.start === fullRange.value.start && range.value.end === fullRange.value.end)
 const matchesActor = item => actor.value === 'all' || (actor.value === 'unknown' ? !item.actor : item.actor === actor.value)
 const actorLedger = computed(() => ({ steps: ledger.value.steps.filter(matchesActor), records: ledger.value.records.filter(matchesActor) }))
@@ -133,7 +135,8 @@ function editStep(payload) { if (editable.value) emit('edit-step', { ...payload,
                 :snapshot="snapshot" :cursor="cursor" :selected="selected?.key" :eaten-buff-keys="eatenBuffKeys"
                 :read-step-keys="readStepKeys" @hover="hover = $event" @select="selectItem" />
               <AnalysisDistribution v-else-if="panel.id === 'distribution' || panel.id === 'effects'" :effects="panel.id === 'effects'"
-                :records="panel.id === 'effects' ? effects : records" @select="selectItem" />
+                :records="panel.id === 'effects' ? effects : actorLedger.records" :snapshot="snapshot" :timing="timingSummary"
+                :range="appliedRange" :actor="actor" @select="selectItem" />
               <AnalysisEvents v-else-if="panel.id === 'hits'" :records="events" :selected="selected?.key" ledger fixed-height label="轴步与命中" @select="selectItem" />
               <template v-else-if="panel.id === 'buffs'">
                 <div class="analysis-toolbar">
