@@ -28,6 +28,13 @@ const showDraftOption = computed(() => active.value === null)
 const draftOptionLabel = computed(() => currentPreset.value ? `${currentPreset.value.label}（当前草稿）` : '当前草稿（未保存）')
 const axisLabel = computed(() => active.value ?? currentPreset.value?.label ?? '当前方案')
 const categoryLabel = category => category === 'pending' ? '待核验轴' : '已核验轴'
+const trimmedName = computed(() => name.value.trim())
+const saveNameLabel = computed(() => active.value === null ? '保存为新方案' : '保存名称')
+// 命名框始终回显当前自建方案的已保存名称，避免命名后看不到保存命名、误以为没保存。
+watch([active, () => currentPlan.value?.name ?? null], ([value, planName]) => {
+  name.value = value !== null ? (planName ?? value) : ''
+  if (value === null) draftNote.value = ''
+}, { immediate: true })
 
 // 载入另一端会丢弃本机改动：先点一次进入确认态，再点才执行。
 const confirming = ref(false)
@@ -45,11 +52,35 @@ const syncLabel = computed(() => ({
   conflict: '另一端已更新，本机改动未上传', local: '',
 }[syncState.value] ?? ''))
 
-function save(action = saveAs) {
+async function saveName() {
+  const value = trimmedName.value
+  if (!value) {
+    emit('error', '请输入方案名称')
+    return
+  }
   try {
-    if (action === saveAs) saveAs(name.value, draftNote.value)
-    else rename(name.value)
-    name.value = ''
+    if (active.value !== null && value === active.value) {
+      await saveNow()
+      if (saveState.value === 'failed') emit('error', lastError.value || '保存失败')
+    } else if (active.value !== null && !plans.value.some(plan => plan.name === value)) {
+      rename(value)
+    } else {
+      saveAs(value, draftNote.value)
+    }
+    draftNote.value = ''
+  } catch (cause) {
+    emit('error', cause.message)
+  }
+}
+
+function saveCopy() {
+  const value = trimmedName.value
+  if (!value) {
+    emit('error', '请输入方案名称')
+    return
+  }
+  try {
+    saveAs(value, draftNote.value)
     draftNote.value = ''
   } catch (cause) {
     emit('error', cause.message)
@@ -156,16 +187,22 @@ function download() {
       <details class="plan-file-menu">
         <summary>方案文件</summary>
         <div class="plan-file-actions">
-          <button type="button" :disabled="busy" @click="createBlank">新建空白方案</button>
-          <form class="heading-controls" @submit.prevent="save()">
-            <input v-model="name" placeholder="方案名称" aria-label="方案名称" maxlength="60" :disabled="busy" required>
-            <input v-model="draftNote" placeholder="备注（可选）" aria-label="新方案备注" maxlength="500" :disabled="busy">
-            <button type="submit" :disabled="busy">另存方案</button>
-            <button v-if="active" type="button" :disabled="busy || !name.trim()" @click="save(rename)">重命名</button>
+          <form class="plan-save-form" @submit.prevent="saveName">
+            <label class="plan-field">方案名称
+              <input :value="name" @input="name = $event.target.value" :placeholder="active === null ? '输入方案名称（必填）' : '方案名称'" aria-label="方案名称" maxlength="60" :disabled="busy" required>
+            </label>
+            <label v-if="active === null" class="plan-field">备注（可选）
+              <input :value="draftNote" @input="draftNote = $event.target.value" placeholder="写点说明、来源或待办…" aria-label="新方案备注" maxlength="500" :disabled="busy">
+            </label>
+            <div class="plan-save-actions">
+              <button type="submit" class="plan-save-name" :disabled="busy || !trimmedName">{{ saveNameLabel }}</button>
+              <button v-if="active" type="button" :disabled="busy || !trimmedName || trimmedName === active" @click="saveCopy">另存为副本</button>
+            </div>
           </form>
           <button type="button" :disabled="busy" @click="download">导出方案（JSON）</button>
           <input ref="picker" type="file" accept=".json,application/json" hidden @change="load">
           <button type="button" :disabled="busy" @click="picker.click()">导入 JSON</button>
+          <button type="button" class="plan-new-blank" :disabled="busy" title="新建空白轴；当前方案仍保留在载入方案列表中" @click="createBlank">新建空白方案</button>
         </div>
       </details>
     </div>
@@ -181,10 +218,10 @@ function download() {
         <span class="axis-note-text">{{ currentPreset.note || '暂无备注' }}</span>
       </template>
       <template v-else>
-        <span class="axis-note-text">当前草稿未保存为自建轴；另存方案后可写备注。自建轴只保存在当前浏览器，可导出 JSON 备份或换设备导入。</span>
+        <span class="axis-note-text">当前草稿未保存为自建轴；在「方案文件」里输入方案名称并点「保存为新方案」，之后可写备注。自建轴只保存在当前浏览器，可导出 JSON 备份或换设备导入。</span>
       </template>
     </div>
-    <p v-if="!plans.length" class="self-built-hint">「自建轴」为空：自建轴保存在当前浏览器（或在本地局域网存档里），GitHub Pages 不会自动读取你电脑上的旧存档；可用「另存方案」创建，或「导入 JSON」恢复。</p>
+    <p v-if="!plans.length" class="self-built-hint">「自建轴」为空：自建轴保存在当前浏览器（或在本地局域网存档里），GitHub Pages 不会自动读取你电脑上的旧存档；可用「方案文件 → 保存为新方案」创建，或「导入 JSON」恢复。</p>
     <p v-if="status || source" class="import-status" role="status">{{ [status, source && `轴卡来源 ${source}`].filter(Boolean).join(' · ') }}</p>
   </section>
 </template>
@@ -204,7 +241,14 @@ function download() {
 }
 .plan-file-menu { position: relative; }
 .plan-file-menu summary { cursor: pointer; }
-.plan-file-actions { position: absolute; z-index: 20; left: 0; display: grid; gap: .4rem; min-width: 16rem; max-width: calc(100vw - 2rem); padding: .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / 22%); }
+.plan-file-actions { position: absolute; z-index: 20; left: 0; display: grid; gap: .4rem; min-width: 18rem; max-width: calc(100vw - 2rem); padding: .6rem; background: var(--surface); border: 1px solid var(--line); border-radius: .45rem; box-shadow: 0 .4rem 1.2rem rgb(0 0 0 / 22%); }
+.plan-save-form { display: grid; gap: .4rem; }
+.plan-field { display: grid; gap: .15rem; font-size: .78rem; color: var(--muted); }
+.plan-save-form input { width: 100%; }
+.plan-save-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.plan-save-actions button { flex: 1 1 auto; }
+.plan-save-name { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); font-weight: 650; }
+.plan-new-blank { color: var(--muted); }
 @media (min-width: 721px) { .plan-file-actions { right: 0; left: auto; } }
 @media (max-width: 720px) { .plan-file-menu { flex-basis: 100%; } }
 .axis-note { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .4rem; font-size: .82rem; color: var(--muted); }

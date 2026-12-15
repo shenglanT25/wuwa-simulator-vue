@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { nextTick } from 'vue'
 import { createTeamStore } from '../src/team/teamStore.js'
 import { createRotationStore } from '../src/rotation/rotationStore.js'
 import { normalizeAxisTiming } from '../src/rotation/axisTiming.js'
@@ -203,6 +204,48 @@ test('载入方案合并为一个下拉，分组值带前缀且自建方案可�
   selects[0].props.onChange({ currentTarget: planTarget })
   assert.equal(workspace.active.value, 'plan_zanfei')
   assert.equal(find(node => node.tag === 'button' && node.text === '导出方案（JSON）') !== undefined, true)
+})
+
+test('方案文件命名框回显已保存名称，保存名称/另存为副本/新建空白都按预期生效', async t => {
+  const { team, workspace } = boot(memory())
+  const server = await componentServer(t)
+  const { default: Controls } = await server.ssrLoadModule('/src/plans/PlanControls.vue.test-client.js')
+  const errors = []
+  const find = mountComponent(t, Controls, { workspace, options: [], onError: message => errors.push(message) })
+  const nameInput = () => find(node => node.props?.['aria-label'] === '方案名称')
+  const inputValue = () => nameInput().props.value ?? ''
+  const setValue = async value => {
+    nameInput().props.onInput({ target: { value } })
+    await nextTick()
+  }
+  assert.equal(inputValue(), '')
+  await setValue('新方案A')
+  find(node => node.tag === 'form').props.onSubmit({ preventDefault() {} })
+  await nextTick()
+  assert.equal(workspace.active.value, '新方案A')
+  assert.equal(inputValue(), '新方案A', '保存后命名框必须回显已保存名称')
+  // 修改命名框后点保存名称：重命名当前方案而不是另存一份
+  await setValue('新方案B')
+  find(node => node.tag === 'form').props.onSubmit({ preventDefault() {} })
+  await nextTick()
+  assert.equal(workspace.active.value, '新方案B')
+  assert.deepEqual(workspace.plans.value.map(plan => plan.name), ['新方案B'])
+  assert.equal(inputValue(), '新方案B')
+  // 另存为副本：保留原名并创建副本
+  await setValue('新方案B副本')
+  const copy = find(node => node.tag === 'button' && node.text === '另存为副本')
+  assert.ok(copy && !copy.props.disabled)
+  copy.props.onClick()
+  await nextTick()
+  assert.equal(workspace.active.value, '新方案B副本')
+  assert.deepEqual(workspace.plans.value.map(plan => plan.name), ['新方案B', '新方案B副本'])
+  assert.equal(inputValue(), '新方案B副本')
+  // 新建空白后命名框清空，等待重新命名
+  find(node => node.tag === 'button' && node.text === '新建空白方案').props.onClick()
+  await nextTick()
+  assert.equal(workspace.active.value, null)
+  assert.equal(inputValue(), '')
+  assert.deepEqual(errors, [])
 })
 
 test('旧草稿保存失败时拒绝新建空白方案，保留当前轴', () => {
