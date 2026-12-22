@@ -252,7 +252,10 @@ window.DATA_ECHO_CONFIG = {
   "漂泊者-气动": { set:"lyjs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:3,main:"气动增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
   "漂泊者-湮灭": { set:"mlhy", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:3,main:"湮灭增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
   "心": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
-  "锁暝": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true }
+  "锁暝": { set:"xmzs", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:3,main:"导电增伤",subs:[]},{star:4,main:"暴击伤害",subs:[]}], weaponName:"", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "莉莉": { set:"xrhxzh", slots:[{star:1,main:"生命%",subs:[]},{star:1,main:"生命%",subs:[]},{star:3,main:"共鸣效率",subs:[]},{star:3,main:"共鸣效率",subs:[]},{star:4,main:"治疗加成",subs:[]}], first4c:"千傀重楼", weaponName:"安魂", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "安娜": { set:"xjqyzl", slots:[{star:1,main:"攻击%",subs:[]},{star:1,main:"攻击%",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:3,main:"热熔增伤",subs:[]},{star:4,main:"暴击率",subs:[]}], first4c:"波莱莫斯", weaponName:"魇欲", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true },
+  "露希尔": { set:"xhmrzs", slots:[{star:1,main:"生命%",subs:[]},{star:1,main:"生命%",subs:[]},{star:3,main:"共鸣效率",subs:[]},{star:3,main:"共鸣效率",subs:[]},{star:4,main:"治疗加成",subs:[]}], first4c:"共鸣回响·沙多里斯", weaponName:"喵呜", fixedAtk:true, weapon:1, echo4c:true, chain:0, autoConfig:true }
 };
 
 // ============================================================

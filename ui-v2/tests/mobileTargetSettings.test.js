@@ -5,7 +5,8 @@ import { renderToString } from 'vue/server-renderer'
 import { componentServer, mountComponent } from './helpers/componentHost.js'
 
 const snapshot = {
-  input: { critMode: 'crit', target: { hp: 5000 } },
+  input: { critMode: 'crit', target: { hp: 5000 }, rows: [{ chr: '夏空' }] },
+  members: [{ key: '夏空', name: '夏空' }],
   result: { calculationSettings: { axisInputs: { weaponLy: 3, xkMain: 1 }, conditionKeys: [] } },
 }
 const catalog = {

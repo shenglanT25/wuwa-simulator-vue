@@ -465,3 +465,793 @@ window.DATA_PLANS = [
     echo: {"jin":{"set":"fuxing","slots":[{"star":1,"main":"攻击%","subs":["暴击率","暴击伤害","攻击%","共鸣技能增伤","攻击固定"]},{"star":1,"main":"攻击%","subs":["暴击率","暴击伤害","攻击%","共鸣技能增伤"]},{"star":3,"main":"攻击%","subs":["暴击率","暴击伤害","共鸣技能增伤","攻击%"]},{"star":3,"main":"衍射增伤","subs":["暴击率","暴击伤害","共鸣技能增伤","攻击%"]},{"star":4,"main":"暴击伤害","subs":["暴击率","暴击伤害","共鸣技能增伤","攻击%"]}],"fixedAtk":true,"weapon":1,"echo4c":true,"chain":0,"subTier":5},"shou":{"set":"yinshi","slots":[{"star":1,"main":"生命%","subs":["共鸣效率","生命%","生命固定","暴击伤害"]},{"star":1,"main":"生命%","subs":["共鸣效率","生命%","生命固定","暴击伤害"]},{"star":3,"main":"共鸣效率","subs":["生命%","共鸣效率","暴击伤害"]},{"star":3,"main":"共鸣效率","subs":["生命%","共鸣效率","暴击伤害"]},{"star":4,"main":"生命%","subs":["共鸣效率","生命%","暴击伤害"]}],"fixedAtk":true,"weapon":1,"echo4c":true,"chain":0,"subTier":4},"zhe":{"set":"gtgzzq","slots":[{"star":1,"main":"攻击%","subs":["暴击率","暴击伤害","普攻增伤"]},{"star":1,"main":"攻击%","subs":["暴击率","攻击%","普攻增伤","暴击伤害"]},{"star":3,"main":"攻击%","subs":["暴击伤害","攻击%","普攻增伤","暴击率"]},{"star":3,"main":"冷凝增伤","subs":["暴击率","普攻增伤","暴击伤害"]},{"star":4,"main":"暴击率","subs":["暴击伤害","普攻增伤","暴击率"]}],"fixedAtk":true,"weapon":1,"echo4c":true,"chain":0,"subTier":4,"first4c":"梦魇·辉萤军势"}}
   },
 ];
+
+// ============================================================
+// ★ UI 轴库分类与备注（2026-12-15）：Vue 端下拉只展示三类 —— 已核验轴 / 待核验轴 / 自建轴。
+//   · 旧预设 plan_jin / plan_zanfei 仍保留在 DATA_PLANS，供机制基线 / 旧存档回溯使用，但不再进入 UI 下拉；
+//   · 已核验轴（verified）沿用 DATA_PLANS 的隐藏参考方案（引擎 applyPlan 带出轴 + echo 配装快照）；
+//   · 待核验轴（pending）直接带完整 input 快照（轴行 + 配装 + 技能帧表覆盖），不改 PLANS 基准体系；
+//   · note 为展示用说明，可写可不写；自建方案的 note 存在 workspace/导出 JSON，不写进 DATA_PLANS。
+// ============================================================
+window.DATA_UI_AXES = {
+  "default": "plan_jin_60s_ref",
+  "presets": [
+    {
+      "id": "plan_zanfei_50s_ref",
+      "name": "01赞菲光-冒烟轴-粗校",
+      "category": "verified",
+      "note": "已核验轴 · 139 行 · 末行 54.49 秒 · 来源存档「01赞菲光-冒烟轴-粗校」逐行提取。"
+    },
+    {
+      "id": "plan_jin_60s_ref",
+      "name": "01今折守-双喷轴",
+      "category": "verified",
+      "note": "已核验轴 · 112 行 · 末行 61.30 秒 · 来源存档「01今折守-双喷轴」逐行提取。"
+    },
+    {
+      "id": "plan_feiluosui_pending",
+      "name": "01绯洛穗-冒烟",
+      "category": "pending",
+      "note": "待核验轴 · 69 行 · 末行 35.17 秒 · 来源本地存档「01绯洛穗-冒烟」，配装与技能帧表覆盖一并固化。",
+      "input": {
+        "version": 1,
+        "presetId": "plan_jin",
+        "rows": [
+          {
+            "t": 0.47999999999998977,
+            "chr": "穗穗",
+            "skill": "a01",
+            "mult": null,
+            "note": ""
+          },
+          {
+            "t": 0.7999999999999972,
+            "chr": "穗穗",
+            "skill": "a02",
+            "mult": null,
+            "note": ""
+          },
+          {
+            "t": 0.7999999999999972,
+            "chr": "绯雪",
+            "skill": "a02",
+            "mult": null,
+            "times": 1,
+            "res": 0,
+            "segPlan": {
+              "at": "last"
+            },
+            "switchPolicy": {
+              "mode": "none"
+            }
+          },
+          {
+            "t": 1.4799999999999898,
+            "chr": "绯雪",
+            "skill": "a03",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 1.5999999999999943,
+            "chr": "洛瑟菈",
+            "skill": "a02",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 1.7999999999999972,
+            "chr": "穗穗",
+            "skill": "a03",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 2.740000000000009,
+            "chr": "穗穗",
+            "skill": "e11",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 2.799999999999997,
+            "chr": "绯雪",
+            "skill": "e01",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 3.710000000000008,
+            "chr": "绯雪",
+            "skill": "a03",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 4.599999999999994,
+            "chr": "穗穗",
+            "skill": "e21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 5.25,
+            "chr": "穗穗",
+            "skill": "z1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 5.409999999999997,
+            "chr": "绯雪",
+            "skill": "z01",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 7.109999999999999,
+            "chr": "绯雪",
+            "skill": "r01",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 7.25,
+            "chr": "绯雪",
+            "skill": "e11",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 7.310000000000002,
+            "chr": "穗穗",
+            "skill": "z1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 7.469999999999999,
+            "chr": "穗穗",
+            "skill": "q",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 7.5,
+            "chr": "穗穗",
+            "skill": "r1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 7.579999999999998,
+            "chr": "穗穗",
+            "skill": "延1",
+            "mult": null,
+            "times": 1,
+            "res": 0,
+            "flag": false
+          },
+          {
+            "t": 7.599999999999994,
+            "chr": "洛瑟菈",
+            "skill": "变01",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 8.329999999999998,
+            "chr": "洛瑟菈",
+            "skill": "e01",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 9.090000000000003,
+            "chr": "洛瑟菈",
+            "skill": "e21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 9.59,
+            "chr": "洛瑟菈",
+            "skill": "a21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 10.180000000000007,
+            "chr": "洛瑟菈",
+            "skill": "a31",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 10.590000000000003,
+            "chr": "洛瑟菈",
+            "skill": "a32",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 10.689999999999998,
+            "chr": "绯雪",
+            "skill": "a12",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 11.25,
+            "chr": "绯雪",
+            "skill": "a13",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 11.509999999999991,
+            "chr": "绯雪",
+            "skill": "e21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 11.689999999999998,
+            "chr": "洛瑟菈",
+            "skill": "a33",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 13.689999999999998,
+            "chr": "洛瑟菈",
+            "skill": "a41",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 15.200000000000003,
+            "chr": "洛瑟菈",
+            "skill": "延1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 15.200000000000003,
+            "chr": "绯雪",
+            "skill": "r21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 16.36,
+            "chr": "绯雪",
+            "skill": "a12",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 16.97999999999999,
+            "chr": "绯雪",
+            "skill": "a13",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 17.680000000000007,
+            "chr": "绯雪",
+            "skill": "a21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 17.75999999999999,
+            "chr": "绯雪",
+            "skill": "谐1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 18.810000000000002,
+            "chr": "绯雪",
+            "skill": "a21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 19.31,
+            "chr": "绯雪",
+            "skill": "空13",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 20.189999999999998,
+            "chr": "绯雪",
+            "skill": "空13",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 20.819999999999993,
+            "chr": "绯雪",
+            "skill": "a11",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 20.819999999999993,
+            "chr": "绯雪",
+            "skill": "a12",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 21.379999999999995,
+            "chr": "绯雪",
+            "skill": "a13",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 22.28,
+            "chr": "绯雪",
+            "skill": "a21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 22.409999999999997,
+            "chr": "绯雪",
+            "skill": "e21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 22.409999999999997,
+            "chr": "绯雪",
+            "skill": "q",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 22.960000000000008,
+            "chr": "绯雪",
+            "skill": "z21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 22.97999999999999,
+            "chr": "绯雪",
+            "skill": "a11",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 23.28,
+            "chr": "绯雪",
+            "skill": "a12",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 23.960000000000008,
+            "chr": "绯雪",
+            "skill": "a13",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 24.629999999999995,
+            "chr": "绯雪",
+            "skill": "a21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 25.22,
+            "chr": "绯雪",
+            "skill": "空13",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 25.460000000000008,
+            "chr": "绯雪",
+            "skill": "a11",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 25.819999999999993,
+            "chr": "绯雪",
+            "skill": "a12",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 26.42,
+            "chr": "绯雪",
+            "skill": "a13",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 27.120000000000005,
+            "chr": "绯雪",
+            "skill": "a21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 27.840000000000003,
+            "chr": "绯雪",
+            "skill": "a21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 27.939999999999998,
+            "chr": "绯雪",
+            "skill": "r11",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 28.069999999999993,
+            "chr": "绯雪",
+            "skill": "延1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 28.069999999999993,
+            "chr": "穗穗",
+            "skill": "变1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 29.590000000000003,
+            "chr": "穗穗",
+            "skill": "z1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 29.64,
+            "chr": "绯雪",
+            "skill": "a02",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 30.260000000000005,
+            "chr": "绯雪",
+            "skill": "a03",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 30.379999999999995,
+            "chr": "绯雪",
+            "skill": "e01",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 31.289999999999992,
+            "chr": "绯雪",
+            "skill": "a03",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 31.840000000000003,
+            "chr": "穗穗",
+            "skill": "z1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 32.09,
+            "chr": "穗穗",
+            "skill": "e21",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 32.81,
+            "chr": "穗穗",
+            "skill": "z1",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 32.91,
+            "chr": "绯雪",
+            "skill": "z01",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 34.67,
+            "chr": "绯雪",
+            "skill": "r01",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          },
+          {
+            "t": 35.17,
+            "chr": "绯雪",
+            "skill": "a01",
+            "mult": null,
+            "times": 1,
+            "res": 0
+          }
+        ],
+        "team": {
+          "main": "绯雪",
+          "sub1": "洛瑟菈",
+          "sub2": "穗穗"
+        },
+        "loadout": {
+          "绯雪": {
+            "first4c": "共鸣回响·鸣式·虚造神型",
+            "slots": [
+              {
+                "star": 1,
+                "main": "攻击%",
+                "subs": [
+                  "暴击率",
+                  "暴击伤害",
+                  "攻击%",
+                  "共鸣效率"
+                ]
+              },
+              {
+                "star": 1,
+                "main": "攻击%",
+                "subs": [
+                  "暴击率",
+                  "暴击伤害",
+                  "攻击%",
+                  "共鸣效率"
+                ]
+              },
+              {
+                "star": 3,
+                "main": "冷凝增伤",
+                "subs": [
+                  "暴击率",
+                  "攻击%",
+                  "暴击伤害"
+                ]
+              },
+              {
+                "star": 3,
+                "main": "冷凝增伤",
+                "subs": [
+                  "暴击率",
+                  "暴击伤害",
+                  "攻击%"
+                ]
+              },
+              {
+                "star": 4,
+                "main": "暴击伤害",
+                "subs": [
+                  "暴击率",
+                  "暴击伤害",
+                  "攻击%"
+                ]
+              }
+            ],
+            "subTier": 5,
+            "fixedAtk": true,
+            "echo4c": true,
+            "chain": 0
+          },
+          "洛瑟菈": {
+            "first4c": "格洛犸图",
+            "mode": "霜渐",
+            "slots": [
+              {
+                "star": 1,
+                "main": "攻击%",
+                "subs": [
+                  "暴击率",
+                  "暴击伤害",
+                  "攻击%"
+                ]
+              },
+              {
+                "star": 1,
+                "main": "攻击%",
+                "subs": [
+                  "暴击率",
+                  "攻击%",
+                  "暴击伤害"
+                ]
+              },
+              {
+                "star": 3,
+                "main": "冷凝增伤",
+                "subs": [
+                  "暴击率",
+                  "暴击伤害",
+                  "攻击%"
+                ]
+              },
+              {
+                "star": 3,
+                "main": "冷凝增伤",
+                "subs": [
+                  "暴击率",
+                  "暴击伤害",
+                  "攻击%"
+                ]
+              },
+              {
+                "star": 4,
+                "main": "暴击伤害",
+                "subs": [
+                  "暴击率",
+                  "暴击伤害",
+                  "攻击%"
+                ]
+              }
+            ],
+            "subTier": 5,
+            "fixedAtk": true,
+            "echo4c": true
+          },
+          "穗穗": {
+            "set": "ylhc",
+            "first4c": "封庭械囿",
+            "slots": [
+              {
+                "star": 1,
+                "main": "攻击%",
+                "subs": [
+                  "暴击率",
+                  "攻击%",
+                  "共鸣效率"
+                ]
+              },
+              {
+                "star": 1,
+                "main": "攻击%",
+                "subs": [
+                  "暴击率",
+                  "攻击%",
+                  "共鸣效率"
+                ]
+              },
+              {
+                "star": 3,
+                "main": "共鸣效率",
+                "subs": [
+                  "暴击率",
+                  "攻击%",
+                  "共鸣效率"
+                ]
+              },
+              {
+                "star": 3,
+                "main": "共鸣效率",
+                "subs": [
+                  "暴击率",
+                  "攻击%",
+                  "共鸣效率"
+                ]
+              },
+              {
+                "star": 4,
+                "main": "暴击伤害",
+                "subs": [
+                  "暴击率",
+                  "攻击%",
+                  "共鸣效率"
+                ]
+              }
+            ],
+            "subTier": 7,
+            "fixedAtk": true,
+            "echo4c": true
+          }
+        },
+        "skillSegmentOverrides": {
+          "绯雪|a02": {
+            "segments": {
+              "fps": 60,
+              "status": "video",
+              "calibrated": false,
+              "steps": [
+                {
+                  "id": "s1",
+                  "name": "第1段",
+                  "hit": 0,
+                  "startFrame": 0,
+                  "damageFrame": 24,
+                  "endFrame": 42,
+                  "cancelFromFrame": 24,
+                  "cancelToFrame": 42
+                }
+              ],
+              "endFrame": 42,
+              "source": "local:frame-editor",
+              "note": "新建空白帧表：尚未校准，不会参与计算"
+            },
+            "updatedAt": 1796834068009
+          }
+        }
+      }
+    }
+  ]
+};

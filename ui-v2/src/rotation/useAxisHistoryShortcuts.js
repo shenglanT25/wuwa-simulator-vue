@@ -24,8 +24,8 @@ export function axisHistoryKeyHandler(team, event) {
 }
 
 // 输入控件保留原生文本撤销；只有非输入焦点才拦截轴向历史快捷键。
-export function useAxisHistoryShortcuts(team) {
-  function onKeyDown(event) { axisHistoryKeyHandler(team, event) }
+export function useAxisHistoryShortcuts(team, enabled = () => true) {
+  function onKeyDown(event) { if (enabled()) axisHistoryKeyHandler(team, event) }
   onMounted(() => window.addEventListener('keydown', onKeyDown))
   onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
 }

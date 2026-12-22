@@ -130,29 +130,29 @@ async function loadFile(event) {
     </p>
     <div class="seg-frame-globals">
       <label>
-        <span class="seg-frame-label">帧率</span>
+        <span class="seg-frame-label">帧率<small class="seg-frame-key">fps</small></span>
         <input type="number" min="1" step="1" :value="draft.fps" @change="setField('fps', $event.target.value)">
       </label>
       <label>
-        <span class="seg-frame-label">帧表状态</span>
+        <span class="seg-frame-label">帧表状态<small class="seg-frame-key">status</small></span>
         <select :value="draft.status" @change="setStatus">
           <option v-for="option in statusOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
       </label>
       <label class="seg-frame-check">
         <input type="checkbox" :checked="draft.calibrated" @change="setCalibrated">
-        <span class="seg-frame-label">已校准</span>
+        <span class="seg-frame-label">已校准<small class="seg-frame-key">calibrated</small></span>
       </label>
       <label>
-        <span class="seg-frame-label">动作结束帧</span>
+        <span class="seg-frame-label">动作结束帧<small class="seg-frame-key">endFrame</small></span>
         <input type="number" min="0" step="1" :value="draft.endFrame" @change="setField('endFrame', $event.target.value)">
       </label>
       <label class="seg-frame-wide">
-        <span class="seg-frame-label">帧表来源</span>
+        <span class="seg-frame-label">帧表来源<small class="seg-frame-key">source</small></span>
         <input type="text" :value="draft.source" @input="setField('source', $event.target.value)" placeholder="例如：视频文件 · 第 1831 帧">
       </label>
       <label class="seg-frame-wide">
-        <span class="seg-frame-label">备注</span>
+        <span class="seg-frame-label">备注<small class="seg-frame-key">note</small></span>
         <input type="text" :value="draft.note" @input="setField('note', $event.target.value)" placeholder="为什么是这个帧位">
       </label>
     </div>
@@ -188,6 +188,7 @@ async function loadFile(event) {
 .seg-frame-blank { margin-block: .4rem; padding: .35rem .45rem; border-inline-start: 3px solid var(--accent); background: var(--background); font-size: .82rem; }
 .seg-frame-help { margin: .3rem 0; font-size: .78rem; color: var(--muted); }
 .seg-frame-label { min-width: 0; }
+.seg-frame-key { margin-inline-start: .25rem; font-size: .68rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); font-weight: 400; }
 .seg-frame-globals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem .6rem; }
 .seg-frame-globals label { display: grid; align-content: start; gap: .2rem; min-width: 0; font-size: .8rem; }
 .seg-frame-globals input, .seg-frame-globals select { width: 100%; min-width: 0; box-sizing: border-box; color: inherit; background: var(--background); border: 1px solid var(--line); border-radius: .25rem; }

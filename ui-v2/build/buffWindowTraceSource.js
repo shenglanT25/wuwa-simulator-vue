@@ -337,7 +337,7 @@ export function observeBuffWindowTrace({ before, after, replace, replaceAll }) {
   after('const buffMap = new Map();', '      const _buffWindowHistory = _bwBegin(buffMap, axis);')
   before('if (TL.setOnfield) TL.setOnfield(undefined);', '      _bwFinish(buffMap);')
   // ② 事件上下文：轴行 → 轴级事件 → 静态触发 → 晚判触发 → 进战点。
-  after('for (const ev of fullAxis) {', '        _bwEnter(ev, ev.t);\n        _bwSyncWindows(buffMap);')
+  after('for (const _evRaw of fullAxis) {\n        let ev = _evRaw;', '        _bwEnter(ev, ev.t);\n        _bwSyncWindows(buffMap);')
   after('function _fireEvent(_erow) {', '        _bwEnter(_erow, Number(_erow && _erow.t) || 0);')
   after('TL.triggerBuffs = function (ev, allBuffs, buffMap, ctx) {', '      _bwEnter(ev, ev.t);')
   after('TL.lateTrig = function (ev, allBuffs, buffMap, nowActive, ctx) {', '      _bwEnter(ev, ev.t);')

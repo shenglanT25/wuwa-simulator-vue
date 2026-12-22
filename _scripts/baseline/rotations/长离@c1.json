@@ -345,8 +345,6 @@
     "idx": 12,
     "dmg": 0,
     "buffIds": [
-     "cl_yy_elemdeep",
-     "cl_yy_skdeep",
      "rslg_p5_长离",
      "wp:长离:0",
      "wp:长离:top:atk"

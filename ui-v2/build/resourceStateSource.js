@@ -252,7 +252,7 @@ export function observeResourceState(observation) {
   after('if (_mech.size && window.Mech && Mech.seedAxis) Mech.seedAxis(_mech, fullAxis);',
     '      const axisInitial = _rsAxisInitial(_mech, fullAxis);')
   // ② 行边界：事件循环最前（`stateTick` / `fieldStep` 之前）关上一行、开本行。
-  after('for (const ev of fullAxis) {', '        _rsBoundary(_mech, ev);')
+  after('for (const _evRaw of fullAxis) {\n        let ev = _evRaw;', '        _rsBoundary(_mech, ev);')
   // ③ 轴末收尾：最后一个行记录用此刻状态闭合（之后再没有别的行）。
   before('if (TL.setOnfield) TL.setOnfield(undefined);', '      _rsClose(_mech);')
   // 命中账本每记一笔就「续」一次本行末刻：内联追加段（`attach`）不经过 `fullAxis` 事件边界，

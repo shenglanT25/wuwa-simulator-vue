@@ -5,11 +5,11 @@
  "canonKey": "绯雪",
  "elem": "冷凝",
  "role": "主C（霜渐/",
- "generatedAt": "2026-12-12T16:44:04.383Z",
+ "generatedAt": "2026-12-14T20:55:59.894Z",
  "engine": {
-  "git": "77148b5",
+  "git": "8d595a6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "be93ef94217b4606115938bb66ea6176820913ee560a39be2a4df332d498d83d",
+  "htmlSha": "70b9a6c157745f86a455429849c024eeef8104e9d27308ac10f00b9f8f39a8e3",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -530,7 +530,7 @@
    "skill": "r11",
    "skillName": "预求我身·归刃基础伤害",
    "skillType": "共鸣解放",
-   "mult": 3379.77,
+   "mult": 1789.29,
    "chainSensitive": true,
    "chainAssert": [
     0,
@@ -542,13 +542,13 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 191496.278,
+     "dmg": 101380.383,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 3379.77,
-       "dmg": 191496.278,
+       "mult": 1789.29,
+       "dmg": 101380.383,
        "auto": 0
       }
      ],
@@ -560,13 +560,13 @@
     },
     {
      "chain": 1,
-     "dmg": 191496.278,
+     "dmg": 101380.383,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
-       "mult": 3379.77,
-       "dmg": 191496.278,
+       "mult": 1789.29,
+       "dmg": 101380.383,
        "auto": 0
       }
      ],
@@ -672,7 +672,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c6=671446.788（共 2 档）"
+   "verifyNote": "链敏感：断点 c2=191496.278 / c6=671446.788（共 3 档）"
   }
  ],
  "comps": [],

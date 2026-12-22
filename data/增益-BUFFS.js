@@ -152,8 +152,8 @@ window.DATA_BUFFS = [
   //   ②C6 永生花之后「酣梦提升至250%」的抬升未建（同样缺含苞状态窗口 + 蕾层数）。
   // —— 洛可可（湮灭副C：全队固定攻击 + 延奏加深）——
   { id:"lok_q_atkfix", chr:"lok",  skill:"r1", dur:30, zone:"fixAtk", value:200, team:true, name:"洛可可解放·全队+200固定攻击(30s)", who:"洛可可" },
-  { id:"lok_yy_deep",  chr:"lok",  skill:"延1", dur:14, zone:"deep",  value:0.20, name:"洛可可延奏·湮灭加深20%(14s)", who:"洛可可" , scope:"onfield"},
-  { id:"lok_yy_skdeep",chr:"lok",  skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, name:"洛可可延奏·普攻加深25%(14s)", who:"洛可可" , scope:"onfield"},
+  { id:"lok_yy_deep",  chr:"lok",  skill:"延1", dur:14, zone:"elemdeep", elemType:"湮灭", value:0.20, forNext:true, offOnLeave:"afterEnter", name:"洛可可延奏·湮灭加深20%(14s)", who:"洛可可" , scope:"onfield"},
+  { id:"lok_yy_skdeep",chr:"lok",  skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, forNext:true, offOnLeave:"afterEnter", name:"洛可可延奏·普攻加深25%(14s)", who:"洛可可" , scope:"onfield"},
   { id:"lok_set_atk",  chr:"lok",  fromSet:"qingyun", skill:"延1", dur:15, zone:"atk",   value:0.225, forNext:true, name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"洛可可" , scope:"onfield"},
   // ★ v378 B6：C1 全条**没有伤害数值**（回 100 点【想象力】/ 回 10 点协奏能量 / 免疫打断）——
   //   只登记「免疫打断」，且只能用 utility+state（引擎在 onlySkills 过滤**之前**收 utility state，
@@ -206,7 +206,7 @@ window.DATA_BUFFS = [
   // —— 守岸人（共用，见上方 shou_* 条目）——
   // —— 折枝（副C2·协同辅助）——
   { id:"zhe_set_atk", chr:"zhe", fromSet:"qingyun", skill:"延1", dur:15, zone:"atk", value:0.225, forNext:true, name:"轻云出月5件套·延奏后登场角色攻击+22.5%(15s)", who:"折枝" , scope:"onfield"},
-  { id:"zhe_yy_skdeep", chr:"zhe", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣技能", value:0.25, name:"折枝延奏·主C共鸣技能伤害加深+25%(14s)", who:"折枝" , scope:"onfield"},
+  { id:"zhe_yy_skdeep", chr:"zhe", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣技能", value:0.25, forNext:true, offOnLeave:"afterEnter", name:"折枝延奏·主C共鸣技能伤害加深+25%(14s)", who:"折枝" , scope:"onfield"},
   { id:"zhe_c4_atk",  chr:"zhe", chain:4, skill:"r1", dur:30, zone:"atk", value:0.20, team:true, name:"折枝4链·虚实境趣后全队攻击+20%(30s)", who:"折枝" },
   // ★ Q-12/C653：旧 `zhe_c6_atk`（变1 后全队攻击+20%/20s）无原文依据，已删。
   // 1105.json C6【传移摹写】只有「神来之笔/极意·神来之笔 → 额外白鹤，120% 神来之笔伤害，此次为普攻伤害」；
@@ -904,7 +904,10 @@ window.DATA_BUFFS = [
   { id:"ams_c2_mult",chr:"爱弥斯", chain:2, skill:"任意", onlySkills:["e01","e11"], dur:999, zone:"mult", value:1.00, name:"爱弥斯2链·光翼共奏·登台/降临倍率+100%", who:"爱弥斯" },
   { id:"ams_c3_mult",chr:"爱弥斯", chain:3, skill:"任意", onlySkills:["r31"], dur:999, zone:"mult", value:1.00, name:"爱弥斯3链·星辉破界而来·终结倍率+100%", who:"爱弥斯" },
   { id:"ams_c3_m2",  chr:"爱弥斯", chain:3, skill:"任意", onlySkills:["r21"], dur:999, zone:"mult", value:0.40, name:"爱弥斯3链·星辉破界而来·过载倍率+40%", who:"爱弥斯" },
-  { id:"ams_c4_elem",chr:"爱弥斯", chain:4, skill:"变01", dur:30, zone:"elem", elemType:"ALL", value:0.20, name:"爱弥斯4链·变奏/合击/光翼后全队全属性+20%(30s)", who:"爱弥斯", scope:"team" },
+  // ★ 2026-12-15 机制修复批：触发面按原文补全 6 个技能（变奏两种 + 合击·突刺 2 + 光翼共奏 2）
+  //   原文 C4：「施放变奏技能以旋律穿越长空、变奏技能携星辉降临于此、共鸣技能合击·突刺、
+  //   共鸣技能光翼共奏时，队伍中的角色全属性伤害加成提升 20%，持续 30 秒。」
+  { id:"ams_c4_elem",chr:"爱弥斯", chain:4, skills:["变01","变11","r01","r11","e01","e11"], dur:30, zone:"elem", elemType:"ALL", value:0.20, name:"爱弥斯4链·变奏/合击/光翼后全队全属性+20%(30s)", who:"爱弥斯", scope:"team" },
   { id:"ams_c6_vuln",chr:"爱弥斯", chain:6, skill:"任意", type:"共鸣解放", dur:999, zone:"vuln", value:0.40, name:"爱弥斯6链·目标受到其共鸣解放伤害提升40%", who:"爱弥斯" },
   // ══════ 珂莱塔（技能 id 已查实）══════
   { id:"kl_c1_crit", chr:"珂莱塔", chain:1, skill:"任意", dur:999, needFlag:true, zone:"crit", value:0.125, name:"珂莱塔1链·对解离目标暴击+12.5%(条件)", cond:{"解离":{op:">=",v:1}}, condText:"目标拥有【解离】效果", who:"珂莱塔" },
@@ -1237,7 +1240,7 @@ window.DATA_BUFFS = [
   { id:"zhe_e21_pugong", chr:"zhe", skill:"e21", dur:27, zone:"skill", type:"普攻", value:0.18, name:"折枝·极意·神来之笔后自身普攻伤害加成+18%(27s)", who:"折枝" },
   //   · 延奏【提白】「下一位登场角色冷凝伤害加深20%，共鸣技能伤害加深25%，持续14秒」
   //     → 25% 那条早就在（`zhe_yy_skdeep`），**20% 冷凝加深此前缺条目**（真缺口）；同上给「下一位登场角色」。
-  { id:"zhe_yy_deep", chr:"zhe", skill:"延1", dur:14, zone:"elemdeep", elemType:"冷凝", value:0.20, scope:"onfield", name:"折枝延奏·下一位登场角色冷凝加深+20%(14s)", who:"折枝" },
+  { id:"zhe_yy_deep", chr:"zhe", skill:"延1", dur:14, zone:"elemdeep", elemType:"冷凝", value:0.20, forNext:true, offOnLeave:"afterEnter", scope:"onfield", name:"折枝延奏·下一位登场角色冷凝加深+20%(14s)", who:"折枝" },
   //   · C5「共鸣解放虚实境趣持续期间，每召唤3只墨鹤，会额外召唤1只墨鹤进行协同攻击，能造成等同于墨鹤140%的伤害」
   //     → 旧条目挂在 `onlySkills:["r1"]` 上，而 r1 的倍率是 0（只开状态）⇒ **从来没生效过**（静默失效）。
   //       改成挂**墨鹤 a11**：21 只里每 3 只多 1 只 ×140% = 7×1.4 = 9.8 只 ⇒ 等效 +9.8/21 = **+46.67% 墨鹤伤害**
@@ -1309,7 +1312,9 @@ window.DATA_BUFFS = [
   //       已改为每次巨阙灭迹按当时锁定层数动态生成（qing_c6_vuln2_dyn），此处删除以免双算。
   { id:"qing_c6_deep",  chr:"qing", chain:6, skill:"任意", dur:999, zone:"deep", value:0.20, name:"清宵6链·响应【集谐·干涉】效果提升20%", who:"清宵" },
   // —— 莫宁（偏谐加速奶妈）——
-  { id:"mo_echo_atk", chr:"mo", skill:"任意", dur:999, zone:"atk", value:0.10, name:"莫宁声骸·全队攻击+10%(常驻)", who:"莫宁", scope:"team" },
+  // ★ 2026-12-15 机制修复批：删除 `mo_echo_atk`（全队攻击 +10% 常驻）——
+  //   1209.json 查无原文依据（固有【蓝图】给的是自身共鸣效率 +10%，不是全队攻击），
+  //   该条 `dur:999 + skill:"任意"` 会被 TL.preloadBuffs 从 t=0 预加载给全队 ⇒ 凭空 +10% 攻击。
   // v356 去双算：隐世回光 p5 由 sd.heal 动态 set_yin_atk_* 统一产生，静态副本已删。
   // ★ v366 §32 批（B3 报告 Q8）：删除 mo_r1_crit / mo_r1_cdm / mo_r1_fix 三条。
   //   核对原文（_scripts\_appfeng-cache\1209.json「谐振场」段）：谐振场只有 5 条效果 ——
@@ -1343,7 +1348,7 @@ window.DATA_BUFFS = [
   //     ② 真正的 +25% 由 `DATA_STATES.漂泊者-导电` 的规则在「有人附加异常效应」那一刻开 14 秒窗（给事件触发者）。
   //   ★ parallel/u（C656）：`forNext` 实例化时 `forChr` 已记录实际持有人；`offOnLeave:true` 用轴级在场/离场
   //     判据在切人时真正删窗，不再让 20 秒时间窗代替「切换至其他角色时移除」。
-  { id:"mce_yy_diemi", chr:"漂泊者-导电", skill:"延1", forNext:true, dur:20, zone:"utility", value:0, offOnLeave:true,
+  { id:"mce_yy_diemi", chr:"漂泊者-导电", skill:"延1", forNext:true, dur:20, zone:"utility", value:0, offOnLeave:"afterEnter",
     name:"漂电延奏·电髓标记(20s)", who:"漂泊者-导电" },
   { id:"ch__2_deep_2", chr:"琳奈", chain:2, dur:999, zone:"deep", value:0.25, name:"琳奈2链·全伤加深+25.0%", who:"琳奈" },
   // v365 B3：C3 的预调色改为**逐层**（原 ch__3_elem_3 是「25 层满层 +1375%」的 needFlag 手动门，且没锁技能，
@@ -1353,7 +1358,8 @@ window.DATA_BUFFS = [
   // v365 B3：C6 的「易伤 30%」原文是「每层心之彩使目标受到 a31/a41 的伤害提升 30%，至多 3 层」，
   //   原 ch__6_vuln_5 是「全技能常驻 +30%」→ 已删除，改由 DATA_STATES.琳奈 逐层驱动（C200 守）。
   // v365 B3：C2 的「施放延奏技能时，使下一个登场的角色全伤害加深 25%，持续 14 秒」
-  { id:"lin_c2_next", chr:"琳奈", chain:2, skill:"延1", dur:14, zone:"deep", value:0.25, forNext:true, name:"琳奈2链·下一位登场角色全伤害加深25%(14s)", who:"琳奈" },
+  // ★ 2026-12-15 机制修复批：补 `offOnLeave:"afterEnter"` —— 原文 C2「若切换至其他角色则该效果提前结束」。
+  { id:"lin_c2_next", chr:"琳奈", chain:2, skill:"延1", dur:14, zone:"deep", value:0.25, forNext:true, offOnLeave:"afterEnter", name:"琳奈2链·下一位登场角色全伤害加深25%(14s)", who:"琳奈" },
   // v356 修：zone 必须写 "def"（引擎 switch 只认 def）；"defIgnore" 会静默不生效
   { id:"ch__2_defIgnore_6", chr:"千咲", chain:2, dur:999, zone:"def", value:0.1, name:"千咲2链·破防+10.0%", who:"千咲" },
   // ★ parallel/w（J-122）：C1 两半已搬到 DATA_STATES.千咲.rules ⑥a。
@@ -1385,7 +1391,7 @@ window.DATA_BUFFS = [
   { id:"cy_c3_an", chr:"仇远", chain:3, skill:"任意", onlySkills:["z11","z21","e1"], dur:999, needFlag:true, zone:"mult", value:6.00, name:"仇远3链·荷蓑后答剑倍率+600%(条件)", cond:{"荷蓑出林":{op:">=",v:1}}, condText:"已施放共鸣技能【荷蓑出林】", who:"仇远" },
   { id:"cy_c6_cdm", chr:"仇远", chain:6, skill:"e11", dur:6, zone:"cdm", value:1.00, name:"仇远6链·荷蓑出林后暴伤+100%(6s)", who:"仇远" },
   // ★ v374 B4：延1【出其不趋】的「下一个登场角色声骸技能伤害加深50%(14s)」原来整条缺失（技能倍率那条在技能库里，队伍增益没落点）
-  { id:"cy_outro_skilldeep", chr:"仇远", skill:"延1", dur:14, zone:"skilldeep", type:"声骸技能", value:0.50, forNext:true,
+  { id:"cy_outro_skilldeep", chr:"仇远", skill:"延1", dur:14, zone:"skilldeep", type:"声骸技能", value:0.50, forNext:true, offOnLeave:"afterEnter",
     name:"仇远延奏·下一位登场角色声骸技能伤害加深50%(14s)", who:"仇远" },
   // v356 去双算：丽贝卡 C1/C2/C5 的 `lbk_*` 动态条目已覆盖同一效果，`reb_*` 手动副本删除。
   //             C3 保留 reb_c3_mult（onlySkills r01/r02 是真实技能；lbk_c3_mult 的 r1/r2 不存在）。
@@ -1418,7 +1424,7 @@ window.DATA_BUFFS = [
   //     与原文「施放旋切/升拳时额外引发怒霆，造成两次 100% 导电伤害（重击伤害）」不符（会波及 r1/z01/e31 等一切重击）。
   //     已改成 data\机制-状态.js 里奥古斯塔的 append 规则（z21/z31 各追加 2 段 100%，沿用原技能的伤害类型/属性）。
   // 以众愿为冕：每层导电伤害加成 +15%（基础 1 层；C1 上限 2 层；C6 上限 4 层）
-  { id:"ags_outro_deep", chr:"奥古斯塔", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true,
+  { id:"ags_outro_deep", chr:"奥古斯塔", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true, offOnLeave:"afterEnter",
     name:"奥古斯塔延奏·下一位登场角色全伤害加深15%(14s)", who:"奥古斯塔" },
   { id:"ch__4_atk_20", chr:"奥古斯塔", chain:4, skill:"变1", dur:30, zone:"atk", value:0.2, team:1, name:"奥古斯塔4链·变奏后全队攻击+20%(30s)", who:"奥古斯塔" },
   { id:"ch__3_skilldeep_23", chr:"弗洛洛", chain:3, skill:"任意", dur:999, zone:"skilldeep", value:0.8, type:"声骸技能", name:"弗洛洛3链·声骸技能加深+80%", who:"弗洛洛" },
@@ -1481,8 +1487,8 @@ window.DATA_BUFFS = [
   { id:"cl_c5_dmg", chr:"长离", chain:5, onlySkills:["z21"], dur:999, zone:"dmg", value:0.5, name:"长离5链·焚身以火伤害+50%", who:"长离" },
   // 延奏【奇正相生】原文：「下一位登场角色热熔伤害加深20%，共鸣解放伤害加深25%，效果持续10秒，
   //   若切换至其他角色则该效果提前结束」→ 加深区（elemdeep/skilldeep）+ scope:"onfield"（= 只给登场那位）
-  { id:"cl_yy_elemdeep", chr:"长离", skill:"延1", dur:10, zone:"elemdeep", elemType:"热熔", value:0.20, scope:"onfield", name:"长离延奏·奇正相生 下一位热熔伤害加深20%(10s)", who:"长离" },
-  { id:"cl_yy_skdeep", chr:"长离", skill:"延1", dur:10, zone:"skilldeep", type:"共鸣解放", value:0.25, scope:"onfield", name:"长离延奏·奇正相生 下一位共鸣解放伤害加深25%(10s)", who:"长离" },
+  { id:"cl_yy_elemdeep", chr:"长离", skill:"延1", dur:10, zone:"elemdeep", elemType:"热熔", value:0.20, forNext:true, offOnLeave:"afterEnter", scope:"onfield", name:"长离延奏·奇正相生 下一位热熔伤害加深20%(10s)", who:"长离" },
+  { id:"cl_yy_skdeep", chr:"长离", skill:"延1", dur:10, zone:"skilldeep", type:"共鸣解放", value:0.25, forNext:true, offOnLeave:"afterEnter", scope:"onfield", name:"长离延奏·奇正相生 下一位共鸣解放伤害加深25%(10s)", who:"长离" },
   // 焰羽（共鸣解放 r1 附带）：「10秒内施放重击焚身以火时攻击提升25%，施放后效果提前结束」
   //   → 攻击 +25%/10s，且只挂在焚身以火 z21 上（「施放后提前结束」= 它就是被它自己消耗掉的，故只锁 z21）
   { id:"cl_r1_yanfei", chr:"长离", skill:"r1", onlySkills:["z21"], dur:10, zone:"atk", value:0.25, name:"长离焰羽·10秒内焚身以火攻击+25%", who:"长离" },
@@ -1698,19 +1704,20 @@ window.DATA_BUFFS = [
     name:"灯灯2链·强化前扑/后撤 无视20%防御", who:"灯灯" },
   //   延奏【护航】（skill 1002609）：「下一位登场角色**共鸣技能**伤害加深38%，效果持续10秒」→ 加深区按技能类型
   //     （引擎里「按伤害类型加深」走 zone:"skilldeep"，deep 本身不吃 type 过滤，别写成 deep）。
-  { id:"dd_out_deep", chr:"灯灯", skill:"延1", dur:10, zone:"skilldeep", type:"共鸣技能", value:0.38, forNext:true,
+  { id:"dd_out_deep", chr:"灯灯", skill:"延1", dur:10, zone:"skilldeep", type:"共鸣技能", value:0.38, forNext:true, offOnLeave:"afterEnter",
     name:"灯灯延奏·下一位登场角色共鸣技能加深38%(10s)", who:"灯灯" },
   //   C1「包裹正等待揽收」（mingzuo C1）：「施放强化·后撤后3秒内，逐渐回复60点耐力」→ 耐力不进伤害（「无」标注）。
   { id:"st_dd_c1", chr:"灯灯", chain:1, skill:"任意", dur:3, zone:"utility",
     name:"灯灯1链·强化后撤后3秒回60点耐力（无伤害数值）", who:"灯灯" },
 
   // —— 延奏「下一位登场角色」类（v216：forNext 由 runSimulation 的 nextChrMap 定位）——
-  { id:"lin_outro_deep", chr:"琳奈", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true, name:"琳奈延奏·下一位登场角色全伤害加深15%(14s)", who:"琳奈" },
-  { id:"lin_outro_lib", chr:"琳奈", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣解放", value:0.25, forNext:true, name:"琳奈延奏·下一位登场角色共鸣解放伤害加深25%(14s)", who:"琳奈" },
+  // ★ 2026-12-15 机制修复批：补 `offOnLeave:"afterEnter"` —— 原文 skill[5]「若切换至其他角色则该效果提前结束」。
+  { id:"lin_outro_deep", chr:"琳奈", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true, offOnLeave:"afterEnter", name:"琳奈延奏·下一位登场角色全伤害加深15%(14s)", who:"琳奈" },
+  { id:"lin_outro_lib", chr:"琳奈", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣解放", value:0.25, forNext:true, offOnLeave:"afterEnter", name:"琳奈延奏·下一位登场角色共鸣解放伤害加深25%(14s)", who:"琳奈" },
   { id:"lin_r1_dmg", chr:"琳奈", skill:"a61", dur:30, zone:"dmg", value:0.24, name:"琳奈共鸣解放·全队伤害+24%(30s)", who:"琳奈", scope:"team" },
   { id:"lin_var_elem", chr:"琳奈", skill:"变1", dur:9, zone:"elem", elemType:"衍射", value:0.25, name:"琳奈固有·变奏后自身衍射伤害+25%(9s)", who:"琳奈" },
   { id:"lin_a41_harm", chr:"琳奈", skill:"a41", dur:30, zone:"harm", value:40, name:"琳奈视觉冲击·全队谐度破坏增幅+40(30s)", who:"琳奈", scope:"team" },
-  { id:"suo_outro_elem", chr:"锁暝", skill:"延1", dur:8, zone:"elem", elemType:"导电", value:0.20, forNext:true, name:"锁暝延奏·下一位登场角色导电伤害加深20%(8s)", who:"锁暝" },
+  { id:"suo_outro_elem", chr:"锁暝", skill:"延1", dur:8, zone:"elem", elemType:"导电", value:0.20, forNext:true, offOnLeave:"afterEnter", name:"锁暝延奏·下一位登场角色导电伤害加深20%(8s)", who:"锁暝" },
   // 锁暝固有【雨浸旧契】：施放变奏技能·闪裂/碎霆/锁妄念·同奏/旋雷破·同奏 → 导电伤害加成+50%，15 秒
   //   （v363 B1 核对时补：此前 BUFFS 里没有这条，正文见 1312.json 的固有技能）
   { id:"suo_gy_elem", chr:"锁暝", skills:["变1","变2","变3","变4"], dur:15,
@@ -1877,9 +1884,9 @@ window.DATA_BUFFS = [
     name:"夏空固有·四拍重奏伤害+30%", who:"夏空" },
   // ★ v375 B5：露帕 延1（搭档啊，与我并肩）——「下一位登场角色热熔伤害加深 20%，普攻伤害加深 25%，持续 14 秒，
   //   若切换至其他角色则该效果提前结束」→ 两条 forNext（热熔走 elemdeep、普攻走 skilldeep）
-  { id:"lp_outro_firedeep", chr:"露帕", skill:"延1", dur:14, zone:"elemdeep", elemType:"热熔", value:0.20, forNext:true,
+  { id:"lp_outro_firedeep", chr:"露帕", skill:"延1", dur:14, zone:"elemdeep", elemType:"热熔", value:0.20, forNext:true, offOnLeave:"afterEnter",
     name:"露帕延奏·下一位登场角色热熔加深20%(14s)", who:"露帕" },
-  { id:"lp_outro_nadeep", chr:"露帕", skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, forNext:true,
+  { id:"lp_outro_nadeep", chr:"露帕", skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, forNext:true, offOnLeave:"afterEnter",
     name:"露帕延奏·下一位登场角色普攻加深25%(14s)", who:"露帕" },
   // —— v351：功能链状态记录（只做开关/生效/失效，不进伤害乘区）——
   // ★ v382：守岸人 1 链【不语者假想】的三条里，**持续时间 +10 秒**与**「洞悉后不再结束星域」**
@@ -1982,7 +1989,7 @@ window.DATA_BUFFS = [
   // ★ v458 M2d A-13｜原文逐字（1503.json mingzuo[5] C6【丰收的喜悦】）「重击星星花绽放及空中攻击星星花绽放的**伤害提升**20%，命中目标时触发1次协同攻击…」
   //   点名具体技能（z11/空11~13）→ `zone:"dmg"`；后半「协同攻击等同于共鸣解放光合标记」由 wln_c6_append 承担（与本条无关）。
   { id:"wln_c6_mult", chr:"维里奈", chain:6, skill:"任意", onlySkills:["z11","空11","空12","空13"], dur:999, zone:"dmg", value:0.20, name:"维里奈6链·星星花绽放(重击/空中)伤害提升20%", who:"维里奈" },
-  { id:"mtf_outro_hv", chr:"莫特斐", skill:"延1", dur:14, zone:"skilldeep", type:"重击", value:0.38, forNext:true, scope:"onfield", name:"莫特斐延奏·怒意移调 下一位重击伤害加深38%(14s)", who:"莫特斐" },
+  { id:"mtf_outro_hv", chr:"莫特斐", skill:"延1", dur:14, zone:"skilldeep", type:"重击", value:0.38, forNext:true, offOnLeave:"afterEnter", scope:"onfield", name:"莫特斐延奏·怒意移调 下一位重击伤害加深38%(14s)", who:"莫特斐" },
   { id:"st_jy_c1", chr:"忌炎", chain:1, skill:"e1", dur:999, zone:"utility", name:"忌炎1链·枪扫风定次数+1/破阵值消耗-15（无伤害数值）", who:"忌炎" },
   { id:"st_yl_c2", chr:"吟霖", chain:2, skill:"e21", dur:1, zone:"utility", name:"吟霖2链·磁殛爆发命中额外回5审判值+5共鸣能量（无伤害数值）", who:"吟霖" },
   { id:"st_kk_c1", chr:"卡卡罗", chain:1, skill:"e1", dur:1, zone:"utility", name:"卡卡罗1链·灭杀指令命中额外回10共鸣能量(20s ICD)（无伤害数值）", who:"卡卡罗" },
@@ -2037,6 +2044,22 @@ window.DATA_BUFFS = [
   { id:"st_ss_c3", chr:"穗穗", chain:3, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗3链·点翠回协奏/芳菲信（不进伤害，手动标记）", who:"穗穗" },
   { id:"st_ss_c4", chr:"穗穗", chain:4, skill:"任意", dur:20, needFlag:true, zone:"utility", name:"穗穗4链·润物/春生治疗量+50%（不进伤害，手动标记）", who:"穗穗" },
 
+  // —— C851：官方延奏「下一位登场＋切人结束」全角色准入补漏 ——
+  { id:"sh_yy_na", chr:"散华", skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.38, forNext:true, offOnLeave:"afterEnter", name:"散华延奏·下一位登场角色普攻伤害加深38%(14s)", who:"散华" },
+  { id:"blt_yy_firedeep", chr:"布兰特", skill:"延1", dur:14, zone:"elemdeep", elemType:"热熔", value:0.20, forNext:true, offOnLeave:"afterEnter", name:"布兰特延奏·下一位登场角色热熔伤害加深20%(14s)", who:"布兰特" },
+  { id:"blt_yy_skdeep", chr:"布兰特", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣技能", value:0.25, forNext:true, offOnLeave:"afterEnter", name:"布兰特延奏·下一位登场角色共鸣技能伤害加深25%(14s)", who:"布兰特" },
+  { id:"yl_yy_elemdeep", chr:"吟霖", skill:"延1", dur:14, zone:"elemdeep", elemType:"导电", value:0.20, forNext:true, offOnLeave:"afterEnter", name:"吟霖延奏·下一位登场角色导电伤害加深20%(14s)", who:"吟霖" },
+  { id:"yl_yy_libdeep", chr:"吟霖", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣解放", value:0.25, forNext:true, offOnLeave:"afterEnter", name:"吟霖延奏·下一位登场角色共鸣解放伤害加深25%(14s)", who:"吟霖" },
+  { id:"lbk_yy_deep", chr:"丽贝卡", skill:"延1", dur:14, zone:"deep", value:0.15, forNext:true, offOnLeave:"afterEnter", name:"丽贝卡延奏·下一位登场角色全伤害加深15%(14s)", who:"丽贝卡" },
+  { id:"qs_yy_elemdeep", chr:"秋水", skill:"延1", dur:14, zone:"elemdeep", elemType:"气动", value:0.23, forNext:true, offOnLeave:"afterEnter", name:"秋水延奏·下一位登场角色气动伤害加深23%(14s)", who:"秋水" },
+  { id:"jx_yy_libdeep", chr:"鉴心", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣解放", value:0.38, forNext:true, offOnLeave:"afterEnter", name:"鉴心延奏·下一位登场角色共鸣解放伤害加深38%(14s)", who:"鉴心" },
+  { id:"yn_yy_hvdeep", chr:"尤诺", skill:"延1", dur:14, zone:"skilldeep", type:"重击", value:0.50, forNext:true, offOnLeave:"afterEnter", name:"尤诺延奏·下一位登场角色重击伤害加深50%(14s)", who:"尤诺" },
+  { id:"lx_yy_na", chr:"露西", skill:"延1", dur:14, zone:"skilldeep", type:"普攻", value:0.25, forNext:true, offOnLeave:"afterEnter", name:"露西延奏·下一名登场角色普攻伤害加深25%(14s)", who:"露西" },
+  { id:"tq_yy_skdeep", chr:"桃祈", skill:"延1", dur:14, zone:"skilldeep", type:"共鸣技能", value:0.38, forNext:true, offOnLeave:"afterEnter", name:"桃祈延奏·下一位登场角色共鸣技能伤害加深38%(14s)", who:"桃祈" },
+  { id:"dj_yy_elemdeep", chr:"丹瑾", skill:"延1", dur:14, zone:"elemdeep", elemType:"湮灭", value:0.23, forNext:true, offOnLeave:"afterEnter", name:"丹瑾延奏·下一位登场角色湮灭伤害加深23%(14s)", who:"丹瑾" },
+  { id:"fll_yy_elemdeep", chr:"弗洛洛", skill:"延1", dur:14, zone:"elemdeep", elemType:"湮灭", value:0.20, forNext:true, offOnLeave:"afterEnter", name:"弗洛洛延奏·下一位登场角色湮灭伤害加深20%(14s)", who:"弗洛洛" },
+  { id:"fll_yy_hvdeep", chr:"弗洛洛", skill:"延1", dur:14, zone:"skilldeep", type:"重击", value:0.25, forNext:true, offOnLeave:"afterEnter", name:"弗洛洛延奏·下一位登场角色重击伤害加深25%(14s)", who:"弗洛洛" },
+
   // ══════════════════════════════════════════════════════════════════════════════
   //  ★ v428 · 未建模机制批 1a（103 号 §9.1「静态条目补漏」）—— **零新原语、纯数据**
   //     特征：原文数值齐全 + 全库此前 0 条目 + 涉及角色都不在预设两队（→ 两条基线必须一位不动）。
@@ -2053,13 +2076,12 @@ window.DATA_BUFFS = [
   //   延奏技能·柔软触手 skill[5] 逐字：「下一位登场角色湮灭伤害加深20%，共鸣技能伤害加深25%，效果持续14秒，
   //   若切换至其他角色则该效果提前结束。」
   //   ★ 「湮灭伤害加深」= **属性加深**（elemdeep + elemType）—— 不能写成通用 `deep`（v361 纪律：属性只写名字里 = 全属性）。
-  //   ★ 「切换至其他角色则该效果提前结束」用 v376 已有的 `untilLeave`（夏空 C2 / 漂湮暗涌在用）。
-  //     口径边界：`untilLeave` 的闭合点是「**条目归属者**再次登场」，而 forNext 条目的归属者 = 坎特蕾拉
-  //     → 只有在「下一位角色离场 → 该角色又登场 → 坎特蕾拉登场」这种顺序里会多算，已登记（104 号 §3）。
-  { id:"ktrl_yy_deep", chr:"坎特蕾拉", skill:"延1", dur:14, forNext:true, untilLeave:true,
+  //   ★ 「切换至其他角色则该效果提前结束」⇒ `offOnLeave:"afterEnter"`：收件人登场前的自动行/空档不删窗，
+  //     收件人登场后切到任何其他角色才删；返回不复活。
+  { id:"ktrl_yy_deep", chr:"坎特蕾拉", skill:"延1", dur:14, forNext:true, offOnLeave:"afterEnter",
     zone:"elemdeep", elemType:"湮灭", value:0.20,
     name:"坎特蕾拉延奏·下一位登场角色湮灭伤害加深20%(14s，切其他角色提前结束)", who:"坎特蕾拉" },
-  { id:"ktrl_yy_skdeep", chr:"坎特蕾拉", skill:"延1", dur:14, forNext:true, untilLeave:true,
+  { id:"ktrl_yy_skdeep", chr:"坎特蕾拉", skill:"延1", dur:14, forNext:true, offOnLeave:"afterEnter",
     zone:"skilldeep", type:"共鸣技能", value:0.25,
     name:"坎特蕾拉延奏·下一位登场角色共鸣技能伤害加深25%(14s，切其他角色提前结束)", who:"坎特蕾拉" },
   // —— 洛可可（1606.json）——
@@ -2128,12 +2150,9 @@ window.DATA_BUFFS = [
   //        ⚠ 术语铁律：「谐度破坏增幅」= `ECHO_CONFIG[chr].harmBoost`（缺省 10，UI 可编辑）；
   //        **不是**「偏谐值累积效率」（那是 `DataJx` 的轴级输入，v466 J-27 踩过的坑）。
   //        ⇒ 默认 hb=10 时 = 15% + 3% = **18%**；hb ≥ 50 时额外那半封顶 15% ⇒ 最高 30%（且不再随 hb 涨）。
-  //     ③ 「切换至其他角色则该效果提前结束」⇒ `untilLeave:true` + **`{chr}` id 模板**
-  //        （模板让 `triggerBuffs` 记下 `instOf` = 施放者，`untilLeave` 的闭合点才找得到归属者 ——
-  //         否则 `chr:"*"` 的条目 `chrCN("*")` 永不等于任何登场者 = 这条判据是**死字段**，D298 同族）。
-  //        ⚠ 口径边界（与 `ktrl_yy_deep` 同族、26 号已登记过的既有近似）：引擎的闭合点是「**施放者再次登场**」，
-  //        不是原文的「切到任何别的角色」—— 别人登场不会关窗。造卡时按实现口径断言（见 C524 的 ③ 组）。
-  { id:"ygyczy_p5_next_{chr}", chr:"*", wear:true, fromSet:"ygyczy", skill:"延1", dur:15, untilLeave:true,
+  //     ③ 「切换至其他角色则该效果提前结束」⇒ `offOnLeave:"afterEnter"` + **`{chr}` id 模板**。
+  //        收件人变奏登场后，切到任何其他角色都关窗；返回不复活。
+  { id:"ygyczy_p5_next_{chr}", chr:"*", wear:true, fromSet:"ygyczy", skill:"延1", dur:15, offOnLeave:"afterEnter",
     zone:"atk", value:0.15, hbAdd:{ per:0.003, cap:0.15 }, forNext:true, requireSkill:"变*",
     name:"逆光跃彩之约5件套·下一变奏登场角色攻击+15%(+谐度破坏增幅×0.3%,上限15%)/15s", who:"套装" },
   // —— `mtyxzd` 冥途夜行之灯（p2 + p5）——
@@ -2377,4 +2396,54 @@ window.DATA_BUFFS = [
     resGate:{ res:"djDodge", min:1 },
     condText:"以闪避反击·逐影触发的共鸣技能朱蚀",
     name:"丹瑾固有·绯光 朱蚀伤害+20%(闪避反击·逐影触发·条件)", who:"丹瑾" },
+
+  // —— 莉莉（appfeng 1512 · 3.8 新角色，衍射·佩枪·治疗辅助）——
+  // 延奏【熏香绽放】原文（1512.json skill[5]）：「队伍中的角色全伤害加深25%，持续30秒。」
+  { id:"lili_outro_deep", chr:"莉莉", skill:"延1", dur:30, zone:"deep", value:0.25, team:true,
+    name:"莉莉延奏·熏香绽放 全队全伤害加深25%(30s)", who:"莉莉", scope:"team" },
+  // 永绽 / 梦之童话落幕 / 梦之魇影终结 原文：
+  // 「莉莉自身共鸣效率大于100%时，每超过1%的共鸣效率使该技能造成伤害的暴击提升0.5%，上限80%，
+  //   并使造成的暴击伤害提升1%，上限160%。」→ 命中时按莉莉面板 ER 现算（erConv）。
+  { id:"lili_er_crit", chr:"莉莉", skills:["变2","z2","z4"], onlySkills:["变2","z2","z4"], dur:0, zone:"crit", value:0,
+    erConv:{ base:100, per:1, gain:0.5, cap:80 },
+    name:"莉莉·共鸣效率转暴击(每超1%ER→+0.5%暴击,上限80%)", who:"莉莉" },
+  { id:"lili_er_cdm", chr:"莉莉", skills:["变2","z2","z4"], onlySkills:["变2","z2","z4"], dur:0, zone:"cdm", value:0,
+    erConv:{ base:100, per:1, gain:1, cap:160 },
+    name:"莉莉·共鸣效率转暴伤(每超1%ER→+1%暴伤,上限160%)", who:"莉莉" },
+  // 6链【愿我的美梦永不落幕】：「重击·梦之童话的落幕、重击·梦之魇影的终结造成的衍射伤害额外提升100%，
+  //   变奏技能·永绽造成的衍射伤害额外提升700%。」
+  { id:"lili_c6_z_elem", chr:"莉莉", chain:6, skills:["z2","z4"], onlySkills:["z2","z4"], dur:999, zone:"elem", elemType:"衍射", value:1.0,
+    name:"莉莉6链·梦之童话落幕/梦之魇影终结 衍射伤害+100%", who:"莉莉" },
+  { id:"lili_c6_bian_elem", chr:"莉莉", chain:6, skills:["变2"], onlySkills:["变2"], dur:999, zone:"elem", elemType:"衍射", value:7.0,
+    name:"莉莉6链·变奏技能永绽 衍射伤害+700%", who:"莉莉" },
+
+  // —— 安娜（appfeng 1213 · 4.0 新角色，热熔·音感仪·震谐/恒谐双模态）——
+  // 1链【猩红裁断】：「普攻·黯月轮舞伤害倍率提升100%。」（a11~a16 全部黯月轮舞）
+  { id:"anna_c1_mult", chr:"安娜", chain:1, skill:"任意", onlySkills:["a11","a12","a13","a14","a15","a16"], dur:999, zone:"mult", value:1.00,
+    name:"安娜1链·普攻·黯月轮舞倍率+100%", who:"安娜" },
+  // 3链【满月加冕】：「共鸣技能·妄欲·月蚀、共鸣技能·妄欲·永夜的伤害倍率提升80%。」
+  { id:"anna_c3_mult", chr:"安娜", chain:3, skill:"任意", onlySkills:["e12","e13"], dur:999, zone:"mult", value:0.80,
+    name:"安娜3链·妄欲·月蚀/永夜倍率+80%", who:"安娜" },
+  // 4链【艳阳外，阴影中】：「安娜攻击提升20%。」
+  { id:"anna_c4_atk", chr:"安娜", chain:4, dur:999, zone:"atk", value:0.20,
+    name:"安娜4链·攻击+20%", who:"安娜" },
+  // 5链【有瑕的正义】：「共鸣解放·吻以月色的伤害倍率提升50%。」
+  { id:"anna_c5_mult", chr:"安娜", chain:5, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:0.50,
+    name:"安娜5链·吻以月色倍率+50%", who:"安娜" },
+  // 延奏【残香】恒谐：下一位登场角色全伤害加深15%、普攻伤害加深25%，16秒；切换角色或安娜切换模态提前结束
+  { id:"anna_outro_heng_deep", chr:"安娜", skill:"延1", dur:16, zone:"deep", value:0.15, onlyMode:"恒谐", modeWin:true, forNext:true, offOnLeave:"afterEnter",
+    name:"安娜延奏·残香(恒谐)·下一位登场角色全伤害加深15%(16s)", who:"安娜" },
+  { id:"anna_outro_heng_ba", chr:"安娜", skill:"延1", dur:16, zone:"skilldeep", type:"普攻", value:0.25, onlyMode:"恒谐", modeWin:true, forNext:true, offOnLeave:"afterEnter",
+    name:"安娜延奏·残香(恒谐)·下一位登场角色普攻伤害加深25%(16s)", who:"安娜" },
+  // 延奏【残香】震谐：下一位登场角色全伤害加深15%，16秒；附加【震谐·偏移】后提升至40%（+25% 动态补，见引擎 _annaLuPrep）
+  { id:"anna_outro_zhen_deep", chr:"安娜", skill:"延1", dur:16, zone:"deep", value:0.15, onlyMode:"震谐", modeWin:true, forNext:true, offOnLeave:"afterEnter",
+    name:"安娜延奏·残香(震谐)·下一位登场角色全伤害加深15%(16s)", who:"安娜" },
+
+  // —— 露希尔（appfeng 1513 · 4.0 新角色，衍射·佩枪·生存治疗/偏谐双响应）——
+  // 延奏【路见不平】：「队伍中的角色全伤害加深25%，持续30秒。」
+  { id:"lu_outro_deep", chr:"露希尔", skill:"延1", dur:30, zone:"deep", value:0.25, team:true, scope:"team",
+    name:"露希尔延奏·路见不平 队伍全伤害加深25%(30s)", who:"露希尔" },
+  // 6链【我所坚信的】：「共鸣解放·钓个大的的伤害倍率提升40%。」
+  { id:"lu_c6_mult", chr:"露希尔", chain:6, skill:"任意", onlySkills:["r1"], dur:999, zone:"mult", value:0.40,
+    name:"露希尔6链·钓个大的倍率+40%", who:"露希尔" },
 ];

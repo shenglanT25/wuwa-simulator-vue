@@ -48,6 +48,6 @@ test('自动资源提示读取本行账本，区分余额、补足、入账和�
   const used = jinResult.hits.find(hit => hit.rowIdx === jinIndex)?.shgSpend?.use
   assert.ok(used > 0)
   assert.deepEqual(readouts(await render(jin.rows[jinIndex], getRowSettings(jin, jinIndex, jinResult))), [
-    `上次自动结算：实际使用 ${amount(used)} 层`,
+    `上次自动结算：本次实际使用 ${amount(used)} 层`,
   ])
 })

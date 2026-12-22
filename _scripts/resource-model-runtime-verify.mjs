@@ -102,7 +102,9 @@ const ADMISSION_FORMAT = 'ww-resource-model-admission/1'
 //   `res.sawUntil`（电锯模式到期时刻：进入模式 e11/e12 与模式内每次造成伤害刷新 `t+6`，超时退出）与
 //   `res.qxMxBan`（掠行后 1 秒内不按秒获得【命弦·本流】）。两条都**没有乘区/倍率读者**（只驱动资源账与形态位）；
 //   角色包仍 64（角色 60）。同批把【锯环残响】的生成/消耗接成 Wu 的倍率公式（不新增资源，只改量）。
-const ADMISSION_POLICY = Object.freeze({ total: 418, supported: 418, blocked: 0 })
+// ★ 2026-12-15 三角色机制修复批：418 → **419**（+1）—— 莫宁【谐振场截止时刻】`moFieldUntil`
+//   （window：变1/z11/r01 开窗 t+25、r11 仅在窗内展开强谐振场并关窗）；无乘区读者（只驱动强谐振场门）。
+const ADMISSION_POLICY = Object.freeze({ total: 419, supported: 419, blocked: 0 })
 const argv = process.argv.slice(2)
 let simulateAxis
 const has = (name) => argv.includes('--' + name)

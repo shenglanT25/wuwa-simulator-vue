@@ -153,7 +153,7 @@ function fakeServiceWorker() {
   }
 }
 
-test('Service Worker 按 scope 预缓存五个相对资源，activate 清旧缓存并 claim', async () => {
+test('Service Worker 按 scope 预缓存页面与离线 OCR 资源，activate 清旧缓存并 claim', async () => {
   const sw = fakeServiceWorker()
   await sw.dispatch('install')
   const expected = [
@@ -161,6 +161,14 @@ test('Service Worker 按 scope 预缓存五个相对资源，activate 清旧缓�
     'https://user.github.io/repo/manifest.webmanifest',
     'https://user.github.io/repo/icons/icon-192.png',
     'https://user.github.io/repo/icons/icon-512.png',
+    'https://user.github.io/repo/ocr/worker.min.js',
+    'https://user.github.io/repo/ocr/chi_sim.traineddata.gz',
+    'https://user.github.io/repo/ocr/core/tesseract-core-lstm.wasm.js',
+    'https://user.github.io/repo/ocr/core/tesseract-core-lstm.wasm',
+    'https://user.github.io/repo/ocr/core/tesseract-core-simd-lstm.wasm.js',
+    'https://user.github.io/repo/ocr/core/tesseract-core-simd-lstm.wasm',
+    'https://user.github.io/repo/ocr/core/tesseract-core-relaxedsimd-lstm.wasm.js',
+    'https://user.github.io/repo/ocr/core/tesseract-core-relaxedsimd-lstm.wasm',
   ]
   assert.deepEqual([...sw.stores.keys()], expected)
   await sw.cache.put('ww-ui-v2-pwa-v0', {})

@@ -4,7 +4,7 @@ import { nextTick, createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { componentServer, mountComponent } from './helpers/componentHost.js'
 import { getCatalog, getRowSettings, simulateAxis } from '../src/engine/bridge.js'
-import { resourceKindLabel } from '../src/rotation/resourceFlow.js'
+
 
 // ★ resource-buff-editing（2026-12-10）：数据 / UI 一致性自动闸（审计 I11 / I12 / F2 / F3 / F8 / F5）。
 //   这一组是「防止下次再靠翻轴才发现」的那道闸：字段在不在、死输入会不会再冒出来、条件提示还写着不写。
@@ -82,26 +82,25 @@ test('前置/消耗：真实数据上只有真读者才开门（I12 的可落地
 test('前置/消耗：只有引擎真读时才渲染（死输入不再长得像资源编辑）', async t => {
   const server = await componentServer(t)
   const { default: Form } = await server.ssrLoadModule('/src/rotation/RowOverrideForm.vue.test-client.js')
-  const base = { mult: 50, resource: { label: '资源' }, fields: [], conditionKeys: [], buffs: {}, states: {} }
+  const base = { mult: 50, resource: { label: '测试资源' }, fields: [], conditionKeys: [], buffs: {}, states: {} }
   const render = settings => renderToString(createSSRApp(Form, {
     row: { skill: 'a01', res: 0, cond: {} }, settings: { ...base, ...settings }, apply: () => '', saveResources: () => ({ count: 0 }),
   }))
   const dead = await render({ preUsable: false, spendUsable: false })
   assert.equal(dead.includes('placeholder="自动"'), false, 'spendUsable=false 时不许渲染「消耗」')
-  assert.match(dead, /data-pre-hidden/, 'preUsable=false 时前置换成一行说明')
-  assert.equal(/前置 · /.test(dead), false)
+  assert.match(dead, /本技能没有读取“资源前置”/, 'preUsable=false 时前置换成一行说明')
+  assert.equal(/释放前值/.test(dead), false)
   const live = await render({ preUsable: true, spendUsable: true })
   assert.match(live, /placeholder="自动"/)
-  assert.match(live, /前置/)
-  assert.equal(live.includes('data-pre-hidden'), false)
-  // 资源列标签按语义分开：进倍率 / 规则读层数 / 门槛 / 自动累积
+  assert.match(live, /aria-label="[^"]+ 释放前值"/)
+  // 资源列标签按实际作用分开：前置条件 / 影响倍率 / 自动结算
   const gate = await render({ resource: { label: '彤华', kind: 'gate' } })
-  assert.match(gate, /data-res-kind>门槛（只开门）/)
+  assert.match(gate, /data-res-kind>作为前置条件/)
   const mult = await render({ resource: { label: '锻雪·归刃', kind: 'mult' } })
-  assert.match(mult, /data-res-kind>进倍率/)
+  assert.match(mult, /data-res-kind>影响本行倍率/)
   const auto = await render({})
-  assert.match(auto, /data-res-kind>自动累积/)
-  assert.equal(resourceKindLabel('layers'), '规则读层数')
+  assert.match(auto, /data-res-kind>本行自动结算/)
+  assert.match(auto, /本次没有资源变化/)
 })
 
 test('条件区：固定提示「不会写入资源层数」+ 已废弃术语显式标注', async t => {
@@ -115,36 +114,32 @@ test('条件区：固定提示「不会写入资源层数」+ 已废弃术语显
       buffs: {}, states: {} },
     apply: () => '', saveResources: () => ({ count: 0 }),
   }))
-  assert.match(html, /data-cond-note/)
-  assert.match(html, /条件只决定 Buff 是否生效/)
-  assert.match(html, /不会写入资源层数/)
-  assert.match(html, /data-cond-chips/)
-  assert.match(html, /雪锈 = 3/)
+  assert.match(html, /feature-help-toggle/)
+  assert.match(html, /aria-expanded="false"/)
+  assert.doesNotMatch(html, /data-cond-note/, '说明默认折叠，展开按钮仍在')
+  assert.match(html, /value="3"[^>]*aria-label="雪锈"/)
   assert.match(html, /data-cond-deprecated/)
-  assert.match(html, /烟岚攻击提升 = 1（已废弃）/)
+  assert.match(html, /烟岚攻击提升 = 1 层（已废弃）/)
   assert.doesNotMatch(html, /<option[^>]*value="烟岚攻击提升"/)
 })
 
-test('条件结构化编辑写回同一份文本（高级框仍是唯一提交口）', async t => {
+test('条件结构化编辑写回同一份文本，提交仍走原行覆盖入口', async t => {
   const server = await componentServer(t)
   const { default: Form } = await server.ssrLoadModule('/src/rotation/RowOverrideForm.vue.test-client.js')
+  const patches = []
   const find = mountComponent(t, Form, {
     row: { skill: 'r11', res: 0, cond: {} },
     settings: { mult: 50, resource: { label: '锻雪·归刃', kind: 'mult' }, fields: [], preUsable: false, spendUsable: false,
       conditionKeys: ['雪锈'], conditionTerms: { 雪锈: { unit: '层' } }, buffs: {}, states: {} },
-    apply: () => '', saveResources: () => ({ count: 0 }),
+    apply: patch => (patches.push(patch), ''), saveResources: () => ({ count: 0 }),
   })
-  const byText = text => find(node => node.tag === 'button' && node.text === text)
-  const select = find(node => node.props['aria-label'] === '条件术语')
-  const value = find(node => node.props['aria-label'] === '条件数值')
-  select.props.onChange?.({ target: { value: '雪锈' } })
+  const value = find(node => node.props['aria-label'] === '雪锈')
+  value.props.onInput({ target: { value: '3' } })
   await nextTick()
-  value.props.onInput?.({ target: { value: '3' } })
+  find(node => node.tag === 'form').props.onSubmit({ preventDefault() {}, currentTarget: { elements: [] } })
   await nextTick()
-  byText('添加条件')?.props.onClick?.()
-  await nextTick()
-  const text = find(node => node.props.placeholder === '例如 缚罪标记=1')
-  assert.equal(text?.props.value, '雪锈=3')
+  assert.equal(patches.length, 1)
+  assert.equal(patches[0].cond, '雪锈=3')
 })
 
 test('穗穗快捷轴级输入：延奏行能就地改芳菲信/间隔，其它行不出现', () => {

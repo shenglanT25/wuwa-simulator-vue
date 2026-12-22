@@ -1895,7 +1895,7 @@ for (const chr of Object.keys(STATES)) {
 //     `logEff.fields` 里的 `gained.txy` 写成 `gain.txy` = 账本那一列恒 0（测试与诊断都看不出来）。
 //   五条：① settleMod 形状 + 档位；② settle 形状 + 档位；③ logEff 形状 + 档位；
 //        ④ write.targetClear 必须是已登记的目标状态名；⑤ 表达式侧的 `settle.*` / `gained.*` 引用。
-const TARGET_STATES = EFFECTS.concat(["电磁爆发", "震谐·干涉", "集谐·干涉", "骇破·干涉", "干涉标记", "观测标记", "霜结"]);
+const TARGET_STATES = EFFECTS.concat(["霜冻效应", "电磁爆发", "震谐·干涉", "集谐·干涉", "骇破·干涉", "干涉标记", "观测标记", "霜结"]);
 const SETTLE_API = ["dmg", "n", "names", "gain", "ticks", "stacks", "hit"];
 const _isExpr = (v) => isNum(Number(v)) || (typeof v === "string" && v.trim() !== "");
 for (const chr in STATES) {
@@ -2339,11 +2339,11 @@ for (const chr of Object.keys(STATES)) {
     //       下一个事件的 `effEventClear` 就把它清了 ⇒ 「消耗效应层数后」的声明一辈子收不到（数字悄悄少算）；
     //     · 与 `add` 同写 ⇒ 两个方向互相覆盖（`take` 分支先 return，`add` 静默丢弃）；
     //     · 与 `effect`/`max`/`dur`/`log`/`ledgerOnly` 同写 ⇒ 那些字段属于 `add` 通路，`take` 分支读都不读。
-    //   档位白名单 = `effectConsume` 派发点**之前**的四档（`pre` / `preAny` / `settle` / `afterEffects`）；
-    //   轴级事件档（六七类）也不在白名单里 —— `_fireEvent` **不派发** `effectConsume`（C690 的唯一派发点
-    //   在 `runSimulation` 的命中链上），写在那儿同样是「减了层、没人知道」。
+    //   档位白名单 = `effectConsume` 派发点**之前**的档位；`beforeHit` 由 C850 的
+    //   `afterHitAdds` 在本击主伤害前补派，因此也可真实触发「消耗后」效果。
+    //   `after` 仍不在白名单里 —— 它在主伤害之后，本击补派钩子已经结束。
     if (_tgtList.some((sp) => sp && sp.take != null)) {
-      const TAKE_PHASES = ["pre", "preAny", "settle", "afterEffects"];
+      const TAKE_PHASES = ["pre", "preAny", "settle", "afterEffects", "beforeHit"];
       const TAKE_KEYS = ["name", "take", "by", "note"];
       const _tkPh = rule.phase || ((rule.add || rule.use) ? "before" : "pre");
       for (const sp of _tgtList) {
@@ -2762,7 +2762,7 @@ const DUET_ON = ["cap", "gain", "respond", "cast", "stacks", "perStack"];
 //   形状契约两条：① 必须是布尔；② 必须配 `stackAdd`（没叠层动作就无从「提供」）。
 const GATE_KEYS = ["id", "on", "slot", "chainMin", "when", "icd", "capAdd", "capFloor", "stackAdd", "mul", "buff", "provide", "offOnFail", "why"];
 const GATE_WHEN_KEYS = ["skills", "mode", "stacksActive"];
-const GATE_BUFF_KEYS = ["id", "name", "zone", "base", "per", "perCap", "dur", "window", "scope", "forNext", "forSelf", "onlySkills"];
+const GATE_BUFF_KEYS = ["id", "name", "zone", "base", "per", "perCap", "dur", "window", "scope", "forNext", "forSelf", "onlySkills", "offOnLeave"];
 const BR_SLOTS = Object.keys(((W.DATA_BRIDGES || {}).slots) || {});
 {
   const tag = "DATA_DUET.gates";

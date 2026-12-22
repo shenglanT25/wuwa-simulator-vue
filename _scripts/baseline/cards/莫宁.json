@@ -5,11 +5,11 @@
  "canonKey": "mo",
  "elem": "热熔",
  "role": "辅助/治",
- "generatedAt": "2026-12-12T03:52:46.440Z",
+ "generatedAt": "2026-12-15T11:46:53.058Z",
  "engine": {
-  "git": "7c509b2",
+  "git": "8d595a6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "3a75323848c3b6edb5bb98c4bf9d845e5512206094c2cde2e117485fda0c7838",
+  "htmlSha": "e617316a8185a695d8529673aafa3e73d4a93fd18075de0deb9768fc68df7204",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -264,126 +264,119 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 1749.167,
+     "dmg": 1666.606,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.23,
-       "dmg": 1749.167,
+       "dmg": 1666.606,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 1,
-     "dmg": 1749.167,
+     "dmg": 1666.606,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.23,
-       "dmg": 1749.167,
+       "dmg": 1666.606,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 2,
-     "dmg": 1749.167,
+     "dmg": 1666.606,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.23,
-       "dmg": 1749.167,
+       "dmg": 1666.606,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 3,
-     "dmg": 1749.167,
+     "dmg": 1666.606,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.23,
-       "dmg": 1749.167,
+       "dmg": 1666.606,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 4,
-     "dmg": 1749.167,
+     "dmg": 1666.606,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.23,
-       "dmg": 1749.167,
+       "dmg": 1666.606,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 5,
-     "dmg": 1749.167,
+     "dmg": 1666.606,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.23,
-       "dmg": 1749.167,
+       "dmg": 1666.606,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 6,
-     "dmg": 1749.167,
+     "dmg": 1666.606,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 162.23,
-       "dmg": 1749.167,
+       "dmg": 1666.606,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
@@ -392,7 +385,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 1749.167）——按口径只存 1 条断言｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+   "verifyNote": "链不敏感（实测 7 链同值 1666.606）——按口径只存 1 条断言｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   },
   {
    "id": "case/莫宁/z21",
@@ -412,126 +405,119 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 4007.305,
+     "dmg": 3818.16,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 258.46,
-       "dmg": 4007.305,
+       "dmg": 3818.16,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 1,
-     "dmg": 4007.305,
+     "dmg": 3818.16,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 258.46,
-       "dmg": 4007.305,
+       "dmg": 3818.16,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 2,
-     "dmg": 4007.305,
+     "dmg": 3818.16,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 258.46,
-       "dmg": 4007.305,
+       "dmg": 3818.16,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 3,
-     "dmg": 4007.305,
+     "dmg": 3818.16,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 258.46,
-       "dmg": 4007.305,
+       "dmg": 3818.16,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 4,
-     "dmg": 4007.305,
+     "dmg": 3818.16,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 258.46,
-       "dmg": 4007.305,
+       "dmg": 3818.16,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 5,
-     "dmg": 4007.305,
+     "dmg": 3818.16,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 258.46,
-       "dmg": 4007.305,
+       "dmg": 3818.16,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 6,
-     "dmg": 4007.305,
+     "dmg": 3818.16,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 258.46,
-       "dmg": 4007.305,
+       "dmg": 3818.16,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
@@ -540,7 +526,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 4007.305）——按口径只存 1 条断言｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+   "verifyNote": "链不敏感（实测 7 链同值 3818.160）——按口径只存 1 条断言｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   },
   {
    "id": "case/莫宁/e21",
@@ -560,128 +546,121 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 3469.432,
+     "dmg": 3305.674,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 3469.432,
+       "dmg": 3305.674,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 1,
-     "dmg": 3469.432,
+     "dmg": 3305.674,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 3469.432,
+       "dmg": 3305.674,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 2,
-     "dmg": 3469.432,
+     "dmg": 3305.674,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 3469.432,
+       "dmg": 3305.674,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 3,
-     "dmg": 3469.432,
+     "dmg": 3305.674,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 3469.432,
+       "dmg": 3305.674,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 4,
-     "dmg": 3469.432,
+     "dmg": 3305.674,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 298.22,
-       "dmg": 3469.432,
+       "dmg": 3305.674,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 5,
-     "dmg": 9020.524,
+     "dmg": 8594.753,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 775.372,
-       "dmg": 9020.524,
+       "dmg": 8594.753,
        "auto": 0
       }
      ],
      "buffIds": [
       "mo_c5_jet",
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 6,
-     "dmg": 9020.524,
+     "dmg": 8594.753,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 775.372,
-       "dmg": 9020.524,
+       "dmg": 8594.753,
        "auto": 0
       }
      ],
      "buffIds": [
       "mo_c5_jet",
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
@@ -690,7 +669,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=9020.524（共 2 档）｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+   "verifyNote": "链敏感：断点 c5=8594.753（共 2 档）｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   },
   {
    "id": "case/莫宁/r11",
@@ -710,118 +689,108 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 16668.163,
+     "dmg": 15851.176,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 16668.163,
+       "dmg": 15851.176,
        "auto": 0
       }
      ],
      "buffIds": [
       "mo_cdm_proto",
       "mo_crit_proto",
-      "mo_echo_atk",
       "mo_passive_er",
-      "wp:mo:0",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 1,
-     "dmg": 16668.163,
+     "dmg": 15851.176,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 16668.163,
+       "dmg": 15851.176,
        "auto": 0
       }
      ],
      "buffIds": [
       "mo_cdm_proto",
       "mo_crit_proto",
-      "mo_echo_atk",
       "mo_passive_er",
-      "wp:mo:0",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 2,
-     "dmg": 16668.163,
+     "dmg": 15851.176,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 16668.163,
+       "dmg": 15851.176,
        "auto": 0
       }
      ],
      "buffIds": [
       "mo_cdm_proto",
       "mo_crit_proto",
-      "mo_echo_atk",
       "mo_passive_er",
-      "wp:mo:0",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 3,
-     "dmg": 16668.163,
+     "dmg": 15851.176,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 16668.163,
+       "dmg": 15851.176,
        "auto": 0
       }
      ],
      "buffIds": [
       "mo_cdm_proto",
       "mo_crit_proto",
-      "mo_echo_atk",
       "mo_passive_er",
-      "wp:mo:0",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 4,
-     "dmg": 16668.163,
+     "dmg": 15851.176,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 522.33,
-       "dmg": 16668.163,
+       "dmg": 15851.176,
        "auto": 0
       }
      ],
      "buffIds": [
       "mo_cdm_proto",
       "mo_crit_proto",
-      "mo_echo_atk",
       "mo_passive_er",
-      "wp:mo:0",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 5,
-     "dmg": 23335.428,
+     "dmg": 22191.647,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 731.262,
-       "dmg": 23335.428,
+       "dmg": 22191.647,
        "auto": 0
       }
      ],
@@ -829,21 +798,19 @@
       "mo_c5_mult",
       "mo_cdm_proto",
       "mo_crit_proto",
-      "mo_echo_atk",
       "mo_passive_er",
-      "wp:mo:0",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 6,
-     "dmg": 116677.142,
+     "dmg": 110958.235,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 731.262,
-       "dmg": 116677.142,
+       "dmg": 110958.235,
        "auto": 0
       }
      ],
@@ -852,9 +819,7 @@
       "mo_c6_dmg",
       "mo_cdm_proto",
       "mo_crit_proto",
-      "mo_echo_atk",
       "mo_passive_er",
-      "wp:mo:0",
       "wp:mo:top:defPct"
      ]
     }
@@ -862,7 +827,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c5=23335.428 / c6=116677.142（共 3 档）｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+   "verifyNote": "链敏感：断点 c5=22191.647 / c6=110958.235（共 3 档）｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   },
   {
    "id": "case/莫宁/变1",
@@ -882,126 +847,119 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 2186.486,
+     "dmg": 2083.284,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 202.79,
-       "dmg": 2186.486,
+       "dmg": 2083.284,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 1,
-     "dmg": 2186.486,
+     "dmg": 2083.284,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 202.79,
-       "dmg": 2186.486,
+       "dmg": 2083.284,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 2,
-     "dmg": 2186.486,
+     "dmg": 2083.284,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 202.79,
-       "dmg": 2186.486,
+       "dmg": 2083.284,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 3,
-     "dmg": 2186.486,
+     "dmg": 2083.284,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 202.79,
-       "dmg": 2186.486,
+       "dmg": 2083.284,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 4,
-     "dmg": 2186.486,
+     "dmg": 2083.284,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 202.79,
-       "dmg": 2186.486,
+       "dmg": 2083.284,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 5,
-     "dmg": 2186.486,
+     "dmg": 2083.284,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 202.79,
-       "dmg": 2186.486,
+       "dmg": 2083.284,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 6,
-     "dmg": 2186.486,
+     "dmg": 2083.284,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 202.79,
-       "dmg": 2186.486,
+       "dmg": 2083.284,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
@@ -1010,7 +968,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 2186.486）——按口径只存 1 条断言｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+   "verifyNote": "链不敏感（实测 7 链同值 2083.284）——按口径只存 1 条断言｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   },
   {
    "id": "case/莫宁/z11",
@@ -1030,126 +988,119 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 2219.631,
+     "dmg": 2114.864,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 143.16,
-       "dmg": 2219.631,
+       "dmg": 2114.864,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 1,
-     "dmg": 2219.631,
+     "dmg": 2114.864,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 143.16,
-       "dmg": 2219.631,
+       "dmg": 2114.864,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 2,
-     "dmg": 2219.631,
+     "dmg": 2114.864,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 143.16,
-       "dmg": 2219.631,
+       "dmg": 2114.864,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 3,
-     "dmg": 2219.631,
+     "dmg": 2114.864,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 143.16,
-       "dmg": 2219.631,
+       "dmg": 2114.864,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 4,
-     "dmg": 2219.631,
+     "dmg": 2114.864,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 143.16,
-       "dmg": 2219.631,
+       "dmg": 2114.864,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 5,
-     "dmg": 2219.631,
+     "dmg": 2114.864,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 143.16,
-       "dmg": 2219.631,
+       "dmg": 2114.864,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
     },
     {
      "chain": 6,
-     "dmg": 2219.631,
+     "dmg": 2114.864,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 143.16,
-       "dmg": 2219.631,
+       "dmg": 2114.864,
        "auto": 0
       }
      ],
      "buffIds": [
-      "mo_echo_atk",
       "mo_passive_er",
       "wp:mo:top:defPct"
      ]
@@ -1162,7 +1113,7 @@
    "seedWhy": "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）",
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 2219.631）——按口径只存 1 条断言｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
+   "verifyNote": "链不敏感（实测 7 链同值 2114.864）——按口径只存 1 条断言｜★ B0（W-22/W-01=A）：重击不再被挡 —— z21（258.46%）单行直接结算（资源不足只记账、保留可得性诊断），z11（位势转换 143.16%）靠 seed 前置列 100 打开广域（`SEED_CASES`），两者都由人工补回、不进输出轴；注入卡基质换成 e21（r11 带 erConv 共鸣效率→双爆，双爆注入的公式推导对不上，实测 critExp 1.761958 vs 空面板 1.025）"
   }
  ],
  "comps": [],
@@ -1193,19 +1144,18 @@
     "formula": "(1+0+0.1)/(1+0)",
     "formulaValue": 1.1,
     "applied": [
-     "mo_echo_atk",
      "mo_passive_er",
      "bl_unit_elem",
      "wp:mo:top:defPct"
     ],
     "base": {
-     "dmg": 1033.182404,
+     "dmg": 939.256731,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 1136.500645
+    "dmg": 1033.182404
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1236,19 +1186,18 @@
     "formula": "(1+0+0.1)/(1+0)",
     "formulaValue": 1.1,
     "applied": [
-     "mo_echo_atk",
      "mo_passive_er",
      "bl_unit_deep",
      "wp:mo:top:defPct"
     ],
     "base": {
-     "dmg": 1033.182404,
+     "dmg": 939.256731,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 1136.500645
+    "dmg": 1033.182404
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：(1+0+0.1)/(1+0)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1279,19 +1228,18 @@
     "formula": "critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)",
     "formulaValue": 1.048780488,
     "applied": [
-     "mo_echo_atk",
      "mo_passive_er",
      "bl_unit_crit",
      "wp:mo:top:defPct"
     ],
     "base": {
-     "dmg": 1033.182404,
+     "dmg": 939.256731,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 1083.581546
+    "dmg": 985.074133
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：critExp(0.05+0.1)/critExp(0.05)，critExp(cr)=1+min(1,cr)×(1.5−1)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1322,19 +1270,18 @@
     "formula": "critExp(1.5+0.2)/critExp(1.5)",
     "formulaValue": 1.009756098,
     "applied": [
-     "mo_echo_atk",
      "mo_passive_er",
      "bl_unit_cdm",
      "wp:mo:top:defPct"
     ],
     "base": {
-     "dmg": 1033.182404,
+     "dmg": 939.256731,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 1043.262233
+    "dmg": 948.420211
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：critExp(1.5+0.2)/critExp(1.5)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"
@@ -1365,19 +1312,18 @@
     "formula": "defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)",
     "formulaValue": 1.053914928,
     "applied": [
-     "mo_echo_atk",
      "mo_passive_er",
      "bl_unit_def",
      "wp:mo:top:defPct"
     ],
     "base": {
-     "dmg": 1033.182404,
+     "dmg": 939.256731,
      "dmgMult": 1,
      "deepMult": 1,
      "critExp": 1.025,
      "defF": 0.488432
     },
-    "dmg": 1088.886359
+    "dmg": 989.89669
    },
    "verified": "pending",
    "verifyNote": "公式推导核对：defF(0.1)/defF(0)，defF(i)=1520/(1592×(1−i)+1520)；绝对值不入断言（只比比值 + 注入是否真被消费），所以面板/引擎数值变化不会污染本卡"

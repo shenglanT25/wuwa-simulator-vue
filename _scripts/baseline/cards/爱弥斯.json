@@ -5,11 +5,11 @@
  "canonKey": "爱弥斯",
  "elem": "热熔",
  "role": "主C（聚爆/",
- "generatedAt": "2026-12-13T08:24:19.571Z",
+ "generatedAt": "2026-12-15T11:46:52.964Z",
  "engine": {
-  "git": "9243d21",
+  "git": "8d595a6",
   "gitNote": "生成时的 HEAD。基准文件本身随后会被提交，所以 manifest 里的 commit 通常比「装了基准的 HEAD」早一格；数字的真正指纹是下面的 htmlSha（引擎 HTML 的 sha256）",
-  "htmlSha": "c781ad042505cfef39b2e1a555e06d8d78ce935d83cdfe129245228696b14f24",
+  "htmlSha": "e617316a8185a695d8529673aafa3e73d4a93fd18075de0deb9768fc68df7204",
   "testBaseline": {
    "plan_jin": 1134033,
    "plan_zanfei": 2496994
@@ -502,7 +502,7 @@
    "skillName": "携星辉降临于此伤害",
    "skillType": "变奏",
    "mult": 163.25,
-   "chainSensitive": false,
+   "chainSensitive": true,
    "chainAssert": [
     0,
     1,
@@ -513,121 +513,131 @@
    "rows": [
     {
      "chain": 0,
-     "dmg": 7781.768,
+     "dmg": 8584.012,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 163.25,
-       "dmg": 7781.768,
+       "dmg": 8584.012,
        "auto": 0
       }
      ],
      "buffIds": [
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:top:elem:ALL"
      ]
     },
     {
      "chain": 1,
-     "dmg": 7781.768,
+     "dmg": 8584.012,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 163.25,
-       "dmg": 7781.768,
+       "dmg": 8584.012,
        "auto": 0
       }
      ],
      "buffIds": [
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:top:elem:ALL"
      ]
     },
     {
      "chain": 2,
-     "dmg": 7781.768,
+     "dmg": 8584.012,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 163.25,
-       "dmg": 7781.768,
+       "dmg": 8584.012,
        "auto": 0
       }
      ],
      "buffIds": [
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:top:elem:ALL"
      ]
     },
     {
      "chain": 3,
-     "dmg": 7781.768,
+     "dmg": 8584.012,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 163.25,
-       "dmg": 7781.768,
+       "dmg": 8584.012,
        "auto": 0
       }
      ],
      "buffIds": [
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:top:elem:ALL"
      ]
     },
     {
      "chain": 4,
-     "dmg": 7781.768,
+     "dmg": 9386.256,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 163.25,
-       "dmg": 7781.768,
+       "dmg": 9386.256,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ams_c4_elem",
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:top:elem:ALL"
      ]
     },
     {
      "chain": 5,
-     "dmg": 7781.768,
+     "dmg": 9386.256,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 163.25,
-       "dmg": 7781.768,
+       "dmg": 9386.256,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ams_c4_elem",
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:top:elem:ALL"
      ]
     },
     {
      "chain": 6,
-     "dmg": 7781.768,
+     "dmg": 9386.256,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 163.25,
-       "dmg": 7781.768,
+       "dmg": 9386.256,
        "auto": 0
       }
      ],
      "buffIds": [
+      "ams_c4_elem",
       "ams_c6_vuln",
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:top:elem:ALL"
      ]
     }
@@ -635,7 +645,7 @@
    "expectZero": false,
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链不敏感（实测 7 链同值 7781.768）——按口径只存 1 条断言｜C1「即刻响应」由 case/爱弥斯/z02（seed 资源列=1，见 SEED_CASES）单独守；仍不覆盖的面：延1 模态 buff（震谐/聚爆）、震谐轨迹追加段（e01/e11 要 r21 前置）、同步率/共鸣率（不落在伤害上）"
+   "verifyNote": "链敏感：断点 c4=9386.256（共 2 档）｜C1「即刻响应」由 case/爱弥斯/z02（seed 资源列=1，见 SEED_CASES）单独守；仍不覆盖的面：延1 模态 buff（震谐/聚爆）、震谐轨迹追加段（e01/e11 要 r21 前置）、同步率/共鸣率（不落在伤害上）"
   },
   {
    "id": "case/爱弥斯/z02",
@@ -703,18 +713,19 @@
     },
     {
      "chain": 3,
-     "dmg": 99874.957,
+     "dmg": 110171.345,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 99874.957,
+       "dmg": 110171.345,
        "auto": 0
       }
      ],
      "buffIds": [
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:0",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
@@ -722,18 +733,19 @@
     },
     {
      "chain": 4,
-     "dmg": 99874.957,
+     "dmg": 110171.345,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 99874.957,
+       "dmg": 110171.345,
        "auto": 0
       }
      ],
      "buffIds": [
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:0",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
@@ -741,18 +753,19 @@
     },
     {
      "chain": 5,
-     "dmg": 99874.957,
+     "dmg": 110171.345,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 99874.957,
+       "dmg": 110171.345,
        "auto": 0
       }
      ],
      "buffIds": [
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:0",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
@@ -760,19 +773,20 @@
     },
     {
      "chain": 6,
-     "dmg": 139824.94,
+     "dmg": 154239.883,
      "hits": 1,
      "parts": [
       {
        "idx": 1,
        "mult": 232,
-       "dmg": 139824.94,
+       "dmg": 154239.883,
        "auto": 0
       }
      ],
      "buffIds": [
       "ams_c6_vuln",
       "clqz_p5c",
+      "clqz_p5e",
       "wp:爱弥斯:0",
       "wp:爱弥斯:1",
       "wp:爱弥斯:top:elem:ALL"
@@ -786,7 +800,7 @@
    "seedWhy": "状态门：见数据侧 DATA_STATES 的 initFromAxis（漂湮 C5 需要「处于暗涌」）",
    "chainWindow": false,
    "verified": "pending",
-   "verifyNote": "链敏感：断点 c1=75172.723 / c3=99874.957 / c6=139824.940（共 4 档）｜C1「即刻响应」由 case/爱弥斯/z02（seed 资源列=1，见 SEED_CASES）单独守；仍不覆盖的面：延1 模态 buff（震谐/聚爆）、震谐轨迹追加段（e01/e11 要 r21 前置）、同步率/共鸣率（不落在伤害上）"
+   "verifyNote": "链敏感：断点 c1=75172.723 / c3=110171.345 / c6=154239.883（共 4 档）｜C1「即刻响应」由 case/爱弥斯/z02（seed 资源列=1，见 SEED_CASES）单独守；仍不覆盖的面：延1 模态 buff（震谐/聚爆）、震谐轨迹追加段（e01/e11 要 r21 前置）、同步率/共鸣率（不落在伤害上）"
   }
  ],
  "comps": [],

@@ -55,10 +55,30 @@ async function handleApi(request, response, url) {
   return send(response, 404, { error: '接口不存在' })
 }
 
+const mimeTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+}
+
 async function serveStatic(response, url, head) {
+  const pathname = decodeURIComponent(url.pathname)
+  const filePath = path.resolve(dist, '.' + pathname)
+  if (filePath.startsWith(dist + path.sep) && existsSync(filePath)) {
+    const body = await readFile(filePath).catch(() => null)
+    if (body) {
+      response.writeHead(200, { 'content-type': mimeTypes[path.extname(filePath)] || 'application/octet-stream', 'cache-control': 'no-cache' })
+      response.end(head ? undefined : body)
+      return
+    }
+  }
   const page = await readFile(path.join(dist, 'index.html')).catch(() => null)
   if (!page) return send(response, 503, '尚未构建：请先在 ui-v2 目录执行 npm run build', 'text/plain; charset=utf-8')
-  // 单文件成品不需要其他资源，任何页面路径都返回同一个 index.html。
   response.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' })
   response.end(head ? undefined : page)
 }

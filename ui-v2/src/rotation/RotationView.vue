@@ -1,8 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import AxisRotationTable from './AxisRotationTable.vue'
-import AxisBuffTracking from './AxisBuffTracking.vue'
-import { useBuffRowTracking } from './useBuffRowTracking.js'
 import AxisRowCard from './AxisRowCard.vue'
 import AxisPanelHeading from './AxisPanelHeading.vue'
 import AxisHealthPanel from './AxisHealthPanel.vue'
@@ -35,7 +33,7 @@ const props = defineProps({ rows: Array, names: Map, result: Object, members: Ar
   segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function, clearSegmentOverrides: Function, exportSegmentOverrides: Function, importSegmentOverrides: Function,
   // ★ resource-buff-editing：行检查器的「快捷轴级输入」写回口（App → teamStore.applyCalculationSettings）。
   applyAxisInputs: Function })
-const emit = defineEmits(['applyTiming', 'returnToDashboard'])
+const emit = defineEmits(['applyTiming', 'returnToDashboard', 'editLoadout'])
 const dashboardReturnVisible = ref(false)
 const countdown = computed(() => normalizeAxisTiming(props.timing).mode === 'countdown')
 const idealEnd = computed(() => Math.max(0, ...props.rows.map(row => Number(row.t) || 0)))
@@ -54,11 +52,13 @@ const displayItems = computed(() => {
 const orderGroupCount = computed(() => new Set(displayItems.value
   .filter(item => item.orderCount > 1).map(item => item.orderGroup)).size)
 const { desktop, viewport, rowHeight, followHeight, virtual, visible, before, after, measure, queueMeasure, offsetOf } = useRotationWindow(displayItems)
-const buffTracking = useBuffRowTracking(props, { openRow, openEvent })
 const { keyboardSpace, focus: focusTime, blur: blurTime } = useMobileTimeFocus()
 const drawer = ref(null)
+const rowForm = ref(null)
+const buffStates = ref(null)
 const rowFormDirty = ref(false)
 const eventDialog = ref(null)
+const pendingInsertBeforeKey = ref(null)
 const inspectedKey = ref(null)
 const { lastEditedKey, markEdited, updateRow, applyOverrides, saveResources } = useRowFocus(props, inspectedKey)
 const focusedKey = ref(null)
@@ -66,18 +66,28 @@ const sortNotice = ref('')
 const batch = useAxisBatchSelection(computed(() => props.rows ?? []))
 const selectedHit = ref(null), selectedFollowUp = ref(null), selectedFollowUpKind = ref(null), selectedUnknown = ref(null)
 watch(() => props.result, () => { selectedHit.value = null })
-defineExpose({ focusRow, inspectHit, closeInspector: () => drawer.value?.close(), clearDashboardReturn: () => { dashboardReturnVisible.value = false } })
+defineExpose({ focusRow, inspectHit, inspectStep,
+  closeInspector: () => drawer.value?.isOpen() ? drawer.value.close(() => {}) : true,
+  clearDashboardReturn: () => { dashboardReturnVisible.value = false } })
 const inspected = computed(() => selectRowBreakdown(props.result,
   props.rows.find(row => row.key === inspectedKey.value)?.rowIndex))
 const inspectedSkill = computed(() => rowSkill(inspected.value))
 const editContext = computed(() => inspected.value && props.rotation.inspectSettings(inspected.value.rowIndex))
+const inspectedResourceDeltas = computed(() => props.rows.find(row => row.key === inspectedKey.value)?.resourceDeltas ?? [])
+const sameSkillSteps = computed(() => {
+  const current = props.rows.find(row => row.key === inspectedKey.value)
+  if (!current) return []
+  const member = props.members.find(item => [item.key, item.name].includes(current.chr))
+  const actors = new Set([current.chr, member?.key, member?.name].filter(Boolean))
+  return props.rows.filter(row => row.skill === current.skill && actors.has(row.chr)).map(row => row.rowIndex + 1)
+})
 const { panel, openHealth, locateIssue } = useAxisHealth(props, { viewport, drawer, inspected, rowSkill, focusRow, openRow, openEvent })
 function inspect(row) {
   if (row.event) openEvent(row)
   else openRow(row)
 }
-function openEvent(row = null) {
-  dashboardReturnVisible.value = false
+function openEvent(row = null, fromDashboard = false) {
+  dashboardReturnVisible.value = fromDashboard === true
   if (row) {
     markEdited(row.key); eventDialog.value.open(row)
     return
@@ -88,7 +98,9 @@ function openEvent(row = null) {
 }
 function saveEvent(draft, key) {
   if (key == null) {
-    const added = props.rotation.appendEvent(draft)
+    const beforeKey = pendingInsertBeforeKey.value
+    const added = beforeKey ? props.rotation.insertEventBefore(beforeKey, draft) : props.rotation.appendEvent(draft)
+    pendingInsertBeforeKey.value = null
     if (added == null) return props.rotation.error.value
     eventDialog.value.close()
     focusRow(markEdited(added))
@@ -99,10 +111,24 @@ function saveEvent(draft, key) {
   focusRow(markEdited(key))
   return ''
 }
+function openEventBefore(type) {
+  const key = inspectedKey.value
+  const row = props.rows.find(item => item.key === key)
+  if (!row) return
+  if (drawer.value?.isOpen() && drawer.value.close() === false) return
+  pendingInsertBeforeKey.value = key
+  eventDialog.value.openBefore(row, type)
+}
+function changeBuffStates(states) { buffStates.value = states }
+function applyHitBuffStates(states) {
+  rowForm.value?.setBuffStates(states)
+  buffStates.value = states
+}
 function openRow(row, hitIndex = null, fromDashboard = false) {
   if (inspectedKey.value !== row.key && !drawer.value.confirmLeave()) return false
   dashboardReturnVisible.value = fromDashboard
   inspectedKey.value = markEdited(row.key)
+  buffStates.value = null
   selectedHit.value = hitIndex
   selectedFollowUp.value = null
   selectedFollowUpKind.value = null
@@ -115,6 +141,9 @@ function openRow(row, hitIndex = null, fromDashboard = false) {
 function locateRow(rowIndex) {
   const row = (props.rows ?? []).find(item => item.rowIndex === rowIndex)
   if (row) openRow(row)
+}
+function editLoadout(owner) {
+  if (drawer.value?.close()) emit('editLoadout', owner)
 }
 function openFollowUp(item) {
   if (item.kind === 'unknown') {
@@ -139,6 +168,14 @@ async function inspectHit(rowIndex, hitIndex, fromDashboard = false) {
   if (!row || !props.result.rows[rowIndex]?.hitIndexes.includes(hitIndex)) return
   if (!drawer.value.isOpen()) await focusRow(row.key)
   openRow(row, props.result.rows[rowIndex].hitIndexes.indexOf(hitIndex), fromDashboard)
+}
+async function inspectStep(rowIndex, hitIndex) {
+  const row = props.rows[rowIndex]
+  if (!row) return
+  if (props.result.rows[rowIndex]?.hitIndexes.includes(hitIndex)) return inspectHit(rowIndex, hitIndex, true)
+  await focusRow(row.key)
+  if (row.event) openEvent(row, true)
+  else openRow(row, null, true)
 }
 async function focusRow(key) {
   await nextTick()
@@ -187,7 +224,6 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
       @apply-timing="emit('applyTiming', $event)" @copy-loop="copyLoop" />
     <p v-if="!rows.length">输出轴为空。选择配队方案可载入预设轴。</p>
     <ResourceAnomalyBar v-if="rows.length" :data="result.resourceAnomalies" :names="names" @locate="locateRow" />
-    <AxisBuffTracking v-if="desktop && rows.length" :tracking="buffTracking" />
     <div ref="viewport" class="rotation-viewport" :class="{ 'is-virtual': virtual }"
       :style="{ '--rotation-row': `${rowHeight}px`, '--rotation-followup': `${followHeight}px` }" :tabindex="virtual ? 0 : undefined"
       :aria-label="virtual ? '滚动查看输出轴' : undefined" @scroll.passive="queueMeasure">
@@ -197,7 +233,6 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
           :batch-mode="batch.batchMode.value" :selected-keys="batch.selectedKeys.value" :all-selected="batch.allSelected.value"
           :timer-display="timerDisplay" :timer-to-actual="timerToActual" :countdown="countdown"
           :anomaly-for="rowIndex => ({ items: result.resourceAnomalies?.byRow?.[rowIndex] ?? [], gen: result.resourceAnomalies?.genRows?.[rowIndex] ?? [] })"
-          :buff-for="buffTracking.cells" @locate-buff="buffTracking.selectSource" @filter-buff="buffTracking.selected.value = $event"
           @inspect="inspect" @edit-event="openEvent"
           @update="updateRow" @action="onEdit" @open-follow-up="openFollowUp"
           @toggle-select="(key, checked, shift) => batch.toggle(key, checked, shift)" @toggle-all="toggleAll" />
@@ -219,7 +254,7 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
         <li v-if="after" aria-hidden="true" :style="{ height: `${after}px` }"></li>
       </ol>
     </div>
-    <RowBreakdownDrawer ref="drawer" @health="openHealth" :row="inspected" :row-key="inspectedKey" :names="names" :skill="inspectedSkill" :selected-hit="selectedHit"
+    <RowBreakdownDrawer ref="drawer" @health="openHealth" :row="inspected" :row-key="inspectedKey" :names="names" :members="members" :skill="inspectedSkill" :selected-hit="selectedHit"
       :follow-up="selectedFollowUp" :follow-up-kind="selectedFollowUpKind" :unknown-group="selectedUnknown" :follow-up-summary="inspected ? followUpSummary(inspected) : null"
       :apply-segment="(field, value) => updateRow(inspectedKey, field, value)"
       :segment-overrides="segmentOverrides" :save-segment-override="saveSegmentOverride" :reset-segment-override="resetSegmentOverride"
@@ -228,18 +263,20 @@ const activeHighlightedKey = computed(() => highlightedKey.value ?? copyFeedback
       :edit-context="editContext" :buff-window-history="result.buffWindowHistory ?? []"
       :resource-ledger="result.resourceStateLedger ?? []" :resource-rules="resourceRules" :apply-resource-rules="applyResourceRules"
       :save-row-state="applyOverrides" :apply-axis-inputs="applyAxisInputs" :form-dirty="rowFormDirty"
-      @closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null; rowFormDirty = false"
+      :buff-states="buffStates ?? editContext?.settings.states" @buff-state-change="applyHitBuffStates"
+      @closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null; rowFormDirty = false; buffStates = null"
       @locate-row="rowIndex => locateRow(rowIndex)">
       <div v-if="desktop && inspected" class="axis-toolbar">
         <button type="button" @click="insert(false)">行后插入动作</button>
         <button type="button" @click="insert(true)">行后加进战标记</button>
       </div>
-      <RowOverrideForm v-if="editContext" :key="inspectedKey" v-bind="editContext"
-        :zone-labels="zoneLabels" :apply="applyOverrides" :save-resources="saveResources"
+      <RowOverrideForm v-if="editContext" ref="rowForm" :key="inspectedKey" v-bind="editContext"
+        :zone-labels="zoneLabels" :members="members" :apply="applyOverrides" :save-resources="saveResources"
         :buff-windows="result.buffWindowHistory ?? []" :hits="inspected.hits" :names="names"
         :row-index="inspected.rowIndex"
+        :resource-deltas="inspectedResourceDeltas" :same-skill-steps="sameSkillSteps"
         :skill-name="inspectedSkill ? skillDescription(inspectedSkill) : ''"
-        @locate-row="rowIndex => locateRow(rowIndex)" @dirty-change="rowFormDirty = $event">
+        @locate-row="rowIndex => locateRow(rowIndex)" @dirty-change="rowFormDirty = $event" @edit-loadout="editLoadout" @insert-event="openEventBefore" @buff-states-change="changeBuffStates">
         <template v-if="editContext.settings.resource.blaze">
           <BlazeLedger v-for="(trace, index) in inspected.blaze" :key="index" :trace="trace" :can-spend="editContext.settings.blazeRule.canSpend" />
           <p v-if="!inspected.blaze.length">引擎未记录本行的焰光结算。</p>

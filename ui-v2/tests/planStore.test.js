@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { nextTick } from 'vue'
 import { createTeamStore } from '../src/team/teamStore.js'
 import { createRotationStore } from '../src/rotation/rotationStore.js'
 import { normalizeAxisTiming } from '../src/rotation/axisTiming.js'
@@ -25,11 +26,12 @@ test('命名、自动保存与恢复保持完整计算快照，方案互不串�
   const disk = memory()
   const first = boot(disk)
   const { team, workspace, rotation } = first
+  const initialRows = team.current.value.input.rows.length
   workspace.saveAs('  样本 A  ')
   team.changeLoadout('jin', 'chain', 3)
   assert.equal(rotation.appendSkill('jin', 'a1'), true)
   const expected = team.current.value
-  assert.equal(expected.input.rows.length, 49)
+  assert.equal(expected.input.rows.length, initialRows + 1)
   assert.notEqual(expected.result.total, createTeamStore().current.value.result.total)
   workspace.rename('配装 A')
   assert.equal(workspace.active.value, '配装 A')
@@ -189,7 +191,7 @@ test('载入方案合并为一个下拉，分组值带前缀且自建方案可�
   visit(find(node => node.tag === 'section'))
   assert.equal(selects.length, 1)
   const groups = selects[0].children.filter(node => node.tag === 'optgroup')
-  assert.deepEqual(groups.map(node => node.props.label), ['当前草稿', '预设方案', '自建方案'])
+  assert.deepEqual(groups.map(node => node.props.label), ['已核验轴', '待核验轴', '自建轴'])
   const controlsSource = readFileSync(new URL('../src/plans/PlanControls.vue', import.meta.url), 'utf8')
   assert.match(controlsSource, /:value="`preset:\$\{option\.value\}`"/)
   assert.match(controlsSource, /:value="`plan:\$\{plan\.name\}`"/)
@@ -202,6 +204,48 @@ test('载入方案合并为一个下拉，分组值带前缀且自建方案可�
   selects[0].props.onChange({ currentTarget: planTarget })
   assert.equal(workspace.active.value, 'plan_zanfei')
   assert.equal(find(node => node.tag === 'button' && node.text === '导出方案（JSON）') !== undefined, true)
+})
+
+test('方案文件命名框回显已保存名称，保存名称/另存为副本/新建空白都按预期生效', async t => {
+  const { team, workspace } = boot(memory())
+  const server = await componentServer(t)
+  const { default: Controls } = await server.ssrLoadModule('/src/plans/PlanControls.vue.test-client.js')
+  const errors = []
+  const find = mountComponent(t, Controls, { workspace, options: [], onError: message => errors.push(message) })
+  const nameInput = () => find(node => node.props?.['aria-label'] === '方案名称')
+  const inputValue = () => nameInput().props.value ?? ''
+  const setValue = async value => {
+    nameInput().props.onInput({ target: { value } })
+    await nextTick()
+  }
+  assert.equal(inputValue(), '')
+  await setValue('新方案A')
+  find(node => node.tag === 'form').props.onSubmit({ preventDefault() {} })
+  await nextTick()
+  assert.equal(workspace.active.value, '新方案A')
+  assert.equal(inputValue(), '新方案A', '保存后命名框必须回显已保存名称')
+  // 修改命名框后点保存名称：重命名当前方案而不是另存一份
+  await setValue('新方案B')
+  find(node => node.tag === 'form').props.onSubmit({ preventDefault() {} })
+  await nextTick()
+  assert.equal(workspace.active.value, '新方案B')
+  assert.deepEqual(workspace.plans.value.map(plan => plan.name), ['新方案B'])
+  assert.equal(inputValue(), '新方案B')
+  // 另存为副本：保留原名并创建副本
+  await setValue('新方案B副本')
+  const copy = find(node => node.tag === 'button' && node.text === '另存为副本')
+  assert.ok(copy && !copy.props.disabled)
+  copy.props.onClick()
+  await nextTick()
+  assert.equal(workspace.active.value, '新方案B副本')
+  assert.deepEqual(workspace.plans.value.map(plan => plan.name), ['新方案B', '新方案B副本'])
+  assert.equal(inputValue(), '新方案B副本')
+  // 新建空白后命名框清空，等待重新命名
+  find(node => node.tag === 'button' && node.text === '新建空白方案').props.onClick()
+  await nextTick()
+  assert.equal(workspace.active.value, null)
+  assert.equal(inputValue(), '')
+  assert.deepEqual(errors, [])
 })
 
 test('旧草稿保存失败时拒绝新建空白方案，保留当前轴', () => {
@@ -302,8 +346,8 @@ test('坏存档保留原文，存储读取或写入失败后仍可导出', () =>
   const disk = memory()
   disk.setItem(storageKey, '{')
   const broken = boot(disk)
-  // ★ multiplier-pool-resources（2026-12-10）：默认工作区的今折守随韶光默认满值 ⇒ 1,091,341 → 1,134,033
-  assert.equal(Math.round(broken.team.current.value.result.total), 1134033)
+  // 默认工作区已换成已核验轴「01今折守-双喷轴」（plan_jin_60s_ref，112 行）：整轴复算 3,863,026。
+  assert.equal(Math.round(broken.team.current.value.result.total), 3863026)
   assert.match(broken.workspace.status.value, /无法恢复/)
   broken.workspace.saveAs('备份方案')
   assert.equal(disk.getItem(storageKey), '{')

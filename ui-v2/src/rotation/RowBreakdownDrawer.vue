@@ -8,13 +8,13 @@ import SkillSegmentPlanEditor from './SkillSegmentPlanEditor.vue'
 import SkillSegmentFrameEditor from './SkillSegmentFrameEditor.vue'
 import RowAxisInputs from './RowAxisInputs.vue'
 import ResourceFlowSection from './ResourceFlowSection.vue'
-import BuffFlowSection from './BuffFlowSection.vue'
+
 import HitBreakdown from './HitBreakdown.vue'
 import { selectHitFactors, selectSegmentDamageSummary } from './rowBreakdown.js'
 import { skillOptionLabel, skillDescription } from './skillOptions.js'
 import { formatDamage } from '../format/damage.js'
 
-const props = defineProps({ row: Object, rowKey: [Number, String], names: Map, selectedHit: Number, skill: Object, showShaoguangSummary: Boolean,
+const props = defineProps({ row: Object, rowKey: [Number, String], names: Map, members: { type: Array, default: () => [] }, selectedHit: Number, skill: Object, showShaoguangSummary: Boolean,
   followUp: Object, followUpKind: String, unknownGroup: Object, followUpSummary: Object, applySegment: Function,
   // 技能帧表的本地覆盖（parallel/skill-segments-frame-editor）：所有有 hits 的技能都能编辑，不限于已有 segments 的 4 条。
   segmentOverrides: Object, saveSegmentOverride: Function, resetSegmentOverride: Function, clearSegmentOverrides: Function,
@@ -22,8 +22,8 @@ const props = defineProps({ row: Object, rowKey: [Number, String], names: Map, s
   // ★ resource-buff-editing：资源流转 / Buff 流转 / 快捷轴级输入（三者都是只读台账 + 显式写入）。
   editContext: Object, buffWindowHistory: { type: Array, default: () => [] }, resourceLedger: { type: Array, default: () => [] },
   resourceRules: Object, applyResourceRules: Function, formDirty: Boolean, zoneLabels: { type: Object, default: () => ({}) },
-  saveRowState: Function, applyAxisInputs: Function })
-const emit = defineEmits(['closed', 'health', 'locateRow'])
+  saveRowState: Function, applyAxisInputs: Function, buffStates: { type: Object, default: () => ({}) } })
+const emit = defineEmits(['closed', 'health', 'locateRow', 'buffStateChange'])
 const drawer = ref(null)
 const resourceFlow = ref(null)
 function confirmLeave() {
@@ -141,19 +141,18 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
     <!-- ★ resource-buff-editing：本行的轴级输入快捷框（穗穗 芳菲信/间隔）→ 写回轴级 axisInputs -->
     <RowAxisInputs v-if="row && !followUp && !unknownGroup && editContext?.settings?.axisQuickInputs?.length"
       :key="rowKey ?? row.rowIndex" :inputs="editContext.settings.axisQuickInputs" :hint="editContext.settings.manualHint" :apply="applyAxisInputs" />
-    <!-- 资源异常分类提示与快照净变化同区显示；净变化不推断生成/消耗来源。 -->
-    <ResourceFlowSection v-if="row && !followUp && !unknownGroup && editContext?.settings"
-      ref="resourceFlow" :key="rowKey ?? row.rowIndex" :settings="editContext.settings"
-      :row-index="row.rowIndex" :records="resourceLedger" :names="names" :save="saveRowState"
-      :anomalies="editContext.settings.resourceAnomalies ?? []" :gen="editContext.settings.resourceGenRows ?? []"
-      :fixes="editContext.settings.resourceFixes" :apply="saveRowState" :skill="row.skill"
-      :rules="resourceRules" :apply-rules="applyResourceRules" :skill-name="skill ? skillDescription(skill) : ''"
-      :rule-visible="!!(editContext.settings.trackedResource?.unknownGain && resourceRules)"
-      @locate="rowIndex => emit('locateRow', rowIndex)" />
-    <details v-if="row && !followUp && !unknownGroup" class="buff-raw-details">
-      <summary>Buff 窗口与命中证据 · 原始明细</summary>
-      <BuffFlowSection :windows="buffWindowHistory" :row-index="row.rowIndex" :names="names" :hits="row.hits" :zone-labels="zoneLabels" />
+    <details v-if="row && !followUp && !unknownGroup && editContext?.settings" class="resource-advanced">
+      <summary>查看资源明细（高级）</summary>
+      <ResourceFlowSection
+        ref="resourceFlow" :key="rowKey ?? row.rowIndex" :settings="editContext.settings"
+        :row-index="row.rowIndex" :records="resourceLedger" :names="names" :save="saveRowState"
+        :anomalies="editContext.settings.resourceAnomalies ?? []" :gen="editContext.settings.resourceGenRows ?? []"
+        :fixes="editContext.settings.resourceFixes" :apply="saveRowState" :skill="row.skill"
+        :rules="resourceRules" :apply-rules="applyResourceRules" :skill-name="skill ? skillDescription(skill) : ''"
+        :rule-visible="!!(editContext.settings.trackedResource?.unknownGain && resourceRules)"
+        @locate="rowIndex => emit('locateRow', rowIndex)" />
     </details>
+
     <template v-if="row && !followUp">
       <p>本行直伤 {{ formatDamage(row.direct) }}</p>
       <p v-if="respDerivedNote" class="resp-derived-note" data-resp-derived>
@@ -167,6 +166,9 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
       <HitBreakdown v-for="(hit, index) in row.hits" :key="hit.idx ?? index" :hit="hit"
         :title="`命中 ${index + 1} · ${hit.name || '命中记录'} · ${formatDamage(hit.dmg)}`"
         :segment-summary="segmentSummary" :zone-labels="zoneLabels"
+        :buff-groups="editContext?.settings.buffs" :buff-states="buffStates" :buff-windows="buffWindowHistory"
+        :members="members" :names="names" @buff-state-change="states => emit('buffStateChange', states)"
+        @locate-row="rowIndex => emit('locateRow', rowIndex)" @edit-loadout="owner => emit('editLoadout', owner)"
         :data-selected-hit="index === selectedHit ? '' : undefined" :tabindex="index === selectedHit ? -1 : undefined"
         :show-shaoguang="!showShaoguangSummary || !hit.shgSpend">
         <button v-if="index === selectedHit" type="button" @click="drawer.scrollTop = 0">回到本行设置</button>
@@ -198,7 +200,8 @@ defineExpose({ open, close, confirmLeave, isOpen: () => drawer.value.open })
 .seg-frame-entry .seg-frame-state { font-size: .78rem; color: var(--muted); }
 .seg-frame-entry .seg-frame-state[data-has-override='yes'] { color: var(--text); }
 .seg-frame-entry-status { margin: 0 0 .3rem; font-size: .8rem; color: var(--muted); }
-.buff-raw-details { margin-block: .65rem; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); }
+.resource-advanced { margin-block: .65rem; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); }
+.resource-advanced > summary { cursor: pointer; color: var(--muted); font-size: .84rem; }
 .buff-raw-details > summary { cursor: pointer; font-size: .84rem; color: var(--muted); }
 @media (max-width: 1023px) {
   .breakdown-drawer { inset: auto 0 0; width: 100%; height: 72dvh; border-radius: .8rem .8rem 0 0; }

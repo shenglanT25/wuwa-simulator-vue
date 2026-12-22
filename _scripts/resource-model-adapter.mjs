@@ -175,7 +175,14 @@ export const ENGINE_OPEN_BRIDGES = [
     //   钩子定义整体下移 81 行；证据行号必须同步（adapter 的 ENGINE_OPEN_DRIFT 会抓，留旧行号 = 证据错位）。
     // ★ buff-model-p3p4（2026-12-13）：行号 12038 → **12051**（+13）—— 实例生命周期与逐击贡献回读插入
     //   命中管线，`_consumeArm` 定义整体下移 13 行；只更新证据行号，不改桥接语义。
-    source: { file: ENGINE_FILE, line: 12051 },
+    // ★ lily-integration（2026-12-15）：行号 12051 → **12063**（+12）—— 原生引擎新增「茜染怀想之花」
+    //   治疗触发窗口（`_healSetWindows` 一个分支）共 +12 行，`_consumeArm` 定义整体下移；只同步证据行号。
+    // ★ lily-duet-mechanics（2026-12-15）：行号 12063 → **12110**（+47）—— 本批新增莉莉/同奏辅助
+    //   生命周期、同奏挂钩与响应变奏替换；`_consumeArm` 定义整体下移，只同步证据行号。
+    // ★ 2026-12-15 三角色机制修复批：行号 12110 → **12143**（+33）—— `Engine.Damage.hit` 的 `_hbOf`
+    //   纳入生效中的 zone:harm buff（+14 行）与 `TL.harmStep` 接入响应倍率 buff（+19 行），`_consumeArm`
+    //   定义整体下移；只同步证据行号。
+    source: { file: ENGINE_FILE, line: 12215 },
     writes: ['chilingArm'],
     // 只点名**这个钩子**做了、而模型面表达不了的三件（世代票/到期清层在 `_consumeExpire` 等别的钩子里，
     // 不属于本开窗点的「不建模」范围 —— 校验器就是靠这条把「顺手多写」抓出来）。

@@ -48,23 +48,18 @@ test('返回优先找回同一 Top 命中，重排后按身份回落，再按原
   assert.equal(findReturnHit(restoreDashboardReturn({ ...saved, hit: null }), [hit]), null)
 })
 
-test('输出轴分析与输出轴接线只在命中路径保存返回状态，关闭检查器不清返回标记', () => {
+test('独立分析页只让当前草稿进入步骤编辑，保留编辑器返回入口与韶光定位', () => {
   const dashboard = readFileSync(new URL('../src/analysis/AxisDashboard.vue', import.meta.url), 'utf8')
   const rotation = readFileSync(new URL('../src/rotation/RotationView.vue', import.meta.url), 'utf8')
   const app = readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8')
-  assert.match(dashboard, /@click="inspect\(hit, 'hits'\)"/)
-  assert.match(dashboard, /defineExpose\(\{ saveInspectionState, restoreInspectionState \}\)/)
+  assert.match(dashboard, /if \(editable\.value\) emit\('edit-step'/)
+  assert.match(app, /snapshot !== current\.value/)
+  assert.match(app, /restoreFocusAt\(source\)/)
+  assert.match(app, /@return-to-dashboard="returnToDashboard"/)
   assert.match(rotation, /v-if="dashboardReturnVisible"[^>]*>返回输出轴分析/)
-  assert.match(rotation, /function openRow\(row, hitIndex = null, fromDashboard = false\)/)
-  assert.match(rotation, /async function inspectHit\(rowIndex, hitIndex, fromDashboard = false\)/)
-  assert.match(rotation, /dashboardReturnVisible\.value = fromDashboard/)
-  assert.match(rotation, /@closed="inspectedKey = selectedHit = selectedFollowUp = selectedFollowUpKind = selectedUnknown = null"/)
+  assert.match(rotation, /if \(row\.event\) openEvent\(row, true\)/)
   assert.doesNotMatch(rotation, /@closed="[^"]*dashboardReturnVisible/)
   assert.match(rotation, /@jump="\(rowIndex, hitIndex\) => inspectHit\(rowIndex, hitIndex, false\)"/)
-  assert.match(app, /event\.source === 'hits' \? dashboardView\.value\?\.saveInspectionState/)
-  assert.match(app, /@inspect="event => rotationView\?\.inspectHit\(event\.rowIndex, event\.hitIndex, false\)"/)
-  assert.match(app, /watch\(schemeVersion/)
-  assert.match(app, /@return-to-dashboard="returnToDashboard"/)
 })
 
 test('方案切换增加代次，普通轴编辑不增加代次', () => {

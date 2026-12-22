@@ -2,9 +2,19 @@ const CACHE_PREFIX = 'ww-ui-v2-pwa-'
 const CACHE_VERSION = 'v1'
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`
 const INDEX_URL = new URL('./index.html', self.registration.scope).href
+const OCR_URLS = [
+  './ocr/worker.min.js',
+  './ocr/chi_sim.traineddata.gz',
+  './ocr/core/tesseract-core-lstm.wasm.js',
+  './ocr/core/tesseract-core-lstm.wasm',
+  './ocr/core/tesseract-core-simd-lstm.wasm.js',
+  './ocr/core/tesseract-core-simd-lstm.wasm',
+  './ocr/core/tesseract-core-relaxedsimd-lstm.wasm.js',
+  './ocr/core/tesseract-core-relaxedsimd-lstm.wasm',
+]
 const PRECACHE_URLS = [
   INDEX_URL,
-  ...['./manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png']
+  ...['./manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', ...OCR_URLS]
     .map(path => new URL(path, self.registration.scope).href),
 ]
 

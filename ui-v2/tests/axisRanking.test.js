@@ -24,7 +24,7 @@ test('候选覆盖预设、自建方案和当前草稿，并统一注入当前�
   const resourceRules = { a01: 10 }
   const rows = collectRankingCandidates({ catalog: team.catalog, workspace, team, resourceRules })
   assert.equal(rows.length, team.catalog.presets.length + workspace.plans.value.length + 1)
-  assert.deepEqual(rows.map(row => row.source), ['preset', 'preset', 'plan', 'plan', 'draft'])
+  assert.deepEqual(rows.map(row => row.source), [...team.catalog.presets.map(() => 'preset'), 'plan', 'plan', 'draft'])
   assert.equal(rows.filter(row => row.source === 'plan').length, 2)
   assert.equal(rows.at(-1).name, '当前草稿')
   assert.ok(rows.every(row => row.team && row.team !== '未知队伍'))

@@ -1,6 +1,8 @@
 .team-compare { display: contents; }
 .team-compare-dialog { width: min(96rem, calc(100% - .5rem)); max-height: calc(100dvh - .5rem); padding: .8rem; color: var(--text); background: var(--background); border: 1px solid var(--line); border-radius: .65rem; overflow: auto; }
 .team-compare-dialog::backdrop { background: rgb(0 0 0 / 62%); }
+.team-compare-dialog.is-embedded { position: static; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.team-compare-dialog.is-embedded::backdrop { display: none; }
 .team-compare-header, .team-compare-controls, .team-compare-actions, .team-compare-picker-head, .team-compare-picker-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
 .team-compare-header { justify-content: space-between; margin-bottom: .65rem; }
 .team-compare-body { display: grid; gap: .75rem; }

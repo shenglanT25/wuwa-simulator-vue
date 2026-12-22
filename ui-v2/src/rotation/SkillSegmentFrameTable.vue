@@ -15,10 +15,10 @@ const emit = defineEmits(['update-name', 'update-frame'])
       <thead>
         <tr>
           <th>段号</th>
-          <th>段名称</th>
-          <th>倍率段</th>
+          <th>段名称<small class="seg-frame-key">name</small></th>
+          <th>倍率段<small class="seg-frame-key">hit</small></th>
           <th>技能倍率</th>
-          <th v-for="item in SEGMENT_FRAME_FIELDS" :key="item.field">{{ item.label }}</th>
+          <th v-for="item in SEGMENT_FRAME_FIELDS" :key="item.field">{{ item.label }}<small class="seg-frame-key">{{ item.key }}</small></th>
           <th>协同段</th>
         </tr>
       </thead>
@@ -47,6 +47,7 @@ const emit = defineEmits(['update-name', 'update-frame'])
 .seg-frame-table input { width: 100%; min-width: 4.8rem; box-sizing: border-box; color: inherit; background: var(--background); border: 1px solid var(--line); border-radius: .25rem; }
 .seg-frame-table td:nth-child(2) input { min-width: 8rem; }
 .seg-frame-readonly { color: var(--muted); }
+.seg-frame-key { margin-inline-start: .25rem; font-size: .68rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); font-weight: 400; }
 @media (max-width: 720px) {
   .seg-frame-table-wrap { display: none; }
 }

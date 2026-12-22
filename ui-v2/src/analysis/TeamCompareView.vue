@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import TeamMatrixChart from './TeamMatrixChart.vue'
 import TeamMatrixConfig from './TeamMatrixConfig.vue'
 import TeamComparePicker from './TeamComparePicker.vue'
@@ -13,7 +13,7 @@ import { collectRankingCandidates, stableRankingString } from '../ranking/axisRa
 import './teamMatrix.css'
 import './teamCompare.css'
 
-const props = defineProps({ catalog: Object, workspace: Object, team: Object, resourceRules: Object, selectTimingSummary: Function, runtime: Object })
+const props = defineProps({ catalog: Object, workspace: Object, team: Object, resourceRules: Object, selectTimingSummary: Function, runtime: Object, autoOpen: Boolean, embedded: Boolean })
 const dialog = ref(null)
 const opener = ref(null)
 const detail = ref(null)
@@ -66,7 +66,16 @@ function clearResults() {
   error.value = ''
   progress.value = { completed: 0, total: preview.value.total, currentTeam: '' }
 }
-function open() { refreshCandidates(); dialog.value?.showModal(); opened.value = true; if (dialog.value) dialog.value.scrollTop = 0 }
+function open() {
+  if (props.embedded) {
+    if (!opened.value) { refreshCandidates(); opened.value = true }
+    return
+  }
+  refreshCandidates()
+  dialog.value?.showModal()
+  opened.value = true
+  if (dialog.value) dialog.value.scrollTop = 0
+}
 function closed() { opened.value = false; cancel(); opener.value?.focus() }
 function cancel() { controller?.abort(); controller = null; loading.value = false }
 function toggleTeam(key) {
@@ -130,15 +139,20 @@ function selectSummary(item) {
 }
 watch(configsByTeam, () => { if (rows.value.length || loading.value) clearResults() }, { deep: true })
 watch(signature, () => { if (!opened.value) return; refreshCandidates(); clearResults() })
+onMounted(() => {
+  if (props.embedded) { opened.value = true; refreshCandidates(); return }
+  if (props.autoOpen && !opened.value) open()
+})
 onBeforeUnmount(cancel)
 </script>
 
 <template>
-  <div class="team-compare">
-    <button ref="opener" type="button" aria-haspopup="dialog" @click="open">多轴对比</button>
-    <dialog ref="dialog" class="team-compare-dialog" aria-labelledby="team-compare-title" @close="closed" @click.self="dialog.close()">
-      <header class="team-compare-header"><h2 id="team-compare-title">多轴对比</h2><button type="button" autofocus @click="dialog.close()">关闭</button></header>
-      <div v-if="opened" class="team-compare-body">
+  <div class="team-compare" :class="{ 'is-embedded': embedded }">
+    <button v-if="!embedded" ref="opener" type="button" aria-haspopup="dialog" @click="open">多轴对比</button>
+    <dialog ref="dialog" class="team-compare-dialog" :class="{ 'is-embedded': embedded }" :open="embedded || undefined"
+      aria-labelledby="team-compare-title" @close="closed" @click.self="embedded ? null : dialog.close()">
+      <header class="team-compare-header"><h2 id="team-compare-title">多轴对比</h2><button v-if="!embedded" type="button" autofocus @click="dialog.close()">关闭</button></header>
+      <div v-if="opened || embedded" class="team-compare-body">
         <TeamComparePicker :candidates="candidates" :selected="selectedKeys" :descriptions="preview.teamCounts" @toggle="toggleTeam" @all="selectAll" @clear="clearAll" />
         <section class="team-compare-config-panel" aria-label="逐队配置">
           <div class="team-compare-actions">

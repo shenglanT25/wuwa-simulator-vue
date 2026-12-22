@@ -2771,6 +2771,7 @@
         const reso = wp.reso[cfg.weapon || 1] || wp.reso[1] || {};
         const _effSeen = new Map();   // 同一效果的多个触发方式合并，避免重复叠层
         (reso.eff || []).forEach((e, i) => {
+          if (e && e.custom) return;   // 安魂等「治疗时/同奏时」被动由引擎专属钩子处理，不走静态触发
           const isTeam = !!e.team;
           const trig = e.trig || "";
           // ★ v430 未建模批 2（103 号 §9 批 2 · B9）：**「每层」效果的最大层数不再一律取满**
@@ -3012,7 +3013,7 @@
         if (_ae0) out.push(_ae0);
       }
       if (sd.applyOffset) out.push(String(sd.applyOffset));
-      if (sd.offsetMode) out.push((md === "集谐") ? "集谐·偏移" : "震谐·偏移");
+      if (sd.offsetMode) out.push((md === "集谐") ? "集谐·偏移" : ((md === "恒谐") ? "恒谐·偏移" : "震谐·偏移"));
       if (sd.offsetModeIn && md === sd.offsetModeIn) out.push(sd.offsetModeIn + "·偏移");
       const ce = (CHARS[chr] && CHARS[chr].effects) || [];
       for (let i = 0; i < ce.length; i++) out.push(String(ce[i]));
@@ -5444,7 +5445,7 @@
         //   白名单式拷贝漏字段 = 数据写了引擎读不到（v585 同一条注记）。
         if (bf.suspendIf) o.suspendIf = String(bf.suspendIf);
         // ★ parallel/u（C656）：轴级在场/离场生命周期标记；由 runSimulation 在每事件命中前统一执行。
-        if (bf.offOnLeave) o.offOnLeave = true;
+        if (bf.offOnLeave) o.offOnLeave = bf.offOnLeave;
         if (bf.team) o.team = true;
         // ★ v585/v589 协同与概率窗字段：规则侧 `buff:[…]` 必须与静态 BUFFS 走同一份消费者。
         //   白名单式拷贝漏任何一个都会让“数据里写了、引擎里读不到”静默发生（P2-3）。
@@ -6530,7 +6531,7 @@
             //   同一份「附加了什么」在不同机制里口径不同，所以做成开关，缺省维持 v410 口径。
             if (w.appliedAuto) {
               const _mdA = (typeof modeOfChr === "function") ? modeOfChr(ev2 && ev2.chr) : "";
-              if (sd && sd.offsetMode) _ap2.push(_mdA === "集谐" ? "集谐·偏移" : "震谐·偏移");
+              if (sd && sd.offsetMode) _ap2.push(_mdA === "集谐" ? "集谐·偏移" : (_mdA === "恒谐" ? "恒谐·偏移" : "震谐·偏移"));
               if (sd && sd.offsetModeIn && _mdA === String(sd.offsetModeIn)) _ap2.push(String(sd.offsetModeIn) + "·偏移");
             }
             const _wantAp = (w.declEff || w.applied);
@@ -6886,7 +6887,7 @@
         if (!st) return null;
         const snap = Object.assign({}, st.res);
         const env = _env(st.res, targetState, t, Object.assign({
-          chain: st.chain, duet: (hooks && hooks.duet) || null,
+          chain: st.chain, duet: (hooks && hooks.duet) || null, flag: !!(ev2 && ev2.flag),
           segs: _segsOf(sd), mode: _modeOf(st), resCol: (hooks && hooks.resCol) || 0,
           // ★ v596（J-126）：本拍在场者（`onfield` / `onfieldIs(x)`）—— 与 `presence:"wearer"` 同一份判据
           onfield: (hooks && hooks.onfieldChr) || "",
@@ -7878,7 +7879,7 @@
           if (!!rule.anyChr !== !!onlyAnyChr) continue;
           if (!_match(rule, st, sd, ev2)) continue;
           const env = _env(st.res, targetState, t, Object.assign({
-            chain: st.chain, duet: (hooks && hooks.duet) || null,
+            chain: st.chain, duet: (hooks && hooks.duet) || null, flag: !!(ev2 && ev2.flag),
             segs: _segsOf(sd), mode: _modeOf(st),
             // ★ parallel/ab（C664）：`after` 档此前**没有** `onfield` —— 规则里写 `onfieldIs(self)` 会恒假
             //   （静默失效：不报错、只是永远不触发；景燃 C6 / 弗洛洛余响 / 秧秧 C6 都在本档）。
@@ -9141,7 +9142,20 @@
          （集谐干涉 / 谐度破坏处决）。口径与 v402 迁移批 2-5 一致：`ECHO_CONFIG[chr].harmBoost`，缺省 10。 */
       const _hbOf = function (c) {
         const e = ECHO_CONFIG[c] || {};
-        return (e.harmBoost !== undefined) ? Number(e.harmBoost) : 10;
+        let _v = (e.harmBoost !== undefined) ? Number(e.harmBoost) : 10;
+        // ★ 2026-12-15 修复：作战中生效的 `zone:"harm"` buff（如琳奈 a41 全队谐度破坏增幅 +40）
+        //   也必须计入受益者的【谐度破坏增幅】—— 此前这里只读静态 ECHO_CONFIG.harmBoost，
+        //   导致集谐·干涉最终伤害（0.12%×增幅×层数）与 `hbAdd` 换算都看不见队友/自身的增幅 buff。
+        //   受益面判据与主循环 / TL.harmStep 同源（Engine.Buff.benefitOf + 角色专属门）。
+        for (const _hbB of activeBuffs) {
+          if (!_hbB || _hbB.zone !== "harm") continue;
+          if (_hbB.onlySkills && _hbB.onlySkills.indexOf(sid) < 0) continue;
+          if (!Engine.Buff.benefitOf(_hbB, c)) continue;
+          if (_hbB.chr && _hbB.chr !== "*" && !_hbB.team && _hbB.scope !== "team"
+            && _hbB.scope !== "onfield" && !_hbB.forChr && !chrSame(_hbB.chr, c)) continue;
+          _v += Number(_hbB.value) || 0;
+        }
+        return _v;
       };
       // parallel/b：本击 ER 预览必须在 buff 遍历前，才能被 wjltzy 等 erConv 正确读取。
       if (opts && opts.mech && window.Mech && Mech.hitErBonus) {
@@ -9206,6 +9220,12 @@
         // （修复 v308：zan_bp/fei_echo_elem 等自身被动此前会加到全队）
         if (b.chr && b.chr !== "*" && !b.team && b.scope !== "team" && b.scope !== "onfield" && !b.forChr) {
           if (!chrSame(b.chr, chr)) continue;
+        }
+        // 仅「可响应同奏」角色（斑白眠梦的按同奏层攻击；今汐/莉莉等不可响应者不吃；心只在同奏模态满足）
+        if (b.duetRespOnly) {
+          const _dr = CHARS[chr] || CHARS[chrCN(chr)] || {};
+          if (!_dr.duetResp) continue;
+          if (_dr.duetRespMode && String((typeof modeOfChr === "function" ? modeOfChr(chr) : "") || "") !== String(_dr.duetRespMode)) continue;
         }
         // 自身型套装 buff（chr:"*" + fromSet，且没有 team/forChr/scope）→ 只作用于「装备该套装的角色」。
         // v356：此前 此间永驻之光 5 件套（cjyd_p5a/b）会加到没穿这套的赞妮/菲比身上，和各自的套装双算。
@@ -10281,13 +10301,13 @@
         //   在她登场之前，授权者（洛瑟菈）留在场上**不是**「切换至其他角色」；而 `forNext` 窗在触发当拍
         //   就已经把 `forChr` 记成那一位 ⇒ 布尔档会在「延1 之后洛瑟菈还有自己的行」的轴上**立刻删窗**
         //   （实测形状：`延1@0.5 → 洛瑟菈 a21@2 → 西格莉卡 a11@8`）。
-        //   判据：收件人出现过（`_enter`）之前，允许 `b.chr || b.owner`（= 授权者）继续在场；她一旦登场，
-        //   再被换走就按旧口径删。旧档（`true`）**一位不变**（没写这个字符串的条目走原分支）。
+        //   判据：收件人出现过（`_enter`）之前，授权者继续在场、延奏后的无人空档、自动派生行
+        //   都不算「切换至其他角色」；收件人一旦登场，再被换走才按旧口径删。旧档（`true`）一位不变。
         if (onfieldChr && list.some(function (c) { return chrSame(c, onfieldChr); })) {
           if (b.offOnLeave === "afterEnter") b._enter = true;
           continue;
         }
-        if (b.offOnLeave === "afterEnter" && !b._enter && onfieldChr && chrSame(b.chr || b.owner, onfieldChr)) continue;
+        if (b.offOnLeave === "afterEnter" && !b._enter) continue;
         buffMap.delete(id);
         n++;
       }
@@ -10659,13 +10679,18 @@
         var st = targetState[off];
         if (!st || !(st.stacks > 0)) continue;
         var inter = OFFSET_MECH[off].toInterfere;
+        var _mechOff = OFFSET_MECH[off];
         targetState[off] = { stacks: 0, until: now };
-        targetState[inter] = { stacks: 1, until: now + OFFSET_MECH[off].dur, interfere: true };
+        // 恒谐·干涉：上限 5 层，被谐度破坏命中后直接附加至层数上限（term 100007），持续 30 秒；
+        // 其余偏移仍是 1 层。恒谐响应不在此处结算 —— 由主循环命中后的 TL.hengStep 按「响应者造成伤害」触发。
+        targetState[inter] = { stacks: (inter === "恒谐·干涉" ? 5 : 1), until: now + _mechOff.dur, interfere: true };
         if (inter === "集谐·干涉") jxInterfere = 1;
         if (inter === "震谐·干涉" || inter === "骇破·干涉") {
           axisChrs.forEach(function (c) {
             var hr = CHARS[c] && CHARS[c].harmResp;
             if (!hr) return;
+            // 共鸣模态门（安娜：仅在共鸣模态·震谐下拥有震谐响应能力）
+            if (hr.mode && typeof modeOfChr === "function" && String(modeOfChr(c) || "") !== String(hr.mode)) return;
             var cdKey = "cd:" + c;
             if (targetState[cdKey] && targetState[cdKey].until > now) return;
             targetState[cdKey] = { stacks: 1, until: now + (hr.cd || 8) };
@@ -10696,6 +10721,26 @@
                逐段路径乘在每段上（同一根基数、同一乘法位置）。 */
             var _respSegs = _respSegsOf(c, hr);
             var _mulScale = 1;
+            /* ★ 2026-12-15 修复：响应技能自己的「伤害倍率提升」buff（`zone:"mult"` + onlySkills 匹配响应技能）
+               —— 例：莫宁 C5「震谐响应·粒子射流伤害倍率提升 160%」(`mo_c5_jet`, onlySkills:["e21"])。
+               此前 harmStep 只读 harm / harmMult / harmCrit，不读 mult，导致由 `谐1` 触发的自动响应
+               吃不到这条 +160%（手排 e21 直伤反而吃得到 = 两套口径）。
+               技能码由数据侧 `harmResp.respSkill`（响应派生）或 `harmResp.multSkill`（仅作倍率 buff 匹配，
+               不改直伤拦截/倍率段来源）提供；受益面判据与主循环同一份。 */
+            var _respSkillCode = hr.respSkill || hr.multSkill || "";
+            var _respMultAdd = 0;
+            if (_respSkillCode) {
+              for (var _rmi = 0; _rmi < (nowActive || []).length; _rmi++) {
+                var _rmb = nowActive[_rmi];
+                if (!_rmb || _rmb.zone !== "mult") continue;
+                if (!Engine.Buff.benefitOf(_rmb, c)) continue;
+                if (_rmb.chr && _rmb.chr !== "*" && !_rmb.team && _rmb.scope !== "team"
+                  && _rmb.scope !== "onfield" && !_rmb.forChr && !chrSame(_rmb.chr, c)) continue;
+                if (_rmb.onlySkills && _rmb.onlySkills.indexOf(String(_respSkillCode)) < 0) continue;
+                _respMultAdd += Number(_rmb.value) || 0;
+              }
+            }
+            if (_respMultAdd) { mult = mult * (1 + _respMultAdd); _mulScale *= (1 + _respMultAdd); }
             // ★ v404 迁移批 2a-1：数据侧「按共鸣链放大响应倍率」—— `harmResp.chainMult = { "3": 1.65 }`
             //   （取 ≤ 当前链数的最大门槛；不认角色名，任何响应倍率随链条目都能用）。
             //   首位用户：露西 C3【数据崩解】（1511.json mingzuo C3 逐字「骇破响应·数据崩解的伤害倍率提升 65%」）。
@@ -10790,6 +10835,57 @@
       }
       return { dmg: dmgSum, details: details, jxInterfere: jxInterfere };
     };
+    // 恒谐·干涉响应（安娜/露希尔，1513.json skill[9] / 1213.json skill[9]）：
+    //   拥有响应【恒谐·干涉】能力的角色对处于【恒谐·干涉】的目标造成伤害时，移除 1 层（同一目标每 1 秒最多触发 1 次）；
+    //   附近队伍中的角色通过此方式移除时，各响应者施放恒谐响应（【恒谐伤害】无视防御，defF=1）；
+    //   响应造成的伤害本身无法移除【恒谐·干涉】（由主循环只对非响应事件调用保证）。
+    //   恒谐·干涉层数上限 5、持续 30 秒（term 100007），由 TL.harmStep 的转换建立。
+    TL.hengStep = function (ev, sd, targetState, axisChrs, nowActive, mechMap) {
+      var out = { dmg: 0, details: [], removed: 0, nResp: 0 };
+      var now = ev.t || 0;
+      var st = targetState["恒谐·干涉"];
+      if (!st || !(st.stacks > 0) || now > (st.until || 0) + 1e-9) return out;
+      var src = chrCN(ev.chr);
+      var srcH = CHARS[src] && CHARS[src].hengResp;
+      if (!srcH) return out;
+      if (srcH.mode && typeof modeOfChr === "function" && String(modeOfChr(src) || "") !== String(srcH.mode)) return out;
+      var cdSt = targetState["cd:恒谐·干涉"];
+      if (cdSt && (Number(cdSt.until) || 0) > now) return out;
+      st.stacks = Math.max(0, st.stacks - 1);
+      targetState["cd:恒谐·干涉"] = { stacks: 1, until: now + 1 };
+      if (!(st.stacks > 0)) st.until = Math.min(Number(st.until) || now, now);
+      out.removed = 1;
+      var _hbBase = harmBaseOf();
+      axisChrs.forEach(function (c) {
+        var hr = CHARS[c] && CHARS[c].hengResp;
+        if (!hr) return;
+        if (hr.mode && typeof modeOfChr === "function" && String(modeOfChr(c) || "") !== String(hr.mode)) return;
+        var hb = (ECHO_CONFIG[c] && ECHO_CONFIG[c].harmBoost) || 10;
+        for (var bi = 0; bi < (nowActive || []).length; bi++) {
+          var b = nowActive[bi];
+          if (!b || b.zone !== "harm") continue;
+          if (!Engine.Buff.benefitOf(b, c)) continue;
+          hb += Number(b.value) || 0;
+        }
+        var mult = Number(hr.mult) || 0;
+        // 响应技能自身的倍率提升类 buff（当前两角色无，但保持与 harmStep 同一读取口）
+        var _rsc = hr.multSkill || hr.respSkill || "";
+        if (_rsc) {
+          for (var mi = 0; mi < (nowActive || []).length; mi++) {
+            var mb = nowActive[mi];
+            if (!mb || mb.zone !== "mult") continue;
+            if (!Engine.Buff.benefitOf(mb, c)) continue;
+            if (mb.onlySkills && mb.onlySkills.indexOf(String(_rsc)) < 0) continue;
+            mult = mult * (1 + (Number(mb.value) || 0));
+          }
+        }
+        var d = harmResponseDamage(mult, 90, null, null, hb, _hbBase, true);
+        out.dmg += d;
+        out.nResp += 1;
+        out.details.push({ t: now, name: "恒谐响应·" + ((CHARS[c] || {}).name || c), stacks: 1, ticks: 1, dmg: d, harm: true, kind: "恒谐·干涉", chr: c, heng: true });
+      });
+      return out;
+    };
     // 挂效应：技能级 eff 优先，其次角色级 effects；满层按 burst/clearsOnMax 结算
     //   返回 {dmg, details, burst}：burst = 本次「电磁效应满层溢出」新增的【电磁爆发】层数（v371）
     // ★ v521（J-84 达妮娅部分）：偏移的「同一技能同一目标 N 秒 1 次」窗口表 ——
@@ -10869,7 +10965,7 @@
       // 琳奈：光致变染按「共鸣模态」附加 震谐/集谐·偏移（官方：两种偏移均持续 25 秒）
       if (sd.offsetMode && _attOk) {
         var _md = (typeof modeOfChr === "function") ? modeOfChr(ev.chr) : "震谐";
-        list.push([(_md === "集谐") ? "集谐·偏移" : "震谐·偏移", 1]);
+        list.push([(_md === "集谐") ? "集谐·偏移" : ((_md === "恒谐") ? "恒谐·偏移" : "震谐·偏移"), 1]);
       }
       // v364 B2：只在指定模态下附加对应偏移（达妮娅：共鸣模态·集谐 → 【集谐·偏移】，
       //   原文 1211.json 共鸣回路「处于共鸣模态·集谐时，以下技能造成伤害时可为目标附加【集谐·偏移】」
@@ -11264,7 +11360,7 @@
       return p;
     }
     function duetInit() {
-      const o = { hold: new Map(), icd: new Map(), provided: new Map(), prov: new Map(), gateIcd: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, refreshed: 0, extraDmg: 0, outros: [],
+      const o = { hold: new Map(), icd: new Map(), provided: new Map(), prov: new Map(), gateIcd: new Map(), stacks: 0, until: 0, fired: 0, responded: 0, refreshed: 0, extraDmg: 0, outros: [], since: null,
         // ★ v598（J-129）：「切人后 0.3 秒内的手写延1」→ 真实同奏门票（轴行对象 → {chr,skill,t}）。
         //   由 `duetOnSwitch` 发、由主循环里那条手写行消费（派发 `auto` 派生 = 雷痕）。
         handOutro: new Map() };
@@ -11275,6 +11371,13 @@
         if (c.pendingFlag) o[c.pendingFlag] = false;
         if (c.provideFlag) o[c.provideFlag] = 0;
       }
+      // 规则表达式只读判据：某角色此刻是否真的持有【同奏】（key 统一 chrCN）
+      o.isHeld = function (cn, tt) {
+        const k = (typeof chrCN === "function") ? chrCN(cn) : String(cn || "");
+        let u = o.hold.get(k);
+        if (u == null) u = o.hold.get(String(cn || ""));
+        return u != null && (tt == null ? true : (Number(tt) || 0) <= u);
+      };
       return o;
     }
     // 「是不是延奏技能」：数据里的类型标记优先（data\角色-技能.js 的 DATA_SKILL_BRANCH → branch="延奏技能"，
@@ -11288,7 +11391,9 @@
       return /^延/.test(String(s.id || s.code || ""));
     }
     function duetHolder(duet, chr, t) {
-      const u = duet.hold.get(chr);
+      const k = (typeof chrCN === "function") ? chrCN(chr) : chr;
+      let u = duet.hold.get(k);
+      if (u == null) u = duet.hold.get(chr);
       return u != null && t <= u;
     }
     // 「切人瞬间是否该代施延1」的唯一谓词（★ J-129）：同一角色、同一条延奏、与切换时刻相差 **< 0.3 秒**
@@ -11307,14 +11412,14 @@
     }
     // 解析一个变奏事件：返回 { extra:{chr,skill}|null, responded:bool, handOutro:… }
     function duetOnSwitch(duet, prevChr, nextChr, t, axis, stacksCap) {
-      const out = { extra: null, responded: false, consumed: false, hadDuet: false, handOutro: null };
+      const out = { extra: null, responded: false, consumed: false, hadDuet: false, handOutro: null, responder: null };
       if (!prevChr || !nextChr || chrSame(prevChr, nextChr)) return out;
       const _hadDuet = duetHolder(duet, prevChr, t);   // 切换前「登场角色是否拥有同奏」
       // ★ v597（112 号 J-115b）：把「切换前是否真的持有同奏」原样交给调用方 —— 代施延1 的
       //   `auto` 派生（锁暝雷痕）要用它当门槛，不再拿静态轴猜「r01 后 5 秒内且没切过人」。
       out.hadDuet = _hadDuet;
       if (_hadDuet) {
-        duet.consumed = true; duet.hold.delete(prevChr);
+        duet.consumed = true; duet.hold.delete(chrCN(prevChr)); duet.hold.delete(prevChr);
         // ★ v387：离场方施放自身延奏技能 —— 找「延奏技能」只认类型标记/代码前缀，**不再用 mult>0 过滤**
         //   （今汐 延1【驭时】倍率 0，旧过滤器让她永远找不到 → 引擎识别不到她的延奏）
         const outro = (SKILLS[prevChr] || []).filter(isOutroSkill)[0];
@@ -11334,10 +11439,12 @@
         }
       }
       const nc = CHARS[nextChr] || {};
+      // 模态门：心只有在共鸣模态·同奏下才能响应同奏（1311.json 共鸣模态·同奏）
+      const _respModeOk = !nc.duetRespMode || (typeof modeOfChr === "function" && String(modeOfChr(nextChr) || "") === String(nc.duetRespMode));
       // ★ v384 B9：响应同奏的**触发口径**按原文收紧 —— 三家原文都写
       //   「队伍中的登场角色**拥有【同奏】时**，若切换至心/锁暝，该角色施放变奏技能后响应同奏」，
       //   旧实现只要切到「可响应」的角色就叠层（哪怕场上没人有同奏）→ 现在要求本次切换确实消耗了同奏。
-      if (nc.duetResp && _hadDuet) {
+      if (nc.duetResp && _respModeOk && _hadDuet) {
         const _nmN = chrCN(nextChr);
         // ★ v422 批 5-1（26 号 §4.31 D118）：**「谁提供了几层」按「同时存在」计**（不是累计次数）。
         //   原文（1312.json skill[2]）：「锁暝自身可提供的【同奏增益】上限1层，重复获得时刷新持续时间」；
@@ -11349,9 +11456,13 @@
         const _pv = _provOf(duet, _nmN, t);
         const _allow = _pv.n < _maxP;   // 同时存在的可提供层数上限（锁暝/心 各 1 层）
         if (_allow) {
-          const cap = (nc.duetCapBoost ? DUET.stacksMax + 1 : DUET.stacksMax);
-          if (duet.stacks < cap) duet.stacks++;
-          else duet.stacks = Math.min(stacksCap || cap, duet.stacks);
+          // 层数上限唯一出处 = runSimulation 循环前按 DATA_DUET.gates 算出的 duetStacksCap
+          //（旧写法按 CHARS[next].duetCapBoost 另算一遍：心 0 链也白加 1 层，且忽略锁暝 6 链 capFloor=4）
+          const cap = (Number(stacksCap) > 0) ? Number(stacksCap) : DUET.stacksMax;
+          if (duet.stacks < cap) {
+            if (duet.stacks === 0) duet.since = t || 0;
+            duet.stacks++;
+          } else duet.stacks = Math.min(cap, duet.stacks);
           duet.provided.set(_nmN, (duet.provided.get(_nmN) || 0) + 1);
           _provAdd(duet, _nmN, t);
           // ★ v416 迁移批 4-2：谁提供同奏时打哪条计数标记，由数据声明（`DATA_DUET.chars[<谁>].provideFlag`）
@@ -11362,9 +11473,11 @@
           duet.refreshed = (duet.refreshed || 0) + 1;   // 「仅刷新持续时间」（诊断计数）
         }
         duet.until = t + DUET.stackDur;   // 重复获得时刷新持续时间
+        if (duet.since == null) duet.since = t || 0;
         if (_pv.n > 0) _pv.until = Math.max(_pv.until, t + DUET.stackDur);
         duet.responded++;
         out.responded = true;
+        out.responder = _nmN;
       }
       return out;
     }
@@ -11418,6 +11531,29 @@
        ============================================================ */
     function runSimulation(axis, seed) {
       const buffMap = new Map(); // id -> {…b, start, end}
+      // 3.8 莉莉 / 同奏辅助本地状态：声明放在函数开头（axisCNs 之前会设置 present）
+      // 归属角色 key 从 DATA_DUET.aux 读（引擎不写死角色名比较；C378/C385 约定）
+      const _DUET_AUX = (window.DATA_DUET && window.DATA_DUET.aux) || {};
+      const _LILY_CN = String(_DUET_AUX.lily || "");
+      const _XIN_CN = String(_DUET_AUX.xin || "");
+      const _lilyState = { present: false, anHunEnd: -1, mf: 0, mfStart: 0, xcEnd: -1, bbNext: -1e9, bbEnd: -1e9 };
+      // 3.9/4.0 新角色：安娜（1213）/ 露希尔（1513）本地状态 + 喵呜【残耀】记账
+      const _ANNA_CN = "安娜", _LULU_CN = "露希尔";
+      const _annaState = {
+        present: false, yk: 100, xk: 100, sx: 100, formChiyue: false,
+        yuxueCnt: 0, yuxueUntil: -1, yuxueUsed: false, yuxueTarget: "", yuxueMode: "", yuxueEnd: -1, yuxueHbDone: false,
+        shPending: -1, c6CdUntil: -1, zhizhanUntil: -1, qiangyuUntil: -1,
+        outroZhenTarget: "", outroZhenEnd: -1, outroZhenUp: false, harmRespLast: {},
+      };
+      const _luState = {
+        present: false, sx: 4, sgStart: null, sgUntil: -1,
+        td: new Map(), zj: new Map(), qx: new Map(),
+        assist: null, boMuUntil: -1, poXiaoUntil: -1,
+      };
+      const _miaoState = new Map();      // 喵呜穿戴者 key → { stacks, last }
+      const _wpAnState = new Map();      // 安魂穿戴者 key → { end, atk, skill }
+      const _xinState = { zhaoming: true, deng: new Set(), suyi: false };
+      let _prevMainChr = null;
       // ★ v386 B10（白芷）：治疗量累计清零 —— 口径见 HEAL_ACC 定义处（D1：不进伤害，只做事件累计）
       HEAL_ACC.clear();
       HEAL_JUMPS.clear();          // v392：治疗跳数（与 HEAL_ACC 同源，一起清零）
@@ -11471,6 +11607,22 @@
               id: _pk, name: "隐世回光·治疗→全队攻击+15%(30s)",
               zone: "atk", value: 0.15, start: _st0, end: tLast + 30, team: true, who: _who
             });
+          } else if (_set === "xrhxzh") {
+            // 茜染怀想之花 5 件套（appfeng 1512 / 套装 id 38）：
+            //   「为队伍中角色提供治疗时，队伍中角色攻击提升10%，持续30秒，同名效果之间不可叠加。
+            //     上述效果持续期间，若角色获得同奏、响应同奏，攻击额外提升15%。」
+            //   这里接入治疗触发的基础 +10% 攻击窗（首跳→末跳+30s，与隐世回光同口径）；
+            //   同奏/响应同奏的追加 +15% 需读取同奏系统状态，当前未自动展开（见集成报告）。
+            const _pk = "set_xr_atk_" + _c, _pv = buffMap.get(_pk);
+            const _st0 = (_pv && tFirst <= _pv.end) ? _pv.start : tFirst;
+            const _xrEnd = tLast + 30;
+            buffMap.set(_pk, {
+              id: _pk, name: "茜染怀想之花·治疗→全队攻击+10%(30s)",
+              zone: "atk", value: 0.10, start: _st0, end: _xrEnd, team: true, who: _who
+            });
+            // 已触发的「同奏/响应同奏 → 额外 +15%」在基础窗续窗时同步延长
+            const _px15 = buffMap.get("set_xr_atk15_" + _c);
+            if (_px15 && tFirst <= _px15.end + 1e-9) _px15.end = Math.max(_px15.end, _xrEnd);
           } else if (_set === "xgxhz") {
             // ★ v466（112 号 J-27）：读**偏谐值累积效率**（`axisVal("harmEff")`，默认 100），
             //   不再读 `ECHO_CONFIG[c].harmBoost`（那是**谐度破坏增幅**，点数，缺省 10 ⇒ 只给 +2%）。
@@ -11547,6 +11699,9 @@
       //   （队伍构成按**整条轴**算，含「进战」行的角色 —— 那一行的角色确实在场）
       const axisChrs = new Set(axis.map(e => e.chr));
       const axisCNs = new Set(axis.map(e => chrCN(e.chr)));
+      _lilyState.present = !!_LILY_CN && axisCNs.has(_LILY_CN);
+      _annaState.present = axisCNs.has(_ANNA_CN);
+      _luState.present = axisCNs.has(_LULU_CN);
       TL.preloadBuffs(_allBuffs, axisChrs, axisCNs, buffMap);   // P3a：搬到 TL
 
       const fullAxis = expandAuto(_axisPlay);
@@ -11910,6 +12065,7 @@
         const end = _duetWin ? duet.until : ((t || 0) + (Number(bf.dur) || 30));
         const o = { id: bf.id, name: bf.name, zone: bf.zone, value: val };
         if (bf.onlySkills) o.onlySkills = bf.onlySkills.slice();
+        if (bf.offOnLeave) o.offOnLeave = bf.offOnLeave;
         if (bf.forNext) { if (!next) return; o.forChr = [next]; }
         else if (bf.forSelf) o.forChr = [s.cn];
         o.start = start; o.end = end;
@@ -11933,6 +12089,7 @@
             return;
           }
           if (duet.stacks < duetStacksCap) {
+            if (duet.stacks === 0) duet.since = _t;
             duet.stacks++; duet.until = _t + DUET.stackDur;
             _provAdd(duet, providerCn, _t);
             duet.provided.set(providerCn, (duet.provided.get(providerCn) || 0) + 1);
@@ -11940,10 +12097,17 @@
             if (_pf) duet[_pf] = (duet[_pf] || 0) + 1;
           } else {
             duet.until = _t + DUET.stackDur;        // 队伍层数到顶 → 刷新（不加层、不记提供者）
+            if (duet.since == null) duet.since = _t;
           }
           return;
         }
-        if (duet.stacks < duetStacksCap) { duet.stacks++; duet.until = _t + DUET.stackDur; }
+        if (duet.stacks < duetStacksCap) {
+          if (duet.stacks === 0) duet.since = _t;
+          duet.stacks++; duet.until = _t + DUET.stackDur;
+        } else {
+          duet.until = _t + DUET.stackDur;
+          if (duet.since == null) duet.since = _t;
+        }
       }
       // ★ v408 迁移批 2b-2：心的两个状态对象已物理删除 ——
       //   `xinRes`（应世心 100 / 照世心 300 / 统御众机旗标）与 `xinTxy`（霆心域 100 层）
@@ -12359,7 +12523,9 @@
       //   `res.yinYangUntil`，由 pre 规则写、beforeHit 规则读）。
       // 【同奏增益】层数上限：基础 = `DATA_DUET.stacksMax` + 「有角色带 duetCapBoost」（CHARS 数据），
       //   其余全部来自 `DATA_DUET.gates` 的 `on:"cap"`（v420：以前是 `xinChain>=6` / `suoChain>=6` 两行内联）
-      let _duetCap = DUET.stacksMax + ([...axisChrs].some(function (c) { return (CHARS[c] || {}).duetCapBoost; }) ? 1 : 0);
+      // 层数上限只由 DATA_DUET.gates 决定（心 6 链 +1 / 锁暝 6 链 capFloor 4，均带模态/链门）；
+      // CHARS.duetCapBoost 旧字段不再参与，避免心 0 链白加 1 层 + 6 链重复加。
+      let _duetCap = DUET.stacksMax;
       for (const _gh of _gatesAt("cap", null)) {
         const _g = _gh.g;
         if (_g.capAdd != null) _duetCap += Number(_g.capAdd) || 0;
@@ -12636,6 +12802,552 @@
       //   两处护盾写入点（自身 `shieldOnHit` / 技能盾 `DATA_SHIELD_GRANT`）各标一次，派发在
       //   `auto_shield_*` 条目写完之后（唯一调用点，见下方 `Mech.onShield`）。
       let _shEvRecv = null;
+      // ============================================================
+      // 莉莉 · 同奏辅助机制本地状态（3.8 · appfeng 1512）
+      //   摇篮的安魂语（r1 后 25s，非莉莉变奏叠梦芳；C1 每次 2 层；上限 4）
+      //   梦芳：每层按莉莉 ER>190%（每 1%→0.1%，上限 7%）给全队攻击；C2 每层另给全队暴击 2%/爆伤 6%
+      //   香尘（z2/z4 后 6s）→ 延1 消耗并给全队【斑白眠梦】30s（20s ICD）：
+      //     登场且可响应同奏的角色按同奏层数获得攻击（每层同 ER 换算，最多 4 层）；
+      //     登场角色声骸技能暴击/暴伤（ER>190 每 0.7%→0.1%/0.2%，上限 10%/20%）。
+      //   安魂：重击治疗→全队【落梦归魂】30s；期间角色获得/响应同奏→该角色攻击 +16~32%/30s；
+      //         重击治疗→登场角色声骸技能增伤 +24~48%/30s。
+      //   茜染怀想之花：治疗→全队攻击 +10%/30s；持续期间有角色获得/响应同奏→额外 +15% 全队攻击。
+      //   心：照夜明（进战/r01 获得，延1 消耗）；同奏模态下其他角色获得同奏→记灯同辉，
+      //       延1 时给拥有灯同辉的角色全伤害加深 20%/30s。
+      // ============================================================
+      function _liveBuffsAt(t) {
+        const arr = [];
+        for (const b of buffMap.values()) {
+          if (b && !b.target && t >= b.start - 1e-9 && t <= b.end + 1e-9) arr.push(b);
+        }
+        return arr;
+      }
+      function _erPctAt(chr, t) {
+        if (typeof panelEROf !== "function") return 100;
+        return panelEROf(chr, _liveBuffsAt(t)) * 100;
+      }
+      function _erConvAt(chr, cv, t) {
+        if (typeof erConvValue !== "function") return 0;
+        return erConvValue(_erPctAt(chr, t), cv);
+      }
+      function _lilyPerLayerAtk(t) {
+        return _erConvAt(_LILY_CN, { base: 190, per: 1, gain: 0.1, cap: 7 }, t);
+      }
+      function _lilySyncBuffs(t) {
+        if (!_lilyState.present) return;
+        const alive = _lilyState.anHunEnd >= t - 1e-9 && _lilyState.mf > 0;
+        if (alive) {
+          const per = _lilyPerLayerAtk(t);
+          const val = per * _lilyState.mf;
+          const st = (_lilyState.mfStart && _lilyState.mfStart <= t + 1e-9) ? _lilyState.mfStart : t;
+          buffMap.set("lili_mengfang_atk", {
+            id: "lili_mengfang_atk", name: "莉莉·梦芳×" + _lilyState.mf + " 全队攻击+" + (val * 100).toFixed(1) + "%(安魂语)",
+            zone: "atk", value: val, team: true, scope: "team", start: st, end: _lilyState.anHunEnd, who: _LILY_CN
+          });
+          const chain = Number((ECHO_CONFIG[_LILY_CN] || {}).chain) || 0;
+          if (chain >= 2) {
+            buffMap.set("lili_mengfang_crit", {
+              id: "lili_mengfang_crit", name: "莉莉2链·梦芳×" + _lilyState.mf + " 全队暴击+" + (2 * _lilyState.mf) + "%(安魂语)",
+              zone: "crit", value: 0.02 * _lilyState.mf, team: true, scope: "team", start: st, end: _lilyState.anHunEnd, who: _LILY_CN
+            });
+            buffMap.set("lili_mengfang_cdm", {
+              id: "lili_mengfang_cdm", name: "莉莉2链·梦芳×" + _lilyState.mf + " 全队爆伤+" + (6 * _lilyState.mf) + "%(安魂语)",
+              zone: "cdm", value: 0.06 * _lilyState.mf, team: true, scope: "team", start: st, end: _lilyState.anHunEnd, who: _LILY_CN
+            });
+          } else {
+            buffMap.delete("lili_mengfang_crit"); buffMap.delete("lili_mengfang_cdm");
+          }
+        } else {
+          buffMap.delete("lili_mengfang_atk"); buffMap.delete("lili_mengfang_crit"); buffMap.delete("lili_mengfang_cdm");
+        }
+        const bb = buffMap.get("lili_bb_atk");
+        if (bb && t <= bb.end + 1e-9) {
+          const stk = duet ? Math.min(4, Number(duet.stacks) || 0) : 0;
+          const v = _lilyPerLayerAtk(t) * stk;
+          bb.value = v;
+          bb.name = "莉莉·斑白眠梦·登场同奏手攻击+" + (v * 100).toFixed(1) + "%(" + stk + "层)";
+        }
+      }
+      function _lilyApplyBanbai(t) {
+        const ecritCV = { base: 190, per: 0.7, gain: 0.1, cap: 10 };
+        const ecdmCV = { base: 190, per: 0.7, gain: 0.2, cap: 20 };
+        const eCrit = _erConvAt(_LILY_CN, ecritCV, t);
+        const eCdm = _erConvAt(_LILY_CN, ecdmCV, t);
+        buffMap.set("lili_bb_ecrit", {
+          id: "lili_bb_ecrit", name: "莉莉·斑白眠梦·登场声骸技能暴击+" + (eCrit * 100).toFixed(1) + "%(30s)",
+          zone: "crit", value: eCrit, erConv: ecritCV, erConvOwner: _LILY_CN, onlyTypes: ["声骸"],
+          scope: "onfield", team: true, start: t, end: t + 30, who: _LILY_CN
+        });
+        buffMap.set("lili_bb_ecdm", {
+          id: "lili_bb_ecdm", name: "莉莉·斑白眠梦·登场声骸技能爆伤+" + (eCdm * 100).toFixed(1) + "%(30s)",
+          zone: "cdm", value: eCdm, erConv: ecdmCV, erConvOwner: _LILY_CN, onlyTypes: ["声骸"],
+          scope: "onfield", team: true, start: t, end: t + 30, who: _LILY_CN
+        });
+        const stk = duet ? Math.min(4, Number(duet.stacks) || 0) : 0;
+        const atk = _lilyPerLayerAtk(t) * stk;
+        buffMap.set("lili_bb_atk", {
+          id: "lili_bb_atk", name: "莉莉·斑白眠梦·登场同奏手攻击+" + (atk * 100).toFixed(1) + "%(" + stk + "层)",
+          zone: "atk", value: atk, team: true, scope: "onfield", duetRespOnly: true,
+          start: t, end: t + 30, who: _LILY_CN
+        });
+      }
+      function _lilyEventEnd(ev, sd, t) {
+        if (!_lilyState.present) return;
+        const isMain = !ev.auto && !ev.consumeTick && !ev.seqTick && !ev._segChild;
+        const cn = chrCN(ev.chr);
+        const isLily = !!_LILY_CN && chrSame(cn, _LILY_CN);
+        const skill = String((sd && (sd.code || sd.id)) || ev.skill || "");
+        const cast = (sd && Array.isArray(sd.castTypes)) ? sd.castTypes : [];
+        const isVar = (sd && sd.branch === "变奏技能") || cast.indexOf("变奏") >= 0;
+        if (_lilyState.anHunEnd > -1 && t > _lilyState.anHunEnd + 1e-9) {
+          _lilyState.anHunEnd = -1; _lilyState.mf = 0;
+        }
+        if (isMain && isLily && (isVar || (_prevMainChr && !chrSame(_prevMainChr, _LILY_CN)))) {
+          // 莉莉再次登场：先移除旧的摇篮的安魂语与梦芳（若本行是 r1，下面会在清空后重新开窗）
+          _lilyState.anHunEnd = -1; _lilyState.mf = 0;
+        }
+        if (isMain && isLily && skill === "r1") {
+          _lilyState.anHunEnd = t + 25;
+          if (_lilyState.mf === 0) _lilyState.mfStart = t;
+        }
+        if (isMain && !isLily && isVar && t <= _lilyState.anHunEnd + 1e-9) {
+          const chain = Number((ECHO_CONFIG[_LILY_CN] || {}).chain) || 0;
+          const add = chain >= 1 ? 2 : 1;
+          if (_lilyState.mf === 0) _lilyState.mfStart = t;
+          _lilyState.mf = Math.min(4, _lilyState.mf + add);
+        }
+        if (isMain && isLily && (skill === "z2" || skill === "z4")) {
+          _lilyState.xcEnd = t + 6;
+        }
+        if (isMain && isLily && (skill === "延1" || isOutroSkill(sd))) {
+          if (t <= _lilyState.xcEnd + 1e-9 && t >= _lilyState.bbNext - 1e-9) {
+            _lilyState.xcEnd = -1;
+            _lilyState.bbNext = t + 20;
+            _lilyState.bbEnd = t + 30;
+            _lilyApplyBanbai(t);
+          }
+        }
+        if (isMain) _prevMainChr = ev.chr;
+        _lilySyncBuffs(t);
+      }
+      // 安魂：重击造成治疗 → 全队落梦归魂 30s + 登场角色声骸技能增伤 30s（在 sd.heal 分支调用）
+      function _ankunOnHeal(byRaw, sd, tCast, tFirst, tLast) {
+        if (!sd || String(sd.type) !== "重击") return;
+        const t0 = Number(tFirst) || Number(tCast) || 0;
+        const t1 = Number(tLast) || t0;
+        for (const c of axisChrs) {
+          const wp = (typeof wpOf === "function") ? wpOf(c) : null;
+          if (!wp || wp.name !== "安魂") continue;
+          const cfg = ECHO_CONFIG[c] || {};
+          const reso = (wp.reso && (wp.reso[cfg.weapon || 1] || wp.reso[1])) || {};
+          const effs = Array.isArray(reso.eff) ? reso.eff : [];
+          const ea = effs.filter(function (e) { return e && e.custom === "anHun_atk"; })[0] || null;
+          const es = effs.filter(function (e) { return e && e.custom === "anHun_skill"; })[0] || null;
+          const end = t1 + 30;
+          const prev = _wpAnState.get(c) || { end: -1, atk: 0, skill: 0 };
+          _wpAnState.set(c, {
+            end: Math.max(prev.end, end),
+            atk: ea ? Number(ea.v) || 0 : 0,
+            skill: es ? Number(es.v) || 0 : 0,
+          });
+          for (const [bid, bb] of [...buffMap]) {
+            if (bid.indexOf("wp_an_atk_") === 0 && bb && bb.wpOwner === c && t0 <= bb.end + 1e-9) {
+              bb.end = Math.max(bb.end, end);
+            }
+          }
+          if (es) {
+            const id = "wp_an_skill_" + c, old = buffMap.get(id);
+            const st = (old && t0 <= old.end + 1e-9) ? old.start : t0;
+            buffMap.set(id, {
+              id: id, name: "安魂·重击治疗→登场角色声骸技能增伤+" + ((Number(es.v) || 0) * 100).toFixed(0) + "%(30s)",
+              zone: "skill", skillTypes: ["声骸"], value: Number(es.v) || 0, start: st, end: end,
+              team: true, scope: "onfield", who: (CHARS[c] || {}).name || c, wpOwner: c
+            });
+          }
+        }
+      }
+      // 同奏事件挂钩：茜染怀想之花 +15% / 安魂落梦归魂 / 心灯同辉
+      function _duetHook(kind, cn, t) {
+        const rc = chrCN(cn);
+        if (kind !== "gain" && kind !== "respond") return;
+        for (const c of axisChrs) {
+          if (((ECHO_CONFIG[c] || {}).set || "") !== "xrhxzh") continue;
+          const base = buffMap.get("set_xr_atk_" + c);
+          if (!base || t < base.start - 1e-9 || t > base.end + 1e-9) continue;
+          const id = "set_xr_atk15_" + c, old = buffMap.get(id);
+          const st = (old && t >= old.start - 1e-9 && t <= old.end + 1e-9) ? old.start : t;
+          buffMap.set(id, {
+            id: id, name: "茜染怀想之花·同奏/响应同奏→全队攻击+15%(30s)",
+            zone: "atk", value: 0.15, start: st, end: base.end, team: true, who: (CHARS[c] || {}).name || c
+          });
+        }
+        let best = null;
+        for (const c of axisChrs) {
+          const st = _wpAnState.get(c);
+          if (!st || t > st.end + 1e-9 || !(st.atk > 0)) continue;
+          if (!best || st.end > best.end) best = { c: c, end: st.end, atk: st.atk };
+        }
+        if (best && rc) {
+          const id = "wp_an_atk_" + rc, old = buffMap.get(id);
+          const st = (old && t >= old.start - 1e-9 && t <= old.end + 1e-9) ? old.start : t;
+          const end = Math.min(t + 30, best.end);
+          buffMap.set(id, {
+            id: id, name: "安魂·落梦归魂→" + rc + "攻击+" + (best.atk * 100).toFixed(0) + "%(30s)",
+            zone: "atk", value: best.atk, start: st, end: Math.max(t, end), forChr: [rc],
+            scope: "team", who: rc, wpOwner: best.c
+          });
+        }
+        if (kind === "gain" && rc && _XIN_CN && !chrSame(rc, _XIN_CN) && axisCNs.has(_XIN_CN)
+          && typeof modeOfChr === "function" && modeOfChr(_XIN_CN) === "同奏") {
+          _xinState.deng.add(rc);
+        }
+        if (kind === "respond" && rc && _XIN_CN && chrSame(rc, _XIN_CN)) {
+          _xinState.suyi = true;   // 心响应同奏时获得溯意（下一次未响应同奏的变奏也替换为诸相同奏）
+        }
+      }
+      function _xinEventEnd(ev, sd, t) {
+        if (!_XIN_CN || !axisCNs.has(_XIN_CN)) return;
+        if (ev.auto || ev.consumeTick || ev.seqTick || ev._segChild) return;
+        if (!chrSame(ev.chr, _XIN_CN)) return;
+        const skill = String((sd && (sd.code || sd.id)) || ev.skill || "");
+        if (ev._consumeSuyi) _xinState.suyi = false;
+        if (sd && sd.branch === "变奏技能" && typeof modeOfChr === "function" && modeOfChr(_XIN_CN) !== "同奏") {
+          _xinState.suyi = false; _xinState.deng.clear();
+        }
+        if (skill === "r01") _xinState.zhaoming = true;
+        if (skill === "延1" || isOutroSkill(sd)) {
+          const md = (typeof modeOfChr === "function") ? modeOfChr(_XIN_CN) : "";
+          if (md === "同奏") {
+            if (_xinState.zhaoming) {
+              for (const c of _xinState.deng) {
+                buffMap.set("xin_outro_deep_" + c, {
+                  id: "xin_outro_deep_" + c, name: "心延奏·灯同辉→" + c + "全伤害加深20%(30s)",
+                  zone: "deep", value: 0.20, start: t, end: t + 30, forChr: [c], scope: "team", who: _XIN_CN
+                });
+              }
+              _xinState.zhaoming = false;
+            }
+          } else {
+            _xinState.zhaoming = false;
+          }
+        }
+      }
+      // ============================================================
+      //  3.9/4.0 新角色：安娜（appfeng 1213）/ 露希尔（appfeng 1513）
+      //  ------------------------------------------------------------
+      //  原文口径：_scripts/_appfeng-cache/1213.json、1513.json + term.json
+      //    · 恒谐·干涉 5 层 / 30 秒；恒谐响应移除 1 层（1 秒 / 目标），响应伤害不消耗层数；
+      //      恒谐伤害无视防御（TL.hengStep / harmResponseDamage ignoreDef）。
+      //    · 安娜：双模态（震谐/恒谐）、欲壑/血狂/嗜血、浴血、生花、C1~C6。
+      //    · 露希尔：黑石塑能/塑心/小莫比的守望/回音庇护、塑心·同调/追缉/奇袭、收杆准备、
+      //      延奏【路见不平】+ 小莫比的协助（8 次 / 30 秒 / 4 秒间隔）。
+      //  本块只处理「需要跨事件记忆或按面板 ER 现算」的部分；静态链条目在 data/增益-BUFFS.js，
+      //  倍率/视为类型/位移偏移在 data/角色-技能.js + DATA_CHAR_DB（harmResp/hengResp）。
+      // ============================================================
+      function _annaGrantShenghua(t) {
+        buffMap.set("anna_sh_hb", {
+          id: "anna_sh_hb", chr: _ANNA_CN, name: "安娜固有·生花 谐度破坏增幅+40(30s)",
+          zone: "harm", value: 40, start: t, end: t + 30, who: _ANNA_CN
+        });
+        buffMap.set("anna_sh_ba", {
+          id: "anna_sh_ba", chr: _ANNA_CN, name: "安娜固有·生花 普攻伤害加成+40%(8s)",
+          zone: "skill", type: "普攻", value: 0.40, start: t, end: t + 8, offOnLeave: "afterEnter", who: _ANNA_CN
+        });
+        _annaState.shPending = -1;
+      }
+      function _miaoOnHpDeduct(wearer, t) {
+        const wp = (typeof wpOf === "function") ? wpOf(wearer) : null;
+        if (!wp || wp.name !== "喵呜") return;
+        const cfg = ECHO_CONFIG[wearer] || {};
+        const reso = (wp.reso && (wp.reso[cfg.weapon || 1] || wp.reso[1])) || {};
+        const effs = Array.isArray(reso.eff) ? reso.eff : [];
+        const ea = effs.filter(function (e) { return e && e.custom === "miaoWu_yao"; })[0];
+        if (!ea) return;
+        const st = _miaoState.get(wearer) || { stacks: 0, last: -1e9 };
+        if (t > st.last + 10 + 1e-9) st.stacks = 0;
+        st.stacks += 1; st.last = t;
+        if (st.stacks >= 3) {
+          st.stacks = 0;
+          const v = Number(ea.v) || 0;
+          const old = buffMap.get("wp_miao_atk_" + wearer);
+          const start = (old && t <= old.end + 1e-9) ? old.start : t;
+          buffMap.set("wp_miao_atk_" + wearer, {
+            id: "wp_miao_atk_" + wearer, chr: wearer, team: true, scope: "team",
+            name: "喵呜·残耀3层→全队攻击+" + (v * 100).toFixed(0) + "%(30s)",
+            zone: "atk", value: v, start: start, end: t + 30, who: wearer
+          });
+        }
+        _miaoState.set(wearer, st);
+      }
+      function _annaHarmHook(hs, t) {
+        if (!_annaState.present || !hs || !hs.details || !hs.details.length) return;
+        const modeA = (typeof modeOfChr === "function") ? (modeOfChr(_ANNA_CN) || "") : "";
+        if (modeA !== "震谐") return;
+        for (const d of hs.details) {
+          if (!d || d.kind !== "震谐·干涉" || !d.chr) continue;
+          const key = chrCN(d.chr);
+          const last = _annaState.harmRespLast[key];
+          if (last == null || t >= last + 8 - 1e-9) {
+            _annaState.harmRespLast[key] = t;
+            _annaState.sx = Math.min(100, _annaState.sx + 10);
+          }
+        }
+      }
+      function _annaLuPrep(ev, sd, t, nextChr) {
+        if (!_annaState.present && !_luState.present) return;
+        const cur = chrCN(ev.chr);
+        const code = String((sd && (sd.code || sd.id)) || ev.skill || "");
+        const isMain = !ev.auto && !ev.consumeTick && !ev.seqTick && !ev._segChild;
+        const offs = (isMain && sd && !ev.skipEffects) ? skillEffectNames(sd, ev.chr) : [];
+        const hasOff = function (nm) { return offs.indexOf(nm) >= 0; };
+        const modeA = (typeof modeOfChr === "function") ? (modeOfChr(_ANNA_CN) || "") : "";
+        const cfgA = ECHO_CONFIG[_ANNA_CN] || {};
+        const chainA = Number(cfgA.chain) || 0;
+        const cfgL = ECHO_CONFIG[_LULU_CN] || {};
+        const chainL = Number(cfgL.chain) || 0;
+        if (_annaState.present) {
+          // 月蚀：消耗至多 100 层嗜血，每层使该技能伤害加成 +2%（C6 每层额外 +2%）
+          if (cur === _ANNA_CN && code === "e12") {
+            const c = Math.min(100, Math.max(0, _annaState.sx));
+            const v = c * (chainA >= 6 ? 0.04 : 0.02);
+            if (v > 0) buffMap.set("anna_yssx_bonus", {
+              id: "anna_yssx_bonus", chr: _ANNA_CN, onlySkills: ["e12"], zone: "dmg", value: v,
+              name: "安娜·妄欲·月蚀消耗嗜血增伤+" + (v * 100).toFixed(0) + "%", start: t, end: t, who: _ANNA_CN
+            });
+          }
+          if (cur === _ANNA_CN && (code === "延1" || (sd && isOutroSkill(sd)))) {
+            // 浴血：黯月轮舞第4段消耗的嗜血层数，经延奏交给下一位登场角色（16 秒，切走提前结束）
+            if (nextChr && t <= _annaState.yuxueUntil + 1e-9 && _annaState.yuxueCnt > 0 && !_annaState.yuxueUsed) {
+              _annaState.yuxueUsed = true;
+              const tg = chrCN(nextChr);
+              _annaState.yuxueTarget = tg;
+              _annaState.yuxueMode = modeA;
+              _annaState.yuxueEnd = t + 16;
+              _annaState.yuxueHbDone = false;
+              let base = Math.min(0.40, 0.01 * _annaState.yuxueCnt);
+              if (modeA === "震谐" && chainA >= 2) base += Math.min(0.40, 0.01 * _annaState.yuxueCnt);
+              buffMap.set("anna_yuxue_dmg_" + tg, {
+                id: "anna_yuxue_dmg_" + tg, chr: _ANNA_CN, forChr: [tg], offOnLeave: "afterEnter",
+                name: "安娜·浴血→" + tg + "伤害加成+" + (base * 100).toFixed(0) + "%(16s)",
+                zone: "dmg", value: base, start: t, end: t + 16, who: _ANNA_CN
+              });
+              if (chainA >= 6) buffMap.set("anna_yuxue_c6_" + tg, {
+                id: "anna_yuxue_c6_" + tg, chr: _ANNA_CN, forChr: [tg], offOnLeave: "afterEnter",
+                name: "安娜6链·永夜狂欢→" + tg + "全伤害加深25%(16s)",
+                zone: "deep", value: 0.25, start: t, end: t + 16, who: _ANNA_CN
+              });
+            }
+            if (modeA === "震谐" && nextChr) {
+              _annaState.outroZhenTarget = chrCN(nextChr);
+              _annaState.outroZhenEnd = t + 16;
+              _annaState.outroZhenUp = false;
+            }
+            // 血棘权欲之路 5 件套：止战+强欲 → 延奏后下一位变奏登场角色攻击+40%(15s)
+            if (nextChr && cfgA.set === "xjqyzl" && t <= _annaState.zhizhanUntil + 1e-9 && t <= _annaState.qiangyuUntil + 1e-9) {
+              _annaState.zhizhanUntil = -1; _annaState.qiangyuUntil = -1;
+              const tg = chrCN(nextChr);
+              buffMap.set("set_xj_atk_" + tg, {
+                id: "set_xj_atk_" + tg, chr: _ANNA_CN, forChr: [tg], offOnLeave: "afterEnter",
+                name: "血棘权欲之路5件套·延奏→" + tg + "攻击+40%(15s)",
+                zone: "atk", value: 0.40, start: t, end: t + 15, who: _ANNA_CN
+              });
+            }
+          }
+          // 震谐延奏升级：下一位角色附加【震谐·偏移】后，全伤害加深 15% → 40%（补 +25%）
+          if (_annaState.outroZhenTarget && cur === _annaState.outroZhenTarget
+            && t <= _annaState.outroZhenEnd + 1e-9 && !_annaState.outroZhenUp && hasOff("震谐·偏移")) {
+            _annaState.outroZhenUp = true;
+            buffMap.set("anna_outro_zhen_up", {
+              id: "anna_outro_zhen_up", chr: _ANNA_CN, forChr: [cur], onlyMode: "震谐",
+              name: "安娜延奏·残香(震谐)·附加震谐偏移后全伤害加深提升至40%",
+              zone: "deep", value: 0.25, start: t, end: _annaState.outroZhenEnd, who: _ANNA_CN
+            });
+          }
+          // 浴血：持有者首次附加对应偏移 → 谐度破坏增幅提升（ER>100%，每超 10% +8，上限 40；
+          //       C2 恒谐模态额外每超 10% +12，上限额外 60）；安娜切换模态后不生效
+          if (_annaState.yuxueEnd >= t - 1e-9 && cur === _annaState.yuxueTarget
+            && !_annaState.yuxueHbDone && modeA === _annaState.yuxueMode) {
+            const needOff = (modeA === "恒谐") ? "恒谐·偏移" : (modeA === "震谐" ? "震谐·偏移" : "");
+            if (needOff && hasOff(needOff)) {
+              const erT = (typeof panelEROf === "function") ? panelEROf(cur, [...buffMap.values()]) : 1;
+              const units = Math.floor(Math.max(0, (erT - 1) * 100) / 10);
+              let hb = Math.min(40, units * 8);
+              if (modeA === "恒谐" && chainA >= 2) hb += Math.min(60, units * 12);
+              if (hb > 0) buffMap.set("anna_yuxue_hb_" + cur, {
+                id: "anna_yuxue_hb_" + cur, chr: _ANNA_CN, forChr: [cur],
+                name: "安娜·浴血→" + cur + "谐度破坏增幅+" + hb + "(30s)",
+                zone: "harm", value: hb, start: t, end: t + 30, who: _ANNA_CN
+              });
+              _annaState.yuxueHbDone = true;
+            }
+          }
+          // 生花：瑰染银棘下施放共鸣解放后 8 秒内首次进入赤月魅影（e02）→ 触发
+          if (cur === _ANNA_CN && code === "e02" && _annaState.shPending >= t - 1e-9) _annaGrantShenghua(t);
+        }
+        if (_luState.present) {
+          const erL = (typeof panelEROf === "function") ? panelEROf(_LULU_CN, [...buffMap.values()]) : 1;
+          const overL = Math.max(0, (erL - 1) * 100);
+          if (cur === _LULU_CN && code === "r1") {
+            const crit = Math.min(0.80, overL * 0.005);
+            const elem = Math.min(1.20, overL * 0.0075);
+            if (crit > 0) buffMap.set("lu_r1_crit", {
+              id: "lu_r1_crit", chr: _LULU_CN, onlySkills: ["r1"], zone: "crit", value: crit,
+              name: "露希尔共鸣解放·ER转暴击+" + (crit * 100).toFixed(1) + "%", start: t, end: t, who: _LULU_CN
+            });
+            if (elem > 0) buffMap.set("lu_r1_elem", {
+              id: "lu_r1_elem", chr: _LULU_CN, onlySkills: ["r1"], zone: "elem", elemType: "衍射", value: elem,
+              name: "露希尔共鸣解放·ER转衍射增伤+" + (elem * 100).toFixed(1) + "%", start: t, end: t, who: _LULU_CN
+            });
+            if (chainL >= 6) {
+              const cdm = Math.min(5.0, overL * 0.03125);
+              if (cdm > 0) buffMap.set("lu_c6_r1_cdm", {
+                id: "lu_c6_r1_cdm", chr: _LULU_CN, onlySkills: ["r1"], zone: "cdm", value: cdm,
+                name: "露希尔6链·共鸣解放暴击伤害+" + (cdm * 100).toFixed(1) + "%", start: t, end: t, who: _LULU_CN
+              });
+            }
+            if (_luState.sx >= 4) { _luState.sgStart = t; _luState.sgUntil = t + 30; _luState.sx = 0; }
+          }
+          // 2链：施放变奏技能·午时已至或共鸣解放·钓个大的时，自身获得塑心·奇袭（30s）
+          if (cur === _LULU_CN && chainL >= 2 && (code === "变1" || code === "r1")) {
+            _luState.qx.set(_LULU_CN, { start: t, end: t + 30 });
+          }
+          if (cur === _LULU_CN && chainL >= 5 && (code === "a11" || code === "a12" || code === "a13")) {
+            const crit = Math.min(0.80, overL * 0.005);
+            const elem = Math.min(0.40, overL * 0.0025);
+            if (crit > 0) buffMap.set("lu_c5_crit", {
+              id: "lu_c5_crit", chr: _LULU_CN, onlySkills: ["a11", "a12", "a13"], zone: "crit", value: crit,
+              name: "露希尔5链·逐浪同行暴击+" + (crit * 100).toFixed(1) + "%", start: t, end: t, who: _LULU_CN
+            });
+            if (elem > 0) buffMap.set("lu_c5_elem", {
+              id: "lu_c5_elem", chr: _LULU_CN, onlySkills: ["a11", "a12", "a13"], zone: "elem", elemType: "衍射", value: elem,
+              name: "露希尔5链·逐浪同行衍射增伤+" + (elem * 100).toFixed(1) + "%", start: t, end: t, who: _LULU_CN
+            });
+          }
+          // 塑心·同调 / 追击 / 奇袭：持有收杆准备时生效（攻击/暴伤按露希尔当前面板 ER 现算）
+          const atkVal = Math.min(0.20, overL * 0.00125);
+          const cdmVal = Math.min(0.40, overL * 0.0025);
+          if (_luState.sgUntil >= t - 1e-9) {
+            const sgSt = (_luState.sgStart != null) ? _luState.sgStart : Math.max(0, _luState.sgUntil - 30);
+            for (const rc of axisCNs) {
+              if (!rc) continue;
+              const td = _luState.td.get(rc), zj = _luState.zj.get(rc), qx = _luState.qx.get(rc);
+              if (atkVal > 0 && td && td.end >= t - 1e-9) buffMap.set("lu_td_atk_" + rc, {
+                id: "lu_td_atk_" + rc, chr: _LULU_CN, forChr: [rc], zone: "atk", value: atkVal,
+                name: "露希尔·塑心同调→" + rc + "攻击+" + (atkVal * 100).toFixed(1) + "%(收杆准备)",
+                start: sgSt, end: _luState.sgUntil, who: _LULU_CN
+              });
+              if (atkVal > 0 && zj && zj.end >= t - 1e-9) buffMap.set("lu_zj_atk_" + rc, {
+                id: "lu_zj_atk_" + rc, chr: _LULU_CN, forChr: [rc], zone: "atk", value: atkVal,
+                name: "露希尔·塑心追缉→" + rc + "攻击+" + (atkVal * 100).toFixed(1) + "%(收杆准备)",
+                start: sgSt, end: _luState.sgUntil, who: _LULU_CN
+              });
+              if (chainL >= 2 && cdmVal > 0 && qx && qx.end >= t - 1e-9) buffMap.set("lu_qx_cdm_" + rc, {
+                id: "lu_qx_cdm_" + rc, chr: _LULU_CN, forChr: [rc], zone: "cdm", value: cdmVal,
+                name: "露希尔2链·塑心奇袭→" + rc + "暴击伤害+" + (cdmVal * 100).toFixed(1) + "%(收杆准备)",
+                start: sgSt, end: _luState.sgUntil, who: _LULU_CN
+              });
+            }
+          }
+        }
+      }
+      function _annaLuEventEnd(ev, sd, t, nextChr) {
+        if (!_annaState.present && !_luState.present) return;
+        if (ev.auto || ev.consumeTick || ev.seqTick || ev._segChild) return;
+        const cur = chrCN(ev.chr);
+        const code = String((sd && (sd.code || sd.id)) || ev.skill || "");
+        const offs = (sd && !ev.skipEffects) ? skillEffectNames(sd, ev.chr) : [];
+        const hasOff = function (nm) { return offs.indexOf(nm) >= 0; };
+        if (_annaState.present) {
+          const modeA = (typeof modeOfChr === "function") ? (modeOfChr(_ANNA_CN) || "") : "";
+          const cfgA = ECHO_CONFIG[_ANNA_CN] || {};
+          const chainA = Number(cfgA.chain) || 0;
+          if (cur === _ANNA_CN) {
+            if (code === "变1") { _annaState.formChiyue = false; _annaState.yk = Math.min(100, _annaState.yk + 70); _annaState.xk = 0; }
+            if (code === "e01") _annaState.yk = Math.min(100, _annaState.yk + 30);
+            if (code === "e02") { _annaState.formChiyue = true; _annaState.xk = 0; }
+            if (code === "r1") _annaState.sx = Math.min(100, _annaState.sx + 40);
+            if (code === "a16" && chainA >= 3) _annaState.sx = Math.min(100, _annaState.sx + 20);
+            if (code === "a14") {
+              const c = Math.min(40, Math.max(0, _annaState.sx));
+              _annaState.sx -= c; _annaState.yuxueCnt = c; _annaState.yuxueUntil = t + 8; _annaState.yuxueUsed = false;
+            }
+            if (code === "e12") { const c = Math.min(100, Math.max(0, _annaState.sx)); _annaState.sx -= c; _annaState.xk = 0; }
+            if (code === "e13") _annaState.xk = 0;
+            if (["e11", "a11", "a12", "a13", "a14", "a16", "s11"].indexOf(code) >= 0 && _annaState.yk > 0) {
+              const mv = Math.min(_annaState.yk, 100 - _annaState.xk);
+              _annaState.xk += mv; _annaState.yk -= mv;
+            }
+            if (code === "r1" || code === "e02") _annaState.zhizhanUntil = t + 10;
+            if (hasOff("恒谐·偏移")) _annaState.qiangyuUntil = t + 10;
+            if (code === "r1") {
+              if (_annaState.formChiyue) _annaGrantShenghua(t);
+              else if (_annaState.shPending < t - 1e-9) _annaState.shPending = t + 8;
+            }
+            if (code === "e02" && chainA >= 6 && t >= _annaState.c6CdUntil - 1e-9) {
+              _annaState.c6CdUntil = t + 25;
+              buffMap.set("anna_c6_cdm", {
+                id: "anna_c6_cdm", chr: _ANNA_CN, onlySkills: ["a11", "a12", "a13", "a14", "a15", "a16", "e12"],
+                zone: "cdm", value: 3.0, name: "安娜6链·永夜狂欢 黯月轮舞/月蚀暴击伤害+300%(8s)",
+                start: t, end: t + 8, who: _ANNA_CN
+              });
+            }
+          }
+        }
+        if (_luState.present) {
+          const cfgL = ECHO_CONFIG[_LULU_CN] || {};
+          const chainL = Number(cfgL.chain) || 0;
+          if (cur === _LULU_CN) {
+            let hpDeduct = false;
+            if (code === "a11" || code === "a12") {
+              if (_luState.sx < 4) { _luState.sx += 1; hpDeduct = true; }
+            }
+            if (code === "a13") {
+              if (_luState.sx < 4) _luState.sx += 1;
+              if (_luState.sx < 4) { _luState.sx += 1; hpDeduct = true; }
+            }
+            if (code === "a03" || code === "e01" || code === "变1") _luState.boMuUntil = t + 3;
+            if (chainL >= 2 && (code === "变1" || code === "r1")) _luState.qx.set(_LULU_CN, { start: t, end: t + 30 });
+            if (hpDeduct) {
+              _luState.poXiaoUntil = t + 3;
+              _miaoOnHpDeduct(_LULU_CN, t);
+              if (cfgL.set === "xhmrzs" && _luState.boMuUntil >= t - 1e-9 && _luState.poXiaoUntil >= t - 1e-9) {
+                _luState.boMuUntil = -1; _luState.poXiaoUntil = -1;
+                const erL = (typeof panelEROf === "function") ? panelEROf(_LULU_CN, [...buffMap.values()]) : 1;
+                const val = Math.min(0.25, Math.max(0, erL * 0.1));
+                if (val > 0) buffMap.set("set_xhm_elem_" + _LULU_CN, {
+                  id: "set_xhm_elem_" + _LULU_CN, chr: _LULU_CN, team: true, scope: "team",
+                  name: "心怀明日之誓5件套·薄暮+破晓→全队全属性伤害+" + (val * 100).toFixed(1) + "%(30s)",
+                  zone: "elem", elemType: "ALL", value: val, start: t, end: t + 30, who: _LULU_CN
+                });
+              }
+            }
+            if (code === "延1" || (sd && isOutroSkill(sd))) {
+              _luState.assist = { active: true, until: t + 30, n: 0, last: -1e9 };
+            }
+          }
+          if (hasOff("恒谐·偏移") || hasOff("震谐·偏移")) {
+            const heng = hasOff("恒谐·偏移");
+            const setTd = function (rc) { _luState.td.set(rc, { start: t, end: t + 30 }); };
+            if (heng) { for (const rc of axisCNs) if (rc) setTd(rc); }
+            else setTd(cur);
+            _luState.zj.set(cur, { start: t, end: t + 30 });
+            if (chainL >= 2) _luState.qx.set(cur, { start: t, end: t + 30 });
+          }
+        }
+      }
+      function _annaLuHengOnHit(ev, sd, targetState, axisChrs, nowActive, t) {
+        if (!_annaState.present && !_luState.present) return;
+        const code = String((sd && (sd.code || sd.id)) || ev.skill || "");
+        if (code === "e21" || code === "e22" || ev._hengResp) return;
+        if (sd && String(sd.type) === "谐度破坏") return;
+        const out = (typeof TL.hengStep === "function") ? TL.hengStep(ev, sd, targetState, axisChrs, nowActive, null) : null;
+        if (!out || !out.removed) return;
+        if (out.dmg) pushEff(out.dmg, out.details, t, ev.chr);
+        if (_annaState.present) {
+          const modeA = (typeof modeOfChr === "function") ? (modeOfChr(_ANNA_CN) || "") : "";
+          if (modeA === "恒谐") _annaState.sx = Math.min(100, _annaState.sx + 2 * (out.nResp || 1));
+        }
+      }
       // ★ v422 批 5-1（26 号 §4.31 D117）：**进战时刻表**（「进入战斗状态时」类机制的驱动）
       //   · 缺省 = `[0]`（单轴 = 一场连续战斗，开战只有一次）→ 既有轴/卡/基线一位数字不动；
       //   · `seed.combatAt` 可以追加（测试 / 探针），**轴行「进战」（v424 · A1）**也追加（界面入口）；
@@ -12656,6 +13368,8 @@
         // 动态套装 buff 兜底（还没触发过也能「强制生效」）
         let _m = String(id).match(/^set_yin_atk_(.+)$/);
         if (_m) return { id: id, name: "隐世回光·治疗→全队攻击+15%(30s)", zone: "atk", value: 0.15, dur: 30, team: true, who: (CHARS[_m[1]] || {}).name || _m[1] };
+        _m = String(id).match(/^set_xr_atk_(.+)$/);
+        if (_m) return { id: id, name: "茜染怀想之花·治疗→全队攻击+10%(30s)", zone: "atk", value: 0.10, dur: 30, team: true, who: (CHARS[_m[1]] || {}).name || _m[1] };
         _m = String(id).match(/^set_xg_atk_(.+)$/);
         if (_m) {
           const _hb = (ECHO_CONFIG[_m[1]] || {}).harmBoost;
@@ -12749,7 +13463,29 @@
           if (_evLast.length > 200) _evLast.shift();
         }
       }
-      for (const ev of fullAxis) {
+      for (const _evRaw of fullAxis) {
+        let ev = _evRaw;
+        // 响应同奏的变奏替换（心/锁暝）：本行是登场角色的变奏技能、上一行持有同奏、且本角色在当前模态可响应时，
+        // 本次施放使用 DATA_DUET.chars[<角色>].respReplace 的「诸相同奏/同奏」版本结算（不修改原轴行对象）。
+        if (duet && !_evRaw.auto && !_evRaw.consumeTick && !_evRaw.seqTick && !_evRaw._segChild) {
+          const _dc0 = DUET.chars[chrCN(_evRaw.chr)] || {};
+          const _sd0 = skillDef(_evRaw.chr, _evRaw.skill);
+          const _isVar0 = _sd0 && (_sd0.branch === "变奏技能" || (Array.isArray(_sd0.castTypes) && _sd0.castTypes.indexOf("变奏") >= 0));
+          if (_dc0.respReplace && _isVar0) {
+            const _cc0 = CHARS[_evRaw.chr] || CHARS[chrCN(_evRaw.chr)] || {};
+            const _mOk = !_cc0.duetRespMode || String((typeof modeOfChr === "function" ? modeOfChr(_evRaw.chr, Number(_evRaw.t) || 0) : "") || "") === String(_cc0.duetRespMode);
+            const _rep0 = _dc0.respReplace[String(_evRaw.skill)];
+            const _willResp = !!prevChr && !chrSame(prevChr, _evRaw.chr) && _cc0.duetResp && _mOk
+              && duetHolder(duet, prevChr, Number(_evRaw.t) || 0);
+            const _suyiVar = !_willResp && _XIN_CN && chrSame(_evRaw.chr, _XIN_CN) && _xinState.suyi
+              && (!_cc0.duetRespMode || String((typeof modeOfChr === "function" ? modeOfChr(_evRaw.chr, Number(_evRaw.t) || 0) : "") || "") === String(_cc0.duetRespMode));
+            if (_rep0 && _willResp) {
+              ev = Object.assign({}, _evRaw, { skill: String(_rep0), _origSkill: _evRaw.skill, _respReplaced: true });
+            } else if (_rep0 && _suyiVar) {
+              ev = Object.assign({}, _evRaw, { skill: String(_rep0), _origSkill: _evRaw.skill, _respReplaced: true, _consumeSuyi: true });
+            }
+          }
+        }
         // ★ parallel/ssrest（C690）：本事件「造成了哪些异常效应伤害 / 消耗了哪些效应层数」两本账清零。
         //   位置 = **事件循环体第一行**（不是 `attachClear` 那里 —— 那一段在 `TL.dotStep` 之后，
         //   放在那儿会把本事件 DOT 刚记下的账清掉，实测 `effEvent()` 恒空 ⇒ 上限窗永远不刷新）。
@@ -12948,6 +13684,7 @@
             }
           }
         }
+        _annaLuPrep(ev, skillDef(ev.chr, ev.skill), Number(ev.t) || 0, nextChrMap.get(ev));
         const nowActive = [...buffMap.values()].filter(b => ev.t >= b.start && ev.t <= b.end
           && !(b.target && String(b.target) !== currentTargetKey())
           && !(ev._offBuffIds && ev._offBuffIds.indexOf(b.id) >= 0) && !b.gated
@@ -13017,6 +13754,7 @@
         // 声明式机制（B0 · v362）：命中前快照资源 + 施加 pre 规则（顺序同旧内联：先快照，再改状态）
         //   只有 FEATURES.legacyRoleBranches[该角色] === false 且有 DATA_STATES 声明的角色才会命中这里
         let _mechBlocked = false;   // v365 B3：声明判定「本条不可施放」时为 true（替代旧 mo 的 _moOK）
+        let _effConsumeDispatched = 0;   // C850：beforeHit 真实消耗后，本击补派前的游标
         // ★ v541（J-108）：**环境补层的落点**（`DATA_STATES[x].floor`）——
         //   必须在 `attachClear()` **之后**（不然刚记的附加账会被清掉）且**先于 `Mech.pre`**（含 `preAny`）：
         //   原文「处于战斗状态时，…层数为0，将对目标附加1层【聚爆效应】」没有「某技能命中」的前置，
@@ -13152,7 +13890,21 @@
         //   ★ v416 迁移批 4-2（D4 去名）：**角色名下沉到技能数据** ——
         //     触发技能由 `data\角色-技能.js` 的 `duetReset:true`（清同奏）与 `energy.concertoSpend:20`
         //     （扣协奏能量）声明；引擎只做「谁声明了就跑」的通用处理，不再比较角色名。
-        if (sd && sd.duetReset && duet) { duet.stacks = 0; duet.until = (ev.t || 0); }        // 移除同奏/同奏增益
+        if (sd && sd.duetReset && duet) {
+          // 移除同奏持有 + 自身提供的同奏增益（原文：移除同奏及自身的【同奏增益】）
+          const _rcn = chrCN(ev.chr);
+          duet.hold.delete(_rcn); duet.hold.delete(ev.chr);
+          const _rp = _provOf(duet, _rcn, ev.t || 0);
+          const _otherProv = [...duet.prov.entries()].some(function (e) { return !chrSame(e[0], _rcn) && _provOf(duet, e[0], ev.t || 0).n > 0; });
+          if (_rp.n > 0) { duet.stacks = Math.max(0, duet.stacks - _rp.n); duet.prov.delete(_rcn); }
+          else if (!_otherProv) { duet.stacks = 0; duet.until = (ev.t || 0); duet.since = null; }
+          if (duet.stacks <= 0) { duet.stacks = 0; duet.until = (ev.t || 0); duet.since = null; }
+          const _dg = buffMap.get("duet_gain");
+          if (_dg) {
+            if (duet.stacks <= 0) buffMap.delete("duet_gain");
+            else { _dg.name = "同奏增益×" + duet.stacks; _dg.value = _duetPer * duet.stacks; _dg.end = duet.until; }
+          }
+        }
         const _cSpend = Number((sd && sd.energy && sd.energy.concertoSpend) || 0);
         if (_cSpend) {
           const _ck = chrCN(ev.chr);
@@ -13330,6 +14082,7 @@
         //   ★ v397 迁移批 1：aimState 旧内联已物理删除，这段推进由 DATA_STATES.爱弥斯 的
         //   on:"harm" / on:"hit" 规则（Mech.harm / Mech.post）在同一位置执行。
         if (_hs.dmg) pushEff(_hs.dmg, _hs.details, (ev.t || 0), ev.chr);
+        _annaHarmHook(_hs, _tEv);
         // ---- 赞妮【焰光】状态推进 + 菲比的赦罪/告解态 ----
         //   ★ v397 迁移批 1：zf（赞妮焰光/烈阳余烬/灼焰）与 feiState（菲比祈愿/福音/赦罪·告解）
         //   两个旧状态对象连同它们的推进代码已物理删除 —— 状态推进由 DATA_STATES 的
@@ -13459,6 +14212,7 @@
             }
             if (_ee.consume && _ee.consume.length && Mech.effectConsume) {
               Mech.effectConsume(_mech, ev, _ee.consume, (ev.t || 0), targetState, nowActive, _eeHooks);
+              _effConsumeDispatched = _ee.consume.length;
               if (_mechThisHit.length) _pushThisHitNow();
             }
           }
@@ -13630,6 +14384,8 @@
           // ★ parallel/suisui（C679）：整段抽成 `_healSetWindows`（唯一出处）—— 数据侧 `heal`
           //   派发的治疗事件走**同一个**函数（见 `_healFired`），两套来源不会各写一份窗。
           _healSetWindows(ev.chr, _hFirst, _hLast);
+          // 安魂：重击造成治疗 → 全队落梦归魂窗口 + 登场角色声骸技能增伤（武器被动唯一触发口）
+          _ankunOnHeal(ev.chr, sd, _tH, _hFirst, _hLast);
         }
         // 护盾：记录护盾量，并触发「获得护盾」类套装
         //   ★ v417 迁移批 4-3：数据来源从技能级 shield 字段改成唯一表 DATA_SHIELD_GRANT（shieldSpecOf）；
@@ -13775,6 +14531,22 @@
               realAttachOnly: true, deferNow: true,
             }));
           }
+          // C850：beforeHit 的 target.take 刚记下的真实消耗，须在主伤害前补派，才能让「消耗后攻击提升」作用于本击。
+          if (window.Mech && Mech.effEvent && Mech.effectConsume) {
+            const _eeLate = Mech.effEvent();
+            const _lateConsume = (_eeLate.consume || []).slice(_effConsumeDispatched);
+            if (_lateConsume.length) {
+              Mech.effectConsume(_mech, ev, _lateConsume, _tEv, targetState, _activeBuffs, {
+                buffMap: buffMap, duet: duet, resCol: Number(ev.res) || 0, thisHit: _mechThisHit,
+                next: nextChrMap.get(ev) || null, nextEvent: function (pattern) { return nextEventOf(ev, pattern); },
+                teff: { hasQX: teamHasQX, cap: _effCap }, applied: appliedEffects,
+                onfieldChr: _hitOpts.onfieldChr,
+                offIds: (ev && ev._offBuffIds && ev._offBuffIds.length) ? ev._offBuffIds.slice() : [],
+              });
+              _effConsumeDispatched = _eeLate.consume.length;
+              if (_mechThisHit.length) _pushThisHitNow();
+            }
+          }
         };
         const _segActionOnly = !!ev._segActionOnly;
         let r;
@@ -13898,6 +14670,9 @@
           const _rDer = _respDerivedOf(ev.chr, sd);
           if (_rDer) { r.dmgVal = 0; r.respDerived = _rDer; }
           TL.record(ledger, ev, sd, r, nowActive, targetState);   // P3d
+        }
+        if (!ev._segChild && !ev._segActionOnly && !ev._hengResp && r && Number(r.dmgVal) > 0) {
+          _annaLuHengOnHit(ev, sd, targetState, axisChrs, nowActive, Number(ev.t) || 0);
         }
         delete _hitOpts.afterHitAdds;
         // ★ parallel/heart（C688）：**在场角色真实正伤害后开 3 秒消费窗**（唯一入口）。
@@ -14256,6 +15031,20 @@
             ledger.hits[ledger.hits.length - 1].chainHit = { tag: xlyLo.tag, i: xlyLo.n, mult: xlyLo.mult, by: chrCN(ev.chr) };
           }
         }
+        // ---- 露希尔延奏【路见不平】·小莫比的协助（1513.json skill[5]）----
+        //   除露希尔以外的在场角色造成伤害时触发；4 秒间隔、共 8 次、持续 30 秒；
+        //   伤害视为延奏技能伤害（延2，19.89%），由露希尔施放，且该伤害不再触发协助。
+        if (_luState.present && _luState.assist && _luState.assist.active && !ev.auto && !ev.consumeTick && !ev.seqTick
+          && !ev._segChild && !chrSame(ev.chr, _LULU_CN) && _luState.assist.n < 8
+          && _tEv <= _luState.assist.until + 1e-9 && (_tEv - _luState.assist.last) >= 4 - 1e-9
+          && r && Number(r.dmgVal) > 0) {
+          _luState.assist.n += 1;
+          _luState.assist.last = _tEv;
+          const _luSdA = skillDef(_LULU_CN, "延2");
+          const _luRA = Engine.Damage.hit(_LULU_CN, "延2", nowActive, whiteAtkOf(_LULU_CN), null, 1, 0, _hitOpts);
+          TL.record(ledger, { t: _tEv, chr: _LULU_CN, skill: "延2", times: 1, chainHit: true }, _luSdA, _luRA, nowActive, targetState);
+          ledger.hits[ledger.hits.length - 1].chainHit = { tag: "小莫比的协助", i: _luState.assist.n, mult: 19.89, by: chrCN(ev.chr) };
+        }
         // ---- 【同奏】/【响应同奏】（官方原文见上方 DUET 注释）----
         if (duet && !ev.auto && !ev.consumeTick && !ev.seqTick) {
           // ★ v598（112 号 J-129）：**本行是「切人后 0.3 秒内」的手写延1** —— 派发 `duetOnSwitch`
@@ -14274,9 +15063,10 @@
           // ★ v416 迁移批 4-2（D4 去名）：**同奏前置状态**由数据声明（`DATA_DUET.chars[<谁>].pendingOn/
           //   pendingFlag/clearPendingOnGain`）—— 旧内联是「谁施放变1/变2/变3 就置条标志位」，角色名写死在引擎里。
           const _dcn = DUET.chars[_cn] || {};
-          if (_dcn.pendingOn && _dcn.pendingFlag && _dcn.pendingOn.indexOf(String(ev.skill)) >= 0) duet[_dcn.pendingFlag] = true;
-          const _gain = DUET.gainOn[_cn] || (DUET.gainCond[_cn] && (!_dcn.pendingFlag || duet[_dcn.pendingFlag]) ? DUET.gainCond[_cn] : null);
-          const _icdUntil = duet.icd.get(ev.chr) || -1;
+          const _gainModeOk = !_dcn.gainMode || (typeof modeOfChr === "function" && String(modeOfChr(_cn) || "") === String(_dcn.gainMode));
+          if (_gainModeOk && _dcn.pendingOn && _dcn.pendingFlag && _dcn.pendingOn.indexOf(String(ev.skill)) >= 0) duet[_dcn.pendingFlag] = true;
+          const _gain = _gainModeOk ? (DUET.gainOn[_cn] || (DUET.gainCond[_cn] && (!_dcn.pendingFlag || duet[_dcn.pendingFlag]) ? DUET.gainCond[_cn] : null)) : null;
+          const _icdUntil = duet.icd.get(_cn) || duet.icd.get(ev.chr) || -1;
           // ★ v384 B9：原文「施放惊龙破空后获得同奏，每25秒内只能获得一次」+「同奏持续时间 5 秒」
           //   → 持有窗口 = 5 秒（DUET.holdDur），获取冷却 = 按角色（今汐 25 秒，DUET.icd）。
           //   旧写法把两者合成一个 25 秒 hold，导致「同奏能挂 25 秒」——与原文不符。
@@ -14284,11 +15074,12 @@
             && !duetHolder(duet, ev.chr, ev.t || 0)) {
             // ★ v416：拿到同奏的那一刻清掉「前置状态」（旧内联按角色名清同一标志位）
             if (_dcn.pendingFlag && _dcn.clearPendingOnGain !== false) duet[_dcn.pendingFlag] = false;
-            duet.hold.set(ev.chr, (ev.t || 0) + DUET.holdDur);
-            if ((DUET.icd[_cn] || 0) > 0) duet.icd.set(ev.chr, (ev.t || 0) + DUET.icd[_cn]);
+            duet.hold.set(_cn, (ev.t || 0) + DUET.holdDur);
+            if ((DUET.icd[_cn] || 0) > 0) duet.icd.set(_cn, (ev.t || 0) + DUET.icd[_cn]);
             duet.fired++;
             // 门槛（v420）：获得【同奏】的那一刻 → 心 C4 第 2 条（全队全属性 +20%/30s）
             for (const _gh of _gatesAt("gain", { skill: ev.skill })) _gateBuff(_gh, duet, buffMap, ev.t || 0, nextChrMap.get(ev));
+            _duetHook("gain", _cn, ev.t || 0);
           }
           // 门槛（v420）：拥有者施放技能时 → 锁暝 C3（变1/变2 额外 1 层，25 秒一次）/ C2（延1 给下一位爆伤）
           //   ★ 位置照旧内联：在「切人解析」之前（同一次事件里「自己叠的层」先于「响应同奏给的层」）
@@ -14348,23 +15139,31 @@
             //   派发交给那条手写行自己的主循环分支（`duet.handOutro`）；两处都派会变成 12 道。
             if (sw.handOutro && duet.handOutro) duet.handOutro.set(sw.handOutro.row, sw.handOutro);
             if (sw.responded) {
-              duet.since = ev.t || 0;
+              if (duet.since == null) duet.since = ev.t || 0;
               // 门槛（v420）：响应【同奏】的那一刻 → 心 C4 第 3 条（+20%/30s）/ 心 C6（额外 1 层）
               //   ★ 顺序照旧内联：先写 buff（链 4），再叠层（链 6）
               for (const _gh of _gatesAt("respond", { skill: ev.skill })) {
                 if (_gh.g.stackAdd) _gateStack(duet, ev.t || 0, _gh.g.stackAdd);
                 _gateBuff(_gh, duet, buffMap, ev.t || 0, nextChrMap.get(ev));
               }
+              _duetHook("respond", sw.responder || chrCN(ev.chr), ev.t || 0);
             }
           }
-          if (duet.stacks > 0 && (ev.t || 0) > duet.until) duet.stacks = 0;
-          if (duet.stacks > 0 && duetRespChrs.length) {
+          if (duet.stacks > 0 && (ev.t || 0) > duet.until) { duet.stacks = 0; duet.since = null; }
+          // 动态可响应名单：心的 duetResp 带模态门（电磁模态下不响应，也不吃同奏增益）
+          const _duetRespNow = [...axisChrs].filter(function (c) {
+            const cc = CHARS[c] || {};
+            if (!cc.duetResp) return false;
+            if (cc.duetRespMode && String((typeof modeOfChr === "function" ? modeOfChr(c) : "") || "") !== String(cc.duetRespMode)) return false;
+            return true;
+          });
+          if (duet.stacks > 0 && _duetRespNow.length) {
             // 每层收益倍率（v420：`DATA_DUET.gates` 的 `on:"perStack"`，旧内联是 `suoChain>=6 ? ×1.5`）
             const _per = _duetPer;
             buffMap.set("duet_gain", {
               id: "duet_gain", name: "同奏增益×" + duet.stacks, zone: "final",
               value: _per * duet.stacks, start: (duet.since != null ? duet.since : (ev.t || 0)), end: duet.until,
-              forChr: duetRespChrs, scope: "team", who: "同奏", desc: "仅可响应同奏的角色获得：每层+" + (_per * 100).toFixed(1) + "%最终伤害"
+              forChr: _duetRespNow, scope: "team", who: "同奏", desc: "仅可响应同奏的角色获得：每层+" + (_per * 100).toFixed(1) + "%最终伤害"
             });
             // 门槛（v420）：'stacks' 作用点 —— 心 C1（诸相同奏 +10%/层，条件不成立时撤销）/ C3（万阙垂天爆伤）
             for (let _gi = 0; _gi < DUET_GATES.length; _gi++) {
@@ -14446,6 +15245,13 @@
             MON_EVENTS.push({ kind: "clear", t: ev.t, switches: _sw.length, stacks: _cn, hgFrom: _hgBak });
             if (MON_EVENTS.length > MON_EVENT_CAP) MON_EVENTS.shift();
           }
+        }
+        // ★ 莉莉 3.8 同奏辅助 / 安魂 / 斑白眠梦 / 心灯同辉：每事件尾部结算（命中与同奏解析之后，供下一事件使用）
+        if (!ev._segChild) {
+          const _tSync = Number(ev.t) || 0;
+          _lilyEventEnd(ev, sd, _tSync);
+          _xinEventEnd(ev, sd, _tSync);
+          _annaLuEventEnd(ev, sd, _tSync, nextChrMap.get(ev));
         }
       }
       // ★ lane-ev1：轴末尾之后还剩的事件行（事件是轴的最后几行时）—— 补派一次，保证「轴里的每一条事件都发生过」。
@@ -15488,7 +16294,9 @@
           const c0 = CHAR_DB.find(x => x.k === name || x.k === (CHARS[name] && CHARS[name].name));
           if (c0) {
             if (c0.harmResp && !CHARS[name].harmResp) CHARS[name].harmResp = c0.harmResp;
+            if (c0.hengResp && !CHARS[name].hengResp) CHARS[name].hengResp = c0.hengResp;
             if (c0.duetResp) CHARS[name].duetResp = true;
+            if (c0.duetRespMode) CHARS[name].duetRespMode = c0.duetRespMode;
             if (c0.duetCapBoost) CHARS[name].duetCapBoost = true;
             if (c0.jxResp) CHARS[name].jxResp = true;
             if (c0.harmGain && !(CHARS[name].harmGain > 0)) CHARS[name].harmGain = c0.harmGain;
@@ -15505,7 +16313,8 @@
         name: c.k, atk: c.atk, crit: c.crit, cdm: c.cdm,
         life: c.life || 0, def: c.def || 0,
         harmResp: c.harmResp || null,
-        duetResp: !!c.duetResp, duetCapBoost: !!c.duetCapBoost,   // 【同奏】可响应 / 增益层数上限+1
+        hengResp: c.hengResp || null,
+        duetResp: !!c.duetResp, duetRespMode: c.duetRespMode || "", duetCapBoost: !!c.duetCapBoost,   // 【同奏】可响应 / 模态门 / 增益层数上限+1
         jxResp: !!c.jxResp, harmGain: c.harmGain || 0,            // 【集谐响应】/ 每段偏谐值系数（0=缺省1）
         // ★ v489（112 号 J-2；经理 2026-11-25 00:33 裁决③）：**这一条是缺口补丁** ——
         //   `shieldOnHit`（「造成伤害时获得护盾」）此前**只在上面第一分支**（`CHARS[name]` 已存在 = 预置
@@ -17630,16 +18439,26 @@
       const who = String(by || "");
       const prev = Number(pre) || 0;
       const cur = _effOwnGet(ent);
+      const _owners = function (base, extra) {
+        const list = (Array.isArray(base) ? base : []).concat(extra ? [String(extra)] : []);
+        return Array.from(new Set(list.filter(Boolean)));
+      };
       // ① 从 0 起算（新挂上 / 清空后重挂）⇒ 开新账本
-      if (!(prev > 0)) { _effOwnPut(ent, { by: who, n: stacks, split: !who }); return; }
-      // ② 之前有层数却没有账本 / 账本与层数对不上 / 已经多来源 ⇒ 永久「归属不明」
+      if (!(prev > 0)) { _effOwnPut(ent, { by: who, n: stacks, split: !who, owners: who ? [who] : [] }); return; }
+      // ② 之前有层数却没有账本 / 账本与层数对不上 / 已经多来源 ⇒ 永久「归属不明」，但保留参与来源名单供展示
       if (!cur || cur.split || !cur.by || Number(cur.n) !== prev) {
-        _effOwnPut(ent, { by: "", n: stacks, split: true });
+        const owners = _owners((Array.isArray(cur && cur.owners) ? cur.owners : []).concat(cur && cur.by ? [cur.by] : []), who);
+        _effOwnPut(ent, { by: "", n: stacks, split: true, owners: owners });
         return;
       }
       // ③ 同一人继续加/减 ⇒ 全部仍是他的；换人 ⇒ 多来源
-      if (String(cur.by) === who) _effOwnPut(ent, { by: who, n: stacks, split: false });
-      else _effOwnPut(ent, { by: "", n: stacks, split: true });
+      if (String(cur.by) === who) {
+        const owners = Array.isArray(cur.owners) && cur.owners.length ? cur.owners.slice() : (who ? [who] : []);
+        _effOwnPut(ent, { by: who, n: stacks, split: false, owners: owners });
+      } else {
+        const owners = _owners((Array.isArray(cur.owners) ? cur.owners : []).concat(cur.by ? [cur.by] : []), who);
+        _effOwnPut(ent, { by: "", n: stacks, split: true, owners: owners });
+      }
     }
     // 层数原地变化（衰减 / DOT 扣层）之后同步 `n` —— 不改归属，只在账本存在时把层数对上
     function _effOwnSync(state, name) {
@@ -17657,16 +18476,18 @@
       const o = _effOwnGet(prevEnt);
       const stacks = Number(nextEnt.stacks) || 0;
       if (!o || !(stacks > 0)) { _effOwnPut(nextEnt, null); return; }
-      _effOwnPut(nextEnt, { by: String(o.by || ""), n: stacks, split: !!o.split });
+      _effOwnPut(nextEnt, { by: String(o.by || ""), n: stacks, split: !!o.split,
+        owners: Array.isArray(o.owners) ? o.owners.slice() : (o.by ? [String(o.by)] : []) });
     }
     // 读口：这一条目标状态**当前**能不能可靠归属
     function _effOwnOf(ent) {
       const o = _effOwnGet(ent);
-      if (!o) return { by: "", why: "none" };
-      if (o.split) return { by: "", why: "split" };
-      if (!o.by) return { by: "", why: "none" };
-      if (Number(o.n) !== (Number(ent.stacks) || 0)) return { by: "", why: "drift" };
-      return { by: String(o.by), why: "" };
+      if (!o) return { by: "", why: "none", owners: [] };
+      const owners = Array.isArray(o.owners) ? o.owners.slice() : (o.by ? [String(o.by)] : []);
+      if (o.split) return { by: "", why: "split", owners: owners };
+      if (!o.by) return { by: "", why: "none", owners: owners };
+      if (Number(o.n) !== (Number(ent.stacks) || 0)) return { by: "", why: "drift", owners: owners };
+      return { by: String(o.by), why: "", owners: owners };
     }
     // 叠加（命中时调用）。返回 {full:bool} —— full=true 表示叠满触发了引爆/清零
     //   ★ parallel/dotowner（C694）：第 8 参 `by` = 这一笔附加的**归属者**（缺省空 = 不知道 / 不记名）。
@@ -17833,10 +18654,11 @@
       const _cost = (typeof axisVal === "function") ? axisVal("harmCost") : 4;
       return _costTab[_cost] || 10027;
     }
-    function harmResponseDamage(mult, lv, enemyLv, elemRes, harmBoost, base) {
+    function harmResponseDamage(mult, lv, enemyLv, elemRes, harmBoost, base, ignoreDef) {
       // 基础值与处决同源；第 6 参缺省/非正数时回落到同一出口（旧调用不带该参也不变形）
       const BASE = (Number(base) > 0) ? Number(base) : harmBaseOf();
-      const defF = (lv + 100) / (lv + (enemyLv || targetLevel()) + 199);
+      // 恒谐伤害：对任意敌人无视 100% 防御（1513/1213 skill[9]、term 121304「对目标造成无视防御的伤害」）
+      const defF = ignoreDef ? 1 : (lv + 100) / (lv + (enemyLv || targetLevel()) + 199);
       const resF = Math.max(0.1, 1 - (elemRes == null ? 0.10 : elemRes));
       return BASE * (mult || 0) * defF * resF * (1 + 0.01 * (harmBoost || 0)) * (1 - targetDmgRed());
     }
@@ -19576,7 +20398,7 @@
       //     本批搬进去的三张表（DATA_SHIELD_GRANT / DATA_AXIS_HINTS / DATA_BRIDGES）都是**只读声明**，
       //     界面不编辑它们，所以不写回 = 不会丢数据。
       // ★ v421 迁移批 4-7：`方案-预设.js` 多了**方案表**（DATA_PLANS / DATA_TEAM），一并写回。
-      "方案-预设.js": { note: "预设轴（今折守 48 行 / 赞菲光 67 行）+ 方案表（PLANS/TEAM）", vars: () => [["DATA_PRESET_AXES", window.DATA_PRESET_AXES], ["DATA_PLANS", PLANS], ["DATA_TEAM", TEAM]] },
+      "方案-预设.js": { note: "预设轴（今折守 48 行 / 赞菲光 67 行）+ 方案表（PLANS/TEAM）+ UI 轴库分类（DATA_UI_AXES）", vars: () => [["DATA_PRESET_AXES", window.DATA_PRESET_AXES], ["DATA_PLANS", PLANS], ["DATA_TEAM", TEAM], ["DATA_UI_AXES", window.DATA_UI_AXES]] },
       // ★ v421 迁移批 4-7：**配装源表**（11 角色 / 181 行）。它同时是 P9 源数据写回的目标 →
       //   必须在这里登记（否则界面上的配装改动只活 localStorage），而且全局必须进 vars()
       //   （否则「保存」会用空文本把文件覆盖掉）。`ECHO_CONFIG_SRC` 就是 `window.DATA_ECHO_CONFIG` 本体

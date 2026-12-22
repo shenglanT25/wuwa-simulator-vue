@@ -19,7 +19,7 @@ function occupied(key) {
 </script>
 
 <template>
-  <section class="char-card" :data-slot="member.slot" :aria-label="member.name + '配置'">
+  <section class="char-card" :data-slot="member.slot" :data-member-key="member.key" :aria-label="member.name + '配置'">
     <h3>{{ member.name }} <small>{{ roles[member.slot] }}</small></h3>
     <div class="char-fields">
       <label>角色

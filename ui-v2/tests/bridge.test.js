@@ -93,6 +93,7 @@ test('队伍配置修改通过原版配装入口逐项重算', async t => {
 
 test('轴编辑保留时间槽，复制独立，并逐行匹配原版重算', async t => {
   const team = createTeamStore()
+  assert.equal(team.selectPreset('plan_jin'), true, team.error.value)
   const rotation = createRotationStore(team)
   const baseline = team.current.value
   const [first] = rotation.rows.value
@@ -127,6 +128,7 @@ test('轴编辑保留时间槽，复制独立，并逐行匹配原版重算', as
 
 test('连续快捷追加后，单行拆解读取原版逐击快照', async t => {
   const team = createTeamStore()
+  assert.equal(team.selectPreset('plan_jin'), true, team.error.value)
   const rotation = createRotationStore(team)
   const baseline = team.current.value
   assert.equal(rotation.appendSkill('jin', 'unknown'), false)
@@ -159,6 +161,7 @@ test('连续快捷追加后，单行拆解读取原版逐击快照', async t => 
 
 test('精确编辑、进战和循环复制与原版一致，方案可恢复', async t => {
   const team = createTeamStore()
+  assert.equal(team.selectPreset('plan_jin'), true, team.error.value)
   const rotation = createRotationStore(team)
   const disk = new Map()
   const storage = { getItem: key => disk.get(key) ?? null, setItem: (key, value) => disk.set(key, value) }

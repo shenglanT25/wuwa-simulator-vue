@@ -29,7 +29,7 @@ export function createRotationStore({ current, replaceRows, replaceAxis, error }
     if (!state) return []
     const fieldsByActor = new Map(state.members.flatMap(member => [[member.key, member.axisFields], [member.name, member.axisFields]]))
     const activeSeedRows = new Set(Object.values(state.result.axisInitial ?? {}).map(initial => initial.rowIndex))
-    return selectDamageRows(state.result).map((row, index) => {
+    return selectDamageRows(state.result, state.input.rows).map((row, index) => {
       const source = state.input.rows[index]
       return { ...withRowBadgeFields(row, source, activeSeedRows.has(index) ? fieldsByActor.get(source.chr) : []), key: keyOf(source) }
     })
@@ -68,6 +68,21 @@ export function createRotationStore({ current, replaceRows, replaceAxis, error }
     const actor = state.input.rows.findLast(item => [member.key, member.name].includes(item.chr))?.chr ?? member.key
     row = { ...row, chr: actor }
     if (!replaceRows(sortRowsByTime([...state.input.rows, row]), `追加第 ${state.input.rows.length + 1} 步`)) return null
+    return keyOf(row)
+  }
+  function insertEventBefore(key, draft) {
+    const state = current.value
+    const index = state?.input.rows.findIndex(row => keyOf(row) === key) ?? -1
+    if (!state || index < 0) { fail('未找到当前行'); return null }
+    let row
+    try { row = normalizeEventRow(draft) } catch (cause) { fail(cause.message); return null }
+    const member = state.members.find(item => [item.key, item.name].includes(row.chr))
+    if (!member) { fail('请选择队伍中的角色'); return null }
+    const actor = state.input.rows.findLast(item => [item.key, item.name].includes(item.chr))?.chr ?? member.key
+    row = { ...row, chr: actor, t: Math.max(0, Number(row.t) || 0) }
+    const next = [...state.input.rows]
+    next.splice(index, 0, row)
+    if (!replaceRows(next, `在第 ${index + 1} 步前插入事件`)) return null
     return keyOf(row)
   }
   function updateEvent(key, draft) {
@@ -210,5 +225,5 @@ export function createRotationStore({ current, replaceRows, replaceAxis, error }
   }
 
   const inspectAxis = () => getAxisInspection(current.value.input, current.value.result)
-  return { rows, error, inspectAxis, getSortMoved: () => sortMoved, edit, deleteMany, deleteStepRange, deleteSegment, appendSkill, appendEvent, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment, copyLoop }
+  return { rows, error, inspectAxis, getSortMoved: () => sortMoved, edit, deleteMany, deleteStepRange, deleteSegment, appendSkill, appendEvent, insertEventBefore, updateEvent, updateRow, inspectSettings, applyRowOverrides, saveRowResources, insertAfter, sortByTime, copySegment, copyLoop }
 }

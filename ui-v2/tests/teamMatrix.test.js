@@ -313,9 +313,11 @@ test('面板客户端挂载：取消阻止回填，配置变化与输入切换�
   assert.equal(dataRowCount(), 0, '输入切换后旧结果必须清除')
 })
 
-test('App 顶部入口与面板控件/手机卡片契约', () => {
+test('分析页入口与面板控件/手机卡片契约', () => {
   const app = readFileSync(new URL('../src/App.vue', import.meta.url), 'utf8')
-  assert.match(app, /<TeamMatrixView :snapshot="current" \/>/)
+  const dashboard = readFileSync(new URL('../src/analysis/AxisDashboard.vue', import.meta.url), 'utf8')
+  assert.match(dashboard, /<TeamMatrixView[^>]*:snapshot="snapshot"[^>]*\/>/)
+  assert.doesNotMatch(app, /<TeamMatrixView\s/, '养成对比入口已迁入输出轴分析')
   const view = readFileSync(new URL('../src/analysis/TeamMatrixView.vue', import.meta.url), 'utf8')
   for (const text of ['养成对比', 'TeamMatrixConfig', '开始计算', '取消', '角色筛选', '导出当前表格 CSV', 'team-matrix-cards', '@select="selectPoint"', 'data-team-matrix-row', 'plan.count']) assert.ok(view.includes(text), text)
   assert.doesNotMatch(view, /card-chain|mate-chains/)

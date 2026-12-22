@@ -88,7 +88,7 @@ test('Buff 图组件只显示玩家文案，来源可定位，开关派发原 Bu
   assert.deepEqual(events, [['locate', 2], ['buff', 'bx_gy_cdm1', 'off']])
 })
 
-test('真实审计轴第 4 步：图上看到细雪与武器来源，资源账本不进入 Buff 图', async t => {
+test('真实审计轴第 4 步：分类看到固有、武器与首位声骸，资源账本不进入 Buff 目录', async t => {
   const input = { version: 1, team: { main: '绯雪', sub1: '洛瑟菈', sub2: '穗穗' }, rows: [
     { t: 0, chr: '绯雪', event: 'fieldEnter' }, { t: 0.8, chr: '绯雪', skill: 'a02' },
     { t: 1.48, chr: '绯雪', skill: 'a03' }, { t: 1.6, chr: '洛瑟菈', skill: 'a02' },
@@ -100,11 +100,18 @@ test('真实审计轴第 4 步：图上看到细雪与武器来源，资源账�
   assert.ok(graph.nodes.some(node => node.name.includes('细雪')))
   assert.ok(graph.nodes.every(node => !/胶卷|落雪/.test(node.name)), '雪锈可以出现在细雪 Buff 名称中，但资源节点不能进入图中')
   const server = await componentServer(t)
-  const { default: Form } = await server.ssrLoadModule('/src/rotation/RowOverrideForm.vue.test-client.js')
-  const html = await renderToString(createSSRApp(Form, { row: input.rows[2], settings, buffWindows: result.buffWindowHistory,
-    hits: result.rows[2].hits, names, skillName: '普攻·常世身第三段伤害', apply: () => '', saveResources: () => ({ count: 0 }) }))
-  assert.match(html, /data-buff-flow-graph/)
-  assert.match(html, /逐条 Buff · .* 项候选 · 本行 .* 项命中记录/)
+  const { default: HitBreakdown } = await server.ssrLoadModule('/src/rotation/HitBreakdown.vue.test-client.js')
+  const members = [{ key: '绯雪', name: '绯雪', slot: 'main' }, { key: '洛瑟菈', name: '洛瑟菈', slot: 'sub1' }, { key: '穗穗', name: '穗穗', slot: 'sub2' }]
+  const hit = result.hits[result.rows[2].hitIndexes[0]]
+  const html = await renderToString(createSSRApp(HitBreakdown, { hit, title: '命中 1', buffGroups: settings.buffs,
+    buffStates: settings.states, buffWindows: result.buffWindowHistory, names, members, zoneLabels: {} }))
+  assert.match(html, /data-buff-catalog/)
+  assert.match(html, /data-buff-member="绯雪"/)
+  assert.match(html, /data-buff-group="core"/)
+  assert.match(html, /data-buff-group="echo"/)
+  assert.match(html, /绯雪 · 固有技能/)
+  assert.match(html, /绯雪 · 武器/)
+  assert.match(html, /绯雪 · 首位声骸/)
   assert.doesNotMatch(formText(html), /胶卷|洛瑟菈 · 胶卷|sourceChrKey|rowIdx|ACK/)
 })
 
@@ -112,7 +119,7 @@ function formText(html) {
   return html.replace(/<[^>]+>/g, ' ').replace(/&[^;]+;/g, ' ')
 }
 
-test('图上开关进入同一份行草稿，恢复自动不产生脏补丁，应用走原回调', async t => {
+test('分类开关进入同一份行草稿，恢复自动不产生脏补丁，应用走原回调', async t => {
   const input = { version: 1, team: { main: '绯雪', sub1: null, sub2: null }, rows: [
     { t: 0, chr: '绯雪', event: 'fieldEnter' }, { t: 0.8, chr: '绯雪', skill: 'a02' }, { t: 1.48, chr: '绯雪', skill: 'a03' },
   ] }
@@ -126,12 +133,12 @@ test('图上开关进入同一份行草稿，恢复自动不产生脏补丁，�
     return ''
   }
   const Form = await (await componentServer(t)).ssrLoadModule('/src/rotation/RowOverrideForm.vue.test-client.js')
-  const find = mountComponent(t, defineComponent({ setup: () => () => h(Form.default, { row: input.rows[2], settings: ctx.value,
+  let api = null
+  const find = mountComponent(t, defineComponent({ setup: () => () => h(Form.default, { ref: value => { api = value }, row: input.rows[2], settings: ctx.value,
     buffWindows: result.buffWindowHistory, hits: result.rows[2].hits, names, skillName: '普攻·常世身第三段伤害', apply,
     onDirtyChange: value => dirty.push(value) }) }), {})
-  const select = find(node => node.props['aria-label']?.endsWith('享受开关') && !node.props.disabled)
-  assert.ok(select)
-  select.props.onChange({ target: { value: 'off' } })
+  assert.ok(api?.setBuffStates)
+  api.setBuffStates({ bx_gy_cdm1: 'off' })
   await nextTick()
   assert.equal(dirty.at(-1), true)
   find(node => node.tag === 'form').props.onSubmit({ preventDefault() {}, currentTarget: { elements: [] } })

@@ -1,4 +1,5 @@
 import { selectSummary } from '../engine/selectors.js'
+import { effectOwnersByIndex, resolveEffectAttribution } from './effectAttribution.js'
 
 const finite = value => Number.isFinite(value) ? value : null
 const inRange = (time, range) => Number.isFinite(time) && time >= range.start && time <= range.end
@@ -59,9 +60,11 @@ export function selectDamageBySecond(result, options = {}) {
     bucket.total += damage
     addCharacter(bucket, hit.chr, damage)
   }
-  for (const effect of result.effectDetails ?? []) {
+  const effectOwners = effectOwnersByIndex(result.effectOwners ?? [])
+  for (const [index, effect] of (result.effectDetails ?? []).entries()) {
     if (!inRange(effect.t, range)) continue
-    const owner = effect.chr ?? effect.owner ?? effect.by ?? null
+    const attribution = resolveEffectAttribution(effect, effectOwners.get(index) ?? result.effectOwners?.[index] ?? null)
+    const owner = attribution.owner || null
     if (character !== 'all' && (!owner || memberKey(owner, members) !== character)) continue
     const bucket = bucketOf(effect.t)
     const damage = finite(effect.dmg) ?? 0
@@ -126,15 +129,115 @@ export function selectBuffUsage(result, options = {}) {
   return [...groups.values()].sort((left, right) => left.firstT - right.firstT || right.totalDuration - left.totalDuration)
 }
 
+export function selectResourceSeries(result, range = { start: 0, end: Infinity }) {
+  return (result.hits ?? [])
+    .filter(hit => hit.zf && inRange(hit.t, range))
+    .map(hit => ({
+      t: hit.t,
+      yan: Number.isFinite(hit.zf.yan) ? hit.zf.yan : null,
+      embers: Number.isFinite(hit.zf.embers) ? hit.zf.embers : null,
+    }))
+}
+
+export function selectTimelineHits(result, options = {}) {
+  const { members = [], character = 'all', damage = 'all' } = options
+  const range = rangeOf(options)
+  return (result.hits ?? []).map((hit, hitIndex) => ({
+    hitIndex, t: hit.t, damage: finite(hit.dmg) ?? 0, chr: hit.chr,
+    rowIndex: Number.isInteger(hit.rowIdx) ? hit.rowIdx : null,
+    actor: memberKey(hit.chr, members), actorName: memberName(hit.chr, members),
+    name: hit.name || hit.sid || '未命名命中', skill: hit.code || hit.sid || '未知技能',
+    auto: hit.auto === true, buffIds: hit.buffIds ?? [],
+  })).filter(hit => inRange(hit.t, range) && matchesCharacter(hit.chr, character, members)
+    && (damage === 'all' || (damage === 'auto' ? hit.auto : !hit.auto)))
+}
+
+export function selectDamageLane(result, options = {}) {
+  const hits = selectTimelineHits(result, options)
+  if (options.mode === 'hit') {
+    return { mode: 'hit', items: hits, max: Math.max(1, ...hits.map(hit => hit.damage)) }
+  }
+  const seconds = new Map()
+  for (const hit of hits) {
+    const second = Math.floor(hit.t)
+    if (!seconds.has(second)) seconds.set(second, { second, start: second, end: second + 1, total: 0, items: [], byCharacter: new Map() })
+    const bucket = seconds.get(second)
+    bucket.total += hit.damage
+    bucket.items.push(hit)
+    const part = bucket.byCharacter.get(hit.actor) ?? { key: hit.actor, name: hit.actorName, damage: 0 }
+    part.damage += hit.damage
+    bucket.byCharacter.set(hit.actor, part)
+  }
+  const items = [...seconds.values()].sort((left, right) => left.second - right.second)
+    .map(bucket => ({ ...bucket, byCharacter: [...bucket.byCharacter.values()] }))
+  return { mode: 'sec', items, max: Math.max(1, ...items.map(item => item.total)) }
+}
+
+export function selectBuffCoverage(result, options = {}) {
+  const { members = [], owner = 'all', group = 'role' } = options
+  const range = rangeOf(options)
+  const memberOf = value => members.find(member => [member.key, member.name].includes(value))
+  const rows = []
+  for (const [index, buff] of (result.buffs ?? []).entries()) {
+    if (buff.gated || !Number.isFinite(buff.start) || !Number.isFinite(buff.end) || buff.start > buff.end) continue
+    if (buff.end < range.start || buff.start > range.end) continue
+    const rawOwner = buff.chr ?? buff.owner ?? buff.who ?? null
+    const member = memberOf(rawOwner)
+    const slot = member?.slot ?? 'team'
+    if (owner !== 'all' && owner !== slot) continue
+    const sourceRow = (result.rows ?? []).find(row => !row.event && Math.abs(Number(row.t) - Number(buff.start)) <= 0.006)
+    const sourceHit = sourceRow ? (result.hits ?? []).find(hit => hit.rowIdx === sourceRow.rowIndex) : null
+    rows.push({
+      id: `${buff.id ?? 'buff'}:${index}`,
+      buffId: buff.id ?? null,
+      name: buff.name || buff.id || '未命名 Buff',
+      owner: member?.key ?? rawOwner,
+      ownerName: member?.name ?? rawOwner ?? '队伍',
+      slot,
+      start: Math.max(range.start, buff.start),
+      end: Math.min(range.end, buff.end),
+      rawStart: buff.start,
+      rawEnd: buff.end,
+      triggerKind: sourceRow ? 'skill' : 'passive',
+      sourceRowIndex: sourceRow?.rowIndex ?? null,
+      sourceChr: sourceRow?.chr ?? rawOwner,
+      sourceSkill: sourceRow?.skill ?? null,
+      sourceSkillName: sourceHit?.name || sourceRow?.skill || null,
+    })
+  }
+  if (group === 'buff') return [{ id: 'buff', label: 'Buff', items: rows.map((row, index) => ({ ...row, lane: index })), rowCount: rows.length }]
+  const defs = [
+    { id: 'main', label: '主C' },
+    { id: 'sub1', label: '副C1' },
+    { id: 'sub2', label: '副C2' },
+    { id: 'team', label: '队伍' },
+  ]
+  return defs.flatMap(def => {
+    const items = rows.filter(row => row.slot === def.id).sort((left, right) => left.start - right.start || left.end - right.end)
+    if (!items.length) return []
+    const packEnds = []
+    for (const item of items) {
+      let lane = packEnds.findIndex(end => end <= item.start + 1e-6)
+      if (lane < 0) { lane = packEnds.length; packEnds.push(item.end) }
+      else packEnds[lane] = item.end
+      item.lane = lane
+    }
+    const member = members.find(item => item.slot === def.id)
+    return [{ ...def, label: `${def.label}${member ? ` · ${member.name}` : ''}`, items, rowCount: packEnds.length }]
+  })
+}
+
 export function selectEffectSummary(result, options = {}) {
   const { members = [], character = 'all' } = options
   const range = rangeOf(options)
   const groups = new Map()
   let unattributedDamage = 0
   let unattributedCount = 0
+  const effectOwners = effectOwnersByIndex(result.effectOwners ?? [])
   for (const [index, effect] of (result.effectDetails ?? []).entries()) {
     if (!inRange(effect.t, range)) continue
-    const owner = effect.chr ?? effect.owner ?? effect.by ?? null
+    const attribution = resolveEffectAttribution(effect, effectOwners.get(index) ?? result.effectOwners?.[index] ?? null)
+    const owner = attribution.owner || null
     if (character !== 'all' && (!owner || memberKey(owner, members) !== character)) continue
     const name = effect.name || '未命名效应'
     if (!groups.has(name)) groups.set(name, { name, damage: 0, count: 0, firstT: effect.t, lastT: effect.t,
@@ -146,8 +249,10 @@ export function selectEffectSummary(result, options = {}) {
     group.firstT = Math.min(group.firstT, effect.t)
     group.lastT = Math.max(group.lastT, effect.t)
     group.maxStacks = Math.max(group.maxStacks ?? 0, finite(effect.stacks) ?? 0)
+    group.unattributed = group.unattributed || !owner
     group.details.push({ index, t: effect.t, name, stacks: finite(effect.stacks), ticks: finite(effect.ticks),
-      damage: finite(effect.dmg), boost: finite(effect.boost), convert: effect.convert ?? null, owner })
+      damage: finite(effect.dmg), boost: finite(effect.boost), convert: effect.convert ?? null,
+      owner, triggerBy: attribution.by, attribution, attributionLabel: attribution.label })
     if (!owner) { unattributedDamage += damage; unattributedCount++ }
   }
   const items = [...groups.values()].sort((left, right) => right.damage - left.damage)

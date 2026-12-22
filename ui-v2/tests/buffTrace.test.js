@@ -35,7 +35,8 @@ test('生产累积点贡献：防御倍率、技能加深、类型易伤、技�
   const trace = (result, hitIndex, id) => result.hits[hitIndex].buffTrace.find(b => b.id === id)
   const defRun = run('渊武', 3, [row(1, 'e11')])
   assert.equal(trace(defRun, 0, 'wy_c3_def')?.contribution?.zone, 'defMult')
-  const deepRun = run('折枝', 0, [row(1, '延1'), row(2, 'e01')])
+  // zhe_yy_skdeep 是「下一位登场角色」延奏加深：需要副C接场，单角色轴不会触发（不是产品缺陷）
+  const deepRun = run('折枝', 0, [row(1, '延1'), { ...row(2, 'e01'), chr: '守岸人' }], ['守岸人'])
   assert.equal(trace(deepRun, 1, 'zhe_yy_skdeep')?.contribution?.zone, 'skilldeep')
   const vulnRun = run('爱弥斯', 6, [row(1, 'e11')])
   assert.equal(trace(vulnRun, 0, 'ams_c6_vuln')?.contribution?.zone, 'vuln')

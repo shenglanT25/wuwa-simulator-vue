@@ -22,6 +22,14 @@ export function planName(value) {
   return name
 }
 
+export function planNote(value) {
+  if (value == null) return ''
+  if (typeof value !== 'string') throw new Error('方案备注格式错误')
+  if (value.length > 500) throw new Error('方案备注不能超过 500 个字符')
+  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)) throw new Error('方案备注包含不支持的字符')
+  return value.trim()
+}
+
 function validInput(input) {
   if (!isRecord(input) || input.version !== 1 || !Array.isArray(input.rows)) return false
   if (input.rows.some(row => !isRecord(row) || (!isValidEventRow(row) &&
@@ -54,19 +62,24 @@ function checkSnapshot(value) {
 
 export function readPlan(value) {
   if (value?.schema !== planSchema) throw new Error('请选择受支持的方案或基准轴卡')
-  return { name: planName(value.name), ...checkSnapshot(value) }
+  const note = planNote(value.note ?? '')
+  return { name: planName(value.name), note, ...checkSnapshot(value) }
 }
 
-export function encodePlan(name, snapshot) {
-  return JSON.stringify({ schema: planSchema, name: planName(name), ...checkSnapshot(snapshot) }, null, 2)
+export function encodePlan(name, snapshot, note = '') {
+  const cleanNote = planNote(note)
+  return JSON.stringify({
+    schema: planSchema, name: planName(name), ...(cleanNote ? { note: cleanNote } : {}), ...checkSnapshot(snapshot),
+  }, null, 2)
 }
 
 export function readWorkspace(text) {
   const value = readJson(text)
   if (value?.version !== 1 || !Array.isArray(value.plans)) throw new Error('工作区存档格式错误')
-  const plans = value.plans.map(plan => ({ name: planName(plan.name), ...checkSnapshot(plan) }))
+  const plans = value.plans.map(plan => ({ name: planName(plan.name), note: planNote(plan.note ?? ''), ...checkSnapshot(plan) }))
   if (new Set(plans.map(plan => plan.name)).size !== plans.length) throw new Error('工作区有重名方案')
   const { active } = value
   if (active !== null && !plans.some(plan => plan.name === active)) throw new Error('工作区缺少当前方案')
-  return { active, plans, draft: checkSnapshot(value.draft) }
+  const activePreset = value.activePreset == null ? null : (typeof value.activePreset === 'string' ? value.activePreset : null)
+  return { active, activePreset, plans, draft: checkSnapshot(value.draft) }
 }

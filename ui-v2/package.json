@@ -15,7 +15,10 @@
     "serve": "node server/serve.mjs",
     "test": "node --test tests/*.test.js"
   },
-  "dependencies": { "vue": "^3.5.0" },
+  "dependencies": {
+    "tesseract.js": "^7.0.0",
+    "vue": "^3.5.0"
+  },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.4",
     "acorn": "^8.15.0",

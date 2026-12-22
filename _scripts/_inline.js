@@ -15061,16 +15061,26 @@
       const who = String(by || "");
       const prev = Number(pre) || 0;
       const cur = _effOwnGet(ent);
+      const _owners = function (base, extra) {
+        const list = (Array.isArray(base) ? base : []).concat(extra ? [String(extra)] : []);
+        return Array.from(new Set(list.filter(Boolean)));
+      };
       // ① 从 0 起算（新挂上 / 清空后重挂）⇒ 开新账本
-      if (!(prev > 0)) { _effOwnPut(ent, { by: who, n: stacks, split: !who }); return; }
-      // ② 之前有层数却没有账本 / 账本与层数对不上 / 已经多来源 ⇒ 永久「归属不明」
+      if (!(prev > 0)) { _effOwnPut(ent, { by: who, n: stacks, split: !who, owners: who ? [who] : [] }); return; }
+      // ② 之前有层数却没有账本 / 账本与层数对不上 / 已经多来源 ⇒ 永久「归属不明」，但保留参与来源名单供展示
       if (!cur || cur.split || !cur.by || Number(cur.n) !== prev) {
-        _effOwnPut(ent, { by: "", n: stacks, split: true });
+        const owners = _owners((Array.isArray(cur && cur.owners) ? cur.owners : []).concat(cur && cur.by ? [cur.by] : []), who);
+        _effOwnPut(ent, { by: "", n: stacks, split: true, owners: owners });
         return;
       }
       // ③ 同一人继续加/减 ⇒ 全部仍是他的；换人 ⇒ 多来源
-      if (String(cur.by) === who) _effOwnPut(ent, { by: who, n: stacks, split: false });
-      else _effOwnPut(ent, { by: "", n: stacks, split: true });
+      if (String(cur.by) === who) {
+        const owners = Array.isArray(cur.owners) && cur.owners.length ? cur.owners.slice() : (who ? [who] : []);
+        _effOwnPut(ent, { by: who, n: stacks, split: false, owners: owners });
+      } else {
+        const owners = _owners((Array.isArray(cur.owners) ? cur.owners : []).concat(cur.by ? [cur.by] : []), who);
+        _effOwnPut(ent, { by: "", n: stacks, split: true, owners: owners });
+      }
     }
     // 层数原地变化（衰减 / DOT 扣层）之后同步 `n` —— 不改归属，只在账本存在时把层数对上
     function _effOwnSync(state, name) {
@@ -15088,16 +15098,18 @@
       const o = _effOwnGet(prevEnt);
       const stacks = Number(nextEnt.stacks) || 0;
       if (!o || !(stacks > 0)) { _effOwnPut(nextEnt, null); return; }
-      _effOwnPut(nextEnt, { by: String(o.by || ""), n: stacks, split: !!o.split });
+      _effOwnPut(nextEnt, { by: String(o.by || ""), n: stacks, split: !!o.split,
+        owners: Array.isArray(o.owners) ? o.owners.slice() : (o.by ? [String(o.by)] : []) });
     }
     // 读口：这一条目标状态**当前**能不能可靠归属
     function _effOwnOf(ent) {
       const o = _effOwnGet(ent);
-      if (!o) return { by: "", why: "none" };
-      if (o.split) return { by: "", why: "split" };
-      if (!o.by) return { by: "", why: "none" };
-      if (Number(o.n) !== (Number(ent.stacks) || 0)) return { by: "", why: "drift" };
-      return { by: String(o.by), why: "" };
+      if (!o) return { by: "", why: "none", owners: [] };
+      const owners = Array.isArray(o.owners) ? o.owners.slice() : (o.by ? [String(o.by)] : []);
+      if (o.split) return { by: "", why: "split", owners: owners };
+      if (!o.by) return { by: "", why: "none", owners: owners };
+      if (Number(o.n) !== (Number(ent.stacks) || 0)) return { by: "", why: "drift", owners: owners };
+      return { by: String(o.by), why: "", owners: owners };
     }
     // 叠加（命中时调用）。返回 {full:bool} —— full=true 表示叠满触发了引爆/清零
     //   ★ parallel/dotowner（C694）：第 8 参 `by` = 这一笔附加的**归属者**（缺省空 = 不知道 / 不记名）。

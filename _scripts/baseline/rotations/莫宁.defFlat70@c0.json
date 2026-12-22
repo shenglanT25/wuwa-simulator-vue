@@ -79,15 +79,14 @@
  ],
  "why": "Q-01 固定防御有值臂：与 defFlat0 仅差第 1 槽「防御固定」第 1 档 +70；r11 伤害必须按防御面板比值提升。",
  "expect": {
-  "cum": 17042,
-  "cumRaw": 17041.564,
+  "cum": 16063,
+  "cumRaw": 16062.786,
   "hits": [
    {
     "sid": "a01",
     "idx": 1,
-    "dmg": 280.762,
+    "dmg": 263.223,
     "buffIds": [
-     "mo_echo_atk",
      "mo_passive_er",
      "wp:mo:top:defPct"
     ]
@@ -95,25 +94,20 @@
    {
     "sid": "r11",
     "idx": 2,
-    "dmg": 16441.879,
+    "dmg": 15536.341,
     "buffIds": [
      "mo_cdm_proto",
      "mo_crit_proto",
-     "mo_echo_atk",
      "mo_passive_er",
-     "wp:mo:0",
      "wp:mo:top:defPct"
     ]
    },
    {
     "sid": "a01",
     "idx": 3,
-    "dmg": 318.923,
+    "dmg": 263.223,
     "buffIds": [
-     "mo_echo_atk",
      "mo_passive_er",
-     "set_xg_atk_莫宁",
-     "wp:mo:0",
      "wp:mo:top:defPct"
     ]
    }

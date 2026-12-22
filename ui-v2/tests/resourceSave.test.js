@@ -51,33 +51,34 @@ test('资源区两个按钮提交各自范围，保留待提交的倍率', async
   const row = { skill: 'e11', spend: null, res: 0 }
   const saves = [], applications = []
   const find = mountComponent(t, Form, {
-    row, settings: { mult: 50, resource: { label: '资源' }, fields: [], conditionKeys: [], buffs: {}, states: {}, spendUsable: true },
+    row, settings: { mult: 50, resource: { label: '测试资源' }, fields: [], conditionKeys: [], buffs: {}, states: {}, spendUsable: true },
+    sameSkillSteps: [1, 2, 3],
     saveResources: (draft, sameSkill) => {
       saves.push([draft, sameSkill])
       return draft.spend === '-1' ? { error: '资源值无效' } : { count: sameSkill ? 3 : 1 }
     },
     apply: draft => (applications.push({ ...draft }), ''),
   })
-  const button = text => find(node => node.tag === 'button' && node.text === text)
+  const button = text => find(node => node.tag === 'button' && (node.text === text || node.text.startsWith(text)))
   const enter = (placeholder, value) => find(node => node.props.placeholder === placeholder).props.onInput({ target: { value } })
-  assert.equal(button('保存资源到本行').props.disabled, true)
+  assert.equal(button('仅应用到本行').props.disabled, true)
   enter('技能库 50%', '70')
   enter('自动', '0')
   await nextTick()
-  button('保存资源到本行').props.onClick()
+  button('仅应用到本行').props.onClick()
   await nextTick()
-  assert.ok(find(node => node.props.role === 'status' && node.text === '已应用到本行并重算'))
+  assert.ok(find(node => node.props.role === 'status' && node.text === '已应用到第 1 步并重算'))
   enter('自动', '-1')
   await nextTick()
-  button('保存资源到同技能行').props.onClick()
+  button('应用到同角色同技能行').props.onClick()
   await nextTick()
   assert.ok(find(node => node.props.role === 'alert' && node.text === '资源值无效'))
   assert.equal(find(node => node.props.placeholder === '自动').props.value, '-1')
   enter('自动', '10')
   await nextTick()
-  button('保存资源到同技能行').props.onClick()
+  button('应用到同角色同技能行').props.onClick()
   await nextTick()
-  assert.ok(find(node => node.props.role === 'status' && node.text === '已应用到 3 行并重算'))
+  assert.ok(find(node => node.props.role === 'status' && node.text === '已应用到 3 行（第 1、2、3 步）并重算'))
   find(node => node.tag === 'form').props.onSubmit({ preventDefault() {} })
   assert.deepEqual(saves, [[{ spend: '0' }, false], [{ spend: '-1' }, true], [{ spend: '10' }, true]])
   assert.deepEqual(applications, [{ mult: '70' }])
@@ -96,15 +97,15 @@ test('绯雪锻雪·归刃：编辑时拒绝越界 4 并留草稿，旧轴仍按
   assert.equal(settings.resource.label, '锻雪·归刃')
   assert.equal(settings.resource.cap, 3)
   assert.equal(settings.resource.auto, false)
-  // ★ critical-resource-fix（2026-12-10）：【锻雪·归刃】已是**真资源**（上限 3、默认满值、`skillPool:true`）——
-  //   轴行「资源」列 > 0 = 显式手填（旧口径）；列 = 0 且行上没有 `fxDg` 字段 ⇒ 读真实资源（默认满值 3）；
+  // ★ 2026-12-15：0 链【锻雪·归刃】起手按无常世是 1 点（2 链起 C2 改 3 点）；上限仍是 3、`skillPool:true`。
+  //   轴行「资源」列 > 0 = 显式手填；列 = 0 且行上没有 `fxDg` ⇒ 读真实资源（0 链默认 1 点）；
   //   **显式 0** 的通道 = 轴行字段 `fxDg: 0`（`DATA_AXIS_FIELDS.绯雪`）。
   const damageAt = (res, extra) => simulateAxis({ ...input, rows: [{ ...input.rows[0], res, ...(extra ?? {}) }] }).hits[0].dmg
   const baseDamage = damageAt(0, { fxDg: 0 })
   assert.ok(Math.abs((damageAt(3) - baseDamage) / (damageAt(1) - baseDamage) - 3) < 1e-12, '引擎应按 3 点锻雪·归刃结算资源增量')
   assert.equal(damageAt(4), damageAt(3), '越界 4 点应按真实上限 3 结算')
-  assert.equal(damageAt(0), damageAt(3), '资源列 0 + 无行字段 ⇒ 读真实资源（默认满值 3）')
-  assert.ok(damageAt(0, { fxDg: 0 }) < damageAt(0), '显式 0（行字段 fxDg:0）必须覆盖默认满值')
+  assert.equal(damageAt(0), damageAt(1), '资源列 0 + 无行字段 ⇒ 读真实资源（0 链默认起手 1 点）')
+  assert.ok(damageAt(0, { fxDg: 0 }) < damageAt(0), '显式 0（行字段 fxDg:0）必须覆盖 0 链默认 1 点')
 
   const server = await componentServer(t)
   const { default: Form } = await server.ssrLoadModule('/src/rotation/RowOverrideForm.vue.test-client.js')
@@ -113,19 +114,21 @@ test('绯雪锻雪·归刃：编辑时拒绝越界 4 并留草稿，旧轴仍按
     saveResources: (draft, sameSkill) => rotation.saveRowResources(keys[0], draft, sameSkill),
     apply: () => '', resourceRules: {}, applyResourceRules: () => {}, zoneLabels: {},
   })
-  const resourceInput = find(node => node.tag === 'input' && node.props.max === 3)
-  assert.ok(resourceInput, '行编辑器资源上限应读取技能数据的 3')
+  const resourceInput = () => find(node => node.tag === 'input' && node.props['data-edit-resource'] !== undefined && node.props.max === 3)
+  assert.ok(resourceInput(), '行编辑器资源上限应读取技能数据的 3')
   const save = async (value, sameSkill) => {
-    resourceInput.props.onInput({ target: { value } })
+    resourceInput().props.onInput({ target: { value } })
     await nextTick()
-    find(node => node.tag === 'button' && node.text === (sameSkill ? '保存资源到同技能行' : '保存资源到本行')).props.onClick()
+
+    find(node => node.tag === 'button' && (sameSkill ? node.text.startsWith('应用到同角色同技能行') : node.text === '仅应用到本行')).props.onClick()
     await nextTick()
   }
   await save('3', false)
   assert.deepEqual(team.current.value.input.rows.map(row => row.res), [3, 0])
   await save('4', true)
   assert.match(find(node => node.props.role === 'alert').text, /资源不得超过 3/)
-  assert.equal(resourceInput.props.value, '4')
+
+  assert.equal(resourceInput().props.value, '4')
   assert.deepEqual(team.current.value.input.rows.map(row => row.res), [3, 0])
   await save('3', true)
   assert.deepEqual(team.current.value.input.rows.map(row => row.res), [3, 3])

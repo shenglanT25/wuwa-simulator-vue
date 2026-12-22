@@ -19,14 +19,14 @@ const configStatus = key => isSelected(key) ? `${variantCount(key) ?? 0} 个变�
     <div class="team-compare-picker-head">
       <div>
         <h3>选择队伍</h3>
-        <p class="team-compare-note">候选来自预设、自建方案与当前草稿；默认只勾选当前草稿，可自行加选。每支队伍独立配置固定／变化属性。</p>
+        <p class="team-compare-note">候选来自已核验轴、待核验轴、自建轴与当前草稿；默认只勾选当前草稿，可自行加选。每支队伍独立配置固定／变化属性。</p>
       </div>
       <span class="team-compare-status">已选 {{ selected.length }} / {{ candidates.length }}</span>
     </div>
     <div class="team-compare-picker-controls">
       <label>搜索名称<input v-model="search" type="search" placeholder="预设、方案或当前草稿" /></label>
       <label>来源
-        <select v-model="source"><option value="all">全部</option><option value="preset">预设</option><option value="plan">自建</option><option value="draft">当前草稿</option></select>
+        <select v-model="source"><option value="all">全部</option><option value="preset">已核验/待核验</option><option value="plan">自建轴</option><option value="draft">当前草稿</option></select>
       </label>
       <button type="button" @click="emit('all', filtered.map(candidate => candidate.key))">全选</button>
       <button type="button" @click="emit('clear')">清空</button>

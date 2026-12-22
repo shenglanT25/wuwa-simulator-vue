@@ -2,8 +2,8 @@
 import { ref } from 'vue'
 import AxisTimeInput from './AxisTimeInput.vue'
 import AxisSkillSelect from './AxisSkillSelect.vue'
-import AxisRowBadges from './AxisRowBadges.vue'
 import RowActions from './RowActions.vue'
+import RowStatusCell from './RowStatusCell.vue'
 import { eventLabel, eventSummary } from './axisEvent.js'
 import { menuFitsAbove } from './popoverPlacement.js'
 import { formatDamage } from '../format/damage.js'
@@ -24,17 +24,26 @@ function derivedTitle() {
   if (!item) return ''
   return `派生 ${item.count} 击 · 合计 ${formatDamage(item.total)}`
 }
-// 首行上方没有空间时「更多」改为向下展开，避免被滚动视口上沿裁剪。
+// 「更多」菜单使用固定定位，避免被手机卡片的横向滚动容器裁剪。
 const menuDown = ref(false)
+const menuStyle = ref({})
 function placeMenu(event) {
   const details = event.currentTarget
   menuDown.value = false
+  menuStyle.value = {}
   if (!details.open) return
   const viewport = details.closest('.rotation-viewport')
   const summary = details.querySelector('summary')
-  if (!viewport || !summary) return
-  const spaceAbove = summary.getBoundingClientRect().top - viewport.getBoundingClientRect().top
-  menuDown.value = !menuFitsAbove(spaceAbove)
+  if (!summary) return
+  const rect = summary.getBoundingClientRect()
+  const viewportTop = viewport?.getBoundingClientRect().top ?? 0
+  const viewportBottom = viewport?.getBoundingClientRect().bottom ?? globalThis.innerHeight
+  const spaceAbove = rect.top - Math.max(viewportTop, 0)
+  const spaceBelow = Math.min(viewportBottom, globalThis.innerHeight) - rect.bottom
+  menuDown.value = !menuFitsAbove(spaceAbove) && spaceBelow >= spaceAbove
+  const right = Math.max(8, (globalThis.innerWidth ?? 0) - rect.right)
+  if (menuDown.value) menuStyle.value = { position: 'fixed', right: `${right}px`, top: `${Math.round(rect.bottom + 4)}px`, left: 'auto', bottom: 'auto' }
+  else menuStyle.value = { position: 'fixed', right: `${right}px`, bottom: `${Math.round((globalThis.innerHeight ?? 0) - rect.top + 4)}px`, top: 'auto', left: 'auto' }
 }
 </script>
 
@@ -82,14 +91,16 @@ function placeMenu(event) {
           <template v-if="row.event">事件行 · 无命中</template>
           <template v-else>{{ row.hitCount }} 命中<template v-if="derived"> · 派生 {{ derived.count }} 击</template></template>
         </span>
-        <AxisRowBadges :row="row" :derived-count="derived?.count ?? 0" :anomaly="anomaly" />
         <button type="button" class="card-edit-button" @click="emit(row.event ? 'editEvent' : 'inspect')">编辑</button>
         <details class="card-more" @click.stop @toggle="placeMenu">
           <summary aria-label="更多操作">更多</summary>
-          <div class="card-more-menu" :class="{ 'is-down': menuDown }">
+          <div class="card-more-menu" :class="{ 'is-down': menuDown }" :style="menuStyle">
             <RowActions :index="row.rowIndex" :count="rowCount" @edit="action => emit('action', action)" />
           </div>
         </details>
+        <div class="card-status-rail" aria-label="本行状态">
+          <RowStatusCell :row="row" :derived-count="derived?.count ?? 0" :anomaly="anomaly" :deltas="row.resourceDeltas" rail />
+        </div>
       </div>
     </article>
   </li>

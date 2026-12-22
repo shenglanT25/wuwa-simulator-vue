@@ -40,8 +40,9 @@
 .rotation-cards li[data-order-edge="start"]::before { top: 50%; bottom: 0; }
 .rotation-cards li[data-order-edge="middle"]::before { top: 0; bottom: 0; }
 .rotation-cards li[data-order-edge="end"]::before { top: 0; bottom: 50%; }
-.rotation-table th.row-status { width: 7rem; }
+.rotation-table th.row-status { width: 8.5rem; }
 .rotation-table .row-status { white-space: normal; }
+.rotation-table tr[data-step] td.row-status { overflow: visible; }
 .rotation-table .row-status .row-badges { flex-wrap: wrap; }
 .card-edit .row-badges { flex: 0 0 auto; }
 .rotation-table tr.is-inserted, .rotation-cards li.is-inserted article { animation: inserted-row 2.5s ease-out; }

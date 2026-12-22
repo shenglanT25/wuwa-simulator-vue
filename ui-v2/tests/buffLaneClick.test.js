@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nextTick } from 'vue'
 import { componentServer, mountComponent } from './helpers/componentHost.js'
 
 const rows = [
@@ -57,73 +56,14 @@ async function mount(t, desktop = true) {
   return { find, inspectionCount: () => inspected }
 }
 
-const stepOf = node => node.parent?.parent?.parent?.props['data-step']
-const button = (find, id, step) => find(n => n.props['data-buff-id'] === id && (step == null || stepOf(n) === step))
-const click = node => node.props.onClick({ stopPropagation() {} })
-
-test('实际轴表：Buff 同行显示，悬浮读开窗和命中；点击复用技能、事件定位', async t => {
-  const { find } = await mount(t)
-  const drawer = () => find(n => n.tag === 'dialog' && String(n.props.class || '').includes('breakdown-drawer'))
-  const eventDialog = () => find(n => n.tag === 'dialog' && n.props['data-event-dialog'] !== undefined)
-  const skill = button(find, 'skill-buff', 1), used = button(find, 'skill-buff', 3), ev = button(find, 'event-buff', 2)
-  const scheduled = button(find, 'scheduled-buff', 1)
-  assert.match(scheduled.props.title, /本行安排的派生开窗：1.5 秒（被动）/)
-  assert.match(scheduled.props.title, /来源：派生技能\n来源动作：第 1 步 · 普攻一段 · 0 秒\n窗口开始：1.5 秒/)
-  assert.doesNotMatch(scheduled.props.title, /本拍开窗/)
-  assert.equal(scheduled.props['data-source-row-index'], 0)
-  click(scheduled)
-  await nextTick()
-  assert.equal(drawer().open, true)
-  assert.equal(skill.parent.parent.tag, 'td')
-  const buffHeading = find(n => n.tag === 'th' && n.text === 'Buff 追踪')
-  assert.equal(buffHeading.parent.children[buffHeading.parent.children.indexOf(buffHeading) - 1].text, '技能／事件')
-  assert.match(skill.props.title, /本拍开窗／续窗：第 1 步 · 0 秒/)
-  assert.match(skill.props.title, /触发方式：未记录；来源：普攻一段/)
-  assert.match(used.props.title, /实际吃到/)
-  assert.match(ev.props.title, /来源：登场/)
-  assert.equal(used.props['data-source-row-index'], 0)
-  const derived = find(n => n.props['data-buff-id'] === 'skill-buff' && n.parent?.parent?.parent?.props['data-followup'] === 3)
-  assert.match(derived.props.title, /实际吃到/)
-  assert.equal(find(n => n.tag === 'div' && n.props.class === 'buff-lane-overlay'), undefined)
-  click(used)
-  await nextTick()
-  assert.equal(drawer().open, true)
-  assert.notEqual(eventDialog().open, true)
-  click(ev)
-  await nextTick()
-  assert.equal(eventDialog().open, true)
-})
-
-test('同名 Buff 按 ID 筛选；未知来源不误跳，灰色候选按需加载', async t => {
+// 旧「Buff 追踪」列里的悬浮读窗/点击复用技能/灰色候选按需加载，已连同该列按需求整体移除；
+// 当前状态列与 Buff 流转的契约分别由 axisRowEditorUi.test.js、resourceStateFlow.test.js 覆盖。
+test('轴表已移除 Buff 追踪列与候选检查控件', async t => {
   const { find, inspectionCount } = await mount(t)
+  assert.equal(find(n => n.tag === 'th' && n.text === 'Buff 追踪'), undefined)
+  assert.equal(find(n => n.props['data-buff-id']), undefined)
+  assert.equal(find(node => node.tag === 'button' && /检查未触发候选/.test(node.text || '')), undefined)
   assert.equal(inspectionCount(), 0)
-  assert.equal(button(find, 'missed'), undefined)
-  const nullSource = button(find, 'null-buff', 3)
-  assert.match(nullSource.props.title, /窗口存在，本次没吃到/)
-  assert.equal(nullSource.props['data-source-row-index'], undefined)
-  assert.match(find(n => n.tag === 'option' && n.props.value === 'null-buff').text, /同名增益 · null-buff/)
-  click(nullSource)
-  await nextTick()
-  assert.equal(button(find, 'skill-buff'), undefined)
-  assert.ok(button(find, 'null-buff', 3))
-  assert.ok(find(n => n.tag === 'summary' && /查看窗口记录（1）/.test(n.text)))
-  assert.ok(!find(n => n.tag === 'dialog' && n.open))
-})
-
-test('候选检查只在点击后读取；明确未触发和无关行分别呈灰色与空白', async t => {
-  const { find, inspectionCount } = await mount(t)
-  const control = text => find(node => node.tag === 'button' && node.text === text)
-  assert.equal(inspectionCount(), 0)
-  click(control('检查未触发候选'))
-  await nextTick()
-  assert.equal(inspectionCount(), 1)
-  const missed = button(find, 'missed', 4)
-  assert.ok(missed)
-  assert.ok(find(n => n.props['data-buff-state'] === 'inactive' && n.parent === missed))
-  assert.equal(button(find, 'missed', 3), undefined)
-  click(control('隐藏候选检查'))
-  await nextTick()
-  assert.equal(button(find, 'missed'), undefined)
 })
 
 test('窄屏保持原来的轴卡入口，不挂桌面 Buff 表列或候选控件', async t => {

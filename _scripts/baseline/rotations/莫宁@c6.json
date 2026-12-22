@@ -188,15 +188,14 @@
  ],
  "why": "多链输出轴（同一套轴 × 链 6）——细网：守「只在某几链才出现的伤害/窗口」（v378 B6 新增能力）",
  "expect": {
-  "cum": 133985,
-  "cumRaw": 133985.441,
+  "cum": 127121,
+  "cumRaw": 127121.038,
   "hits": [
    {
     "sid": "s01",
     "idx": 1,
-    "dmg": 1749.167,
+    "dmg": 1666.606,
     "buffIds": [
-     "mo_echo_atk",
      "mo_passive_er",
      "wp:mo:top:defPct"
     ]
@@ -204,9 +203,8 @@
    {
     "sid": "z21",
     "idx": 2,
-    "dmg": 4007.305,
+    "dmg": 3818.16,
     "buffIds": [
-     "mo_echo_atk",
      "mo_passive_er",
      "wp:mo:top:defPct"
     ]
@@ -214,10 +212,9 @@
    {
     "sid": "e21",
     "idx": 3,
-    "dmg": 9020.524,
+    "dmg": 8594.753,
     "buffIds": [
      "mo_c5_jet",
-     "mo_echo_atk",
      "mo_passive_er",
      "wp:mo:top:defPct"
     ]
@@ -225,27 +222,22 @@
    {
     "sid": "r11",
     "idx": 4,
-    "dmg": 116677.142,
+    "dmg": 110958.235,
     "buffIds": [
      "mo_c5_mult",
      "mo_c6_dmg",
      "mo_cdm_proto",
      "mo_crit_proto",
-     "mo_echo_atk",
      "mo_passive_er",
-     "wp:mo:0",
      "wp:mo:top:defPct"
     ]
    },
    {
     "sid": "变1",
     "idx": 5,
-    "dmg": 2531.302,
+    "dmg": 2083.284,
     "buffIds": [
-     "mo_echo_atk",
      "mo_passive_er",
-     "set_xg_atk_莫宁",
-     "wp:mo:0",
      "wp:mo:top:defPct"
     ]
    }

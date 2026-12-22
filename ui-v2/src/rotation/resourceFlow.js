@@ -75,8 +75,8 @@ export function selectResourceChanges(records, { rowIndex, includeInternal = fal
     }
   }
   return changes.sort((a, b) => (a.start ?? Infinity) - (b.start ?? Infinity)
-    || (a.rowIndex ?? Infinity) - (b.rowIndex ?? Infinity) || a.actor.localeCompare(b.actor)
-    || a.key.localeCompare(b.key))
+    || (a.rowIndex ?? Infinity) - (b.rowIndex ?? Infinity) || a.actor.localeCompare(b.actor, 'zh-CN')
+    || a.key.localeCompare(b.key, 'zh-CN'))
 }
 
 /** 本行资源流转：声明的每条资源一行，聚合本行的所有记录。 */

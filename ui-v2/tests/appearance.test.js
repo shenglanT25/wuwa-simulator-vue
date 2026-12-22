@@ -7,10 +7,22 @@ import { componentServer } from './helpers/componentHost.js'
 import {
   accentStorageKey,
   applyAccentColor,
+  applyAtmosphere,
+  applyDensity,
+  applyTheme,
   defaultAccent,
+  defaultAtmosphere,
+  defaultDensity,
+  defaultTheme,
   normalizeAccent,
   readAccentColor,
+  readAtmosphere,
+  readDensity,
+  readTheme,
   saveAccentColor,
+  saveAtmosphere,
+  saveDensity,
+  saveTheme,
 } from '../src/layout/appearance.js'
 
 function memoryStorage() {
@@ -52,6 +64,42 @@ test('应用强调色复用现有 --accent 主题变量', () => {
   assert.equal(values.get('--accent'), '#b7a2ff')
   assert.equal(applyAccentColor('invalid', root), defaultAccent)
   assert.equal(values.get('--accent'), defaultAccent)
+})
+
+test('背景主题与界面密度可保存、恢复并对非法值回落', () => {
+  const storage = memoryStorage()
+  assert.equal(readTheme(storage), defaultTheme)
+  assert.equal(readDensity(storage), defaultDensity)
+  assert.deepEqual(saveTheme('forest', storage), { value: 'forest', saved: true })
+  assert.deepEqual(saveDensity('compact', storage), { value: 'compact', saved: true })
+  assert.equal(readTheme(storage), 'forest')
+  assert.equal(readDensity(storage), 'compact')
+  storage.setItem('ww-ui-v2-theme/1', 'bad')
+  storage.setItem('ww-ui-v2-density/1', 'bad')
+  assert.equal(readTheme(storage), defaultTheme)
+  assert.equal(readDensity(storage), defaultDensity)
+  const attrs = new Map()
+  const root = { setAttribute: (key, value) => attrs.set(key, value) }
+  assert.equal(applyTheme('ember', root), 'ember')
+  assert.equal(applyDensity('compact', root), 'compact')
+  assert.equal(attrs.get('data-theme'), 'ember')
+  assert.equal(attrs.get('data-density'), 'compact')
+  assert.equal(applyTheme('bad', root), defaultTheme)
+  assert.equal(applyDensity('bad', root), defaultDensity)
+})
+
+test('背景氛围支持保存与回落，并写出 data-atmosphere', () => {
+  const storage = memoryStorage()
+  assert.equal(readAtmosphere(storage), defaultAtmosphere)
+  assert.deepEqual(saveAtmosphere('aurora', storage), { value: 'aurora', saved: true })
+  assert.equal(readAtmosphere(storage), 'aurora')
+  storage.setItem('ww-ui-v2-atmosphere/1', 'bad')
+  assert.equal(readAtmosphere(storage), defaultAtmosphere)
+  const attrs = new Map()
+  const root = { setAttribute: (key, value) => attrs.set(key, value) }
+  assert.equal(applyAtmosphere('grid', root), 'grid')
+  assert.equal(attrs.get('data-atmosphere'), 'grid')
+  assert.equal(applyAtmosphere('bad', root), defaultAtmosphere)
 })
 
 test('外观入口在桌面和手机共用，提供预设、自定义颜色与保存反馈', async t => {

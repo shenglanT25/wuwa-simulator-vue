@@ -23,6 +23,7 @@ function reportChange(t, before, after) {
 
 test('目标抗性和防御、暴击口径逐项匹配原版，保存后可恢复', async t => {
   const team = createTeamStore()
+  assert.equal(team.selectPreset('plan_jin'), true, team.error.value)
   const memory = new Map()
   const storage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) }
   createPlanStore(team, () => storage).saveAs('计算口径')

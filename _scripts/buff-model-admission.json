@@ -1,66 +1,167 @@
 {
   "format": "ww-buff-model-admission/1",
-  "team": ["绯雪", "穗穗", "洛瑟菈"],
+  "team": [
+    "绯雪",
+    "穗穗",
+    "洛瑟菈"
+  ],
   "policy": "当前队伍官方 Buff 应有项；supported 必须可解析声明，pending 必须有点名理由；全库未准入声明进入 gap-report。",
   "items": [
     {
-      "id": "ss-outro-deep", "chr": "穗穗", "status": "supported", "declarationId": "ss_yanzou_deep",
-      "source": { "file": "_scripts/_appfeng-cache/1110.json", "pointer": "/skill/5/des", "quote": "队伍中的角色全伤害加深25%，持续30秒", "sha256": "16eaf28d493451a30f77a6df8099a3a3d1f1d9a7cf45fc986a9e470a6bede1b8" },
+      "id": "ss-outro-deep",
+      "chr": "穗穗",
+      "status": "supported",
+      "declarationId": "ss_yanzou_deep",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1110.json",
+        "pointer": "/skill/5/des",
+        "quote": "队伍中的角色全伤害加深25%，持续30秒",
+        "sha256": "16eaf28d493451a30f77a6df8099a3a3d1f1d9a7cf45fc986a9e470a6bede1b8"
+      },
       "reason": "延奏全队全伤加深；deep/team/延1/30秒。"
     },
     {
-      "id": "ss-outro-heal", "chr": "穗穗", "status": "pending", "declarationId": null,
-      "source": { "file": "_scripts/_appfeng-cache/1110.json", "pointer": "/skill/5/des", "quote": "附近队伍中所有角色获得6秒的重明照影", "sha256": "16eaf28d493451a30f77a6df8099a3a3d1f1d9a7cf45fc986a9e470a6bede1b8" },
+      "id": "ss-outro-heal",
+      "chr": "穗穗",
+      "status": "pending",
+      "declarationId": null,
+      "source": {
+        "file": "_scripts/_appfeng-cache/1110.json",
+        "pointer": "/skill/5/des",
+        "quote": "附近队伍中所有角色获得6秒的重明照影",
+        "sha256": "16eaf28d493451a30f77a6df8099a3a3d1f1d9a7cf45fc986a9e470a6bede1b8"
+      },
       "reason": "待裁：6秒重明照影抗打断实例与现有 ss_shanhe_er_dmg 的6秒窗是否同一实例；P1/P2 不建立第二套窗口真相。"
     },
     {
-      "id": "ss-passive-crit-dmg", "chr": "穗穗", "status": "supported", "declarationId": "ss_pass_crit_dyn",
-      "source": { "file": "_scripts/_appfeng-cache/1110.json", "pointer": "/skill/6/des", "quote": "该次攻击的暴击率提升80%，造成的冷凝伤害提升240%", "sha256": "16eaf28d493451a30f77a6df8099a3a3d1f1d9a7cf45fc986a9e470a6bede1b8" },
+      "id": "ss-passive-crit-dmg",
+      "chr": "穗穗",
+      "status": "supported",
+      "declarationId": "ss_pass_crit_dyn",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1110.json",
+        "pointer": "/skill/6/des",
+        "quote": "该次攻击的暴击率提升80%，造成的冷凝伤害提升240%",
+        "sha256": "16eaf28d493451a30f77a6df8099a3a3d1f1d9a7cf45fc986a9e470a6bede1b8"
+      },
       "reason": "已由 DATA_STATES 规则声明 ss_pass_crit_dyn/ss_pass_ice_dyn 建模；P3/P4 记录本击实例与贡献，compiler 最小纳入规则声明。"
     },
     {
-      "id": "bx-passive-cdm", "chr": "绯雪", "status": "supported", "declarationId": "bx_gy_cdm1",
-      "source": { "file": "_scripts/_appfeng-cache/1108.json", "pointer": "/skill/6/des", "quote": "绯雪的暴击伤害提升40%", "sha256": "8d377dce5e7f6630674cdce3911892c5bb5fcc2cab8f585a66e1ceacc945ca07" },
+      "id": "bx-passive-cdm",
+      "chr": "绯雪",
+      "status": "supported",
+      "declarationId": "bx_gy_cdm1",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1108.json",
+        "pointer": "/skill/6/des",
+        "quote": "绯雪的暴击伤害提升40%",
+        "sha256": "8d377dce5e7f6630674cdce3911892c5bb5fcc2cab8f585a66e1ceacc945ca07"
+      },
       "reason": "细雪1层暴伤；声明由真实雪锈层数门控。"
     },
     {
-      "id": "bx-outro-cond-deep", "chr": "绯雪", "status": "supported", "declarationId": "bx_outro_cond_deep",
-      "source": { "file": "_scripts/_appfeng-cache/1108.json", "pointer": "/skill/5/des", "quote": "的敌人造成的冷凝伤害加深20%，持续20秒", "sha256": "8d377dce5e7f6630674cdce3911892c5bb5fcc2cab8f585a66e1ceacc945ca07" },
+      "id": "bx-outro-cond-deep",
+      "chr": "绯雪",
+      "status": "supported",
+      "declarationId": "bx_outro_cond_deep",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1108.json",
+        "pointer": "/skill/5/des",
+        "quote": "的敌人造成的冷凝伤害加深20%，持续20秒",
+        "sha256": "8d377dce5e7f6630674cdce3911892c5bb5fcc2cab8f585a66e1ceacc945ca07"
+      },
       "reason": "已补独立声明；targetEffect 按真实目标层数过滤，excludeChr 排除绯雪本人，elemdeep/冷凝/20秒。"
     },
     {
-      "id": "bx-weapon-zhuoshuang", "chr": "绯雪", "status": "supported", "declarationId": "wp:灼霜:1",
-      "source": { "file": "data/武器-数据.js", "pointer": "\"n\":\"灼霜\"", "quote": "共鸣解放", "sha256": "a558d5cced43355604025886743f6ca1fa4d0cb862d280711b2d628239a05640", "kind": "text" },
+      "id": "bx-weapon-zhuoshuang",
+      "chr": "绯雪",
+      "status": "supported",
+      "declarationId": "wp:灼霜:1",
+      "source": {
+        "file": "data/武器-数据.js",
+        "pointer": "\"n\":\"灼霜\"",
+        "quote": "共鸣解放",
+        "sha256": "f6490d606e16fb665a273148ec55b4980104eb068fbc01b0bbb7b6d2586065e9",
+        "kind": "text"
+      },
       "reason": "灼霜一阶共鸣解放伤害10%无视防御6秒；canonical appliesToDamageTypes=[共鸣解放]。"
     },
     {
-      "id": "ls-outro-frost-deep", "chr": "洛瑟菈", "status": "supported", "declarationId": "ls_yy_gndeep",
-      "source": { "file": "_scripts/_appfeng-cache/1109.json", "pointer": "/skill/5/des", "quote": "的伤害加深60%，持续30秒", "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214" },
+      "id": "ls-outro-frost-deep",
+      "chr": "洛瑟菈",
+      "status": "supported",
+      "declarationId": "ls_yy_gndeep",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1109.json",
+        "pointer": "/skill/5/des",
+        "quote": "的伤害加深60%，持续30秒",
+        "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214"
+      },
       "reason": "霜渐模态延奏效应加深；effectdeep/30秒。"
     },
     {
-      "id": "ls-outro-echo-deep", "chr": "洛瑟菈", "status": "supported", "declarationId": "ls_yy_skdeep",
-      "source": { "file": "_scripts/_appfeng-cache/1109.json", "pointer": "/skill/5/des", "quote": "下一个登场角色声骸技能伤害加深50%，持续14秒", "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214" },
+      "id": "ls-outro-echo-deep",
+      "chr": "洛瑟菈",
+      "status": "supported",
+      "declarationId": "ls_yy_skdeep",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1109.json",
+        "pointer": "/skill/5/des",
+        "quote": "下一个登场角色声骸技能伤害加深50%，持续14秒",
+        "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214"
+      },
       "reason": "声骸模态延奏；skilldeep/14秒。"
     },
     {
-      "id": "ls-passive-res", "chr": "洛瑟菈", "status": "supported", "declarationId": "ls_gy_res",
-      "source": { "file": "_scripts/_appfeng-cache/1109.json", "pointer": "/skill/6/des", "quote": "目标冷凝抗性降低8%，持续30秒", "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214" },
+      "id": "ls-passive-res",
+      "chr": "洛瑟菈",
+      "status": "supported",
+      "declarationId": "ls_gy_res",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1109.json",
+        "pointer": "/skill/6/des",
+        "quote": "目标冷凝抗性降低8%，持续30秒",
+        "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214"
+      },
       "reason": "慢镜头霜渐模态减抗；res/冷凝/30秒。"
     },
     {
-      "id": "ls-passive-echo-dmg", "chr": "洛瑟菈", "status": "supported", "declarationId": "ls_gy_skl",
-      "source": { "file": "_scripts/_appfeng-cache/1109.json", "pointer": "/skill/6/des", "quote": "队伍中的角色声骸技能伤害加成提升25%，持续30秒", "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214" },
+      "id": "ls-passive-echo-dmg",
+      "chr": "洛瑟菈",
+      "status": "supported",
+      "declarationId": "ls_gy_skl",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1109.json",
+        "pointer": "/skill/6/des",
+        "quote": "队伍中的角色声骸技能伤害加成提升25%，持续30秒",
+        "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214"
+      },
       "reason": "慢镜头声骸模态增伤；skill/声骸/30秒。"
     },
     {
-      "id": "ls-c4-stack-atk", "chr": "洛瑟菈", "status": "supported", "declarationId": "ls_c4_atk",
-      "source": { "file": "_scripts/_appfeng-cache/1109.json", "pointer": "/mingzuo/3/des", "quote": "洛瑟菈的攻击提升10%，可叠加3层，持续6秒", "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214" },
+      "id": "ls-c4-stack-atk",
+      "chr": "洛瑟菈",
+      "status": "supported",
+      "declarationId": "ls_c4_atk",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1109.json",
+        "pointer": "/mingzuo/3/des",
+        "quote": "洛瑟菈的攻击提升10%，可叠加3层，持续6秒",
+        "sha256": "eac2106380f5a304978c108e7ddb10d8480313607cebf97e9cb603e7b2db7214"
+      },
       "reason": "生产声明已存在；P3 实例账本可对账遗忘触发、6秒窗口与逐击消费，准入编译通过。"
     },
     {
-      "id": "ss-shanhe-extra", "chr": "穗穗", "status": "pending", "declarationId": "ss_shanhe_er_dmg",
-      "source": { "file": "_scripts/_appfeng-cache/1110.json", "pointer": "/skill/5/des", "quote": "山河水境存在时，仙游碧落状态下", "sha256": "16eaf28d493451a30f77a6df8099a3a3d1f1d9a7cf45fc986a9e470a6bede1b8" },
+      "id": "ss-shanhe-extra",
+      "chr": "穗穗",
+      "status": "pending",
+      "declarationId": "ss_shanhe_er_dmg",
+      "source": {
+        "file": "_scripts/_appfeng-cache/1110.json",
+        "pointer": "/skill/5/des",
+        "quote": "山河水境存在时，仙游碧落状态下",
+        "sha256": "16eaf28d493451a30f77a6df8099a3a3d1f1d9a7cf45fc986a9e470a6bede1b8"
+      },
       "reason": "待裁：声明在 DATA_STATES 而非 DATA_BUFFS；本编译器只准入静态BUFFS与武器eff，规则内声明迁移留给后续批次，禁止伪造解析成功。"
     }
   ]

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import TeamMatrixChart from './TeamMatrixChart.vue'
 import TeamMatrixConfig from './TeamMatrixConfig.vue'
 import { buildTeamMatrixAsync, TEAM_MATRIX_METRICS } from './teamMatrix.js'
@@ -7,7 +7,7 @@ import { formatMatrixWeapon, getDefaultTeamMatrixConfig, getTeamMatrixAttributes
 import { TEAM_MATRIX_COLUMNS, filterTeamMatrix, formatMatrixCell, formatMatrixNumber, matrixPointSelector, matrixRowSelector, rankTeamMatrix, sortTeamMatrix, teamMatrixCsv } from './teamMatrixView.js'
 import './teamMatrix.css'
 
-const props = defineProps({ snapshot: Object })
+const props = defineProps({ snapshot: Object, autoOpen: Boolean, embedded: Boolean })
 const dialog = ref(null)
 const opener = ref(null)
 const opened = ref(false)
@@ -57,7 +57,12 @@ function toggleChain(attr, value) {
   const next = current.includes(value) ? current.filter(item => item !== value) : [...current, value].sort((a, b) => a - b)
   if (next.length) chainValues.value = { ...chainValues.value, [attr.id]: next }
 }
-function open() { dialog.value.showModal(); opened.value = true; dialog.value.scrollTop = 0 }
+function open() {
+  if (props.embedded) { opened.value = true; return }
+  dialog.value.showModal()
+  opened.value = true
+  dialog.value.scrollTop = 0
+}
 function closed() { opened.value = false; cancel(); opener.value?.focus() }
 function cancel() { controller?.abort(); controller = null; loading.value = false }
 async function start() {
@@ -112,15 +117,20 @@ watch(signature, () => {
   cancel(); variants.value = []; selectedKey.value = ''; memberFilter.value = 'all'; error.value = ''
   progress.value = { completed: 0, total: 0 }; resetConfig()
 }, { immediate: true })
+onMounted(() => {
+  if (props.embedded) { opened.value = true; return }
+  if (props.autoOpen && !opened.value) open()
+})
 onBeforeUnmount(cancel)
 </script>
 
 <template>
-  <div class="team-matrix">
-    <button ref="opener" type="button" aria-haspopup="dialog" @click="open">养成对比</button>
-    <dialog ref="dialog" class="team-matrix-dialog" aria-labelledby="team-matrix-title" @close="closed" @click.self="dialog.close()">
-      <header class="team-matrix-header"><h2 id="team-matrix-title">当前队伍养成对比</h2><button type="button" autofocus @click="dialog.close()">关闭</button></header>
-      <div v-if="opened" class="team-matrix-body">
+  <div class="team-matrix" :class="{ 'is-embedded': embedded }">
+    <button v-if="!embedded" ref="opener" type="button" aria-haspopup="dialog" @click="open">养成对比</button>
+    <dialog ref="dialog" class="team-matrix-dialog" :class="{ 'is-embedded': embedded }" :open="embedded || undefined"
+      aria-labelledby="team-matrix-title" @close="closed" @click.self="embedded ? null : dialog.close()">
+      <header class="team-matrix-header"><h2 id="team-matrix-title">当前队伍养成对比</h2><button v-if="!embedded" type="button" autofocus @click="dialog.close()">关闭</button></header>
+      <div v-if="opened || embedded" class="team-matrix-body">
         <TeamMatrixConfig :attributes="attributes" :fixed="fixed" :chain-values="chainValues" :disabled="loading" @toggle-fixed="toggleFixed" @set-fixed="setFixed" @toggle-chain="toggleChain" @reset="resetConfig" />
         <div class="team-matrix-controls">
           <label>图表指标<select v-model="metric" @change="changeMetric"><option v-for="item in TEAM_MATRIX_METRICS" :key="item.key" :value="item.key">{{ item.label }}</option></select></label>

@@ -2,9 +2,9 @@
  "schema": "ww-baseline/1",
  "id": "rotation/plan_jin_60s_ref",
  "plan": "plan_jin_60s_ref",
- "why": "参考轴·今折守 61.3s（同上；`jin60_ref`，112 行）｜轴 112 行 / 末行 61.3 秒 / 命中 153 次 / KPI 3928797（raw 3928796.688390）",
+ "why": "参考轴·今折守 61.3s（同上；`jin60_ref`，112 行）｜轴 112 行 / 末行 61.3 秒 / 命中 153 次 / KPI 3863026（raw 3863025.697451）",
  "expect": {
-  "kpi": 3928797,
+  "kpi": 3863026,
   "hitCount": 153
  },
  "authoritative": "本卡实测（`baseline-gen` 用当前引擎复算 `plan_jin_60s_ref`）：KPI / hitCount 就是权威值；★ 它不是 C5 双基线 —— 与 `plan_jin` 的 1,091,341 不是同一个东西（那条 48 行 / 27.8 秒）",

@@ -25,6 +25,30 @@ test('单角色图表按主伤害类型汇总，保留未知项，支持角色�
   ])
 })
 
+test('角色伤害分布计入该角色触发的异常效应持续伤害', () => {
+  const effects = [
+    { t: 1, name: '光噪效应', dmg: 40, ticks: 1 },
+    { t: 2, name: '光噪效应', dmg: 15, ticks: 1 },
+    { t: 3, name: '霜渐效应', dmg: 25, ticks: 1 },
+  ]
+  const owners = [
+    { index: 0, owner: 'zan', by: 'zan' },
+    { index: 1, owner: '', by: '菲比' },
+    { index: 2, owner: '赞妮', by: 'zan' },
+  ]
+  const zan = characterDamageByType(hits, member, effects, owners)
+  assert.deepEqual(zan.map(item => [item.type, item.damage]), [
+    ['共鸣解放', 60], ['光噪效应', 40], ['重击', 30], ['霜渐效应', 25], ['未记录类型', 10],
+  ])
+  assert.ok(Math.abs(zan.reduce((total, item) => total + item.share, 0) - 1) < 1e-12)
+  // 只有同角色归属的效应进入该角色；其他角色触发的效应不串账。
+  const fei = characterDamageByType(hits, { key: 'fei', name: '菲比' }, effects, owners)
+  assert.deepEqual(fei, [
+    { type: '共鸣解放', damage: 100, share: 100 / 115 },
+    { type: '光噪效应', damage: 15, share: 15 / 115 },
+  ])
+})
+
 test('伤害总览实际渲染角色分布入口', async t => {
   const server = await componentServer(t)
   const { default: Summary } = await server.ssrLoadModule('/src/layout/TopSummaryBar.vue')

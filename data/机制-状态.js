@@ -489,9 +489,8 @@ window.DATA_STATES_GENERIC = [
       + "重复消耗按「再开一段 10 跳」处理（原文未写「新获得是否重置计时」）；"
       + "③ 春生的生命门 `hpPct < 1` 在**消耗那一刻**判一次 —— 引擎没有「治疗回升 HP」这条通路（C677 只有 damaged/revive 写账），"
       + "所以中途 HP 不会因治疗而变满，判一次与逐刻判等价。"
-      + "★ 未建（缺事件源/缺时长，登记 98 号 §53）：【翾舞】的「每隔一定时间」仍缺时长（**不猜**）；"
-      + "「为山河水境内登场角色回复生命值」所需的**场地窗口**已由 parallel/sf 接上（`DATA_FIELDS['山河水境']`，`r1` 展开 30 秒），"
-      + "但「每隔一定时间」这一句原文没有数值可写 ⇒ 这一跳**仍不建**；【润物】的 25 秒之外没有别的获取源。",
+      + "★ 翾舞治疗事件已由 `xw1.heal:{flat:0}` 接入（1110.json skill[5]）：原文没给治疗量，记 0、不猜数字，"
+      + "但真实治疗事件会点亮栖霞饮露【生漪】；【重明照影】6 秒窗仍由本块 `xw1` pre 规则 + `ss_shanhe_er_dmg` 声明规则接入。",
   },
 ];
 
@@ -1057,15 +1056,28 @@ window.DATA_STATES = {
         why: "固有【沉契凝锁】 —— 施放共鸣解放或刻心念后 8 秒内，施放延奏技能才触发协契增伤",
       },
       {
-        on: "hit", phase: "after", when: { skill: "延1" }, if: "duet && duet.stacks > 0",
+        on: "hit", phase: "pre", when: { skill: "延1" },
+        if: "duet && (duet.isHeld(self, t) || (flag && duet.stacks > 0))",
         set: { xieqi: "t + 30" },
         buff: [{
           id: "suo_xieqi_elem", name: "锁暝协契·导电增伤", zone: "elem", elemType: "导电",
-          value: "0.30 + 0.20*min(2,duet.stacks)", dur: 8, forNext: true, scope: "team", who: "锁暝协契",
-          if: "t < res.outroWin",
-          why: "固有【沉契凝锁】 —— 拥有同奏并施放延奏技能 → 获得协契 30s；协契期间延奏使下一位登场角色导电伤害加成+30%，每层同奏增益额外+20%（最多+40%），8s",
+          value: "0.30 + 0.20*min(2,duet.stacks)", dur: 8, forNext: true, offOnLeave: "afterEnter", scope: "team", who: "锁暝协契",
+          if: "t < res.outroWin || res.xieqi > t",
+          why: "固有【沉契凝锁】 —— 拥有同奏并施放延奏技能 → 获得协契 30s；协契窗口内（r01/a10 后 8s 或协契期间）延奏使下一位登场角色导电伤害加成+30%，每层同奏增益额外+20%（最多+40%），8s",
         }],
-        why: "固有【沉契凝锁】 —— 延奏技能 + 同奏 → 协契 30 秒",
+        why: "固有【沉契凝锁】 —— 拥有同奏并施放延奏技能 → 协契 30 秒",
+      },
+      // ---------- 延奏【伞机鸣动】：下一位登场角色导电伤害加深 20%；拥有【同奏增益】时额外共鸣技能伤害加深 25% ----------
+      {
+        on: "hit", phase: "pre", when: { skill: "延1" },
+        if: "duet && duet.stacks > 0",
+        buff: [{
+          id: "suo_outro_skilldeep", name: "锁暝延奏·下一位登场角色共鸣技能加深25%(8s)",
+          zone: "skilldeep", type: "共鸣技能", value: 0.25, dur: 8, forNext: true,
+          offOnLeave: "afterEnter", scope: "team", who: "锁暝",
+        }],
+        why: "1312.json 延奏【伞机鸣动】：「下一位登场角色导电伤害加深20%，拥有【同奏增益】时，共鸣技能伤害加深25%，效果持续8秒。若切换至其他角色则该效果提前结束。」"
+          + "导电 20% 由静态条目 suo_outro_elem 承担；本条补同奏增益存在时的共鸣技能 25%。",
       },
     ],
     note: "C1/C4/C5 是静态 BUFFS（suo_c1_mult / suo_c4_atk / suo_c5_mult）；C2/C3 的同奏侧写留在同奏系统（B9 统一收）；" +
@@ -2738,13 +2750,15 @@ window.DATA_STATES = {
         why: "「使队伍中除爱弥斯以外的角色造成的伤害提升10%，持续20秒」—— 每人一条独立 id（`aim_mode_<角色>`）",
       },
       {
-        on: "hit", phase: "pre", anyChr: true, when: { applied: ["震谐·偏移"] },
+        on: "hit", phase: "after", anyChr: true, when: { appliedReal: ["震谐·偏移"] },
         if: "mode === '震谐' && res.aimUntil > 0 && t <= res.aimUntil && hasBuff('aim_mode_' + evChr)",
         buff: [{ id: "aim_mode_{forChr}", zone: "deep", value: 0.20, start: "res.aimStart", end: "res.aimUntil",
           forChr: ["{evChr}"], scope: "team", who: "爱弥斯",
           name: "爱弥斯·共鸣模态({mode})·全伤加深20%" }],
-        why: "震谐模态 ——「该角色附加【震谐·偏移】后提升至20%」；`when.applied` 只认 `applyOffset`"
-          + "（旧代码的收集口径 —— 琳奈那种 `offsetMode` 自动附加的不算，实测不升级）",
+        // ★ 2026-12-15 修复：`when.applied` 只认 `applyOffset` 声明，不认 `offsetMode`（琳奈按模态自动附加）
+        //   ⇒ 震谐升级臂在真实队伍里结构性不触发。改到 `phase:"after"` 读 `when.appliedReal`
+        //   （TL.applyEffects 实跑落进目标状态的那一笔）：琳奈 a51 等真附加后，该角色加深升到 20%。
+        why: "震谐模态 ——「该角色附加【震谐·偏移】后提升至20%」；`when.appliedReal` 认本事件真实附加的【震谐·偏移】（含 offsetMode）",
       },
       {
         on: "hit", phase: "pre", anyChr: true, when: { declEff: ["聚爆效应"] },
@@ -2888,8 +2902,11 @@ window.DATA_STATES = {
         //   同时改成 `anyChr:true`：补层可能发生在**队友的事件**里（那一拍没有爱弥斯的规则求值）。
         if: "wears('clqz') && byChr === self",
         buff: [{ id: "clqz_p5c", zone: "crit", value: 0.20, dur: 8, forChr: ["爱弥斯"], thisHit: true,
-          name: "长路启航之星5件套·暴击+20%(震谐·偏移/聚爆效应8s)", who: "套装" }],
-        why: "clqz.p5 ——「角色为敌人添加【聚爆效应】或【震谐·偏移】时，自身暴击提升20%…持续8秒」；"
+          name: "长路启航之星5件套·暴击+20%(震谐·偏移/聚爆效应8s)", who: "套装" },
+          // ★ 2026-12-15 修复：原文同句还有「热熔伤害提升 20%」半条（对照达妮娅 clqz_p5a+p5b 两半齐）。
+          { id: "clqz_p5e", zone: "elem", elemType: "热熔", value: 0.20, dur: 8, forChr: ["爱弥斯"], thisHit: true,
+          name: "长路启航之星5件套·热熔伤害+20%(震谐·偏移/聚爆效应8s)", who: "套装" }],
+        why: "clqz.p5 ——「角色为敌人添加【聚爆效应】或【震谐·偏移】时，自身暴击提升20%，热熔伤害提升20%…持续8秒」；"
           + "`appliedReal` 只认真的落进目标状态的那次（3 秒窗口挡掉 / 跳过效应都不算）",
       },
       // ---------- v545（J-109）：C1「轨迹封存·聚爆」—— 击败带【聚爆轨迹】的目标后把轨迹层数带到下一次直接伤害 ----------
@@ -3329,6 +3346,7 @@ window.DATA_STATES = {
     res: {
       wide: { label: "广域观测模式", flag: true, init: false, note: "变1 或 位势转换成功 → 打开 30 秒；到点回基准并清空相对动能" },
       wideUntil: { label: "广域观测截止时刻", max: 1e9, init: -1, note: "存时间戳" },
+      moFieldUntil: { label: "谐振场截止时刻", max: 1e9, init: -1, note: "变1 / z11 / r01 展开谐振场 → t+25；r11 仅当已存在谐振场时转为强谐振场并清为 -1" },
       jing: { label: "静质量能", max: 100, init: 100 },
       xiang: { label: "相对动能", max: 100, init: 100 },
       jingGain: { label: "静质量能每段获取（原文未给·占位）", max: 1000, init: 10, note: "旧 MONING.gain = 10，非官方数值" },
@@ -3356,7 +3374,7 @@ window.DATA_STATES = {
       // ---------- 变奏技能 → 直接进入广域观测（顺带开谐振场） ----------
       {
         on: "hit", phase: "pre", when: { skill: "变1" },
-        set: { wide: true, wideUntil: "t + 30", jing: 0, xiang: 0 },
+        set: { wide: true, wideUntil: "t + 30", jing: 0, xiang: 0, moFieldUntil: "t + 25" },
         field: { harm: "t + 25", boostAdd: "chain >= 2 ? 0.2 : 0" },
         // ★ v402 迁移批 2-5：原来这里还挂着 `buff:[{from:"mo_r1_crit/cdm/fix"}]` 三条 ——
         //   那三条静态条目 **v366（32 号 Q8）已按原文删除**（1209.json【谐振场】只有
@@ -3389,7 +3407,7 @@ window.DATA_STATES = {
       },
       {
         on: "hit", phase: "pre", when: { skill: "z11" }, if: "!res.wide && res.jing >= 100",
-        set: { jing: 0, wide: true, wideUntil: "t + 30", xiang: 0 }, gain: { z11: 1 },
+        set: { jing: 0, wide: true, wideUntil: "t + 30", xiang: 0, moFieldUntil: "t + 25" }, gain: { z11: 1 },
         field: { harm: "t + 25", boostAdd: "chain >= 2 ? 0.2 : 0" },
         // ★ v402：同上 —— `buff:[{from:"mo_r1_crit/cdm/fix"}]` 已删（条目 v366 按原文删除，引用一直没有效果）
         why: "共鸣回路【质能等价】—— 【静质量能】满 100 时施放重击·位势转换，进入【广域观测】并展开【谐振场】",
@@ -3445,11 +3463,35 @@ window.DATA_STATES = {
       //       不是「提升**效果**」→ 与露帕【追猎】「热熔伤害加成提升10%…3 名热熔时额外增加 10%」= `0.10 + 0.10`
       //       同族加算；「效果额外提升N%」那一族（丽贝卡 C4 30%→48%／椿 酣梦／今汐 韶光）才做放大。
       //     ⚠ 三条开窗规则（变1 / z11 / r01·r11）的 `boostAdd` 必须同口径 —— C473 常驻断言钉住（漏改一条 = 判红）。
+      // ★ 2026-12-15 修复：r01 = 谐振场展开 ⇒ 写入谐振场截止时刻（窗口开点 t + 25；供 r11 判断「已存在谐振场」）。
+      {
+        on: "hit", phase: "pre", when: { skill: "r01" },
+        set: { moFieldUntil: "t + 25" },
+        why: "谐振场展开（r01）—— 记录谐振场截止时刻（25 秒）；r11 仅当该窗口内才转为强谐振场",
+      },
       {
         on: "hit", phase: "pre", when: { skills: ["r01", "r11"] },
+        // ★ 2026-12-15 修复：强谐振场只在「施放 r11 时已存在谐振场」才展开（原文 skill[3]「施放该技能时，
+        //   若已存在谐振场，随后将其摧毁并展开强谐振场」）；r01 本身 = 谐振场展开（上面那条开窗）。
+        if: "code !== 'r11' || res.moFieldUntil >= t",
         field: { harm: "t + 25", boostAdd: "chain >= 2 ? 0.2 : 0" },
+        buff: [{ id: "mo_strong_def", zone: "defPct", value: 0.20, dur: 25, scope: "team", who: "莫宁",
+          if: "code === 'r11'", name: "莫宁·强谐振场·全队防御+20%(25s)" }],
         why: "共鸣回路【谐振场】/【强谐振场】——「展开持续 25 秒」「范围内所有角色【偏谐值】累积效率提升 50%」（HARM_GAUGE.fieldBoost）"
-          + "；★ v454 C2 后半条：2 链起「还会使…偏谐值累积效率额外提升 20%」→ `boostAdd`（强谐振场原文「继承谐振场的…偏谐值累积效率提升效果」，同一口径）",
+          + "；★ v454 C2 后半条：2 链起「还会使…偏谐值累积效率额外提升 20%」→ `boostAdd`（强谐振场原文「继承谐振场的…偏谐值累积效率提升效果」，同一口径）"
+          + "；★ 2026-12-15：强谐振场「防御提升 20%」（全队 25 秒）由本规则 buff 承担，且 r11 须在谐振场存在时施放",
+      },
+      // ★ 2026-12-15 修复：r11 展开强谐振场时摧毁已有谐振场 ⇒ 关窗（哨兵 -1；排在强谐振场规则之后）。
+      {
+        on: "hit", phase: "pre", when: { skill: "r11" }, if: "res.moFieldUntil >= t",
+        set: { moFieldUntil: -1 },
+        why: "强谐振场展开时摧毁已有谐振场 —— 关闭谐振场窗口（哨兵 -1），顺序在强谐振场规则之后",
+      },
+      // ---------- C3：分布式阵列 → 回复 100 点相对动能（每 25 秒 1 次） ----------
+      {
+        on: "hit", phase: "pre", chainMin: 3, when: { skill: "e11" }, icd: 25,
+        gain: { xiang: "min(100, res.xiang + 100) - res.xiang" },
+        why: "共鸣链 C3【递归的蓝图】——「施放共鸣技能·分布式阵列时，额外回复自身25点协奏能量，并回复100点【相对动能】，每25秒可触发1次」",
       },
     ],
     note: "【干涉标记】→ 队伍增益那段仍在引擎里（跨系统桥，26 号 §4.3 登记）；**边界（v401 写清）**：" +
@@ -9194,14 +9236,14 @@ window.DATA_STATES = {
       {
         on: "hit", phase: "pre", when: { skill: "延1" }, if: "mode === '集谐'",
         buff: [{ id: "da_yy_jx_{forChr}", zone: "deep", value: 0.15, start: "res.jxStart", end: "res.jxUntil",
-          forNext: true, scope: "team", who: "达妮娅", name: "达妮娅延奏·下一位全伤加深15%(16s)" }],
+          forNext: true, offOnLeave: "afterEnter", scope: "team", who: "达妮娅", name: "达妮娅延奏·下一位全伤加深15%(16s)" }],
         why: "延奏·集谐模态 ——「使**下一位登场角色**造成的伤害加深15%，持续16秒」（`forNext` = 轴里下一行）",
       },
       {
         on: "hit", phase: "pre", anyChr: true, when: { applied: ["集谐·偏移"] },
         if: "mode === '集谐' && res.jxUntil > 0 && t <= res.jxUntil && hasBuff('da_yy_jx_' + evChr)",
         buff: [{ id: "da_yy_jx_{forChr}", zone: "deep", value: 0.40, start: "res.jxStart", end: "res.jxUntil",
-          forChr: ["{evChr}"], scope: "team", who: "达妮娅", name: "达妮娅延奏·下一位全伤加深40%(16s)" }],
+          forChr: ["{evChr}"], offOnLeave: "afterEnter", scope: "team", who: "达妮娅", name: "达妮娅延奏·下一位全伤加深40%(16s)" }],
         why: "同一句原文的后半 ——「该角色附加【集谐·偏移】后，伤害加深提升至40%」。"
           + "★ `hasBuff('da_yy_jx_' + evChr)` = 「这次附加偏移的人是不是我发出去的那位」"
           + "（旧内联是 `dyNext.get(ev.chr)`，身份只认轴里记着的那一个）；`when.applied` 只认 `applyOffset`"
@@ -9737,10 +9779,16 @@ window.DATA_STATES = {
         why: "共鸣回路【诸相心生】+ 旧内联 `Math.min(100, ying + 60)` —— 变奏技能·应世相/诸相同奏施放后获得 60 点【应世心】"
           + "（上限 100，声明侧 `res.ying.max` 负责夹）",
       },
-      // ---------- ② 照世心：变奏技能·照世相（变5/变6）+300（上限 300）----------
+      // ---------- ② 照世心：变奏技能·照世相（变5/变6）+300（上限 300）；同奏模态另直接进入统御众机 ----------
       {
-        on: "hit", phase: "pre", when: { skills: ["变5", "变6"] }, gain: { zhao: 300 },
-        why: "旧内联 `Math.min(300, zhao + 300)` —— 变奏技能·照世相/诸相同奏施放后获得 300 点【照世心】（上限 300）",
+        on: "hit", phase: "pre", when: { skills: ["变5", "变6"] },
+        gain: { zhao: 300 },
+        set: {
+          tongyu: "mode === '同奏' ? true : res.tongyu",
+          tongyuUntil: "mode === '同奏' ? t + 13 : res.tongyuUntil",
+        },
+        why: "旧内联 `Math.min(300, zhao + 300)` —— 变奏技能·照世相/诸相同奏施放后获得 300 点【照世心】（上限 300）；"
+          + "共鸣模态·同奏：「施放变奏技能·照世相或变奏技能·照世相·诸相同奏时，心将直接进入统御众机状态」",
       },
       // ---------- ③④ 统御众机：e03 进入（13 秒窗）/ z06·z07 退出 ----------
       {
@@ -10223,10 +10271,14 @@ window.DATA_STATES = {
         note: "上限 3（skill[2]）；见心获得 3 点（C2 无常世再回 3）；普攻·居合每次消耗 1 点（>0 才消耗）。默认满值" },
       ch: { label: "淬寒·枯霜", max: 3, init: 3,
         note: "上限 3 层（skill[2]）；每次普攻·居合消耗武霜时 +1；重击·枯霜·预求身消耗 3 层并 +1【锻雪·归刃】。默认满值" },
-      dg: { label: "锻雪·归刃", max: 3, init: 3, skillPool: true,
-        note: "上限 3 点（skill[2]）。重击·枯霜·预求身 +1；无常世（4 秒脱战，<1 时 +1；C2 改 +3）；"
+      // ★ 2026-12-15 修正（0 链 01绯洛穗轴开局 3 层异常）：锻雪·归刃的起手不能一律按上限 3 给。
+      //   原文 skill[7] 无常世：脱战/恢复意识后非战斗 4 秒，0/1 链仅在 dg<1 时回复 1 点；C2 起改为回复 3 点。
+      //   因此默认起手按链：0/1 链 = 1 点，2 链及以上 = 3 点；轴行 fxDg 仍可手填覆盖（写 0 = 显式从 0 起）。
+      dg: { label: "锻雪·归刃", max: 3, init: "chain >= 2 ? 3 : 1", skillPool: true,
+        note: "上限 3 点（skill[2]）。重击·枯霜·预求身 +1；无常世（脱战/恢复意识 4 秒：0/1 链 dg<1 时 +1，C2 起改 +3）"
+          + "⇒ 默认起手 0/1 链 = 1 点、2 链起 = 3 点（不再一律满值 3）；"
           + "归刃 r11 若拥有 3 点则消耗所有（`skillPool:true` ⇒ 引擎的『每点 +795.24%』倍率池读**本资源**，"
-          + "轴行「资源」列 > 0 时仍以手填为准）。默认满值，轴行填 0 = 显式 0（= 旧口径 994.05% 基础）" },
+          + "轴行「资源」列 > 0 时仍以手填为准）。轴行 fxDg 可手填起手值（填 0 = 显式从 0 起，= 旧口径 994.05% 基础）" },
       fxOutAt: { label: "绯雪·脱离战斗/恢复意识时刻", max: 9999, init: "axisVal('fxOutAt')",
         note: "无常世「每次脱离战斗状态或恢复意识后，处于非战斗状态达到4秒时…」的时刻；-1（默认）= 不建模" },
       fxOutDone: { label: "无常世·已触发", flag: true, init: false,
@@ -10386,7 +10438,7 @@ window.DATA_STATES = {
         on: "hit", phase: "beforeHit", when: { skills: ["r01", "a21"] },
         if: "target['霜冻效应'] >= 10",
         targets: [
-          { name: "霜冻效应", add: -10 },
+          { name: "霜冻效应", take: 10 },
           { name: "霜结", add: 1, dur: 2 },
         ],
         why: "共鸣回路【万世霜天】第 2 条 ——「预求我身·见心（r01）和普攻·居合（a21）命中目标时，若目标【霜冻效应】层数" +
@@ -11563,25 +11615,22 @@ window.DATA_STATES = {
       //    共鸣效率」）⇒ `erConvOwner:"穗穗"`。值在命中遍由 `zoneValOf()` 现算（本数据的 `value:0` 只是占位，
       //    诊断面板会显示 0 —— 已登记边界）。
       //  ④ 6 秒窗 = 原文给的数；`thisHit:true` ⇒ 消耗那一拍**自己的命中**就吃（「…后，攻击提升」）。
-      //  ⑤ **不建【烟岚】的获取链路**（缺 code + 缺时长，不猜）：【翾舞】在技能库里**没有 code**
-      //    （穗穗 20 条技能里没有它）；「飞仙演舞**一定时间**后进行第 N 次【翾舞】」没给时长；
-      //    【仙游碧落】状态也没建 ⇒ 拿不到「授予时刻」。改用轴级输入 `ssYanlan`（授予时刻，默认 **-1 = 不授予**）
-      //    ＋原文的 **14 秒**（这一段原文给了时长，所以 14 秒照接、不猜）。
-      //  ⑥ 「【烟岚】被移除时移除攻击提升」「切换至其他角色则提前移除」：与 ⑤ 同一缺口（烟岚状态不存在 ⇒
-      //    没有「移除」这个事件）⇒ 攻击提升按 6 秒自然到期（最多高估到 6 秒，登记在报告 §4）。
+      //  ⑤ **获取链已由 C850 接通**：首次【翾舞】给本拍登场者 ready 标记，ready 持有人下一次延奏
+      //    给下一个角色 14 秒【烟岚】；轴级输入 `ssYanlan` 仅保留为旧存档/单卡兼容覆盖（默认 -1 = 不覆盖）。
+      //  ⑥ 烟岚与攻击窗都带 `offOnLeave:true`：切人即按原文提前移除，攻击提升不会在离场后残留。
       {
         on: "effectConsume", anyChr: true,
-        if: "axisVal('ssYanlan') >= 0 && t >= axisVal('ssYanlan') && t <= axisVal('ssYanlan') + 14",
+        if: "(axisVal('ssYanlan') >= 0 && t >= axisVal('ssYanlan') && t <= axisVal('ssYanlan') + 14) || buffOnFor('ss_yanlan_' + consumeBy, consumeBy)",
         when: { effect: ["光噪效应", "聚爆效应", "霜渐效应", "霜冻效应", "风蚀效应", "电磁效应", "虚湮效应", "电磁爆发"] },
         buff: [{
-          id: "ss_yanlan_er_atk", zone: "atk", value: 0, dur: 6, forChr: ["{consumeBy}"], thisHit: true,
+          id: "ss_yanlan_er_atk", zone: "atk", value: 0, dur: 6, forChr: ["{consumeBy}"], thisHit: true, offOnLeave: true,
           erConv: { base: 200, per: 0.12, gain: 0.1, cap: 50 }, erConvOwner: "穗穗",
           name: "穗穗·烟岚：消耗效应者攻击+0.1%/超200%ER÷0.12(上限50%,6s)",
         }],
         why: "延奏【渌水盈盈】·【烟岚】——「持有【烟岚】的角色**消耗目标【异常效应】或【电磁爆发】层数后**，攻击提升：" +
           "穗穗自身共鸣效率大于200%时，每超过0.12%的共鸣效率计算为0.1%的攻击提升，上限50%，持续6秒」。" +
-          "触发源 = 真实消耗事件（`on:\"effectConsume\"`）；收益 = 消耗者本人；烟岚授予时刻走轴级输入 `ssYanlan`" +
-          "（缺【翾舞】code 与「一定时间」⇒ 不猜，默认 -1 = 不建模）。",
+          "触发源 = 真实消耗事件（`on:\"effectConsume\"`）；收益 = 消耗者本人；默认要求实际持有 `ss_yanlan_{forChr}` 14 秒实例，" +
+          "旧轴级输入 `ssYanlan` 仅作显式兼容覆盖；攻击窗 `offOnLeave` 与烟岚同步切人闭合。",
       },
       // ------------------------------------------------------------------
       //  ㉞ 固有【近水纳天光】第二段（v459 M3a · 1110.json skill[6] 逐字）
@@ -11649,6 +11698,38 @@ window.DATA_STATES = {
         why: "延奏【渌水盈盈】「施放时，若当前场上存在【山河水境】，则穗穗进入【仙游碧落】状态」＋"
           + "「【仙游碧落】持续30秒」——本规则只落状态（进入时刻 / 截止 / 世代 / 已翾舞次数归 0），"
           + "定时派生由引擎 `autoSeq` 执行器按 `ssXwFfx` 档位与 `ssXwIv` 间隔排程（C697）。",
+      },
+      // ------------------------------------------------------------
+      //  ★ C850：≥600 芳菲的【烟岚】获取链 —— 首次翾舞标记 → 下次延奏授予 → 消耗效应触发
+      // ------------------------------------------------------------
+      //  原文（1110.json skill[5]）：「第1次【翾舞】时，山河水境内附近队伍中登场角色在穗穗本次
+      //  【仙游碧落】期间获得额外效果：下一次施放延奏技能时，穗穗使下一个登场角色获得【烟岚】，
+      //  持续14秒。持有【烟岚】的角色消耗目标【异常效应】或【电磁爆发】层数后，攻击提升…
+      //  【烟岚】被移除时移除攻击提升效果，若切换至其他角色则提前移除【烟岚】。」
+      //  ① 首次翾舞（`xwDone===1`）只给**本拍登场者**一枚直到本次仙游碧落结束的 ready 标记；
+      //  ② 该标记持有人下一次延奏时，消耗 ready 并给 `forNext` 14 秒烟岚；`offOnLeave` 管切人提前移除；
+      //  ③ 消耗效应仍走真实 `effectConsume`，收益给实际持有人 `consumeBy`，6 秒攻击窗同样 `offOnLeave`。
+      {
+        on: "hit", phase: "pre", when: { skill: "xw1" },
+        if: "res.xwDone === 1 && res.ffxSpent >= 600 && field.山河水境.open && onfield !== ''",
+        buff: [{
+          id: "ss_yanlan_ready_{forChr}", zone: "utility", value: 1,
+          start: "t", end: "res.xwUntil", forChr: ["{onfield}"],
+          name: "穗穗·600芳菲：下次延奏授予烟岚",
+        }],
+        why: "1110.json skill[5] ≥600芳菲 ——「第1次【翾舞】时…登场角色…获得额外效果：下一次施放延奏技能时，"
+          + "穗穗使下一个登场角色获得【烟岚】」；ready 标记只给首次翾舞的本拍登场者，存续到本次仙游碧落结束。",
+      },
+      {
+        on: "hit", phase: "after", anyChr: true, when: { skills: ["延1"] },
+        if: "buffOnFor('ss_yanlan_ready_' + evChr, evChr)",
+        buff: [
+          { id: "ss_yanlan_{forChr}", zone: "utility", value: 1, dur: 14, forNext: true, offOnLeave: "afterEnter",
+            name: "穗穗·烟岚(14s)" },
+          { id: "ss_yanlan_ready_{forChr}", off: true, forChr: ["{evChr}"] },
+        ],
+        why: "1110.json skill[5] ≥600芳菲 —— ready 持有人「下一次施放延奏技能时，穗穗使下一个登场角色获得【烟岚】，"
+          + "持续14秒」；`forNext` 的收件人由轴级下一位不同角色解析，`offOnLeave` 实现切人提前移除。",
       },
       // ------------------------------------------------------------
       //  ★ feixue-suisui-buff-gates：每次【翾舞】开 6 秒【重明照影】，并门控山河水境额外伤害
@@ -11843,8 +11924,8 @@ window.DATA_STATES = {
     //        暂停段**不计入**时钟（引擎 `_xwWhen` 只在「穗穗不是登场角色」的时间上走表）；
     //      · 「山河水境不存在时，**退出**【仙游碧落】状态」= **终止**（场地到期 / 未展开 ⇒ 链死）；
     //      · 再次延奏 = **重新起算**（世代号 +1、四个 res 重写，见上一条规则）。
-    //  ★ 未建模（登记 98 号）：【翾舞】的「回复生命值」（量原文未给 ⇒ 与延1 同一处置记 0，不猜数字）。
-    //    【重明照影】6 秒窗已由本块 `xw1` pre 规则 + `ss_shanhe_er_dmg` 声明规则接入（feixue-suisui-buff-gates）。
+    //  ★ 治疗事件已由 `xw1.heal:{flat:0}` 接入：原文没给治疗量 ⇒ 量记 0、不猜数字，但事件真实派发，
+    //    栖霞饮露【染雪色】+【生漪】可在同一【翾舞】后成立；【重明照影】6 秒窗由本块 `xw1` pre 规则接入。
     //  ★ 引擎侧不认角色名：执行器只读这张声明 + 两处字面轴级输入（`ssXwFfx` / `ssXwIv`，
     //    schema-check S5 的双向对账要求「有字面读取点」）。
     autoSeq: [{
@@ -13744,7 +13825,7 @@ window.DATA_STATES = {
         //     （实测：r1 伤害从 336 掉回 273 = 未加成档）。原文「命中后」= 伤害之后 ⇒ `after` 才是对的档。
         on: "hit", phase: "after", when: { skills: ["r1"] },
         if: "chain < 6 && target['风蚀效应'] > 0",
-        target: { name: "风蚀效应", add: "-1e9" },
+        target: { name: "风蚀效应", add: "-1e9", consume: false },
         why: "技能 desc ——「命中后会清空目标拥有的【风蚀效应】」（六链由 mingzuo C6「不再清空」覆盖 ⇒ 本条只在链 <6 生效）",
       },
       // ---------- v557（J-110 套装部分）：流云逝尽之空 p5 —— 触发面从「技能白名单」改成**逐事件真附加** ----------
@@ -14330,6 +14411,8 @@ window.DATA_DUET = {
   stacksMax: 2,      // 【同奏增益】基础层数上限（每层 30 秒、每层 +3% 最终伤害）
   stackDur: 30,
   perStack: 0.03,
+  // 引擎跨系统辅助逻辑的归属角色键（引擎不写死角色名比较，统一从本表取）
+  aux: { lily: "莉莉", xin: "心" },
   chars: {
     "今汐": {
       gainOn: ["e41", "e42"],   // 惊龙破空 = 熠日 e41 + 炳星 e42（同一次施放，两个伤害条）
@@ -14340,11 +14423,18 @@ window.DATA_DUET = {
       gainOn: ["r01"],
       icd: 25,
       maxProvide: 1,            // 原文「锁暝自身可提供的【同奏增益】上限1层」
+      // 响应同奏时，本次变奏替换为对应的「同奏」版本（念起→锁妄念·同奏 / 念深→旋雷破·同奏）
+      respReplace: { "变1": "变3", "变2": "变4" },
       // ★ v416 迁移批 4-2：响应同奏时打哪条计数标记 —— 引擎不认识角色名，只认这个字段
       provideFlag: "suoGiven",  // duet.provideFlag++（旧内联是 `if (chrCN(next)==="锁暝") duet.suoGiven++`）
       why: "1312.json skill[3]：「施放共鸣解放时，锁暝获得【同奏】，持续5秒」；skill[2]：「自身可提供的上限1层」",
     },
     "心": {
+      // 共鸣模态·同奏专属：非「同奏」模态下心不获得同奏、不响应同奏（1311.json 共鸣回路·共鸣模态·同奏）
+      gainMode: "同奏",
+      respondMode: "同奏",
+      // 响应同奏时，本次施放的变奏技能替换为对应的「诸相同奏」版本（伤害倍率/技能类型随之变化）
+      respReplace: { "变2": "变3", "变5": "变6" },
       // ★ parallel/heart（C688）：**清掉遗留的 r02 映射** —— 旧值 `["r01","r02"]` 把「万阙垂天 / 飞阙」
       //   当成了「转相」。核过技能库（`data\角色-技能.js` 心 40 条）：真正承载【转相】的是独立 code
       //   **`转相`**（`name:"共鸣解放·转相"`，mult 0 / hits [0]，J-106 起的形态切换零伤行）；
@@ -14395,8 +14485,8 @@ window.DATA_DUET = {
   gates: [
     // ---------- ① 同奏增益层数上限（循环前算一次）----------
     {
-      id: "xin_c6_cap", on: "cap", slot: "xinElec", chainMin: 6, capAdd: 1,
-      why: "1311.json mingzuo C6【不教朝月负今人】·同奏：「队伍中的角色【同奏增益】效果的层数上限额外增加1层」",
+      id: "xin_c6_cap", on: "cap", slot: "xinElec", chainMin: 6, when: { mode: "同奏" }, capAdd: 1,
+      why: "1311.json mingzuo C6【不教朝月负今人】·同奏：「队伍中的角色【同奏增益】效果的层数上限额外增加1层」（仅共鸣模态·同奏）",
     },
     {
       id: "suo_c6_cap", on: "cap", slot: "duetSide", chainMin: 6, capFloor: 4,
@@ -14417,9 +14507,9 @@ window.DATA_DUET = {
     },
     // ---------- ③ 心 C6：响应同奏额外 +1 层 ----------
     {
-      id: "xin_c6_respond", on: "respond", slot: "xinElec", chainMin: 6, stackAdd: 1,
+      id: "xin_c6_respond", on: "respond", slot: "xinElec", chainMin: 6, when: { mode: "同奏" }, stackAdd: 1,
       why: "1311.json mingzuo C6·同奏：「队伍中的角色响应同奏时，队伍中的角色额外获得1层【同奏增益】，持续30秒，" +
-        "该效果无法叠加」（引擎按「上限内 +1 层」建模）",
+        "该效果无法叠加」（引擎按「上限内 +1 层」建模；仅共鸣模态·同奏）",
     },
     // ---------- ④ 锁暝 C3：施放变1/变2 → 额外 1 层（25 秒一次；满额时仅刷新时长）----------
     {
@@ -14442,7 +14532,7 @@ window.DATA_DUET = {
     {
       id: "suo_c2_cast", on: "cast", slot: "duetSide", chainMin: 2, when: { skills: ["延1"] },
       buff: { id: "suo_c2_cdm_next", name: "锁暝2链·下一位爆伤+10%+6%/层(30s)", zone: "cdm",
-        base: 0.10, per: 0.06, perCap: 4, dur: 30, forNext: true, scope: "team" },
+        base: 0.10, per: 0.06, perCap: 4, dur: 30, forNext: true, offOnLeave: "afterEnter", scope: "team" },
       why: "1312.json mingzuo C2：「施放延奏技能时，下一位登场的角色暴击伤害提升10%，每拥有一层【同奏增益】，" +
         "暴击伤害额外提升6%，最多额外提升24%，持续30秒」（24% = 4 层 × 6% → `perCap:4`）",
     },
@@ -15282,19 +15372,15 @@ window.DATA_AXIS_FIELDS = {
           + "持续30秒，该效果无法叠加」。**只认真实消耗**（引擎 `on:\"effectConsume\"`；到期清零与满层自动清零不算）；"
           + "收益落在**消耗者**身上、只作用于**湮灭**伤害。默认接入（按原文）；填「不接入」= 旧口径（成对臂/反向自证用）",
       },
-      // ★ parallel/ssrest（C690）：【烟岚】的**授予时刻** —— 缺 code + 缺时长 ⇒ 轴级输入 + 默认 -1（不猜）。
-      //   原文（1110.json 延奏【渌水盈盈】≥600 菲信段）「第1次【翾舞】时…下一次施放延奏技能时，穗穗使下一个
-      //   登场角色获得【烟岚】，持续14秒」：
-      //     · 【翾舞】在技能库里**没有 code**（穗穗 20 条技能里没有它）；
-      //     · 「飞仙演舞**一定时间**后进行第 N 次【翾舞】」没给时长；【仙游碧落】状态也没建 ⇒ 拿不到授予时刻。
-      //   ⇒ 按「缺外参 ⇒ 轴级输入 + 固定默认」接：只给**时刻**，14 秒用原文给的数（这一段原文给了时长，照接）。
-      //   默认 **-1 = 不授予**（攻击提升永不触发 = 与 v687 之前完全一致）。
+      // ★ C850：`ssYanlan` 只保留为旧存档/单卡兼容覆盖；默认 -1 = 走真实获取链。
+      //   原文（1110.json skill[5] ≥600菲信段）「第1次【翾舞】时…下一次施放延奏技能时，穗穗使下一个
+      //   登场角色获得【烟岚】，持续14秒」。真实链路 = 首次翾舞 ready 标记 → ready 持有人延奏 → forNext 烟岚。
       {
-        key: "ssYanlan", label: "穗穗·【烟岚】授予时刻", type: "number", min: -1, max: 9999, def: -1,
+        key: "ssYanlan", label: "穗穗·【烟岚】授予时刻（兼容覆盖）", type: "number", min: -1, max: 9999, def: -1,
         unit: "秒",
-        note: "【烟岚】被授予的时刻（原文：穗穗延奏时使**下一个登场角色**获得，持续14秒）。缺【翾舞】code 与"
-          + "「飞仙演舞一定时间」⇒ 不建获取链路，只由这里给时刻；-1（默认）= 不建模。填 ≥0 后：该时刻起 14 秒内，"
-          + "**持有者消耗目标异常效应/电磁爆发层数**时按原文给攻击提升（每超 0.12% ER → +0.1%，上限 50%，6 秒）",
+        note: "默认 -1 = 按真实链路获取【烟岚】（首次翾舞标记 → 下次延奏授予下一个角色14秒）。"
+          + "仅旧存档/单卡需要时填 ≥0，显式覆盖授予时刻；该时刻起14秒内，持有者消耗目标异常效应/电磁爆发层数"
+          + "按原文给攻击提升（每超0.12% ER → +0.1%，上限50%，6秒）",
       },
       // ★ parallel/ssc2（C692）：C2（`mingzuo[1]`）**另外两个触发源**的开关 ——
       //   「造成对应异常效应伤害」与「消耗目标【虚湮效应】层数」都按原文接入（原文数齐：50% / 30 秒）；
@@ -15715,7 +15801,8 @@ window.DATA_AXIS_FIELDS = {
   "绯雪": {
     title: "绯雪资源（轴起手值·仅本角色第一条非事件行生效）",
     hint: "雪锈：队伍中的角色附加【霜渐】/【虚湮】时 +1（每名角色仅 1 次，上限 3）；3 链「编入队伍/恢复意识 2 秒后」再 +1。"
-      + "★ 2026-12-10 起：心念/寒意/武霜·居合/淬寒·枯霜/锻雪·归刃 五条也是**真资源**，默认满值（300/300/3/3/3）——"
+      + "★ 2026-12-10 起：心念/寒意/武霜·居合/淬寒·枯霜/锻雪·归刃 五条也是**真资源**；"
+      + "心念/寒意/武霜/淬寒默认满值（300/300/3/3），锻雪·归刃按无常世默认起手（0/1 链 1 点、2 链起 3 点）——"
       + "本行填 0 = 显式从 0 起（Wu 口径「显式 0 优先」）。这里填的是**轴起手值**（仅本角色第一条非事件行生效），之后按原文的获得/消耗/清空自动流转并按上限夹取。"
       + "「条件」列填某资源=N 只开关 Buff 门，不会写层数。",
     fields: [
@@ -15733,8 +15820,9 @@ window.DATA_AXIS_FIELDS = {
         note: "上限 3（skill[2]）。见心 +3（C2 无常世再回 3）；普攻·居合每次 −1（>0 才消耗，附加 3 次霜渐）。默认满值" },
       { key: "ch", row: "fxCh", label: "淬寒·枯霜", type: "int", min: 0, max: 3, def: 3,
         note: "上限 3 层（skill[2]）。普攻·居合消耗武霜时 +1；重击·枯霜·预求身 −3 并 +1 锻雪。默认满值" },
-      { key: "dg", row: "fxDg", label: "锻雪·归刃", type: "int", min: 0, max: 3, def: 3,
+      { key: "dg", row: "fxDg", label: "锻雪·归刃", type: "int", min: 0, max: 3, def: 1,
         note: "上限 3 点（skill[2]）。枯霜 +1；无常世 +1（C2 +3）；归刃 r11 拥有 3 点则消耗所有。"
+          + "默认起手：0/1 链 1 点（无常世 dg<1 回复 1）、2 链起 3 点（C2 改回复 3）；本行填 0 = 显式从 0 起。"
           + "★ 倍率池（r11 每点 +795.24%）默认读**本资源**（轴行「资源」列 > 0 时仍以手填为准，见 `skillPool`）" },
       // ★ dmg-r5-form-c（2026-12-12）：【居合架势】形态位（进战默认 0 = 不在架势；进入事件引擎观测不到 ⇒ 只给起手入口）
       { key: "居合架势", row: "fxJh", label: "居合架势", type: "int", min: 0, max: 1, def: 0,

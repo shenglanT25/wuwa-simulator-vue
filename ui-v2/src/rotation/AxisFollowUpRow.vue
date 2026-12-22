@@ -1,7 +1,6 @@
 <script setup>
-import AxisBuffCell from './AxisBuffCell.vue'
-defineProps({ item: Object, names: Map, batchMode: Boolean, buffEntries: Array })
-const emit = defineEmits(['open', 'locateBuff', 'filterBuff'])
+defineProps({ item: Object, names: Map, batchMode: Boolean })
+const emit = defineEmits(['open'])
 import { formatDamage } from '../format/damage.js'
 const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
 </script>
@@ -19,10 +18,9 @@ const format = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
         <template v-else>{{ names.get(item.hit.chr) ?? item.hit.chr }} · {{ item.hit.name || item.hit.code }}</template>
       </button>
     </td>
-    <AxisBuffCell :entries="buffEntries" @locate="emit('locateBuff', $event)" @filter="emit('filterBuff', $event)" />
+    <td class="row-status"><small>{{ item.kind === 'auto' ? '自动' : item.kind === 'attach' ? '追加' : '未归属' }}</small></td>
     <td></td>
     <td class="row-direct">{{ formatDamage(item.kind === 'unknown' ? item.group.total : item.hit.dmg) }}</td>
     <td></td>
-    <td><small>{{ item.kind === 'auto' ? '自动' : item.kind === 'attach' ? '追加' : '未归属' }}</small></td>
   </tr>
 </template>

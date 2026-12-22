@@ -9,6 +9,7 @@ import { resourceStateSource, observeResourceState } from './resourceStateSource
 import { observeResourceModelRuntime } from './resourceModelRuntimeSource.js'
 import { resourceAnomalySource } from './resourceAnomalySource.js'
 import { observeSpectro } from './spectroTraceSource.js'
+import { observeEffectOwner } from './effectOwnerSource.js'
 import { rowBuffCandidatesSource } from './rowBuffCandidatesSource.js'
 import { rowOverridesSource } from './rowOverridesSource.js'
 import { echoLoadoutSource } from './echoLoadoutSource.js'
@@ -24,6 +25,7 @@ export function factorySource({ data, body, modelLoaderSource }) {
   observeBuffTrace(observation)
   observeBuffWindowTrace(observation)
   observeSpectro(observation)
+  observeEffectOwner(observation)
   observeResourceLedger(observation)
   observeResourceState(observation)
   // ★ B2a：统一资源模型运行时 loader（默认关闭；锚点依赖 observeResourceState 先注入的 `_rsReset();`）
@@ -170,6 +172,19 @@ export function factorySource({ data, body, modelLoaderSource }) {
     ${echoLoadoutSource}
     ${targetQueueSource}
     ${buffWindowTraceSource}
+    function uiAxisList() {
+      const src = window.DATA_UI_AXES && Array.isArray(window.DATA_UI_AXES.presets) ? window.DATA_UI_AXES.presets : [];
+      if (src.length) return src.filter(item => item && item.id).map(item => ({
+        id: item.id, name: item.name || item.id, category: item.category || 'verified',
+        note: typeof item.note === 'string' ? item.note : ''
+      }));
+      return PLANS.filter(plan => !plan.hidden).map(plan => ({ id: plan.id, name: plan.name, category: 'verified', note: '' }));
+    }
+    function uiAxisDefaultId() {
+      if (window.DATA_UI_AXES && window.DATA_UI_AXES.default) return window.DATA_UI_AXES.default;
+      const list = uiAxisList();
+      return list.length ? list[0].id : '';
+    }
     return {
       rowSettings, parseRowOverrides,
       // 轴卡/方案导入与 UI 保存共用同一份资源覆盖归一化；坏输入在返回前拒绝，不落盘。
@@ -199,9 +214,10 @@ export function factorySource({ data, body, modelLoaderSource }) {
         labels: typeof ZONE_LABEL === 'object' ? { ...ZONE_LABEL } : {},
       }),
       catalog: () => ({
-        // ★ 参考轴批（2026-12-05）：hidden:true 的**隐藏参考方案**不进 Vue 的方案目录（与原版
-        //   renderPlanBar 同一口径），用户可见列表一位不变；它们仍可经 preset(id) 取轴（引擎/基准体系用）。
-        presets: PLANS.filter(plan => !plan.hidden).map(({id, name}) => ({id, name})),
+        // ★ 2026-12-15：Vue 轴库只展示 DATA_UI_AXES 的三类轴（已核验 / 待核验；自建轴由本地工作区提供）。
+        //   旧预设 plan_jin / plan_zanfei 与隐藏参考方案仍保留在 PLANS，旧测试/引擎按 id 调用不受影响。
+        presets: uiAxisList(),
+        defaultPresetId: uiAxisDefaultId(),
         axisInputs: AxisIn.fields(),
         targetDefaults: { ...targetDefaults(), hp: null },
         monsters: (window.DATA_MONSTERS ?? []).map(row => ({
@@ -223,10 +239,18 @@ export function factorySource({ data, body, modelLoaderSource }) {
         echo: echoOptions()
       }),
       preset(id) {
-        // ★ 参考轴批：这里**不过滤 hidden** —— 隐藏参考方案正是给引擎/基准体系按 id 取轴用的
+        // ★ 2026-12-15：待核验轴带完整 input（轴行 + 配装 + 帧表覆盖），直接返回快照；
+        //   已核验轴沿用 PLANS（含 hidden 参考方案，供基准体系与测试按 id 调用）。
+        const uiPending = (window.DATA_UI_AXES && Array.isArray(window.DATA_UI_AXES.presets) ? window.DATA_UI_AXES.presets : [])
+          .find(item => item && item.id === id && item.input && typeof item.input === 'object');
+        if (uiPending) return JSON.parse(JSON.stringify(uiPending.input));
         const plan = PLANS.find(item => item.id === id);
         if (!plan) throw new RangeError('未知预设：' + id);
-        return {version: 1, presetId: id, rows: plan.axis};
+        const out = {version: 1, presetId: id, rows: plan.axis};
+        if (plan.skillSegmentOverrides && typeof plan.skillSegmentOverrides === 'object' && !Array.isArray(plan.skillSegmentOverrides)) {
+          out.skillSegmentOverrides = JSON.parse(JSON.stringify(plan.skillSegmentOverrides));
+        }
+        return out;
       },
       teamView(input) {
         applyInput(input);
@@ -261,11 +285,24 @@ export function factorySource({ data, body, modelLoaderSource }) {
       teamAxis(input) {
         applyInput(input);
         const keys = [TEAM.main, TEAM.sub1, TEAM.sub2];
-        // ★ 参考轴批：只按**可见**方案给默认轴 —— 隐藏参考方案与原版预设同队，若参与匹配，
-        //   同一队的默认轴会在「换人不换队」时被它顶替（150 行 vs 48 行），属不该发生的可见变化。
-        const plan = PLANS.find(p => !p.hidden
+        // ★ 2026-12-15：默认轴优先匹配 UI 轴库（已核验 / 待核验），不再匹配已隐藏的旧预设，
+        //   否则换人不换队时会把旧 48 行预设轴顶回来。
+        const ui = window.DATA_UI_AXES && Array.isArray(window.DATA_UI_AXES.presets) ? window.DATA_UI_AXES.presets : [];
+        for (const item of ui) {
+          if (!item || !item.id) continue;
+          let team = null, axis = null;
+          if (item.input && item.input.team && Array.isArray(item.input.rows)) {
+            team = item.input.team; axis = item.input.rows;
+          } else {
+            const plan = PLANS.find(p => p && p.id === item.id);
+            if (plan) { team = plan.team; axis = plan.axis; }
+          }
+          if (!team || !axis) continue;
+          if (keys.every((key, i) => key === [team.main, team.sub1, team.sub2][i])) return axis;
+        }
+        const legacy = PLANS.find(p => !p.hidden
           && keys.every((key, i) => key === [p.team.main, p.team.sub1, p.team.sub2][i]));
-        return plan ? plan.axis : buildDefaultAxisForTeam(keys);
+        return legacy ? legacy.axis : buildDefaultAxisForTeam(keys);
       },
       calculate(input) {
         applyInput(input);
@@ -320,6 +357,7 @@ export function factorySource({ data, body, modelLoaderSource }) {
           buffWindowHistory: res.buffWindowHistory ?? [],
           autoSources: res.autoSources,
           effectDetails: res.effDetail ?? [],
+          effectOwners: res.effectOwners ?? [],
           spectroApplications: res.spectroApplications,
           resourceLedger: res.resourceLedger,
           // ★ B2a：模型运行时读数（enabled/ok/errors/steps/ledger）—— 只读诊断，不参与任何数字。

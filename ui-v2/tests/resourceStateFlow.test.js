@@ -288,7 +288,7 @@ test('Buff 流转：本行来源窗口按行号取，关闭原因区分 off / en
   assert.equal(off.closedAt, 4)
   assert.equal(off.closeKnown, true)
   assert.equal(off.sourceRowIdx, 1)
-  assert.equal(closeReasonLabel('off'), '规则撤销（off）')
+  assert.equal(closeReasonLabel('off'), '已规则撤销')
   const flow = selectBuffFlow(result.buffWindowHistory, 1)
   assert.ok(flow.own.some(window => window.id === 'da_yy_pb'))
   // ② 轴末终态：常驻条目不再留空 closeReason
@@ -300,9 +300,9 @@ test('Buff 流转：本行来源窗口按行号取，关闭原因区分 off / en
   }
   assert.equal(closeReasonLabel('end_of_axis'), '轴结束仍开着')
   // ③ delete 与 off 不同名、文案不猜
-  assert.equal(closeReasonLabel('delete'), '清理（delete）')
+  assert.equal(closeReasonLabel('delete'), '已清理')
   assert.equal(closeReasonLabel('expire'), '自然到期')
-  assert.equal(closeReasonLabel('refresh'), '同一 Buff 重新触发（覆盖）')
+  assert.equal(closeReasonLabel('refresh'), '同一 Buff 重新触发')
   // ④ 续窗（静态条目被本行续窗）不混进「本行来源窗口」
   const jin = getPresetInput('plan_jin')
   const jinResult = simulateAxis(jin)
@@ -442,12 +442,12 @@ test('Buff 流转组件：显示窗口名、起止、关闭原因与来源角色
   assert.match(html, /0 → 常驻规则/)
   assert.match(html, /测试·撤销窗/)
   assert.match(html, /data-close-reason="off"/)
-  assert.match(html, /规则撤销（off）/)
+  assert.match(html, /已规则撤销/)
   assert.match(html, /达妮娅 · 未竟的谎言/)
   // 别的行的窗口不出现
   assert.equal(html.includes('测试·常驻'), true)
   assert.match(html, /测试·常驻<\/b><span class="bf-span">0 → 常驻规则<\/span>/)
   assert.match(html, /测试·已刷新常驻规则<\/b><span class="bf-span">1.48 → 常驻规则<\/span>/)
-  assert.match(html, /同一 Buff 重新触发（覆盖） · 1.6 秒/)
+  assert.match(html, /同一 Buff 重新触发 · 1.6 秒/)
   assert.doesNotMatch(html, /10000|1000\.48/)
 })

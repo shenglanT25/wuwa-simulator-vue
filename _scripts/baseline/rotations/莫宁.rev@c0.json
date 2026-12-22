@@ -180,15 +180,14 @@
  ],
  "why": "「反演档」—— 单技能卡跑不动重击·反演（原文：达到 100 点【相对动能】时重击替换为重击·反演，而基准模式下连反演都不能施放，数据侧 blockWhy「基准模式下无法施放重击·反演」），所以另出这一条 3 步轴：变1 进【广域观测】→ a11 攒【相对动能】→ z21（前置列 100 顶满）真正吃到 258.46% 倍率",
  "expect": {
-  "cum": 6794,
-  "cumRaw": 6794.135,
+  "cum": 6473,
+  "cumRaw": 6473.45,
   "hits": [
    {
     "sid": "变1",
     "idx": 1,
-    "dmg": 2186.486,
+    "dmg": 2083.284,
     "buffIds": [
-     "mo_echo_atk",
      "mo_passive_er",
      "wp:mo:top:defPct"
     ]
@@ -196,9 +195,8 @@
    {
     "sid": "a11",
     "idx": 2,
-    "dmg": 600.343,
+    "dmg": 572.007,
     "buffIds": [
-     "mo_echo_atk",
      "mo_passive_er",
      "wp:mo:top:defPct"
     ]
@@ -206,9 +204,8 @@
    {
     "sid": "z21",
     "idx": 3,
-    "dmg": 4007.305,
+    "dmg": 3818.16,
     "buffIds": [
-     "mo_echo_atk",
      "mo_passive_er",
      "wp:mo:top:defPct"
     ]

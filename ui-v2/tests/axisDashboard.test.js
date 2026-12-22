@@ -81,7 +81,7 @@ test('Buff 统计保留窗口、触发次数、持续时间和关联命中身份
   }
 })
 
-test('效应汇总保留类型、伤害、出现时间和未知归属', () => {
+test('效应汇总保留类型、伤害、出现时间并接入 effectOwners 来源', () => {
   const team = createTeamStore()
   team.selectPreset('plan_zanfei')
   const { result, members } = team.current.value
@@ -91,7 +91,8 @@ test('效应汇总保留类型、伤害、出现时间和未知归属', () => {
   assert.equal(summary.items[0].count, result.effectDetails.length)
   assert.equal(summary.items[0].firstT, Math.min(...result.effectDetails.map(effect => effect.t)))
   assert.equal(summary.items[0].lastT, Math.max(...result.effectDetails.map(effect => effect.t)))
-  assert.equal(summary.unattributedCount, result.effectDetails.length)
+  assert.equal(summary.unattributedCount, 0)
+  assert.ok(summary.items[0].details.every(item => item.owner))
 })
 
 test('缺失字段明确标记未知，不生成近似 KPI 或空记录', () => {
@@ -106,19 +107,18 @@ test('缺失字段明确标记未知，不生成近似 KPI 或空记录', () => 
   assert.deepEqual(selectEffectSummary(result).items, [])
 })
 
-test('输出轴分析组件复用既有分析组件，只发跳转事件且提供窄屏结构', () => {
+test('独立分析页将累计曲线、时间线、命中和 Buff 浏览接入同一只读视图', () => {
   const source = readFileSync(new URL('../src/analysis/AxisDashboard.vue', import.meta.url), 'utf8')
+  const timeline = readFileSync(new URL('../src/analysis/AxisAnalysis.vue', import.meta.url), 'utf8')
   const css = readFileSync(new URL('../src/analysis/axisDashboard.css', import.meta.url), 'utf8')
-  assert.match(source, /defineEmits\(\['inspect'\]\)/)
-  assert.match(source, /<CumulativeChart/)
+  assert.match(source, /<main[^>]*aria-labelledby="dashboard-title"/)
+  assert.match(timeline, /<CumulativeChart/)
   assert.match(source, /<AnalysisEvents/)
   assert.match(source, /<BuffWindows/)
+  assert.match(source, /<AnalysisCompare/)
+  assert.match(source, /:snapshot-for="snapshotFor"/)
   assert.match(source, /role="tablist"/)
-  assert.match(source, />输出轴分析<\/button>/)
-  assert.match(source, /id="dashboard-title">输出轴分析<\/h2>/)
-  assert.match(source, /aria-label="打开输出轴分析"/)
-  assert.match(source, /@click="inspect\(hit, 'hits'\)"/)
-  assert.doesNotMatch(source, /simulateAxis/)
+  assert.doesNotMatch(source, /<dialog|simulateAxis/)
   assert.match(css, /@media \(max-width: 720px\)/)
-  assert.match(css, /data-label/)
+  assert.match(css, /\.analysis-table-scroll[^}]*overflow-x: auto/)
 })

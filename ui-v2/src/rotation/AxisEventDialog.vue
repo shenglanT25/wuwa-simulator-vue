@@ -29,6 +29,23 @@ function open(row = null) {
   dialog.value.scrollTop = 0
 }
 
+function openBefore(row, eventType) {
+  const member = props.members.find(item => [item.key, item.name].includes(row?.chr)) ?? props.members[0]
+  editingKey.value = null
+  draft.value = {
+    t: Math.max(0, (Number(row?.t) || 0) - 0.5),
+    chr: member?.key ?? row?.chr ?? '',
+    event: eventType,
+    mode: member?.echo?.mode ?? '',
+    target: '',
+    hpAfter: '',
+    note: '',
+  }
+  message.value = ''
+  dialog.value.showModal()
+  dialog.value.scrollTop = 0
+}
+
 function changeCharacter(value) {
   draft.value.chr = value
   const member = props.members.find(item => item.key === value)
@@ -52,7 +69,7 @@ function commit() {
   dialog.value.close()
 }
 
-defineExpose({ open, close })
+defineExpose({ open, openBefore, close })
 </script>
 
 <template>

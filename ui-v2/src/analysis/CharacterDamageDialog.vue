@@ -8,7 +8,8 @@ const dialog = ref(null)
 const selected = ref('')
 const dialogOpen = ref(false)
 const member = computed(() => props.members.find(item => item.key === selected.value) ?? props.members[0])
-const groups = computed(() => dialogOpen.value ? characterDamageByType(props.result.hits, member.value) : [])
+const groups = computed(() => dialogOpen.value
+  ? characterDamageByType(props.result.hits, member.value, props.result.effectDetails, props.result.effectOwners) : [])
 
 function open() {
   dialogOpen.value = true
@@ -29,14 +30,14 @@ function open() {
         <option v-for="item in members" :key="item.key" :value="item.key">{{ item.name }}</option>
       </select>
     </label>
-    <p>按命中伤害类型统计。占比以该角色直伤为分母，异常效应独立结算。</p>
+    <p>按命中伤害类型统计，并计入该角色触发的异常效应持续伤害；占比以该角色合计伤害为分母。</p>
     <ul v-if="groups.length" class="damage-types">
       <li v-for="group in groups" :key="group.type">
         <div><strong>{{ group.type }}</strong><span>{{ formatDamage(group.damage) }} · {{ (group.share * 100).toFixed(1) }}%</span></div>
         <div class="damage-track" aria-hidden="true"><i :style="{ width: `${group.share * 100}%` }"></i></div>
       </li>
     </ul>
-    <p v-else>当前角色没有可统计的直伤。</p>
+    <p v-else>当前角色没有可统计的伤害。</p>
   </dialog>
 </template>
 

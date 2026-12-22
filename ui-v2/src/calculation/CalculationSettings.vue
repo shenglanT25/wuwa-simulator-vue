@@ -4,6 +4,7 @@ import SingleTargetSettings from './SingleTargetSettings.vue'
 import MonsterQueueSettings from './MonsterQueueSettings.vue'
 import ResourceModelRuntimeStatus from './ResourceModelRuntimeStatus.vue'
 import { targetAxisKeys, targetDraft, targetPatch } from './targetSettings.js'
+import { filterAxisFields } from './axisInputFields.js'
 import { gateDraft, queueDraft, queuePatch, selectEntry } from './monsterQueue.js'
 
 const props = defineProps({ snapshot: Object, catalog: Object, expanded: Boolean })
@@ -28,7 +29,8 @@ watch(mode, value => {
   if (value === 'queue' && !queueDrafts.value.length) queueDrafts.value = [selectEntry('', props.catalog)]
 })
 
-const axisFields = computed(() => props.catalog.axisInputs.filter(field => !targetAxisKeys.includes(field.key)))
+const allAxisFields = computed(() => props.catalog.axisInputs.filter(field => !targetAxisKeys.includes(field.key)))
+const axisFields = computed(() => filterAxisFields(allAxisFields.value, props.snapshot.input, props.snapshot.members ?? [], props.catalog.characters ?? []))
 const settings = computed(() => props.snapshot.result.calculationSettings)
 // 统一资源模型运行时（实验）：★ B5c 起构建期默认开启。
 //   ① 输入里明确写了开关（1 / 0）⇒ 回填那一个，用户看到的就是自己选过的；
@@ -78,7 +80,9 @@ function apply(event) {
     return
   }
   const { target, axisInputs, replaceTarget, monsters, monMode } = patch
-  for (const { key } of axisFields.value) axisInputs[key] = number(`axis:${key}`)
+  const nextAxisInputs = { ...settings.value.axisInputs }
+  for (const { key } of axisFields.value) nextAxisInputs[key] = number(`axis:${key}`)
+  Object.assign(nextAxisInputs, axisInputs)
   const conditions = Object.fromEntries(settings.value.conditionKeys.flatMap(key => {
     const value = data.get(`condition:${key}`)
     return value === '' ? [] : [[key, Number(value)]]
@@ -86,7 +90,7 @@ function apply(event) {
   // 运行时开关：开启时随 input 带 1；关闭时带 null，由 teamStore 落成显式 0（删键在默认开启后会回到开启）。
   const resourceModelRuntime = data.get('resourceModelRuntime') === '1' ? 1 : null
   emit('apply', {
-    target, replaceTarget, monsters, monMode, critMode: data.get('critMode'), axisInputs, conditions, resourceModelRuntime,
+    target, replaceTarget, monsters, monMode, critMode: data.get('critMode'), axisInputs: nextAxisInputs, conditions, resourceModelRuntime,
   })
 }
 </script>
@@ -127,7 +131,7 @@ function apply(event) {
       </fieldset>
       <fieldset>
         <legend>轴级输入</legend>
-        <p>这些参数作用于整条轴，只影响读取它们的技能或装备。不确定时保留默认；修改后点「应用并重算」。</p>
+        <p>仅显示当前轴角色相关输入与通用参数；参数作用于整条轴，不确定时保留默认，修改后点「应用并重算」。</p>
         <div v-for="field in axisFields" :key="field.key" class="axis-setting">
           <label>{{ field.label }}{{ field.unit ? `（${field.unit}）` : '' }}
             <select v-if="field.type === 'select'" :name="`axis:${field.key}`" :value="settings.axisInputs[field.key]">

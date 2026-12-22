@@ -305,14 +305,14 @@ test('伤害总览折叠规则仅作用于手机，桌面补充区与入口保�
     && selector === '.summary-toggle' && media?.includes('max-width: 720px')), '手机显示展开入口')
 })
 
-test('输出轴分析与排行保留五页签、旧 DPS 回落及三 DPS 排序', async () => {
+test('独立输出轴分析有六个页签，排行保留旧 DPS 回落及三 DPS 排序', async () => {
   const kpis = selectDashboardKpis(result, [], summary)
   assert.equal(kpis.practicalDps, summary.practicalDps)
   assert.equal(kpis.loopDps, summary.loopDps)
   assert.equal(kpis.idealDps, summary.idealDps)
   assert.equal(selectDashboardKpis(result).practicalDps, undefined)
   const source = readFileSync(new URL('../src/analysis/AxisDashboard.vue', import.meta.url), 'utf8')
-  assert.equal((source.match(/id: '(overview|timeline|hits|buffs|effects)'/g) ?? []).length, 5)
+  assert.equal((source.match(/id: '(timeline|distribution|hits|buffs|effects|compare)'/g) ?? []).length, 6)
   const rows = [
     { key: 'a', name: 'A', source: 'preset', status: 'ready', dps: 100, practicalDps: 10 },
     { key: 'b', name: 'B', source: 'plan', status: 'ready', dps: 50, practicalDps: 20 },

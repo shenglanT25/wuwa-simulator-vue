@@ -7,6 +7,41 @@ export function observeBuffTrace({ before, after, replace }) {
         return _buffDecisions.get(b.id);
       };
       const _buffExclude = (b, reason) => { const d = _buffDecision(b); d.matched = false; if (!d.exclusionReason) d.exclusionReason = reason; };
+      const _buffKind = b => {
+        if (b.fromSet) return 'set';
+        if (b.chain) return 'chain';
+        if (b.skill === 'q') return 'firstEcho';
+        if (String(b.id).startsWith('wp:')) return 'weapon';
+        for (const def of Object.values(window.DATA_STATES || {})) {
+          for (const rule of def.rules || []) for (const bf of rule.buff || []) if (bf.id === b.id) {
+            if (rule.chainMin) return 'chain';
+            if (/固有/.test(bf.name || '')) return 'innate';
+            if (/^ss_yanlan/.test(b.id)) return 'outro';
+            if (/^sui_effcap/.test(b.id) && /山河水境/.test(def.status || '')) return 'liberation';
+            const skills = [bf.skill, ...(bf.skills || []), ...(Array.isArray(rule.when?.skills) ? rule.when.skills : [rule.when?.skill])].filter(Boolean).map(String);
+            if (skills.some(skill => /^延/.test(skill)) || skills.some(skill => /^xw/i.test(skill))) return 'outro';
+            if (skills.some(skill => /^变/.test(skill))) return 'intro';
+            if (skills.some(skill => /^r\d*$/i.test(skill))) return 'liberation';
+            if (skills.some(skill => /^e\d*$/i.test(skill))) return 'skill';
+            if (skills.some(skill => /^(a|z)\d*$/i.test(skill))) return 'normal';
+            if (/固有/.test(def.note || '')) return 'innate';
+          }
+          for (const stack of Object.values(def.stack || {})) if ((stack.buff || []).some(bf => bf.id === b.id)) {
+            if (stack.whenSet) return 'set';
+            if (/固有/.test(stack.note || '')) return 'innate';
+          }
+        }
+        return null;
+      };
+      const _buffAction = b => {
+        if (b.condText) return b.condText;
+        if (b.effect) return '附加' + b.effect + '后';
+        if (b.onEffect || /附加效应/.test(b.name || '')) {
+          const effect = b.onEffect && b.onEffect !== '*' ? b.onEffect : b.type && /效应/.test(b.type) ? b.type : '效应';
+          return '附加' + effect + '后';
+        }
+        return b.desc || '';
+      };
       const _buffUse = b => { const d = _buffDecision(b); if (d.matched) d.used = true; };
       const _readBuff = (bb, value) => { const read = { id: bb.id, zone: bb.zone, value, effect: bb.effect, type: bb.type }; _buffReads.set(bb.id, read); _buffDecision(bb).value = value; };`)
   before('return _v;\n      };\n      /* ★ v485', '        _readBuff(bb, _v);')
@@ -86,7 +121,10 @@ export function observeBuffTrace({ before, after, replace }) {
         if (contribution) _bwConsume(b.id, { t: _bwNow(), rowIdx: _bwCtx?.rowIdx ?? null, hitId: _buffHitId }, read);
         return { id:b.id, name:b.name, status, value: read?.value, instanceId: decision.instanceId,
           zone: read?.zone ?? b.zone, matched: decision.matched, exclusionReason: decision.exclusionReason,
-          contribution };
+          contribution, chr:b.chr || null, who:b.who || null,
+          owner:b.owner || b.instOf || Engine.Buff.cfgOf(b) || b.who || null,
+          fromSet:b.fromSet || null, chain:b.chain || null, skill:b.skill || null,
+          sourceKind:_buffKind(b), sourceAction:_buffAction(b) };
       });
       for (const entry of _hitBuffPool) {
         const b = entry.buff;

@@ -1,10 +1,9 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import RotationView from './rotation/RotationView.vue'
-import AxisAnalysis from './analysis/AxisAnalysis.vue'
 import AxisDashboard from './analysis/AxisDashboard.vue'
-import TeamMatrixView from './analysis/TeamMatrixView.vue'
-import TeamCompareView from './analysis/TeamCompareView.vue'
+import { createAxisAnalysisSnapshotReader } from './analysis/axisAnalysisSnapshot.js'
+import { useAxisPageNavigation } from './layout/axisPageNavigation.js'
 import AxisRankingView from './ranking/AxisRankingView.vue'
 import QuickAxisBar from './rotation/QuickAxisBar.vue'
 import { createRotationStore } from './rotation/rotationStore.js'
@@ -15,6 +14,7 @@ import AppearanceControls from './layout/AppearanceControls.vue'
 import PwaControls from './pwa/PwaControls.vue'
 import { registerPwa } from './pwa.js'
 import TeamPanel from './team/TeamPanel.vue'
+import EchoImageImport from './team/EchoImageImport.vue'
 import CalculationSettings from './calculation/CalculationSettings.vue'
 import { createTeamStore } from './team/teamStore.js'
 import { selectPresetOptions } from './engine/selectors.js'
@@ -25,6 +25,7 @@ import { useAxisHistoryShortcuts } from './rotation/useAxisHistoryShortcuts.js'
 import PlanControls from './plans/PlanControls.vue'
 import { createPlanStore } from './plans/planStore.js'
 import { createRemoteWorkspace } from './plans/remoteWorkspace.js'
+import { shouldUseRemoteWorkspace } from './plans/remoteScope.js'
 import { useSkillSegmentOverrides } from './rotation/useSkillSegmentOverrides.js'
 import SkillSegmentOverrideDiagnostics from './rotation/SkillSegmentOverrideDiagnostics.vue'
 import './styles/layout.css'
@@ -79,7 +80,6 @@ function clearSegmentOverrides() {
 function repairSegmentOverrides() {
   return segmentOverrides.repair(validateSegmentOverrides)
 }
-useAxisHistoryShortcuts(team)
 const timingSummary = computed(() => team.current.value?.input.axisTiming
   ? selectTimingSummary(team.current.value.result, team.current.value.input.axisTiming) : null)
 function applyTiming(timing) { return team.applyAxisTiming(normalizeAxisTiming(timing)) }
@@ -123,29 +123,34 @@ function exportRules() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   } catch (cause) { team.error.value = cause.message }
 }
-const { catalog, current, schemeVersion, error, changeCharacter, changeLoadout } = team
-const dashboardView = ref(null)
-let dashboardReturn = null
-function inspectDashboardHit(event) {
-  dashboardReturn = event.source === 'hits' ? dashboardView.value?.saveInspectionState(event) ?? null : null
-  rotationView.value?.inspectHit(event.rowIndex, event.hitIndex, event.source === 'hits')
-}
-function returnToDashboard() {
-  const saved = dashboardReturn
-  if (!saved) return
-  if (rotationView.value?.closeInspector() === false) return
-  dashboardReturn = null
-  dashboardView.value?.restoreInspectionState(saved)
-}
+const { catalog, current, schemeVersion, error, changeCharacter, changeLoadout, applyFullEchoLoadout } = team
 const workspace = createPlanStore(team, undefined,
-  globalThis.location?.protocol?.startsWith('http') ? createRemoteWorkspace() : null)
+  shouldUseRemoteWorkspace() ? createRemoteWorkspace() : null)
+const draftName = computed(() => workspace.active.value ? `${workspace.active.value} · 当前草稿` : '当前草稿')
+const analysisReader = createAxisAnalysisSnapshotReader({
+  catalog, getPlans: () => workspace.plans.value, getDraft: () => current.value,
+})
+async function snapshotFor(key, options = {}) {
+  return analysisReader.source(key, { ...options, resourceRules: rules.value })
+}
+async function snapshotInput(input, name, options = {}) {
+  return analysisReader.fromInput(input, name, options)
+}
 const rotation = createRotationStore(team)
 const { rows, appendSkill } = rotation
-const rotationView = ref(null)
-watch(schemeVersion, () => {
-  dashboardReturn = null
-  rotationView.value?.clearDashboardReturn()
-})
+const shell = ref(null), rotationView = ref(null)
+const { page, notice: navigationNotice, go, restoreFocusAt } = useAxisPageNavigation(shell, rotationView)
+const editing = computed(() => page.value === 'axis')
+useAxisHistoryShortcuts(team, () => editing.value)
+async function editAnalysisStep({ rowIndex, hitIndex, source, snapshot }) {
+  if (snapshot !== current.value || !rows.value[rowIndex]) return
+  restoreFocusAt(source)
+  if (!go('axis')) return
+  await nextTick()
+  if (editing.value && snapshot === current.value) await rotationView.value?.inspectStep(rowIndex, hitIndex, source)
+}
+function returnToDashboard() { go('analysis') }
+watch(schemeVersion, () => rotationView.value?.clearDashboardReturn())
 const lastAdded = ref(null)
 const latestRow = computed(() => rows.value.find(row => row.key === lastAdded.value))
 const latest = computed(() => {
@@ -160,6 +165,9 @@ function append(chr, skill) {
 }
 function applyEcho(key, draft) {
   return team.applyEchoLoadout(key, draft) ? '' : error.value
+}
+function applyImportedLoadout(key, config) {
+  return applyFullEchoLoadout(key, config) ? '' : error.value
 }
 const options = selectPresetOptions(catalog)
 const names = new Map(catalog.characters.map(({ key, name }) => [key, name]))
@@ -176,21 +184,44 @@ function queueSwitch(target) {
   const chr = state.members[0]?.key ?? ''
   rotation.appendEvent({ t, chr, event: 'switchTarget', target })
 }
+async function focusLoadout(owner) {
+  await nextTick()
+  const key = String(owner ?? '')
+  const card = key ? document.querySelector(`[data-member-key="${CSS.escape(key)}"]`) : null
+  card?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  card?.querySelector('select')?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
-  <div class="app-shell">
-    <header class="app-heading">
-      <h1>鸣潮伤害模拟器</h1>
+  <div ref="shell" class="app-shell" :class="{ 'is-analysis-page': page === 'analysis' }">
+    <header class="app-page-header">
+      <h1 data-axis-page-title="axis" tabindex="-1">鸣潮伤害模拟器</h1>
+      <nav class="app-page-nav" aria-label="主导航">
+        <a href="#axis" :aria-current="editing ? 'page' : undefined" @click="go('axis', $event)">输出轴编辑</a>
+        <a href="#analysis" :aria-current="page === 'analysis' ? 'page' : undefined" @click="go('analysis', $event)">输出轴分析</a>
+        <a href="#echo-import" :aria-current="page === 'echo-import' ? 'page' : undefined" @click="go('echo-import', $event)">配装图片导入</a>
+      </nav>
+    </header>
+    <p v-if="navigationNotice" class="app-error" role="status">{{ navigationNotice }}</p>
+    <div v-show="page === 'analysis'">
+      <AxisDashboard :active="page === 'analysis'" :draft="current" :draft-name="draftName" :draft-version="schemeVersion" :plans="workspace.plans.value"
+        :catalog="catalog" :names="names" :zone-labels="zoneLabels" :snapshot-for="snapshotFor"
+        :snapshot-input="snapshotInput" :workspace="workspace" :team="team" :resource-rules="rules"
+        :select-timing-summary="selectTimingSummary" @edit-step="editAnalysisStep" />
+    </div>
+    <div v-show="page === 'echo-import'" class="echo-import-page">
+      <EchoImageImport :members="current.members" :catalog="catalog" :apply-loadout="applyImportedLoadout" />
+    </div>
+    <div v-show="editing" class="axis-editor-page">
+    <div class="app-heading">
       <PlanControls :workspace="workspace" :options="options" @error="error = $event" />
       <AxisRankingView :catalog="catalog" :workspace="workspace" :team="team" :resource-rules="rules" :select-timing-summary="selectTimingSummary" @load="loadRankingAxis" />
-      <TeamMatrixView :snapshot="current" />
-      <TeamCompareView :catalog="catalog" :workspace="workspace" :team="team" :resource-rules="rules" :select-timing-summary="selectTimingSummary" />
       <AppearanceControls />
       <PwaControls :can-install="canInstallPwa" :update-ready="pwaUpdateReady"
         :install="() => pwaController?.install()" :update="() => pwaController?.update()" />
       <button type="button" @click="exportRules">导出含生成规则的 HTML</button>
-    </header>
+    </div>
     <p v-if="pwaError" role="alert" class="app-error">{{ pwaError }}</p>
     <p v-if="error" role="alert" class="app-error">{{ error }}</p>
     <SkillSegmentOverrideDiagnostics :message="segmentOverrideError" :diagnostic="segmentOverrideDiagnostic"
@@ -201,19 +232,17 @@ function queueSwitch(target) {
       </TeamPanel>
       <main>
         <TopSummaryBar :result="current.result" :members="current.members" :timing-summary="timingSummary" />
-        <AxisDashboard ref="dashboardView" :result="current.result" :members="current.members" :names="names" :timing-summary="timingSummary" @inspect="inspectDashboardHit" />
         <MobileTargetDrawer :snapshot="current" :catalog="catalog" :apply-settings="team.applyCalculationSettings" :error="error" @switch="queueSwitch" />
-        <AxisAnalysis :result="current.result" :members="current.members" :names="names"
-          @inspect="event => rotationView?.inspectHit(event.rowIndex, event.hitIndex, false)" />
         <MobileNavDrawer :members="current.members" :catalog="catalog" :apply-echo="applyEcho" @character="changeCharacter" @loadout="changeLoadout" />
         <RotationView ref="rotationView" :rows="rows" :names="names" :result="current.result" :members="current.members" :rotation="rotation" :history="team" :copy-loop="copyLoop" :resource-rules="rules" :apply-resource-rules="applyRules" :zone-labels="zoneLabels" :target-options="targetOptions"
           :segment-overrides="segmentOverrideMap" :save-segment-override="saveSegmentOverride" :reset-segment-override="resetSegmentOverride"
           :clear-segment-overrides="clearSegmentOverrides" :export-segment-overrides="exportSegmentOverrides" :import-segment-overrides="importSegmentOverrides"
           :timing="current.input.axisTiming" :timer-display="displayTime" :timer-to-actual="actualTime" @apply-timing="applyTiming" @return-to-dashboard="returnToDashboard"
-          :apply-axis-inputs="applyAxisInputs" />
+          :apply-axis-inputs="applyAxisInputs" @edit-loadout="focusLoadout" />
       </main>
     </div>
     <QuickAxisBar v-if="current" :members="current.members" :rows="rows" :latest="latest" :has-rows="rows.length > 0" @append="append"
       @locate="rotationView?.focusRow(latestRow?.key ?? rows.at(-1)?.key)" />
+    </div>
   </div>
 </template>

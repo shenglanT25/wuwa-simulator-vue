@@ -396,6 +396,7 @@
     "buffIds": [
      "ss_shanhe_er_dmg",
      "ss_yanzou_deep",
+     "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
      "ylhc_p2"
     ]
@@ -406,10 +407,12 @@
     "dmg": 0,
     "buffIds": [
      "ss_shanhe_er_dmg",
+     "ss_yanlan_ready_千咲",
      "ss_yanzou_deep",
      "sui_effcap_dyn",
      "wp:千咲:top:atk",
      "wp:千咲:top:elem:ALL",
+     "wp:穗穗:0",
      "ylhc_p5c"
     ]
    },
@@ -421,6 +424,7 @@
      "ss_shanhe_er_dmg",
      "ss_yanzou_deep",
      "sui_effcap_dyn",
+     "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
      "ylhc_p5c"
@@ -434,6 +438,7 @@
      "ss_shanhe_er_dmg",
      "ss_yanzou_deep",
      "sui_effcap_dyn",
+     "wp:穗穗:0",
      "wp:穗穗:top:hpPct",
      "ylhc_p2",
      "ylhc_p5c"
